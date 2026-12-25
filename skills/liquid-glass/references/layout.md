@@ -7,7 +7,7 @@
 Each component page shows one glass on its own. A real screen (an editor, a dashboard, a settings page) holds many at once, and the layout is yours: panels, grid and spacing are your own plain markup. The heights and the 8 px between glass buttons are the kit's and always hold. The gaps are starting points: where your project has a spacing scale, use its tokens.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/liquid-glass.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/liquid-glass.json
 ```
 
 The code on this page also uses Hugeicons:
@@ -140,4 +140,4 @@ Look for each of these in what you built. Each is a mistake a first draft of a s
 - A `flex-1` spacer with nothing in it across the top bar → the screen's main control goes there, or the bar closes up.
 - A `GlassSelect` and a `md` button in one row → the row is 48 px: the button takes `lg`.
 
-Source: https://liquidglass.onemorethink.dev/docs/layout
+Source: https://liquidglasskit.vercel.app/docs/layout
