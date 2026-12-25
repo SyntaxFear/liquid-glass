@@ -6,7 +6,6 @@ import { SWEEP, pullPage, sweepFrom, sweepPage } from '@/components/liquid-glass
 
 import { KINDS, START, VERSION } from '@/docs/nav'
 
-import { LangSwitch } from '../chrome'
 import { REPO_URL, SITE_ORIGIN, localeParam, type Locale } from '../i18n'
 import { LANDING_TURN } from '../landing-turn'
 import { DocLink, exactActive } from '../links'
@@ -126,7 +125,6 @@ export function LandingFoot({ locale }: { locale: Locale }) {
             </a>
             .
           </p>
-          <LangSwitch locale={locale} />
         </div>
       </div>
     </footer>

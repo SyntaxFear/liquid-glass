@@ -1,4 +1,4 @@
-// The landing page as people use it. node landing.cjs [base url]   (LANG=tr for Turkish)
+// The landing page as people use it. node landing.cjs [base url]
 const { chromium } = require('playwright')
 const base = process.argv[2] || 'http://127.0.0.1:4600'
 let bad = 0
@@ -154,7 +154,7 @@ const parts = {
     say(!page.faults.length, 'no errors', page.faults.join(' | '))
   },
   async find(browser) {
-    for (const [path, ask, names] of [['/', 'What do you need?', { 'pick a date': 'date-picker', 'drop down': 'dropdown-menu', calender: 'calendar' }], ['/tr', 'Neye ihtiyacın var?', { 'TARİH SEÇ': 'date-picker', yildiz: 'rating', 'şifre': 'password-input' }]]) {
+    for (const [path, ask, names] of [['/', 'What do you need?', { 'pick a date': 'date-picker', 'drop down': 'dropdown-menu', calender: 'calendar' }]]) {
       const page = await open(browser, {}, path)
       const set = page.locator('#components')
       await set.scrollIntoViewIfNeeded()
@@ -215,7 +215,7 @@ const parts = {
     say(!page.faults.length, 'no errors', [...new Set(page.faults)].join(' | '))
   },
   async sizes(browser) {
-    for (const [width, path, theme] of [[320, '/', 'light'], [390, '/tr', 'dark'], [768, '/', 'light'], [1024, '/tr', 'light'], [1920, '/', 'dark']]) {
+    for (const [width, path, theme] of [[320, '/', 'light'], [390, '/', 'dark'], [768, '/', 'light'], [1024, '/', 'light'], [1920, '/', 'dark']]) {
       const page = await open(browser, { viewport: { width, height: 800 }, colorScheme: theme }, path)
       // (Two parts come only as they are near.)
       for (const part of ['#make', '#order']) {

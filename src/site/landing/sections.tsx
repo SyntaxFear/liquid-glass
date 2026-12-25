@@ -117,13 +117,13 @@ export function Screens({ locale }: { locale: Locale }) {
 const WIDE = new Set(['carousel', 'navbar', 'navigation-menu', 'sidebar', 'table-of-contents', 'table', 'data-table', 'kanban', 'event-calendar', 'resizable-panels', 'stepper', 'chart', 'timeline', 'rich-text-editor'])
 
 type Find = ReturnType<typeof finderOf>
-const finders: Partial<Record<Locale, Promise<Find>>> = {}
+let finding: Promise<Find> | undefined
 /** The finder and what it looks in: fetched once somebody reaches for the field, and again if that failed. */
-const getFinder = (locale: Locale) =>
-  (finders[locale] ??= Promise.all([import('./find'), locale === 'tr' ? import('virtual:docs/needs/tr') : import('virtual:docs/needs/en')]).then(
+const getFinder = () =>
+  (finding ??= Promise.all([import('./find'), import('virtual:docs/needs/en')]).then(
     ([{ finderOf }, { needs }]) => finderOf(needs),
     (error) => {
-      delete finders[locale]
+      finding = undefined
       throw error
     },
   ))
@@ -149,7 +149,7 @@ export function Shelf({ locale }: { locale: Locale }) {
     }
     let live = true
     const timer = setTimeout(() => {
-      getFinder(locale).then(
+      getFinder().then(
         (find) => live && (setFound(find(need)), setFailed(false)),
         () => live && (setFound(null), setFailed(true)),
       )
@@ -158,7 +158,7 @@ export function Shelf({ locale }: { locale: Locale }) {
       live = false
       clearTimeout(timer)
     }
-  }, [need, locale])
+  }, [need])
   const pages = found ? found.map((slug) => PAGES.get(slug)!) : kind.pages
   /** What the row holds, in a word: another row begins at its start again. */
   const holds = found ? `found ${found.join(' ')}` : id
@@ -213,7 +213,7 @@ export function Shelf({ locale }: { locale: Locale }) {
             placeholder={t.findHint}
             value={need}
             onValueChange={setNeed}
-            onFocus={() => void getFinder(locale).catch(() => {})}
+            onFocus={() => void getFinder().catch(() => {})}
             maxLength={120}
             autoComplete="off"
             enterKeyHint="search"

@@ -60,11 +60,11 @@ function Elsewhere() {
   const locale = useLocale()
   return (
     <main id="content" className="flex min-h-[80svh] flex-col items-center justify-center gap-6 px-5 text-center">
-      <h1 className="text-[clamp(34px,5vw,56px)] leading-[1.05] font-semibold tracking-[-0.04em]">{locale === 'tr' ? 'Burada dokümanlar açılır.' : 'The docs open here.'}</h1>
-      <p className="max-w-[30rem] text-[17px] text-muted-foreground">{locale === 'tr' ? 'Bu önizlemede yalnızca ana sayfa var.' : 'This preview has the home page only.'}</p>
+      <h1 className="text-[clamp(34px,5vw,56px)] leading-[1.05] font-semibold tracking-[-0.04em]">The docs open here.</h1>
+      <p className="max-w-[30rem] text-[17px] text-muted-foreground">This preview has the home page only.</p>
       <GlassButton asChild size="lg">
         <Link to="/{-$locale}" params={{ locale: localeParam(locale) }}>
-          {locale === 'tr' ? 'Ana sayfaya dön' : 'Back to the home page'}
+          Back to the home page
         </Link>
       </GlassButton>
     </main>
