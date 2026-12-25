@@ -72,13 +72,13 @@ export default function Demo() {
 - Looking for something: use Search.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/textarea.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/textarea.json
 ```
 
 The code on this page also uses Button and Field:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/button.json https://liquidglass.onemorethink.dev/r/field.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/button.json https://liquidglasskit.vercel.app/r/field.json
 ```
 
 > The behaviour (the native field, its size, the form and UI SDK's Field) comes from UI SDK's Textarea, so Textarea needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -139,7 +139,7 @@ export default function Demo() {
 This example also uses Message:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/message.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/message.json
 ```
 
 `submitShortcut="enter"` sends with Enter and leaves Shift+Enter for a new line; `mod+enter` is the other way round.
@@ -171,4 +171,4 @@ npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/message.json
 - A failed check marks it `aria-invalid`, describes it with the message and moves the focus to it.
 - With reduced motion the glass takes its new height at once and the field does not shake; without WebGL2 it is a plain frosted field.
 
-Source: https://liquidglass.onemorethink.dev/docs/textarea
+Source: https://liquidglasskit.vercel.app/docs/textarea

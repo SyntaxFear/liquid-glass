@@ -57,13 +57,13 @@ export default function Demo() {
 - How long something takes: use Number Input.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/time-picker.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/time-picker.json
 ```
 
 The code on this page also uses Field:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/field.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/field.json
 ```
 
 > The behaviour (the parts that are typed and stepped, pasting, the checks, the value the form gets, the list and its focus, and the ARIA) comes from UI SDK's Time Input, Popover and Listbox, so Time Picker needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -204,4 +204,4 @@ The list goes from `min` to `max`, and in columns what lies outside them is off.
 - Each column is a listbox of its own: up and down choose as they go, a typed number too (9 is 09), left and right change column, Enter is done.
 - With reduced motion the list is there at once. Without WebGL2 the field and the list are plain and frosted.
 
-Source: https://liquidglass.onemorethink.dev/docs/time-picker
+Source: https://liquidglasskit.vercel.app/docs/time-picker

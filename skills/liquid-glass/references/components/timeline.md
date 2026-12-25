@@ -40,7 +40,7 @@ export default function Demo() {
 - Rows to open and act on: use Item.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/timeline.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/timeline.json
 ```
 
 The code on this page also uses Hugeicons:
@@ -122,7 +122,7 @@ export default function Demo() {
 This example also uses Avatar:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/avatar.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/avatar.json
 ```
 
 `groupByDay` puts the events of a day under its name, and each says the hour. With `onLoadMore` a button stands where the line runs out: add the older events to `items`, return a Promise and the button waits for it, and leave the prop out when there is no more.
@@ -214,4 +214,4 @@ export default function Demo() {
 - When the button for more goes, the first event it brought has the focus.
 - With reduced motion the line is simply there. It needs no WebGL2.
 
-Source: https://liquidglass.onemorethink.dev/docs/timeline
+Source: https://liquidglasskit.vercel.app/docs/timeline
