@@ -333,6 +333,8 @@ ${TEMPO_CSS}
 :where([data-glass-host]){--glass-ink:initial}
 [data-glass-tone=light]{--glass-ink:#171717}
 [data-glass-tone=dark]{--glass-ink:#fff}
+/* UI SDK's unseen field, by which a form gets the value, stands beside the glass with no box around it: far down in a <main> that scrolls it made the page itself longer. */
+[data-slot$="-form-input"][aria-hidden=true]{position:fixed!important}
 /* No grey flash on a tap: the glass answers the press itself. */
 [data-glass-host],[data-glass-anchor]{-webkit-tap-highlight-color:transparent}
 [data-glass-host][data-glass-ready]{background:transparent!important;border-color:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}

@@ -367,7 +367,7 @@ export function GlassCounter({ value, follow = false, locales, format, text: wri
       <span ref={reel} aria-hidden dir="ltr" className="t-reel" suppressHydrationWarning>
         {first}
       </span>
-      <span className="sr-only">{text}</span>
+      <span className="sr-only fixed!">{text}</span>
     </span>
   )
 }
