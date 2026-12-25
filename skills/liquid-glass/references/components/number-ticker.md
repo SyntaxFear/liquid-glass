@@ -114,6 +114,8 @@ export default function Demo() {
 
 The units are named in the page's language. `units` says which cells there are, and the first takes what is over: without `days`, 52 hours. `variant="glass"` puts them on one GlassCard. `onEnd` runs when the time has come, and at once for a time that has passed, so a page that is opened late is right too.
 
+In Next.js with Cache Components, put this example in a `<Suspense>`: it reads the clock (`Date.now()`) as it renders. A fixed `until` needs none.
+
 ### Money, shares and units
 
 ```tsx

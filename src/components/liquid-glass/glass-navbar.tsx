@@ -39,7 +39,7 @@ import { getGlassEngine, stepSpring, type Spring } from './engine'
 import { GlassCard, type GlassCardProps } from './glass-card'
 import { followGlass } from './glass-layer'
 import { GlassLens } from './glass-lens'
-import { FOCUS_INSIDE, SETTLE, TONE, giveWay, softButton, goesWith, useScrolledDown, ownWidth } from './glass-parts'
+import { FOCUS_INSIDE, SETTLE, TONE, giveWay, softButton, goesWith, useScrolledDown, ownWidth, onlyChild } from './glass-parts'
 import { GlassSheet, GlassSheetBody, GlassSheetContent, GlassSheetTitle, GlassSheetTrigger } from './glass-sheet'
 import { GlassSoftButton } from './glass-soft-button'
 
@@ -300,7 +300,7 @@ export function GlassNavbar({ children, variant = 'pill', hideOnScroll = false, 
 
 /** The look on the child of yours, or on an element of the bar's own. Both presses run. */
 function put(own: ReactElement, asChild: boolean, children: ReactNode, props: Record<string, unknown> & { className: string; onClick?: (event: MouseEvent<HTMLAnchorElement & HTMLButtonElement>) => void }, inside: (words: ReactNode) => ReactNode) {
-  const child = asChild ? (Children.only(children) as ReactElement<{ className?: string; children?: ReactNode; onClick?: typeof props.onClick }>) : null
+  const child = asChild ? onlyChild<{ className?: string; children?: ReactNode; onClick?: typeof props.onClick }>(children) : null
   if (!child) return cloneElement(own, props, inside(children))
   const press = child.props.onClick
   const { onClick } = props
