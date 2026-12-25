@@ -43,6 +43,7 @@ module.exports = async ({ open, ok, settle }) => {
     for (const small of [false, true]) {
       const p = await open(`workspace-switcher/${small ? 'SlowSmall' : 'Slow'}`, quiet), busy = () => button(p).getAttribute('aria-busy'), wide = async () => (await button(p).boundingBox()).width
       const w0 = await wide(); await press(p); await pick(p, /^Home/); await shut(p); await settle(p, 500); ok(`${small}: on its way it says where to, and that it is busy`, (await now(p)) === 'Workspace: Home' && (await busy()) === 'true' && (!small || (await wide()) === w0))
+      if (small) { const at = await button(p).evaluate((b) => { const a = b.querySelector('[data-glass-avatar]').getBoundingClientRect(), c = b.querySelector('[class*="bg-black"]').getBoundingClientRect(); return [a.left - c.left, a.top - c.top, a.width - c.width, a.height - c.height, b.innerText.trim()] }); ok('the dark lies on the logo alone, and no letter is under the mark', at.slice(0, 4).every((v) => Math.abs(v) < 0.6) && at[4] === '', at.join()) }
       await p.evaluate(() => window.end(true)); await settle(p, 100); ok(`${small}: there`, (await busy()) === null && (await now(p)) === 'Workspace: Home')
       await press(p); await pick(p, /^Chess/); await shut(p); await p.evaluate(() => window.end(false)); await settle(p, 150); ok(`${small}: it fails: the one before is back, and told once`, (await busy()) === null && (await now(p)) === 'Workspace: Home' && (await said(p)) === 'home,club,failed', `${await now(p)} ${await said(p)}`); await p.done()
     }
