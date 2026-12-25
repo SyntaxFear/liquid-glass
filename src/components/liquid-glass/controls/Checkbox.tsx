@@ -195,7 +195,7 @@ export function Checkbox({
   const canvas = useCheckCap({ box, radius: shape === 'circle' ? BOX / 2 : ROUND, on, pressed: () => pressedRef.current, swell, color })
 
   return (
-    <div ref={root} data-theme={theme} className="inline-flex items-start gap-3 align-middle">
+    <div ref={root} data-theme={theme} className="inline-flex max-w-full items-start gap-3 align-middle">
       <CheckboxControl
         id={id}
         checked={on}

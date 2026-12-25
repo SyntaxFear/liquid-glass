@@ -186,7 +186,7 @@ export function GlassPagination({
     )
   const place = `${/(^|\s)!?justify-/.test(className) ? '' : 'justify-center'} ${fills(className)}`
   return (
-    <Pagination pageCount={pages} aria-label="Pagination" className={`group/pages @container flex min-w-0 items-center gap-2 ${place} ${className}`} {...options}>
+    <Pagination pageCount={pages} aria-label="Pagination" className={`group/pages @container [contain-intrinsic-inline-size:9rem] flex min-w-0 items-center gap-2 ${place} ${className}`} {...options}>
       {(state) => {
         // What the row takes, a little over: digits are at most 0.65 em wide.
         const slot = Math.max(s.slot, (String(state.pageCount).length * 0.65 + 0.9) * s.text)

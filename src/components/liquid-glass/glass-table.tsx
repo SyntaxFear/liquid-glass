@@ -253,7 +253,7 @@ export function GlassTable({ density = 'default', variant = 'panel', stickyHeade
       el.removeAttribute('data-glass-table-loose')
       under(false)
     }
-  }, [stays, stickyHeader, stickyColumn])
+  }, [stays, stickyHeader, stickyColumn, variant])
 
   const has = (what: string) => new RegExp(`(^|\\s)!?${what}-`).test(className)
   const name = rest['aria-labelledby'] ?? (named || undefined)

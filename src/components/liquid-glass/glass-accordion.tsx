@@ -807,8 +807,8 @@ export function GlassAccordionContent({ children, className = '', ...rest }: Gla
   if (glass?.variant === 'tiles')
     return (
       // (It stays to be seen until the spring has closed it: 0.7 s covers the bounce, 0.4 s when quick.)
-      <AccordionPanel data-glass-accordion-panel="" className={`group/panel overflow-hidden transition-[visibility] ${glass.quick ? 'duration-400' : 'duration-700'} data-[closed]:not-[[hidden=until-found]]:invisible motion-reduce:transition-none`} {...rest}>
-        <div className={`pb-2.5 text-base leading-relaxed text-current/70 ${ANSWER} ${className}`}>{children}</div>
+      <AccordionPanel data-glass-accordion-panel="" className={`group/panel -mx-3 overflow-hidden transition-[visibility] ${glass.quick ? 'duration-400' : 'duration-700'} data-[closed]:not-[[hidden=until-found]]:invisible motion-reduce:transition-none`} {...rest}>
+        <div className={`px-3 pb-2.5 text-base leading-relaxed text-current/70 ${ANSWER} ${className}`}>{children}</div>
       </AccordionPanel>
     )
   return (
