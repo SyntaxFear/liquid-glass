@@ -179,7 +179,12 @@ function createKeeper(list: HTMLElement, control: ReturnType<typeof createScroll
     if (line && i === marks.length) return by(line)
     for (; i >= 0; i--) {
       const next = marks[i]?.next.find(isThere)
-      if (!next) continue
+      if (!next) {
+        // (All that was in it was written anew, as HTML from a string is with every token: it stands where it stood, as long as it still reaches over the edge.)
+        const around = marks[i]?.cut && isThere(marks[i].cut!) ? undefined : marks[i - 1]?.cut
+        if (around && isThere(around) && around.el.getBoundingClientRect().height > was - around.at) return by(around)
+        continue
+      }
       if (marks[i].cut) kept = { mark: next, until: performance.now() + FOLDS }
       return by(next)
     }
@@ -441,6 +446,14 @@ function createKeeper(list: HTMLElement, control: ReturnType<typeof createScroll
       move()
     })
   on(box, 'touchmove', move)
+  // (What the finger was put on may be written anew under it, as HTML from a string is. A touch is told to the element it began on alone, and one that is out of the page tells nobody: it is passed on, to UI SDK too.)
+  let touch = new AbortController()
+  on(box, 'touchstart', ({ target }) => {
+    touch.abort()
+    touch = new AbortController()
+    for (const name of ['touchmove', 'touchend', 'touchcancel'] as const)
+      target!.addEventListener(name, (event) => void ((target as Element).isConnected || box.dispatchEvent(Object.assign(new Event(name), { touches: (event as TouchEvent).touches }))), { signal: touch.signal, passive: true })
+  })
   // (What is taken away while it has the focus may say it lost it first.)
   on(list, 'focusout', () => void (left = window.setTimeout(() => (held = false))))
   on(list, 'focusin', (event) => {
