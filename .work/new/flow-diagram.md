@@ -116,7 +116,7 @@ flowchart|flow chart|process diagram|decision tree|workflow
 ## imports
 | `GlassFlowDiagram` | `glass-flow-diagram` | `data`, `nodes`, `orientation`, `leadsToLabel`, `active`, `empty` |
 ## agents
-- `glass-flow-diagram.tsx` (route): steps are plates in a CSS grid and are there without a script; the ways are SVG, measured from what the grid has made. Places are whole numbers from `align` in `glass-graph.ts` (a step is `SIZE` of them, a way that goes by is one). The lens is Chart's: change it there. It lies over the box that scrolls and not in it, or its pane would be cut; `where` adds how far the box has gone. `useMoves` moves steps and ways on one spring, so a way ends at its step in every frame: do not give the steps a transition of their own. Words cut the lines with a mask, and the heads are drawn past it.
+- `glass-flow-diagram.tsx` (route): steps are plates in a CSS grid and are there without a script; the ways are SVG, measured from what the grid has made. Places are whole numbers from `align` in `glass-graph.ts` (a step is `SIZE` of them, a way that goes by is one). The lens is Chart's: change it there. It lies over the box that scrolls and not in it, or its pane would be cut; `where` adds how far the box has gone. `useMoves` moves steps and ways on one spring, so a way ends at its step in every frame: do not give the steps a transition of their own. `useRide` keeps the lens on a step that is itself on its way; Org Chart takes it from here. Words cut the lines with a mask, and the heads are drawn past it.
 ## index
 export { GlassFlowDiagram, type GlassFlowDiagramProps, type GlassFlowNode, type GlassFlowWay } from './glass-flow-diagram'
 ## shared

@@ -45,8 +45,9 @@ module.exports = async ({ open, ok, settle }) => {
   await to(s.Pack.x, (s.Pack.b + s.Send.t) / 2); await settle(p, 300); ok('between two steps nothing is read', (await glass(p)).length === 0 && (await told(p)).endsWith('null]'))
   // Keys.
   await p.mouse.click(5, 740); await p.keyboard.press('Tab'); await settle(p, 60)
-  const went = []; for (const k of ['Home', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'End', 'ArrowRight', 'PageDown']) { await p.keyboard.press(k); await settle(p, 25); went.push((await text(p)).split('.')[0]) }
+  const went = []; for (const k of ['Home', 'ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft', 'End', 'ArrowRight', 'PageDown']) { await p.keyboard.press(k); await settle(p, 25); went.push((await text(p)).split('.')[0]) }
   ok('arrows, Home, End and Page go from row to row', went.join() === 'Order,In stock?,Pack,In stock?,Order,Send,Send,Reorder', went.join())
+  ok('it is upright for a screen reader too, and the focus is seen round what is seen', (await p.locator(S).getAttribute('aria-orientation')) === 'vertical' && (await p.evaluate(() => getComputedStyle(document.querySelector('#mine .isolate')).outlineStyle)) === 'solid')
   await p.keyboard.press('Escape'); await settle(p, 250); ok('Escape puts the glass away and keeps the focus', (await glass(p)).length === 0 && (await p.evaluate(() => document.activeElement?.getAttribute('role') === 'slider')))
   await p.keyboard.press('ArrowDown'); await settle(p, 60); ok('the next key brings it back', (await glass(p)).length === 1)
   // New data while it is read.
@@ -79,6 +80,7 @@ module.exports = async ({ open, ok, settle }) => {
   ok('the pane stands beside the lens', g[1].left >= g[0].right || g[1].right <= g[0].left, JSON.stringify(g))
   await use({ className: 'w-[760px]', nodes: [{ id: 'Reorder', description: 'By letter' }, { id: 'Pack', description: 'With care' }], active: 'Reorder' }, 400); const sides = [await glass(p)]; await use({ className: 'w-[760px]', nodes: [{ id: 'Reorder', description: 'By letter' }, { id: 'Pack', description: 'With care' }], active: 'Pack' }, 400); sides.push(await glass(p))
   ok('and on the side where no step is', sides.every(([a, b]) => a && b) && (sides[0][0].x - sides[0][1].x) * (sides[1][0].x - sides[1][1].x) < 0 && (sides[0][1].x - sides[0][0].x) * (sides[0][0].x - sides[1][0].x) > 0, JSON.stringify(sides))
+  await use({ nodes: [{ id: 'Pack', description: 'With care' }], active: 'Send' }, 300); ok('no pane where there is nothing to say', (await glass(p)).length === 1)
   await use({ nodes: [{ id: 'Pack', label: 'Wrap it', tone: 'green', kind: 'end', icon: '★', description: 'With care' }, { id: 'In stock?', kind: 'step' }], active: 'Pack', stepLabel: 'Schritt', leadsToLabel: 'Führt zu', descriptionLabel: 'Mehr' }, 200)
   const rows = await p.evaluate(() => [...document.querySelectorAll('#mine table tr')].map((r) => [...r.cells].map((c) => c.textContent).join('|')).join(' / '))
   ok('all of it as a table', rows === 'Schritt|Führt zu|Mehr / Order|In stock?| / In stock?|Wrap it (Yes), Reorder (No)| / Wrap it|Send|With care / Reorder|In stock?| / Send||', rows)
@@ -105,6 +107,7 @@ module.exports = async ({ open, ok, settle }) => {
   ok('the keys take the drawing along, and lens and pane are on the page', v.left > 100 && g.length === 2 && g.every((e) => e.left >= -1 && e.right <= 391), JSON.stringify([v, g]))
   await f.done()
 
+  const n = await open('flow-diagram/Read', { nogl: true, width: 152 }); g = await glass(n); ok('in hardly any place the pane still has words and not letters to a line', g[1].right - g[1].left > 90, JSON.stringify(g)); await n.done()
   await Promise.all([['Long', 390, 'ltr'], ['Long', 320, 'rtl'], ['Basic', 320, 'ltr'], ['Basic', 700, 'rtl'], ['Many', 700, 'ltr']].map(async ([scene, width, dir]) => {
     const q = await open(`flow-diagram/${scene}`, { nogl: true, width, dir }); await settle(q, 300); const d = await drawn(q), page = await q.evaluate(() => document.documentElement.scrollWidth)
     // (In "Many" ways cross words now and then; what stands must not lie on what stands.)
@@ -120,6 +123,9 @@ module.exports = async ({ open, ok, settle }) => {
   await settle(a, 1400); const full = await film(a, more, 1500), [[y0]] = full, end = full.at(-1)[0]
   ok('a new step before it: it goes there over many frames, never past a frame at its end first', end > y0 + 40 && full.filter(([y]) => y > y0 + 4 && y < end - 4).length > 2 && full[1][0] < y0 + (end - y0) * 0.5, `${y0} → ${end}: ${full.slice(0, 5).map(([y]) => y.toFixed(0))}`)
   ok('and the way to it ends at it in every frame', full.slice(1).every(([y, e]) => near(e, y - 3, 1)), JSON.stringify(full.find(([y, e]) => !near(e, y - 3, 1))))
+  await a.evaluate((o) => window.use(o), { active: 'Pack' }); await settle(a, 900)
+  const apart = await a.evaluate(async (o) => { const out = [], t = performance.now(); window.use({ ...o, active: 'Pack' }); while (performance.now() - t < 900) { await new Promise((r) => requestAnimationFrame(r)); const e = [...document.querySelectorAll('#mine [data-step]')].find((e) => e.textContent === 'Pack').getBoundingClientRect(), l = document.querySelector('[data-glass-reading] [data-glass-host]').getBoundingClientRect(); out.push(Math.max(Math.abs(e.y + e.height / 2 - l.y - l.height / 2), Math.abs(e.x + e.width / 2 - l.x - l.width / 2))) } return [Math.max(...out), out.length] }, more)
+  ok('the lens goes along with its step, not a frame behind', apart[0] < 1.5, JSON.stringify(apart)); await film(a, more, 600)
   const half = await film(a, {}, 100), back = await film(a, more, 1200); ok('turned round half way it goes on from there', Math.abs(back[1][0] - half.at(-1)[0]) < (end - y0) * 0.3 && near(back.at(-1)[0], end), `${half.at(-1)[0]} → ${back[1][0]} → ${back.at(-1)[0]}`)
   const jump = await film(z, more, 200); ok('reduced motion: it is there at once', near(jump[2][0], end) , `${jump[2][0]} ${end}`)
   await a.done(); await z.done()
