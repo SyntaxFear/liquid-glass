@@ -247,7 +247,6 @@ export function GlassTreemap({
     layout?.order.forEach((i) => list[groups.length ? tiles[i].group : 0].push(tiles[i].id))
     return list
     // (`inks` is as long as `groups`.)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [layout, tiles, groups])
   const paint = (now: Tracks) => {
     svg.current?.querySelectorAll<SVGElement>('[data-mark]').forEach((path) => {
