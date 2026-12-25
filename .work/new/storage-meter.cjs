@@ -7,6 +7,17 @@ module.exports = async ({ open, ok, settle }) => {
   const D = [['Photos', 40], ['Apps', 20], ['Music', 10]].map(([label, value]) => ({ label, value: value * 1e9 }))
   const parts = [
     async (p, r) => {
+      // A piece keeps its colour for as long as it is there, whoever goes or comes beside it.
+      p = await open('storage-meter/Driven', { nogl: true }); const five = ['A', 'B', 'C', 'D', 'E'].map((label, i) => ({ label, value: (9 - i) * 1e9 })), to = (data) => p.evaluate((data) => window.use({ data, max: 100e9 }), data)
+      const inks = () => p.evaluate(() => { const ink = (e) => getComputedStyle(e).backgroundColor, m = document.querySelector('#mine'); return { bar: [...m.querySelectorAll('[data-storage-part]')].map(ink), names: Object.fromEntries([...m.querySelectorAll('li')].map((l) => [l.children[1].textContent, ink(l.children[0])])) } })
+      await to(five); await settle(p, 900); const was = await inks(); await to(five.filter((x) => x.label !== 'B')); await settle(p, 150); const mid = await inks(); await settle(p, 900); const rest = await inks()
+      ok('one goes: the others keep their colours, on the bar and in the names', say(mid.bar) === say(was.bar) && ['A', 'C', 'D', 'E'].every((k) => mid.names[k] === was.names[k] && rest.names[k] === was.names[k]) && say(rest.bar) === say(was.bar.filter((_, i) => i !== 1)), say([was, mid, rest]))
+      await to(five); await settle(p, 900); r = await inks(); ok('it comes back: five colours', new Set(r.bar).size === 5 && ['A', 'C', 'D', 'E'].every((k) => r.names[k] === was.names[k]), say(r))
+      await to([five[4], five[0], five[2]]); await settle(p, 900); r = await inks(); ok('another order: each keeps its own', ['A', 'C', 'E'].every((k) => r.names[k] === was.names[k]), say(r))
+      const six = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'].map((label, i) => ({ label, value: (9 - i) * 1e9 })); await to(six); await settle(p, 900); await to(six.slice(1)); await settle(p, 100); await to(six); await settle(p, 100); await to(six.slice(2)); await settle(p, 1000); r = await inks(); ok('six at a time, quickly out and in: never two of one colour', new Set(r.bar).size === r.bar.length && r.bar.length === 6, say(r.bar))
+      await to(['1', '2', '3', '4'].map((label) => ({ label, value: 5e9 }))); await settle(p, 1000); r = await inks(); ok('all of them new, as in another language: from the first colour on', say(r.bar) === say(was.bar.slice(0, 4)), say(r.bar)); await p.done()
+    },
+    async (p, r) => {
       p = await open('storage-meter/Driven', { nogl: true })
       const use = async (o, ms = 900) => { await p.evaluate((o) => window.use(o), o); await settle(p, ms); return read(p) }
       r = await use({ data: D, max: 100e9 }); ok('name, words and range', r.name === 'iPhone' && r.text === '70 GB of 100 GB' && r.now === 70e9 && r.max === 100e9, say(r)); ok('the names, their sizes and what is left', say(r.names) === say(['Photos 40 GB', 'Apps 20 GB', 'Music 10 GB', 'Free 30 GB']), say(r.names))

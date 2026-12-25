@@ -19,7 +19,7 @@ What a disk is full of. Progress has one length and no names; a Donut Chart has 
 | the role, the name, the value | UI SDK's `Meter`, `MeterLabel` |
 
 Glass: the tube alone. Nothing is pressed, so there is no hover, press or focus.
-Open, and decided: more than six pieces without a colour of their own become six and "Other", since a seventh colour would be one of the six again (Chart's rule). Every piece that is something is at least 3 px. The room that is left is in the legend with the colour of the track. Too much fills the bar, and the figures say so. A piece that is taken out of `data` runs together before it goes; one that comes grows. The bar runs from the left in every language, as Progress does. Phone: the names wrap. Reduced motion: at once. No WebGL2: the same bar in CSS.
+Open, and decided: more than six pieces without a colour of their own become six and "Other", since a seventh colour would be one of the six again (Chart's rule). Every piece that is something is at least 3 px. The room that is left is in the legend with the colour of the track. Too much fills the bar, and the figures say so. A piece that is taken out of `data` runs together before it goes; one that comes grows. A piece keeps its colour for as long as it is there; a new one takes the first that is free. The bar runs from the left in every language, as Progress does. Phone: the names wrap. Reduced motion: at once. No WebGL2: the same bar in CSS.
 ## page
 ```ts
 {
@@ -68,7 +68,7 @@ Open, and decided: more than six pieces without a colour of their own become six
       },
       {
         type: 'p',
-        text: 'Values are bytes. The colours are Chart\'s six, in the order of `data`: put the largest first. Whatever comes after the sixth is put together as "Other", because a colour that came round again would say that two are one. Give an item a `tone` or a `color` and it always stands for itself.',
+        text: 'Values are bytes. The colours are Chart\'s six, in the order of `data`: put the largest first. Whatever comes after the sixth is put together as "Other", because a colour that came round again would say that two are one. A piece keeps its colour while others go and come. Give an item a `tone` or a `color` and it has that one for good, and always stands for itself.',
       },
       h('Examples'),
       { type: 'demo', id: 'glass-storage-meter-seats', title: 'Seats, not bytes' },

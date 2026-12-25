@@ -9,8 +9,8 @@
 //   />
 //   <GlassStorageMeter label="Seats" max={40} data={plans} format={(seats) => `${seats} seats`} />
 //
-// Values are bytes unless `format` says otherwise. The bar is Progress', the colours are Chart's six; what comes
-// after the sixth is put together as "Other", in grey. Its names and sizes stand under it, and the room that is left
+// Values are bytes unless `format` says otherwise. The bar is Progress', the colours are Chart's six, and a piece keeps
+// its own while others go and come; what comes after the sixth is put together as "Other", in grey. Its names and sizes stand under it, and the room that is left
 // after them. Each piece runs to its new length on Progress' spring. What is there can be seen, however small it is
 // beside the rest; more than there is room for fills the bar, and is still written as it is.
 // For parts of a whole that has no limit take GlassDonutChart, for a single reading GlassGauge or GlassBattery.
@@ -78,14 +78,16 @@ const LEAST = 3
 const USUAL = 448
 
 type Part = { key: string; label: string; value: number; ink: Ink }
+/** One that has no colour of its own yet. */
+type Raw = Omit<Part, 'ink'> & { ink?: Ink }
 
 /** What is drawn and named: the first six (and every one with a colour of its own), then the rest as one. */
-function partsOf(data: readonly GlassStorageMeterItem[], restLabel: string): Part[] {
+function partsOf(data: readonly GlassStorageMeterItem[], restLabel: string): Raw[] {
   const real = (value: number) => (value > 0 ? value : 0)
   const own = ({ tone, color }: GlassStorageMeterItem) => !!(tone || color)
   let plain = 0
   const seen = new Map<string, number>()
-  const parts: Part[] = []
+  const parts: Raw[] = []
   let rest = 0
   const many = data.filter((item) => !own(item)).length > 6
   for (const item of data) {
@@ -96,7 +98,7 @@ function partsOf(data: readonly GlassStorageMeterItem[], restLabel: string): Par
     }
     const nth = (seen.get(item.label) ?? 0) + 1
     seen.set(item.label, nth)
-    parts.push({ key: `${item.label} ${nth}`, label: item.label, value: real(item.value), ink: inkOf(item, at) })
+    parts.push({ key: `${item.label} ${nth}`, label: item.label, value: real(item.value), ink: own(item) ? inkOf(item, 0) : undefined })
   }
   if (many) parts.push({ key: 'rest', label: restLabel, value: rest, ink: inkOf({ tone: 'neutral' }, 0) })
   return parts
@@ -122,7 +124,7 @@ function layout(shares: number[], width: number, stays: (i: number) => boolean =
 }
 
 /** The parts with those that have just gone, empty, until they have run together. */
-function useGoing(parts: Part[]) {
+function useGoing(parts: Raw[]) {
   const [was, setWas] = useState(parts)
   const keys = parts.map(({ key }) => key)
   const all = [...parts]
@@ -137,6 +139,36 @@ function useGoing(parts: Part[]) {
     return () => clearTimeout(timer)
   }, [keys.join('\n'), going])
   return all
+}
+
+/**
+ * A piece keeps its colour for as long as it is there, whoever goes or comes beside it; a new one has the first of
+ * the six that is free, also of the one that is just running together, if there is such a one.
+ */
+function useInks(all: Raw[], here: Set<string>): Part[] {
+  const [held, hold] = useState<ReadonlyMap<string, number>>(() => new Map())
+  const plain = all.filter(({ ink }) => !ink).map(({ key }) => key)
+  const stay = plain.filter((key) => here.has(key))
+  const now = new Map<string, number>()
+  // (All of them new, as in another language: from the first colour on.)
+  if (stay.some((key) => held.has(key))) {
+    for (const key of stay) {
+      const at = held.get(key)
+      if (at !== undefined && ![...now.values()].includes(at)) now.set(key, at)
+    }
+  }
+  const taken = new Set(now.values())
+  const going = new Set(now.size ? plain.filter((key) => !here.has(key)).map((key) => held.get(key)) : [])
+  for (const key of stay) {
+    if (now.has(key)) continue
+    const free = [0, 1, 2, 3, 4, 5].filter((at) => !taken.has(at))
+    const at = free.find((at) => !going.has(at)) ?? free[0]
+    taken.add(at)
+    now.set(key, at)
+  }
+  for (const key of plain) if (!here.has(key)) now.set(key, held.get(key) ?? 0)
+  if (now.size !== held.size || [...now].some(([key, at]) => held.get(key) !== at)) hold(now)
+  return all.map((part) => ({ ...part, ink: part.ink ?? inkOf({}, now.get(part.key)!) }))
 }
 
 type BarProps = { parts: Part[]; shares: number[]; width: number; thick: number }
@@ -248,7 +280,8 @@ export function GlassStorageMeter({
   const [bar, { width }] = useElementSize<HTMLSpanElement>()
   const none = !(max > 0) || !Number.isFinite(max)
   const parts = partsOf(data, restLabel)
-  const all = useGoing(parts)
+  const here = new Set(parts.map(({ key }) => key))
+  const all = useInks(useGoing(parts), here)
   const say = format ?? ((value: number) => formatFileSize(value, locale))
   const used = parts.reduce((sum, { value }) => sum + value, 0)
   // (More than there is room for: they share the bar among themselves.)
@@ -277,7 +310,7 @@ export function GlassStorageMeter({
       </Meter>
       {legend && !none && (
         <ul className="flex flex-wrap gap-x-5 gap-y-1 px-1 text-[13px] leading-5">
-          {parts.map((part) => (
+          {all.filter(({ key }) => here.has(key)).map((part) => (
             <Name key={part.key} label={part.label} size={say(part.value)} ink={part.ink} />
           ))}
           {freeLabel !== null && <Name label={freeLabel} size={say(Math.max(0, max - used))} />}
