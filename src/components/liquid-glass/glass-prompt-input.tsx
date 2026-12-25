@@ -572,7 +572,7 @@ export function GlassPromptInput<Result = unknown>({
                 onCancel={() => field.setValue(spoken.current.before)}
                 onSend={read}
                 // (Around the middle of its place in the row, which grows with the page's letters; it does not.)
-                className={`absolute! end-[calc(4.375rem-20px)] bottom-[calc(1.625rem-20px)] w-[calc(100%-4.75rem+20px)] group-has-[textarea:disabled]/glass:opacity-100!`}
+                className={`absolute! end-[calc(4.375rem-20px)] bottom-[calc(1.625rem-20px)] w-[calc(100%-4.75rem+20px)] group-has-[textarea:disabled]/input:opacity-100!`}
               />
             )}
           </span>
@@ -588,7 +588,7 @@ export function GlassPromptInput<Result = unknown>({
           // (The second click of a double one on Send is not a press on the Stop that has come in its place.)
           onClick={(event: MouseEvent) => (stops ? event.detail < 2 && onStop?.() : send())}
           // (The blue of a tool that is on: two of them would stand in one row.)
-          className={`group-has-[textarea:disabled]/glass:opacity-100! aria-busy:opacity-100! ${stops ? '' : 'bg-[#1e6ef4]!'}`}
+          className={`group-has-[textarea:disabled]/input:opacity-100! aria-busy:opacity-100! ${stops ? '' : 'bg-[#1e6ef4]!'}`}
         >
           {stops ? (
             <span key="stop" aria-hidden className="block size-3 rounded-[3px] bg-current" />

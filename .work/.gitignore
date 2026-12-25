@@ -6,3 +6,10 @@ out/every/
 gallery/dist/
 *.png
 deps/lint/kit/
+out/*/lab-*/
+out/*/scenes-*/
+out/full-*.txt
+out/build3.log
+out/docs3/
+out/g1/
+out/judge-*/
