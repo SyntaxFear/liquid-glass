@@ -616,6 +616,34 @@ export function useAnswers<T>(value: T | undefined, now: () => T, put: (waits: b
   }
 }
 
+/**
+ * A value as it is seen and as the next change starts from (`now`, before a render does): yours, but for the moment between
+ * what was done to it here and your answer, which may come late, and back to yours where you refuse. For a list or a choice
+ * that is changed twice before it is answered once; `useValue` is for the rest.
+ */
+export function useHeld<T>(given: T | undefined, first: T, onChange?: (value: T) => void) {
+  const [seen, setSeen] = useState(given === undefined ? first : given)
+  const now = useRef(seen)
+  const tell = useAnswers(
+    given,
+    () => now.current,
+    () => {
+      if (given === undefined) return
+      now.current = given
+      setSeen(given)
+    },
+  )
+  const latest = useRef({ tell, onChange })
+  latest.current = { tell, onChange }
+  const change = useCallback((next: T) => {
+    now.current = next
+    setSeen(next)
+    latest.current.tell(next)
+    latest.current.onChange?.(next)
+  }, [])
+  return [seen, change, now] as const
+}
+
 type OnInput<E> = DOMAttributes<E>['onInput']
 /**
  * The text of a field while a letter is on its way. UI SDK hears of a letter at the field itself, React only
