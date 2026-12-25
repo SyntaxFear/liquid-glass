@@ -1,0 +1,14 @@
+FAIL next-base-nova-whole (kept: /tmp/ins3/next-base-nova-whole)
+     2 wrong: next dev /t/27: console: A tree hydrated with other attributes ... <Page> <main> ... <div className="isolate fl..." style={{gap:16, ...}} data-slot="tree-group" role="group" id="ui-sdk-_R_..." ...> <svg> <TreeItem value="mateo" label="Mateo
+PASS next-base-nova-single (17 s, 23 files, 15 demos)
+PASS vite-base-nova-whole (6 s, 282 files, 225 demos)
+PASS vite-base-nova-single (3 s, 23 files, 15 demos)
+FAIL next-ago-base-nova-whole (kept: /tmp/ins3/next-ago-base-nova-whole)
+     2 wrong: next dev /t/27: console: A tree hydrated with other attributes ... <Page> <main> ... <div className="isolate fl..." style={{gap:16, ...}} data-slot="tree-group" role="group" id="ui-sdk-_R_..." ...> <svg> <TreeItem value="mateo" label="Mateo
+FAIL vite-ago-base-nova-whole (kept: /tmp/ins3/vite-ago-base-nova-whole)
+     2 wrong: components/liquid-glass/glass-org-chart.tsx is not ours
+PASS next-new-york-whole (120 s, 282 files, 225 demos)
+PASS next-new-york-single (17 s, 23 files, 15 demos)
+PASS vite-new-york-whole (7 s, 282 files, 225 demos)
+PASS vite-new-york-single (4 s, 23 files, 15 demos)
+g1: FAILED

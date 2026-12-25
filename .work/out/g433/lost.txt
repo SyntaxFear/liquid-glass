@@ -1,0 +1,15 @@
+PASS dropdown-menu: seen after a lost context contexts 1, choices 4, opacity 1
+PASS select: seen after a lost context contexts 1, choices 4, opacity 1
+PASS popover: seen after a lost context contexts 1, choices 3, opacity 1
+CONSOLE warning [liquid-glass] the frosted surface failed to compile undefined
+PASS menubar: seen after a lost context contexts 1, choices 8, opacity 1
+PASS menu: seen after a lost context contexts 1, choices 5, opacity 1
+PASS navigation-menu: seen after a lost context contexts 1, choices 5, opacity 1
+PASS date-picker: seen after a lost context contexts 1, choices 49, opacity 1
+PASS time-picker: seen after a lost context contexts 1, choices 49, opacity 1
+PASS color-picker: seen after a lost context contexts 1, choices 13, opacity 1
+PASS phone-input: seen after a lost context contexts 1, choices 245, opacity 1
+PASS split-button: seen after a lost context contexts 1, choices 3, opacity 1
+PASS combobox: seen after a lost context contexts 1, choices 10, opacity 1
+PASS popconfirm: seen after a lost context contexts 1, choices 2, opacity 1
+ALL PASS

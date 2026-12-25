@@ -1,0 +1,239 @@
+(A piece does not even parse: tsc looks at no types before that is mended.)
+page                   installs                       hero+usage  examples  kit
+accordion              accordion                      PASS        -         PASS      PASS
+action-bar             action-bar checkbox hi/core-f  PASS        PASS      PASS      PASS
+action-button          action-button hi/core-free-ic  PASS        PASS      PASS      PASS
+activity-feed          activity-feed chip hi/core-fr  PASS        PASS      PASS      PASS
+address-input          address-input                  PASS        PASS      PASS      PASS
+ai                     (names none: the whole kit)    -           -         FAIL 1    FAIL
+    kit: components/liquid-glass/glass-gradient-picker.tsx TS1501 (Next.js) This regular expression flag is only available when targeting 'es2018' or later.
+alert                  alert card                     PASS        PASS      PASS      PASS
+analog-clock           analog-clock                   PASS        PASS      PASS      PASS
+app-switcher           app-switcher hi/core-free-ico  PASS        PASS      PASS      PASS
+aspect-ratio           aspect-ratio                   PASS        PASS      PASS      PASS
+attachment             attachment                     PASS        PASS      PASS      PASS
+audio-player           audio-player                   PASS        PASS      PASS      PASS
+avatar                 avatar                         PASS        PASS      PASS      PASS
+avatar-group           avatar-group                   PASS        PASS      PASS      PASS
+back-to-top            back-to-top seat-picker        PASS        PASS      PASS      PASS
+badge                  badge                          PASS        PASS      PASS      PASS
+banner                 banner button seat-picker      PASS        PASS      PASS      PASS
+barcode-scanner        barcode-scanner qr-code barco  PASS        PASS      PASS      PASS
+battery                battery button                 PASS        PASS      PASS      PASS
+bento-grid             bento-grid chart progress-cir  PASS        PASS      PASS      PASS
+booking-slots          booking-slots                  PASS        PASS      PASS      PASS
+breadcrumb             breadcrumb hi/core-free-icons  PASS        PASS      PASS      PASS
+browser-tabs           browser-tabs hi/core-free-ico  PASS        PASS      PASS      PASS
+button                 button card hi/core-free-icon  PASS        PASS      PASS      PASS
+button-group           button-group menu hi/core-fre  PASS        PASS      PASS      PASS
+calculator             calculator                     PASS        PASS      PASS      PASS
+calendar               calendar                       PASS        PASS      PASS      PASS
+call-controls          call-controls empty-state      PASS        PASS      PASS      PASS
+candlestick-chart      candlestick-chart              PASS        PASS      PASS      PASS
+card                   card scroll-area hi/core-free  PASS        PASS      PASS      PASS
+card-input             card-input field               PASS        PASS      PASS      PASS
+card-stack             card-stack                     PASS        PASS      PASS      PASS
+cascader               cascader field                 PASS        PASS      PASS      PASS
+chart                  chart                          PASS        PASS      PASS      PASS
+checkbox               checkbox                       PASS        PASS      PASS      PASS
+chip                   chip                           PASS        PASS      PASS      PASS
+choice-card            choice-card                    PASS        PASS      PASS      PASS
+code-block             code-block                     PASS        PASS      PASS      PASS
+code-editor            code-editor                    PASS        PASS      PASS      PASS
+collapsible            collapsible card separator     PASS        PASS      PASS      PASS
+color-picker           color-picker field             PASS        PASS      PASS      PASS
+combobox               combobox field                 PASS        PASS      PASS      PASS
+command                command hi/core-free-icons hi  PASS        PASS      PASS      PASS
+comment-thread         comment-thread chip            FAIL 1      PASS      PASS      FAIL
+    page3: TS2741 Property 'comments' is missing in type '{ labels: { write: string; send: string; cancel: string; save: string; reply: string; like: string; to: string; replies: (n: number) => string; }; }' but required in type '{ comments: readonly GlassComment[]; onSe
+compare-slider         compare-slider                 PASS        PASS      PASS      PASS
+components             (names none: the whole kit)    -           -         FAIL 1    FAIL
+    kit: components/liquid-glass/glass-gradient-picker.tsx TS1501 (Next.js) This regular expression flag is only available when targeting 'es2018' or later.
+confetti               confetti button progress-circ  PASS        PASS      PASS      PASS
+context-menu           context-menu hi/core-free-ico  PASS        PASS      PASS      PASS
+control-center         control-center hi/core-free-i  PASS        PASS      PASS      PASS
+cookie-consent         cookie-consent button          PASS        PASS      PASS      PASS
+copy-button            copy-button                    PASS        PASS      PASS      PASS
+country-picker         country-picker field           PASS        PASS      PASS      PASS
+coupon                 coupon                         PASS        PASS      PASS      PASS
+data-table             data-table chip hi/core-free-  PASS        PASS      PASS      PASS
+date-picker            date-picker field              PASS        PASS      PASS      PASS
+date-range-picker      date-range-picker field        PASS        PASS      PASS      PASS
+date-reel              date-reel button               PASS        -         PASS      PASS
+description-list       description-list               PASS        PASS      PASS      PASS
+dialog                 dialog checkbox menu hi/core-  PASS        -         PASS      PASS
+dock                   dock hi/core-free-icons hi/re  PASS        PASS      PASS      PASS
+download-button        download-button                PASS        PASS      PASS      PASS
+drawing-canvas         drawing-canvas                 PASS        PASS      PASS      PASS
+dropdown-menu          dropdown-menu button-group hi  PASS        -         PASS      PASS
+duration-picker        duration-picker button card    PASS        PASS      PASS      PASS
+dynamic-island         dynamic-island button hi/core  PASS        PASS      PASS      PASS
+editable-text          editable-text                  PASS        PASS      PASS      PASS
+emoji-picker           emoji-picker                   PASS        PASS      PASS      PASS
+empty-state            empty-state                    PASS        PASS      PASS      PASS
+equalizer              equalizer                      PASS        PASS      PASS      PASS
+event-calendar         event-calendar                 PASS        PASS      PASS      PASS
+field                  field button                   PASS        PASS      PASS      PASS
+file-upload            file-upload                    PASS        PASS      PASS      PASS
+filters                filters data-table hi/core-fr  PASS        PASS      PASS      PASS
+flip-card              flip-card                      PASS        PASS      PASS      PASS
+flip-clock             flip-clock                     PASS        PASS      PASS      PASS
+floating-action-button floating-action-button card h  PASS        PASS      PASS      PASS
+floating-window        floating-window slider         PASS        PASS      PASS      PASS
+flow-diagram           flow-diagram                   PASS        PASS      PASS      PASS
+follow-button          follow-button                  PASS        PASS      PASS      PASS
+font-picker            font-picker field              PASS        PASS      PASS      PASS
+footer                 footer native-select hi/core-  PASS        PASS      PASS      PASS
+form                   form                           PASS        PASS      PASS      PASS
+funnel-chart           funnel-chart                   PASS        PASS      PASS      PASS
+gantt-chart            gantt-chart                    PASS        PASS      PASS      PASS
+gauge                  gauge toggle-group             PASS        PASS      PASS      PASS
+gradient-picker        gradient-picker field          PASS        PASS      FAIL 1    FAIL
+    kit: components/liquid-glass/glass-gradient-picker.tsx TS1501 (Next.js) This regular expression flag is only available when targeting 'es2018' or later.
+heatmap                heatmap                        PASS        PASS      PASS      PASS
+hold-button            hold-button hi/core-free-icon  PASS        PASS      PASS      PASS
+hotspot                hotspot popover                PASS        PASS      PASS      PASS
+hover-card             hover-card avatar              PASS        PASS      PASS      PASS
+icon-picker            icon-picker hi/core-free-icon  PASS        PASS      PASS      PASS
+image-cropper          image-cropper                  PASS        PASS      PASS      PASS
+input                  input button hi/core-free-ico  PASS        -         PASS      PASS
+input-group            input-group                    PASS        PASS      PASS      PASS
+installation           liquid-glass                   PASS        -         FAIL 1    FAIL
+    kit: components/liquid-glass/glass-gradient-picker.tsx TS1501 (Next.js) This regular expression flag is only available when targeting 'es2018' or later.
+introduction           (names none: the whole kit)    -           -         FAIL 1    FAIL
+    kit: components/liquid-glass/glass-gradient-picker.tsx TS1501 (Next.js) This regular expression flag is only available when targeting 'es2018' or later.
+item                   item avatar status-dot hi/cor  PASS        PASS      PASS      PASS
+joystick               joystick                       PASS        PASS      PASS      PASS
+json-viewer            json-viewer                    PASS        PASS      PASS      PASS
+kanban                 kanban                         PASS        PASS      PASS      PASS
+kbd                    kbd card                       PASS        PASS      PASS      PASS
+knob                   knob                           PASS        PASS      PASS      PASS
+language-switcher      language-switcher              PASS        PASS      PASS      PASS
+layout                 liquid-glass hi/core-free-ico  FAIL 1      -         FAIL 1    FAIL
+    kit: components/liquid-glass/glass-gradient-picker.tsx TS1501 (Next.js) This regular expression flag is only available when targeting 'es2018' or later.
+leaderboard            leaderboard                    FAIL 1      PASS      PASS      FAIL
+    page3: TS2741 Property 'items' is missing in type '{ labels: { me: string; place: (n: number) => string; up: (n: number) => string; down: (n: number) => string; same: string; noScore: string; empty: string; }; }' but required in type '{ items: readonly GlassLeaderboa
+lightbox               lightbox                       PASS        PASS      PASS      PASS
+like-button            like-button                    PASS        PASS      PASS      PASS
+listbox                listbox hi/core-free-icons hi  PASS        PASS      PASS      PASS
+lock-screen            lock-screen avatar item        PASS        -         PASS      PASS
+lyrics                 lyrics audio-player            PASS        PASS      PASS      PASS
+magnifier              magnifier                      PASS        PASS      PASS      PASS
+marker                 marker avatar message          PASS        PASS      PASS      PASS
+marquee                marquee hi/core-free-icons hi  PASS        PASS      PASS      PASS
+masked-input           masked-input field             PASS        PASS      PASS      PASS
+masonry-grid           masonry-grid card              PASS        PASS      PASS      PASS
+mcp                    (names none: the whole kit)    -           -         FAIL 1    FAIL
+    kit: components/liquid-glass/glass-gradient-picker.tsx TS1501 (Next.js) This regular expression flag is only available when targeting 'es2018' or later.
+menu                   menu button-group hi/core-fre  PASS        -         PASS      PASS
+menubar                menubar                        PASS        PASS      PASS      PASS
+message                message avatar copy-button hi  PASS        PASS      PASS      PASS
+message-scroller       message-scroller avatar messa  PASS        PASS      PASS      PASS
+month-picker           month-picker field             PASS        PASS      PASS      PASS
+multi-select           multi-select field             PASS        PASS      PASS      PASS
+native-select          native-select field            PASS        PASS      PASS      PASS
+navbar                 navbar hi/core-free-icons hi/  PASS        PASS      PASS      PASS
+navigation-menu        navigation-menu hi/core-free-  PASS        PASS      PASS      PASS
+notification-center    notification-center hi/core-f  PASS        PASS      PASS      PASS
+number-input           number-input field             PASS        PASS      PASS      PASS
+number-keypad          number-keypad otp-input        PASS        PASS      PASS      PASS
+number-ticker          number-ticker button           PASS        PASS      PASS      PASS
+onboarding-checklist   onboarding-checklist           PASS        PASS      PASS      PASS
+org-chart              org-chart                      PASS        PASS      PASS      PASS
+otp-input              otp-input                      PASS        PASS      PASS      PASS
+page-header            page-header button seat-picke  PASS        PASS      PASS      PASS
+pagination             pagination                     PASS        PASS      PASS      PASS
+password-input         password-input field           PASS        PASS      PASS      PASS
+phone-input            phone-input field              PASS        PASS      PASS      PASS
+playlist               playlist                       PASS        PASS      PASS      PASS
+poll                   poll                           PASS        PASS      PASS      PASS
+popconfirm             popconfirm hi/core-free-icons  PASS        PASS      PASS      PASS
+popover                popover hi/core-free-icons hi  PASS        -         PASS      PASS
+pricing-table          pricing-table                  PASS        PASS      PASS      PASS
+product-card           product-card toggle hi/core-f  PASS        PASS      PASS      PASS
+progress               progress button                PASS        PASS      PASS      PASS
+progress-circle        progress-circle button         PASS        PASS      PASS      PASS
+prompt-input           prompt-input message hi/core-  PASS        PASS      PASS      PASS
+prompts                (names none: the whole kit)    -           -         FAIL 1    FAIL
+    kit: components/liquid-glass/glass-gradient-picker.tsx TS1501 (Next.js) This regular expression flag is only available when targeting 'es2018' or later.
+qr-code                qr-code card                   PASS        PASS      PASS      PASS
+questionnaire          questionnaire                  PASS        PASS      PASS      PASS
+quick-look             quick-look                     PASS        PASS      PASS      PASS
+radar-chart            radar-chart                    PASS        PASS      PASS      PASS
+radial-menu            radial-menu hi/core-free-icon  PASS        PASS      PASS      PASS
+radio-group            radio-group                    PASS        PASS      PASS      PASS
+rating                 rating                         PASS        PASS      PASS      PASS
+receipt                receipt                        PASS        PASS      PASS      PASS
+resizable-panels       resizable-panels listbox scro  PASS        PASS      PASS      PASS
+result-page            result-page description-list   PASS        PASS      PASS      PASS
+rich-text-editor       rich-text-editor field         PASS        PASS      PASS      PASS
+sankey-chart           sankey-chart                   PASS        PASS      PASS      PASS
+scatter-plot           scatter-plot                   PASS        PASS      PASS      PASS
+scroll-area            scroll-area avatar card        PASS        PASS      PASS      PASS
+scroll-progress        scroll-progress seat-picker    PASS        PASS      PASS      PASS
+search                 search hi/core-free-icons hi/  PASS        -         PASS      PASS
+seat-picker            seat-picker button card        PASS        PASS      PASS      PASS
+select                 select                         PASS        -         PASS      PASS
+separator              separator button               PASS        PASS      PASS      PASS
+share-sheet            share-sheet hi/core-free-icon  PASS        PASS      PASS      PASS
+sheet                  sheet switch hi/core-free-ico  PASS        PASS      PASS      PASS
+shopping-cart          shopping-cart                  FAIL 1      PASS      PASS      FAIL
+    page1: TS2345 Argument of type '(all: ({ id: string; title: string; price: number; quantity: number; max?: undefined; } | { quantity?: undefined; id: string; title: string; price: number; max: number; })[]) => ({ id: string; title: string; price: number; quantity: nu
+shortcut-recorder      shortcut-recorder field        PASS        PASS      PASS      PASS
+sidebar                sidebar avatar hi/core-free-i  PASS        PASS      PASS      PASS
+sign-in-buttons        sign-in-buttons card hi/core-  PASS        PASS      PASS      PASS
+signature-pad          signature-pad                  PASS        PASS      PASS      PASS
+skeleton               skeleton avatar button card    PASS        PASS      PASS      PASS
+slide-to-confirm       slide-to-confirm hi/core-free  PASS        PASS      PASS      PASS
+slider                 slider                         PASS        PASS      PASS      PASS
+sortable-list          sortable-list hi/core-free-ic  PASS        PASS      PASS      PASS
+spinner                spinner button card            PASS        PASS      PASS      PASS
+split-button           split-button hi/core-free-ico  PASS        PASS      PASS      PASS
+spotlight-card         spotlight-card hi/core-free-i  PASS        PASS      PASS      PASS
+stat                   stat chart tabs                PASS        PASS      PASS      PASS
+status-dot             status-dot card                PASS        PASS      PASS      PASS
+stepper                stepper                        PASS        PASS      PASS      PASS
+stopwatch              stopwatch                      PASS        PASS      PASS      PASS
+storage-meter          storage-meter                  PASS        PASS      PASS      PASS
+story-viewer           story-viewer                   PASS        PASS      PASS      PASS
+sweep                  sweep action-button button sl  PASS        -         PASS      PASS
+switch                 switch                         PASS        PASS      PASS      PASS
+tab-bar                tab-bar hi/core-free-icons hi  PASS        -         PASS      PASS
+table                  table chip                     PASS        PASS      PASS      PASS
+table-of-contents      table-of-contents              PASS        PASS      PASS      PASS
+tabs                   tabs hi/core-free-icons hi/re  PASS        PASS      PASS      PASS
+tags-input             tags-input field               PASS        PASS      PASS      PASS
+testimonial            testimonial                    PASS        PASS      PASS      PASS
+textarea               textarea button field          PASS        PASS      PASS      PASS
+theme-switcher         theme-switcher sweep           PASS        PASS      PASS      PASS
+ticket                 ticket                         PASS        PASS      PASS      PASS
+tilt-card              tilt-card hi/core-free-icons   PASS        PASS      PASS      PASS
+time-picker            time-picker field              PASS        PASS      PASS      PASS
+time-zone-picker       time-zone-picker field         PASS        PASS      PASS      PASS
+timeline               timeline hi/core-free-icons h  PASS        PASS      PASS      PASS
+toast                  toast hi/core-free-icons hi/r  PASS        -         PASS      PASS
+toggle                 toggle hi/core-free-icons hi/  PASS        PASS      PASS      PASS
+toggle-group           toggle-group hi/core-free-ico  PASS        PASS      PASS      PASS
+toolbar                toolbar hi/core-free-icons hi  PASS        PASS      PASS      PASS
+tooltip                tooltip hi/core-free-icons hi  PASS        PASS      PASS      PASS
+top-loading-bar        top-loading-bar button         PASS        PASS      PASS      PASS
+tour                   tour avatar chip item scroll-  PASS        PASS      PASS      PASS
+trace                  trace message                  PASS        PASS      PASS      PASS
+transfer-list          transfer-list                  PASS        PASS      PASS      PASS
+tree-table             tree-table                     PASS        PASS      PASS      PASS
+tree-view              tree-view hi/core-free-icons   PASS        PASS      PASS      PASS
+treemap                treemap                        PASS        PASS      PASS      PASS
+typography             typography                     PASS        PASS      PASS      PASS
+user-menu              user-menu hi/core-free-icons   PASS        PASS      PASS      PASS
+video-player           video-player                   PASS        PASS      PASS      PASS
+viewer-360             viewer-360                     PASS        PASS      PASS      PASS
+virtual-keyboard       virtual-keyboard field textar  PASS        PASS      PASS      PASS
+virtual-list           virtual-list avatar item       PASS        PASS      PASS      PASS
+voice-input            voice-input audio-player inpu  PASS        PASS      PASS      PASS
+weather-card           weather-card                   PASS        PASS      PASS      PASS
+wheel-picker           wheel-picker button            PASS        PASS      PASS      PASS
+word-cloud             word-cloud                     PASS        PASS      PASS      PASS
+workspace-switcher     workspace-switcher             PASS        PASS      PASS      PASS
+world-clock            world-clock                    PASS        PASS      PASS      PASS
+xy-pad                 xy-pad                         PASS        PASS      PASS      PASS
+docs3: 214 pages PASS, 11 FAIL, 817 pieces of code, 23 s

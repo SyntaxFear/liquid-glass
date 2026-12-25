@@ -1,0 +1,18 @@
+PASS the wheel over its button moves the chat 120,0
+PASS the bars of a two second sound stand up 32
+PASS press File, go on to View and let go over Notes notes 0
+PASS within one menu it runs once open 0
+PASS and a click on it still goes to the end 
+PASS one that is off does nothing  1
+PASS two clicks run it once new
+PASS a compact row stands on one line, the last one too [[65.5,65.5,65.5,65.5,65.5],[101.5,101.5,101.5,101.5,101.5]]
+PASS half typed: the right words at once Finish the date and the time.|Finish the date and the time.
+PASS an empty reel stands at now [["Dec","oklch(0.556 0 none)"],["28","oklch(0.556 0 none)"],["2026","oklch(0.556 0 none)"],["11","oklch(0.556 0 none)"],["00","oklch(0.556 0 none)"],["PM","oklch(0.556 0 none)"]]
+PASS chosen, it is in full ink oklch(0.205 0 none) oklch(0.556 0 none) 2026-12-27T23:00
+PASS and says what the wheels show 2026-12-27T23:00
+PASS emptied, it is quiet again [["Dec","oklch(0.556 0 none)"],["27","oklch(0.556 0 none)"],["2026","oklch(0.556 0 none)"],["11","oklch(0.556 0 none)"],["00","oklch(0.556 0 none)"],["PM","oklch(0.556 0 none)"]]
+PASS refused, the focus is on Delete again BUTTON  Delete
+PASS agreed, it is on the checkbox in the header INPUT head Select all
+PASS the arrow keys are told of where they move it (390) 0
+PASS the arrow keys are told of where they move it (900) 1
+ALL PASS
