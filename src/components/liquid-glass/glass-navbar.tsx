@@ -284,7 +284,7 @@ export function GlassNavbar({ children, variant = 'pill', hideOnScroll = false, 
         className="relative [transition:translate_.25s_cubic-bezier(0.2,0.8,0.2,1)] motion-safe:data-away:not-has-[:focus-visible,[aria-expanded=true]]:-translate-y-[calc(100%+2.5rem)] motion-reduce:[transition:opacity_.15s_ease-out] motion-reduce:data-away:not-has-[:focus-visible,[aria-expanded=true]]:opacity-0"
       >
         {skipTo !== null && (
-          <a href={skipTo} onClick={() => goPast(skipTo)} className={`absolute start-2 top-2 z-10 flex h-10 items-center rounded-full px-4 text-sm font-semibold not-focus:sr-only ${TONE.neutral.solid} ${FOCUS_INSIDE}`}>
+          <a href={skipTo} onClick={() => goPast(skipTo)} className={`absolute start-2 top-2 z-10 flex h-10 items-center rounded-full px-4 text-sm font-semibold not-focus-visible:sr-only ${TONE.neutral.solid} ${FOCUS_INSIDE}`}>
             {skipLabel}
           </a>
         )}

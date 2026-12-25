@@ -1025,8 +1025,8 @@ export function GlassCarouselSlides({ children, className = '', contentClassName
     grown.observe(content, { childList: true, subtree: true })
     // (An observer is told once as it starts to watch, of the size the slides are first pictured at: that one is nothing new.)
     const sizeOf = () => {
-      const r = viewport.getBoundingClientRect()
-      return `${r.width} ${r.height}`
+      // (As it is laid out: a pane on its way in is seen smaller, and no observer is told when it has grown.)
+      return `${viewport.clientWidth} ${viewport.clientHeight}`
     }
     let size = sizeOf()
     const sized = new ResizeObserver(() => {
