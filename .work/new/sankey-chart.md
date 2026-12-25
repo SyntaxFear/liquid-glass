@@ -127,7 +127,6 @@ export { GlassSankeyChart, type GlassSankeyChartProps, type GlassSankeyFlow, typ
 ## shared
 Made on this branch in commits that begin with "Shared:". It also stands on what `new100/w2-charts` changed in `glass-chart.tsx` (that branch is merged into this one).
 - `glass-funnel-chart.tsx`: the way it writes a share is a hook of its own, `export function usePercent(locale)`. Nothing else changes.
-- `glass-chart.tsx`: `const DRAW` → `export const DRAW`.
 - New, and part of this component: `glass-graph.ts`.
 ## edges
 - The value: `active` refused, 80 ms late, a name that is not there, given at first: tested.
