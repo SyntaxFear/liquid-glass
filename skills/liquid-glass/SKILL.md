@@ -155,6 +155,16 @@ One need, one component. They never overlap.
 | Inquire | A few questions one at a time: an assistant that has to know, an onboarding | `GlassQuestionnaire` | `questionnaire` |
 | Explain | An assistant's reasoning, tool calls and sources, and citations in its answer | `GlassTrace` | `trace` |
 | — | All of them, the controls included | — | `liquid-glass` |
+| Launch | icons one goes back to all day, at the foot of a window | `GlassDock` | `dock` |
+| Swell | what is going on right now, at the top of every page | `GlassDynamicIsland` | `dynamic-island` |
+| Control | switches and levels one reaches for all day, as tiles | `GlassControlCenter` | `control-center` |
+| Remember | news kept until it is read or cleared, with a bell | `GlassNotificationCenter` | `notification-center` |
+| Roll | One of a list whose order people know (sizes, minutes, amounts), on a wheel, or several wheels side by side | `GlassWheelPicker` | `wheel-picker` |
+| Greet | Who is signed in, with settings, accounts and signing out behind their picture | `GlassUserMenu` | `user-menu` |
+| Gauge | a measured value on a scale, with zones | `GlassGauge` | `gauge` |
+| Shade | many numbers on two axes, or a year of days | `GlassHeatmap` | `heatmap` |
+| Pay | A payment card: number, date and code in one field | `GlassCardInput` | `card-input` |
+| Flick | things read one at a time, flicked away | `GlassCardStack` | `card-stack` |
 
 ### When two come close
 
