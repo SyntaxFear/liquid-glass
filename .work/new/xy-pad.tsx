@@ -1,5 +1,6 @@
 import { startTransition, useEffect, useRef, useState } from 'react'
 
+import { GlassCard } from '@/components/liquid-glass/glass-card'
 import { GlassDialog, GlassDialogContent, GlassDialogTitle } from '@/components/liquid-glass/glass-dialog'
 import { GlassField, GlassFieldHint, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
 import { GlassXYPad, type GlassXYPadValue } from '@/components/liquid-glass/glass-xy-pad'
@@ -111,6 +112,17 @@ export const InDialog = () => (
       <GlassXYPad aria-label="Light" onValueChange={say('')} onValueCommit={say('!')} />
     </GlassDialogContent>
   </GlassDialog>
+)
+export const OnCards = () => (
+  <div>
+    {['#0a8f43', '#ffffff', '#000000'].map((background) => (
+      <div key={background} style={{ background }} className="p-6">
+        <GlassCard className="p-6">
+          <GlassXYPad aria-label={background} showValue={false} defaultValue={{ x: 40, y: 40 }} />
+        </GlassCard>
+      </div>
+    ))}
+  </div>
 )
 export const InPage = () => (
   <div>
