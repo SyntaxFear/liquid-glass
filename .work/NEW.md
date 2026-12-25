@@ -135,6 +135,11 @@ Two judges who did not build it score it by `JUDGE.md` (95 each, or it comes bac
 - Whoever hides, measures or grows by a transform does not measure itself with it (`scrollWidth` counts transforms).
 - Text measured in one weight and shown in another is cut by a hair: "20…".
 - What goes away also fades with reduced motion and without WebGL2.
+- A Dialog, Popover or Menu opened out of your component lies inside it in the page (top layer, no portal): its keys, drags and presses reach your handlers. Compare layers, `el.closest('[popover],dialog')`, as `glass-sortable.ts` does, wherever you listen on a container for keys or drags. Test with a GlassDialog and a GlassPopover inside.
+- Room that is measured once is wrong as soon as only the place changes: a side panel that opens beside it, a slide of a Carousel.
+- **One props table a page**, as all 120 pages have it: what belongs to a second component stands in the same table as `GlassDockItem label`, what a hook takes as `useThing({ option })`. No heading "GlassDockItem" with a table of its own. `node .work/tools/one-table.cjs .work/new/<slug>.md` puts them together; `node .work/tools/props.cjs <tree>` holds the joined page against the code.
+- `group-has-[…]/glass` and `in-[…]` look at every pane around, also the Dialog or Panel you stand in. Give your root a group of its own name.
+- `inert:` is also true behind an open dialog.
 
 ## Who judges, from group 2 on
 1. A component is ready: the builder pushes, and tells **both judge threads of its branch** (slug, branch, commit). Not the lead.
