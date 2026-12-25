@@ -91,7 +91,7 @@ export function Agents({ locale }: { locale: Locale }) {
   const p = { locale: localeParam(locale) }
   const card = 'group flex flex-col gap-1 rounded-[24px] bg-stage p-6 transition-colors duration-150 hover:bg-muted sm:p-7'
   return (
-    <section id="agents" data-theme="dark" className="-scroll-mt-20 bg-black py-28 text-foreground [--background:#000] [--stage:#161618] sm:py-40">
+    <section id="agents" data-theme="dark" data-landing-dark="" className="-scroll-mt-20 bg-black py-28 text-foreground [--background:#000] [--stage:#161618] sm:py-40">
       <Heading title={t.title} text={t.lead} />
       <Example locale={locale} />
 
