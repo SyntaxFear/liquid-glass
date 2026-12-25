@@ -26,7 +26,7 @@
 import { useMemo, useRef, type HTMLAttributes, type ReactNode } from 'react'
 
 import { clamp } from './engine'
-import { Axis, INK, inkOf, layOut, LENS, LOUPE, pictureAgain, ReadingGlass, real, Sheet, useAxis, useLinger, useMoves, useNumbers, usePlace, useReading, useSame, useSeen, Value, widthOf, type Active, type GlassChartTone, type Ink, type Spot, type Tracks, type Words } from './glass-chart'
+import { Axis, INK, inkOf, layOut, LENS, LOUPE, pictureAgain, ReadingGlass, real, Sheet, useAxis, useLinger, useMoves, useNumbers, usePlace, useReading, useSame, useSeen, Value, WHOLE, widthOf, type Active, type GlassChartTone, type Ink, type Spot, type Tracks, type Words } from './glass-chart'
 import { niceTicks, spaced, tickFormat } from './glass-chart-scale'
 import { usePageLocale } from './glass-dates'
 import { GlassEmptyState } from './glass-empty-state'
@@ -226,6 +226,7 @@ export function GlassScatterPlot<Row extends object>({
     if (!(hi > lo)) hi = lo + 1
     const { ticks, step } = niceTicks(lo, hi, clamp(Math.floor((right - left) / 90), 1, 6), !numbersX.options?.style && along.every(Number.isInteger))
     const short = numbersX.options && new Intl.NumberFormat(locale, { ...numbersX.options, ...tickFormat(ticks, step, numbersX.options.style) })
+    const nought = numbersX.options && new Intl.NumberFormat(locale, { ...numbersX.options, ...WHOLE })
     const [from, to] = [ticks[0], ticks[ticks.length - 1]]
     const [low, high] = [lines[0].value, lines[lines.length - 1].value]
     const xAt = (value: number) => {
@@ -234,7 +235,7 @@ export function GlassScatterPlot<Row extends object>({
     }
     const yAt = (value: number) => bottom - pad - ((value - low) / (high - low)) * (bottom - top - 2 * pad)
     const upright = ticks.map((value) => ({ value, at: xAt(value) }))
-    const words = ticks.map((value) => (value === 0 ? sayX(0) : (short?.format(value) ?? sayX(value))))
+    const words = ticks.map((value) => (value === 0 ? nought : short)?.format(value) ?? sayX(value))
     const wide = (i: number) => widthOf(words[i], place.font)
     const middle = (i: number) => clamp(upright[i].at, wide(i) / 2, Math.max(width - wide(i) / 2, 0))
     const labels = spaced(ticks.map((_, i) => i), middle, wide, right - left).map((i) => ({ i, text: words[i], at: middle(i) }))
