@@ -250,7 +250,7 @@ function layOut(graph: Graph, { width, height, boxes, words }: Measured, across:
     if (label && words[key]) {
       const [[m0, c0], [m1, c1]] = [points[1], points[2]]
       // (Where many leave one step their words are read near where they go, and where many come together near where they come from.)
-      const spots = words[key][1] > 20 && !across ? [0.5, 0.42, 0.58] : graph.outs[from] === 1 ? [0.38, 0.5, 0.28, 0.62] : graph.comes[to] === 1 ? [0.62, 0.5, 0.7, 0.38] : [0.5, 0.38, 0.62, 0.28, 0.7]
+      const spots = words[key][1] > 20 && !across ? (graph.outs[from] === 1 ? [0.42, 0.5, 0.3] : [0.62, 0.7, 0.5, 0.42]) : graph.outs[from] === 1 ? [0.38, 0.5, 0.28, 0.62] : graph.comes[to] === 1 ? [0.62, 0.5, 0.7, 0.38] : [0.5, 0.38, 0.62, 0.28, 0.7, 0.2, 0.8]
       put(key, spots.map((t) => [xAt(m0, m1, t), c0 + (c1 - c0) * ease(t)]))
     }
   })
@@ -563,7 +563,7 @@ export function GlassFlowDiagram({
           </GlassScrollArea>
         )}
         {spot && place && measured && (
-          <ReadingGlass open={reading.active !== null} at={spot.x} across={spot.y} where={(x, y): Spot => ({ ...spot, x: start() + x, y })} width={spot.width} height={spot.height} corners="rounded-[20px]" room={{ width: place.width, height: measured.height }} rtl={rtl} optics={RIM} keyed={reading.keyed} follow={follow}>
+          <ReadingGlass open={reading.active !== null} at={spot.x} across={spot.y} where={(x, y): Spot => ({ ...spot, x: start() + x, y })} width={spot.width} height={spot.height} corners="rounded-[20px]" room={{ width: place.width, height: measured.height }} rtl={rtl} level optics={RIM} keyed={reading.keyed} follow={follow}>
             {described && read !== null && (
               <>
                 <p dir="auto" className={`wrap-anywhere ${reads?.description ? 'text-xs leading-4 opacity-70' : ''}`}>
