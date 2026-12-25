@@ -237,6 +237,7 @@ function Face({ size: { width: w, height: h }, parts, zero, curve, hand, color }
   const ink = useGlassInk(box, invalidate)
   const up = (part: number) => `calc(${DROP.end}px + (100% - ${2 * DROP.end}px) * ${part})`
   const across = (i: number) => `${((i + 0.5) / parts.length) * 100}%`
+  const path = failed && w && parts.length ? pathOf(parts.map((part, i) => [wide * (i + 0.5), DROP.end + (1 - part) * long]), w) : ''
   const blue = { background: color ?? glassTokens.light.accent }
   return (
     <div ref={box} aria-hidden className="pointer-events-none absolute inset-0">
@@ -245,9 +246,10 @@ function Face({ size: { width: w, height: h }, parts, zero, curve, hand, color }
       {failed && (
         <span className="absolute inset-0 rounded-[20px] bg-black/[0.055] dark:bg-white/[0.06] in-data-[glass-tone]:bg-current/5! forced-colors:border">
           <span className={`${LINE} inset-x-0 h-px translate-y-1/2`} style={{ bottom: up(zero) }} />
-          {curve && !!w && !!parts.length && (
+          {curve && path && (
             <svg className="absolute inset-0 size-full overflow-hidden rounded-[20px] forced-colors:hidden" style={{ color: blue.background }}>
-              <path d={pathOf(parts.map((part, i) => [wide * (i + 0.5), DROP.end + (1 - part) * long]), w)} fill="none" stroke="currentColor" strokeWidth="1.5" strokeOpacity="0.5" />
+              <path d={`${path}V${DROP.end + (1 - zero) * long}H0Z`} fill="currentColor" fillOpacity={WASH} />
+              <path d={path} fill="none" stroke="currentColor" strokeWidth="1.5" strokeOpacity="0.5" />
             </svg>
           )}
           {parts.map((part, i) => (
