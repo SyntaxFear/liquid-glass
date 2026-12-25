@@ -84,7 +84,7 @@ Left open and decided: numbers only at `lg`, because at 96 px they would be 9 px
           { name: 'size', type: '\'sm\' | \'md\' | \'lg\'', default: '\'lg\'', description: '68, 96 or 132 px across. A width in `className` wins.' },
           { name: 'variant', type: '\'panel\' | \'bare\'', default: '\'panel\'', description: '`bare` has nothing under the hands, for a card or a panel of your own.' },
           { name: 'label', type: 'ReactNode', description: 'Its name, under it: a city, a person.' },
-          { name: 'color', type: 'string', default: '\'#0088ff\'', description: 'The second hand, in any CSS colour.' },
+          { name: 'color', type: 'string', description: 'The second hand, in any CSS colour. By default the kit\'s blue.' },
           { name: 'emptyLabel', type: 'string', default: '\'No time\'', description: 'What a screen reader hears where `at` is no moment or the browser does not know the zone. The face then has a dash.' },
           { name: 'locale', type: 'string', description: 'The language of the numbers and of the time that is read out. By default the page\'s.' },
           { name: 'className', type: 'string', description: 'On the whole: its width, with which all of it grows, and its place.' },
@@ -110,7 +110,7 @@ Left open and decided: numbers only at `lg`, because at 96 px they would be 9 px
     title: 'GlassAnalogClock',
     description: 'Go round: what time it is on a glass face with hands, here or in any time zone, now or at a moment of yours; the second hand ticks and every hand takes the shorter way. Needs @ui-sdk/core and @ui-sdk/react.',
     entries: [liquid('glass-analog-clock.tsx')],
-    dependencies: ['@ui-sdk/core', '@ui-sdk/react'],
+    dependencies: ['@ui-sdk/core'],
   },
 ```
 ## change
