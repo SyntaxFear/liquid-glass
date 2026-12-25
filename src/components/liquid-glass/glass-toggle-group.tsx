@@ -25,6 +25,7 @@
 // stands. Without WebGL2 the body is a plain frosted pill.
 // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
+import { useFieldControl } from '@ui-sdk/react/field'
 import { Toggle, ToggleGroup, type ToggleGroupOptions } from '@ui-sdk/react/toggle'
 import { createContext, useContext, useRef, type ComponentProps, type HTMLAttributes, type ReactNode } from 'react'
 
@@ -115,8 +116,10 @@ export function GlassToggleGroup<V extends string = string, Multiple extends boo
   tempo,
   bare = false,
   className = '',
+  disabled,
   ...rest
 }: GlassToggleGroupProps<V, Multiple>) {
+  const off = !!useFieldControl()?.disabled || disabled
   const vertical = orientation === 'vertical'
   // (A tint of yours is that of `liquid`.)
   const glass = useGlassSurface(surface, tint === undefined && !className.includes('--glass-tint') ? DEFAULT_SURFACE : 'liquid')
@@ -130,6 +133,7 @@ export function GlassToggleGroup<V extends string = string, Multiple extends boo
       defaultValue={list(defaultValue)}
       onValueChange={(next) => (onValueChange as ((value: V[] | V | null) => void) | undefined)?.(multiple ? next : (next[0] ?? null))}
       orientation={orientation}
+      disabled={off}
       data-glass-host={bare ? undefined : ''}
       data-glass-tempo={tempo}
       className={`inline-flex shrink-0 ${OFF_AS_ONE} ${vertical ? 'flex-col items-stretch' : `items-center ${hugs(className)}`} font-semibold whitespace-nowrap select-none ${bare ? '' : `${corners} ${GROUP_BODIES[size].pad} ${BUTTON_FALLBACK}`} ${className}`}

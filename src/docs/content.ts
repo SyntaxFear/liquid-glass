@@ -5998,7 +5998,7 @@ const [volume, setVolume] = useState(60)
         type: 'props',
         rows: [
           { name: 'value', type: 'number', default: '50', description: t('Current value.', 'Geçerli değer.') },
-          { name: 'onChange', type: '(value: number) => void', description: t('Called with the new value.', 'Yeni değerle çağrılır.') },
+          { name: 'onChange', type: '(value: number) => void', description: t('Called with the new value. Keep it and hand it back: what you do not take is not shown.', 'Yeni değerle çağrılır. Sakla ve geri ver: almadığın değer gösterilmez.') },
           { name: 'min / max / step', type: 'number', default: '0 / 100 / 1', description: t('The range and its step.', 'Aralık ve adımı.') },
           { name: 'label', type: 'string', default: "'Volume'", description: t('Label above the track; an empty string hides it.', 'Rayın üstündeki etiket; boş dize gizler.') },
           { name: 'ariaLabel', type: 'string', description: t('Its name for a screen reader where none is shown (`label=""`).', 'Görünen bir etiket yoksa (`label=""`) ekran okuyucu için adı.') },
@@ -6406,7 +6406,7 @@ const [on, setOn] = useState(false)
         type: 'props',
         rows: [
           { name: 'checked', type: 'boolean', default: 'false', description: t('On or off.', 'Açık ya da kapalı.') },
-          { name: 'onChange', type: '(checked: boolean) => void', description: t('Called with the new state.', 'Yeni durumla çağrılır.') },
+          { name: 'onChange', type: '(checked: boolean) => void', description: t('Called with the new state. Keep it and hand it back: what you do not take is not shown.', 'Yeni durumla çağrılır. Sakla ve geri ver: almadığın değer gösterilmez.') },
           { name: 'label', type: 'string', default: "'Notifications'", description: t('Text beside the switch; an empty string leaves the switch alone.', 'Anahtarın yanındaki metin; boş dize yalnız anahtarı bırakır.') },
           { name: 'description', type: 'string', description: t('A second, quieter line under the label.', 'Etiketin altında ikinci, daha sessiz bir satır.') },
           { name: 'name', type: 'string', description: t('Submits with the form around it under this name.', 'Çevresindeki formla bu adla gönderilir.') },
@@ -6488,7 +6488,7 @@ const [remember, setRemember] = useState(true)
         type: 'props',
         rows: [
           { name: 'checked', type: 'boolean', default: 'true', description: t('Checked or not.', 'İşaretli ya da değil.') },
-          { name: 'onChange', type: '(checked: boolean) => void', description: t('Called with the new state.', 'Yeni durumla çağrılır.') },
+          { name: 'onChange', type: '(checked: boolean) => void', description: t('Called with the new state. Keep it and hand it back: what you do not take is not shown.', 'Yeni durumla çağrılır. Sakla ve geri ver: almadığın değer gösterilmez.') },
           { name: 'label', type: 'string', default: "'Remember this device'", description: t('Text beside the box; an empty string leaves the box alone.', 'Kutunun yanındaki metin; boş dize yalnız kutuyu bırakır.') },
           { name: 'description', type: 'string', description: t('A second, quieter line under the label.', 'Etiketin altında ikinci, daha sessiz bir satır.') },
           { name: 'name', type: 'string', description: t('Submits with the form around it under this name.', 'Çevresindeki formla bu adla gönderilir.') },
@@ -6579,7 +6579,7 @@ const [plan, setPlan] = useState('pro')
         rows: [
           { name: 'options', type: '{ value, label, description?, disabled? }[]', description: t('The answers, in reading order.', 'Yanıtlar, okuma sırasıyla.') },
           { name: 'value', type: 'string', default: 'the first option', description: t('The value of the chosen answer; one that no answer has (`""`) chooses none.', 'Seçili yanıtın değeri; hiçbir yanıtta olmayan bir değer (`""`) hiçbirini seçmez.') },
-          { name: 'onChange', type: '(value: string) => void', description: t('Called with the new value.', 'Yeni değerle çağrılır.') },
+          { name: 'onChange', type: '(value: string) => void', description: t('Called with the new value. Keep it and hand it back: what you do not take is not shown.', 'Yeni değerle çağrılır. Sakla ve geri ver: almadığın değer gösterilmez.') },
           { name: 'label', type: 'string', description: t('Names the group, over its answers. Without one, name the group with `ariaLabel`.', 'Grubun adı, yanıtların üstünde. Yoksa gruba `ariaLabel` ile ad ver.') },
           { name: 'ariaLabel', type: 'string', description: t('The group\'s name for a screen reader where there is no `label`.', '`label` yoksa grubun ekran okuyucudaki adı.') },
           { name: 'direction', type: '\'vertical\' | \'horizontal\'', default: '\'vertical\'', description: t('One under the other, or side by side.', 'Alt alta ya da yan yana.') },
@@ -15600,6 +15600,27 @@ const EVERY_RELEASE: Release[] = [
         text: t(
           'A button that is off by what is around it (a disabled Input Group, Field or fieldset) keeps its Menu or Dropdown Menu shut too. A side Sheet takes a vertical margin of yours again (`mt-16` under a header), a Field `content-center`, a Dialog a negative place. With reduced motion too, a message at the foot of a scrolling form is brought into sight. A toast can be pressed while a dialog of another library is open.',
           'Çevresi yüzünden kapalı olan bir düğme (devre dışı bir Input Group, Field ya da fieldset) Menu\'sünü ya da Dropdown Menu\'sünü kapalı tutuyor. Yandaki Sheet dikey boşluğunu yeniden dinliyor (bir başlığın altında `mt-16`), Field `content-center`\'ı, Dialog eksi bir yeri. Azaltılmış harekette de, kayan bir formun dibindeki mesaj görünür yere getiriliyor. Başka bir kütüphanenin diyaloğu açıkken bildirime basılabiliyor.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        text: t(
+          'With a list, a menu or a calendar open in a Dialog or a Sheet, a press on the dim shuts that alone. Before, the pane under it went too, with whatever was written in its form.',
+          'Bir Dialog\'un ya da Sheet\'in içinde liste, menü ya da takvim açıkken karartmaya basmak yalnız onu kapatıyor. Eskiden altındaki pano da, formunda yazılı olanla birlikte gidiyordu.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        text: t(
+          'Switch, Checkbox, Radio Group and Slider show what your code says, as every other component does: a change you do not take (`onChange` without a new value) is not shown, and not sent by the form. Without `onChange` they keep their own state, as before.',
+          'Switch, Checkbox, Radio Group ve Slider, öteki bileşenler gibi senin kodunun dediğini gösteriyor: almadığın bir değişiklik (yeni değer vermeyen bir `onChange`) gösterilmiyor ve formla gönderilmiyor. `onChange` verilmezse eskisi gibi kendi durumlarını tutuyorlar.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        text: t(
+          'Tabs and Toggle Group go off and dim in a Field that is off. A Select with nothing to choose says so, and an Item Group without rows takes no room. A checkbox in an Item\'s `media` can be pressed. In a dialog\'s footer a form\'s button is as tall as the one beside it. Phone Input and Rich Text Editor tell of a form\'s reset.',
+          'Tabs ve Toggle Group, kapalı bir Field içinde kapanıyor ve soluyor. Seçeneği olmayan bir Select bunu söylüyor, satırı olmayan bir Item Group yer kaplamıyor. Bir Item\'ın `media` alanındaki onay kutusuna basılabiliyor. Dialog\'un altındaki satırda formun düğmesi yanındakiyle aynı boyda. Phone Input ve Rich Text Editor, formun sıfırlandığını haber veriyor.',
         ),
       },
       {

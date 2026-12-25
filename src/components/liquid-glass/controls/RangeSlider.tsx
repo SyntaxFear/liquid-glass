@@ -74,7 +74,7 @@ const MARGIN = { x: 80, top: 80, bottom: 220 }
 const trackHeights = { sm: 8, md: 12, lg: 18, xl: 26 }
 
 export function RangeSlider({
-  value = 50,
+  value: given,
   onChange,
   min = 0,
   max = 100,
@@ -104,10 +104,11 @@ export function RangeSlider({
   pressSpeed = PRESS.omega,
   pressBounce = 1 - PRESS.zeta,
 }: RangeSliderProps) {
+  const value = given ?? 50
   const root = useRef<HTMLDivElement>(null)
   const locale = usePageLocale(ownLocale)
   // (A value that is no number, 0 / 0, is the start: the spring would never come back from it.)
-  const [current, setCurrent] = useSyncedState(Number.isNaN(value) ? min : value, onChange, root)
+  const [current, setCurrent] = useSyncedState(Number.isNaN(value) ? min : value, onChange, root, given !== undefined)
   const [areaRef, { width: areaW }] = useElementSize<HTMLDivElement>()
 
   const unit = trackHeights[size] / TRACK

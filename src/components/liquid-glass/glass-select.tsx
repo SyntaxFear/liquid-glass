@@ -249,8 +249,12 @@ export function GlassSelect({ label, options, value, defaultValue, onValueChange
             {/* On the page at all times, empty while something matches, so that its message is announced: it takes room only with one. */}
             <SelectEmpty className="shrink-0 text-center text-sm opacity-60 not-empty:px-4 not-empty:py-6">{empty}</SelectEmpty>
           </div>
-        ) : (
+        ) : options.length ? (
           list
+        ) : (
+          <div data-glass-list="">
+            <SelectEmpty data-glass-item="" className="px-4 py-6 text-center text-sm opacity-60">{empty}</SelectEmpty>
+          </div>
         )}
       </SelectContent>
     </Select>
