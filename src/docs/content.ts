@@ -8202,7 +8202,7 @@ const [align, setAlign] = useState<string | null>('left')
           { name: 'GlassDropdownMenuContent sideOffset', type: 'number', default: '12', description: 'The gap between the control and the list, where the neck stretches. With `over="center"`, passing it places the menu yourself.' },
           { name: 'GlassDropdownMenuItem onSelect', type: '(event) => unknown', description: 'Runs when the item is pressed; the menu then closes (`closeOnSelect={false}` keeps it open), also while a Promise of yours still runs.' },
           { name: 'GlassDropdownMenuItem destructive', type: 'boolean', default: 'false', description: 'Paints the item red, for Delete.' },
-          { name: 'GlassDropdownMenuItem disabled', type: 'boolean', default: 'false', description: 'Dimmed and skipped by the keyboard.' },
+          { name: 'GlassDropdownMenuItem disabled', type: 'boolean', default: 'false', description: 'Dimmed. The arrow keys still reach it, so that a screen reader finds it; pressing it does nothing.' },
           { name: 'GlassDropdownMenuSeparator', type: 'className', description: 'A hairline between items.' },
         ],
       },
@@ -8463,7 +8463,7 @@ const popup = useGlassPopup({ opening: 'morph' })
           { name: 'GlassMenuContent align', type: "'start' | 'center' | 'end'", default: "'start'", description: 'How the menu lines up with the button along that side.' },
           { name: 'GlassMenuContent sideOffset', type: 'number', default: '8', description: 'The gap between the button and the menu, in px.' },
           { name: 'GlassMenuItem onSelect', type: '(event) => unknown', description: 'Runs when the item is pressed; the menu then closes (`closeOnSelect={false}` keeps it open), also while a Promise of yours still runs.' },
-          { name: 'GlassMenuItem destructive / disabled', type: 'boolean', default: 'false', description: '`destructive` paints the item red, for Delete. `disabled` dims it and the keyboard skips it.' },
+          { name: 'GlassMenuItem destructive / disabled', type: 'boolean', default: 'false', description: '`destructive` paints the item red, for Delete. `disabled` dims it: the arrow keys still reach it, and pressing it does nothing.' },
           { name: 'GlassMenuItem asChild', type: 'boolean', default: 'false', description: 'Puts the item on your own element: a link, a router\'s `<Link>`.' },
           { name: 'GlassMenuItem shortcut', type: 'string', description: 'The item\'s keys, as `Mod+R`. Put a `GlassMenuShortcut` inside the item to show them.' },
           { name: 'GlassMenuCheckboxItem value', type: 'string', description: 'Names the option (required).' },
@@ -13395,6 +13395,73 @@ export type Release = {
 }
 
 const EVERY_RELEASE: Release[] = [
+  {
+    version: '4.30.6',
+    date: '2026-12-25',
+    title: 'What you drag in a panel moves alone, and turning a phone keeps your place.',
+    changes: [
+      {
+        kind: 'fixed',
+        page: 'signature-pad',
+        text: 'In a Sheet or a Carousel, drawing a signature moves the signature alone: the panel no longer slides away under the hand. So do sliders, switches, knobs, tabs, the cropper and the handles of a sortable list.',
+      },
+      {
+        kind: 'fixed',
+        page: 'carousel',
+        text: 'Turning a phone or resizing the window keeps the slide you were on.',
+      },
+      {
+        kind: 'fixed',
+        page: 'pagination',
+        text: 'Beside something else in a row the page numbers keep their width, and their words stand in one line.',
+      },
+      {
+        kind: 'fixed',
+        page: 'message',
+        text: 'A message with words and a bar in it is as wide as its words.',
+      },
+      {
+        kind: 'fixed',
+        page: 'action-button',
+        text: 'Inside a tooltip it runs its action again. Its unseen words, and those of Combobox, Multi Select, Phone Input, Tags Input, Copy Button, Split Button, Slider and Number Ticker, no longer make a page longer when they stand far down in a box that scrolls.',
+      },
+      {
+        kind: 'fixed',
+        page: 'navigation-menu',
+        text: 'Opened with the keyboard, the focus stays on the word you pressed.',
+      },
+      {
+        kind: 'fixed',
+        page: 'dropdown-menu',
+        text: 'A tap with a pen on a menu that opens over its button only opens it. The docs now say what a disabled item does: the arrow keys reach it, and pressing it does nothing. The same for Menu.',
+      },
+      {
+        kind: 'fixed',
+        page: 'button',
+        text: 'Glass on a faint wash takes its tone from the ground under it, so a button on a dark page\'s pale box is no longer grey.',
+      },
+      {
+        kind: 'fixed',
+        page: 'switch',
+        text: 'A long word in the label breaks in a narrow column. Checkbox and Radio Group too.',
+      },
+      {
+        kind: 'fixed',
+        page: 'table',
+        text: 'A table and a row of attachments whose `variant` or `lightbox` changes while they are on the page keep working with the keys.',
+      },
+      {
+        kind: 'fixed',
+        page: 'rich-text-editor',
+        text: 'Escape on the tools goes back to the text and leaves the dialog around it open.',
+      },
+      {
+        kind: 'fixed',
+        page: 'tour',
+        text: 'Turning the device keeps the window on its target. Compare Slider takes a pen as it takes a finger, and the focus ring of the first and last thing in a Sheet or an Accordion tile is whole.',
+      },
+    ],
+  },
   {
     version: '4.30.5',
     date: '2026-12-25',
