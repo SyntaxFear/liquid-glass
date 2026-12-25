@@ -78,7 +78,7 @@ export default function Demo() {
 - A hint shown on hover: the button is hidden while the popover is out, so it must be pressed.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/popover.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/popover.json
 ```
 
 The code on this page also uses Hugeicons:
@@ -164,4 +164,4 @@ const popup = useGlassPopup({ opening: 'morph' })
 - An icon-only button needs an `aria-label`.
 - With reduced motion the popover opens and closes at once. Without WebGL2 it is a plain frosted panel.
 
-Source: https://liquidglass.onemorethink.dev/docs/popover
+Source: https://liquidglasskit.vercel.app/docs/popover

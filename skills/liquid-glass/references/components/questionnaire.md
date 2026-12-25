@@ -83,7 +83,7 @@ export default function Demo() {
 - One yes or no: use Popconfirm, or Dialog.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/questionnaire.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/questionnaire.json
 ```
 
 > The behaviour of the choices and the field (one tab stop and the arrow keys, the boxes, the ARIA) comes from UI SDK's Radio Group, Checkbox Group and Textarea, so Questionnaire needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -148,7 +148,7 @@ export default function Demo() {
 This example also uses Message:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/message.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/message.json
 ```
 
 With one question there is no progress, and no list of answers before it is sent. `labels` has all the words of the card; the ones you leave out are English.
@@ -182,4 +182,4 @@ With one question there is no progress, and no list of answers before it is sent
 - The focus goes along to the next question, whose choices are named by it and described by where one is: "2 of 4".
 - With reduced motion the questions fade and nothing slides; without WebGL2 it is a plain frosted card.
 
-Source: https://liquidglass.onemorethink.dev/docs/questionnaire
+Source: https://liquidglasskit.vercel.app/docs/questionnaire

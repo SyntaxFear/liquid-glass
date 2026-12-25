@@ -56,13 +56,13 @@ export default function Demo() {
 - A long text: the squares get too small. Make a short link first.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/qr-code.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/qr-code.json
 ```
 
 The code on this page also uses Card:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/card.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/card.json
 ```
 
 ## Usage
@@ -161,7 +161,7 @@ export default function Demo() {
 This example also uses Button Group and Input:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/button-group.json https://liquidglass.onemorethink.dev/r/input.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/button-group.json https://liquidglasskit.vercel.app/r/input.json
 ```
 
 The code follows each letter. The longer the text, the more squares there are, and the closer a phone has to come. `saveQrCode` saves what the visitor sees, with its colours and its mark: a PNG at least 1024 px wide, or an SVG that stays sharp at any size. It returns a promise, so a GlassButton is busy until the file is there.
@@ -189,4 +189,4 @@ The code follows each letter. The longer the text, the more squares there are, a
 - It keeps its own colours in a dark theme, with forced colours and on paper: changed, a camera could not read it.
 - With reduced motion it fades in, and nothing in it moves. Without WebGL2 only the button changes: it is a plain frosted one.
 
-Source: https://liquidglass.onemorethink.dev/docs/qr-code
+Source: https://liquidglasskit.vercel.app/docs/qr-code

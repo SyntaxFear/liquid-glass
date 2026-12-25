@@ -41,13 +41,13 @@ export default function Demo() {
 - A button that is busy for a moment: use Action Button.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/progress.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/progress.json
 ```
 
 The code on this page also uses Button:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/button.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/button.json
 ```
 
 ## Usage
@@ -103,4 +103,4 @@ export default function Demo() {
 - With reduced motion the fill takes its value at once and the running stretch stands still in the middle.
 - Without WebGL2 it is the same track and fill in plain CSS.
 
-Source: https://liquidglass.onemorethink.dev/docs/progress
+Source: https://liquidglasskit.vercel.app/docs/progress
