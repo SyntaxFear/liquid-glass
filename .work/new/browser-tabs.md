@@ -63,9 +63,10 @@ const [tab, setTab] = useState<string | null>('trip')
   ))}
 </GlassBrowserTabs>` },
     h('Behaviour'),
-    { type: 'p', text: 'The tabs share the bar: the more there are the narrower each is, until its name could no longer be read. From there on the row scrolls sideways. A name that is cut is whole in a tooltip.' },
+    { type: 'p', text: 'The tabs share the bar: the more there are the narrower each is, until its name could no longer be read. From there on the row scrolls sideways, with the wheel of a mouse too. A name that is cut is whole in a tooltip.' },
     { type: 'p', text: 'When the tab that is seen is closed, the one that took its place is seen, or the one before it at the end of the row. Closed with the mouse, the others keep their width until the pointer has left the bar, so the next cross lies where the last one was. The middle mouse button closes too. With a finger only the tab that is seen has a cross.' },
     { type: 'p', text: '`onClose` runs before a tab goes. Return `false`, or a promise of it, to keep the tab: ask there about words that are not saved.' },
+    { type: 'p', text: 'Without a `value` of yours the row sees to it that one tab is seen as long as there are any: the first of those that come late, and the one in its place when the one that was seen is taken away.' },
     h('Examples'),
     { type: 'demo', id: 'glass-browser-tabs-files', title: 'Pinned, unsaved, and asked before it closes' },
     { type: 'p', text: 'A `pinned` tab stands first and shows its icon alone. `unsaved` puts a dot after the name, and `loading` a turning mark in place of the icon.' },
@@ -77,7 +78,7 @@ const [tab, setTab] = useState<string | null>('trip')
       { name: 'value', type: 'string | null', description: 'The tab that is seen, `null` for none.' },
       { name: 'defaultValue', type: 'string | null', description: 'The tab that is seen at first. Default: the first one.' },
       { name: 'onValueChange', type: '(value: string | null) => void', description: 'Runs with the tab that is seen now, also when the last one was closed. `null` once none is left.' },
-      { name: 'onAdd', type: '() => void', description: 'Puts a plus at the end of the row, and runs when it is pressed.' },
+      { name: 'onAdd', type: '() => void', description: 'Puts a plus at the end of the row, and runs when it is pressed: put your new tab into `items`. Without a `value` of yours it is then the one that is seen.' },
       { name: 'onClose', type: '(item: GlassBrowserTab) => unknown', description: 'Runs before a tab closes. `false`, or a promise of it, keeps it.' },
       { name: 'sortable', type: 'boolean', default: 'true', description: 'Tabs can be moved, by hand and with Shift and the arrow keys.' },
       { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: 'The bar is 32, 40 or 48 px tall.' },
@@ -128,7 +129,7 @@ closable tabs|document tabs|editor tabs|file tabs|draggable tabs|open pages|chro
 ## imports
 | `GlassBrowserTabs` | `glass-browser-tabs` | `items`, `value`, `onAdd`, `onClose`, `size`, `variant`; `GlassBrowserTabsPanel` (`value`, `keepMounted`) |
 ## agents
-- `glass-browser-tabs.tsx` (line up): UI SDK's Tabs in Button Group's body, whose rows are GlassSortableList's (`useSortable`: the hand, its glass, its keys' words), one host at rest. How wide a tab is, is `--glass-tab` on the list (`useShares`), written before the paint; it eases (`data-eases`) only as a tab comes or goes, never as the bar changes its width, and not while `held`: closed with the mouse, the widths stay until the pointer has left the bar, which is what puts the next cross under the pointer. `least` is what a name of about seven letters needs beside the cross. A tab is a `div`, not a `button`: the hand does not take a button by its whole face. A mouse chooses on pointer down, a finger on the tap. The value is told before the items, so a parent never has a value that is gone. A tab list may hold nothing but tabs: the crosses are `aria-hidden`, Delete closes, and one `sr-only` button after the row says it. The ground of the chosen one is one per tab and slides from where the last one was (`useMark`).
+- `glass-browser-tabs.tsx` (line up): UI SDK's Tabs in Button Group's body, whose rows are GlassSortableList's (`useSortable`: the hand, its glass, its keys' words), one host at rest. How wide a tab is, is `--glass-tab` on the list (`useShares`), written before the paint; it eases (`data-eases`) only as a tab comes or goes, never as the bar changes its width, and not while `held`: closed with the mouse, the widths stay until the pointer has left the bar, which is what puts the next cross under the pointer. `least` is what a name of about seven letters needs beside the cross. A tab is a `div`, not a `button`: the hand does not take a button by its whole face. A mouse chooses on pointer down, a finger on the tap. The value is told before the items, so a parent never has a value that is gone. A tab list may hold nothing but tabs: the crosses are `aria-hidden`, Delete closes, and one `sr-only` button after the row says it. The ground of the chosen one is one per tab and slides from where the last one was, which is read as that one goes, in the cleanup of its ref: later it is out of the page (`useMark`). Where the value is the row's own, `useSeen` sees to it that one is seen. A pinned tab's width is a number of `SIZES` and is not measured: it may be on its way. Whether a name is cut is known before the pointer comes, because UI SDK takes a tooltip's payload as it enters.
 ## index
 export { GlassBrowserTabs, GlassBrowserTabsPanel, type GlassBrowserTab, type GlassBrowserTabsLabels, type GlassBrowserTabsPanelProps, type GlassBrowserTabsProps, type GlassBrowserTabsSize } from './glass-browser-tabs'
 ## shared
@@ -144,5 +145,6 @@ Commit "Shared: a value held against a late parent (useHeld) …": `useHeld` in 
 - Glass and theme: light, dark, no WebGL2, forced colours.
 - Motion: a new tab makes room on the way and not at once; reduced motion.
 - React and the server: StrictMode, `ref` once, mounted and taken away six times.
+- Found by the judges, each with a case: the slide of the ground, pinned from outside, letters at 200%, the focus after the unseen button, the cross under a finger (36 px) and a mouse (24), the value while the row keeps it, the wheel, the tooltip under the keys.
 ## results
 check.cjs PASS, consistent.cjs CONSISTENT, hooks PASS, tsc only the 2 known errors, shoot ALL PASS (2 demos), edges.cjs ALL PASS (all parts), scenes.cjs ALL PASS (11 scenes). Not tried: Safari, Firefox, a real phone, a real screen reader, real smoothness (this machine draws WebGL in software).

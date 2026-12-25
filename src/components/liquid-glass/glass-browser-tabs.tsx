@@ -32,7 +32,7 @@
 
 import { Tabs, TabsList, TabsPanel, TabsTab } from '@ui-sdk/react/tabs'
 import { TooltipTrigger } from '@ui-sdk/react/tooltip'
-import { useCallback, useLayoutEffect, useRef, useState, type ComponentProps, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode, type Ref, type RefObject } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode, type Ref, type RefObject } from 'react'
 
 import type { GlassTempo } from './engine'
 import { BUTTON_FALLBACK } from './glass-button'
@@ -91,11 +91,11 @@ export type GlassBrowserTabsProps<T extends GlassBrowserTab = GlassBrowserTab> =
   onItemsChange?: (items: T[]) => void
   /** The tab that is seen, `null` for none: yours to keep, with `onValueChange`. */
   value?: string | null
-  /** The tab that is seen at first. Default: the first one. */
+  /** The tab that is seen at first, `null` for none. Default: the first one. */
   defaultValue?: string | null
   /** Runs with the tab that is seen now: a press, a key, or the neighbour of one that was closed. `null` once none is left. */
   onValueChange?: (value: string | null) => void
-  /** Puts a button for a new tab at the row's end, and runs when it is pressed: put yours into `items`, and choose it. */
+  /** Puts a button for a new tab at the row's end, and runs when it is pressed: put yours into `items`, and choose it. (Without a `value` of yours it is chosen by itself.) */
   onAdd?: () => void
   /** Asked before a tab closes. `false`, or a promise of it, keeps it open. */
   onClose?: (item: T) => unknown
@@ -131,36 +131,37 @@ const LABELS: GlassBrowserTabsLabels = {
   moved: (label, position, total) => `${label}, ${position} of ${total}`,
 }
 
-/** The bar is Button Group's body, a tab as tall as its items. `most` and `least` are how wide a tab is (px): the name of a page at one end, a word of it at the other. */
+/** The bar is Button Group's body, a tab as tall as its items. `most` and `least` are how wide a tab is, and `pin` a pinned one (px, at letters of 16): the name of a page at one end, a word of it at the other. */
 const SIZES = {
-  sm: { tab: 'h-7 text-[13px] [&_svg]:size-3.5', pinned: 'w-9', add: 'sm', most: 176, least: 120, room: 'ps-2.5 pe-1 gap-1.5' },
-  md: { tab: 'h-8 text-[13px] [&_svg]:size-4', pinned: 'w-10', add: 'md', most: 208, least: 128, room: 'ps-3 pe-1.5 gap-2' },
-  lg: { tab: 'h-10 text-sm [&_svg]:size-[18px]', pinned: 'w-12', add: 'lg', most: 224, least: 144, room: 'ps-4 pe-2.5 gap-2' },
+  sm: { tab: 'h-7 text-[13px] [&_svg]:size-3.5', pinned: 'w-9', pin: 36, dot: 'end-1 top-1', add: 'sm', most: 176, least: 120, room: 'ps-2.5 pe-1 gap-1.5' },
+  md: { tab: 'h-8 text-[13px] [&_svg]:size-4', pinned: 'w-10', pin: 40, dot: 'end-1.5 top-1.5', add: 'md', most: 208, least: 128, room: 'ps-3 pe-1.5 gap-2' },
+  lg: { tab: 'h-10 text-sm [&_svg]:size-[18px]', pinned: 'w-12', pin: 48, dot: 'end-2.5 top-2', add: 'lg', most: 224, least: 144, room: 'ps-4 pe-2.5 gap-2' },
 } as const
 /** Between two tabs (px), where the hairline stands. */
 const GAP = 4
 
 /** How wide a tab is where they all share the row: on the list as `--glass-tab`, which the tabs ease to. While `held` they stay as they are. */
-function useShares(bar: RefObject<HTMLElement | null>, list: RefObject<HTMLElement | null>, size: GlassBrowserTabsSize, count: number, held: RefObject<boolean>) {
+function useShares(bar: RefObject<HTMLElement | null>, list: RefObject<HTMLElement | null>, size: GlassBrowserTabsSize, what: string, held: RefObject<boolean>) {
   const share = useCallback((eases = false) => {
     const [body, row] = [bar.current, list.current]
     if (!body || !row || held.current) return
-    const { paddingLeft, paddingRight } = getComputedStyle(body)
-    const { most, least } = SIZES[size]
-    const rows = [...row.children] as HTMLElement[]
-    const pinned = rows.filter((el) => el.dataset.pinned !== undefined)
-    const shared = rows.length - pinned.length
-    const beside = ([...body.children] as HTMLElement[]).reduce((sum, el) => (el.dataset.glassTabsAdd === undefined ? sum : sum + el.offsetWidth + GAP), 0)
-    const room = body.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight) - beside - pinned.reduce((sum, el) => sum + el.offsetWidth, 0) - GAP * Math.max(0, rows.length - 1)
-    // (One that came or went has them ease to it. Another width of the bar is there at once.)
+    // (What came or went has them ease to it. Another width of the bar is there at once.)
     row.toggleAttribute('data-eases', eases)
-    if (body.clientWidth && shared) row.style.setProperty('--glass-tab', `${Math.min(most, Math.max(least, Math.floor((room / shared) * 100) / 100))}px`)
+    const { paddingLeft, paddingRight } = getComputedStyle(body)
+    const { most, least, pin } = SIZES[size]
+    const letters = (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) / 16
+    const rows = [...row.children] as HTMLElement[]
+    const pinned = rows.filter((el) => el.dataset.pinned !== undefined).length
+    const shared = rows.length - pinned
+    const beside = ([...body.children] as HTMLElement[]).reduce((sum, el) => (el.dataset.glassTabsAdd === undefined ? sum : sum + el.offsetWidth + GAP), 0)
+    const room = body.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight) - beside - pinned * pin * letters - GAP * Math.max(0, rows.length - 1)
+    if (body.clientWidth && shared) row.style.setProperty('--glass-tab', `${Math.min(most * letters, Math.max(least * letters, Math.floor((room / shared) * 100) / 100))}px`)
   }, [bar, list, size, held])
-  const was = useRef(count)
+  const was = useRef(what)
   useLayoutEffect(() => {
-    share(was.current !== count)
-    was.current = count
-  }, [share, count])
+    share(was.current !== what)
+    was.current = what
+  }, [share, what])
   useLayoutEffect(() => {
     if (!bar.current) return
     let wide = -1
@@ -175,20 +176,45 @@ function useShares(bar: RefObject<HTMLElement | null>, list: RefObject<HTMLEleme
   return share
 }
 
-/** The mark of the chosen tab comes from where the last one's was, as Listbox's does, and is as wide as its own by the time it is there. */
+/**
+ * The mark of the chosen tab comes from where the last one's was, as Listbox's does, and is as wide as its own by the time it
+ * is there. Where it was is read as the last one goes, in the row's own px, so that a scroll counts for nothing: also half way.
+ */
 function useMark() {
-  const last = useRef<{ mark: HTMLElement; slide?: Animation } | null>(null)
+  const last = useRef<{ left: number; width: number; late: boolean }>(null)
   return useCallback((mark: HTMLElement | null) => {
-    const from = last.current
-    if (!mark || from?.mark === mark) return
-    last.current = { mark }
-    if (!from?.mark.isConnected || still()) return
-    const [was, is] = [from.mark.getBoundingClientRect(), mark.getBoundingClientRect()]
-    const far = was.left - is.left
-    const late = from.slide?.playState === 'running'
-    from.slide?.cancel()
-    last.current.slide = mark.animate([{ translate: `${far}px 0`, width: `${was.width}px` }, { translate: '0 0', width: `${is.width}px` }], late ? { duration: 150, easing: 'cubic-bezier(0.23,1,0.32,1)' } : { duration: 600, easing: glide(far) })
+    const row = mark?.closest<HTMLElement>('[role=tablist]')
+    if (!mark || !row) return
+    const place = () => {
+      const { left, width } = mark.getBoundingClientRect()
+      return { left: left - row.getBoundingClientRect().left + row.scrollLeft, width }
+    }
+    const [was, is] = [last.current, place()]
+    last.current = null
+    const far = was ? was.left - is.left : 0
+    const slide = was && Math.abs(far) > 1 && !still() ? mark.animate([{ translate: `${far}px 0`, width: `${was.width}px` }, { translate: '0 0', width: '100%' }], was.late ? { duration: 150, easing: 'cubic-bezier(0.23,1,0.32,1)' } : { duration: 600, easing: glide(far) }) : null
+    return () => {
+      if (mark.isConnected) last.current = { ...place(), late: slide?.playState === 'running' }
+    }
   }, [])
+}
+
+/**
+ * Where the row keeps by itself which one is seen (`own`), one is, as long as there are tabs: in place of one that went, the
+ * one that stands there now; the first of those that came late; and the one that came after a press on the plus.
+ */
+function useSeen(items: readonly GlassBrowserTab[], wanted: string | null, own: boolean, choose: (value: string | null) => void) {
+  const before = useRef({ at: 0, all: items, asked: false })
+  const has = items.some((item) => item.value === wanted)
+  const came = own && before.current.asked ? items.find((item) => !before.current.all.some((one) => one.value === item.value)) : undefined
+  // (`null` while there were tabs is what you asked for.)
+  const lost = own && !has && items.length > 0 && (wanted !== null || !before.current.all.length)
+  const value = came ? came.value : lost ? items[Math.min(before.current.at, items.length - 1)].value : wanted
+  useLayoutEffect(() => {
+    if (value !== wanted) choose(value)
+    before.current = { at: Math.max(0, items.findIndex((item) => item.value === value)), all: items, asked: before.current.asked && !came }
+  })
+  return { value, onAdded: () => void (before.current.asked = true) }
 }
 
 /** The pinned ones first. */
@@ -223,7 +249,8 @@ export function GlassBrowserTabs<T extends GlassBrowserTab = GlassBrowserTab>({
   const labels = { ...LABELS, ...words }
   const [kept, change, now] = useHeld<readonly T[]>(given, defaultItems, (next) => onItemsChange?.([...next]))
   const items = inOrder(kept)
-  const [value, choose, seen] = useHeld<string | null>(chosen, defaultValue === undefined ? (items[0]?.value ?? null) : defaultValue, onValueChange)
+  const [wanted, choose, seen] = useHeld<string | null>(chosen, defaultValue === undefined ? (items[0]?.value ?? null) : defaultValue, onValueChange)
+  const { value, onAdded } = useSeen(items, wanted, chosen === undefined, choose)
   const made = useGlassSurface(surface, DEFAULT_SURFACE)
   const [said, say] = useState('')
 
@@ -242,7 +269,7 @@ export function GlassBrowserTabs<T extends GlassBrowserTab = GlassBrowserTab>({
   const [tips] = useState(createTooltipController)
   useSideFade(list)
   const held = useRef(false)
-  const share = useShares(bar, list, size, items.length, held)
+  const share = useShares(bar, list, size, `${items.length}/${items.filter((item) => item.pinned).length}/${!!onAdd}`, held)
 
   // The hand.
   const [{ sortable: hand }, extras] = useSortable({ '': items as T[] }, (next) => change(inOrder(next[''] as T[])), { announce })
@@ -259,6 +286,21 @@ export function GlassBrowserTabs<T extends GlassBrowserTab = GlassBrowserTab>({
     if (row && tab && row.scrollWidth > row.clientWidth) row.scrollLeft = tab.offsetLeft + tab.offsetWidth / 2 - row.clientWidth / 2
   }, [])
 
+  // The wheel of a mouse goes along the tabs there is no room for, and at their end the page has it again.
+  useEffect(() => {
+    const row = list.current
+    if (!row) return
+    const onWheel = (event: WheelEvent) => {
+      if (event.deltaX || !event.deltaY || event.ctrlKey || row.scrollWidth <= row.clientWidth) return
+      const was = row.scrollLeft
+      // (Firefox counts a wheel in lines.)
+      row.scrollLeft += event.deltaY * (event.deltaMode === 1 ? 32 : 1) * (getComputedStyle(row).direction === 'rtl' ? -1 : 1)
+      if (row.scrollLeft !== was) event.preventDefault()
+    }
+    row.addEventListener('wheel', onWheel, { passive: false })
+    return () => row.removeEventListener('wheel', onWheel)
+  }, [])
+
   // Closed under the mouse, the others keep their width until it has left.
   const over = () => {
     held.current = false
@@ -269,6 +311,7 @@ export function GlassBrowserTabs<T extends GlassBrowserTab = GlassBrowserTab>({
   const asked = useRef(new Set<string>())
   /** The focus was in it: it goes to the tab that is chosen then. */
   const follow = useRef(false)
+  const shuts = useRef<HTMLButtonElement>(null)
   const close = async (item: T, byMouse = false) => {
     if (!canClose(item) || asked.current.has(item.value)) return
     asked.current.add(item.value)
@@ -284,8 +327,10 @@ export function GlassBrowserTabs<T extends GlassBrowserTab = GlassBrowserTab>({
     if (at < 0 || !list.current) return
     const next = all.filter((one) => one.value !== item.value)
     held.current = byMouse && next.length > 0
-    follow.current = !!document.activeElement && !!list.current.querySelector(`[data-sortable-row="${CSS.escape(item.value)}"]`)?.contains(document.activeElement)
-    if (seen.current === item.value) choose((next[at] ?? next[at - 1])?.value ?? null)
+    const after = next[at] ?? next[at - 1]
+    // (Also on the unseen button, which goes where there is nothing more for it to close.)
+    follow.current = !!list.current.querySelector(`[data-sortable-row="${CSS.escape(item.value)}"]`)?.contains(document.activeElement) || (document.activeElement === shuts.current && !(after && canClose(after)))
+    if (seen.current === item.value) choose(after?.value ?? null)
     change(next)
     say(labels.closed(item.label))
   }
@@ -358,6 +403,7 @@ export function GlassBrowserTabs<T extends GlassBrowserTab = GlassBrowserTab>({
                 selected={item.value === value}
                 mark={mark}
                 look={`${s.tab} ${item.pinned ? 'justify-center' : s.room}`}
+                dot={s.dot}
                 labels={labels}
                 closes={canClose(item)}
                 tips={tips}
@@ -369,14 +415,14 @@ export function GlassBrowserTabs<T extends GlassBrowserTab = GlassBrowserTab>({
           ))}
         </TabsList>
         {onAdd && (
-          <GlassSoftButton data-glass-tabs-add="" size={s.add} variant="bare" iconOnly aria-label={labels.add} onClick={() => ((held.current = false), onAdd())} className="ms-1 focus-visible:-outline-offset-2!">
+          <GlassSoftButton data-glass-tabs-add="" size={s.add} variant="bare" iconOnly aria-label={labels.add} onClick={() => ((held.current = false), onAdded(), onAdd())} className="ms-1 focus-visible:-outline-offset-2!">
             <Glyph name="plus" />
           </GlassSoftButton>
         )}
         {/* (In a row of tabs there may be nothing but tabs: the crosses are for the pointer, Delete for the keys, and this for who has neither.) */}
         {current && canClose(current) && (
           // kit-ok: never seen, for a screen reader alone.
-          <button type="button" tabIndex={-1} onClick={() => void close(current)} className="sr-only fixed!">
+          <button ref={shuts} type="button" tabIndex={-1} onClick={() => void close(current)} className="sr-only fixed!">
             {`${labels.close} ${current.label}`}
           </button>
         )}
@@ -394,8 +440,10 @@ export function GlassBrowserTabs<T extends GlassBrowserTab = GlassBrowserTab>({
 type FaceProps = {
   item: GlassBrowserTab
   selected: boolean
-  mark: (el: HTMLElement | null) => void
+  mark: (el: HTMLElement | null) => void | (() => void)
   look: string
+  /** Where the dot of a pinned one stands. */
+  dot: string
   labels: GlassBrowserTabsLabels
   closes: boolean
   tips: ReturnType<typeof createTooltipController>
@@ -405,9 +453,23 @@ type FaceProps = {
 }
 
 /** One tab, and the cross that lies on its end. It is what is lifted. */
-function Face({ item, selected, mark, look, labels, closes, tips, onChoose, onClose, onKeyDown }: FaceProps) {
-  const name = useRef<HTMLSpanElement>(null)
+function Face({ item, selected, mark, look, dot, labels, closes, tips, onChoose, onClose, onKeyDown }: FaceProps) {
+  // (Known before the pointer or the focus comes: the tooltip takes its words as they do.)
   const [cut, setCut] = useState(false)
+  const words = useRef<HTMLSpanElement>(null)
+  const measure = useCallback(() => setCut(!!words.current && words.current.scrollWidth > words.current.clientWidth), [])
+  const name = useCallback(
+    (el: HTMLSpanElement | null) => {
+      words.current = el
+      if (!el) return
+      const size = new ResizeObserver(measure)
+      size.observe(el)
+      return () => size.disconnect()
+    },
+    [measure],
+  )
+  // (The chosen one is written heavier, and another name may be longer, in the same room.)
+  useEffect(measure, [measure, selected, item.label])
   const middle = (event: MouseEvent) => {
     if (event.button !== 1) return
     event.preventDefault()
@@ -424,7 +486,6 @@ function Face({ item, selected, mark, look, labels, closes, tips, onChoose, onCl
     // (The middle button closes, and does not begin to scroll.)
     onMouseDown: middle,
     onAuxClick: middle,
-    onPointerEnter: () => setCut(!!name.current && name.current.scrollWidth > name.current.clientWidth),
     className: `relative flex size-full min-w-0 cursor-default items-center rounded-full ${selected ? 'font-semibold' : 'font-medium'} whitespace-nowrap outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-[#3291FF] [&_svg]:shrink-0 ${look}`,
     children: (
       <>
@@ -434,7 +495,7 @@ function Face({ item, selected, mark, look, labels, closes, tips, onChoose, onCl
           {item.pinned ? [...item.label][0] : item.label}
         </span>
       )}
-      {item.unsaved && <span aria-hidden className={`size-1.5 shrink-0 rounded-full bg-current ${item.pinned ? 'absolute end-1 top-1' : ''}`} />}
+      {item.unsaved && <span aria-hidden className={`size-1.5 shrink-0 rounded-full bg-current ${item.pinned ? `absolute ${dot}` : ''}`} />}
       {/* (Where the cross lies, whether it shows or not: the name does not change as it comes.) */}
       {!item.pinned && closes && <span aria-hidden className="w-5 shrink-0" />}
       </>
@@ -461,7 +522,7 @@ function Face({ item, selected, mark, look, labels, closes, tips, onChoose, onCl
           onPointerDown={(event) => event.stopPropagation()}
           onMouseDown={(event) => event.preventDefault()}
           onClick={(event) => onClose(event.detail > 0 && matchMedia('(hover: hover)').matches)}
-          className={`absolute! inset-y-0 end-1.5 my-auto size-5! [&_svg]:size-3! ${selected ? '' : 'pointer-events-none opacity-0! [@media(hover:hover)]:group-hover/tab:opacity-70! [@media(hover:hover)]:hover:opacity-100! [@media(hover:hover)]:pointer-events-auto'}`}
+          className={`absolute! inset-y-0 end-1.5 my-auto size-5! before:absolute before:-inset-0.5 pointer-coarse:before:-inset-x-2! [&_svg]:size-3! ${selected ? '' : 'pointer-events-none opacity-0! [@media(hover:hover)]:group-hover/tab:opacity-70! [@media(hover:hover)]:hover:opacity-100! [@media(hover:hover)]:pointer-events-auto'}`}
         >
           <Glyph name="close" />
         </GlassSoftButton>
