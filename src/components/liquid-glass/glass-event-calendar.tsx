@@ -682,7 +682,7 @@ function useHand<T extends GlassEventCalendarEvent>(does: HandDoes<T>) {
     const item = block && items.find((one) => one.event.value === block.dataset.eventValue)
     if (block ? !item || !movable || item.event.locked || block.matches(':disabled') : !can) return
     stop()
-    const touch = event.pointerType === 'touch'
+    const touch = event.pointerType !== 'mouse'
     const from = { x: event.clientX, y: event.clientY }
     const at = placeAt(from, { whole: cell.dataset.eventHours === undefined })
     if (!at) return

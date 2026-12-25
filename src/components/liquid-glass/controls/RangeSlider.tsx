@@ -104,7 +104,7 @@ export function RangeSlider({
   pressSpeed = PRESS.omega,
   pressBounce = 1 - PRESS.zeta,
 }: RangeSliderProps) {
-  const value = given ?? 50
+  const value = given === undefined ? 50 : given
   const root = useRef<HTMLDivElement>(null)
   const locale = usePageLocale(ownLocale)
   // (A value that is no number, 0 / 0, is the start: the spring would never come back from it.)

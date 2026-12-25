@@ -270,7 +270,7 @@ function startDrag(event: PointerEvent, el: HTMLElement, { list, sheet, line, gh
   if (!box || !page) return
   const value = el.dataset.value as string
   const { pointerId } = event
-  const touch = event.pointerType === 'touch'
+  const touch = event.pointerType !== 'mouse'
   const from = { x: event.clientX, y: event.clientY }
   let at = from
   let live = false
