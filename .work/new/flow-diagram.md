@@ -132,3 +132,8 @@ export { GlassFlowDiagram, type GlassFlowDiagramProps, type GlassFlowNode, type 
 - Glass and theme: light, dark, no WebGL2, with the lens on a step: pictures.
 - Motion: sampled on its way, turned round half way, at once with reduced motion.
 - React and the server: `edges.cjs`.
+## results
+CHECK PASS, CONSISTENT, HOOKS PASS, tsc clean but for dialog-lab. scenes, edges and shoot of both demos: ALL PASS, pictures looked at.
+Eleven breaks put in on purpose; ten made lines fail, and the one that was not seen (a step that leads to itself) has a line of its own now.
+A drawing of many steps with many ways back is crossed by its own ways: they never run through a step, but may cross each other and a word.
+Not tried, for it cannot be here: Safari, Firefox, a real phone, a real screen reader, smoothness on a real screen.

@@ -436,7 +436,9 @@ export function GlassFlowDiagram({
   /** Where the drawing begins in its place: it stands in the middle where there is more room than it needs. */
   const start = () => (grid.current && room.current ? grid.current.getBoundingClientRect().left - room.current.getBoundingClientRect().left : 0)
   const box = read !== null ? measured?.boxes[read] : null
-  const spot = box && { x: box.x + box.w / 2, y: box.y + box.h / 2, width: box.w + 2 * OVER, height: box.h + 2 * OVER }
+  /** The pane rather stands on the side where it lies on no step. */
+  const free = (side: 1 | -1) => box && !measured!.boxes.some((other) => other && (other.x - box.x) * side > 0 && other.y < box.y + box.h && other.y + other.h > box.y)
+  const spot = box && { x: box.x + box.w / 2, y: box.y + box.h / 2, width: box.w + 2 * OVER, height: box.h + 2 * OVER, side: free(1) ? (1 as const) : free(-1) ? (-1 as const) : undefined }
   useLayoutEffect(() => {
     const [box, el] = [now !== null ? measured?.boxes[now] : null, view()]
     if (!reading.keyed.current || !box || !el || !wider) return
