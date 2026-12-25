@@ -124,6 +124,8 @@ This example also uses Date Picker:
 npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/date-picker.json
 ```
 
+In Next.js with Cache Components, put this example in a `<Suspense>`: its Date Picker only knows today when the page is asked for.
+
 Summer time moves a zone by an hour, and not on the same day everywhere. With `date` the list shows how far each is from Greenwich on that day, and not today.
 
 ### Several zones
