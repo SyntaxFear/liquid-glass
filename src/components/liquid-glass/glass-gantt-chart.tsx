@@ -141,7 +141,7 @@ const ROW = { wide: 36, narrow: 50, name: 20 }
 /** The names take this part of the width at most, and no more than so many px; and so far from the days. */
 const NAMES = { part: 0.34, most: 200, apart: 14 }
 /** Round the days, for the rim of the lens; how far that reaches past a bar. */
-const EDGE = 8
+const EDGE = 10
 const OVER = 6
 /** An arrow comes down on a bar so far from its beginning; its head, how far that stays off, and a round turn. */
 const ARROW = { in: 8, head: 4, off: 2, round: 6 }
