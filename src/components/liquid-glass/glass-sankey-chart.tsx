@@ -76,7 +76,7 @@ export type GlassSankeyChartProps = {
   inLabel?: string
   /** What flows out of it. Default `Out`. */
   outLabel?: string
-  /** What a flow's share of all that leaves the same thing is called. Default `Of the source`. */
+  /** What a flow's share of all that leaves the same thing is called. Default `Share`. */
   ofSourceLabel?: string
   /** Over the first column of the table a screen reader has, and before what a flow comes from. Default `From`. */
   fromLabel?: string
@@ -295,7 +295,7 @@ export function GlassSankeyChart({
   amounts = true,
   inLabel = 'In',
   outLabel = 'Out',
-  ofSourceLabel = 'Of the source',
+  ofSourceLabel = 'Share',
   fromLabel = 'From',
   toLabel = 'To',
   valueLabel = 'Value',
@@ -366,7 +366,10 @@ export function GlassSankeyChart({
     const free = step - wide - 2 * NAME.beside
     // (Names are a little heavier than what `widthOf` measures, and a hair is cut off as three dots.)
     const wideOf = (text: string, even: boolean) => Math.ceil(widthOf(text, font, even) * 1.05) + 2
-    const text = bars.map(({ one, in: a, out: b }) => ({ name: wideOf(shown[one], false), amount: wideOf(say(Math.max(a, b)), true) + 6 }))
+    // (None where no flow of it has a number: that is not known, and not nothing.)
+    const known = new Set(bands.flatMap(({ i }) => (values[i] === values[i] ? graph.pairs[i] : [])))
+    const amountOf = new Map(bars.map(({ one, in: a, out: b }) => [one, known.has(one) ? say(Math.max(a, b)) : '']))
+    const text = bars.map(({ one }) => ({ name: wideOf(shown[one], false), amount: amountOf.get(one) ? wideOf(amountOf.get(one)!, true) + 6 : 0 }))
     const long = (k: number, numbers: boolean) => text[k].name + (numbers ? text[k].amount : 0)
     const middles = bars.map(({ y, h }) => Math.min(height - EDGE, Math.max(EDGE, y + h / 2)))
     /** What a name may take: up to the next bar, or in the last gap to a name that comes towards it in the same line. */
@@ -414,7 +417,7 @@ export function GlassSankeyChart({
       }
     }
     written.sort((a, b) => a.one - b.one)
-    return { ...drawn, width, rtl, font, keys, goal, born, written, numbers }
+    return { ...drawn, width, rtl, font, keys, goal, born, written, numbers, amountOf }
   }, [place, some, graph, values, height, flows, shown, say, amounts])
 
   // What can be read, in the order of the keys: a thing, then what flows out of it from the top, column by column.
@@ -537,20 +540,21 @@ export function GlassSankeyChart({
             </svg>
             <div ref={names} aria-hidden className="absolute inset-0 text-xs leading-4">
               {layout.written.map(({ one, x, y, ends, most, two }) => {
-                const bar = layout.bars.find((bar) => bar.one === one)!
+                // (The pane says it, and lies over a part of it.)
+                const gone = now ? (now.band ? graph.pairs[now.band.i].includes(one) : now.bar.one === one) : false
                 return (
-                  <span key={graph.ids[one]} className={`absolute flex -translate-y-1/2 gap-1.5 ${ends ? 'justify-end text-right' : 'text-left'}`} style={{ [ends ? 'right' : 'left']: x, top: y, maxWidth: most }}>
+                  <span key={graph.ids[one]} className={`absolute flex -translate-y-1/2 gap-1.5 transition-opacity duration-150 ${gone ? 'opacity-0' : ''} ${ends ? 'justify-end text-right' : 'text-left'}`} style={{ [ends ? 'right' : 'left']: x, top: y, maxWidth: most }}>
                     <span dir="auto" className={`min-w-0 font-medium ${two ? 'line-clamp-2 leading-[14px] wrap-break-word' : 'truncate'}`}>
                       {shown[one]}
                     </span>
-                    {layout.numbers && <span className="shrink-0 whitespace-nowrap tabular-nums">{say(Math.max(bar.in, bar.out))}</span>}
+                    {layout.numbers && layout.amountOf.get(one) && <span className="shrink-0 whitespace-nowrap tabular-nums">{layout.amountOf.get(one)}</span>}
                   </span>
                 )
               })}
             </div>
             <div {...reading.props} data-drawer-no-drag="" data-carousel-no-drag="" aria-label={caption} aria-labelledby={labelledBy} className={`absolute -inset-x-1.5 inset-y-0 touch-pan-y rounded-[14px] select-none [-webkit-touch-callout:none] ${FOCUS}`} />
             {spot && reads && (
-              <ReadingGlass open={reading.active !== null} at={spot.x} across={spot.y} where={where} width={LENS.slim} height={heights} corners="rounded-[14px]" room={{ width: layout.width, height }} rtl={layout.rtl} optics={RIM} keyed={reading.keyed} follow={follow}>
+              <ReadingGlass open={reading.active !== null} at={spot.x} across={spot.y} where={where} width={LENS.slim} height={heights} corners="rounded-[14px]" room={{ width: layout.width, height }} rtl={layout.rtl} level optics={RIM} keyed={reading.keyed} follow={follow}>
                 <p className="flex flex-wrap items-center gap-x-1 text-xs leading-4 wrap-anywhere opacity-70">
                   <span dir="auto">{reads.from}</span>
                   {reads.to !== null && (

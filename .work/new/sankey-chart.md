@@ -81,7 +81,7 @@ Open, and decided: the things are found in the flows, so `data` alone is enough 
           { name: 'height', type: 'number', default: '280', description: 'How tall it is, in px. The width is that of its place.' },
           { name: 'amounts', type: 'boolean', default: 'true', description: 'The amounts beside the names. In a narrow place they are only on the pane.' },
           { name: 'inLabel', type: 'string', default: "'In'", description: 'What comes into a thing, on the pane, where that is not what goes out of it. `outLabel` (`Out`) is the other.' },
-          { name: 'ofSourceLabel', type: 'string', default: "'Of the source'", description: 'What a flow\'s share of all that leaves the same thing is called.' },
+          { name: 'ofSourceLabel', type: 'string', default: "'Share'", description: 'What a flow\'s share of all that leaves the same thing is called.' },
           { name: 'fromLabel', type: 'string', default: "'From'", description: 'What a flow comes from, for screen readers. `toLabel` (`To`) is where it goes, and `valueLabel` (`Value`) stands over the amounts in the table.' },
           { name: 'format', type: 'NumberFormatOptions | (value) => string', description: 'How the numbers are written. Shares are always per cent.' },
           { name: 'locale', type: 'string', default: '<html lang>', description: 'The language of the numbers.' },
@@ -127,6 +127,7 @@ export { GlassSankeyChart, type GlassSankeyChartProps, type GlassSankeyFlow, typ
 ## shared
 Made on this branch in commits that begin with "Shared:". It also stands on what `new100/w2-charts` changed in `glass-chart.tsx` (that branch is merged into this one).
 - `glass-funnel-chart.tsx`: the way it writes a share is a hook of its own, `export function usePercent(locale)`. Nothing else changes.
+- `glass-chart.tsx`: `ReadingGlass` takes `level?: boolean` (default false): the pane stands level with a lens that is taller than wide too, and not at the top. Nothing changes without it.
 - New, and part of this component: `glass-graph.ts`.
 ## edges
 - The value: `active` refused, 80 ms late, a name that is not there, given at first: tested.

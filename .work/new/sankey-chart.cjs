@@ -20,7 +20,7 @@ module.exports = async ({ open, ok, settle }) => {
   let g = await glass(p); ok('the mouse reads a bar: both sides where they differ', (await text(p)) === 'mid: In 100, Out 90' && (await told(p)) === '["mid"]' && near(g[0].y, box.y + b.mid.y + b.mid.h / 2) && near(g[0].x, box.x + b.mid.x + 6), `${await text(p)} ${await told(p)} ${JSON.stringify(g)}`)
   ok('and beside it stand the amounts, not on it', g[1].left >= g[0].right || g[1].right <= g[0].left, JSON.stringify(g))
   ok('the bands that belong to it grow stronger', await p.evaluate(() => [...document.querySelectorAll('#mine path[data-mark]')].every((e) => e.getAttribute('fill-opacity') === '0.45')))
-  await to((b.mid.x + b.x.x) / 2, b.x.y + b.x.h / 2); await settle(p, 300); ok('a band, and its share', (await text(p)) === 'From mid, To x: 70, Of the source 78%', await text(p))
+  await to((b.mid.x + b.x.x) / 2, b.x.y + b.x.h / 2); await settle(p, 300); ok('a band, and its share', (await text(p)) === 'From mid, To x: 70, Share 78%', await text(p))
   ok('its own band alone is stronger', (await p.evaluate(() => [...document.querySelectorAll('#mine path[data-mark]')].filter((e) => e.getAttribute('fill-opacity') === '0.45').length)) === 1)
   await to(b.x.x + 6, b.x.y + b.x.h / 2); await settle(p, 200); ok('one at the end has one amount', (await text(p)) === 'x: 70', await text(p))
   await to((b.a.x + b.mid.x) / 2, b.a.y + b.a.h / 2); await settle(p, 200); ok('the only one that leaves has no share', (await text(p)) === 'From a, To mid: 60', await text(p))
@@ -31,6 +31,12 @@ module.exports = async ({ open, ok, settle }) => {
   ok('arrows, Home, End and Page, a bar and then what leaves it', way.slice(1).join() === 'a,a>mid,a,a>mid,b,b>mid,b,y,y,x' , way.join(' | '))
   await p.keyboard.press('Escape'); await settle(p, 250); ok('Escape puts the glass away and keeps the focus', (await glass(p)).length === 0 && (await p.evaluate(() => document.activeElement?.getAttribute('role') === 'slider')))
   await p.keyboard.press('ArrowDown'); await settle(p, 60); ok('the next key brings it back', (await glass(p)).length === 2)
+  await p.keyboard.press('Home'); for (let i = 0; i < 4; i++) await p.keyboard.press('ArrowRight'); await settle(p, 60)
+  // The pane stands level with its lens, whichever way it is read, and the name it says again is not there twice.
+  const far = []; await p.keyboard.press('Home'); for (let i = 0; i < 9; i++) { await settle(p, 60); const [a, b] = await glass(p); if (a.y < b.top || a.y > b.bottom) far.push(await text(p)); await p.keyboard.press('ArrowRight') }
+  ok('the pane is level with its lens everywhere', !far.length, far.join())
+  await p.keyboard.press('End'); await settle(p, 300); const gone = () => p.evaluate(() => [...document.querySelectorAll('#mine .isolate > div[aria-hidden]:not([data-glass-skip]) > span')].filter((e) => getComputedStyle(e).opacity === '0').map((e) => e.firstChild.textContent).join())
+  ok('the name of what is read makes room', (await gone()) === 'y', await gone()); await p.keyboard.press('Escape'); await settle(p, 300); ok('and is there again', (await gone()) === '')
   await p.keyboard.press('Home'); for (let i = 0; i < 4; i++) await p.keyboard.press('ArrowRight'); await settle(p, 60)
   // Data that changes while it is read: what is read stays the same thing.
   const at = await text(p); const D = (...l) => ({ data: l.map(([from, to, value]) => ({ from, to, value })) })
@@ -43,6 +49,7 @@ module.exports = async ({ open, ok, settle }) => {
   await use(D(['a', 'b', 9], ['b', 'c', 9], ['a', 'c', 1])); d = await drawn(p); ok('one that leaps over a column goes round what stands there', d.bands === 3 && await p.evaluate(() => { const bar = document.querySelector('#mine [data-mark="bar b"]').getBoundingClientRect(), path = [...document.querySelectorAll('#mine path[data-mark]')][2], o = path.ownerSVGElement.getBoundingClientRect(); const pt = path.ownerSVGElement.createSVGPoint(); pt.x = bar.x + 6 - o.x; for (pt.y = bar.y - o.y; pt.y < bar.bottom - o.y; pt.y++) if (path.isPointInFill(pt)) return false; return true }), JSON.stringify(d))
   await use(D(['a', 'b', 9], ['b', 'c', 9], ['b', 'd', 3], ['c', 'e', 9])); d = await drawn(p); ok('what leads nowhere stands at the end', d.bars.d.x === d.bars.e.x && d.bars.c.x < d.bars.d.x, JSON.stringify(d.bars))
   await use(D(['a', 'b', 100000], ['a', 'c', 1], ['a', 'd', 0], ['a', 'e', null])); d = await drawn(p); ok('one in a hundred thousand is there, zero and none are not', d.bands === 2 && d.bars.c.h >= 0.99 && d.bars.d.h === 0, JSON.stringify(d))
+  ok('no amount where none is known', (await names(p)).join().includes('e ,') || (await names(p)).at(-1).trim() === 'e', (await names(p)).join())
   const rows = await p.evaluate(() => [...document.querySelectorAll('#mine tbody tr')].map((r) => [...r.cells].map((c) => c.textContent).join('|')).join(' '))
   ok('what is not known is empty in the table, and nearly all is not all', /^a\|b\|100,000\|(100|99\.9+)% a\|c\|1\|0\.001% a\|d\|0\| a\|e\|\|$/.test(rows), rows)
   for (const [name, o] of Object.entries({ one: D(['a', 'b', 5]), 'under zero': D(['a', 'b', -5], ['a', 'c', 3]), 'huge and tiny': D(['a', 'b', 1e300], ['b', 'c', 1e-300]), 'no numbers among them': D(['a', 'b', 'x'], ['a', 'b', Infinity], ['a', 'c', 4]), 'no names': D([undefined, null, 3], ['', '__proto__', 2]), 'height of nothing': { height: 0 }, 'height of no number': { height: NaN }, 'a height of ten': { height: 10 } })) { await use(o); await p.locator(S).focus(); for (const k of ['Home', 'End', 'ArrowUp']) { await p.keyboard.press(k); await settle(p, 15) } ok(`${name}: drawn, no NaN`, !(await bad(p)), JSON.stringify(await drawn(p))); await p.mouse.click(5, 740) }
