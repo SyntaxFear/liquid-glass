@@ -251,8 +251,9 @@ const list = useFieldOptions(options, loadOptions)
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `options` | `{ value; label; description?; icon?; group?; keywords?; trailing?; disabled? }[]` | — | The choices, in order. Those with the same `group`, next to each other, stand under its name. `trailing` is quiet text at the row's end: a code, a count. |
+| `options` | `{ value; label; description?; icon?; group?; keywords?; names?; nameStyle?; trailing?; disabled? }[]` | — | The choices, in order. Those with the same `group`, next to each other, stand under its name. `trailing` is quiet text at the row's end: a code, a count. `names` are its other whole names: one written out, or filled in by the browser, chooses it. `nameStyle` is how its name is drawn, in the row and in the field once it is chosen. |
 | `loadOptions` | `(query: string, signal: AbortSignal) => Promise<Option[]>` | — | Fetches the choices for what is typed. Without `options` it is also asked, with an empty text, when the list opens. A value whose option has not been fetched shows as it is: give that option in `options`. Where the choices depend on another field, give the Combobox a `key`. |
+| `filter` | `(item: { label?; keywords? }, query: string) => boolean \| number` | — | Finds the options in place of the letters they contain. A number ranks: the highest stands first, 0 is left out. |
 | `value` | `string \| null` | — | The chosen value (controlled). `null`: none. |
 | `defaultValue` | `string \| null` | — | The value chosen at first, when the field keeps it itself. |
 | `onValueChange` | `(value: string \| null) => void` | — | Called with the new value, `null` when it is cleared. |
