@@ -797,7 +797,7 @@ function Inside({ alt, maxZoom, minWidth, controls, disabled, cropLabel, positio
       </ImageCropperViewport>
       {controls && (
         <div ref={tools} className={`absolute inset-x-2 bottom-2 flex items-center gap-4 transition-opacity duration-200 ${there ? '' : 'invisible opacity-0'}`}>
-          <div className="flex min-w-0 flex-1 items-center gap-3 ps-2 *:last:shrink-0">
+          <div dir="ltr" className="flex min-w-0 flex-1 items-center gap-3 pl-2 *:last:shrink-0 rtl:pr-2 rtl:pl-0">
             <Glyph name="minus" className={disabled ? 'opacity-40' : 'opacity-60'} />
             <RangeSlider label="" ariaLabel={zoomLabel} disabled={disabled} theme="dark" min={1} max={most} step={0.01} value={zoom} onChange={(value) => void control.setZoom(value)} showValue={false} />
             <Glyph name="plus" className={disabled ? 'opacity-40' : 'opacity-60'} />

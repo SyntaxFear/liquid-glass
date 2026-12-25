@@ -506,7 +506,7 @@ function Month({ grid, table, offset, months, control, value, min, max, locale, 
   }
   return (
     <div className="w-[calc(var(--week)+var(--day)*7)]">
-      <div className={`mb-1 ${header ? 'grid' : 'hidden'} h-10 grid-cols-[2.5rem_1fr_2.5rem] items-center`}>
+      <div className={`mb-1 ${header ? 'grid' : 'hidden'} h-10 grid-cols-[2.5rem_minmax(0,1fr)_2.5rem] items-center`}>
         {twelve ? step(-1) : (
           offset === 0 && (
             <CalendarPrevious data-glass-pick="" aria-label={previousLabel} className={`${STEP} col-start-1`}>
