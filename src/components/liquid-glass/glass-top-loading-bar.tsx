@@ -26,7 +26,7 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type HTMLAttributes } from 'react'
 
-import { GlassLayer, GlassStyles, followGlass, type GlassOptics } from './glass-layer'
+import { GlassLayer, GlassStyles, followGlass, type GlassLayerProps, type GlassOptics } from './glass-layer'
 import { SLIDE, TONE, still } from './glass-parts'
 
 export type GlassLoadingBarController = {
@@ -117,6 +117,22 @@ const SLACK = { x: 2048, fixedWidth: true }
 
 const NONE = { busy: 0, progress: null }
 
+/** What moves along: the line, and the bead of glass at its head. Its box is as tall as the line and as wide as the whole way. (GlassScrollProgress' too.) */
+export function LineAndBead({ color, breathes = false, slack = SLACK }: { color?: string; breathes?: boolean; slack?: GlassLayerProps['slack'] }) {
+  const bead = useMemo(() => (color ? { ...BEAD, tintColor: color, dark: { tintColor: color } } : BEAD), [color])
+  return (
+    <>
+      <span className={`absolute inset-0 rounded-e-full ${breathes ? 'motion-reduce:[animation:glass-breathe_1.6s_ease-in-out_infinite]' : ''} ${color ? '' : TONE.blue.solid}`} style={{ background: color }} />
+      {/* (It hangs from the edge the line runs along: centred on the line, the page's edge would cut its top off.) */}
+      <span data-glass-host="" className="absolute! -end-2 top-0 size-3.5 rounded-full motion-reduce:hidden">
+        <GlassLayer surface="liquid" tint={0.6} swell={false} slack={slack} optics={bead} />
+        {/* Before the glass draws, and for good without WebGL2: a drop of the line. */}
+        <span data-glass-fallback="" className={`absolute inset-0 -z-1 rounded-full border border-black/10 shadow-[0_1px_2px_rgb(0_0_0/0.05)] dark:border-white/20 ${color ? '' : TONE.blue.solid}`} style={{ background: color }} />
+      </span>
+    </>
+  )
+}
+
 export function GlassTopLoadingBar({ controller, loading = false, delay = 120, color, label = 'Loading', className = '', ...rest }: GlassTopLoadingBarProps) {
   const [own] = useState(createLoadingBar)
   const bar = controller ?? own
@@ -186,7 +202,6 @@ export function GlassTopLoadingBar({ controller, loading = false, delay = 120, c
     if (phase === 'none') motion.current = null
   }, [phase])
 
-  const bead = useMemo(() => (color ? { ...BEAD, tintColor: color, dark: { tintColor: color } } : BEAD), [color])
   if (phase === 'none') return null
   const has = (what: RegExp) => what.test(className)
   const place = has(/(^|\s)!?(absolute|relative|sticky)(\s|$)/) ? '' : 'fixed'
@@ -205,13 +220,7 @@ export function GlassTopLoadingBar({ controller, loading = false, delay = 120, c
     >
       <GlassStyles />
       <div ref={line} className="relative h-full">
-        <span className={`absolute inset-0 rounded-e-full ${progress === null && phase === 'run' ? 'motion-reduce:[animation:glass-breathe_1.6s_ease-in-out_infinite]' : ''} ${color ? '' : TONE.blue.solid}`} style={{ background: color }} />
-        {/* (It hangs from the edge the line runs along: centred on the line, the page's edge would cut its top off.) */}
-        <span data-glass-host="" className="absolute! -end-2 top-0 size-3.5 rounded-full motion-reduce:hidden">
-          <GlassLayer surface="liquid" tint={0.6} swell={false} slack={SLACK} optics={bead} />
-          {/* Before the glass draws, and for good without WebGL2: a drop of the line. */}
-          <span data-glass-fallback="" className={`absolute inset-0 -z-1 rounded-full border border-black/10 shadow-[0_1px_2px_rgb(0_0_0/0.05)] dark:border-white/20 ${color ? '' : TONE.blue.solid}`} style={{ background: color }} />
-        </span>
+        <LineAndBead color={color} breathes={progress === null && phase === 'run'} />
       </div>
     </div>
   )
