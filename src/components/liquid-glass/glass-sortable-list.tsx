@@ -463,5 +463,7 @@ export function GlassSortableList<T extends GlassSortableItem = GlassSortableIte
 
 /** The glass that is lifted, and its room in its picture of the page (GlassEventCalendar). */
 export { GLASS as LIFTED_GLASS, SLACK as LIFTED_SLACK }
+/** The hand, the glass under what it lifts and the words for a screen reader, for rows of another look (GlassBrowserTabs). */
+export { useShared as useSortable }
 
 export default GlassSortableList
