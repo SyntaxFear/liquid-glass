@@ -31,7 +31,7 @@ export default function Demo() {
 - Confirming one action: that is Slide to Confirm.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/slider.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/slider.json
 ```
 
 > Slider, Switch and Checkbox are drawn by their own renderer, in plain WebGL2 with no graphics library, and take their behaviour (keyboard, the label, the input a form reads) from UI SDK: `@ui-sdk/core` and `@ui-sdk/react`. The install command adds both; UI SDK is in beta, so it is added at the exact version this was built on.
@@ -104,4 +104,4 @@ export default function Demo() {
 - With reduced motion the glass follows without springs.
 - Without WebGL2 it is a plain track with a white thumb.
 
-Source: https://liquidglass.onemorethink.dev/docs/slider
+Source: https://liquidglasskit.vercel.app/docs/slider

@@ -105,13 +105,13 @@ export default function Demo() {
 - A place where nothing is coming: use Empty State.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/skeleton.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/skeleton.json
 ```
 
 The code on this page also uses Avatar, Button and Card:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/avatar.json https://liquidglass.onemorethink.dev/r/button.json https://liquidglass.onemorethink.dev/r/card.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/avatar.json https://liquidglasskit.vercel.app/r/button.json https://liquidglasskit.vercel.app/r/card.json
 ```
 
 ## Usage
@@ -240,4 +240,4 @@ export default function Demo() {
 - Its place is `aria-busy` while it loads. In a table or a list of yours, put `aria-busy` on that and give the skeletons `label=""` if it has words of its own.
 - With reduced motion there is no light: the bars are steady, and what comes still fades in.
 
-Source: https://liquidglass.onemorethink.dev/docs/skeleton
+Source: https://liquidglasskit.vercel.app/docs/skeleton

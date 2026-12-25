@@ -64,7 +64,7 @@ export default function Demo() {
 - An action done once, whose success should show on the button: use Action Button.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/split-button.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/split-button.json
 ```
 
 The code on this page also uses Hugeicons:
@@ -171,4 +171,4 @@ With `remember` the list says which action the button does: choosing there chang
 - Busy, the button keeps the focus, has `aria-busy`, and a status says `pendingLabel`.
 - Without WebGL2 it is a plain frosted pill and list.
 
-Source: https://liquidglass.onemorethink.dev/docs/split-button
+Source: https://liquidglasskit.vercel.app/docs/split-button
