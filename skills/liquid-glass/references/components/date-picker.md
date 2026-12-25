@@ -63,6 +63,7 @@ export default function Demo() {
 - A near day and time on a phone, roughly known: use Date Reel.
 - From one day to another: use Date Range Picker.
 - A month that is always in view: use Calendar.
+- A whole month: use Month Picker.
 
 ```bash
 npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/date-picker.json

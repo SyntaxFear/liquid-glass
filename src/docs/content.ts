@@ -1205,7 +1205,7 @@ export function Hero() {
       h('Next.js'),
       {
         type: 'p',
-        text: 'The files already start with `"use client"`. Import them from server components as usual. A file of your own that keeps state or hands a function to a component starts with it too, as the examples do.',
+        text: 'The files already start with `"use client"`. Import them from server components as usual. A file of your own that keeps state, or hands a function or a regular expression to a component, starts with it too, as the examples do.',
       },
       h('Beside another library'),
       {
@@ -17141,6 +17141,7 @@ import { GlassTimeZonePicker } from '@/components/liquid-glass/glass-time-zone-p
       },
       h('Examples'),
       { type: 'demo', id: 'glass-time-zone-picker-meeting', title: 'For the day of a call' },
+      { type: 'p', text: 'In Next.js with Cache Components, put this example in a `<Suspense>`: its Date Picker only knows today when the page is asked for.' },
       {
         type: 'p',
         text: 'Summer time moves a zone by an hour, and not on the same day everywhere. With `date` the list shows how far each is from Greenwich on that day, and not today.',
