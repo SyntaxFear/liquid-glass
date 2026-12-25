@@ -29,6 +29,7 @@ import { GlassNavigationMenu, GlassNavigationMenuItem, GlassNavigationMenuLink }
 import { GlassNumberTicker } from '@/components/liquid-glass/glass-number-ticker'
 import { GlassPageHeader, GlassPageHeaderBack } from '@/components/liquid-glass/glass-page-header'
 import { GlassPopconfirm } from '@/components/liquid-glass/glass-popconfirm'
+import { GlassQuickLook, GlassQuickLookItem } from '@/components/liquid-glass/glass-quick-look'
 import { GlassSheet, GlassSheetContent, GlassSheetTitle, GlassSheetTrigger } from '@/components/liquid-glass/glass-sheet'
 import { GlassSidebar, GlassSidebarContent, GlassSidebarMenu, GlassSidebarMenuButton, GlassSidebarMenuItem, GlassSidebarProvider, GlassSidebarTrigger } from '@/components/liquid-glass/glass-sidebar'
 import { GlassSignInButton, GlassSignInButtons } from '@/components/liquid-glass/glass-sign-in-buttons'
@@ -184,6 +185,9 @@ export default function Page() {
       </Case>
       <Case name="sign-in-buttons" mine={2}>
         <GlassSignInButtons><GlassSignInButton value="a" icon={<b>A</b>} asChild><Link href="/x" className="mine">Work</Link></GlassSignInButton><GlassSignInButton value="b" icon={<b>B</b>} asChild><a href="/x" className="mine">Home</a></GlassSignInButton></GlassSignInButtons>
+      </Case>
+      <Case name="quick-look" mine={1}>
+        <GlassQuickLook files={[{ name: 'a.txt', size: 3, src: '/a.txt' }]}><GlassQuickLookItem index={0} asChild><button type="button" className="mine">Look</button></GlassQuickLookItem></GlassQuickLook>
       </Case>
     </main>
   )

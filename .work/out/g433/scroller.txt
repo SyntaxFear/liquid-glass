@@ -1,0 +1,54 @@
+PASS [desktop x1 browser] older ones come, at the very start (3 times) :: at 116: 0 at most, 0 in the end | at 56: 0 at most, 0 in the end | at 56: 0 at most, 0 in the end
+PASS [desktop x1 browser] older ones come, 100 px from the start :: at 16: 0 at most, 0 in the end
+PASS [desktop x1 browser] older ones come whose pictures load late :: at 116: 0 at most, 0 in the end
+PASS [desktop x1 browser] a picture above loads :: at 70: 0 at most, 0 in the end
+PASS [desktop x1 browser] a picture in the message at the edge loads, over its text :: at -22: 0 at most, 0 in the end
+PASS [desktop x1 browser] a picture in view loads: what is over it stays :: at 30: 0 at most, 0 in the end
+PASS [desktop x1 browser] one above shorter by what one below is taller :: at 70: 0 at most, 0 in the end
+PASS [desktop x1 browser] one above is edited, longer and shorter :: at 70: 0 at most, 0 in the end
+PASS [desktop x1 browser] a reaction above :: at 30: 0 at most, 0 in the end
+PASS [desktop x1 browser] a reaction to the one at the edge: it stays, or its next does :: itself 0, its next at 30: 22 at most, 22 in the end
+PASS [desktop x1 browser] several above are deleted :: at 70: 0 at most, 0 in the end
+PASS [desktop x1 browser] the one at the edge is deleted :: at 78: 0 at most, 0 in the end
+PASS [desktop x1 browser] the one at the edge is deleted, it is long :: at 198: 0 at most, 0 in the end
+PASS [desktop x1 browser] the one at the edge is deleted, a photo; its next is far down :: at 300: 0 at most, 0 in the end
+PASS [desktop x1 browser] the one at the edge becomes “was deleted” :: at 198: 0 at most, 0 in the end
+PASS [desktop x1 browser] the edge and eleven above it go :: at 30: 0 at most, 0 in the end
+PASS [desktop x1 browser] one below is deleted :: at 30: 0 at most, 0 in the end
+PASS [desktop x1 browser] only the newest are kept: one goes, one comes (6 times) :: at 70: 0 at most, 0 in the end
+PASS [desktop x1 browser] only the newest are kept, five at a time :: at 70: 0 at most, 0 in the end
+PASS [desktop x1 browser] a Trace that goes out over the edge folds :: at 170: 0 at most, 0 in the end
+PASS [desktop x1 browser] a Trace in the answer one reads folds :: at 112: 0 at most, 0 in the end
+PASS [desktop x1 browser] a Trace in the short answer at the foot folds :: 0 at most; from the end 214 > 214 (its actions come: 24 allowed)
+PASS [desktop x1 browser] a Trace in view folds: what is over it stays :: at -42: 0 at most, 0 in the end
+PASS [desktop x1 browser] near the end, several above are deleted :: at 422: 0 at most, 0 in the end
+PASS [desktop x1 browser] near the end, a Trace whose head is at the top folds :: its head 230, 0 from the end
+PASS [desktop x1 browser] near the end, a Trace that goes out over the edge folds :: at 360: -1 at most, 0 in the end
+PASS [desktop x1 browser] a new message comes :: at 70: 0 at most, 0 in the end
+PASS [desktop x1 browser] an answer is written further down :: at 70: 0 at most, 0 in the end
+PASS [desktop x1 browser] in the middle of an answer that is being written :: at 350: 0 at most, 0 in the end
+PASS [desktop x1 browser] in the middle of an answer that is HTML from a string :: at 350: 0 at most, 0 in the end
+PASS [desktop x1 browser] a finger gets away from the end of such an answer :: 0 from where it was let go, 920 from the end
+PASS [desktop x1 browser] the same as one long text, with a message under it :: at -1812: 0 at most, 0 in the end
+PASS [desktop x1 browser] Read more is pressed in the message at the edge :: at -40: 0 at most, 0 in the end
+PASS [desktop x1 browser] something is opened in the message at the edge :: at -10: 0 at most, 0 in the end
+PASS [desktop x1 browser] Show less at the foot of a long text :: its first line at 32, the button at 100 (it was at 200)
+PASS [desktop x1 browser] larger type, and back :: at 30: 0 at most, 0 in the end
+PASS [desktop x1 browser] a narrower column :: at 30: 0 at most, 0 in the end
+PASS [desktop x1 browser] the keyboard of a phone, up and down :: at 30: 0 at most, 0 in the end
+PASS [desktop x1 browser] a list of your own elements: above it grows, goes :: at 71: 0 at most, 0 in the end
+PASS [desktop x1 browser] your code goes to a message in the same step as older ones come :: it stands at 173
+PASS [desktop x1 browser] the same, before anything has seen them :: it stands at 173
+PASS [desktop x1 browser] a long text one is in the middle of, a narrower column :: letter 1007 at the top, then 1007
+PASS [desktop x1 browser] your code goes to a message while the box is on its way to the end :: it stands at 40
+PASS [desktop x1 browser] your own message goes to the end :: 0 from the end
+PASS [desktop x1 browser] 1,000 messages: 20 come above, 3 under :: at 132: 0 at most, 0 in the end
+PASS [desktop x1 browser] wheel: nothing else happens :: went 600, 0 back at most
+PASS [desktop x1 browser] wheel: older ones come :: went 600 (alone 600), 0 back at most, 1 loads
+PASS [desktop x1 browser] wheel: a picture above loads :: went 600 (alone 600), 0 back at most
+PASS [desktop x1 browser] wheel: one above is deleted :: went 600 (alone 600), 0 back at most
+PASS [desktop x1 browser] wheel: one under it comes :: went 600 (alone 600), 0 back at most
+PASS [desktop x1 browser] Page Up: nothing else happens :: went 556, 0 back at most
+PASS [desktop x1 browser] Page Up: older ones come :: went 556 (alone 556), 0 back at most, 1 loads
+PASS [desktop x1 browser] Page Up: a picture above loads :: went 556 (alone 556), 0 back at most
+PASS [desktop x1 browser] Page Up: one above is deleted :: went 556 (alone 556), 0 back at most

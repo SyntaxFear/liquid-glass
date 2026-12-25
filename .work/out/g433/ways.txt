@@ -1,0 +1,131 @@
+PASS a React action: the button waits as long as the action does 
+PASS a React action: it is sent once 1
+PASS GlassForm with an action says that it waits "Joining\nJoining"
+PASS two fields in a grid, one with an error, are level 49 49
+PASS Number Input follows the page into German 1.234,5
+PASS and reads 12,50 as such 12.5
+PASS a disabled button keeps its menu shut (One) 0
+PASS a disabled button keeps its menu shut (Two) 0
+PASS a range that has begun gives way to a day it cannot reach ["2027-05-20","2027-05-22"]
+PASS a button that is off by what is around it keeps its menu shut (One) 0
+PASS a button that is off by what is around it keeps its menu shut (Two) 0
+PASS a button that is off by what is around it keeps its menu shut (Three) 0
+PASS a menu in a fieldset that is on opens 1
+PASS a side sheet takes a margin of yours 64
+PASS a dialog is lifted by a negative place of yours 80
+PASS a field takes content-center of yours 0
+PASS an error at the foot of what scrolls is seen 0
+PASS an error at the foot of what scrolls is seen (reduced motion) 0
+PASS New Member: a press on the dim shuts the list, the next one the pane 2 0,1 0
+PASS New Member: a press on the dim shuts the list, the next one the pane (finger) 2 0,1 0
+PASS Edit: a press on the dim shuts the list, the next one the pane 2 0,1 0
+PASS Edit: a press on the dim shuts the list, the next one the pane (finger) 2 0,1 0
+PASS the buttons of a dialog with a form are level 487,48|487,48
+PASS a dialog out of a popover shuts at the first press 1 0
+PASS a box before a row is ticked and the row is not opened true,
+PASS what your code refuses is not shown, and one without a handler moves s,on;r,free;v,60  | s,on;r,free;v,60;a,on 
+PASS Tabs and Toggle Group in a field that is off are off and dim 0,0.4,0.4
+PASS nothing to choose is said, and no rows are no panel 0,true,true
+PASS a phone number from an input method is the number written +819012345678
+PASS on a right-to-left page a slider, its icons and its keys go one way 2 true 39
+PASS a longer instruction is whole on a slide 8
+PASS a long label stays out of the next field 28
+PASS a label beside something wide keeps its words whole 20,40,20
+PASS null is not ticked, and no 50 false,false 0
+PASS a link of yours in a dialog's footer is no button 20
+PASS a soft button takes a hover colour of yours oklch(0.577 0.245 27.325),oklch(0.577 0.245 27.325)
+PASS a time typed on a 12-hour clock is the same on one of 24 14:30,14:30,14:30 14:31,14:31,14:31
+PASS what is as wide as its place has a width in a message, an alert and an accordion 320,376,304
+PASS an action button behind a dialog takes no focus false
+PASS a finger that scrolls the page from a card moves no card 0,true
+PASS a pen that scrolls the page from a card moves no card 0,true
+PASS far down in a main that scrolls, the page itself stays as long as it is (action) 0
+PASS far down in a main that scrolls, the page itself stays as long as it is (slider) 0
+PASS far down in a main that scrolls, the page itself stays as long as it is (copy) 0
+PASS far down in a main that scrolls, the page itself stays as long as it is (combobox) 0
+PASS far down in a main that scrolls, the page itself stays as long as it is (phone) 0
+PASS a message with words and a bar is as wide as its words 731
+PASS an action button with a tooltip runs 1
+PASS a long word breaks in a narrow column 140
+PASS the second panel of a navigation menu keeps the focus on its word Rooms
+PASS a sheet stands still while you draw on what is in it (slider, mouse) 0
+PASS a sheet stands still while you draw on what is in it (canvas, mouse) 0
+PASS a sheet stands still while you draw on what is in it (slider, finger) 0
+PASS a sheet stands still while you draw on what is in it (canvas, finger) 0
+PASS a carousel stays on its slide when the phone is turned 4
+PASS a table and a row of files that change their kind keep their keys true,1
+PASS Escape on the editor's tools goes back to the text, and the dialog stays 1,true
+PASS pages at the end of a row have a width 165
+PASS and their words stand in one line 20
+PASS a tap with a pen opens a menu over its button and runs nothing ,5
+PASS glass on a faint wash goes by what is under it dark,light
+PASS glass in a scrim over a picture is dark dark,dark,dark
+PASS a toast that must be answered has no cross, another has Saved:1,Update ready:0
+PASS a live video has no empty menu, and mute at any width 0,1 rows 2
+PASS a value that goes away: what is shown is what is sent b,Ben,b,true,#ff0000
+PASS a carousel that opened in a dialog knows the slide it was moved to 2,true
+PASS what is cleared stays clear where the app answers with nothing 
+PASS no "Skip to content" after a press that left the page 1
+PASS and with Tab it is there 134
+PASS tabs stay on a phone of 390 px, their names whole 0,374,0
+PASS tabs as wide as their place fill it 55
+PASS tabs stay on a phone of 320 px, their names whole 0,304,8
+PASS Clear leaves the toast that must be answered Update ready
+PASS a toast with a long action keeps room for its words 258,13,13
+PASS a long answer stays in its dialog -15
+PASS a window folded away keeps its name Call with Mei
+PASS Tab past the end of a link's address goes back to the text true,0
+PASS a slide in a dialog's footer has its height 48
+PASS the two answers of a toast stand side by side (1000 px) 0
+PASS the two answers of a toast stand side by side (390 px) 0
+PASS a toast of your own stays in one row 26,84
+PASS a dot on the name of a tab is seen 231,0,11
+PASS tabs take a most width of yours 240
+PASS date wheels with an end begin inside it 2008,2097
+PASS a number and its word stand as written 0
+PASS a time that is added to a date does not take the focus switch
+PASS a loss that rounds to nothing has no minus Change € 0 1 2 3 4 5 6 7 8 9 . 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 €0.00€0.00
+PASS `stack={false}` keeps three answers in a row 1
+PASS a pull on a locked event makes no new one 0
+PASS a calendar stays inside its popover (1000 px) 17
+PASS a calendar stays inside its popover (390 px) 17
+PASS a name beside a quiet line keeps its word, and a long word alone breaks 20,80,68,232
+PASS a day chosen on the wheels stays when the time goes 2027-06-04T09:30 2027-06-04
+PASS and its hour comes back with it T09:30
+PASS Tab to a reaction further up a chat shows it BUTTON true
+PASS a command runs once 1
+PASS a list with no word in it is nothing written 0
+PASS and one with a word is 1
+PASS Tab into a chat while an answer is written: it still follows 0
+PASS two wheels flicked one after the other keep both 2027-11-04T05:30
+PASS a flick, and Save a second later: it is sent 2027-11-04T09:30
+PASS a menu from a soft button is drawn, and goes (below) 16182 0
+PASS a menu from a plain button is drawn, and goes (below) 16130 0
+PASS a menu from its own is drawn, and goes (below) 16187 0
+PASS a menu from a soft button is drawn, and goes (top) 16182 0
+PASS a menu from a plain button is drawn, and goes (top) 16050 0
+PASS a menu from its own is drawn, and goes (top) 16074 0
+PASS a menu from a soft button is drawn, and goes (rtl) 16316 0
+PASS a menu from a plain button is drawn, and goes (rtl) 16050 0
+PASS a menu from its own is drawn, and goes (rtl) 16187 0
+PASS a menu at the left of a plain button has no hole -8
+PASS a menu at the right of a plain button has no hole -8
+PASS a tap on the next hour, and Save 250 ms later: it is sent 2027-03-04T10:30
+PASS a tap on the next hour, and Save 400 ms later: it is sent 2027-03-04T10:30
+PASS a day that is refused without a word: asked once, and the wheels go back 1 true
+PASS half a range is not sent as nothing 0
+PASS and a whole one is sent 1,2027-03-04,2027-03-08
+PASS nor is none held back 1
+PASS Reset takes away what is half typed, also where the value is yours 6 0 1
+PASS no demo words where no label is given (light) Role Pick a role Plan Team Beta Mail 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 50 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 50
+PASS a hint is quieter than a choice oklab(0.205 0 0 / 0.5) 400 | oklch(0.205 0 none) 500
+PASS and each control has its name Beta,Mail,Zoom,Size
+PASS once chosen it is as strong as any oklch(0.205 0 none) 500 | oklch(0.205 0 none) 500
+PASS no demo words where no label is given (dark) Role Pick a role Plan Team Beta Mail 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 50 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 50
+PASS a hint is quieter than a choice oklab(0.999994 0.0000455678 0.0000200868 / 0.5) 400 | rgb(255, 255, 255) 500
+PASS and each control has its name Beta,Mail,Zoom,Size
+PASS once chosen it is as strong as any rgb(255, 255, 255) 500 | rgb(255, 255, 255) 500
+PASS a field names the group and the slider in it Pace,Size,Zoom
+PASS its message is the group's held,true
+PASS and the answer goes out under its name pace,b|size,50|zoom,50
+ALL PASS
