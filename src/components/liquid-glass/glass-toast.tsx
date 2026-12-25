@@ -470,7 +470,7 @@ export function GlassToaster({ children, gather = true, offset = 16, title, labe
               children(item, state)
             ) : (
               <GlassToast>
-                <div className="flex min-w-0 flex-1 flex-col gap-0.5 py-0.5 wrap-anywhere">
+                <div className="flex min-w-0 flex-[1_1_10rem] flex-col gap-0.5 py-0.5 wrap-anywhere">
                   <GlassToastTitle />
                   <GlassToastDescription />
                 </div>
@@ -501,7 +501,11 @@ export function GlassToaster({ children, gather = true, offset = 16, title, labe
             // (The list stays a list while its toasts go: it closes once they have.)
             onClear={() => {
               giveBack()
-              ;(toaster ?? pageToaster).dismiss()
+              // (One that must be answered stays.)
+              const from = toaster ?? pageToaster
+              const all = from.toasts()
+              if (all.every((one) => one.dismissible !== false)) from.dismiss()
+              else for (const one of all) if (one.dismissible !== false) from.dismiss(one.id)
             }}
           />,
           region,
@@ -730,7 +734,7 @@ export function GlassToast({ children, icon, className = '', ...rest }: GlassToa
       {/* What the toast says. It is cut to the toast's height: a toast behind the newest is as tall as the newest, and says nothing until the pile is opened into a list. (It goes quiet a moment late: by then the newer toast has come up over it.) As the toast goes it blurs away, and the blur begins a fifth of the way in: one that grew from nothing would be under a pixel on its first frame, which WebKit draws badly on an element that is also cut. */}
       <div
         ref={inner}
-        className="flex h-full items-center gap-3 overflow-hidden rounded-[inherit] py-3 pr-3 pl-4 has-data-glass-cut:items-start has-data-glass-cut:[&>svg]:mt-0.5 has-data-glass-cut:[&>button]:-mt-1 transition-opacity duration-200 group-[:not([data-front])]/toast:opacity-(--glass-toast-open) group-[:not([data-front])]/toast:[transition-delay:calc((1-var(--glass-toast-open))*300ms)] motion-safe:group-data-[ending-style]/toast:[filter:blur(var(--glass-toast-leave-blur,10px))] motion-safe:group-data-[ending-style]/toast:[transition:filter_var(--glass-toast-leave,.15s)_linear(0.2,0.55,0.8,0.93,1)]"
+        className="flex h-full flex-wrap items-center gap-3 overflow-hidden rounded-[inherit] py-3 pr-3 pl-4 has-data-glass-cut:items-start has-data-glass-cut:[&>svg]:mt-0.5 has-data-glass-cut:[&>button]:-mt-1 transition-opacity duration-200 group-[:not([data-front])]/toast:opacity-(--glass-toast-open) group-[:not([data-front])]/toast:[transition-delay:calc((1-var(--glass-toast-open))*300ms)] motion-safe:group-data-[ending-style]/toast:[filter:blur(var(--glass-toast-leave-blur,10px))] motion-safe:group-data-[ending-style]/toast:[transition:filter_var(--glass-toast-leave,.15s)_linear(0.2,0.55,0.8,0.93,1)]"
       >
         <ToastContent icon={icon}>{children}</ToastContent>
       </div>
@@ -746,7 +750,7 @@ function ToastContent({ icon, children }: { icon: ReactNode; children: ReactNode
       {icon === undefined ? <TypeIcon /> : icon}
       {children ?? (
         <>
-          <div className="flex min-w-0 flex-1 flex-col gap-0.5 py-0.5 wrap-anywhere">
+          <div className="flex min-w-0 flex-[1_1_10rem] flex-col gap-0.5 py-0.5 wrap-anywhere">
             <GlassToastTitle />
             <GlassToastDescription />
           </div>

@@ -528,7 +528,17 @@ function Bubble({ field, words, linking, onLinking }: { field: { current: HTMLEl
       >
         <span ref={inner} aria-hidden className="hidden" />
         {linking ? (
-          <div className="flex items-center gap-1">
+          <div
+            className="flex items-center gap-1"
+            // (It stands in the text for the keys: Tab past either end goes back there, not to the end of the page.)
+            onKeyDown={(event) => {
+              const stops = event.currentTarget.querySelectorAll('input,button,a')
+              if (event.key !== 'Tab' || event.target !== stops[event.shiftKey ? 0 : stops.length - 1]) return
+              event.preventDefault()
+              onLinking(false)
+              editor.focus()
+            }}
+          >
             <Address
               onDone={() => {
                 onLinking(false)

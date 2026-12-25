@@ -38,6 +38,7 @@ import { FOLD } from './glass-alert'
 import { followGlass } from './glass-layer'
 import { slideMark } from './glass-listbox'
 import { GlassMenu, GlassMenuContent, GlassMenuItem, GlassMenuSeparator, GlassMenuTrigger } from './glass-menu'
+import { getGlassEngine } from './engine'
 import { GlassPanel } from './glass-panel'
 import { EASE, FOCUS_INSIDE, Glyph, LINE, ownsTap, ROW_CORNERS, SLIDE, still, TONE, ownWidth, type GlassTone, onlyChild } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupContext } from './glass-popup'
@@ -338,6 +339,7 @@ function useSwipe(inside: RefObject<HTMLElement | null>, row: RefObject<HTMLElem
         drag.x = event.clientX
         spent = true
         el.setPointerCapture(event.pointerId)
+        getGlassEngine()?.dim(event.pointerId)
         return
       }
       const to = Math.min(box.offsetWidth, Math.max(0, drag.at + dx))
