@@ -63,10 +63,10 @@ function Demo({ demo }: { demo: ComponentType | Promise<ComponentType> }) {
   return <Component />
 }
 
-/** Memo: a boundary that waits is drawn anew, empty, when what is around it is rendered again with other props. */
 /** How tall a tile's demo was as its page was left, for when one comes back to it: empty and shorter, it would put another component under the reader's eyes. */
 const tall = new Map<string, number>()
 
+/** Memo: a boundary that waits is drawn anew, empty, when what is around it is rendered again with other props. */
 const Stage = memo(function Stage({ slug, className }: { slug: string; className: string }) {
   const box = useRef<HTMLDivElement>(null)
   const [{ demo, come }] = useState(() => lazyDemo(slug))

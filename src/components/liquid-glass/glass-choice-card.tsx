@@ -81,6 +81,7 @@ export type GlassChoiceCardProps = {
   className?: string
 } & Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'children' | 'className'>
 
+const NONE: string[] = []
 const Group = createContext({ multiple: false, glass: false })
 
 /** The kit's blue, 2 px, over the card's own hairline. (GlassCard's is a border, whose px lies outside what is in it; the panel's is a ring.) */
@@ -173,6 +174,7 @@ export function GlassChoiceCardGroup<V extends string = string, Multiple extends
     ref: group,
     ...rest,
     'data-choice-group': '',
+    ...(multiple && rest.value === null && { value: NONE }),
     // (From none UI SDK tells the form nothing: it does so through the card that was chosen before.)
     ...(!multiple && rest.value === null && { onValueChange: (next: never) => (rest.onValueChange?.(next), tellForm(group.current?.querySelector('input'), 'input', 'change')) }),
     className: `relative grid ${ownWidth(className) ? '' : 'w-full'} ${columns} ${gap} ${className}`,
