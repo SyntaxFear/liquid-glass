@@ -21,7 +21,7 @@ const P = path.join(G, 'public'), read1 = new Map(), item = (n) => read1.get(n) 
 // (Without the header the registry puts over the kit's files: here they are looked at too.)
 const plain = (x) => ({ ...x, files: x.files.map((f) => ({ ...f, target: f.target.replace(/^@/, ''), content: f.content.replace(/^\/\* eslint-disable \*\/\n\/\/ @ts-nocheck\n/, '') })) })
 /** Every name the kit exports: one of these with no import on the page is a fault of the page. */
-const kit = new Set(item('liquid-glass').files.flatMap((f) => [...f.content.matchAll(/^export (?:default )?(?:async )?(?:function|const|class|type)\s+(\w+)/gm)].map((m) => m[1])))
+const kit = new Set(item('liquid-glass').files.flatMap((f) => [...f.content.matchAll(/^export (?:default )?(?:async )?(?:function|const|class|type)\s+(\w+)/gm)].map((m) => m[1]).filter((n) => !/^[a-z]+$/.test(n)))) // (A single small word, `share`, is a helper between two files of the kit, and as likely the visitor's own.)
 
 // ── A page: its code, and the commands that go with each piece ──
 const read = (bash) => ({ items: [...bash.matchAll(/\/r\/([\w-]+)\.json/g)].map((m) => m[1]), packages: [...bash.matchAll(/^npm install (.+)$/gm)].flatMap((m) => m[1].split(/\s+/)).map((p) => p.replace(/(.)@.*$/, '$1')) })
