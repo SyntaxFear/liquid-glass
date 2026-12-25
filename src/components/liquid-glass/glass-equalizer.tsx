@@ -26,7 +26,7 @@
 import { formatNumber, scrubTo } from '@ui-sdk/core/number'
 import { Field, useFieldControl } from '@ui-sdk/react/field'
 import { Slider, SliderThumb, SliderTrack, type NumberFormat } from '@ui-sdk/react/slider'
-import { useEffect, useRef, type ComponentProps, type FocusEvent, type KeyboardEvent, type PointerEvent } from 'react'
+import { useEffect, useRef, useState, type ComponentProps, type FocusEvent, type KeyboardEvent, type PointerEvent } from 'react'
 
 import { roundRect, scaleOptics } from './controls/glass/draw'
 import { PRESS, pressedLens, saturate, sliderOptics, stepSpring, type Spring } from './controls/glass/physics'
@@ -310,6 +310,8 @@ export function GlassEqualizer({
   const [pad, size] = useElementSize<HTMLDivElement>()
   const hand = useRef({ held: false, band: 0 })
   const drag = useRef<Drag | null>(null)
+  /** The band touched last: its value is always written. */
+  const [touched, touch] = useState(0)
   const tapped = useRef({ at: -Infinity, band: -1, x: 0, y: 0 })
   const scale = scaleOf(min, max, step)
   const bands = ownBands.map((band) => (typeof band === 'string' ? { label: band } : band)) as GlassEqualizerBand[]
@@ -433,6 +435,7 @@ export function GlassEqualizer({
     if (drag.current) return
     // (The drop with the light of the pointer on it is the one with the focus.)
     hand.current.band = Math.max(0, inputs().indexOf(event.target as unknown as HTMLInputElement))
+    touch(hand.current.band)
   }
   const onBlur = (event: FocusEvent<HTMLDivElement>) => {
     if (event.currentTarget.contains(event.relatedTarget)) return
@@ -443,11 +446,12 @@ export function GlassEqualizer({
   const write = (at: number) => formatNumber(at, locale, format ?? SIGNED)
   /** Room for a word under every band, every second one, every third… */
   const every = size.width ? Math.max(1, Math.ceil((WORD * bands.length) / size.width)) : 1
+  const stands = (i: number, what: 'label' | 'value') => (what === 'value' && i === touched) || (i % every === 0 && (what === 'label' || Math.abs(i - touched) >= every))
   const row = (what: 'label' | 'value') => (
     <div aria-hidden dir="ltr" className={`flex text-[11px] leading-4 font-medium tabular-nums select-none ${off ? 'opacity-40' : OFF_AROUND} ${what === 'value' ? INK : QUIET}`}>
       {bands.map(({ label }, i) => (
         <span key={i} className="flex min-w-0 flex-1 basis-0 justify-center whitespace-nowrap">
-          {i % every ? null : what === 'value' ? <GlassCounter value={within(value[i]!, scale)} text={write(within(value[i]!, scale))} follow /> : <span className={every > 1 ? '' : 'truncate px-px'}>{label}</span>}
+          {!stands(i, what) ? null : what === 'value' ? <GlassCounter value={within(value[i]!, scale)} text={write(within(value[i]!, scale))} follow /> : <span className={every > 1 ? '' : 'truncate px-px'}>{label}</span>}
         </span>
       ))}
     </div>

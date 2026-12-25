@@ -91,7 +91,7 @@ Open, and decided: one hand moves the one band it took, however far to the side 
           { name: 'onValueCommit', type: '(value: number[]) => void', description: 'Called once the drop is let go or a key comes up: for saving.' },
           { name: 'min, max', type: 'number', default: '-12, 12', description: 'The least and the most a band can have.' },
           { name: 'step', type: 'number', default: '1', description: 'From one value to the next.' },
-          { name: 'showValue', type: 'boolean', default: 'true', description: 'The values over the bands and the names under them. Where there is no room for all, every second or third one stands.' },
+          { name: 'showValue', type: 'boolean', default: 'true', description: 'The values over the bands and the names under them. Where there is no room for all, every second or third one stands, and always the value of the band you hold.' },
           { name: 'curve', type: 'boolean', default: 'true', description: 'The curve through the bands.' },
           { name: 'format', type: 'Intl.NumberFormatOptions | (value: number) => string', description: 'How a value is written. By default with its sign: `+3`.' },
           { name: 'unit', type: 'string', default: "'dB', '' with a format", description: 'Said by a screen reader after each value.' },
