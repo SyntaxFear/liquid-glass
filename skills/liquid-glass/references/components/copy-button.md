@@ -51,7 +51,7 @@ export default function Demo() {
 - Another action whose success should show on the button: use Action Button.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/copy-button.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/copy-button.json
 ```
 
 > The glass one is a GlassButton, so Copy Button needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -119,7 +119,7 @@ export default function Demo() {
 This example also uses Card and Dropdown Menu:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/card.json https://liquidglass.onemorethink.dev/r/dropdown-menu.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/card.json https://liquidglasskit.vercel.app/r/dropdown-menu.json
 ```
 
 Inside something that is glass or a panel already, take `soft`: a GlassSoftButton, never glass on glass. `text` makes the text itself the button; `children` shows it another way than it is copied, as the phone number here. When the value cannot be had or the browser refuses, the button says `errorLabel` and `onCopyError` gets the reason.
@@ -154,4 +154,4 @@ Inside something that is glass or a panel already, take `soft`: a GlassSoftButto
 - Give each its own label where several stand on a page: "Copy link", "Copy code".
 - With reduced motion the check is there at once; without WebGL2 it is a plain frosted button.
 
-Source: https://liquidglass.onemorethink.dev/docs/copy-button
+Source: https://liquidglasskit.vercel.app/docs/copy-button

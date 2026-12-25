@@ -77,7 +77,7 @@ export default function Demo() {
 - Everything the app can do, wherever the pointer is: use Command or Menubar.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/context-menu.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/context-menu.json
 ```
 
 The code on this page also uses Hugeicons:
@@ -172,7 +172,7 @@ export default function Demo() {
 This example also uses Item:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/item.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/item.json
 ```
 
 With `asChild` the trigger is your own element, here the row itself, so the keyboard finds the menu from the button in it that has the focus. A menu for each of them is fine: closed, it has no glass and no list on the page. An option in it keeps the menu open; an action closes it.
@@ -198,4 +198,4 @@ With `asChild` the trigger is your own element, here the row itself, so the keyb
 - A finger presses and holds. While it does, the text under it is not selected.
 - Opened with the keyboard, and with reduced motion, it is there and gone at once. Without WebGL2 it is a plain frosted list.
 
-Source: https://liquidglass.onemorethink.dev/docs/context-menu
+Source: https://liquidglasskit.vercel.app/docs/context-menu
