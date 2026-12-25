@@ -61,10 +61,10 @@ const SOFT_SIZES: Record<SoftSize, { box: string; square: string }> = {
 }
 // (Dark or light by the page, and once there is glass around it by the tone of that: a light page has dark glass over a strong colour.)
 const SOFT_LOOKS: Record<SoftVariant, string> = {
-  quiet: 'bg-current/10 hover:bg-current/15',
+  quiet: 'bg-current/10 not-disabled:not-aria-disabled:hover:bg-current/15',
   bare: 'opacity-70 hover:opacity-100 focus-visible:opacity-100',
   solid: 'bg-[#0088ff] text-white hover:brightness-95 dark:bg-[#0091ff] dark:hover:brightness-110',
-  destructive: 'bg-neutral-900/10 text-[#ff383c] hover:bg-neutral-900/15 dark:bg-white/10 dark:text-[#ff4245] dark:hover:bg-white/15 [[data-glass-tone=light]_&]:bg-neutral-900/10 [[data-glass-tone=light]_&]:text-[#ff383c] [[data-glass-tone=light]_&]:hover:bg-neutral-900/15 [[data-glass-tone=dark]_&]:bg-white/10 [[data-glass-tone=dark]_&]:text-[#ff4245] [[data-glass-tone=dark]_&]:hover:bg-white/15',
+  destructive: 'bg-neutral-900/10 text-[#ff383c] not-disabled:not-aria-disabled:hover:bg-neutral-900/15 dark:bg-white/10 dark:text-[#ff4245] dark:not-disabled:not-aria-disabled:hover:bg-white/15 [[data-glass-tone=light]_&]:bg-neutral-900/10 [[data-glass-tone=light]_&]:text-[#ff383c] [[data-glass-tone=light]_&]:not-disabled:not-aria-disabled:hover:bg-neutral-900/15 [[data-glass-tone=dark]_&]:bg-white/10 [[data-glass-tone=dark]_&]:text-[#ff4245] [[data-glass-tone=dark]_&]:not-disabled:not-aria-disabled:hover:bg-white/15',
 }
 /** Red words of 13 or 14 px on the soft fill, for the same (4.5:1): TONE's red. */
 const DESTRUCTIVE_SMALL =
@@ -813,11 +813,28 @@ const isSecondHalf = (event: Event, pane?: Element) =>
     const since = event.timeStamp - at
     return since > 0 && since < DOUBLE.time && !(pane && path.includes(pane)) && Math.hypot(x - (event as PointerEvent).clientX, y - (event as PointerEvent).clientY) < DOUBLE.way
   })
-/** For the `onOpenChange` of a dialog: `onOpenChange` hears nothing of such a press on the dim, nor of a form that another pane in it has closed by. */
+/** What opens over a pane and holds choices or a question: a list, a menu, a calendar. (What only says something is none, and a dialog on a dialog shields it itself.) */
+const OVER = ':is([data-slot$=-content],[data-slot$=-popup]):popover-open:not([data-slot=tooltip-content],[data-slot=hover-card-content],[data-slot$=dialog-content],[data-slot=drawer-content])'
+/**
+ * Whether this press shuts something that has opened out of the pane. UI SDK tells every layer it is outside of, so that with a
+ * list open one press on the dim would shut the form under it too, and what is written in it is lost. As with Escape, it is
+ * for the uppermost alone. (That one is on its way out by now, without its `data-open`, or it still stands: in the pane, or,
+ * out of a Sheet, after it in the page.)
+ */
+const isForAnother = () => {
+  const sheet = document.querySelector('[data-slot=drawer-viewport][data-open]')
+  return [...document.querySelectorAll(OVER)].some(
+    (el) =>
+      !el.hasAttribute('data-open') ||
+      el.parentElement?.closest('[data-slot$=dialog-content],[data-slot=drawer-content]') ||
+      (sheet && sheet.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING),
+  )
+}
+/** For the `onOpenChange` of a dialog: `onOpenChange` hears nothing of such a press on the dim, nor of one that shuts a list in it, nor of a form that another pane in it has closed by. */
 export const heedless =
   <D extends { reason: string; event?: Event; cancel: () => void }>(onOpenChange?: (open: boolean, details: D) => void) =>
   (open: boolean, details: D) =>
-    !open && (isInnerSubmit(details) || (details.reason === 'outside-press' && details.event && isSecondHalf(details.event))) ? details.cancel() : onOpenChange?.(open, details)
+    !open && (isInnerSubmit(details) || (details.reason === 'outside-press' && (isForAnother() || (details.event && isSecondHalf(details.event))))) ? details.cancel() : onOpenChange?.(open, details)
 /** For the dim: a finger's press on it does not take the focus out of the pane, where the pane stays. (UI SDK sees to a mouse's.) */
 export const KEEPS_FOCUS = { onMouseDown: (event: { preventDefault: () => void }) => event.preventDefault() }
 /** For its pane, on the way down (`onClickCapture`): none of its buttons does. (A key's click has no `detail`: it is always meant.) */
