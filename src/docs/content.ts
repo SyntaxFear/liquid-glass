@@ -13402,6 +13402,51 @@ const EVERY_RELEASE: Release[] = [
     changes: [
       {
         kind: 'fixed',
+        page: 'tabs',
+        text: 'On a phone, a row of tabs with more names than fit stays inside the page: the room beside the names gives way first, then the names are cut. As wide as their place (`w-full`), the tabs fill it.',
+      },
+      {
+        kind: 'fixed',
+        page: 'carousel',
+        text: 'Inside a Dialog or a Popover it follows a swipe again: the dots and `onPageChange` had stood still.',
+      },
+      {
+        kind: 'fixed',
+        page: 'date-picker',
+        text: 'Cleared, it stays clear where your code answers with `undefined`. Date Range Picker, Time Picker, Combobox, Rating and Reaction Bar too.',
+      },
+      {
+        kind: 'fixed',
+        page: 'navbar',
+        text: '"Skip to content" no longer shows after a press on something that leads to another page: only the Tab key brings it.',
+      },
+      {
+        kind: 'fixed',
+        page: 'toast',
+        text: 'Clear leaves the toasts that must be answered (`dismissible: false`), and beside a long button the words keep their room.',
+      },
+      {
+        kind: 'fixed',
+        page: 'dialog',
+        text: 'A long answer goes on in a second line instead of standing out over the edge.',
+      },
+      {
+        kind: 'fixed',
+        page: 'rich-text-editor',
+        text: 'Tab past the end of a link\'s address goes back to the text.',
+      },
+      {
+        kind: 'fixed',
+        page: 'floating-window',
+        text: 'Folded away, it still tells a screen reader its name.',
+      },
+      {
+        kind: 'fixed',
+        page: 'event-calendar',
+        text: 'The light of a press goes out as the press becomes a drag. In Item\'s swipe too.',
+      },
+      {
+        kind: 'fixed',
         page: 'sortable-list',
         text: 'A row carried by hand in a Sheet or a Carousel moves alone: before, the panel went along and shut. The same for cards of a Kanban, events of an Event Calendar, items of a Tree View, the swipe of an Item, reading a Chart with a finger, a Data Table\'s column edge, Color Picker, Resizable Panels, Tab Bar, Rating and holding to talk.',
       },
