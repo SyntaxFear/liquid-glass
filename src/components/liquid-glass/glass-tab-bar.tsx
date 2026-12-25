@@ -39,7 +39,7 @@ import { drawAround, drawDom } from './dom-snapshot'
 import { getGlassEngine, rgbCss, surfaceColorOf, type GlassView, type Rgb } from './engine'
 import { GlassCanvas, GlassLayer, stretchGlass, type GlassOptics } from './glass-layer'
 import { paintOptions } from './glass-lens'
-import { noContent, onlyMost, upTo } from './glass-parts'
+import { noContent, onlyMost, STAYS, upTo, useStays } from './glass-parts'
 import { DEFAULT_SURFACE, faceOf, useGlassSurface, type GlassSurface } from './glass-surface'
 import { TAB_BAR, createTabBarMotion, type TabBarFrame, type TabBarSize } from './glass-tab-bar-motion'
 
@@ -467,6 +467,7 @@ function Bar<T extends string>({ items, value, surface, tint, blur, optics, live
   const glass = useGlassSurface(surface, tint === undefined && blur === undefined && !optics ? DEFAULT_SURFACE : 'liquid') // (A tint, a frost or optics of yours are those of `liquid`.)
   const index = items.findIndex((item) => item.value === value)
   useTabBar(host, pill, canvas, index, items.length, live, glass)
+  useStays(host)
   const column = `(100% - ${2 * ROW_IN}px) / ${items.length}`
   return (
     <TabsList
@@ -476,7 +477,7 @@ function Bar<T extends string>({ items, value, surface, tint, blur, optics, live
       aria-label={label}
       data-glass-host=""
       data-glass-skip=""
-      className="relative isolate flex h-[62px] w-full touch-pan-y rounded-full bg-white/70 text-neutral-900 ring-1 ring-black/10 backdrop-blur-md ring-inset select-none [-webkit-tap-highlight-color:transparent] dark:bg-neutral-900/70 dark:text-white dark:ring-white/15 data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900"
+      className={`relative isolate flex h-[62px] w-full touch-pan-y rounded-full bg-white/70 text-neutral-900 ring-1 ring-black/10 backdrop-blur-md ring-inset select-none [-webkit-tap-highlight-color:transparent] dark:bg-neutral-900/70 dark:text-white dark:ring-white/15 data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900 ${STAYS}`}
       style={{ padding: `4px ${ROW_IN}px` }}
     >
       {/* The glass layer must be the host's first child. */}
