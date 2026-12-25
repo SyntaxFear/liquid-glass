@@ -139,6 +139,9 @@ function create() {
   return { canvas, gl, u, textures }
 }
 
+/** Puts the shader together ahead of the first pour. */
+export const warmPour = () => void (made ??= create())
+
 /** Where the visitor last pressed, and when. */
 let pressed = { x: 0, y: 0, at: -Infinity }
 if (typeof window !== 'undefined') addEventListener('pointerdown', (e) => (pressed = { x: e.clientX, y: e.clientY, at: performance.now() }), { capture: true, passive: true })
@@ -166,7 +169,7 @@ function picture(el: HTMLElement, ratio: number): Rgba {
   return { canvas, width: box.width, height: box.height }
 }
 
-const POINTS = 180
+const POINTS = 132
 /** The ring's edge at `far`, as a closed path in px; `off` px outside its middle. */
 function around(from: { x: number; y: number }, far: number, sway: number, time: number, off: number) {
   let path = ''
@@ -198,7 +201,8 @@ export function pour(box: HTMLElement, old: HTMLElement, next: HTMLElement, hue:
   if (made?.gl.isContextLost()) made = create()
   if (!made) return null
   const { canvas, gl, u, textures } = made
-  const ratio = Math.min(2, devicePixelRatio || 1)
+  // (In the ring everything is bent and on its way: a phone's third pixel to a px would be drawn for nobody.)
+  const ratio = Math.min(matchMedia('(pointer: coarse)').matches ? 1.5 : 2, devicePixelRatio || 1)
   let pictures: Rgba[]
   try {
     // (Seen for the picture alone: nothing is painted between these lines.)

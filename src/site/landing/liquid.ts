@@ -27,6 +27,24 @@ export function oklch(l: number, c: number, hue: number): Rgb {
 export const colours = (hue: number) => [oklch(0.88, 0.12, hue - 52), oklch(0.62, 0.22, hue), oklch(0.6, 0.25, hue + 38), oklch(0.72, 0.21, hue + 88), oklch(0.86, 0.13, hue + 138)]
 export const css = (c: Rgb) => `rgb(${c.map((v) => Math.round(v * 255)).join(' ')})`
 
+const STRIP = 128
+/**
+ * The colours between the five, as light: mixed as light is and squared, so only neighbours ever meet
+ * and none turns grey. Mixed here once for a colour and not for every pixel, six times over.
+ */
+function strip(five: Rgb[]) {
+  const out = new Float32Array(STRIP * 4)
+  for (let i = 0; i < STRIP; i++) {
+    const v = (i / (STRIP - 1)) * 4
+    const from = Math.min(3, Math.floor(v))
+    const t = v - from
+    const much = t * t * (3 - 2 * t)
+    for (let c = 0; c < 3; c++) out[i * 4 + c] = five[from][c] ** 2 * (1 - much) + five[from + 1][c] ** 2 * much
+    out[i * 4 + 3] = 1
+  }
+  return out
+}
+
 const VERTEX = `#version 300 es
 void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0.,1.);}`
 
@@ -38,7 +56,7 @@ uniform float uR,uTime,uFlow,uWild,uDark;
 uniform vec2 uMid;
 uniform vec3 uDrop[${DROPS}]; // x, y, radius, in px
 uniform vec4 uRing;      // a splash: x, y, how far it has come (px), how strong it still is
-uniform vec3 uC[5];
+uniform sampler2D uStrip;
 out vec4 o;
 
 /* How readily the drops melt: less melts from further away. */
@@ -64,13 +82,8 @@ vec3 way(vec2 p,float z){
   }
   return g;
 }
-/* The five colours one after another, mixed as light is: only neighbours ever meet, so none turns grey. */
-vec3 ramp(float v){
-  v=clamp(v,0.,1.)*4.;
-  vec3 c=uC[0]*uC[0];
-  for(int i=1;i<5;i++){vec3 n=uC[i];c=mix(c,n*n,smoothstep(0.,1.,v-float(i-1)));}
-  return c;
-}
+/* The five colours one after another, as a strip that is mixed ahead (see strip). */
+vec3 ramp(float v){return textureLod(uStrip,vec2((clamp(v,0.,1.)*${STRIP - 1}.+.5)/${STRIP}.,.5),0.).rgb;}
 /* Colours folded into each other: a point is carried along by waves of waves. */
 vec2 folds(vec2 q){
   float t=uFlow;
@@ -93,6 +106,7 @@ void main(){
   at+=out_/max(far,1.)*uRing.w*uR*.07*sin(wave*2.6)*exp(-wave*wave);
 
   vec2 f=field(at,0.);
+  if(f.x<-9.){o=vec4(0.);return;} // (too far for even its light)
   vec3 g0=way(at,0.);
   float steep=length(g0.xy)*2./max(exp(f.x),1e-6);
   float d=-f.x/max(steep,1e-5); // about how many px outside the edge
@@ -180,10 +194,10 @@ const set = (out: number[], x: number, y: number, r: number) => ((out[0] = x), (
 
 export type Home = { x: number; y: number; r: number; shape: Shape }
 export type Liquid = {
-  /** One step on: where the body belongs, how the visitor has set it, and the picture of it. */
-  step: (dt: number, home: Home, mood: Mood, dark: boolean) => void
+  /** (Both say whether it is there: the shader may still be put together.) One step on: where the body belongs, how the visitor has set it, and the picture of it. */
+  step: (dt: number, home: Home, mood: Mood, dark: boolean) => boolean
   /** The body as it rests, at once and with no way there: for reduced motion. */
-  rest: (home: Home, mood: Mood, dark: boolean) => void
+  rest: (home: Home, mood: Mood, dark: boolean) => boolean
   /** The pointer, in the canvas's px; `null` when it has gone. */
   point: (at: { x: number; y: number } | null, held: boolean) => void
   splash: (x?: number, y?: number) => void
@@ -193,6 +207,8 @@ export type Liquid = {
   hits: (x: number, y: number) => boolean
   /** The pixels to a px, at the most. */
   sharp: number
+  /** The shader could not be put together here. */
+  failed: boolean
 }
 
 /** Draws into `canvas`, or gives null where there is no WebGL2. */
@@ -208,13 +224,25 @@ export function createLiquid(canvas: HTMLCanvasElement): Liquid | null {
     gl.attachShader(program, shader)
   }
   gl.linkProgram(program)
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-    if (import.meta.env.DEV) console.error(gl.getAttachedShaders(program)?.map((s) => gl.getShaderInfoLog(s)).join('\n'))
-    return null
+  // The browser puts it together beside the page where it can: asked too early, the page would stand still for it.
+  const beside = gl.getExtension('KHR_parallel_shader_compile')
+  let u: Record<string, WebGLUniformLocation | null> | undefined
+  let shown = NaN
+  const ready = () => {
+    if (u) return true
+    if (beside && !gl.getProgramParameter(program, beside.COMPLETION_STATUS_KHR)) return false
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      if (import.meta.env.DEV) console.error(gl.getAttachedShaders(program)?.map((s) => gl.getShaderInfoLog(s)).join('\n'))
+      liquid.failed = true
+      return false
+    }
+    gl.useProgram(program)
+    gl.bindVertexArray(gl.createVertexArray())
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture())
+    for (const [name, value] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, name, value)
+    u = Object.fromEntries(['uSize', 'uRatio', 'uR', 'uTime', 'uFlow', 'uWild', 'uDark', 'uMid', 'uDrop', 'uRing'].map((n) => [n, gl.getUniformLocation(program, n)]))
+    return true
   }
-  gl.useProgram(program)
-  gl.bindVertexArray(gl.createVertexArray())
-  const u = Object.fromEntries(['uSize', 'uRatio', 'uR', 'uTime', 'uFlow', 'uWild', 'uDark', 'uMid', 'uDrop', 'uRing', 'uC'].map((n) => [n, gl.getUniformLocation(program, n)]))
 
   const x = new Float32Array(DROPS)
   const y = new Float32Array(DROPS)
@@ -240,8 +268,9 @@ export function createLiquid(canvas: HTMLCanvasElement): Liquid | null {
 
   const liquid: Liquid = {
     sharp: 2,
+    failed: false,
     step(dt, home, mood, dark) {
-      if (gl.isContextLost()) return
+      if (gl.isContextLost() || !ready() || !u) return false
       const w = Math.max(1, Math.round(canvas.clientWidth * Math.min(liquid.sharp, devicePixelRatio || 1)))
       const ratio = w / Math.max(1, canvas.clientWidth)
       const h = Math.max(1, Math.round(canvas.clientHeight * ratio))
@@ -321,7 +350,8 @@ export function createLiquid(canvas: HTMLCanvasElement): Liquid | null {
       gl.uniform2f(u.uMid, mid.x, mid.y)
       gl.uniform3fv(u.uDrop, packed)
       gl.uniform4f(u.uRing, ring.x, ring.y, ring.far, ring.left)
-      gl.uniform3fv(u.uC, colours((Math.atan2(hueY, hueX) * 180) / Math.PI).flat())
+      const hue = Math.round((Math.atan2(hueY, hueX) * 1800) / Math.PI) / 10
+      if (hue !== shown) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, STRIP, 1, 0, gl.RGBA, gl.FLOAT, strip(colours((shown = hue))))
       // Only where the body and its light are: the rest of the canvas is empty, and costs nothing.
       let [left, top, right, foot] = [w, h, 0, 0]
       for (let i = 0; i < DROPS; i++) {
@@ -336,16 +366,18 @@ export function createLiquid(canvas: HTMLCanvasElement): Liquid | null {
       gl.disable(gl.SCISSOR_TEST)
       gl.clearColor(0, 0, 0, 0)
       gl.clear(gl.COLOR_BUFFER_BIT)
-      if (right <= left || foot <= top) return
+      if (right <= left || foot <= top) return true
       gl.enable(gl.SCISSOR_TEST)
       gl.scissor(left, h - foot, right - left, foot - top)
       gl.drawArrays(gl.TRIANGLES, 0, 3)
+      return true
     },
     rest(home, mood, dark) {
       born = false
       grown = 1
-      liquid.step(0, home, mood, dark)
-      if (canvas.width) size = home.r
+      const drawn = liquid.step(0, home, mood, dark)
+      size = home.r
+      return drawn
     },
     point(at, down) {
       pointer = at

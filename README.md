@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://liquidglasskit.vercel.app"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/images/hero-dark.webp"><img src=".github/images/hero-light.webp" alt="The Liquid Glass home page: a clear drop of glass over a lake" width="100%"></picture></a>
+<a href="https://liquidglasskit.vercel.app"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/images/hero-dark.webp"><img src=".github/images/hero-light.webp" alt="The Liquid Glass home page: one large drop of coloured liquid glass under the words Glass, alive" width="100%"></picture></a>
 
 # Liquid Glass
 
@@ -16,9 +16,16 @@ A free set of ready-made parts for building websites and apps. Each part looks a
 
 - **It is real glass, not a blur.** Light bends through every piece, live, on your screen.
 - **It just works.** Mouse, touch, keyboard and screen readers. Light and dark. Phones and big screens.
+- **It is light on phones.** The glass rests when nothing moves and when it is out of sight.
 - **It is yours.** The files are copied into your project. Change what you like. Free for any use.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset=".github/images/parts-dark.webp"><img src=".github/images/parts-light.webp" alt="Four of the components: a button that does its work, a knob, tabs and a date reel" width="100%"></picture>
+
+## Try every piece in one place
+
+The [home page](https://liquidglasskit.vercel.app/#components) has all of them, live. Say what you need, or pick one from the list. Pull the drop, turn its colour, and watch the glass pour one piece over the next.
+
+<a href="https://liquidglasskit.vercel.app/#components"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/images/switch-dark.webp"><img src=".github/images/switch-light.webp" alt="Choosing a chart, then a music player, then a date wheel: a ring of coloured liquid glass carries each new piece in" width="100%"></picture></a>
 
 ## Start with your AI assistant
 

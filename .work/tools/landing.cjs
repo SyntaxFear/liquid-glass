@@ -226,7 +226,7 @@ const parts = {
         for (const name of ['Calendar', 'Music', 'Board', 'Chart', 'Chat', 'Wheel', 'Music']) await pieces.getByRole('button', { name, exact: true }).click()
       })
       say((await page.locator('[data-piece]').getAttribute('data-piece')) === 'audio-player' && (await page.locator('[data-piece] [data-left]').count()) === 0 && (await page.locator('[data-piece] [data-live]').count()) === 1, `pressed fast, the last one stays alone (${reducedMotion})`)
-      say(await page.locator('[data-piece] > div').evaluate((e) => !e.style.height && !e.style.overflow && getComputedStyle(e.lastElementChild).opacity === '1'), 'and it rests at its own height')
+      say(await page.locator('[data-piece] > div:last-child').evaluate((e) => !e.style.height && !e.style.overflow && getComputedStyle(e.lastElementChild).opacity === '1'), 'and it rests at its own height')
       await go(page, '#agents', 1300)
       const tool = async (name) => (wide ? page.getByRole('radio', { name }).click() : page.getByLabel('Your tool').last().selectOption({ label: name }))
       const r = await run('#agents', async () => { await tool('OpenCode'); await page.waitForTimeout(1500); await tool('Claude Code') })
