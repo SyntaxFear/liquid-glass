@@ -48,7 +48,7 @@ export default function Demo() {
 - Words that flow inside a small pill of glass: that is Badge.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/marquee.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/marquee.json
 ```
 
 The code on this page also uses Hugeicons:
@@ -201,4 +201,4 @@ export default function Demo() {
 - It is read once and tabbed through once. The repeats are hidden from a screen reader and are no stops of Tab, but a press on one of them counts.
 - With reduced motion it is a row that stands still and scrolls, once and without the button: a Scroll Area. Without WebGL2 it starts and stops at once.
 
-Source: https://liquidglass.onemorethink.dev/docs/marquee
+Source: https://liquidglasskit.vercel.app/docs/marquee

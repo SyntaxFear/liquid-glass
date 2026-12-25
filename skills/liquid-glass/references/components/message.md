@@ -81,14 +81,14 @@ export default function Demo() {
 - News from the app that goes by itself: use Toast.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/message.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/message.json
 ```
 
 The code on this page also uses Avatar, Copy Button and Hugeicons:
 
 ```bash
 npm install @hugeicons/core-free-icons @hugeicons/react
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/avatar.json https://liquidglass.onemorethink.dev/r/copy-button.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/avatar.json https://liquidglasskit.vercel.app/r/copy-button.json
 ```
 
 > The bar of reactions opens in UI SDK's Popover, so Message needs `@ui-sdk/core` and `@ui-sdk/react`; UI SDK has no message, and the rest is the kit's own. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -284,4 +284,4 @@ export default function Demo() {
 - White on its blue is 4.6:1. A status is a word, never a colour alone.
 - With reduced motion the dots only fade, the bubble does not open and nothing travels. In a browser without the CSS Custom Highlight API the words are there at once.
 
-Source: https://liquidglass.onemorethink.dev/docs/message
+Source: https://liquidglasskit.vercel.app/docs/message
