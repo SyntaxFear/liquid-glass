@@ -15413,6 +15413,13 @@ const EVERY_RELEASE: Release[] = [
           'Radio Group ve Choice Card: daha önce hiçbir şey seçilmemişken de, bir şey seçilince hata kayboluyor.',
         ),
       },
+      {
+        kind: 'fixed',
+        text: t(
+          'Action Bar gives the focus back after a question in a dialog too, and in forced colours the focus is seen in Emoji Picker, an empty date and the edge of a table\'s column. Your code may go to a message while an answer is being written.',
+          'Action Bar, bir iletişim kutusundaki sorudan sonra da odağı geri veriyor; zorunlu renklerde odak Emoji Picker\'da, boş bir tarihte ve tablo sütununun kenarında görünüyor. Bir yanıt yazılırken kodun bir mesaja gidebiliyor.',
+        ),
+      },
     ],
   },
   {
