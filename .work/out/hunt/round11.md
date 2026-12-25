@@ -27,3 +27,12 @@ None of the five hunters handed in a report. What follows was read out of their 
 - .2 [?] Under a slanted pen scroll Sidebar's "Toggle sidebar" holds the page; a few others change something (pen-scroll.txt, not judged).
 - .3 Pen and finger differ in where the focus goes in Select, Phone Input, Date Picker (pentap.txt): probably UI SDK's rule, not judged.
 - Not reached: turning the tablet, mouse and finger in turn, everything about speed.
+
+# What became of them (25 December, after the move)
+Each was shown to fail on fd97f33 and to pass after the repair; cases at the end of `r9-2/ways.cjs`.
+- R11-1.1 done (`wrap-break-word`). LEFT: a `w-fit` Field squeezed by a long text beside it, a horizontal Field whose control leaves the label no room.
+- R11-1.2, .3 done. R11-1.4 was named wrongly: hover is still inside `@media (hover:hover)`. The real fault, also FROM ROUND 10: a hover colour of yours on GlassSoftButton lost to ours (specificity). Done.
+- R11-2.1 done: the status stands beside Action Button.
+- R11-3.1 done for Message, Alert, Accordion (what carries `w-full` right inside).
+- R11-4.1 done for Time Picker, Date Picker, Date Reel. Date Range Picker has no time and is not affected.
+- R11-5.1 done, Event Calendar, Tree View and Item's swipe too. .2 and .3 not judged.
