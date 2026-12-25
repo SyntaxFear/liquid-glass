@@ -36,7 +36,7 @@ export default function Demo() {
 - Somebody's face: use Avatar.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/aspect-ratio.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/aspect-ratio.json
 ```
 
 > What is said of a picture that does not come is an Empty State, so Aspect Ratio needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -172,4 +172,4 @@ export default function Demo() {
 - With a caption it is a `figure` with a `figcaption`. The caption adds to the `alt`; do not say the same twice.
 - Without a script the picture is simply there. Nothing travels, so with reduced motion it is the same; without WebGL2 the strip is a plain frosted panel.
 
-Source: https://liquidglass.onemorethink.dev/docs/aspect-ratio
+Source: https://liquidglasskit.vercel.app/docs/aspect-ratio

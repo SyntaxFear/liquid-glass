@@ -55,7 +55,7 @@ export default function Demo() {
 - Something to press: put the avatar inside a link or a button of yours.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/avatar.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/avatar.json
 ```
 
 > Whether the picture is on its way, there or missing is UI SDK's Avatar, so Avatar needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -164,7 +164,7 @@ export default function Demo() {
 This example also uses Card:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/card.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/card.json
 ```
 
 With `variant="glass"` the picture is set in a rim of the engine's clear glass, which bends the page behind it. The avatar keeps its size. It is for one large avatar over a picture or a colour; on a flat page there is nothing to bend.
@@ -194,4 +194,4 @@ With `variant="glass"` the picture is set in a rim of the engine's clear glass, 
 - The initials are white at 4.7:1 on every one of the eight colours, and the four states differ in form, not only in colour.
 - Without WebGL2 the rim of `glass` is a plain frosted one.
 
-Source: https://liquidglass.onemorethink.dev/docs/avatar
+Source: https://liquidglasskit.vercel.app/docs/avatar

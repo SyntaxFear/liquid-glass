@@ -61,13 +61,13 @@ export default function Demo() {
 - News for everybody, across the whole page: use Banner.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/alert.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/alert.json
 ```
 
 The code on this page also uses Card:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/card.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/card.json
 ```
 
 ## Usage
@@ -179,4 +179,4 @@ export default function Demo() {
 - When it is closed from the keyboard, Tab goes on from where it stood.
 - With reduced motion it fades and nothing folds; without WebGL2 the glass is a plain frosted panel.
 
-Source: https://liquidglass.onemorethink.dev/docs/alert
+Source: https://liquidglasskit.vercel.app/docs/alert

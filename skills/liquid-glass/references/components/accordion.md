@@ -84,7 +84,7 @@ export default function Demo() {
 - Content everyone needs to read: do not hide it behind a press.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/accordion.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/accordion.json
 ```
 
 > The behaviour (which items are open, the keyboard, the headings, ARIA, find in page) comes from UI SDK, so Accordion needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -260,4 +260,4 @@ Closed content leaves the page. `keepMounted` keeps it in the HTML, hidden, so a
 - Closed content is out of the page, or hidden with `keepMounted`, so it is never read or focused while closed.
 - With reduced motion a card or a tile takes its size at once and the content only fades. Without WebGL2 the pills and the tiles are plain frosted panels.
 
-Source: https://liquidglass.onemorethink.dev/docs/accordion
+Source: https://liquidglasskit.vercel.app/docs/accordion
