@@ -211,6 +211,17 @@ const parts = {
         if (reducedMotion === 'reduce') continue
         say(r.way < 30 || r.step < r.way * 0.5, `${name}: the page under it glides`, JSON.stringify(r))
       }
+      // The ring of glass: there while one goes over to the other, and gone without a trace.
+      await pieces.getByRole('button', { name: 'Board', exact: true }).click()
+      const seen = await page.evaluate(async () => {
+        let most = [0, 0]
+        for (const end = performance.now() + 4500; performance.now() < end; await new Promise(requestAnimationFrame)) {
+          const n = document.querySelectorAll('[data-pour]').length
+          most = [Math.max(most[0], n), Math.max(most[1], document.documentElement.scrollWidth - innerWidth)]
+        }
+        return [...most, document.querySelectorAll('[data-pour], [data-left]').length, [...document.querySelectorAll('[data-layer]')].filter((e) => e.style.clipPath || e.style.visibility).length]
+      })
+      say(seen[0] === (reducedMotion === 'reduce' ? 0 : 1) && !seen[1] && !seen[2] && !seen[3], reducedMotion === 'reduce' ? 'no ring under reduced motion' : 'a ring of glass pours the new one in, and leaves nothing', JSON.stringify(seen))
       await run('[data-piece]', async () => {
         for (const name of ['Calendar', 'Music', 'Board', 'Chart', 'Chat', 'Wheel', 'Music']) await pieces.getByRole('button', { name, exact: true }).click()
       })

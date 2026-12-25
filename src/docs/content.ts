@@ -13406,7 +13406,7 @@ const EVERY_RELEASE: Release[] = [
       },
       {
         kind: 'improved',
-        text: 'Choosing another component, tool or question there goes over softly: the old one fades out as the new one fades in, and the page glides to its new height.',
+        text: 'Choosing another component, tool or question there pours it in: a ring of liquid glass opens from where you pressed, bends the old one, and leaves the new one behind it, while the page glides to its new height.',
       },
     ],
   },
