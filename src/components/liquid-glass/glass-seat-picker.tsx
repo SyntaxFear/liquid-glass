@@ -198,7 +198,8 @@ export function GlassSeatPicker({
     const on = at.includes(id)
     if (readOnly || (gone.has(id) && !on)) return
     if (!on && at.length >= max && max !== 1) {
-      say(maxLabel)
+      // (Words that are the same twice are said once.)
+      say((was) => (was === maxLabel ? `${maxLabel}\u00a0` : maxLabel))
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches) el.animate(INPUT_SHAKE.x.map((x) => ({ transform: `translateX(${x / 2}px)`, easing: INPUT_SHAKE.ease })), { duration: INPUT_SHAKE.ms })
       return
     }
