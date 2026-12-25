@@ -341,6 +341,8 @@ function Bar({ value, now, picked, pick, ask, begin, end, off, readOnly, max, st
     const others = from.stops.filter((_, other) => other !== i)
     const to = others.filter((other, n) => other.at < stop.at || (other.at === stop.at && n < i)).length
     pick(to)
+    // (It takes the place of the one that was picked: nothing is picked anew, and the focus still goes along.)
+    if (to === picked && bar.current!.contains(document.activeElement)) buttons()[to]?.focus({ preventScroll: true })
     ask({ ...from, stops: put(others, to, 0, stop) })
   }
 
@@ -372,7 +374,7 @@ function Bar({ value, now, picked, pick, ask, begin, end, off, readOnly, max, st
     let near = list.reduce((best, _, i) => (far(i) < far(best) || (far(i) === far(best) && at > list[i].at) ? i : best), 0)
     if (picked < list.length && far(picked) <= DROP.rest / 2) near = picked
     const adds = far(near) > BAR.near && list.length < max && !readOnly
-    goes.current = true
+    goes.current = adds
     if (!readOnly) {
       event.currentTarget.setPointerCapture(event.pointerId)
       begin()
@@ -415,7 +417,10 @@ function Bar({ value, now, picked, pick, ask, begin, end, off, readOnly, max, st
   const remove = (i: number) => {
     const at = now()
     if (at.stops.length < 3) return
-    pick(Math.min(i, at.stops.length - 2))
+    const to = Math.min(i, at.stops.length - 2)
+    // (Now, for the last one takes the focus with it.)
+    buttons()[to]?.focus({ preventScroll: true })
+    pick(to)
     ask({ ...at, stops: put(at.stops, i, 1) })
     end()
   }
@@ -433,7 +438,9 @@ function Bar({ value, now, picked, pick, ask, begin, end, off, readOnly, max, st
     if (!way && !gone) return
     event.preventDefault()
     if (locked() || drag.current) return
-    const i = Math.min(picked, now().stops.length - 1)
+    // (The one with the focus: Tab goes past the others without picking them, so that the way to the mixer keeps the one that is.)
+    const i = Math.min([...buttons()].indexOf(event.target as HTMLButtonElement), now().stops.length - 1)
+    if (i < 0) return
     if (gone) return remove(i)
     const step = Math.abs(way!) === 1 ? (event.shiftKey ? STEP.large : STEP.small) * way! : Number.isFinite(way) ? Math.sign(way!) * STEP.large : way!
     move(i, now().stops[i].at + step)
@@ -475,7 +482,9 @@ function Bar({ value, now, picked, pick, ask, begin, end, off, readOnly, max, st
           aria-valuetext={`${Math.round(at * 100)}%, ${color.toUpperCase()}`}
           aria-readonly={readOnly || undefined}
           disabled={off}
-          onFocus={() => pick(i)}
+          aria-current={i === picked || undefined}
+          // (By Enter, Space or a screen reader; a hand goes to the bar.)
+          onClick={() => drag.current || pick(i)}
           className={`pointer-events-none absolute top-1/2 size-[26px] -translate-1/2 rounded-full ${FOCUS} in-data-by-hand:outline-none!`}
           style={{ left: `calc(${DROP.end}px + (100% - ${2 * DROP.end}px) * ${at})` }}
         />
@@ -518,7 +527,7 @@ function How({ value, now, ask, end, off, readOnly, types, typeNames, typeLabel,
   }
   const { type, angle } = value
   return (
-    <div ref={field} className={`${FIELD_BOX} ps-2 pe-1`}>
+    <div ref={field} className={`${FIELD_BOX} flex-1 basis-38 ps-2 pe-1`}>
       <Disc value={formatGradient(value)} className="size-6" />
       {type === 'radial' ? (
         <span className="flex-1" />
@@ -542,7 +551,7 @@ function How({ value, now, ask, end, off, readOnly, types, typeNames, typeLabel,
           disabled={off}
           autoComplete="off"
           dir="ltr"
-          className={`h-full w-0 tracking-tight tabular-nums disabled:cursor-not-allowed rtl:text-end ${FIELD_TEXT}`}
+          className={`h-full w-0 min-w-9! tracking-tight tabular-nums disabled:cursor-not-allowed rtl:text-end ${FIELD_TEXT}`}
         />
       )}
       {types.length > 1 && (
@@ -555,9 +564,9 @@ function How({ value, now, ask, end, off, readOnly, types, typeNames, typeLabel,
             ask({ type: next, angle: now().angle, stops: now().stops })
             end()
           }}
-          className="gap-1! ps-3! pe-2! disabled:opacity-100!"
+          className="min-w-0 shrink! gap-1! ps-3! pe-2! disabled:opacity-100!"
         >
-          {typeNames[type]}
+          <span className="min-w-0 truncate">{typeNames[type]}</span>
           <Glyph name="chevrons-up-down" className="size-4! opacity-60" />
         </GlassSoftButton>
       )}
@@ -649,7 +658,7 @@ function Pane({ maker, className = '' }: { maker: Maker; className?: string }) {
         <div data-glass-part="" className={TURN[0]}>
           <Bar {...{ value, now, ask, end, begin, picked, pick, off, readOnly, max }} stopLabel={words.stopLabel} />
         </div>
-        <div data-glass-part="" className={`flex items-center gap-2 ${TURN[1]}`}>
+        <div data-glass-part="" className={`flex flex-wrap items-center gap-2 ${TURN[1]}`}>
           <How {...{ value, now, ask, end, off, readOnly }} {...names} />
           <GlassSoftButton
             iconOnly
@@ -679,6 +688,8 @@ function Pane({ maker, className = '' }: { maker: Maker; className?: string }) {
               const i = Math.min(picked, at.stops.length - 1)
               // Halfway to the next one, or from the one before.
               const [a, b] = i < at.stops.length - 1 ? [i, i + 1] : [i - 1, i]
+              // (At the most it goes off, and a button that is off loses the focus.)
+              if (at.stops.length === max - 1) row.current?.querySelector<HTMLElement>('[role=slider]')?.focus({ preventScroll: true })
               const middle = placed(Math.round(((at.stops[a].at + at.stops[b].at) / 2) * 100) / 100)
               const to = saturate(Math.min(at.stops[b].at, Math.max(at.stops[a].at, middle)))
               pick(b)
@@ -795,7 +806,7 @@ export function GlassGradientPicker({ size = 'md', showValue = true, chooseLabel
           <Disc value={maker.css} className={showValue ? s.disc : s.alone} />
           {showValue && (
             <>
-              <span className="tabular-nums">{text}</span>
+              <span className="min-w-0 truncate tabular-nums">{text}</span>
               <Glyph name="chevron-down" className="ms-auto opacity-60" />
             </>
           )}

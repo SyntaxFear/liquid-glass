@@ -104,7 +104,7 @@ const [cover, setCover] = useState('linear-gradient(90deg, #ff2d55, #6155f5)')
       {
         type: 'list',
         items: [
-          'Each colour on the bar is a slider and a stop for Tab: the arrow keys move it by a hundredth, with Shift by a tenth, Home and End to the ends. It says its place and its colour. Delete takes it away; the next one has the focus then.',
+          'Each colour on the bar is a slider and a stop for Tab. Enter or Space picks it for the mixer below; going past picks nothing. The arrow keys move it by a hundredth, with Shift by a tenth, Home and End to the ends. It says its place and its colour. Delete takes it away; the next one has the focus then.',
           'The two buttons add and take away a colour too, so no drag is needed.',
           'In the angle ↑ and ↓ turn by a degree, with Shift to the next 15. The first Enter takes what was written and does not send the form.',
           'Escape while a drop is held puts the gradient back and leaves the pane open. The next one shuts it, and the focus goes back to the button.',
@@ -141,7 +141,7 @@ export { formatGradient, GlassGradientPanel, GlassGradientPicker, parseGradient,
 - Data: twelve clear colours in a narrow pane, long German names, an angle of 359.5.
 - In a form: sent once under its name, also while it is shut, and no part of the mixer with it; reset in silence; `input`; the label finds the button; off by a field; a fieldset that goes off while a drop is held and on again; Enter in a field does not send.
 - Pointer and finger: other button, far outside, on one and beside it, at the most, called off (also one only just added), page does not scroll, Escape in the middle.
-- Keyboard: every key, Shift, Control, held (one commit), Delete, the focus after each.
+- Keyboard: every key, Shift, Control, held (one commit), Delete, the focus after each; by Tab alone each colour can be picked and changed; Tab while one is held.
 - Open and close: focus back to the button; three Escapes in a Dialog: the drop, the pane, the dialog. The rest is Color Picker's.
 - Where it stands: the nine places and eight looks of `edges.cjs`.
 - Glass and theme: light, dark, plain, phone; colours and drop read from the drawn picture.
