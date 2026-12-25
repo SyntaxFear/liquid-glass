@@ -1,0 +1,6 @@
+// speeds={[]}: one caption track; and a browser without picture in picture.
+module.exports = async (x) => { const { T } = require('./gen.cjs').kit(x)
+  for (const pip of [true, false]) for (const w of [900, 560, 400]) await T('one track, pip ' + pip + ' ' + w, `(on) => { Object.defineProperty(document, 'pictureInPictureEnabled', { configurable: true, get: () => ${pip} }); return { p: { label: 'V', speeds: [], src: '' }, make: (K, h, p) => h('div', { style: { width: ${w} } }, h(K.GlassVideoPlayer, { ...p, className: 'max-w-none' }, h('track', { kind: 'captions', src: 'data:text/vtt,WEBVTT', srcLang: 'en', label: 'English' }))) } }`, async (p, s) => {
+    await p.waitForTimeout(500); s(await p.evaluate(() => [...document.querySelectorAll('[data-glass-video] button')].filter((e) => e.offsetWidth).map((e) => e.getAttribute('aria-label')).join(' / ')))
+    const b = p.locator('[data-glass-video] button[aria-label^=Options]'); if (!(await b.isVisible().catch(() => false))) return s('no menu button'); await b.click(); await p.waitForTimeout(700)
+    s('menu', await p.evaluate(() => { const m = document.querySelector('[role=menu]'); return m ? 'rows ' + m.querySelectorAll('[role^=menuitem]').length + ' ' + m.innerText.replace(/\n/g, ' | ') : 'none' }), 'errs', p.errs) }, { width: 1000 }) }

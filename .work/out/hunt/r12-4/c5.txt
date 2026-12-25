@@ -1,0 +1,122 @@
+# alert late
+   0 70
+   close  70  ->  none ["open=false"] focus BODY
+# alert refuse
+   0 70
+   close  70 ["open=false"] focus button#[|Close|]
+# banner late
+   0 44
+   close  44  ->  none ["open=false"] focus BODY
+   store  none ["LS {\"zz\":\"closed\"}"] focus BODY
+# banner refuse
+   0 44
+   close  44 ["open=false"] focus button#[|Close|]
+   store  44 ["LS {}"] focus button#[|Close|]
+# window late
+   0 564,720,320,164 Move W body W []
+   fold  564,720,320,164 Move W body W []  ->  814,840,70,44 Move W body W [] ["minimized=true"] focus button#[||W]
+   open  814,840,70,44 Move W body W []  ->  564,720,320,164 Move W body W [] ["minimized=false"] focus button#[|Minimize|]
+# window refuse
+   0 564,720,320,164 Move W body W []
+   fold  564,720,320,164 Move W body W [] ["minimized=true"] focus button#[|Minimize|]
+   open  564,720,320,164 Move W body W [] [] focus button#[||MoveW]
+# tour late
+   0 274,194,352,125 One Skip 1 of 3 Next []
+   next  274,194,352,125 One Skip 1 of 3 Next []  ->  274,242,352,125 Two Skip 2 of 3 Back Next 2 of 3. Two [2 of 3. Two] ["step=1"] focus button#[||Next]
+   right  274,242,352,125 Two Skip 2 of 3 Back Next 2 of 3. Two [2 of 3. Two]  ->  274,388,352,125 Three 3 of 3 Back Done Done 3 of 3. Three [3 of 3. Three] ["step=2"] focus button#[||DoneDone]
+   back  274,388,352,125 Three 3 of 3 Back Done Done 3 of 3. Three [3 of 3. Three]  ->  274,242,352,125 Two Skip 2 of 3 Back Next Next 2 of 3. Two [2 of 3. Two] ["step=1"] focus button#[||Back]
+   next  274,242,352,125 Two Skip 2 of 3 Back Next Next 2 of 3. Two [2 of 3. Two]  ->  274,388,352,125 Three 3 of 3 Back Done Done 3 of 3. Three [3 of 3. Three] ["step=2"] focus button#[||DoneDone]
+   done  274,388,352,125 Three 3 of 3 Back Done Done 3 of 3. Three [3 of 3. Three]  ->  none ["fin","open=false","step=0"] focus BODY
+# tour refuse
+   0 274,194,352,125 One Skip 1 of 3 Next []
+   next  274,194,352,125 One Skip 1 of 3 Next [] ["step=1"] focus button#[||Next]
+   right  274,194,352,125 One Skip 1 of 3 Next [] ["step=1"] focus button#[||Next]
+   back FAIL locator.click: Timeout 2000ms exceeded.
+Call log:
+[2m  - waiting for locator('b 274,194,352,125 One Skip 1 of 3 Next [] [] focus button#[||Next]
+   next  274,194,352,125 One Skip 1 of 3 Next [] ["step=1"] focus button#[||Next]
+   done FAIL locator.click: Timeout 2000ms exceeded.
+Call log:
+[2m  - waiting for locator('b 274,194,352,125 One Skip 1 of 3 Next [] [] focus button#[||Next]
+# lightbox late
+   0 none
+   open b  none  ->  0,0,900,900 cap a cap c cap b 2 of 3 2 of 3: b [2 of 3: b] ["index=1","open=true"] focus div#ui-sdk-_r_3_-c[dialog|Pictures|cap acap ccap b2 of 32 o]
+   next  0,0,900,900 cap a cap c cap b 2 of 3 2 of 3: b [2 of 3: b]  ->  0,0,900,900 cap b cap c 3 of 3 3 of 3: c [3 of 3: c] ["index=2"] focus div#ui-sdk-_r_3_-c[dialog|Pictures|cap bcap c3 of 33 of 3: ]
+   next button  0,0,900,900 cap b cap c 3 of 3 3 of 3: c [3 of 3: c]  ->  0,0,900,900 cap a cap c cap b 2 of 3 2 of 3: b [2 of 3: b] ["index=1"] focus button#[|Previous|]
+   esc  0,0,900,900 cap a cap c cap b 2 of 3 2 of 3: b [2 of 3: b]  ->  none ["open=false"] focus button#[||]
+# lightbox refuse
+   0 none
+   open b  none ["index=1","open=true"] focus button#[||]
+   next  none [] focus button#[||]
+   next button FAIL locator.click: Timeout 2000ms exceeded.
+Call log:
+[2m  - waiting for locator('b none [] focus button#[||]
+   esc  none [] focus button#[||]
+# sortable late
+   0 Row a@126,Row b@166,Row c@206
+   drag  Row a@126,Row b@166,Row c@206 [] focus BODY
+   keys  Row a@156,Row b@136,Row c@206  ->  Row b@126,Row a@166,Row c@206 ["items=[{\"value\":\"b\",\"label\":\"Row b\"},{\"value\":\"a\",\"label\":\"Row a\"},{\"value\":\"c\",\"label\":\"Row c\"}]"] focus button#[|Move Row a|]
+# sortable refuse
+   0 Row a@126,Row b@166,Row c@206
+   drag  Row a@126,Row b@166,Row c@206 [] focus BODY
+   keys  Row a@160,Row b@132,Row c@206  ->  Row a@126,Row b@166,Row c@206 ["items=[{\"value\":\"b\",\"label\":\"Row b\"},{\"value\":\"a\",\"label\":\"Row a\"},{\"value\":\"c\",\"label\":\"Row c\"}]"] focus button#[|Move Row a|]
+# kanban late
+   0 X 0 1 2 3 4 5 6 7 8 9 3 3 card@450,104 X 0 1 2 3 4 5 6 7 8 9 3 3 card@450,104 Card a@456,153 Card b@456,285 Card c@456,417 Y 0 1 2 3 4 5 6 7 8 9 0 0 card@462,104 Y 0 1 2 3 4 5 6 7 8 9 0 0 card@462,104
+   drag  X 0 1 2 3 4 5 6 7 8 9 3 3 card@450,104 X 0 1 2 3 4 5 6 7 8 9 3 3 card@450,104 Card a@456,153 Card b@456,285 Card c@456,417 Y 0 1 2 3 4 5 6 7 8 9 0 0 card@462,104 Y 0 1 2 3 4 5 6 7 8 9 0 0 card@462,104 [] focus BODY
+   fold FAIL locator.click: Timeout 2000ms exceeded.
+Call log:
+[2m  - waiting for locator('b X 0 1 2 3 4 5 6 7 8 9 3 3 card@438,104 X 0 1 2 3 4 5 6 7 8 9 3 3 card@438,104 Card a@444,153 Card b@444,285 Card c@444,417 Y 0 1 2 3 4 5 6 7 8 9 0 0 card@450,104 Y 0 1 2 3 4 5 6 7 8 9 0 0 card@450,104 [] focus BODY
+# kanban refuse
+   0 X 0 1 2 3 4 5 6 7 8 9 3 3 card@450,104 X 0 1 2 3 4 5 6 7 8 9 3 3 card@450,104 Card a@456,153 Card b@456,285 Card c@456,417 Y 0 1 2 3 4 5 6 7 8 9 0 0 card@462,104 Y 0 1 2 3 4 5 6 7 8 9 0 0 card@462,104
+   drag  X 0 1 2 3 4 5 6 7 8 9 3 3 card@450,104 X 0 1 2 3 4 5 6 7 8 9 3 3 card@450,104 Card a@456,153 Card b@456,285 Card c@456,417 Y 0 1 2 3 4 5 6 7 8 9 0 0 card@462,104 Y 0 1 2 3 4 5 6 7 8 9 0 0 card@462,104 [] focus BODY
+   fold FAIL locator.click: Timeout 2000ms exceeded.
+Call log:
+[2m  - waiting for locator('b X 0 1 2 3 4 5 6 7 8 9 3 3 card@438,104 X 0 1 2 3 4 5 6 7 8 9 3 3 card@438,104 Card a@444,153 Card b@444,285 Card c@444,417 Y 0 1 2 3 4 5 6 7 8 9 0 0 card@450,104 Y 0 1 2 3 4 5 6 7 8 9 0 0 card@450,104 [] focus BODY
+# filters late
+   0 Filter / and / Name / contains / a / and / N / is over / 5 / Clear all /  / 3 results
+   match  Filter / and / Name / contains / a / and / N / is over / 5 / Clear all /  / 3 results  ->  Filter / or / or / Name / contains / a / or / or / N / is over / 5 / Clear all /  / 3 results ["match=\"any\""] focus button#[|or, one condition is enough|oror]
+   pick any FAIL locator.click: Timeout 1500ms exceeded.
+Call log:
+[2m  - waiting for locator('[ Filter / or / or / Name / contains / a / or / or / N / is over / 5 / Clear all /  / 3 results [] focus button#[|or, one condition is enough|oror]
+   remove  Filter / or / or / Name / contains / a / or / or / N / is over / 5 / Clear all /  / 3 results  ->  Filter / or / or / N / is over / 5 /  / 3 results ["value=[{\"field\":\"n\",\"operator\":\"over\",\"value\":5}]"] focus button#_r_9_x[|Remove|]
+   clear FAIL locator.click: Timeout 1500ms exceeded.
+Call log:
+[2m  - waiting for getByRole( Filter / or / or / N / is over / 5 /  / 3 results [] focus button#_r_9_x[|Remove|]
+# filters refuse
+   0 Filter / and / Name / contains / a / and / N / is over / 5 / Clear all /  / 3 results
+   match  Filter / and / Name / contains / a / and / N / is over / 5 / Clear all /  / 3 results ["match=\"any\""] focus button#[|and, every condition must be met|and]
+   pick any FAIL locator.click: Timeout 1500ms exceeded.
+Call log:
+[2m  - waiting for locator('[ Filter / and / Name / contains / a / and / N / is over / 5 / Clear all /  / 3 results [] focus button#[|and, every condition must be met|and]
+   remove  Filter / and / Name / contains / a / and / N / is over / 5 / Clear all /  / 3 results ["value=[{\"field\":\"n\",\"operator\":\"over\",\"value\":5}]"] focus button#_r_4_x[|Remove|]
+   clear  Filter / and / Name / contains / a / and / N / is over / 5 / Clear all /  / 3 results ["value=[]"] focus button#[||Clear all]
+# reaction late
+   0 thumbs up
+   again  thumbs up  ->   ["value=null"] focus button#[|thumbs up|👍]
+   null   [] focus button#[|thumbs up|👍]
+# reaction refuse
+   0 thumbs up
+   again  thumbs up ["value=null"] focus button#[|thumbs up|👍]
+   null   [] focus button#[|thumbs up|👍]
+# skin late
+   0 Skin tone, Default,Frequently used,Smileys & people,Animals & nature,Food & drink,Travel & places,Activities,Objects,Symbols,Flags
+   open  Skin tone, Default,Frequently used,Smileys & people,Animals & nature,Food & drink,Travel & places,Activities,Objects,Symbols,Flags [] focus button#[|Flags|]
+   pick FAIL locator.click: Timeout 1500ms exceeded.
+Call log:
+[2m  - waiting for locator('[ Skin tone, Default,Frequently used,Smileys & people,Animals & nature,Food & drink,Travel & places,Activities,Objects,Symbols,Flags [] focus button#[|Flags|]
+# skin refuse
+   0 Skin tone, Default,Frequently used,Smileys & people,Animals & nature,Food & drink,Travel & places,Activities,Objects,Symbols,Flags
+   open  Skin tone, Default,Frequently used,Smileys & people,Animals & nature,Food & drink,Travel & places,Activities,Objects,Symbols,Flags [] focus button#[|Flags|]
+   pick FAIL locator.click: Timeout 1500ms exceeded.
+Call log:
+[2m  - waiting for locator('[ Skin tone, Default,Frequently used,Smileys & people,Animals & nature,Food & drink,Travel & places,Activities,Objects,Symbols,Flags [] focus button#[|Flags|]
+# crop late
+   0 100 by 100 pixels, at 20, 20
+   key  100 by 100 pixels, at 20, 20  ->  100 by 100 pixels, at 21, 20 ["crop={\"x\":21,\"y\":20,\"width\":100,\"height\":100,\"rotation\":0,\"flipX\":false,\"flipY\":false}"] focus div#[slider|Crop|]
+   turn  100 by 100 pixels, at 21, 20  ->  100 by 100 pixels, at 80, 21 ["crop={\"x\":80,\"y\":21,\"width\":100,\"height\":100,\"rotation\":90,\"flipX\":false,\"flipY\":false}"] focus button#[|Rotate|]
+   flip  100 by 100 pixels, at 80, 21  ->  100 by 100 pixels, at 20, 21 ["crop={\"x\":20,\"y\":21,\"width\":100,\"height\":100,\"rotation\":90,\"flipX\":true,\"flipY\":false}"] focus button#[|Flip|]
+# crop refuse
+   0 100 by 100 pixels, at 20, 20
+   key  100 by 100 pixels, at 20, 20 ["crop={\"x\":21,\"y\":20,\"width\":100,\"height\":100,\"rotation\":0,\"flipX\":false,\"flipY\":false}"] focus div#[slider|Crop|]
+   turn  100 by 100 pixels, at 20, 20 ["crop={\"x\":80,\"y\":20,\"width\":100,\"height\":100,\"rotation\":90,\"flipX\":false,\"flipY\":false}"] focus button#[|Rotate|]
+   flip  100 by 100 pixels, at 20, 20 ["crop={\"x\":180,\"y\":20,\"width\":100,\"height\":100,\"rotation\":0,\"flipX\":true,\"flipY\":false}"] focus button#[|Flip|]

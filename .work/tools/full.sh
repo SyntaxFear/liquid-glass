@@ -9,6 +9,7 @@ for p in 1 2 3 4 5; do PART=$p node $W/tools/sizes.cjs $T; done > $O/sizes.txt 2
 (cd $W/out/hunt/r7-4; node lab.cjs $T $W/tools/lost.cjs > $O/lost.txt 2>&1); say lost "$(tail -1 $O/lost.txt | cut -c1-160)"; grep "^FAIL" $O/lost.txt | cut -c1-160
 node $W/tools/ground.cjs $T > $O/ground.txt 2>&1; say ground "$(tail -1 $O/ground.txt)"
 (cd $W/out/hunt/r9-2; PROD=1 SCENES=ways node lab.cjs $T ways.cjs > $O/ways.txt 2>&1); say ways "$(tail -1 $O/ways.txt)"
+(cd $W/out/hunt/r9-2; for g in hold,swipe mouse,lines,more; do STEP=18 G=$g PROD=1 SCENES=box node lab.cjs $T carry.cjs; done > $O/carry.txt 2>&1); say carry "$(grep -c 'ALL PASS' $O/carry.txt) of 2 parts pass"
 (cd $W/out/hunt/r8-2; node lab.cjs $T s4.cjs > $O/forms.txt 2>&1); say forms "$(tail -1 $O/forms.txt)"
 for th in light dark; do for i in 0 1; do node $W/tools/all.cjs $T $NAME $th $i/2 old; done; node $W/tools/diff.cjs old-$th $NAME-$th $W/out/reg/$NAME-$th.png; done > $O/orig.txt 2>&1; say original "$(grep ' vs ' $O/orig.txt | tr '\n' ' ')" ) &
 ( node $W/tools/typing.cjs $T > $O/typing.txt 2>&1; say typing "$(tail -1 $O/typing.txt | cut -c1-160)"

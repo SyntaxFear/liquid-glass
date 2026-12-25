@@ -1,0 +1,94 @@
+# dialog stay
+   0 shut
+   open  OPEN226,368,448,164 o1 [] focus input#[|in|]
+   answer  OPEN226,368,448,164 o1 ["open=false"] focus button#[||Done]
+   esc  OPEN226,368,448,164 o1 ["open=false"] focus button#[||Done]
+   outside  OPEN226,368,448,164 o1 ["open=false"] focus button#[||Done]
+   open false  shut [] focus button#ui-sdk-_r_0_-t[||Go]
+# sheet stay
+   0 shut
+   open  OPEN194,451,512,441 o1 page inert [] focus button#[||Done]
+   pull  OPEN194,458,512,441 o1 page inert  ->  OPEN194,451,512,441 o1 page inert ["open=false"] focus div#ui-sdk-_r_0_-c[dialog||TDone]
+   answer  OPEN194,451,512,441 o1 page inert ["open=false"] focus button#[||Done]
+   esc  OPEN194,451,512,441 o1 page inert ["open=false"] focus button#[||Done]
+   outside  OPEN194,451,512,441 o1 page inert ["open=false"] focus button#[||Done]
+   open false  shut [] focus button#ui-sdk-_r_0_-t[||Go]
+# popover stay
+   0 shut
+   open  OPEN306,158,288,57 o1 [] focus button#[||inner]
+   answer FAIL locator.click: Timeout 2000ms exceeded.
+Call log:
+[2m  - waiting for locator('[ OPEN306,158,288,57 o1 [] focus button#[||inner]
+   esc  OPEN306,158,288,57 o1 ["open=false"] focus button#[||inner]
+   outside  OPEN306,158,288,57 o1 ["open=false"] focus BODY
+   open false  shut [] focus button#ui-sdk-_r_0_-t[||GoGo]
+# popconfirm stay
+   0 shut
+   open  OPEN306,166,288,102 o1 [] focus button#[||Cancel]
+   answer  OPEN306,166,288,102 o1 ["yes","open=false"] focus button#[||Confirm]
+   esc  OPEN306,166,288,102 o1 ["open=false"] focus button#[||Confirm]
+   outside  OPEN306,166,288,102 o1 ["open=false"] focus BODY
+   open false  shut [] focus button#ui-sdk-_r_0_-t[||GoGo]
+# menu stay
+   0 shut
+   open  OPEN419,218,176,54 o1 [] focus BODY
+   answer  OPEN419,218,176,54 o1 ["sel","open=false"] focus div#ui-sdk-_r_0_-i[menuitem||One]
+   esc  OPEN419,218,176,54 o1 ["open=false"] focus div#ui-sdk-_r_0_-i[menuitem||One]
+   outside  OPEN419,218,176,54 o1 ["open=false"] focus div#ui-sdk-_r_0_-c[menu||One]
+   open false  shut [] focus BODY
+# dropdown stay
+   0 shut
+   open  OPEN362,218,176,54 o1 [] focus BODY
+   answer  OPEN362,218,176,54 o1 ["sel","open=false"] focus div#ui-sdk-_r_0_-i[menuitem||One]
+   esc  OPEN362,218,176,54 o1 ["open=false"] focus div#ui-sdk-_r_0_-i[menuitem||One]
+   outside  OPEN362,218,176,54 o1 ["open=false"] focus div#ui-sdk-_r_0_-c[menu||One]
+   open false  shut [] focus BODY
+# emoji stay
+   0 shut
+   open  OPEN294,218,312,402 o1 [] focus input#[combobox|Search emoji|]
+   answer  OPEN294,218,312,402 o1 ["👍","open=false"] focus input#[combobox|Search emoji|]
+   esc  OPEN294,218,312,402 o1 ["open=false"] focus input#[combobox|Search emoji|]
+   outside  OPEN294,218,312,402 o1 ["open=false"] focus BODY
+   open false  shut [] focus button#ui-sdk-_r_0_-t[|Choose an emoji|]
+# date stay
+   0 shut
+   open  OPEN306,218,306,402 o1 [] focus td#[gridcell|Friday, October 16, 2026|16]
+   answer  OPEN306,218,306,402 o1 ["open=false"] focus td#[gridcell|Sunday, September 27, 2026|27]
+   esc  OPEN306,218,306,402 o1 ["open=false"] focus td#[gridcell|Sunday, September 27, 2026|27]
+   outside  OPEN306,218,306,402 o1 ["open=false"] focus BODY
+   open false  shut [] focus button#ui-sdk-_r_1_-t[|Choose a date, Sunday, September 27, 2026|]
+# colour stay
+   0 shut
+   open  OPEN376,218,272,290 o1 [] focus div#[slider|Saturation and brightness|]
+   answer  OPEN376,218,272,290 o1 ["open=false"] focus button#ui-sdk-_r_1_-t[|D, #336699|#336699]
+   esc  OPEN376,218,272,290 o1 ["open=false"] focus button#ui-sdk-_r_1_-t[|D, #336699|#336699]
+   outside  OPEN376,218,272,290 o1 ["open=false"] focus BODY
+   open false  shut [] focus button#ui-sdk-_r_1_-t[|D, #336699|#336699]
+# window stay
+   0 shut
+   open  OPEN564,800,320,84 o1 [] focus BODY
+   answer  OPEN564,800,320,84 o1 ["open=false"] focus button#[|Close|]
+   esc  OPEN564,800,320,84 o1 ["open=false"] focus button#[|Close|]
+   outside  OPEN564,800,320,84 o1 [] focus BODY
+   open false  shut [] focus BODY
+# command stay
+   0 shut
+   open  OPEN162,241,576,156 o1 [] focus input#ui-sdk-_r_1_-i[combobox|Commands|]
+   answer  OPEN162,241,576,156 o1 ["act","open=false"] focus input#ui-sdk-_r_1_-i[combobox|Commands|]
+   esc  OPEN162,241,576,156 o1 ["open=false"] focus input#ui-sdk-_r_1_-i[combobox|Commands|]
+   outside  OPEN162,241,576,156 o1 ["open=false"] focus input#ui-sdk-_r_1_-i[combobox|Commands|]
+   open false  shut [] focus BODY
+# tour stay
+   0 shut
+   open  OPEN274,375,352,151 o1 [] focus button#[||Next]
+   answer  OPEN274,375,352,151 o1 ["open=false"] focus button#[||Skip]
+   esc  OPEN274,375,352,151 o1 ["open=false"] focus button#[||Skip]
+   outside  OPEN274,375,352,151 o1 [] focus button#[||Skip]
+   open false  shut [] focus BODY
+# lightbox stay
+   0 shut
+   open  OPEN0,0,900,900 o1 [] focus div#ui-sdk-_r_1_-c[dialog|Pictures|one]
+   answer  OPEN0,0,900,900 o1 ["open=false"] focus button#[|Close|]
+   esc  OPEN0,0,900,900 o1 ["open=false"] focus button#[|Close|]
+   outside  OPEN0,0,900,900 o1 ["open=false"] focus div#ui-sdk-_r_1_-c[dialog|Pictures|one]
+   open false  shut [] focus button#[||]

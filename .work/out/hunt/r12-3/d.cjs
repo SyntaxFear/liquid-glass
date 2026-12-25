@@ -1,0 +1,3 @@
+module.exports = async ({ open }) => { const h = await open('site', { gl: true, touch: true }), p = h.p
+ const say = () => p.evaluate(() => [...document.querySelectorAll('#dark button, #hero button, #foot button')].filter((e) => /City|Where|English/.test(e.innerText)).map((e) => [...e.attributes].filter((a) => a.name !== 'class').map((a) => a.name + '=' + a.value).join(' ')).join('\n'))
+ console.log(await say()); await p.evaluate(() => { const e = document.querySelector('#dark h2'); scrollTo(0, e.getBoundingClientRect().top + scrollY - 200) }); await h.wait(2500); console.log('--\n' + await say()); await h.tap(p.locator('#dark button').filter({ hasText: 'City' })); await h.wait(4500); await h.shot('c-dsel'); await h.close() }

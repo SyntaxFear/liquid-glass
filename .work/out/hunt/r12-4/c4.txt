@@ -1,0 +1,177 @@
+# table take
+   0 Name,Num | N0 0/N1 3/N2 6 | p1 | 
+   page 2  Name,Num | N3 2/N4 5/N5 1 | p2 |  ["page=2"] focus button#[|Page 2|2]
+   sort  Nameascending,Num | N0 0/N1 3/N2 6 | p1 |  ["sort=[{\"id\":\"name\",\"desc\":false}]","page=1"] focus button#[||Name]
+   select  Nameascending,Num | *N0 0/N1 3/N2 6 | p1 |  ["selected=[\"r0\"]"] focus input#_r_e_s[|Select|on]
+   all  Nameascending,Num | *N0 0/*N1 3/*N2 6 | p1 |  ["selected=[\"r0\",\"r1\",\"r2\"]"] focus input#[|Select all|on]
+   filter  Nameascending,Num | N4 5/N5 1 | p1 | 5 ["filter=\"5\""] focus input#[|Filter|5]
+   columns  Num | 5 | p1 | 5 ["hiddenColumns=[\"name\"]"] focus button#ui-sdk-_r_2_-t[||Columns]
+# table late
+   0 Name,Num | N0 0/N1 3/N2 6 | p1 | 
+   page 2  Name,Num | N0 0/N1 3/N2 6 | p1 |   ->  Name,Num | N3 2/N4 5/N5 1 | p2 |  ["page=2"] focus button#[|Page 2|2]
+   sort  Name,Num | N3 2/N4 5/N5 1 | p2 |   ->  Nameascending,Num | N0 0/N1 3/N2 6 | p1 |  ["sort=[{\"id\":\"name\",\"desc\":false}]","page=1"] focus button#[||Name]
+   select  Nameascending,Num | N0 0/N1 3/N2 6 | p1 |   ->  Nameascending,Num | *N0 0/N1 3/N2 6 | p1 |  ["selected=[\"r0\"]"] focus input#_r_e_s[|Select|on]
+   all  Nameascending,Num | *N0 0/N1 3/N2 6 | p1 |   ->  Nameascending,Num | *N0 0/*N1 3/*N2 6 | p1 |  ["selected=[\"r0\",\"r1\",\"r2\"]"] focus input#[|Select all|on]
+   filter  Nameascending,Num | *N0 0/*N1 3/*N2 6 | p1 |   ->  Nameascending,Num | N4 5/N5 1 | p1 | 5 ["filter=\"5\""] focus input#[|Filter|5]
+   columns  Nameascending,Num | N4 5/N5 1 | p1 | 5  ->  Num | 5 | p1 | 5 ["hiddenColumns=[\"name\"]"] focus button#ui-sdk-_r_2_-t[||Columns]
+# table refuse
+   0 Name,Num | N0 0/N1 3/N2 6 | p1 | 
+   page 2  Name,Num | N0 0/N1 3/N2 6 | p1 |  ["page=2"] focus button#[|Page 2|2]
+   sort  Name,Num | N0 0/N1 3/N2 6 | p1 |  ["sort=[{\"id\":\"name\",\"desc\":false}]"] focus button#[||Name]
+   select  Name,Num | N0 0/N1 3/N2 6 | p1 |  ["selected=[\"r0\"]"] focus input#_r_5_s[|Select|on]
+   all  Name,Num | N0 0/N1 3/N2 6 | p1 |  ["selected=[\"r0\",\"r1\",\"r2\"]"] focus input#[|Select all|on]
+   filter  Name,Num | N0 0/N1 3/N2 6 | p1 |  ["filter=\"5\""] focus input#[|Filter|]
+   columns  Name,Num | N0 0/N1 3/N2 6 | p1 |  ["hiddenColumns=[\"name\"]"] focus button#ui-sdk-_r_2_-t[||Columns]
+# alert take
+   0 70 o1
+   close FAIL locator.click: Timeout 2000ms exceeded.
+Call log:
+[2m  - waiting for locator('b 70 o1 [] focus BODY
+   close FAIL locator.click: Timeout 2000ms exceeded.
+Call log:
+[2m  - waiting for locator('b 70 o1 [] focus BODY
+# alert late
+   0 70 o1
+   close FAIL locator.click: Timeout 2000ms exceeded.
+Call log:
+[2m  - waiting for locator('b 70 o1 [] focus BODY
+   close FAIL locator.click: Timeout 2000ms exceeded.
+Call log:
+[2m  - waiting for locator('b 70 o1 [] focus BODY
+# alert refuse
+   0 70 o1
+   close FAIL locator.click: Timeout 2000ms exceeded.
+Call log:
+[2m  - waiting for locator('b 70 o1 [] focus BODY
+   close FAIL locator.click: Timeout 2000ms exceeded.
+Call log:
+[2m  - waiting for locator('b 70 o1 [] focus BODY
+# banner take
+   0 44
+   close FAIL locator.click: Timeout 2000ms exceeded.
+Call log:
+[2m  - waiting for locator('b 44 [] focus BODY
+   close FAIL locator.click: Timeout 2000ms exceeded.
+Call log:
+[2m  - waiting for locator('b 44 [] focus BODY
+# banner late
+   0 44
+   close FAIL locator.click: Timeout 2000ms exceeded.
+Call log:
+[2m  - waiting for locator('b 44 [] focus BODY
+   close FAIL locator.click: Timeout 2000ms exceeded.
+Call log:
+[2m  - waiting for locator('b 44 [] focus BODY
+# banner refuse
+   0 44
+   close FAIL locator.click: Timeout 2000ms exceeded.
+Call log:
+[2m  - waiting for locator('b 44 [] focus BODY
+   close FAIL locator.click: Timeout 2000ms exceeded.
+Call log:
+[2m  - waiting for locator('b 44 [] focus BODY
+# collapsible take
+   0 136
+   open  button"More"{expanded=true}247  ->  button"More"{expanded=true}252 ["open=true"] focus button#ui-sdk-_r_0_-t[||More]
+   shut  138  ->  136 ["open=false"] focus button#ui-sdk-_r_0_-t[||More]
+# collapsible late
+   0 136
+   open  136  ->  button"More"{expanded=true}252 ["open=true"] focus button#ui-sdk-_r_0_-t[||More]
+   shut  button"More"{expanded=true}252  ->  136 ["open=false"] focus button#ui-sdk-_r_0_-t[||More]
+# collapsible refuse
+   0 136
+   open  136 ["open=true"] focus button#ui-sdk-_r_0_-t[||More]
+   shut  136 ["open=true"] focus button#ui-sdk-_r_0_-t[||More]
+# readmore take
+   0 button"Read more"208
+   open  button"Show lessShow less"{expanded=true}679  ->  button"Show lessShow less"{expanded=true}688 ["open=true"] focus button#[||Show lessShow less]
+   shut  button"Read moreRead more"212  ->  button"Read moreRead more"208 ["open=false"] focus button#[||Read moreRead more]
+# readmore late
+   0 button"Read more"208
+   open  button"Read more"208  ->  button"Show lessShow less"{expanded=true}688 ["open=true"] focus button#[||Show lessShow less]
+   shut  button"Show lessShow less"{expanded=true}688  ->  button"Read moreRead more"208 ["open=false"] focus button#[||Read moreRead more]
+# readmore refuse
+   0 button"Read more"208
+   open  button"Read more"208 ["open=true"] focus button#[||Read more]
+   shut  button"Read more"208 ["open=true"] focus button#[||Read more]
+# trace take
+   0 button"1 step"{expanded=true} li"S1" status""
+   shut  status"" ["open=false"] focus button#ui-sdk-_r_0_-t[||1 step]
+   open  button"1 step"{expanded=true} li"S1" status"" ["open=true"] focus button#ui-sdk-_r_0_-t[||1 step]
+# trace late
+   0 button"1 step"{expanded=true} li"S1" status""
+   shut  button"1 step"{expanded=true} li"S1" status""  ->  status"" ["open=false"] focus button#ui-sdk-_r_0_-t[||1 step]
+   open  status""  ->  button"1 step"{expanded=true} li"S1" status"" ["open=true"] focus button#ui-sdk-_r_0_-t[||1 step]
+# trace refuse
+   0 button"1 step"{expanded=true} li"S1" status""
+   shut  button"1 step"{expanded=true} li"S1" status"" ["open=false"] focus button#ui-sdk-_r_0_-t[||1 step]
+   open  button"1 step"{expanded=true} li"S1" status"" ["open=false"] focus button#ui-sdk-_r_0_-t[||1 step]
+# marquee take
+   0 region"M" a"One" a"Two" button"Pause"running
+   pause  region"M" a"One" a"Two" button"Play"running,paused  ->  region"M" a"One" a"Two" button"Play"finished,paused ["paused=true"] focus button#[|Play|]
+   away  region"M" a"One" a"Two" button"Play"finished,paused [] focus button#[|Play|]
+   play  region"M" a"One" a"Two" button"Pause"running,running  ->  region"M" a"One" a"Two" button"Pause"finished,running ["paused=false"] focus button#[|Pause|]
+   away  region"M" a"One" a"Two" button"Pause"finished,running [] focus button#after[||after]
+# marquee late
+   0 region"M" a"One" a"Two" button"Pause"running
+   pause  region"M" a"One" a"Two" button"Pause"running  ->  region"M" a"One" a"Two" button"Play"finished,paused ["paused=true"] focus button#[|Play|]
+   away  region"M" a"One" a"Two" button"Play"finished,paused [] focus button#[|Play|]
+   play  region"M" a"One" a"Two" button"Play"finished,paused  ->  region"M" a"One" a"Two" button"Pause"finished,running ["paused=false"] focus button#[|Pause|]
+   away  region"M" a"One" a"Two" button"Pause"finished,running [] focus button#after[||after]
+# marquee refuse
+   0 region"M" a"One" a"Two" button"Pause"running
+   pause  region"M" a"One" a"Two" button"Pause"running ["paused=true"] focus button#[|Pause|]
+   away  region"M" a"One" a"Two" button"Pause"running [] focus button#[|Pause|]
+   play  region"M" a"One" a"Two" button"Pause"running ["paused=true"] focus button#[|Pause|]
+   away  region"M" a"One" a"Two" button"Pause"running [] focus button#after[||after]
+# panels take
+   0 180 ; 419
+   key  186 ; 413 ["layout=[31,69]"] focus div#[separator|H|]
+   drag  305 ; 294 ["layout=[32.986643388394725,67.01335661160527]","layout=[34.97328677678945,65.02671322321055]","layout=[36.95993525993844,63.04006474006156]","layout=[38.94657864833316,61.05342135166684]","layout=[40.933222036727884,59.066777963272116]","layout=[42.93656093489149,57.06343906510851]","layout=[44.939899833055094,55.060100166944906]","layout=[46.9432387312187,53.0567612687813]","layout=[48.946577629382304,51.053422370617696]","layout=[50.94991652754591,49.05008347245409]"] focus div#[separator|H|]
+   fold  0 ; 599 ["layout=[0,100]"] focus div#[separator|H|]
+   put  300 ; 300 [] focus div#[separator|H|]
+# panels late
+   0 180 ; 419
+   key  180 ; 419  ->  186 ; 413 ["layout=[31,69]"] focus div#[separator|H|]
+   drag  198 ; 401  ->  305 ; 294 ["layout=[32.986643388394725,67.01335661160527]","layout=[34.97328677678945,65.02671322321055]","layout=[36.95993525993844,63.04006474006156]","layout=[38.94657864833316,61.05342135166684]","layout=[40.933222036727884,59.066777963272116]","layout=[42.93656093489149,57.06343906510851]","layout=[44.939899833055094,55.060100166944906]","layout=[46.9432387312187,53.0567612687813]","layout=[48.946577629382304,51.053422370617696]","layout=[50.94991652754591,49.05008347245409]"] focus div#[separator|H|]
+   fold  305 ; 294  ->  0 ; 599 ["layout=[0,100]"] focus div#[separator|H|]
+   put  300 ; 300 [] focus div#[separator|H|]
+# panels refuse
+   0 180 ; 419
+   key  180 ; 419 ["layout=[31,69]"] focus div#[separator|H|]
+   drag  180 ; 419 ["layout=[31.986643388394725,68.01335661160527]","layout=[33.97328677678945,66.02671322321055]","layout=[35.95993525993845,64.04006474006155]","layout=[37.94657864833316,62.05342135166684]","layout=[39.933222036727884,60.066777963272116]","layout=[41.93656093489149,58.06343906510851]","layout=[43.939899833055094,56.060100166944906]","layout=[45.9432387312187,54.0567612687813]","layout=[47.946577629382304,52.053422370617696]","layout=[49.94991652754591,50.05008347245409]"] focus div#[separator|H|]
+   fold  180 ; 419 ["layout=[0,100]"] focus div#[separator|H|]
+   put  300 ; 300 [] focus div#[separator|H|]
+# tree take
+   0 tree"T" treeitem"X"{level=1} treeitem"Y"{level=1}
+   open x  tree"T" treeitem"XA"{expanded=true level=1} group"A" treeitem"A"{level=2} treeitem"Y"{level=1} ["expanded=[\"x\"]"] focus div#ui-sdk-_r_0_-i[treeitem||XA]
+   rename  tree"T" treeitem"A"{expanded=true level=1} input"Name" group"A" treeitem"A"{level=2} treeitem"Y"{level=1} ["renaming=\"x\""] focus input#[|Name|X]
+   type  tree"T" treeitem"XA"{expanded=true level=1} group"A" treeitem"A"{level=2} treeitem"Y"{level=1} ["renaming=null","name Zed"] focus div#ui-sdk-_r_0_-i[treeitem||XA]
+   shut x  tree"T" treeitem"X"{level=1} treeitem"Y"{level=1} ["expanded=[]"] focus div#ui-sdk-_r_0_-i[treeitem||X]
+# tree late
+   0 tree"T" treeitem"X"{level=1} treeitem"Y"{level=1}
+   open x  tree"T" treeitem"X"{level=1} treeitem"Y"{level=1}  ->  tree"T" treeitem"XA"{expanded=true level=1} group"A" treeitem"A"{level=2} treeitem"Y"{level=1} ["expanded=[\"x\"]"] focus div#ui-sdk-_r_0_-i[treeitem||XA]
+   rename  tree"T" treeitem"XA"{expanded=true level=1} group"A" treeitem"A"{level=2} treeitem"Y"{level=1}  ->  tree"T" treeitem"A"{expanded=true level=1} input"Name" group"A" treeitem"A"{level=2} treeitem"Y"{level=1} ["renaming=\"x\""] focus input#[|Name|X]
+   type  tree"T" treeitem"A"{expanded=true level=1} input"Name" group"A" treeitem"A"{level=2} treeitem"Y"{level=1}  ->  tree"T" treeitem"XA"{expanded=true level=1} group"A" treeitem"A"{level=2} treeitem"Y"{level=1} ["renaming=null","name Zed"] focus div#ui-sdk-_r_0_-i[treeitem||XA]
+   shut x  tree"T" treeitem"XA"{expanded=true level=1} group"A" treeitem"A"{level=2} treeitem"Y"{level=1}  ->  tree"T" treeitem"X"{level=1} treeitem"Y"{level=1} ["expanded=[]"] focus div#ui-sdk-_r_0_-i[treeitem||X]
+# tree refuse
+   0 tree"T" treeitem"X"{level=1} treeitem"Y"{level=1}
+   open x  tree"T" treeitem"X"{level=1} treeitem"Y"{level=1} ["expanded=[\"x\"]"] focus div#ui-sdk-_r_0_-i[treeitem||X]
+   rename  tree"T" treeitem"X"{level=1} treeitem"Y"{level=1} ["renaming=\"x\""] focus div#ui-sdk-_r_0_-i[treeitem||X]
+   type  tree"T" treeitem"X"{level=1} treeitem"Y"{level=1} ["value=\"x\"","expanded=[\"x\"]"] focus div#ui-sdk-_r_0_-i[treeitem||X]
+   shut x  tree"T" treeitem"X"{level=1} treeitem"Y"{level=1} [] focus div#ui-sdk-_r_0_-i[treeitem||X]
+# calendar take
+   0 October 2026 sel Friday, October 16, 2026
+   next  November 2026 sel Friday, October 16, 2026  ->  November 2026 sel  ["month=\"2026-11\""] focus button#[|Next|]
+   key  December 2026 sel  ["month=\"2026-12\""] focus td#[gridcell|Tuesday, December 1, 2026|1]
+   choose  December 2026 sel Tuesday, December 1, 2026 ["value=\"2026-12-01\""] focus td#[gridcell|Tuesday, December 1, 2026|1]
+# calendar late
+   0 October 2026 sel Friday, October 16, 2026
+   next  October 2026 sel Friday, October 16, 2026  ->  November 2026 sel  ["month=\"2026-11\""] focus button#[|Next|]
+   key  November 2026 sel   ->  December 2026 sel  ["month=\"2026-12\""] focus BODY
+   choose  December 2026 sel  [] focus BODY
+# calendar refuse
+   0 October 2026 sel Friday, October 16, 2026
+   next  October 2026 sel Friday, October 16, 2026 ["month=\"2026-11\""] focus button#[|Next|]
+   key  October 2026 sel Friday, October 16, 2026 ["month=\"2026-11\""] focus td#[gridcell|Friday, October 16, 2026|16]
+   choose  October 2026 sel Friday, October 16, 2026 [] focus td#[gridcell|Friday, October 16, 2026|16]

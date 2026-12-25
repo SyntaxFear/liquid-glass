@@ -106,3 +106,15 @@ export function Edited() { return <div>Page<GlassDialog defaultOpen><GlassDialog
 export function Pages() { return <div className="w-[620px] p-5"><GlassItemGroup><GlassItem title="Results" actions={<GlassPagination pages={9} />} /></GlassItemGroup></div> }
 export function OverPen() { return <div className="p-40"><GlassDropdownMenu over="center"><GlassDropdownMenuTrigger>Edit</GlassDropdownMenuTrigger><GlassDropdownMenuContent>{['Rename', 'Duplicate', 'Share', 'Archive', 'Delete'].map((t) => <GlassDropdownMenuItem key={t} onSelect={() => { w.did = t }}>{t}</GlassDropdownMenuItem>)}</GlassDropdownMenuContent></GlassDropdownMenu></div> }
 export function Washes() { return <div className="flex flex-col gap-4 p-5" style={{ background: '#111' }}><div className="p-4" style={{ background: 'rgba(255,255,255,.06)' }}><GlassButton>Faint</GlassButton></div><div className="p-4" style={{ background: 'rgba(255,255,255,.95)' }}><GlassButton>Solid</GlassButton></div></div> }
+
+// round 12
+import { GlassToaster, toast } from '@/components/liquid-glass/glass-toast'
+import { GlassVideoPlayer } from '@/components/liquid-glass/glass-video-player'
+import { GlassMultiSelect } from '@/components/liquid-glass/glass-multi-select'
+import { GlassColorPicker } from '@/components/liquid-glass/glass-color-picker'
+import { GlassCombobox as Pick } from '@/components/liquid-glass/glass-combobox'
+export function Scrim() { return <section style={{ background: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='100%25' height='100%25' fill='%23123'/%3E%3C/svg%3E")` }}>{['.3', '.4', '.5'].map((a) => <div key={a} className="p-4" style={{ background: `rgb(0 0 0 / ${a})` }}><GlassButton>Book</GlassButton></div>)}</section> }
+export function Must() { return <div><button onClick={() => { toast('Update ready', { id: 'n', duration: Infinity, dismissible: false, action: { label: 'Restart' } } as any); toast('Saved', { id: 's', duration: Infinity }) }}>say</button><GlassToaster /></div> }
+export function Live() { return <div className="flex flex-col gap-4"><div style={{ width: 900 }}><GlassVideoPlayer label="Wide" speeds={[]} src="" className="max-w-none" /></div><div style={{ width: 400 }}><GlassVideoPlayer label="Small" speeds={[]} src="" className="max-w-none" /></div></div> }
+const PEOPLE = [{ value: 'a', label: 'Ann' }, { value: 'b', label: 'Ben' }]
+export function Taken() { const [on, set] = useState(true); return <form id="fm" className="flex w-80 flex-col gap-4"><button type="button" onClick={() => set(false)}>away</button><Pick name="one" aria-label="One" options={PEOPLE} value={on ? 'b' : undefined} /><GlassMultiSelect name="many" aria-label="Many" options={PEOPLE} value={on ? ['b'] : undefined} /><GlassColorPicker name="color" label="Color" value={on ? '#ff0000' : undefined} /></form> }

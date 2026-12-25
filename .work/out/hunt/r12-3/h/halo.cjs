@@ -1,0 +1,2 @@
+module.exports = async ({ open }) => { const h = await open('y', { gl: true, width: 800, height: 460 }), p = h.p, t = process.argv[2]
+ for (const [k, x] of [['y', 0], ['w', 1]]) { const q = await h.mid(p.getByRole('combobox').nth(x)); await p.mouse.click(q.x, q.y); const t0 = Date.now(); let s = ''; for (let i = 0; i < 6; i++) { await h.shot(`${t}-${k}${i}`); s += Date.now() - t0 + ' '; await h.wait(60) } console.log(k, s); await h.wait(1500); await p.keyboard.press('Escape'); await h.wait(1500) } await h.close() }
