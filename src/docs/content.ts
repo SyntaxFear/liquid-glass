@@ -15418,13 +15418,13 @@ const EVERY_RELEASE: Release[] = [
   {
     version: '4.30.5',
     date: '2026-12-25',
-    title: t('A home page to play with, in plain words.', 'Oynanacak, sade sözlü bir ana sayfa.'),
+    title: t('A new home page with one living drop of liquid.', 'Tek bir canlı sıvı damlasıyla yeni bir ana sayfa.'),
     changes: [
       {
         kind: 'improved',
         text: t(
-          'The home page answers more: go from sunrise to night with a press, make your own glass and copy its code, order from a small coffee shop built from six components, and find a component by saying what you need. What the kit is for is said in plain words, for whoever is asking.',
-          'Ana sayfa daha çok karşılık veriyor: tek basışla gün doğumundan geceye geç, kendi camını yapıp kodunu kopyala, altı bileşenden yapılmış küçük bir kahveciden sipariş ver ve neye ihtiyacın olduğunu söyleyerek bir bileşen bul. Kitin ne işe yaradığı, soran kim olursa olsun, sade sözlerle anlatılıyor.',
+          'The home page is new from top to bottom: a plain page with one drop of liquid glass running through it. Pull it, tap it, and shape it with the kit\'s own controls. Every component is in one list, live, and found by saying what you need; and the words are for everyone, with or without code.',
+          'Ana sayfa baştan sona yeni: sade bir sayfa ve içinden geçen tek bir sıvı cam damlası. Onu çek, ona dokun ve kitin kendi denetimleriyle şekillendir. Bütün bileşenler tek bir listede, canlı ve neye ihtiyacın olduğunu söyleyerek bulunuyor; sözler de kod bilen bilmeyen herkes için.',
         ),
       },
     ],

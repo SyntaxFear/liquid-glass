@@ -6,13 +6,12 @@ import { createRoot } from 'react-dom/client'
 
 import { GlassButton } from '@/components/liquid-glass/glass-button'
 import { localeFromParam, localeParam, type Locale } from '@/site/i18n'
+import { Opening } from '@/site/landing/opening'
+import { Pieces } from '@/site/landing/pieces'
+import { Details, Questions, Start, What } from '@/site/landing/sections'
 import { Agents } from '@/site/landing/agents'
 import { Closing, LandingFoot } from '@/site/landing/foot'
-import { Hero } from '@/site/landing/hero'
 import { LandingNav } from '@/site/landing/nav'
-import { People } from '@/site/landing/people'
-import { Details, Feel, Questions, Screens, Shelf, Start } from '@/site/landing/sections'
-import { Making, Ordering } from '@/site/landing/try'
 
 // The landing page without the rest of the site. (Its order is that of routes/{-$locale}/index.tsx.)
 const Root = createRootRoute({ component: Outlet })
@@ -47,7 +46,7 @@ const Home = createRoute({
     }, [])
     return (
       <main id="content" className="overflow-x-clip">
-        {[Hero, People, Making, Feel, Ordering, Screens, Shelf, Agents, Details, Start, Questions, Closing].map((Section, i) => (
+        {[Opening, What, Pieces, Agents, Details, Start, Questions, Closing].map((Section, i) => (
           <Section key={i} locale={locale} />
         ))}
       </main>

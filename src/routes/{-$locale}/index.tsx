@@ -2,12 +2,11 @@ import { createFileRoute } from '@tanstack/react-router'
 import { useEffect } from 'react'
 
 import { ENTERED_KEY, REPO_URL, SITE_ORIGIN, alternateLinks, localeFromParam, shareMeta } from '#/site/i18n'
+import { Opening } from '#/site/landing/opening'
+import { Pieces } from '#/site/landing/pieces'
+import { Details, Questions, Start, What } from '#/site/landing/sections'
 import { Agents } from '#/site/landing/agents'
 import { Closing } from '#/site/landing/foot'
-import { Hero } from '#/site/landing/hero'
-import { People } from '#/site/landing/people'
-import { Details, Feel, Questions, Screens, Shelf, Start } from '#/site/landing/sections'
-import { Making, Ordering } from '#/site/landing/try'
 import { fileLinks } from '#/site/pages'
 import { UI } from '#/site/ui'
 
@@ -62,13 +61,9 @@ function Home() {
   }, [])
   return (
     <main id="content" className="overflow-x-clip">
-      <Hero locale={locale} />
-      <People locale={locale} />
-      <Making locale={locale} />
-      <Feel locale={locale} />
-      <Ordering locale={locale} />
-      <Screens locale={locale} />
-      <Shelf locale={locale} />
+      <Opening locale={locale} />
+      <What locale={locale} />
+      <Pieces locale={locale} />
       <Agents locale={locale} />
       <Details locale={locale} />
       <Start locale={locale} />
