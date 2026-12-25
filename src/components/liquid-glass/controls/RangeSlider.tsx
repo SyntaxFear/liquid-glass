@@ -5,7 +5,7 @@
 // @ui-sdk/react.
 
 import { scrubTo } from '@ui-sdk/core/number'
-import { Field, FieldLabel } from '@ui-sdk/react/field'
+import { Field, FieldLabel, useFieldControl } from '@ui-sdk/react/field'
 import { Slider, SliderThumb, SliderTrack, type NumberFormat } from '@ui-sdk/react/slider'
 import { useEffect, useRef, type PointerEvent } from 'react'
 
@@ -82,7 +82,7 @@ export function RangeSlider({
   label = null,
   ariaLabel,
   name,
-  disabled = false,
+  disabled: ownOff = false,
   theme,
   color,
   trackColor,
@@ -104,6 +104,9 @@ export function RangeSlider({
   pressSpeed = PRESS.omega,
   pressBounce = 1 - PRESS.zeta,
 }: RangeSliderProps) {
+  // (Asked out here: a field of its own, which a `label` brings, keeps the one around it from it.)
+  const around = useFieldControl()
+  const disabled = ownOff || !!around?.disabled
   const value = given === undefined ? 50 : given
   const root = useRef<HTMLDivElement>(null)
   const locale = usePageLocale(ownLocale)

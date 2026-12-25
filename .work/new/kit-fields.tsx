@@ -4,8 +4,11 @@ import { GlassDialog, GlassDialogContent, GlassDialogTitle } from '../../src/com
 import { GlassField, GlassFieldLabel } from '../../src/components/liquid-glass/glass-field'
 import { GlassInput } from '../../src/components/liquid-glass/glass-input'
 import { GlassInputGroup, GlassInputGroupInput, GlassInputGroupText } from '../../src/components/liquid-glass/glass-input-group'
+import { GlassKnob } from '../../src/components/liquid-glass/glass-knob'
 import { GlassNumberInput } from '../../src/components/liquid-glass/glass-number-input'
 import { GlassPanel } from '../../src/components/liquid-glass/glass-panel'
+import { RadioGroup } from '../../src/components/liquid-glass/controls/RadioGroup'
+import { RangeSlider } from '../../src/components/liquid-glass/controls/RangeSlider'
 import { GlassTextarea } from '../../src/components/liquid-glass/glass-textarea'
 
 const Address = () => (
@@ -35,6 +38,19 @@ export const Behind = () => {
       <GlassField><GlassFieldLabel>Name</GlassFieldLabel><GlassInput defaultValue="Nino" /></GlassField>
       <button type="button" onClick={() => setOpen(true)}>Open</button>
       <GlassDialog open={open} onOpenChange={setOpen}><GlassDialogContent><GlassDialogTitle>Over it</GlassDialogTitle></GlassDialogContent></GlassDialog>
+    </div>
+  )
+}
+/** Controls with a label of their own, which bring a Field of their own, in a Field that is off and then on. */
+export const Labelled = () => {
+  const [off, setOff] = useState(true)
+  const options = ['North', 'South'].map((label) => ({ value: label, label }))
+  return (
+    <div className="grid gap-4 p-5">
+      <button type="button" onClick={() => setOff(!off)}>Turn</button>
+      <GlassField disabled={off}><GlassKnob label="Volume" defaultValue={40} /></GlassField>
+      <GlassField disabled={off}><RangeSlider label="Length" showValue /></GlassField>
+      <GlassField disabled={off}><RadioGroup label="Side" options={options} /></GlassField>
     </div>
   )
 }
