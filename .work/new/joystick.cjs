@@ -61,6 +61,10 @@ module.exports = async ({ open, ok, settle }) => {
   await use({ deadZone: 0 }); v = await pull(2, 0); ok('no dead zone: the smallest push', v === '0.04,0', v)
   for (const d of [NaN, 5, -3]) { await p.evaluate((d) => window.use({ deadZone: d }), d); v = await pull(200, 0); ok(`a dead zone of ${d}: still 1 at the end`, v === '1,0', v) }
   await use({ locale: 'ar-EG' }); await mouse.move(c.x, c.y); await mouse.down(); await mouse.move(c.x + 200, c.y); r = await read(p); ok('digits of another script', /١٠٠/.test(r.text), r.text)
+  // Told to go other ways while it is held, by a key and by the hand; and the arrows do not scroll the page under a hand
+  await mouse.up(); await use({}); await clear(p); await kb.down('ArrowUp'); await use({ axis: 'x' }); await settle(p, 60); ok('axis changed under a held key: it leans anew', (await said(p)).join('|') === '0,1|0,0', (await said(p)).join('|')); await kb.up('ArrowUp'); await use({}); await settle(p, 60)
+  await clear(p); await mouse.move(c.x, c.y); await mouse.down(); await mouse.move(c.x + 200, c.y - 90); await use({ directions: 4 }); await settle(p, 60); ok('directions changed under a still hand: too', (await last(p)) === '1,0', await last(p))
+  await p.evaluate(() => { window.free = 0; window.addEventListener('keydown', (e) => (window.free += +!e.defaultPrevented)) }); await kb.press('ArrowDown'); ok('an arrow while the hand has it does not scroll the page, nor push', !(await p.evaluate(() => window.free)) && (await last(p)) === '1,0'); await use({}); await settle(p, 60)
   // Turned off while it is held; then taken away while it is held
   await clear(p); await use({ disabled: true }); await settle(p, 80); ok('turned off while held: let go', (await last(p)) === '0,0', await last(p)); await mouse.up()
   v = await pull(48, 0); ok('off, it hears nothing', v === undefined, v)
@@ -92,6 +96,17 @@ module.exports = async ({ open, ok, settle }) => {
 
   // ── Reduced motion: at once. Right to left: right is right.
   p = await open('joystick/Driven', { nogl: true, reduced: true, dir: 'rtl', lang: 'ar' }); c = await at(p); await p.mouse.move(c.x, c.y); await p.mouse.down(); await p.mouse.move(c.x + 48, c.y); await settle(p, 40); const out = (await disc(p))[0]; ok('right to left: to the right is still right', (await last(p)) === '1,0' && Math.round(out) === 48, `${await last(p)} ${out}`); await p.mouse.up(); await settle(p, 40); ok('reduced motion: back at once', (await disc(p))[0] === 0, await disc(p)); await p.done()
+
+  // ── On a card over a strong colour its marks follow the card's ink and not the page
+  await Promise.all(['light', 'dark'].map(async (theme) => {
+    const p = await open('joystick/OnCards', { theme, wait: 2500 })
+    for (const [i, name] of ['green', 'red', 'white', 'black'].entries()) {
+      const b = await p.locator('[role=slider]').nth(i).boundingBox(), shot = (await p.screenshot({ clip: { x: b.x + 10, y: b.y + b.height / 2 - 7, width: 14, height: 14 } })).toString('base64')
+      const k = await p.evaluate(async (s) => { const i = new Image(); i.src = 'data:image/png;base64,' + s; await i.decode(); const c = document.createElement('canvas'); c.width = c.height = i.width; const x = c.getContext('2d'); x.drawImage(i, 0, 0); const { data } = x.getImageData(0, 0, i.width, i.width), f = (v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4), l = []; for (let q = 0; q < data.length; q += 4) l.push(0.2126 * f(data[q]) + 0.7152 * f(data[q + 1]) + 0.0722 * f(data[q + 2])); l.sort((a, b) => a - b); const mid = l[l.length >> 1]; return Math.max((l.at(-1) + 0.05) / (mid + 0.05), (mid + 0.05) / (l[0] + 0.05)) }, shot)
+      ok(`${theme}: the marks on a card over ${name}`, k >= 3, k.toFixed(2))
+    }
+    await p.done()
+  }))
 
   // ── With glass: the disc is where the hand is, in what is really drawn
   p = await open('joystick/Driven', { wait: 2000 }); c = await at(p)

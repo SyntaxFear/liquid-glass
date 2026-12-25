@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 
+import { GlassCard } from '@/components/liquid-glass/glass-card'
 import { GlassDialog, GlassDialogContent, GlassDialogTitle } from '@/components/liquid-glass/glass-dialog'
 import { GlassField, GlassFieldHint, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
 import { GlassJoystick, type GlassJoystickValue } from '@/components/liquid-glass/glass-joystick'
@@ -84,6 +85,17 @@ export const InDialog = () => (
       <GlassJoystick aria-label="Crane" onValueChange={say('D')} />
     </GlassDialogContent>
   </GlassDialog>
+)
+export const OnCards = () => (
+  <div className="grid grid-cols-2">
+    {['#0a8f43', '#d0212b', '#ffffff', '#000000'].map((background) => (
+      <div key={background} style={{ background }} className="p-6">
+        <GlassCard className="p-6">
+          <GlassJoystick aria-label={background} axis="x" />
+        </GlassCard>
+      </div>
+    ))}
+  </div>
 )
 export const InPage = () => (
   <div>
