@@ -170,6 +170,13 @@ export function sitePage(slug: string): SitePage {
 /** The prompt of a component, and the sentence it begins with. */
 export const sitePrompt = (slug: string) => ({ prompt: promptFor(slug), task: taskFor(slug) })
 
+/** What a component is for, in the words of the docs. */
+export type Need = { slug: string; title: string; verb: string; signature: string; description: string; use: string[] }
+
+/** What the landing page looks a need up in. */
+export const siteNeeds = (): Need[] =>
+  CATALOG.map((p) => ({ slug: p.slug, title: p.title, verb: p.verb!, signature: p.signature ?? '', description: p.description, use: p.blocks.flatMap((b) => (b.type === 'when' ? b.use : [])) }))
+
 /** The demos a page shows, the hero first. */
 export const demosOf = (page: SitePage) => [...new Set([...(page.hero ? [page.hero] : []), ...page.blocks.flatMap((b) => (b.type === 'demo' ? [b.id] : []))])]
 

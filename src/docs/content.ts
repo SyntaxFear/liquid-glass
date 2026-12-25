@@ -13396,10 +13396,40 @@ export type Release = {
 
 const EVERY_RELEASE: Release[] = [
   {
-    version: '4.30.6',
+    version: '4.30.7',
     date: '2026-12-25',
     title: 'What you drag in a panel moves alone, and turning a phone keeps your place.',
     changes: [
+      {
+        kind: 'fixed',
+        page: 'sortable-list',
+        text: 'A row carried by hand in a Sheet or a Carousel moves alone: before, the panel went along and shut. The same for cards of a Kanban, events of an Event Calendar, items of a Tree View, the swipe of an Item, reading a Chart with a finger, a Data Table\'s column edge, Color Picker, Resizable Panels, Tab Bar, Rating and holding to talk.',
+      },
+      {
+        kind: 'fixed',
+        page: 'input',
+        text: 'In a dark scrim over a picture, glass is dark again and its words can be read.',
+      },
+      {
+        kind: 'fixed',
+        page: 'toast',
+        text: 'With `dismissible: false` there is no cross any more: only the toast\'s own button answers it.',
+      },
+      {
+        kind: 'fixed',
+        page: 'video-player',
+        text: 'A live stream (`speeds={[]}`) no longer has a button that opens an empty menu, and can be muted on a narrow screen.',
+      },
+      {
+        kind: 'fixed',
+        page: 'combobox',
+        text: 'A `value` that goes back to `undefined` keeps showing what the form sends. Multi Select, Tags Input and Color Picker too.',
+      },
+      {
+        kind: 'fixed',
+        page: 'accordion',
+        text: 'On a right-to-left page a tile\'s title of two lines stands at the right.',
+      },
       {
         kind: 'fixed',
         page: 'signature-pad',
@@ -13459,6 +13489,25 @@ const EVERY_RELEASE: Release[] = [
         kind: 'fixed',
         page: 'tour',
         text: 'Turning the device keeps the window on its target. Compare Slider takes a pen as it takes a finger, and the focus ring of the first and last thing in a Sheet or an Accordion tile is whole.',
+      },
+    ],
+  },
+  {
+    version: '4.30.6',
+    date: '2026-12-25',
+    title: 'A new home page with one living drop of liquid.',
+    changes: [
+      {
+        kind: 'improved',
+        text: 'The home page is new from top to bottom: a plain page with one drop of liquid glass running through it. Pull it, tap it, and shape it with the kit\'s own controls. Every component is in one list, live, and found by saying what you need; and the words are for everyone, with or without code.',
+      },
+      {
+        kind: 'improved',
+        text: 'Choosing another component, tool or question there pours it in: a ring of liquid glass opens from where you pressed, bends the old one, and leaves the new one behind it, while the page glides to its new height.',
+      },
+      {
+        kind: 'improved',
+        text: 'The home page is lighter on phones: its liquid is made as it comes near, takes fewer pixels and rests when it is out of sight, and a control you turn renders nothing but itself.',
       },
     ],
   },
