@@ -1,0 +1,132 @@
+// kit-ok: a page, which goes by under the bar
+// kit-ok: a page, which goes by under the bar
+// kit-ok: a picture that is pressed, and no button on it
+// kit-ok: a page
+// kit-ok: a page
+// kit-ok: a page of an app, as it is in light and in dark.
+// kit-ok: a page: the canvas the window floats over.
+{/* kit-ok: a swatch is its own colour, with a check on the one that is taken, as Color Picker's. */}
+{/* kit-ok: a page: the bar is glass over it. */}
+{/* kit-ok: a page, with a button of glass over it: flat, and no panel (grey, or their white bubbles would be lines alone) */}
+{/* kit-ok: a page, with a button of glass over it: flat, and no panel */}
+// kit-ok: a page, which goes by under the bar
+// kit-ok: a page, which goes by under the bar
+// kit-ok: a page, which goes by under the bar
+// kit-ok: a page, which goes by under the bar
+{/* kit-ok: they must match the rings' colours */}
+// kit-ok: a page, with glass over it.
+// kit-ok: a page
+// kit-ok: a page, with the pill over its text
+// kit-ok: a page, with the pill over its text
+// kit-ok: a page, whose lines go by under the bar
+{/* kit-ok: a window, with bars of glass at its top */}
+// kit-ok: a board, under the bar
+// kit-ok: a page
+{/* kit-ok: a page */}
+// kit-ok: all of the tile or the row is the button, with a picture or two lines in it
+// kit-ok: Toast's cross, opaque and smaller than any soft button
+// kit-ok: black at 12% on a blue bubble: white at 10% would leave its white words at 3.8:1
+{/* kit-ok: as initials, in 20 and 24 px there is no room for 12. */}
+// kit-ok: a disc of the row, as large as the avatars beside it and notched as they are: a soft button is neither.
+// kit-ok: initials in 20 and 24 px have no room for 12.
+// kit-ok: white is the bar across the red dot, a mark and no ground.
+// kit-ok: letters in a badge of 10 to 28 px have no room for 12.
+// kit-ok: on a flat colour the fill is a shade darker, not lighter, or its white words would fall under 4.5:1.
+// kit-ok: a cell of a grid that is picked, as a day is: a day's grey and blue, 40 px
+// kit-ok: with values on both sides of it, nought has to be told from the lines around it
+// kit-ok: it fills the capsule, which is the button one sees; the one that takes it away lies beside it.
+// kit-ok: 16 px to see and 24 to press, in a chip of 28, which is as tall as the smallest soft button.
+{/* kit-ok: the line lies on two pictures and not on the page, and is white in the lens too; its shadow is what parts it from a pale one. */}
+// kit-ok: a word of the sentence that is pressed itself, as large as the text and wrapping with it: no soft button can.
+// kit-ok: a marked piece of a text and no control: rounder, its blue would cut the figures
+// kit-ok: the float is this component's own motion, half a sine, which has no landing.
+// kit-ok: the same.
+// kit-ok: an event that is not there yet, as large as its place and with an event's corners; no pointer ever sees it
+{/* kit-ok: a row of two lines (LIST_ROWS), its corners the pane's 26 px less the 6 around it */}
+{/* kit-ok: a line that runs, for as long as a file is over it. */}
+{/* kit-ok: UI SDK's part is the button. */}
+// kit-ok: UI SDK's part is the button.
+// kit-ok: 56 px, between Button's `lg` and `xl`: it is found without looking, and 64 would hide a whole row of a phone's list.
+{/* kit-ok: Sheet's grabber, a mark and not a fill. */}
+{/* The title bar: what is dragged, and what the keys move. kit-ok: a handle as wide as the window, not a button to be seen. */}
+{/* kit-ok: the window's own glass is this pill's body: a fill on it would be a second one. */}
+{/* kit-ok: a line of text that wraps and leads to its field, as a link does */}
+{/* kit-ok: a handle over a picture, white as Slider's thumb is, or it is not seen on every one. */}
+// kit-ok: 24 px, which the kit's own four sizes do not have: 4 px in on every side, its round end runs along the field's of 32
+// kit-ok: GlassSoftButton's classes and not the part itself, because the room at its ends is yours to replace without a `!`
+// kit-ok: it is the title itself, whose press is spread under the row; a soft button would be a second shape on it
+// kit-ok: it grows out of the row's edge, as wide as the finger leaves it, in the colour of what it does
+{/* kit-ok: TONE.neutral's solid (white on a dark ground), by the tone of the glass and not the page's */}
+// kit-ok: a plate is no fill of the text's colour: under the pointer it has more of its own cover
+{/* (Nothing to be seen. UI SDK takes the dialog away once whatever moves in it is done, and does not know of the flight, which is the engine's: this goes on until that is at rest, and is then ended.) kit-ok: two seconds are the most a slow machine is given. *
+{/* (One element for the dark and the blur: under a parent that fades there would be no page to blur.) kit-ok: 300 ms, for the dark lies behind the flight and goes with it; Dialog's 200 would leave the picture flying home over a bright page. (Under reduced mot
+{/* kit-ok: each button is a picture, with nothing of a button's to be seen. */}
+// kit-ok: the button is the picture itself, with its own corners.
+// kit-ok: no GlassScrollArea and no fade: that is a mask, and in a mask the frost of a name that stays sees nothing of the rows under it.
+// kit-ok: a word in a line of small text and as tall as it: a soft button of 28 px would push the lines apart
+// kit-ok: opaque, as Toast's disc: it lies half on the bubble and half on the page
+// kit-ok: the system's own list. It takes the select's colours on some systems, where white words on glass would be white on white.
+// kit-ok: no shrink under a press: the system's list takes the press, and a shrink would wait for its end
+// kit-ok: a white bar over a white page has no edge without it, before the glass draws and where it never does: GlassCard's own look has none on a light page
+// kit-ok: the kit's glyphs have no such mark, and one path cannot turn into the other: each line is an element that moves
+// kit-ok: GlassSoftButton's classes, for they go on your element or on this one (`put`)
+// kit-ok: half of one soft capsule, which no button of the kit is; its fill and its press are GlassSoftButton's
+// kit-ok: a caret's own blink
+// kit-ok: Tabs' own highlight, white where the glass is `liquid`
+// kit-ok: the turn of the dots is the component's own motion
+{/* kit-ok: four steps and a word, not a share of a task (Progress) */}
+{/* kit-ok: Glyph's check, here as a line that is drawn, as GlassChip draws it */}
+/** The question: the answers are 40 px capsules 10 px from the edge, and its corners are theirs, grown by that. (kit-ok: 30 and not a popover's 26, so that the two curves run together, as Dialog's do.) */
+// kit-ok: the fill is this component's motion, and Progress' own.
+// kit-ok: 31 px of room in the 48 px ring: "64%" is 12 px there and "100%" 10.
+// kit-ok: a camera reads it, and needs dark on light on every page.
+// kit-ok: a row of two lines that is pressed, as a menu's
+// kit-ok: one segment for each question, which Progress has not: it is one tube
+// kit-ok: with `grabber={false}` the line is all there is to say that it is held, and 15% to 30% is how it says so.
+// kit-ok: the thumb is a mark that is looked for and not a fill: under 50% it has no 3:1 on the glass
+// kit-ok: a mark and not a fill: at 15% nobody would find what to pull by.
+// kit-ok: no GlassScrollArea: the nav is itself what scrolls and what your class is on, and folded, 64 px leave no room for a thumb
+// kit-ok: a row of the list that folds what is under it, with a row's look, and no button on it
+// kit-ok: a row of the list, where it goes nowhere: a row's look, and no button on it
+// kit-ok: the kit's glyphs have no sidebar
+// kit-ok: an edge that is dragged, and no button to see
+{/* kit-ok: the ring is what the part is, two seconds on Tailwind's own curve */}
+{/* kit-ok: the kit's own check (`glass-draw` of glass-layer.tsx, its time and its curve), as a transition, so that it only plays when a step gets done */}
+{/* kit-ok: Glyph has this mark only in a circle of its own, and the well is one */}
+// kit-ok: no GlassProgressCircle: at 16 px it is smaller than the smallest of those, and a CSS variable moves it on every scroll without a render
+// kit-ok: a sign that must be seen, not a change of state
+// kit-ok: a sign that must be seen, not a change of state
+// kit-ok: neutral is the page's own black or white, solid as the other tones are.
+// kit-ok: Button Group's glass answers as one, which in a long bar would not say which tool the pointer is on
+// kit-ok: the creep is this component's own motion.
+{/* kit-ok: a line of text that is pressed, as wide as its words and on as many lines as they take */}
+{/* kit-ok: a line of text that is pressed, as the lines of its steps are */}
+// kit-ok: no GlassScrollArea and no fade: the glass of the row in the hand lies in this box, and a mask would fade it at the edge where a drag scrolls.
+// kit-ok: the pen is this motion.
+// kit-ok: a line of subtitles has a ground that breaks with it, as every player's; a pill or a frost cannot be broken over lines.
+{/* kit-ok: the button of the glass around it, which is its host; one element for all it does, so that it keeps the focus and the finger */}
+// kit-ok: a page, which goes by under the bar
+// kit-ok: a page, which goes by under the bar
+// kit-ok: a picture that is pressed, and no button on it
+// kit-ok: a page
+// kit-ok: a page
+// kit-ok: a page of an app, as it is in light and in dark.
+// kit-ok: a page: the canvas the window floats over.
+{/* kit-ok: a swatch is its own colour, with a check on the one that is taken, as Color Picker's. */}
+{/* kit-ok: a page: the bar is glass over it. */}
+{/* kit-ok: a page, with a button of glass over it: flat, and no panel */}
+{/* kit-ok: a page, with a button of glass over it: flat, and no panel (grey, or their white bubbles would be lines alone) */}
+// kit-ok: a page, which goes by under the bar
+// kit-ok: a page, which goes by under the bar
+// kit-ok: a page, which goes by under the bar
+// kit-ok: a page, which goes by under the bar
+{/* kit-ok: they must match the rings' colours */}
+// kit-ok: a page, with glass over it.
+// kit-ok: a page
+// kit-ok: a page, with the pill over its text
+// kit-ok: a page, with the pill over its text
+// kit-ok: a page, whose lines go by under the bar
+{/* kit-ok: a window, with bars of glass at its top */}
+// kit-ok: a board, under the bar
+// kit-ok: a page
+{/* kit-ok: a page */}
