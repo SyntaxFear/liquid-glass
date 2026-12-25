@@ -70,7 +70,15 @@ module.exports = async ({ open, ok, settle }) => {
     const t = await open('app-switcher/Basic', { ...quiet, touch: true, width: 390, reduced: true }); await button(t).tap(); await settle(t, 400); await t.locator(APP).nth(2).tap(); ok('a finger, less motion', (await shut(t)) && (await said(t)).includes('notes')); await t.done()
     const g = await open('app-switcher/Going'); for (let i = 0; i < 6; i++) { await g.evaluate((v) => window.there(v), i % 2 === 1); await settle(g, 70) } await g.evaluate(() => window.there(false)); await settle(g, 200); ok('taken away while it opens: nothing is left', (await g.locator('[data-slot=popover-content]').count()) === 0 && (await g.evaluate(() => !document.querySelector('[inert]') && getComputedStyle(document.body).overflow !== 'hidden'))); await g.done()
   }
+  const judged = async () => {
+    // Both judges, first time.
+    const p = await open('app-switcher/Uneven', quiet); await button(p).click(); await settle(p, 400)
+    const tall = await p.locator(APP).evaluateAll((all) => all.map((x) => Math.round(x.getBoundingClientRect().height))); ok('a row is equally tall', new Set(tall).size === 1, tall.join())
+    const titles = []; for (let i = 0; i < 3; i++) { await p.locator(APP).nth(i).hover(); titles.push(await p.locator(APP).nth(i).getAttribute('title')) }
+    ok('only a cut name is whole under the pointer', !titles[0] && !titles[1] && titles[2]?.endsWith('hold'), titles.join('|'))
+    await p.locator(APP).nth(1).click({ modifiers: ['Shift'] }); await settle(p, 600); ok('no link: a key held changes nothing', (await said(p)).includes('b') && !(await pane(p).isVisible().catch(() => false)), await said(p)); await p.done()
+  }
 
   await Promise.all([basic(), links(), many()])
-  await Promise.all([yours(), looks()])
+  await Promise.all([yours(), looks(), judged()])
 }

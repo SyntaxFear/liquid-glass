@@ -52,3 +52,5 @@ export function Going() {
   useEffect(() => { w.there = setOn })
   return on ? <Said defaultOpen /> : null
 }
+
+export const Uneven = () => <Said apps={[{ value: 'a', label: 'Mail' }, { value: 'b', label: 'Two words of two lines' }, { value: 'c', label: 'A name that goes on for far longer than any two lines could ever hold' }]} defaultValue="a" />
