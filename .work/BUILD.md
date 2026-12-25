@@ -26,4 +26,4 @@ The machine has 4 cores for everybody and draws WebGL in software: a run takes 2
 
 ## Report, under 60 lines
 
-Per component: what it now uses instead of what (one or two lines), every `kit-ok` with its reason, test results as numbers, what is not verified. Then: docs corrections for `content.ts` as exact old → new (EN and TR) where the text or a props table is no longer true; corrections for `AGENTS.md`; changes you need in shared files. No praise.
+Per component: what it now uses instead of what (one or two lines), every `kit-ok` with its reason, test results as numbers, what is not verified. Then: docs corrections for `content.ts` as exact old → new where the text or a props table is no longer true; corrections for `AGENTS.md`; changes you need in shared files. No praise.

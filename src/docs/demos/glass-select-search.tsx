@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { GlassSelect } from '@/components/liquid-glass/glass-select'
 
 const cities = {
-  Türkiye: ['Ankara', 'Antalya', 'İstanbul', 'İzmir'],
+  Portugal: ['Coimbra', 'Lisbon', 'Porto'],
   Germany: ['Berlin', 'Hamburg', 'Munich'],
   Spain: ['Barcelona', 'Madrid', 'Seville'],
   Japan: ['Kyoto', 'Osaka', 'Tokyo'],
@@ -22,7 +22,7 @@ const fade = (col: number, row: number) => {
 // A long list: its options stand under the name of their group, and the field over them narrows
 // them as you type. Try "an", or a country's name.
 export default function Demo() {
-  const [value, setValue] = useState<string | null>('İzmir')
+  const [value, setValue] = useState<string | null>('Lisbon')
   return (
     <div className="relative isolate flex h-[34rem] w-full max-w-xl items-start justify-center pt-10">
       <div aria-hidden className="absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]">

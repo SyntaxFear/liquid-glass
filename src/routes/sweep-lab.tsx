@@ -19,7 +19,7 @@ import { LANDING_TURN } from '#/site/landing-turn'
 // with the kit's own SWEEP, the first page's control is an Action Button, and what is copied is
 // all the kit's.
 type For = 'landing' | 'action'
-export const Route = createFileRoute('/{-$locale}/sweep-lab')({
+export const Route = createFileRoute('/sweep-lab')({
   validateSearch: (search: Record<string, unknown>): { for?: 'action' } => (search.for === 'action' ? { for: 'action' } : {}),
   beforeLoad: () => {
     if (!import.meta.env.DEV) throw notFound()
@@ -31,7 +31,6 @@ export const Route = createFileRoute('/{-$locale}/sweep-lab')({
   },
 })
 
-type Locale = 'en' | 'tr'
 type Numbers = Pick<typeof SWEEP, 'gather' | 'hold' | 'strike' | 'snap' | 'ripple' | 'rippleRun' | 'release' | 'run' | 'ramp' | 'peek' | 'tight' | 'curve' | 'alpha' | 'brightness' | 'dim' | 'swell' | 'edge' | 'tones' | 'wake' | 'line' | 'dots' | 'linger' | 'drag' | 'dragCurve' | 'dragHaze'>
 type Values = Numbers & { from: SweepFrom; colors: string[] | null }
 
@@ -123,104 +122,53 @@ const SETS: { key: 'kit' | 'green' | 'orange' | 'ocean' | 'sunset' | 'candy' | '
 const KIT_LIKE = ['#35d6f2', '#2f7dff', '#5a4bff', '#9a4dff']
 
 const COPY = {
-  en: {
-    title: 'Sweep: the turn',
-    note: 'Changes apply to the next turn and survive a reload. Speed is for looking: it is not copied.',
-    reset: 'Reset',
-    copy: 'Copy values',
-    copied: 'Copied',
-    play: 'Play',
-    speed: 'Speed',
-    look: 'What crosses the screen',
-    looks: { wave: 'Wave', band: 'Band' },
-    lookNote: 'The wave has numbers of its own, tuned in /wave-lab (`SWEEP.wave`). The band\'s numbers below are read by the band alone; the lean and the blow belong to both.',
-    from: 'Comes from',
-    froms: { top: 'Top', bottom: 'Bottom', left: 'Left', right: 'Right', center: 'Where the slide ends' },
-    colour: 'Colour',
-    sets: { kit: 'Site', green: 'Green', orange: 'Orange', ocean: 'Ocean', sunset: 'Sunset', candy: 'Candy', mono: 'Mono' },
-    stop: 'Colour',
-    sections: { pull: 'While sliding', times: 'Times', shape: 'The band' },
-    knobs: {
-      drag: 'Lean at the end of the slide (0: none)',
-      dragCurve: 'Follows the thumb (1: with it, higher: late)',
-      dragHaze: 'Softness at the end of the slide',
-      gather: 'Lean time (ms)',
-      hold: 'Lean while waiting (past 1: further in than the slide)',
-      strike: 'The blow: lean it ends at',
-      snap: 'The blow: time for the whole way (ms)',
-      ripple: 'Ripple out of the slide (0: none)',
-      rippleRun: 'Ripple travel (ms)',
-      release: 'Letting go (ms)',
-      run: 'Travel (ms)',
-      ramp: 'Coming up (ms)',
-      peek: 'Peek',
-      tight: 'Narrowness',
-      curve: 'Curve',
-      alpha: 'Strength',
-      brightness: 'Brightness (light page)',
-      dim: 'Brightness (dark page)',
-      swell: 'Highlights',
-      edge: 'Colour left on the edges (px)',
-      tones: 'Tones in between',
-      wake: 'Wake (px, 0: a crest)',
-      line: 'Line at the front (px)',
-      dots: 'Specks of light',
-      linger: 'Colour stays on the edges (screens)',
-    },
-    first: { heading: 'The page turns behind a band.', body: 'Slide it: the page leans in as you pull, the band crosses, and the next page is there. Play turns it without the slide.', slide: 'Slide to turn', turning: 'Turning' },
-    action: { body: 'Press it: the page leans in while its action runs, the band crosses, and the next page is there. Play presses it.', label: 'Publish', pending: 'Publishing', done: 'Published', center: 'Out of the button' },
-    modes: { landing: 'Landing page', action: 'Action Button' },
-    second: { heading: 'The next page', body: 'Whatever was here is gone behind the band. Press to go back the same way.', back: 'Turn back', rows: ['Getting started', 'Button', 'Tabs', 'Card', 'Dialog', 'Toast'] },
+  title: 'Sweep: the turn',
+  note: 'Changes apply to the next turn and survive a reload. Speed is for looking: it is not copied.',
+  reset: 'Reset',
+  copy: 'Copy values',
+  copied: 'Copied',
+  play: 'Play',
+  speed: 'Speed',
+  look: 'What crosses the screen',
+  looks: { wave: 'Wave', band: 'Band' },
+  lookNote: 'The wave has numbers of its own, tuned in /wave-lab (`SWEEP.wave`). The band\'s numbers below are read by the band alone; the lean and the blow belong to both.',
+  from: 'Comes from',
+  froms: { top: 'Top', bottom: 'Bottom', left: 'Left', right: 'Right', center: 'Where the slide ends' },
+  colour: 'Colour',
+  sets: { kit: 'Site', green: 'Green', orange: 'Orange', ocean: 'Ocean', sunset: 'Sunset', candy: 'Candy', mono: 'Mono' },
+  stop: 'Colour',
+  sections: { pull: 'While sliding', times: 'Times', shape: 'The band' },
+  knobs: {
+    drag: 'Lean at the end of the slide (0: none)',
+    dragCurve: 'Follows the thumb (1: with it, higher: late)',
+    dragHaze: 'Softness at the end of the slide',
+    gather: 'Lean time (ms)',
+    hold: 'Lean while waiting (past 1: further in than the slide)',
+    strike: 'The blow: lean it ends at',
+    snap: 'The blow: time for the whole way (ms)',
+    ripple: 'Ripple out of the slide (0: none)',
+    rippleRun: 'Ripple travel (ms)',
+    release: 'Letting go (ms)',
+    run: 'Travel (ms)',
+    ramp: 'Coming up (ms)',
+    peek: 'Peek',
+    tight: 'Narrowness',
+    curve: 'Curve',
+    alpha: 'Strength',
+    brightness: 'Brightness (light page)',
+    dim: 'Brightness (dark page)',
+    swell: 'Highlights',
+    edge: 'Colour left on the edges (px)',
+    tones: 'Tones in between',
+    wake: 'Wake (px, 0: a crest)',
+    line: 'Line at the front (px)',
+    dots: 'Specks of light',
+    linger: 'Colour stays on the edges (screens)',
   },
-  tr: {
-    title: 'Sweep: sayfanın dönüşü',
-    note: 'Değişiklikler bir sonraki dönüşe uygulanır ve sayfa yenilense de kalır. Hız bakmak içindir: kopyalanmaz.',
-    reset: 'Sıfırla',
-    copy: 'Değerleri kopyala',
-    copied: 'Kopyalandı',
-    play: 'Oynat',
-    speed: 'Hız',
-    look: 'Ekrandan ne geçer',
-    looks: { wave: 'Dalga', band: 'Bant' },
-    lookNote: 'Dalganın kendi sayıları var; /wave-lab\'da ayarlanır (`SWEEP.wave`). Aşağıdaki bant sayılarını yalnız bant okur; bükülme ve vuruş ikisinin de.',
-    from: 'Geldiği yer',
-    froms: { top: 'Üst', bottom: 'Alt', left: 'Sol', right: 'Sağ', center: 'Kaydırmanın bittiği yer' },
-    colour: 'Renk',
-    sets: { kit: 'Site', green: 'Yeşil', orange: 'Turuncu', ocean: 'Okyanus', sunset: 'Gün batımı', candy: 'Şeker', mono: 'Tek ton' },
-    stop: 'Renk',
-    sections: { pull: 'Kaydırırken', times: 'Süreler', shape: 'Bant' },
-    knobs: {
-      drag: 'Kaydırma sonunda bükülme (0: yok)',
-      dragCurve: 'Topuzu izleyişi (1: birlikte, büyüdükçe geç)',
-      dragHaze: 'Kaydırma sonunda yumuşama',
-      gather: 'Bükülme süresi (ms)',
-      hold: 'Beklerken bükülme (1 üstü: kaydırmadan da içeri)',
-      strike: 'Vuruş: vardığı bükülme',
-      snap: 'Vuruş: tüm yolun süresi (ms)',
-      ripple: 'Kaydırmadan çıkan dalga (0: yok)',
-      rippleRun: 'Dalganın yolu (ms)',
-      release: 'Bırakma (ms)',
-      run: 'Yol (ms)',
-      ramp: 'Güçlenme (ms)',
-      peek: 'Görünüp bekleme',
-      tight: 'Darlık',
-      curve: 'Kavis',
-      alpha: 'Güç',
-      brightness: 'Parlaklık (açık sayfa)',
-      dim: 'Parlaklık (koyu sayfa)',
-      swell: 'Işıltı',
-      edge: 'Kenarda kalan renk (px)',
-      tones: 'Ara tonlar',
-      wake: 'İz (px, 0: tepe)',
-      line: 'Öndeki çizgi (px)',
-      dots: 'Işık noktaları',
-      linger: 'Rengin kenarda kalışı (ekran)',
-    },
-    first: { heading: 'Sayfa bir bandın ardında döner.', body: 'Kaydır: sen çektikçe sayfa içe bükülür, bant geçer ve sıradaki sayfa oradadır. Oynat, kaydırmadan döndürür.', slide: 'Kaydır, döndür', turning: 'Dönüyor' },
-    action: { body: 'Bas: işi sürerken sayfa içe bükülür, bant geçer ve sıradaki sayfa oradadır. Oynat ona basar.', label: 'Yayınla', pending: 'Yayınlanıyor', done: 'Yayınlandı', center: 'Butonun altından' },
-    modes: { landing: 'Ana sayfa', action: 'Action Button' },
-    second: { heading: 'Sıradaki sayfa', body: 'Burada ne varsa bandın ardında kaldı. Aynı yoldan geri dönmek için bas.', back: 'Geri dön', rows: ['Başlarken', 'Button', 'Tabs', 'Card', 'Dialog', 'Toast'] },
-  },
+  first: { heading: 'The page turns behind a band.', body: 'Slide it: the page leans in as you pull, the band crosses, and the next page is there. Play turns it without the slide.', slide: 'Slide to turn', turning: 'Turning' },
+  action: { body: 'Press it: the page leans in while its action runs, the band crosses, and the next page is there. Play presses it.', label: 'Publish', pending: 'Publishing', done: 'Published', center: 'Out of the button' },
+  modes: { landing: 'Landing page', action: 'Action Button' },
+  second: { heading: 'The next page', body: 'Whatever was here is gone behind the band. Press to go back the same way.', back: 'Turn back', rows: ['Getting started', 'Button', 'Tabs', 'Card', 'Dialog', 'Toast'] },
 }
 
 // Bumped when the set of values changes, so stale saved ones do not override the site's.
@@ -254,8 +202,7 @@ function Slider({ label, value, min, max, step, onChange }: { label: string; val
 }
 
 function SweepLab({ mode }: { mode: For }) {
-  const { locale } = Route.useRouteContext() as { locale: Locale }
-  const t = COPY[locale]
+  const t = COPY
   const action = mode === 'action'
   const defaults = action ? ACTION_DEFAULTS : DEFAULTS
   const store = action ? ACTION_STORE : STORE

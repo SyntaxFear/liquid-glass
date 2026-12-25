@@ -8,7 +8,7 @@ const stops = [
   { value: 'sighnaghi', label: 'Sighnaghi', description: 'Vineyards, 2 h' },
   { value: 'batumi', label: 'Batumi', description: 'Sea, 6 h' },
 ]
-const languages = ['Arabic', 'English', 'French', 'Georgian', 'German', 'Hindi', 'Japanese', 'Spanish', 'Turkish'].map((label) => ({ value: label, label }))
+const languages = ['Arabic', 'English', 'French', 'Georgian', 'German', 'Hindi', 'Italian', 'Japanese', 'Spanish'].map((label) => ({ value: label, label }))
 
 // Three stops are the most: choose a third, and the others dim while the list says why. The second
 // field never grows: in place of the chips it says how many are chosen.
@@ -21,7 +21,7 @@ export default function Demo() {
       </GlassField>
       <GlassField name="languages">
         <GlassFieldLabel>Languages of the guide</GlassFieldLabel>
-        <GlassMultiSelect options={languages} defaultValue={['English', 'Georgian', 'Turkish']} summary={(count) => `${count} ${count === 1 ? 'language' : 'languages'}`} placeholder="Any" className="w-full" />
+        <GlassMultiSelect options={languages} defaultValue={['English', 'Georgian', 'Italian']} summary={(count) => `${count} ${count === 1 ? 'language' : 'languages'}`} placeholder="Any" className="w-full" />
         <GlassFieldHint>One of them is enough.</GlassFieldHint>
       </GlassField>
     </div>

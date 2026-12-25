@@ -2,7 +2,6 @@ import { FRAMEWORKS } from '@/docs/nav'
 import { cn } from '@/lib/utils'
 
 import { Rivets } from './chrome'
-import type { Locale } from './i18n'
 import { UI } from './ui'
 
 /**
@@ -43,8 +42,8 @@ function Mark({ id, className }: { id: string; className?: string }) {
  * docs shell's `px-4`), so its sides are the rails themselves, with a rivet
  * where its first and last lines meet them.
  */
-export function Frameworks({ locale, cells }: { locale: Locale; cells?: boolean }) {
-  const t = UI[locale].docs
+export function Frameworks({ cells }: { cells?: boolean }) {
+  const t = UI.docs
   const list = (
     <ul className={cells ? 'grid grid-cols-2 gap-px bg-rail sm:grid-cols-5' : 'grid grid-cols-2 gap-px bg-rail sm:grid-cols-5 sm:gap-x-6 sm:gap-y-0 sm:bg-transparent sm:pt-2'}>
       {FRAMEWORKS.map((f, n) => (
@@ -79,8 +78,8 @@ export function Frameworks({ locale, cells }: { locale: Locale; cells?: boolean 
 }
 
 /** The group at the top of the docs sidebar: the one the docs are written for, and the ones on their way. */
-export function FrameworkRows({ locale }: { locale: Locale }) {
-  const t = UI[locale].docs
+export function FrameworkRows() {
+  const t = UI.docs
   return (
     <div className="flex flex-col gap-0.5">
       <p className="pb-2 pl-3 text-caption font-medium text-muted-foreground">{t.frameworks}</p>

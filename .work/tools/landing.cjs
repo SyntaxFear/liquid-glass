@@ -1,4 +1,4 @@
-// The landing page as people use it. node landing.cjs [base url]   (LANG=tr for Turkish)
+// The landing page as people use it. node landing.cjs [base url]
 const { chromium } = require('playwright')
 const base = process.argv[2] || 'http://127.0.0.1:4600'
 let bad = 0
@@ -82,7 +82,7 @@ const parts = {
     say(!page.faults.length, 'no errors', [...new Set(page.faults)].join(' | '))
   },
   async sizes(browser) {
-    for (const [width, path, theme] of [[320, '/', 'light'], [390, '/tr', 'dark'], [768, '/', 'light'], [1024, '/tr', 'light'], [1920, '/', 'dark']]) {
+    for (const [width, path, theme] of [[320, '/', 'light'], [390, '/', 'dark'], [768, '/', 'light'], [1024, '/', 'light'], [1920, '/', 'dark']]) {
       const page = await open(browser, { viewport: { width, height: 800 }, colorScheme: theme }, path)
       const over = await page.evaluate(() => {
         const wide = document.documentElement.clientWidth

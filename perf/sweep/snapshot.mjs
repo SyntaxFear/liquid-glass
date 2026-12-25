@@ -9,7 +9,7 @@
 // before anything is painted.
 //
 //   node perf/sweep/snapshot.mjs --old http://127.0.0.1:5208 --new http://127.0.0.1:5207
-//   node perf/sweep/snapshot.mjs --old <url> --new <url> --pages /tr,/tr/docs --desktop --samples 3 --dir /tmp/snap
+//   node perf/sweep/snapshot.mjs --old <url> --new <url> --pages /,/docs --desktop --samples 3 --dir /tmp/snap
 //
 // Prints, per page and picture (first, second, screen): pixels that differ old → new where the
 // recordings agree, the largest channel difference, and the noise (pixels where the recordings of
@@ -29,8 +29,8 @@ const opt = (name, fallback) => {
 }
 const oldUrl = opt('old', null)
 const newUrl = opt('new', null)
-if (!oldUrl || !newUrl) throw new Error('usage: snapshot.mjs --old <url> --new <url> [--pages /,/tr] [--desktop] [--dir <folder>]')
-const pages = opt('pages', '/,/docs,/docs/button,/docs/toast,/tr,/tr/docs,/tr/docs/button,/tr/docs/toast,/tr/changelog').split(',')
+if (!oldUrl || !newUrl) throw new Error('usage: snapshot.mjs --old <url> --new <url> [--pages /,/docs] [--desktop] [--dir <folder>]')
+const pages = opt('pages', '/,/docs,/docs/button,/docs/toast,/changelog').split(',')
 const profile = args.includes('--desktop') ? DESKTOP : PHONE
 const samples = Math.max(2, Number(opt('samples', 2)))
 const dir = opt('dir', null) ?? mkdtempSync(path.join(os.tmpdir(), 'snapshot-'))

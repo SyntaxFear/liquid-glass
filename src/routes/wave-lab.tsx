@@ -10,7 +10,7 @@ import type { PaletteName, Wave, WaveStyle, WaveType } from '@/site/wave/wave'
 // The card is the one of that page's "Center" example, box for box, so that a recording of this
 // page can be laid over a recording of that one, frame by frame. "Copy values" gives the type,
 // the palette and every number that differs from the type's defaults.
-export const Route = createFileRoute('/{-$locale}/wave-lab')({
+export const Route = createFileRoute('/wave-lab')({
   beforeLoad: () => {
     if (!import.meta.env.DEV) throw notFound()
   },
@@ -18,7 +18,6 @@ export const Route = createFileRoute('/{-$locale}/wave-lab')({
   component: WaveLab,
 })
 
-type Locale = 'en' | 'tr'
 type Key = Exclude<keyof WaveStyle, 'type' | 'palette' | 'cornerRadius' | 'easeX1' | 'easeY1' | 'easeX2' | 'easeY2' | 'returnSpeed' | 'launchGap' | 'orientation' | 'gatherGlow' | 'gatherDots'>
 type Tune = Record<Key, number>
 type Values = { type: WaveType; palette: PaletteName; tune: Tune }
@@ -109,113 +108,57 @@ const BUSY = 1.2
 const REST = 2
 
 const COPY = {
-  en: {
-    title: 'Wave: one view into the next',
-    note: 'Press the button on the card. Changes apply to the next wave and survive a reload. Speed and the still frame are for looking: they are not copied.',
-    reset: 'Reset',
-    copy: 'Copy values',
-    copied: 'Copied',
-    type: 'Type',
-    types: { center: 'Center', vertical: 'Vertical', horizontal: 'Horizontal' },
-    palette: 'Colour',
-    speed: 'Speed',
-    still: 'Still frame',
-    groups: { time: 'Timing (s)', pull: 'The pull before it leaves', swell: 'The swell', blur: 'Progressive blur', front: 'Colour on the front', edges: 'Colour on the edges', dots: 'Particles' },
-    knobs: {
-      anticipation: 'Wait before it leaves',
-      travel: 'Travel',
-      linger: 'Edges stay',
-      rimFade: 'Edges fade',
-      hairlineLinger: 'Hairline stays',
-      hairlineFade: 'Hairline fades',
-      pull: 'Pull (pt)',
-      inhale: 'Breath in (pt)',
-      amplitude: 'Bend (pt)',
-      lensWidth: 'Width of the bend (pt)',
-      swell: 'Unevenness of the front (pt)',
-      aberration: 'Colour split',
-      blur: 'Blur (pt)',
-      blurAhead: 'Reach ahead (pt)',
-      blurBehind: 'Reach behind (pt)',
-      lead: 'Ahead of the front (pt)',
-      tail: 'Behind the front (pt)',
-      strength: 'Strength',
-      rimWidth: 'Width (pt)',
-      rimUnevenness: 'Unevenness',
-      rimStrength: 'Strength',
-      rimSoftness: 'Softness (pt)',
-      rimPulse: 'Pulse',
-      hairlineWidth: 'Hairline (pt)',
-      hairlineOpacity: 'Hairline strength',
-      hairlineWhite: 'Hairline white',
-      particleCount: 'Count',
-      particleSize: 'Size (pt)',
-      particleReach: 'Reach (pt)',
-      particleFlight: 'Flight (pt)',
-      particleGap: 'Gap (pt)',
-      particleLife: 'Life (s)',
-      particleSpread: 'Spread',
-    },
-    card: {
-      title: ['Add credits', 'Credits added'],
-      balance: ['Current balance: $65.73', 'Current balance: $85.73'],
-      features: ['Balance goes to $85.73 right away', 'Use credits for document rewrites', 'Credits never expire'],
-      button: { rest: 'Buy $20 tokens', busy: 'Processing...', done: 'Done' },
-    },
+  title: 'Wave: one view into the next',
+  note: 'Press the button on the card. Changes apply to the next wave and survive a reload. Speed and the still frame are for looking: they are not copied.',
+  reset: 'Reset',
+  copy: 'Copy values',
+  copied: 'Copied',
+  type: 'Type',
+  types: { center: 'Center', vertical: 'Vertical', horizontal: 'Horizontal' },
+  palette: 'Colour',
+  speed: 'Speed',
+  still: 'Still frame',
+  groups: { time: 'Timing (s)', pull: 'The pull before it leaves', swell: 'The swell', blur: 'Progressive blur', front: 'Colour on the front', edges: 'Colour on the edges', dots: 'Particles' },
+  knobs: {
+    anticipation: 'Wait before it leaves',
+    travel: 'Travel',
+    linger: 'Edges stay',
+    rimFade: 'Edges fade',
+    hairlineLinger: 'Hairline stays',
+    hairlineFade: 'Hairline fades',
+    pull: 'Pull (pt)',
+    inhale: 'Breath in (pt)',
+    amplitude: 'Bend (pt)',
+    lensWidth: 'Width of the bend (pt)',
+    swell: 'Unevenness of the front (pt)',
+    aberration: 'Colour split',
+    blur: 'Blur (pt)',
+    blurAhead: 'Reach ahead (pt)',
+    blurBehind: 'Reach behind (pt)',
+    lead: 'Ahead of the front (pt)',
+    tail: 'Behind the front (pt)',
+    strength: 'Strength',
+    rimWidth: 'Width (pt)',
+    rimUnevenness: 'Unevenness',
+    rimStrength: 'Strength',
+    rimSoftness: 'Softness (pt)',
+    rimPulse: 'Pulse',
+    hairlineWidth: 'Hairline (pt)',
+    hairlineOpacity: 'Hairline strength',
+    hairlineWhite: 'Hairline white',
+    particleCount: 'Count',
+    particleSize: 'Size (pt)',
+    particleReach: 'Reach (pt)',
+    particleFlight: 'Flight (pt)',
+    particleGap: 'Gap (pt)',
+    particleLife: 'Life (s)',
+    particleSpread: 'Spread',
   },
-  tr: {
-    title: 'Dalga: bir görünümden ötekine',
-    note: 'Karttaki düğmeye bas. Değişiklikler bir sonraki dalgaya uygulanır ve sayfa yenilense de kalır. Hız ve durgun kare bakmak içindir: kopyalanmaz.',
-    reset: 'Sıfırla',
-    copy: 'Değerleri kopyala',
-    copied: 'Kopyalandı',
-    type: 'Tür',
-    types: { center: 'Merkez', vertical: 'Dikey', horizontal: 'Yatay' },
-    palette: 'Renk',
-    speed: 'Hız',
-    still: 'Durgun kare',
-    groups: { time: 'Zamanlama (sn)', pull: 'Çıkmadan önceki çekim', swell: 'Kabarma', blur: 'Kademeli bulanıklık', front: 'Dalganın rengi', edges: 'Kenarlardaki renk', dots: 'Parçacıklar' },
-    knobs: {
-      anticipation: 'Çıkmadan önce bekleme',
-      travel: 'Yol',
-      linger: 'Kenarın kalışı',
-      rimFade: 'Kenarın sönüşü',
-      hairlineLinger: 'İnce çizginin kalışı',
-      hairlineFade: 'İnce çizginin sönüşü',
-      pull: 'Çekim (pt)',
-      inhale: 'İçe nefes (pt)',
-      amplitude: 'Bükülme (pt)',
-      lensWidth: 'Bükülmenin eni (pt)',
-      swell: 'Dalganın eğriliği (pt)',
-      aberration: 'Renk ayrışması',
-      blur: 'Bulanıklık (pt)',
-      blurAhead: 'Öne uzanışı (pt)',
-      blurBehind: 'Arkaya uzanışı (pt)',
-      lead: 'Dalganın önü (pt)',
-      tail: 'Dalganın arkası (pt)',
-      strength: 'Güç',
-      rimWidth: 'En (pt)',
-      rimUnevenness: 'Düzensizlik',
-      rimStrength: 'Güç',
-      rimSoftness: 'Yumuşaklık (pt)',
-      rimPulse: 'Nabız',
-      hairlineWidth: 'İnce çizgi (pt)',
-      hairlineOpacity: 'İnce çizginin gücü',
-      hairlineWhite: 'İnce çizginin beyazı',
-      particleCount: 'Sayı',
-      particleSize: 'Boy (pt)',
-      particleReach: 'Uzanış (pt)',
-      particleFlight: 'Uçuş (pt)',
-      particleGap: 'Boşluk (pt)',
-      particleLife: 'Ömür (sn)',
-      particleSpread: 'Saçılma',
-    },
-    card: {
-      title: ['Kredi ekle', 'Kredi eklendi'],
-      balance: ['Güncel bakiye: 65,73 $', 'Güncel bakiye: 85,73 $'],
-      features: ['Bakiye hemen 85,73 $ olur', 'Krediler belge yazımında kullanılır', 'Kredilerin süresi dolmaz'],
-      button: { rest: '20 $ kredi al', busy: 'İşleniyor...', done: 'Tamam' },
-    },
+  card: {
+    title: ['Add credits', 'Credits added'],
+    balance: ['Current balance: $65.73', 'Current balance: $85.73'],
+    features: ['Balance goes to $85.73 right away', 'Use credits for document rewrites', 'Credits never expire'],
+    button: { rest: 'Buy $20 tokens', busy: 'Processing...', done: 'Done' },
   },
 }
 
@@ -248,7 +191,7 @@ function Slider({ label, value, min, max, step, onChange }: { label: string; val
   )
 }
 
-type CardCopy = (typeof COPY)['en']['card']
+type CardCopy = (typeof COPY)['card']
 
 /** One view of the card: what it says before, or after. */
 function View({ t, done }: { t: CardCopy; done: boolean }) {
@@ -281,8 +224,7 @@ function View({ t, done }: { t: CardCopy; done: boolean }) {
 }
 
 function WaveLab() {
-  const { locale } = Route.useRouteContext() as { locale: Locale }
-  const t = COPY[locale]
+  const t = COPY
   const [values, setValues] = useState<Values>(DEFAULTS)
   const [speed, setSpeed] = useState(1)
   const [still, setStill] = useState<number | null>(null)

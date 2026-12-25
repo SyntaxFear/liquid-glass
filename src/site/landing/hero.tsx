@@ -11,7 +11,6 @@ import { GlassCounter } from '@/components/liquid-glass/glass-counter'
 import { GlassTabBar, GlassTabBarPanel } from '@/components/liquid-glass/glass-tab-bar'
 import { CATALOG } from '@/docs/nav'
 
-import { localeParam, type Locale } from '../i18n'
 import { useTheme } from '../theme'
 import { LANDING } from './copy'
 import { createLandscape, isNight, skyOf, type Landscape } from './landscape'
@@ -187,9 +186,8 @@ function Drop() {
   )
 }
 
-export function Hero({ locale }: { locale: Locale }) {
-  const t = LANDING[locale].hero
-  const p = { locale: localeParam(locale) }
+export function Hero() {
+  const t = LANDING.hero
   const section = useRef<HTMLElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const [hour, setHour] = useHour(section, canvas)
@@ -222,7 +220,7 @@ export function Hero({ locale }: { locale: Locale }) {
         <p className="mt-7 max-w-[34rem] text-[17px] leading-[1.45] font-medium tracking-[-0.01em] text-balance sm:text-[21px]">{t.lead(CATALOG.length)}</p>
         <div data-above="" className="mt-9 flex flex-wrap items-center justify-center gap-3">
           <GlassButton asChild size="lg" material="tinted" className="bg-[#0071e3] text-white" icon={<HugeiconsIcon icon={ArrowRight02Icon} />}>
-            <Link to="/{-$locale}/docs/$slug" params={{ ...p, slug: 'installation' }}>
+            <Link to="/docs/$slug" params={{ slug: 'installation' }}>
               {t.start}
             </Link>
           </GlassButton>

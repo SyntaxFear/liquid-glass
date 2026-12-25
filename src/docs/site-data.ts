@@ -1,38 +1,25 @@
-// What the site takes from content.ts, cut to what one page needs and put into one language.
+// What the site takes from content.ts, cut to what one page needs.
 // Runs while the site is built (scripts/docs-data.ts serves it as modules), never in the browser:
-// content.ts holds every text of every page in both languages, and no page is to load all that.
+// content.ts holds every text of every page, and no page is to load all that.
 import { namesOf, needsOf, nothing, shownDemo } from '../../scripts/shown.ts'
-import type { L, Locale } from '../site/i18n'
 import { CATALOG, FEATURED, FRAMEWORKS, GROUPS, PAGES, REGISTRY, RELEASES, SOON, VERSION, badgeOf, newsOf, pageBySlug, type Block, type Change, type DocPage, type PropRow, type Release } from './content.ts'
 import { KINDS } from './kinds.ts'
 import { promptFor, taskFor } from './prompts.ts'
 import type { ChangeKind } from './versions.ts'
 
-/** The same thing with every text in one language. */
-export type In<T> = T extends L ? string : T extends (infer U)[] ? In<U>[] : T extends object ? { [K in keyof T]: In<T[K]> } : T
-
-const isText = (v: object): v is L => 'en' in v && 'tr' in v
-
-function inLocale<T>(value: T, locale: Locale): In<T> {
-  if (Array.isArray(value)) return value.map((v) => inLocale(v, locale)) as In<T>
-  if (typeof value !== 'object' || value === null) return value as In<T>
-  if (isText(value)) return value[locale] as In<T>
-  return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, inLocale(v, locale)])) as In<T>
-}
-
 // ── What every page knows: names, not texts ──
 
 /** A page as the menus and the links know it. */
-export type NavPage = { slug: string; title: L; badge?: 'new' | 'updated' }
+export type NavPage = { slug: string; title: string; badge?: 'new' | 'updated' }
 /** The pages before the components; the Docs panel in the header shows what each is about. */
-export type StartPage = NavPage & { description: L }
-export type NavKind = { id: string; title: L; pages: NavPage[] }
+export type StartPage = NavPage & { description: string }
+export type NavKind = { id: string; title: string; pages: NavPage[] }
 
 export type Nav = {
   version: string
   /** The title of the release that is news ("What's new"). */
-  news: L
-  start: { title: L; pages: StartPage[] }
+  news: string
+  start: { title: string; pages: StartPage[] }
   kinds: NavKind[]
   /** Held back: a name and "Soon". */
   soon: NavPage[]
@@ -59,10 +46,10 @@ export function navData(): Nav {
 /** A component on the page of all of them. */
 export type Tile = { slug: string; title: string; signature: string }
 
-/** A block of a page, in one language. */
+/** A block of a page. */
 export type SiteBlock =
-  | Exclude<In<Block>, { type: 'h' | 'install' | 'index' }>
-  /** `id` is made from the English text, so both languages share their anchors. */
+  | Exclude<Block, { type: 'h' | 'install' | 'index' }>
+  /** `id` is made from the text. */
   | { type: 'h'; id: string; text: string }
   /** `needs`: it brings packages along. `more`: what else the code on the page uses, by name in a sentence, and what to install for it. */
   | { type: 'install'; item: string; needs: boolean; more?: { names: string; items: string[]; packages: string[] } }
@@ -70,7 +57,7 @@ export type SiteBlock =
   | { type: 'prompt'; code: string }
   | { type: 'index'; kinds: { id: string; title: string; tiles: Tile[] }[] }
 
-export type SiteRow = In<PropRow>
+export type SiteRow = PropRow
 export type News = { version: string; date: string; kind: ChangeKind; text: string }
 
 export type SitePage = {
@@ -94,28 +81,28 @@ const anchor = (text: string) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '')
 
-function siteBlock(b: Block, locale: Locale, code: string[]): SiteBlock {
+function siteBlock(b: Block, code: string[]): SiteBlock {
   switch (b.type) {
     case 'h':
-      return { type: 'h', id: b.id ?? anchor(b.text.en), text: b.text[locale] }
+      return { type: 'h', id: b.id ?? anchor(b.text), text: b.text }
     case 'install': {
       const more = needsOf(code, { items: [b.item], packages: [] })
-      return { type: 'install', item: b.item, needs: !!REGISTRY.find((i) => i.name === b.item)?.dependencies?.length, ...(nothing(more) ? {} : { more: { names: namesOf(more, locale), ...more } }) }
+      return { type: 'install', item: b.item, needs: !!REGISTRY.find((i) => i.name === b.item)?.dependencies?.length, ...(nothing(more) ? {} : { more: { names: namesOf(more), ...more } }) }
     }
     case 'index':
       return {
         type: 'index',
         kinds: KINDS.map((k) => ({
-          id: anchor(k.title.en),
-          title: k.title[locale],
+          id: anchor(k.title),
+          title: k.title,
           tiles: k.pages.map((slug) => {
             const p = pageBySlug(slug)!
-            return { slug, title: p.title[locale], signature: p.signature?.[locale] ?? '' }
+            return { slug, title: p.title, signature: p.signature ?? '' }
           }),
         })),
       }
     default:
-      return inLocale(b, locale) as SiteBlock
+      return b as SiteBlock
   }
 }
 
@@ -143,7 +130,7 @@ function withoutExamples(blocks: Block[], slug: string): Block[] {
   let keep = true
   for (const b of blocks) {
     if (b.type === 'h' || b.type === 'install') {
-      inExamples = b.type === 'h' && b.text.en === 'Examples'
+      inExamples = b.type === 'h' && b.text === 'Examples'
       keep = !inExamples || !!shown
     } else if (inExamples && b.type === 'demo') keep = !!shown && shown.includes(b.id)
     if (keep) out.push(b)
@@ -152,12 +139,12 @@ function withoutExamples(blocks: Block[], slug: string): Block[] {
 }
 
 /** The prompt stands where the install command and what is said of it end: the other way to begin. */
-function withPrompt(blocks: SiteBlock[], slug: string, locale: Locale): SiteBlock[] {
+function withPrompt(blocks: SiteBlock[], slug: string): SiteBlock[] {
   const at = blocks.findIndex((b, i) => b.type === 'h' && i > blocks.findIndex((x) => x.type === 'install'))
-  return [...blocks.slice(0, at), { type: 'prompt', code: promptFor(slug, locale) }, ...blocks.slice(at)]
+  return [...blocks.slice(0, at), { type: 'prompt', code: promptFor(slug) }, ...blocks.slice(at)]
 }
 
-export function sitePage(slug: string, locale: Locale): SitePage {
+export function sitePage(slug: string): SitePage {
   const p = pageBySlug(slug)!
   const component = p.group === 'components'
   const blocks = withoutExamples(p.blocks, slug)
@@ -165,23 +152,23 @@ export function sitePage(slug: string, locale: Locale): SitePage {
   const under = component ? KINDS.find((k) => k.pages.includes(slug))!.title : GROUPS.find((g) => g.id === p.group)!.title
   return {
     slug,
-    title: p.title[locale],
-    description: p.description[locale],
-    under: under[locale],
+    title: p.title,
+    description: p.description,
+    under: under,
     hero: p.hero,
     tempo: p.tempo,
-    blocks: component ? withPrompt(blocks.map((b) => siteBlock(b, locale, code)), slug, locale) : blocks.map((b) => siteBlock(b, locale, code)),
+    blocks: component ? withPrompt(blocks.map((b) => siteBlock(b, code)), slug) : blocks.map((b) => siteBlock(b, code)),
     news: component
       ? newsOf(slug)
           .slice(0, 6)
-          .map((n) => ({ version: n.version, date: n.date, kind: n.kind, text: n.text[locale] }))
+          .map((n) => ({ version: n.version, date: n.date, kind: n.kind, text: n.text }))
       : [],
     source: component ? (REGISTRY.find((r) => r.name === slug)?.entries[0] ?? `src/components/liquid-glass/${slug}.tsx`) : undefined,
   }
 }
 
 /** The prompt of a component, and the sentence it begins with. */
-export const sitePrompt = (slug: string, locale: Locale) => ({ prompt: promptFor(slug, locale), task: taskFor(slug, locale) })
+export const sitePrompt = (slug: string) => ({ prompt: promptFor(slug), task: taskFor(slug) })
 
 /** The demos a page shows, the hero first. */
 export const demosOf = (page: SitePage) => [...new Set([...(page.hero ? [page.hero] : []), ...page.blocks.flatMap((b) => (b.type === 'demo' ? [b.id] : []))])]
@@ -194,8 +181,8 @@ export const heroes = () => Object.fromEntries(CATALOG.map((p) => [p.slug, p.her
 
 // ── The changelog ──
 
-export type SiteChange = In<Pick<Change, 'kind' | 'page' | 'text'>>
+export type SiteChange = Pick<Change, 'kind' | 'page' | 'text'>
 export type SiteRelease = { version: string; date: string; title: string; changes: SiteChange[] }
 
-export const siteReleases = (locale: Locale): SiteRelease[] =>
-  RELEASES.map((r: Release) => ({ version: r.version, date: r.date, title: r.title[locale], changes: r.changes.map((c) => ({ kind: c.kind, page: c.page, text: c.text[locale] })) }))
+export const siteReleases = (): SiteRelease[] =>
+  RELEASES.map((r: Release) => ({ version: r.version, date: r.date, title: r.title, changes: r.changes.map((c) => ({ kind: c.kind, page: c.page, text: c.text })) }))

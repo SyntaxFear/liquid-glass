@@ -1,10 +1,10 @@
-import { Link, useHydrated } from '@tanstack/react-router'
+import { Link } from '@tanstack/react-router'
 import { Fragment, type ComponentProps, type CSSProperties, type ReactNode } from 'react'
 
 import { Badge } from '@/components/ui/badge'
 import { CATALOG, START, VERSION } from '@/docs/nav'
 
-import { LOCALES, LOCALE_KEY, REPO_URL, SITE_ORIGIN, localeParam, type Locale } from './i18n'
+import { REPO_URL, SITE_ORIGIN } from './config'
 import { DocLink, exactActive } from './links'
 import { UI } from './ui'
 
@@ -56,14 +56,14 @@ export function Wordmark() {
 
 /** Beside the name in the header: the version, small and grey, a link to the changelog. It stands
  *  beside the link around the name, not in it. `before` gives the small text a place to press. */
-export function VersionTag({ locale, ...rest }: { locale: Locale } & Omit<ComponentProps<'a'>, 'href' | 'children' | 'className'>) {
+export function VersionTag(rest: Omit<ComponentProps<'a'>, 'href' | 'children' | 'className'>) {
   return (
     <Link
       {...rest}
-      to="/{-$locale}/changelog"
-      params={{ locale: localeParam(locale) }}
+      to="/changelog"
+     
       activeOptions={exactActive}
-      aria-label={`${UI[locale].changelog.title}: v${VERSION} Beta`}
+      aria-label={`${UI.changelog.title}: v${VERSION} Beta`}
       className="relative ml-2 translate-y-px text-micro leading-none whitespace-nowrap text-faint transition-colors duration-150 before:absolute before:-inset-x-2 before:-inset-y-1.5 hover:text-foreground"
     >
       v{VERSION} Beta
@@ -117,44 +117,8 @@ export function FrameSection({ children, id, className = '', inner = '' }: { chi
 
 // ── Footer ──
 
-/** English · Türkçe: the same page in the other language. It sits at the foot of every page;
- * the header stays for getting around. */
-export function LangSwitch({ locale }: { locale: Locale }) {
-  const t = UI[locale].lang
-  // Keeps the changelog's filters and the #section once hydrated (the prerendered links carry
-  // neither, so the first client render must not either).
-  const hydrated = useHydrated()
-  return (
-    <nav aria-label={t.label} className="flex items-center rounded-full border border-border p-0.5">
-      {LOCALES.map((l) => (
-        <Link
-          key={l}
-          to="."
-          params={(prev: Record<string, unknown>) => ({ ...prev, locale: localeParam(l) })}
-          search={hydrated ? true : undefined}
-          hash={hydrated ? true : undefined}
-          hrefLang={l}
-          lang={l}
-          aria-current={l === locale ? 'true' : undefined}
-          onClick={() => {
-            try {
-              localStorage.setItem(LOCALE_KEY, l)
-            } catch {}
-          }}
-          className={`press flex h-6 items-center rounded-full px-2.5 ${
-            l === locale ? 'bg-muted text-foreground' : 'text-muted-foreground hover:text-foreground'
-          }`}
-        >
-          {t[l]}
-        </Link>
-      ))}
-    </nav>
-  )
-}
-
-export function SiteFooter({ locale }: { locale: Locale }) {
-  const p = { locale: localeParam(locale) }
-  const t = UI[locale]
+export function SiteFooter() {
+  const t = UI
   const head = 'pb-3 text-caption font-medium text-foreground'
   const link = 'text-ui text-muted-foreground transition-colors duration-150 hover:text-foreground'
   return (
@@ -168,7 +132,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
           <Wordmark />
           <p className="max-w-[30ch] text-ui leading-relaxed text-muted-foreground">{t.hero.subtitle}</p>
           <Badge asChild size="lg" className="press h-7 gap-2 pr-3 pl-2.5 text-caption">
-            <Link to="/{-$locale}/changelog" params={p} activeOptions={exactActive}>
+            <Link to="/changelog" activeOptions={exactActive}>
               <span aria-hidden className="size-1.5 rounded-full bg-kind-new" />
               <span className="font-mono">v{VERSION}</span>
               <span aria-hidden className="text-faint">
@@ -181,14 +145,14 @@ export function SiteFooter({ locale }: { locale: Locale }) {
         <nav aria-label={t.nav.docs} className="flex flex-col gap-2">
           <p className={head}>{t.nav.docs}</p>
           {START.pages.map((x) => (
-            <DocLink key={x.slug} page={x} locale={locale} className={link}>
-              {x.title[locale]}
+            <DocLink key={x.slug} page={x} className={link}>
+              {x.title}
             </DocLink>
           ))}
         </nav>
         <nav aria-label={t.docs.resources} className="flex flex-col gap-2">
           <p className={head}>{t.docs.resources}</p>
-          <Link to="/{-$locale}/changelog" params={p} activeOptions={exactActive} className={link}>
+          <Link to="/changelog" activeOptions={exactActive} className={link}>
             {t.changelog.title}
           </Link>
           <a href={`${SITE_ORIGIN}/llms.txt`} className={link}>
@@ -202,8 +166,8 @@ export function SiteFooter({ locale }: { locale: Locale }) {
           <p className={head}>{t.nav.components}</p>
           <div className="columns-2 gap-10 sm:columns-3 lg:columns-6">
             {CATALOG.map((x) => (
-              <DocLink key={x.slug} page={x} locale={locale} className={`block break-inside-avoid pb-2 ${link}`}>
-                {x.title[locale]}
+              <DocLink key={x.slug} page={x} className={`block break-inside-avoid pb-2 ${link}`}>
+                {x.title}
               </DocLink>
             ))}
           </div>
@@ -216,13 +180,9 @@ export function SiteFooter({ locale }: { locale: Locale }) {
             {t.footer}{' '}
             <a href="https://github.com/bilalgursen" target="_blank" rel="noreferrer" className="text-muted-foreground hover:text-foreground">
               bilalgursen
-            </a>{' '}
-            {t.footerFrom}
+            </a>
           </p>
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-            <p className="font-mono">{t.stack}</p>
-            <LangSwitch locale={locale} />
-          </div>
+          <p className="font-mono">{t.stack}</p>
         </div>
       </div>
     </footer>
