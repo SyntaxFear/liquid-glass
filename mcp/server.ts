@@ -195,7 +195,7 @@ function createServer() {
   server.registerPrompt(
     'build_screen',
     { title: 'Build a screen', description: 'A whole screen out of the kit: what it is for, in a sentence or two.', argsSchema: z.object({ what: z.string().min(1).describe('For example "a settings page with profile and notifications"') }) },
-    ({ what }) => ({ messages: [{ role: 'user' as const, content: { type: 'text' as const, text: screenPrompt({ ask: { en: what, tr: what }, parts: [], use: [] }, 'en') } }] }),
+    ({ what }) => ({ messages: [{ role: 'user' as const, content: { type: 'text' as const, text: screenPrompt({ ask: what, parts: [], use: [] }) } }] }),
   )
 
   server.registerResource(

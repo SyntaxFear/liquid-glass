@@ -5,5 +5,5 @@ Your list is in (round 2: `round2.md` beside it) `/home/user/liquid-glass/.work/
 - Originals (in `.work/trees/old/src/components/liquid-glass`) keep their look at rest; a plain fault may be repaired.
 - Prove every repair in the browser with a small script through `.work/tools/try.cjs <name> …` (`nogl: true` for measuring, `BARS=1` shows scroll bars as on the owner's Mac), and LOOK at a WebGL picture of whatever changed its look, light and dark. One browser run at a time, each under 100 seconds, `timeout 110` in front.
 - End: `node_modules/.bin/tsc --noEmit` once (only the two known `dialog-lab.tsx` errors); `node /home/user/liquid-glass/.work/tools/consistent.cjs <name>` may list the old exceptions (`.work/KNOWN.txt`), nothing new against `main`; `CHECKER=1 node …/check.cjs <name> <your slugs>`.
-- Comments: say why in plain words; never write `kit-ok`. Texts in `src/docs/content.ts` that are no longer true: correct them yourself, EN and TR (props tables too); AGENTS.md lines: put old → new in the report.
+- Comments: say why in plain words; never write `kit-ok`. Texts in `src/docs/content.ts` that are no longer true: correct them yourself (props tables too); AGENTS.md lines: put old → new in the report.
 - Report under 40 lines: per number done / refused with reason, how proved; what is not verified.

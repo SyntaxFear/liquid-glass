@@ -137,7 +137,7 @@ It runs the parts below in turn and writes everything to a folder (`--dir`, defa
   title, the band and what `#content` holds, before, during and after the turn, then back and
   forward; and for an ordinary link between the landing page and the docs, slowed six times, every
   frame on which that changes. `--vs` runs a second server and says whether the two show the same
-  (the hidden docs and the mask, which the screen does not show, left out); `--page /tr` for Turkish.
+  (the hidden docs and the mask, which the screen does not show, left out).
 - `freeze.mjs`: the frame the screen stands still in (from the frame the view transition is asked
   for in to the first one after its pictures are up), broken down by who pays: the sweep's two
   pictures of the page and their uploads, `unname`, the style Chrome works out again for the whole
@@ -278,7 +278,7 @@ until it has), and `switches.mjs` has the theme turn's suspects (`freeze`, `mark
 ## The picture of the page
 
 `sweep/snapshot.mjs` checks that a change to `dom-snapshot.ts` leaves the picture every glass bends
-the same, pixel for pixel, on pages in both languages: each page opened fresh, old and new in turn
+the same, pixel for pixel, on every page: each page opened fresh, old and new in turn
 (`--samples`, 2 each by default), the build's own `drawDom` painting the top 4000 CSS px of the page
 at once and again once the fonts that first picture asked for have come, and the screen after
 both. Old against new counts only where every recording of each build agrees with the others. It
@@ -286,5 +286,5 @@ also lists the font files the first picture asked for.
 
 ```bash
 node perf/sweep/snapshot.mjs --old http://127.0.0.1:5208 --new http://127.0.0.1:5207 --samples 3
-node perf/sweep/snapshot.mjs --old <url> --new <url> --desktop --pages /tr/docs/button,/tr/changelog
+node perf/sweep/snapshot.mjs --old <url> --new <url> --desktop --pages /docs/button,/changelog
 ```

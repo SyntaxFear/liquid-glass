@@ -15,7 +15,7 @@ import { GlassTabs } from '@/components/liquid-glass/glass-tabs'
 // Development only (a 404 in production): the kit's surfaces one under the other, the same
 // components on the same backdrop, on a light stage and a dark one. Nothing is tuned here: the
 // numbers of each surface live in the kit (glass-surface.tsx).
-export const Route = createFileRoute('/{-$locale}/surface-lab')({
+export const Route = createFileRoute('/surface-lab')({
   beforeLoad: () => {
     if (!import.meta.env.DEV) throw notFound()
   },
@@ -24,44 +24,24 @@ export const Route = createFileRoute('/{-$locale}/surface-lab')({
 })
 
 const COPY = {
-  en: {
-    title: 'Surface lab',
-    lead: 'The same components in every kind of glass. Press and drag them: only the glass differs.',
-    backdrop: 'Backdrop',
-    backdrops: { grid: 'Grid', colour: 'Colour', text: 'Text' },
-    surfaces: { liquid: 'liquid', frosted: 'frosted', hybrid: 'hybrid (default): frosted body, the clear lens of liquid, light that follows the pointer' },
-    range: 'Range',
-    options: ['Day', 'Week', 'Month', 'Year'],
-    tabs: ['Music', 'Library', 'Saved', 'Profile'],
-    save: 'Save changes',
-    send: 'Send',
-    field: 'City',
-    value: 'Istanbul',
-    clear: 'Clear',
-    card: 'Weekly summary',
-    body: 'You walked 42 km this week, 6 more than the last.',
-    filler: 'What lies behind the glass is what tells one kind from the other. ',
-  },
-  tr: {
-    title: 'Yüzey laboratuvarı',
-    lead: 'Aynı bileşenler üç ayrı camda. Basıp sürükle: yalnız cam değişiyor.',
-    backdrop: 'Zemin',
-    backdrops: { grid: 'Izgara', colour: 'Renk', text: 'Yazı' },
-    surfaces: { liquid: 'liquid', frosted: 'frosted', hybrid: 'hybrid (melez, varsayılan): buzlu gövde, liquid camının berrak merceği, imleci izleyen ışık' },
-    range: 'Aralık',
-    options: ['Gün', 'Hafta', 'Ay', 'Yıl'],
-    tabs: ['Müzik', 'Kitaplık', 'Kayıtlı', 'Profil'],
-    save: 'Değişiklikleri kaydet',
-    send: 'Gönder',
-    field: 'Şehir',
-    value: 'İstanbul',
-    clear: 'Temizle',
-    card: 'Haftalık özet',
-    body: 'Bu hafta 42 km yürüdün, geçen haftadan 6 km fazla.',
-    filler: 'Bir camı ötekinden ayıran, arkasında duran şeydir. ',
-  },
+  title: 'Surface lab',
+  lead: 'The same components in every kind of glass. Press and drag them: only the glass differs.',
+  backdrop: 'Backdrop',
+  backdrops: { grid: 'Grid', colour: 'Colour', text: 'Text' },
+  surfaces: { liquid: 'liquid', frosted: 'frosted', hybrid: 'hybrid (default): frosted body, the clear lens of liquid, light that follows the pointer' },
+  range: 'Range',
+  options: ['Day', 'Week', 'Month', 'Year'],
+  tabs: ['Music', 'Library', 'Saved', 'Profile'],
+  save: 'Save changes',
+  send: 'Send',
+  field: 'City',
+  value: 'Istanbul',
+  clear: 'Clear',
+  card: 'Weekly summary',
+  body: 'You walked 42 km this week, 6 more than the last.',
+  filler: 'What lies behind the glass is what tells one kind from the other. ',
 }
-type Copy = (typeof COPY)['en']
+type Copy = (typeof COPY)
 type Backdrop = keyof Copy['backdrops']
 
 const VALUES = ['a', 'b', 'c', 'd'] as const
@@ -109,8 +89,7 @@ function Stage({ surface, tone, kind, copy }: { surface: GlassSurface; tone: 'li
 }
 
 function SurfaceLab() {
-  const { locale } = Route.useRouteContext()
-  const copy = COPY[locale]
+  const copy = COPY
   const [kind, setKind] = useState<Backdrop>('grid')
   // The dark stage sets its own theme, a light one inside a dark page cannot: the lab's page is light while it is open.
   useEffect(() => {

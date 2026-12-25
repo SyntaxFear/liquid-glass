@@ -16,7 +16,7 @@ import {
 // in the kit changes here: the sliders reach the carousel through `bend` and `fade`. "Copy
 // values" gives the numbers as `CAROUSEL.bend`, `CAROUSEL.edge` and `CAROUSEL.blur` have them in
 // glass-carousel.tsx, to paste back as the kit's own.
-export const Route = createFileRoute('/{-$locale}/carousel-lab')({
+export const Route = createFileRoute('/carousel-lab')({
   beforeLoad: () => {
     if (!import.meta.env.DEV) throw notFound()
   },
@@ -53,80 +53,41 @@ const FLOOR = LEAST ? Number(LEAST[1]) * (LEAST[2] === 'rem' ? 16 : 1) : 0
 const edgeOf = (px: number) => `min(${SHARE}cqw, ${px}px)`
 
 const COPY = {
-  en: {
-    title: 'Carousel: the glass on the ends',
-    note: 'Changes apply at once and survive a reload. Lengths are shares of a slide’s width. Drag the row to see a slide pass under the glass.',
-    reset: 'Reset',
-    copy: 'Copy values',
-    copied: 'Copied',
-    blur: 'Blur and fade',
-    on: 'On',
-    off: 'Off',
-    edge: 'Fade width (px)',
-    edgeHint: `How far in an end fades and blurs: min(${SHARE}cqw, this)`,
-    soft: 'Blur at the edge (px)',
-    softHint: 'How blurred a slide is at the very edge. 0: the ends only fade',
-    reads: (glass: number, bend: number, fade: number | null) => `Now: the glass is ${glass} px deep and its bend ends ${bend} px in${fade === null ? '' : `; the fade ends ${fade} px in`}.`,
-    size: 'Slide width (px)',
-    sizeHint: 'The example’s slideSize: min(72cqw, this)',
-    knobs: {
-      push: 'Push',
-      reach: 'Push reach',
-      swell: 'Swell',
-      swellReach: 'Swell reach',
-      bow: 'Bow',
-      depth: 'Depth',
-      split: 'Colour split',
-    } satisfies Record<Key, string>,
-    hints: {
-      push: 'How far the edge moves what is under it',
-      reach: 'Over what length the push falls off',
-      swell: 'How much taller a slide is at the edge',
-      swellReach: 'Over what length the swell falls off',
-      bow: 'How much stronger the push is along the middle line',
-      depth: 'How deep the glass is, in reaches',
-      split: 'How far the colours part, as a share of the push',
-    } satisfies Record<Key, string>,
-    slides: ['Harbour', 'Field notes', 'Atlas', 'Low tide', 'North light', 'Orchard'],
-    line: 'No. ',
-  },
-  tr: {
-    title: 'Carousel: uçlardaki cam',
-    note: 'Değişiklikler anında uygulanır ve sayfa yenilense de kalır. Uzunluklar bir slaydın genişliğinin payıdır. Bir slaydın camın altından geçişini görmek için satırı sürükle.',
-    reset: 'Sıfırla',
-    copy: 'Değerleri kopyala',
-    copied: 'Kopyalandı',
-    blur: 'Bulanıklık ve sönme',
-    on: 'Açık',
-    off: 'Kapalı',
-    edge: 'Sönme genişliği (px)',
-    edgeHint: `Bir uç ne kadar içeriye kadar söner ve bulanır: min(${SHARE}cqw, bu)`,
-    soft: 'Kenardaki bulanıklık (px)',
-    softHint: 'Slayt en kenarda ne kadar bulanık. 0: uçlar yalnızca söner',
-    reads: (glass: number, bend: number, fade: number | null) => `Şu an: cam ${glass} px derin, kırılması ${bend} px içeride bitiyor${fade === null ? '' : `; sönme ${fade} px içeride bitiyor`}.`,
-    size: 'Slayt genişliği (px)',
-    sizeHint: 'Örneğin slideSize değeri: min(72cqw, bu)',
-    knobs: {
-      push: 'İtme',
-      reach: 'İtme erimi',
-      swell: 'Şişme',
-      swellReach: 'Şişme erimi',
-      bow: 'Yay',
-      depth: 'Derinlik',
-      split: 'Renk ayrışımı',
-    } satisfies Record<Key, string>,
-    hints: {
-      push: 'Kenar, altındakini ne kadar kaydırır',
-      reach: 'İtme hangi uzunlukta söner',
-      swell: 'Slayt kenarda ne kadar uzar',
-      swellReach: 'Şişme hangi uzunlukta söner',
-      bow: 'İtme orta çizgide ne kadar daha güçlü',
-      depth: 'Cam ne kadar derin, erim cinsinden',
-      split: 'Renkler ne kadar ayrışır, itmenin payı olarak',
-    } satisfies Record<Key, string>,
-    slides: ['Liman', 'Saha notları', 'Atlas', 'Cezir', 'Kuzey ışığı', 'Meyve bahçesi'],
-    line: 'No. ',
-  },
+  title: 'Carousel: the glass on the ends',
+  note: 'Changes apply at once and survive a reload. Lengths are shares of a slide’s width. Drag the row to see a slide pass under the glass.',
+  reset: 'Reset',
+  copy: 'Copy values',
+  copied: 'Copied',
+  blur: 'Blur and fade',
+  on: 'On',
+  off: 'Off',
+  edge: 'Fade width (px)',
+  edgeHint: `How far in an end fades and blurs: min(${SHARE}cqw, this)`,
+  soft: 'Blur at the edge (px)',
+  softHint: 'How blurred a slide is at the very edge. 0: the ends only fade',
+  reads: (glass: number, bend: number, fade: number | null) => `Now: the glass is ${glass} px deep and its bend ends ${bend} px in${fade === null ? '' : `; the fade ends ${fade} px in`}.`,
+  size: 'Slide width (px)',
+  sizeHint: 'The example’s slideSize: min(72cqw, this)',
+  knobs: {
+    push: 'Push',
+    reach: 'Push reach',
+    swell: 'Swell',
+    swellReach: 'Swell reach',
+    bow: 'Bow',
+    depth: 'Depth',
+    split: 'Colour split',
+  } satisfies Record<Key, string>,
+  hints: {
+    push: 'How far the edge moves what is under it',
+    reach: 'Over what length the push falls off',
+    swell: 'How much taller a slide is at the edge',
+    swellReach: 'Over what length the swell falls off',
+    bow: 'How much stronger the push is along the middle line',
+    depth: 'How deep the glass is, in reaches',
+    split: 'How far the colours part, as a share of the push',
+  } satisfies Record<Key, string>,
+  slides: ['Harbour', 'Field notes', 'Atlas', 'Low tide', 'North light', 'Orchard'],
+  line: 'No. ',
 }
 
 // The slide's width in the example on the docs page (glass-carousel-basic.tsx).
@@ -172,8 +133,7 @@ function Knob({ label, hint, value, max, step, onChange }: { label: string; hint
 }
 
 function CarouselLab() {
-  const { locale } = Route.useRouteContext()
-  const t = COPY[locale]
+  const t = COPY
   const [values, setValues] = useState<Values>(DEFAULTS)
   const [fade, setFade] = useState(true)
   const [edge, setEdge] = useState(EDGE)

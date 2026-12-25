@@ -9,7 +9,7 @@
 // A long list: give its options a `group` and they stand under its name; `search` puts a field over
 // them that narrows them as you type, by their label or their group's name.
 //
-//   <GlassSelect label="City" search="Search cities" options={[{ value: 'izmir', label: 'Izmir', group: 'Türkiye' }]} />
+//   <GlassSelect label="City" search="Search cities" options={[{ value: 'lisbon', label: 'Lisbon', group: 'Portugal' }]} />
 //
 // UI SDK owns the behaviour (keyboard, typeahead, focus, the top layer, positioning, ARIA); the
 // kit's engine owns the material. Needs @ui-sdk/core and @ui-sdk/react.

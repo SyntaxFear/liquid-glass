@@ -18,7 +18,7 @@ import { CATALOG, KINDS, SOON, START, VERSION, type NavPage } from '@/docs/nav'
 import { cn } from '@/lib/utils'
 
 import { GitHubMark, Rivets, VersionTag, Wordmark, column } from './chrome'
-import { REPO_URL, SITE_ORIGIN, localeParam, type Locale } from './i18n'
+import { REPO_URL, SITE_ORIGIN } from './config'
 import { DocLink, exactActive } from './links'
 import { turnTheme, useTheme, warmTheme } from './theme'
 import { UI } from './ui'
@@ -29,7 +29,7 @@ import { UI } from './ui'
 
 type MenuId = 'docs'
 
-function ThemeToggle({ locale }: { locale: Locale }) {
+function ThemeToggle() {
   const [theme] = useTheme()
   return (
     <Button
@@ -38,7 +38,7 @@ function ThemeToggle({ locale }: { locale: Locale }) {
       onPointerEnter={warmTheme}
       onFocus={warmTheme}
       onClick={(event) => turnTheme(theme === 'dark' ? 'light' : 'dark', event.currentTarget)}
-      aria-label={UI[locale].theme.label}
+      aria-label={UI.theme.label}
     >
       <HugeiconsIcon icon={Sun01Icon} className="dark:hidden" />
       <HugeiconsIcon icon={MoonStarIcon} className="hidden dark:block" />
@@ -81,10 +81,10 @@ function useStars() {
   return stars
 }
 
-function GitHubButton({ locale }: { locale: Locale }) {
-  const t = UI[locale]
+function GitHubButton() {
+  const t = UI
   const stars = useStars()
-  const tag = locale === 'tr' ? 'tr-TR' : 'en-US'
+  const tag = 'en-US'
   return (
     <Button asChild variant="ghost" size="icon" className={stars === null ? undefined : 'w-auto gap-1.5 px-2.5'}>
       <a
@@ -108,24 +108,24 @@ function GitHubButton({ locale }: { locale: Locale }) {
 
 const item = 'group flex rounded-lg transition-colors duration-100 hover:bg-muted hover:duration-0'
 
-function DocsPanel({ locale }: { locale: Locale }) {
-  const t = UI[locale]
+function DocsPanel() {
+  const t = UI
   return (
     <div className="flex w-[min(520px,calc(100vw-2rem))] flex-col gap-1 p-2">
       <ul className="flex flex-col gap-0.5">
         {START.pages.map((p) => (
           <li key={p.slug}>
             <NavigationMenuLink asChild>
-              <DocLink page={p} locale={locale} className={`${item} flex-col gap-1 px-3 py-2.5`}>
-                <span className="text-ui leading-none font-medium text-foreground">{p.title[locale]}</span>
-                <span className="text-ui leading-snug text-muted-foreground">{p.description[locale]}</span>
+              <DocLink page={p} className={`${item} flex-col gap-1 px-3 py-2.5`}>
+                <span className="text-ui leading-none font-medium text-foreground">{p.title}</span>
+                <span className="text-ui leading-snug text-muted-foreground">{p.description}</span>
               </DocLink>
             </NavigationMenuLink>
           </li>
         ))}
         <li>
           <NavigationMenuLink asChild>
-            <Link to="/{-$locale}/changelog" params={{ locale: localeParam(locale) }} activeOptions={exactActive} className={`${item} flex-col gap-1 px-3 py-2.5`}>
+            <Link to="/changelog" activeOptions={exactActive} className={`${item} flex-col gap-1 px-3 py-2.5`}>
               <span className="text-ui leading-none font-medium text-foreground">{t.changelog.title}</span>
               <span className="text-ui leading-snug text-muted-foreground">{t.changelog.description}</span>
             </Link>
@@ -150,9 +150,8 @@ function DocsPanel({ locale }: { locale: Locale }) {
 /** Where the highlight sits; null until the pointer or focus first reaches the dock. */
 type Hl = { x: number; w: number; instant: boolean }
 
-function Dock({ locale, section }: { locale: Locale; section: string | null }) {
-  const t = UI[locale].nav
-  const p = { locale: localeParam(locale) }
+function Dock({ section }: { section: string | null }) {
+  const t = UI.nav
   const [value, setValue] = useState('')
   const [hl, setHl] = useState<Hl | null>(null)
   const [pointerIn, setPointerIn] = useState(false)
@@ -190,7 +189,7 @@ function Dock({ locale, section }: { locale: Locale; section: string | null }) {
         {label}
       </NavigationMenuTrigger>
       <NavigationMenuContent>
-        <DocsPanel locale={locale} />
+        <DocsPanel />
       </NavigationMenuContent>
     </NavigationMenuItem>
   )
@@ -228,7 +227,7 @@ function Dock({ locale, section }: { locale: Locale; section: string | null }) {
         {/* A link, not a menu: the set has outgrown a panel. It opens the page that shows them all. */}
         <NavigationMenuItem>
           <NavigationMenuLink asChild>
-            <Link to="/{-$locale}/docs/$slug" params={{ ...p, slug: 'components' }} activeOptions={exactActive} {...follow} className={cn(navigationMenuTriggerStyle(), section === 'components' && 'font-medium text-foreground')}>
+            <Link to="/docs/$slug" params={{ slug: 'components' }} activeOptions={exactActive} {...follow} className={cn(navigationMenuTriggerStyle(), section === 'components' && 'font-medium text-foreground')}>
               {t.components}
             </Link>
           </NavigationMenuLink>
@@ -236,8 +235,8 @@ function Dock({ locale, section }: { locale: Locale; section: string | null }) {
         <NavigationMenuItem>
           <NavigationMenuLink asChild>
             <Link
-              to="/{-$locale}/docs/$slug"
-              params={{ ...p, slug: 'ai' }}
+              to="/docs/$slug"
+              params={{ slug: 'ai' }}
               activeOptions={exactActive}
               {...follow}
               className={cn(navigationMenuTriggerStyle(), section === 'ai' && 'font-medium text-foreground')}
@@ -255,10 +254,9 @@ function Dock({ locale, section }: { locale: Locale; section: string | null }) {
 
 /** The phone menu: a full-screen sheet whose top row repeats the header, so only the menu
  * icon turns into a close icon. Rails run its full height, like the page's. */
-function MobileMenu({ locale }: { locale: Locale }) {
-  const t = UI[locale]
+function MobileMenu() {
+  const t = UI
   const [open, setOpen] = useState(false)
-  const p = { locale: localeParam(locale) }
   const closeRef = useRef<HTMLButtonElement>(null)
   const list = useRef<HTMLDivElement>(null)
 
@@ -280,8 +278,8 @@ function MobileMenu({ locale }: { locale: Locale }) {
   )
   const link = (x: NavPage) =>
     close(
-      <DocLink page={x} locale={locale} className={row}>
-        {x.title[locale]}
+      <DocLink page={x} className={row}>
+        {x.title}
       </DocLink>,
       x.slug,
     )
@@ -314,15 +312,15 @@ function MobileMenu({ locale }: { locale: Locale }) {
             <Rivets at={['bl', 'br']} />
             <span className="relative flex">
               {close(
-                <Link to="/{-$locale}" params={p} activeOptions={exactActive} aria-label="Liquid Glass UI" className="flex items-center text-foreground">
+                <Link to="/" activeOptions={exactActive} aria-label="Liquid Glass UI" className="flex items-center text-foreground">
                   <Wordmark />
                 </Link>,
               )}
-              {close(<VersionTag locale={locale} />)}
+              {close(<VersionTag />)}
             </span>
             <div className="ml-auto flex items-center gap-2">
-              <GitHubButton locale={locale} />
-              <ThemeToggle locale={locale} />
+              <GitHubButton />
+              <ThemeToggle />
               <SheetClose asChild>
                 <Button ref={closeRef} variant="ghost" size="icon" aria-label={t.nav.close}>
                   <HugeiconsIcon icon={XIcon} />
@@ -337,7 +335,7 @@ function MobileMenu({ locale }: { locale: Locale }) {
               <p className={group}>{t.nav.docs}</p>
               {START.pages.map(link)}
               {close(
-                <Link to="/{-$locale}/changelog" params={p} activeOptions={exactActive} className={row}>
+                <Link to="/changelog" activeOptions={exactActive} className={row}>
                   {t.changelog.title}
                   <span className="font-mono text-micro text-muted-foreground">v{VERSION}</span>
                 </Link>,
@@ -345,12 +343,12 @@ function MobileMenu({ locale }: { locale: Locale }) {
             </div>
             {KINDS.map((k, i) => (
               <div key={k.id} className="flex flex-col">
-                <p className={group}>{k.title[locale]}</p>
+                <p className={group}>{k.title}</p>
                 {k.pages.map(link)}
                 {i === KINDS.length - 1 &&
                   SOON.map((x) => (
                     <p key={x.slug} className="flex h-11 items-center justify-between gap-3 px-3 text-body text-faint">
-                      {x.title[locale]}
+                      {x.title}
                       <span className="text-caption">{t.docs.soon}</span>
                     </p>
                   ))}
@@ -365,10 +363,9 @@ function MobileMenu({ locale }: { locale: Locale }) {
 
 // ── Header ──
 
-export function SiteHeader({ locale }: { locale: Locale }) {
-  const p = { locale: localeParam(locale) }
+export function SiteHeader() {
   const path = useLocation({ select: (l) => l.pathname })
-  const home = /^\/(tr\/?)?$/.test(path)
+  const home = path === '/'
   const section = /\/docs\/ai\/?$/.test(path)
     ? 'ai'
     : [{ slug: 'components' }, ...CATALOG].some((x) => path.replace(/\/$/, '').endsWith(`/docs/${x.slug}`))
@@ -404,21 +401,20 @@ export function SiteHeader({ locale }: { locale: Locale }) {
       <div className={`${column} flex h-16 items-center gap-6 px-4 sm:px-6`}>
         <Rivets at={['bl', 'br']} />
         <div className="relative flex shrink-0 items-center">
-          <Link to="/{-$locale}" params={p} activeOptions={exactActive} aria-label="Liquid Glass UI" className="flex items-center text-foreground">
+          <Link to="/" activeOptions={exactActive} aria-label="Liquid Glass UI" className="flex items-center text-foreground">
             <Wordmark />
           </Link>
-          <VersionTag locale={locale} />
+          <VersionTag />
         </div>
         {/* w-max: centred from the middle, the dock would otherwise only get half the bar and
             wrap its labels at tablet widths. */}
         <div className="absolute left-1/2 hidden w-max -translate-x-1/2 md:block">
-          <Dock locale={locale} section={section} />
+          <Dock section={section} />
         </div>
-        {/* The language switch lives in the footer, so the bar stays this short. */}
         <div className="ml-auto flex items-center gap-2">
-          <GitHubButton locale={locale} />
-          <ThemeToggle locale={locale} />
-          <MobileMenu locale={locale} />
+          <GitHubButton />
+          <ThemeToggle />
+          <MobileMenu />
         </div>
       </div>
     </header>

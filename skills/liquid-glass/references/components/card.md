@@ -76,7 +76,7 @@ export default function Demo() {
       <GlassCard live className="flex size-44 flex-col justify-between p-4">
         <div>
           <p className="flex items-center gap-1 text-[13px] font-semibold">
-            Istanbul
+            Lisbon
             <HugeiconsIcon icon={NavigationIcon} className="size-2.5 fill-current" />
           </p>
           <p className="mt-0.5 text-[44px] leading-none font-light tracking-[-0.04em]">16°</p>

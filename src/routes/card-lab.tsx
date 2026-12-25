@@ -10,7 +10,7 @@ import type { GlassOptics } from '@/components/liquid-glass/glass-layer'
 // dark one side by side. Nothing in the kit changes here: the sliders reach the cards through
 // `tint`, `blur` and `optics`. "Copy values" gives the numbers under the names they have in
 // glass-card.tsx (TINT, BLUR, CARD_OPTICS, DARK), to paste back as the kit's own.
-export const Route = createFileRoute('/{-$locale}/card-lab')({
+export const Route = createFileRoute('/card-lab')({
   beforeLoad: () => {
     if (!import.meta.env.DEV) throw notFound()
   },
@@ -18,7 +18,6 @@ export const Route = createFileRoute('/{-$locale}/card-lab')({
   component: CardLab,
 })
 
-type Locale = 'en' | 'tr'
 type Tone = 'light' | 'dark'
 type Look = { tint: number; tintColor: string; borderColor: string; borderAlpha: number; outlineColor: string; outlineAlpha: number }
 type Values = { light: Look; dark: Look; borderWidth: number; outlineWidth: number; blur: number; saturation: number }
@@ -54,60 +53,31 @@ const SHARED: { key: 'borderWidth' | 'outlineWidth' | 'blur' | 'saturation'; max
 ]
 
 const COPY = {
-  en: {
-    title: 'Card: tint and lines',
-    note: 'Changes apply at once and survive a reload. The line sits just inside the rim; the outline lies on the very edge, outside it.',
-    reset: 'Reset',
-    copy: 'Copy values',
-    copied: 'Copied',
-    tones: { light: 'Light glass', dark: 'Dark glass' },
-    stages: { light: 'Light page', dark: 'Dark page' },
-    both: 'Both',
-    backdrop: 'Behind the cards',
-    backdrops: { colour: 'Colour', plain: 'Plain' },
-    tint: 'Tint',
-    borderAlpha: 'Line',
-    outlineAlpha: 'Outline',
-    borderWidth: 'Line width (px)',
-    outlineWidth: 'Outline width (px)',
-    blur: 'Frost (px)',
-    saturation: 'Saturation',
-    colour: 'colour',
-    words: ['Atlas', 'Harbour', 'Field notes'],
-    city: 'Istanbul',
-    sky: 'Cloudy',
-    range: 'H:19° L:15°',
-    heading: 'Reads over anything',
-    body: 'The tint is what keeps this text readable while the colours pass behind the card.',
-    small: 'Secondary text at 60%',
-  },
-  tr: {
-    title: 'Card: tint ve çizgiler',
-    note: 'Değişiklikler anında uygulanır ve sayfa yenilense de kalır. Çizgi kenarın hemen içindedir; dış çizgi en dışta, onun dışında durur.',
-    reset: 'Sıfırla',
-    copy: 'Değerleri kopyala',
-    copied: 'Kopyalandı',
-    tones: { light: 'Açık cam', dark: 'Koyu cam' },
-    stages: { light: 'Açık sayfa', dark: 'Koyu sayfa' },
-    both: 'İkisi de',
-    backdrop: 'Kartların arkası',
-    backdrops: { colour: 'Renkli', plain: 'Düz' },
-    tint: 'Tint',
-    borderAlpha: 'Çizgi',
-    outlineAlpha: 'Dış çizgi',
-    borderWidth: 'Çizgi kalınlığı (px)',
-    outlineWidth: 'Dış çizgi kalınlığı (px)',
-    blur: 'Buz (px)',
-    saturation: 'Doygunluk',
-    colour: 'rengi',
-    words: ['Atlas', 'Liman', 'Saha notları'],
-    city: 'İstanbul',
-    sky: 'Bulutlu',
-    range: 'Y:19° D:15°',
-    heading: 'Her şeyin üstünde okunur',
-    body: 'Renkler kartın arkasından geçerken bu metni okunur tutan şey tinttir.',
-    small: 'İkincil metin, %60',
-  },
+  title: 'Card: tint and lines',
+  note: 'Changes apply at once and survive a reload. The line sits just inside the rim; the outline lies on the very edge, outside it.',
+  reset: 'Reset',
+  copy: 'Copy values',
+  copied: 'Copied',
+  tones: { light: 'Light glass', dark: 'Dark glass' },
+  stages: { light: 'Light page', dark: 'Dark page' },
+  both: 'Both',
+  backdrop: 'Behind the cards',
+  backdrops: { colour: 'Colour', plain: 'Plain' },
+  tint: 'Tint',
+  borderAlpha: 'Line',
+  outlineAlpha: 'Outline',
+  borderWidth: 'Line width (px)',
+  outlineWidth: 'Outline width (px)',
+  blur: 'Frost (px)',
+  saturation: 'Saturation',
+  colour: 'colour',
+  words: ['Atlas', 'Harbour', 'Field notes'],
+  city: 'Istanbul',
+  sky: 'Cloudy',
+  range: 'H:19° L:15°',
+  heading: 'Reads over anything',
+  body: 'The tint is what keeps this text readable while the colours pass behind the card.',
+  small: 'Secondary text at 60%',
 }
 
 // Bumped when the set of values changes, so stale saved ones do not override the kit's.
@@ -162,8 +132,8 @@ function Colour({ label, value, onChange }: { label: string; value: string; onCh
 }
 
 /** One page for the glass to stand on, in the light or the dark stage colour, with two cards. */
-function Stage({ tone, values, colourful, locale }: { tone: Tone; values: Values; colourful: boolean; locale: Locale }) {
-  const t = COPY[locale]
+function Stage({ tone, values, colourful }: { tone: Tone; values: Values; colourful: boolean }) {
+  const t = COPY
   const look = values[tone]
   // Every value is handed over at the top level, where the card reads it for light and dark glass
   // alike, so each stage shows its own tone's numbers whichever way the tint colour falls.
@@ -222,8 +192,7 @@ function Stage({ tone, values, colourful, locale }: { tone: Tone; values: Values
 }
 
 function CardLab() {
-  const { locale } = Route.useRouteContext()
-  const t = COPY[locale]
+  const t = COPY
   const [values, setValues] = useState<Values>(DEFAULTS)
   const [colourful, setColourful] = useState(true)
   const [copied, setCopied] = useState(false)
@@ -286,8 +255,8 @@ function CardLab() {
   return (
     <main className="min-h-dvh bg-background pt-24 pb-10 lg:pr-72 xl:pr-80">
       <div className="mx-auto grid max-w-5xl gap-4 px-4 md:grid-cols-2">
-        <Stage tone="light" values={values} colourful={colourful} locale={locale} />
-        <Stage tone="dark" values={values} colourful={colourful} locale={locale} />
+        <Stage tone="light" values={values} colourful={colourful} />
+        <Stage tone="dark" values={values} colourful={colourful} />
       </div>
       <aside
         data-glass-skip=""

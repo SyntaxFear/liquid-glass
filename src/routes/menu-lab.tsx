@@ -12,7 +12,7 @@ const DEFAULTS = { ...MENU }
 // Development only (a 404 in production): the growing popup (GlassPopup with `opening: 'grow'`,
 // MENU in engine.ts) on a Menu. The button and the card are Select's own and are tuned in
 // /select-lab; here only this motion is. The menu takes no light from a press.
-export const Route = createFileRoute('/{-$locale}/menu-lab')({
+export const Route = createFileRoute('/menu-lab')({
   beforeLoad: () => {
     if (!import.meta.env.DEV) throw notFound()
   },
@@ -58,45 +58,44 @@ if (pumped) {
   }
 }
 
-type Locale = 'en' | 'tr'
 type Key = keyof typeof MENU
-type Knob = { key: Key; min: number; max: number; step: number; en: string; tr: string; hintEn: string; hintTr: string }
+type Knob = { key: Key; min: number; max: number; step: number; label: string; hint: string; }
 
 // The spring, both ways.
 const SPRING_KNOBS: Knob[] = [
-  { key: 'open', min: 0.1, max: 1.5, step: 0.01, en: 'Opening (s)', tr: 'Açılış (sn)', hintEn: 'About how long the glass takes to reach the menu', hintTr: 'Camın menüye varması yaklaşık bu kadar sürer' },
-  { key: 'openBounce', min: 0, max: 0.8, step: 0.01, en: 'Opening bounce', tr: 'Açılış esnemesi', hintEn: '0: it lands without passing the menu. Higher: it lands past it and comes back', hintTr: '0: menüyü aşmadan oturur. Yükseldikçe aşıp geri gelir' },
-  { key: 'close', min: 0.1, max: 1.5, step: 0.01, en: 'Closing (s)', tr: 'Kapanış (sn)', hintEn: 'About how long the glass takes to get back to the button', hintTr: 'Camın butona dönmesi yaklaşık bu kadar sürer' },
-  { key: 'closeBounce', min: 0, max: 0.8, step: 0.01, en: 'Closing bounce', tr: 'Kapanış esnemesi', hintEn: '0: it lands on the button and stops. Higher: it dips past it first', hintTr: '0: butona oturup durur. Yükseldikçe önce biraz içine çöker' },
+  { key: 'open', min: 0.1, max: 1.5, step: 0.01, label: 'Opening (s)', hint: 'About how long the glass takes to reach the menu' },
+  { key: 'openBounce', min: 0, max: 0.8, step: 0.01, label: 'Opening bounce', hint: '0: it lands without passing the menu. Higher: it lands past it and comes back' },
+  { key: 'close', min: 0.1, max: 1.5, step: 0.01, label: 'Closing (s)', hint: 'About how long the glass takes to get back to the button' },
+  { key: 'closeBounce', min: 0, max: 0.8, step: 0.01, label: 'Closing bounce', hint: '0: it lands on the button and stops. Higher: it dips past it first' },
 ]
 
 // The path: the springs of the shape, and how round it stays on the way.
 const SHAPE_KNOBS: Knob[] = [
-  { key: 'reach', min: 0.1, max: 1.5, step: 0.005, en: 'Leading edge (s)', tr: 'Öndeki kenar (sn)', hintEn: 'The spring of the edge that runs towards the menu', hintTr: 'Menüye doğru giden kenarın yayı' },
-  { key: 'reachBounce', min: 0, max: 0.8, step: 0.01, en: 'Leading edge bounce', tr: 'Öndeki kenar esnemesi', hintEn: 'How far past the menu the glass is thrown before it comes back', hintTr: 'Camın geri gelmeden önce menüyü ne kadar aştığı' },
-  { key: 'size', min: 0.1, max: 1.5, step: 0.005, en: 'Size (s)', tr: 'Boyut (sn)', hintEn: 'The spring of the size along the way: shorter than the edge\'s, and the edge by the button is carried along', hintTr: 'Yol boyunca boyutun yayı: kenarınkinden kısaysa butondaki kenar da peşinden sürüklenir' },
-  { key: 'sizeBounce', min: 0, max: 0.8, step: 0.01, en: 'Size bounce', tr: 'Boyut esnemesi', hintEn: '0: the size lands and stops', hintTr: '0: boyut oturur ve durur' },
-  { key: 'reachAcross', min: 0.1, max: 1.5, step: 0.005, en: 'Edge across (s)', tr: 'Enine kenar (sn)', hintEn: 'The same edge on the other axis', hintTr: 'Aynı kenar, öbür eksende' },
-  { key: 'reachAcrossBounce', min: 0, max: 0.8, step: 0.01, en: 'Edge across bounce', tr: 'Enine kenar esnemesi', hintEn: 'How far past the menu it lands across', hintTr: 'Enine menüyü ne kadar aştığı' },
-  { key: 'sizeAcross', min: 0.1, max: 1.5, step: 0.005, en: 'Size across (s)', tr: 'Enine boyut (sn)', hintEn: 'The size on the other axis', hintTr: 'Öbür eksende boyut' },
-  { key: 'sizeAcrossBounce', min: 0, max: 0.8, step: 0.01, en: 'Size across bounce', tr: 'Enine boyut esnemesi', hintEn: '0: it lands and stops', hintTr: '0: oturur ve durur' },
-  { key: 'round', min: 0, max: 0.5, step: 0.01, en: 'Roundness on the way', tr: 'Yoldaki yuvarlaklık', hintEn: 'Corners no tighter than this × the shorter side (0.5 = a pill all the way)', hintTr: 'Köşeler kısa kenarın bu katından dar olmaz (0.5 = yol boyu hap)' },
-  { key: 'roundFrom', min: 0, max: 1, step: 0.01, en: 'Round until', tr: 'Yuvarlak kalır', hintEn: 'It stays that round until this far along (0–1)', hintTr: 'Yolun bu kadarına dek o kadar yuvarlak kalır (0–1)' },
-  { key: 'roundUntil', min: 0, max: 1, step: 0.01, en: 'Own corners by', tr: 'Kendi köşeleri', hintEn: 'The menu\'s own corners are reached by this far along', hintTr: 'Menünün kendi köşelerine yolun bu kadarında varır' },
+  { key: 'reach', min: 0.1, max: 1.5, step: 0.005, label: 'Leading edge (s)', hint: 'The spring of the edge that runs towards the menu' },
+  { key: 'reachBounce', min: 0, max: 0.8, step: 0.01, label: 'Leading edge bounce', hint: 'How far past the menu the glass is thrown before it comes back' },
+  { key: 'size', min: 0.1, max: 1.5, step: 0.005, label: 'Size (s)', hint: 'The spring of the size along the way: shorter than the edge\'s, and the edge by the button is carried along' },
+  { key: 'sizeBounce', min: 0, max: 0.8, step: 0.01, label: 'Size bounce', hint: '0: the size lands and stops' },
+  { key: 'reachAcross', min: 0.1, max: 1.5, step: 0.005, label: 'Edge across (s)', hint: 'The same edge on the other axis' },
+  { key: 'reachAcrossBounce', min: 0, max: 0.8, step: 0.01, label: 'Edge across bounce', hint: 'How far past the menu it lands across' },
+  { key: 'sizeAcross', min: 0.1, max: 1.5, step: 0.005, label: 'Size across (s)', hint: 'The size on the other axis' },
+  { key: 'sizeAcrossBounce', min: 0, max: 0.8, step: 0.01, label: 'Size across bounce', hint: '0: it lands and stops' },
+  { key: 'round', min: 0, max: 0.5, step: 0.01, label: 'Roundness on the way', hint: 'Corners no tighter than this × the shorter side (0.5 = a pill all the way)' },
+  { key: 'roundFrom', min: 0, max: 1, step: 0.01, label: 'Round until', hint: 'It stays that round until this far along (0–1)' },
+  { key: 'roundUntil', min: 0, max: 1, step: 0.01, label: 'Own corners by', hint: 'The menu\'s own corners are reached by this far along' },
 ]
 
 // What lies on the glass: the button's label and the menu's content, and the glass itself.
 const CONTENT_KNOBS: Knob[] = [
-  { key: 'labelFrom', min: 0, max: 1, step: 0.01, en: 'Label goes from', tr: 'Etiket gitmeye başlar', hintEn: 'The button\'s label starts to go this far along', hintTr: 'Butonun etiketi yolun bu kadarında gitmeye başlar' },
-  { key: 'labelTo', min: 0, max: 1, step: 0.01, en: 'Label gone by', tr: 'Etiket biter', hintEn: 'And is gone by here; the menu\'s layer takes the glass over then', hintTr: 'Burada tamamen gider; cam o an menünün katmanına geçer' },
-  { key: 'labelBlur', min: 0, max: 12, step: 0.5, en: 'Label blur (px)', tr: 'Etiket bulanıklığı (px)', hintEn: 'How soft the label gets as it goes', hintTr: 'Etiketin giderken ne kadar yumuşadığı' },
-  { key: 'contentFrom', min: 0, max: 1, step: 0.01, en: 'Content shows from', tr: 'İçerik görünmeye başlar', hintEn: 'The menu\'s items start to show this far along', hintTr: 'Menünün öğeleri yolun bu kadarında görünmeye başlar' },
-  { key: 'contentTo', min: 0, max: 1, step: 0.01, en: 'Content in by', tr: 'İçerik tamam', hintEn: 'And are fully there by here', hintTr: 'Burada tamamen yerindedir' },
-  { key: 'contentBlur', min: 0, max: 14, step: 0.5, en: 'Content blur (px)', tr: 'İçerik bulanıklığı (px)', hintEn: 'The blur the items come out of (0 = none: the cheapest)', hintTr: 'Öğelerin içinden çıktığı bulanıklık (0 = yok: en hafifi)' },
-  { key: 'contentZoom', min: 0, max: 0.6, step: 0.01, en: 'Content zoom', tr: 'İçerik büyütmesi', hintEn: 'How much larger than itself the content shows as it comes in (0 = its own size)', hintTr: 'İçeriğin gelirken kendinden ne kadar büyük göründüğü (0 = kendi boyutu)' },
-  { key: 'contentZoomFrom', min: 0, max: 0.95, step: 0.01, en: 'Zoom settles from', tr: 'Büyütme oturmaya başlar', hintEn: 'It starts to come down to its own size this far along', hintTr: 'Yolun bu kadarında kendi boyutuna inmeye başlar' },
-  { key: 'frostFrom', min: 0, max: 1, step: 0.01, en: 'Card glass from', tr: 'Kart camı başlar', hintEn: 'The button\'s clear glass starts to give way to the card\'s', hintTr: 'Butonun berrak camı yerini kartınkine bırakmaya başlar' },
-  { key: 'frostTo', min: 0, max: 1, step: 0.01, en: 'Card glass by', tr: 'Kart camı tamam', hintEn: 'And is the card\'s by here', hintTr: 'Burada tümüyle kartın camıdır' },
+  { key: 'labelFrom', min: 0, max: 1, step: 0.01, label: 'Label goes from', hint: 'The button\'s label starts to go this far along' },
+  { key: 'labelTo', min: 0, max: 1, step: 0.01, label: 'Label gone by', hint: 'And is gone by here; the menu\'s layer takes the glass over then' },
+  { key: 'labelBlur', min: 0, max: 12, step: 0.5, label: 'Label blur (px)', hint: 'How soft the label gets as it goes' },
+  { key: 'contentFrom', min: 0, max: 1, step: 0.01, label: 'Content shows from', hint: 'The menu\'s items start to show this far along' },
+  { key: 'contentTo', min: 0, max: 1, step: 0.01, label: 'Content in by', hint: 'And are fully there by here' },
+  { key: 'contentBlur', min: 0, max: 14, step: 0.5, label: 'Content blur (px)', hint: 'The blur the items come out of (0 = none: the cheapest)' },
+  { key: 'contentZoom', min: 0, max: 0.6, step: 0.01, label: 'Content zoom', hint: 'How much larger than itself the content shows as it comes in (0 = its own size)' },
+  { key: 'contentZoomFrom', min: 0, max: 0.95, step: 0.01, label: 'Zoom settles from', hint: 'It starts to come down to its own size this far along' },
+  { key: 'frostFrom', min: 0, max: 1, step: 0.01, label: 'Card glass from', hint: 'The button\'s clear glass starts to give way to the card\'s' },
+  { key: 'frostTo', min: 0, max: 1, step: 0.01, label: 'Card glass by', hint: 'And is the card\'s by here' },
 ]
 
 const RATES = [1, 0.5, 0.25, 0.1]
@@ -105,60 +104,31 @@ const ALIGNS = ['start', 'center', 'end'] as const
 const TRIGGERS = ['icon', 'label'] as const
 
 const COPY = {
-  en: {
-    title: 'Menu',
-    note: 'Changes apply at once: open the menu to see them. The button and the card are Select\'s own; tune those in /select-lab. The menu takes no light from a press.',
-    play: 'Playback',
-    playNote: 'Slow the glass down to see it frame by frame, or let it open and close by itself while you move the sliders.',
-    speed: 'Speed',
-    loop: 'Open and close by itself',
-    place: 'Where the menu lies',
-    side: 'Side',
-    align: 'Align',
-    trigger: 'Button',
-    sides: { bottom: 'Below', top: 'Above', right: 'Right', left: 'Left' },
-    aligns: { start: 'Start', center: 'Centre', end: 'End' },
-    triggers: { icon: 'Icon', label: 'Label' },
-    spring: 'Spring',
-    shape: 'Shape',
-    content: 'Label, content, glass',
-    copy: 'Copy values',
-    copied: 'Copied',
-    reset: 'Reset',
-    label: 'Options',
-    more: 'More',
-    items: ['Save to library', 'Share', 'Download'],
-    move: 'Move to',
-    places: ['Favourites', 'Archive', 'New folder…'],
-    remove: 'Delete',
-  },
-  tr: {
-    title: 'Menü',
-    note: 'Değişiklikler anında uygulanır: görmek için menüyü aç. Buton ve kart Select\'in kendisidir; onları /select-lab\'de ayarla. Menü basışta ışık almaz.',
-    play: 'Oynatma',
-    playNote: 'Camı kare kare görmek için yavaşlat ya da sürgüleri oynatırken kendi kendine açılıp kapanmasına izin ver.',
-    speed: 'Hız',
-    loop: 'Kendi kendine aç kapa',
-    place: 'Menünün durduğu yer',
-    side: 'Yön',
-    align: 'Hiza',
-    trigger: 'Buton',
-    sides: { bottom: 'Altta', top: 'Üstte', right: 'Sağda', left: 'Solda' },
-    aligns: { start: 'Başta', center: 'Ortada', end: 'Sonda' },
-    triggers: { icon: 'İkon', label: 'Etiket' },
-    spring: 'Yay',
-    shape: 'Şekil',
-    content: 'Etiket, içerik, cam',
-    copy: 'Değerleri kopyala',
-    copied: 'Kopyalandı',
-    reset: 'Sıfırla',
-    label: 'Seçenekler',
-    more: 'Daha fazla',
-    items: ['Kitaplığa kaydet', 'Paylaş', 'İndir'],
-    move: 'Taşı',
-    places: ['Favoriler', 'Arşiv', 'Yeni klasör…'],
-    remove: 'Sil',
-  },
+  title: 'Menu',
+  note: 'Changes apply at once: open the menu to see them. The button and the card are Select\'s own; tune those in /select-lab. The menu takes no light from a press.',
+  play: 'Playback',
+  playNote: 'Slow the glass down to see it frame by frame, or let it open and close by itself while you move the sliders.',
+  speed: 'Speed',
+  loop: 'Open and close by itself',
+  place: 'Where the menu lies',
+  side: 'Side',
+  align: 'Align',
+  trigger: 'Button',
+  sides: { bottom: 'Below', top: 'Above', right: 'Right', left: 'Left' },
+  aligns: { start: 'Start', center: 'Centre', end: 'End' },
+  triggers: { icon: 'Icon', label: 'Label' },
+  spring: 'Spring',
+  shape: 'Shape',
+  content: 'Label, content, glass',
+  copy: 'Copy values',
+  copied: 'Copied',
+  reset: 'Reset',
+  label: 'Options',
+  more: 'More',
+  items: ['Save to library', 'Share', 'Download'],
+  move: 'Move to',
+  places: ['Favourites', 'Archive', 'New folder…'],
+  remove: 'Delete',
 }
 
 const ICONS = [HeartIcon, Share08Icon, Download01Icon]
@@ -167,15 +137,15 @@ const ICONS = [HeartIcon, Share08Icon, Download01Icon]
 const STORE = 'glass-menu-tuning-1'
 const PLACE_STORE = 'glass-menu-place-1'
 
-function Knobs({ knobs, values, onChange, locale }: { knobs: Knob[]; values: typeof MENU; onChange: (key: Key, value: number) => void; locale: Locale }) {
+function Knobs({ knobs, values, onChange }: { knobs: Knob[]; values: typeof MENU; onChange: (key: Key, value: number) => void }) {
   return knobs.map((k) => (
-    <label key={k.key} className="flex flex-col gap-1" title={locale === 'tr' ? k.hintTr : k.hintEn}>
+    <label key={k.key} className="flex flex-col gap-1" title={k.hint}>
       <span className="flex items-baseline justify-between">
-        <span>{locale === 'tr' ? k.tr : k.en}</span>
+        <span>{k.label}</span>
         <span className="font-mono text-caption text-muted-foreground tabular-nums">{values[k.key]}</span>
       </span>
       <input type="range" min={k.min} max={k.max} step={k.step} value={values[k.key]} onChange={(e) => onChange(k.key, Number(e.target.value))} className="w-full" />
-      <span className="text-micro text-muted-foreground">{locale === 'tr' ? k.hintTr : k.hintEn}</span>
+      <span className="text-micro text-muted-foreground">{k.hint}</span>
     </label>
   ))
 }
@@ -205,8 +175,7 @@ function Choice<T extends string>({ label, options, names, value, onChange }: { 
 type Place = { side: (typeof SIDES)[number]; align: (typeof ALIGNS)[number]; trigger: (typeof TRIGGERS)[number] }
 
 function MenuLab() {
-  const { locale } = Route.useRouteContext()
-  const t = COPY[locale]
+  const t = COPY
   const [open, setOpen] = useState(false)
   const [rate, setRate] = useState(1)
   const [loop, setLoop] = useState(false)
@@ -378,11 +347,11 @@ function MenuLab() {
           {copied ? t.copied : t.copy}
         </button>
         <h3 className="mt-1 font-medium">{t.spring}</h3>
-        <Knobs knobs={SPRING_KNOBS} values={values} onChange={change} locale={locale} />
+        <Knobs knobs={SPRING_KNOBS} values={values} onChange={change} />
         <h3 className="mt-1 font-medium">{t.shape}</h3>
-        <Knobs knobs={SHAPE_KNOBS} values={values} onChange={change} locale={locale} />
+        <Knobs knobs={SHAPE_KNOBS} values={values} onChange={change} />
         <h3 className="mt-1 font-medium">{t.content}</h3>
-        <Knobs knobs={CONTENT_KNOBS} values={values} onChange={change} locale={locale} />
+        <Knobs knobs={CONTENT_KNOBS} values={values} onChange={change} />
         <textarea readOnly value={text} rows={8} onFocus={(e) => e.currentTarget.select()} className="rounded-md border border-border bg-background p-2 font-mono text-micro" />
       </aside>
     </main>

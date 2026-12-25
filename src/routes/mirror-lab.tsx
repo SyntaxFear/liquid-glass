@@ -15,7 +15,7 @@ const MIRROR_DEFAULTS = { ...MIRROR }
 // Development only (a 404 in production): what the rim mirrors of its surroundings, on sliders.
 // A flat-colour neighbour sits beside each glass; move it, recolour it, and tune how the rim
 // that faces it takes its colour. Copy the values into MIRROR (engine.ts) when they look right.
-export const Route = createFileRoute('/{-$locale}/mirror-lab')({
+export const Route = createFileRoute('/mirror-lab')({
   beforeLoad: () => {
     if (!import.meta.env.DEV) throw notFound()
   },
@@ -23,59 +23,31 @@ export const Route = createFileRoute('/{-$locale}/mirror-lab')({
   component: MirrorLab,
 })
 
-type Locale = 'en' | 'tr'
 
 const COPY = {
-  en: {
-    title: 'Reflection',
-    note: 'Changes apply at once. The picture of the surroundings is taken again a few times a second at most, so a moved neighbour may take a moment to show.',
-    scene: 'Scene',
-    sceneNote: 'Only clear glass mirrors. Hold the thumb, or press a tab: their glass is clear only while it is held. The two coloured buttons are there to show that they mirror nothing. The theme switch is in the header.',
-    colour: 'Neighbour colour',
-    custom: 'Custom',
-    gap: 'Distance (px)',
-    size: 'Neighbour height (px)',
-    side: 'Side',
-    above: 'Above',
-    below: 'Below',
-    off: 'Hide the neighbours',
-    copy: 'Copy values',
-    copied: 'Copied',
-    reset: 'Reset',
-    slide: 'Stop',
-    play: 'Play',
-    publish: 'Publish',
-    cancel: 'Cancel',
-    tabs: ['Day', 'Week', 'Month'],
-    select: 'Delivery',
-    placeholder: 'Choose a speed',
-    options: ['Standard', 'Express', 'Same day'],
-  },
-  tr: {
-    title: 'Yansıma',
-    note: 'Değişiklikler anında uygulanır. Çevrenin resmi saniyede en fazla birkaç kez yeniden çekilir; yeri değişen komşunun görünmesi bir an sürebilir.',
-    scene: 'Sahne',
-    sceneNote: 'Yalnız şeffaf cam yansıtır. Topuzu basılı tut ya da bir sekmeye bas: onların camı yalnız tutulurken şeffaftır. İki renkli buton, hiçbir şey yansıtmadıklarını göstermek için orada. Tema düğmesi üst çubukta.',
-    colour: 'Komşu rengi',
-    custom: 'Özel',
-    gap: 'Uzaklık (px)',
-    size: 'Komşu yüksekliği (px)',
-    side: 'Taraf',
-    above: 'Üstte',
-    below: 'Altta',
-    off: 'Komşuları gizle',
-    copy: 'Değerleri kopyala',
-    copied: 'Kopyalandı',
-    reset: 'Sıfırla',
-    slide: 'Durdur',
-    play: 'Oynat',
-    publish: 'Yayınla',
-    cancel: 'Vazgeç',
-    tabs: ['Gün', 'Hafta', 'Ay'],
-    select: 'Teslimat',
-    placeholder: 'Hız seç',
-    options: ['Standart', 'Ekspres', 'Aynı gün'],
-  },
+  title: 'Reflection',
+  note: 'Changes apply at once. The picture of the surroundings is taken again a few times a second at most, so a moved neighbour may take a moment to show.',
+  scene: 'Scene',
+  sceneNote: 'Only clear glass mirrors. Hold the thumb, or press a tab: their glass is clear only while it is held. The two coloured buttons are there to show that they mirror nothing. The theme switch is in the header.',
+  colour: 'Neighbour colour',
+  custom: 'Custom',
+  gap: 'Distance (px)',
+  size: 'Neighbour height (px)',
+  side: 'Side',
+  above: 'Above',
+  below: 'Below',
+  off: 'Hide the neighbours',
+  copy: 'Copy values',
+  copied: 'Copied',
+  reset: 'Reset',
+  slide: 'Stop',
+  play: 'Play',
+  publish: 'Publish',
+  cancel: 'Cancel',
+  tabs: ['Day', 'Week', 'Month'],
+  select: 'Delivery',
+  placeholder: 'Choose a speed',
+  options: ['Standard', 'Express', 'Same day'],
 }
 
 const SWATCHES = ['#ff9330', '#ff3b5c', '#2f6bff', '#22c55e', '#ffd60a', '#ffffff', '#000000']
@@ -133,8 +105,7 @@ function Specimen({ scene, children }: { scene: Scene; children: ReactNode }) {
 }
 
 function MirrorLab() {
-  const { locale } = Route.useRouteContext() as { locale: Locale }
-  const t = COPY[locale]
+  const t = COPY
   const [values, setValues] = useState({ ...MIRROR_DEFAULTS })
   const [scene, setScene] = useState<Scene>(SCENE_DEFAULTS)
   const [copied, setCopied] = useState(false)
@@ -275,8 +246,8 @@ function MirrorLab() {
         {KNOBS.map((k) => (
           <Knob
             key={k.key}
-            label={locale === 'tr' ? k.tr : k.en}
-            hint={locale === 'tr' ? k.hintTr : k.hintEn}
+            label={k.label}
+            hint={k.hint}
             value={values[k.key]}
             min={k.min}
             max={k.max}
