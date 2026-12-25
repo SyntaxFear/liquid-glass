@@ -38,7 +38,7 @@ export default function Demo() {
 - A failure beside things that are there: use Alert.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/empty-state.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/empty-state.json
 ```
 
 ## Usage
@@ -103,7 +103,7 @@ export default function Demo() {
 This example also uses Tabs:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/tabs.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/tabs.json
 ```
 
 ### In a list
@@ -150,7 +150,7 @@ export default function Demo() {
 This example also uses Card and Input:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/card.json https://liquidglass.onemorethink.dev/r/input.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/card.json https://liquidglasskit.vercel.app/r/input.json
 ```
 
 `size="sm"` stands in something: a card, a table, a list that has opened. It has no glass of its own, takes the colour of the text around it, and its buttons are soft pills, so it may lie on glass.
@@ -176,4 +176,4 @@ npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/card.json https://l
 - The mark is only for the eye: the title says it in words.
 - With reduced motion the disc is still; without WebGL2 it is a plain frosted one.
 
-Source: https://liquidglass.onemorethink.dev/docs/empty-state
+Source: https://liquidglasskit.vercel.app/docs/empty-state

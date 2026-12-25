@@ -60,7 +60,7 @@ export default function Demo() {
 - What has happened, in order: use Timeline.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/event-calendar.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/event-calendar.json
 ```
 
 > The details that open (their place, the focus, Escape, the ARIA) come from UI SDK's Popover, the views from its segmented control and the arithmetic of days from its date functions, so Event Calendar needs `@ui-sdk/core` and `@ui-sdk/react`. The hours, the drag and the keys are the kit's own. The install command adds the packages at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -209,7 +209,7 @@ export default function Demo() {
 This example also uses Popover:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/popover.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/popover.json
 ```
 
 `renderEvent` is what an event opens: anything, on the glass of Popover, so soft fills and no glass buttons in it. A `GlassPopoverClose` closes it. `from` and `to` are the hours that show; an event outside them makes the day longer, so none is ever out of sight. `views={['day']}` leaves the choice of views out.
@@ -253,4 +253,4 @@ npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/popover.json
 - A finger lifts an event after it has rested on it for a fifth of a second; one that moves sooner scrolls.
 - With reduced motion nothing travels: what is let go is in its place, and the weeks only fade. Without WebGL2 the panel under the days and the held event are plain and frosted.
 
-Source: https://liquidglass.onemorethink.dev/docs/event-calendar
+Source: https://liquidglasskit.vercel.app/docs/event-calendar

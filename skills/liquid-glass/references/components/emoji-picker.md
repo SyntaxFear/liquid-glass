@@ -62,7 +62,7 @@ export default function Demo() {
 - One of a few set pictures: use Radio Group or Listbox.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/emoji-picker.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/emoji-picker.json
 ```
 
 > The pane (its place, its focus, Escape, ARIA) is UI SDK's Popover, so Emoji Picker needs `@ui-sdk/core` and `@ui-sdk/react`; the search and the grid are the kit's own. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change. The names of the emoji come with it, about 24 kB compressed; the emoji themselves are the visitor's system's, and one it cannot draw is not shown.
@@ -131,7 +131,7 @@ export default function Demo() {
 This example also uses Message:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/message.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/message.json
 ```
 
 The six together are as long as at rest: the one under the pointer grows, the others make room, and the glass holds still. Under a finger, slide along them and lift it over the one you want. One from the + takes the last place.
@@ -193,4 +193,4 @@ GlassEmojiPanel is the same pane, always open in the page. To put the picker on 
 - On a touch screen the pane opens without the keyboard: press the search for it.
 - With reduced motion nothing swells or slides. Without WebGL2 the pane is frosted.
 
-Source: https://liquidglass.onemorethink.dev/docs/emoji-picker
+Source: https://liquidglasskit.vercel.app/docs/emoji-picker

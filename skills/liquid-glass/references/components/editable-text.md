@@ -57,7 +57,7 @@ export default function Demo() {
 - A choice from a list: use Select.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/editable-text.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/editable-text.json
 ```
 
 > The glass and the message are Input's, which is built on UI SDK, so Editable Text needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -186,7 +186,7 @@ This example also uses Menu and Hugeicons:
 
 ```bash
 npm install @hugeicons/core-free-icons @hugeicons/react
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/menu.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/menu.json
 ```
 
 `editing` opens it from somewhere else, and the whole text is marked then, ready for another. With `multiline` Enter is a new line, and ⌘ or Ctrl with Enter saves; the glass takes the height of the text as it is written.
@@ -220,4 +220,4 @@ npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/menu.json
 - While it is saved the element is `aria-busy`, and a message about a failure is read out at once.
 - With reduced motion the glass fades in where it stands and nothing shakes. Without WebGL2 it is a plain frosted field.
 
-Source: https://liquidglass.onemorethink.dev/docs/editable-text
+Source: https://liquidglasskit.vercel.app/docs/editable-text
