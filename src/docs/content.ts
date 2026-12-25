@@ -15485,6 +15485,20 @@ const EVERY_RELEASE: Release[] = [
           'Bir yazıdaki GlassImage yuvarlak köşelerine yeniden kavuştu; etiketli Switch yanındaki sözcüklerle aynı hizada duruyor.',
         ),
       },
+      {
+        kind: 'fixed',
+        text: t(
+          'In Next.js\' development, `asChild` with a plain element from a server component no longer stops the page. A Button Group of groups written in a server component is separate bodies of glass again.',
+          'Next.js geliştirme modunda, sunucu bileşeninden gelen düz bir öğeyle `asChild` artık sayfayı durdurmuyor. Sunucu bileşeninde yazılan, gruplardan oluşan bir Button Group yeniden ayrı cam gövdelerden oluşuyor.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        text: t(
+          'Installation says how to add components without a terminal, how to add one later, and what to tell ESLint when you copy by hand.',
+          'Kurulum sayfası artık terminal olmadan nasıl kurulacağını, sonradan nasıl bileşen ekleneceğini ve elle kopyalarken ESLint\'e ne söyleneceğini anlatıyor.',
+        ),
+      },
     ],
   },
   {
