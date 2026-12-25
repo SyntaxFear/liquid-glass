@@ -60,13 +60,13 @@ export default function Demo() {
 - Pictures, tables or several people writing at once: take a full editor such as Tiptap.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/rich-text-editor.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/rich-text-editor.json
 ```
 
 The code on this page also uses Field:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/field.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/field.json
 ```
 
 > UI SDK has no editor of this kind, so the writing itself is the kit's own (`glass-editor.ts`, installed with it). The tools around it (the toolbar, the bubble, the tooltip, the shortcuts, the undo stack, the Field) come from UI SDK, so Rich Text Editor needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -220,7 +220,7 @@ This example also uses Avatar, Emoji Picker and Hugeicons:
 
 ```bash
 npm install @hugeicons/core-free-icons @hugeicons/react
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/avatar.json https://liquidglass.onemorethink.dev/r/emoji-picker.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/avatar.json https://liquidglasskit.vercel.app/r/emoji-picker.json
 ```
 
 `toolbar` takes your own row: `GlassRichTextEditorTool` is one of the kit's tools, and `useGlassRichTextEditor` lets a button of yours write at the caret or run a tool. `toolbar={false}` leaves only the bubble and the shortcuts.
@@ -261,4 +261,4 @@ npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/avatar.json https:/
 - The count is read out as the focus comes, and once more when there is no room left.
 - With reduced motion the bubble only fades and the glass takes its new height at once. Without WebGL2 everything is plain and frosted.
 
-Source: https://liquidglass.onemorethink.dev/docs/rich-text-editor
+Source: https://liquidglasskit.vercel.app/docs/rich-text-editor

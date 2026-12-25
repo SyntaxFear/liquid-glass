@@ -76,14 +76,14 @@ export default function Demo() {
 - A few plain actions: use Dropdown Menu or Menu.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/sheet.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/sheet.json
 ```
 
 The code on this page also uses Switch and Hugeicons:
 
 ```bash
 npm install @hugeicons/core-free-icons @hugeicons/react
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/switch.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/switch.json
 ```
 
 > The behaviour (the drag, the throw, the snap points, the top layer, the inert page, the focus trap, Escape and the ARIA) comes from UI SDK's Drawer, so Sheet needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -189,4 +189,4 @@ export default function Demo() {
 - With snap points the grabber is a button: a press steps on, the arrow keys, Home and End choose.
 - With reduced motion it fades in where it stands; without WebGL2 it is a plain frosted panel.
 
-Source: https://liquidglass.onemorethink.dev/docs/sheet
+Source: https://liquidglasskit.vercel.app/docs/sheet

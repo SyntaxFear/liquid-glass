@@ -51,13 +51,13 @@ export default function Demo() {
 - Inside a menu or a button group: they have separators of their own.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/separator.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/separator.json
 ```
 
 The code on this page also uses Button:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/button.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/button.json
 ```
 
 > What it says to a screen reader comes from UI SDK's Separator, so Separator needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -128,7 +128,7 @@ This example also uses Avatar and Hugeicons:
 
 ```bash
 npm install @hugeicons/core-free-icons @hugeicons/react
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/avatar.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/avatar.json
 ```
 
 A margin of your own (`ms-11`) starts the line where the text does; `inset` stops it short of both ends. Where the page already says that things are apart, as a list does, `decorative` keeps it from a screen reader.
@@ -194,4 +194,4 @@ Over a picture a hairline is lost. `variant="glass"` is 3 px of the engine's cle
 - The word in the middle stands beside the separator, not in it, so it is read as the text it is.
 - Without WebGL2 the rod of glass is a plain frosted one.
 
-Source: https://liquidglass.onemorethink.dev/docs/separator
+Source: https://liquidglasskit.vercel.app/docs/separator

@@ -110,14 +110,14 @@ export default function Demo() {
 - Files in folders in folders: use Tree View.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/sidebar.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/sidebar.json
 ```
 
 The code on this page also uses Avatar and Hugeicons:
 
 ```bash
 npm install @hugeicons/core-free-icons @hugeicons/react
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/avatar.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/avatar.json
 ```
 
 > The sheet on a phone, the names beside the icons and ⌘B are UI SDK's Drawer, Tooltip and Shortcuts, so Sidebar needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -251,7 +251,7 @@ export default function Demo() {
 This example also uses Menu:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/menu.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/menu.json
 ```
 
 By default it is a GlassPanel along the edge of the page, since it is read all day. `variant="glass"` floats 12 px from the edges, for an app whose picture goes on behind it. A row in a GlassMenu is that menu's trigger, as the name at its foot is here.
@@ -301,4 +301,4 @@ const { state, open, setOpen, openMobile, setOpenMobile, isMobile, toggleSidebar
 - Folded, the names are still read: they are only out of sight. The rail is for the pointer; the trigger and ⌘B do the same.
 - On a phone it is a `dialog`, with rows of 44 px. With reduced motion nothing slides; without WebGL2 the glass is a plain frosted panel.
 
-Source: https://liquidglass.onemorethink.dev/docs/sidebar
+Source: https://liquidglasskit.vercel.app/docs/sidebar
