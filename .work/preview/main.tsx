@@ -10,7 +10,9 @@ import { Agents } from '@/site/landing/agents'
 import { Closing, LandingFoot } from '@/site/landing/foot'
 import { Hero } from '@/site/landing/hero'
 import { LandingNav } from '@/site/landing/nav'
-import { Details, Feel, Questions, Screens, Shelf, Start, Statement } from '@/site/landing/sections'
+import { People } from '@/site/landing/people'
+import { Details, Feel, Questions, Screens, Shelf, Start } from '@/site/landing/sections'
+import { Making, Ordering } from '@/site/landing/try'
 
 // The landing page without the rest of the site. (Its order is that of routes/{-$locale}/index.tsx.)
 const Root = createRootRoute({ component: Outlet })
@@ -45,7 +47,7 @@ const Home = createRoute({
     }, [])
     return (
       <main id="content" className="overflow-x-clip">
-        {[Hero, Statement, Feel, Screens, Shelf, Agents, Details, Start, Questions, Closing].map((Section, i) => (
+        {[Hero, People, Making, Feel, Ordering, Screens, Shelf, Agents, Details, Start, Questions, Closing].map((Section, i) => (
           <Section key={i} locale={locale} />
         ))}
       </main>

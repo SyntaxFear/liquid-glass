@@ -1,13 +1,14 @@
 import { HugeiconsIcon } from '@hugeicons/react'
-import { ArrowRight02Icon, Calendar03Icon, FavouriteIcon, MapsLocation01Icon, MoonStarIcon, NavigationIcon, Sun01Icon, UserIcon } from '@hugeicons/core-free-icons'
+import { ArrowRight02Icon, HandGrabIcon, Moon02Icon, MoonStarIcon, NavigationIcon, Sun01Icon, Sun03Icon, SunriseIcon, SunsetIcon } from '@hugeicons/core-free-icons'
 import { Link } from '@tanstack/react-router'
-import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type RefObject } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode, type RefObject } from 'react'
 
 import { RangeSlider } from '@/components/liquid-glass/controls/RangeSlider'
 import { getGlassEngine } from '@/components/liquid-glass/engine'
 import { GlassButton } from '@/components/liquid-glass/glass-button'
 import { GlassCard } from '@/components/liquid-glass/glass-card'
 import { GlassCounter } from '@/components/liquid-glass/glass-counter'
+import { GlassSoftButton } from '@/components/liquid-glass/glass-soft-button'
 import { GlassTabBar, GlassTabBarPanel } from '@/components/liquid-glass/glass-tab-bar'
 import { CATALOG } from '@/docs/nav'
 
@@ -23,6 +24,10 @@ const clock = (hour: number) => {
   const minutes = Math.round((hour % 24) * 12) * 5
   return `${String(Math.floor(minutes / 60) % 24).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`
 }
+/** The times of day the bar goes to, and the one an hour belongs to. */
+const TIMES = { dawn: 6.4, day: 13, dusk: 19.4, night: 22.5 }
+type Time = keyof typeof TIMES
+const timeOf = (hour: number): Time => (hour < 5 || hour >= 21 ? 'night' : hour < 8.5 ? 'dawn' : hour < 18 ? 'day' : 'dusk')
 /** A mild day by the water: coldest before dawn, warmest after lunch. */
 const degrees = (hour: number) => Math.round(15 - 7 * Math.cos(((hour - 3) / 24) * 2 * Math.PI))
 
@@ -73,14 +78,14 @@ function useHour(section: RefObject<HTMLElement | null>, canvas: RefObject<HTMLC
     return () => size.disconnect()
   }, [])
 
-  return [hour, (to: number) => (cancelAnimationFrame(run.current), show(to))] as const
+  return { hour, set: (to: number) => (cancelAnimationFrame(run.current), show(to)), travel: (to: number) => go(at.current, to, 1100) }
 }
 
 /**
  * A drop of clear glass that lies on the headline. It can be taken and carried over the words; let
  * go, it stays. (For the pointer alone, and nothing is lost without it.)
  */
-function Drop() {
+function Drop({ onTaken }: { onTaken: () => void }) {
   const drop = useRef<HTMLDivElement>(null)
   const at = useRef({ x: 0, y: 0, toX: 0, toY: 0, vx: 0, vy: 0 })
   const release = useRef<(() => void) | null>(null)
@@ -160,6 +165,7 @@ function Drop() {
   }
   const carry = (event: PointerEvent<HTMLDivElement>) => {
     if (!held.current) return
+    onTaken()
     const el = event.currentTarget
     const box = el.closest('section')!.getBoundingClientRect()
     const from = el.getBoundingClientRect()
@@ -176,11 +182,12 @@ function Drop() {
     <div
       ref={drop}
       aria-hidden
+      data-drop=""
       onPointerDown={take}
       onPointerMove={carry}
       onPointerUp={letGo}
       onPointerCancel={letGo}
-      className="absolute left-1/2 z-10 size-[1.9em] cursor-grab touch-none rounded-full transition-opacity duration-300 select-none not-has-data-glass-ready:opacity-0 active:cursor-grabbing sm:size-[1.44em]"
+      className="absolute left-1/2 z-10 size-[1.9em] cursor-grab touch-none rounded-full transition-opacity duration-300 select-none not-has-data-glass-ready:invisible not-has-data-glass-ready:opacity-0 active:cursor-grabbing sm:size-[1.44em]"
     >
       <GlassCard surface="clear" adaptive={false} className="size-full rounded-full" />
     </div>
@@ -192,18 +199,24 @@ export function Hero({ locale }: { locale: Locale }) {
   const p = { locale: localeParam(locale) }
   const section = useRef<HTMLElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
-  const [hour, setHour] = useHour(section, canvas)
+  const { hour, set, travel } = useHour(section, canvas)
+  // The time the picture is on its way to: the bar is there at once, and does not stop at those between.
+  const [aim, setAim] = useState<Time | null>(null)
+  const [fahrenheit, setFahrenheit] = useState(false)
+  const [taken, setTaken] = useState(false)
   // Until the page has woken up, its theme says by CSS what the hour will say afterwards.
   const night = hour === null ? null : isNight(hour)
   const ink = night === null ? 'text-[#0b0b0c] dark:text-white' : night ? 'text-white' : 'text-[#0b0b0c]'
   const now = hour ?? HOUR.light.to
-  const sky = now < 5 || now >= 21 ? 'night' : now < 8.5 ? 'dawn' : now < 18 ? 'day' : 'dusk'
+  const sky = timeOf(now)
+  const unit = fahrenheit ? '°F' : '°C'
+  const warmth = fahrenheit ? Math.round(degrees(now) * 1.8 + 32) : degrees(now)
 
-  const dock = [
-    { value: 'today', label: t.dock.today, icon: <HugeiconsIcon icon={Calendar03Icon} /> },
-    { value: 'map', label: t.dock.map, icon: <HugeiconsIcon icon={MapsLocation01Icon} /> },
-    { value: 'saved', label: t.dock.saved, icon: <HugeiconsIcon icon={FavouriteIcon} /> },
-    { value: 'you', label: t.dock.you, icon: <HugeiconsIcon icon={UserIcon} /> },
+  const dock: { value: Time; label: string; icon: ReactNode }[] = [
+    { value: 'dawn', label: t.dock.dawn, icon: <HugeiconsIcon icon={SunriseIcon} /> },
+    { value: 'day', label: t.dock.day, icon: <HugeiconsIcon icon={Sun03Icon} /> },
+    { value: 'dusk', label: t.dock.dusk, icon: <HugeiconsIcon icon={SunsetIcon} /> },
+    { value: 'night', label: t.dock.night, icon: <HugeiconsIcon icon={Moon02Icon} /> },
   ]
 
   return (
@@ -217,7 +230,7 @@ export function Hero({ locale }: { locale: Locale }) {
           <h1 className="leading-[0.98] font-semibold tracking-[-0.055em] text-balance sm:whitespace-nowrap">
             {t.title[0]} <span data-word="">{t.title[1]}</span> {t.title[2]}
           </h1>
-          <Drop />
+          <Drop onTaken={() => setTaken(true)} />
         </div>
         <p className="mt-7 max-w-[34rem] text-[17px] leading-[1.45] font-medium tracking-[-0.01em] text-balance sm:text-[21px]">{t.lead(CATALOG.length)}</p>
         <div data-above="" className="mt-9 flex flex-wrap items-center justify-center gap-3">
@@ -227,21 +240,31 @@ export function Hero({ locale }: { locale: Locale }) {
             </Link>
           </GlassButton>
           <GlassButton asChild size="lg">
-            <a href="#agents">{t.agent}</a>
+            <a href="#make">{t.play}</a>
           </GlassButton>
         </div>
+        {/* (Without WebGL2 there is no drop to take.) */}
+        <p className={`[section:not(:has([data-drop]_[data-glass-ready]))_&]:opacity-0 mt-6 hidden items-center gap-1.5 text-[15px] font-medium transition-opacity duration-300 sm:flex ${taken ? 'opacity-0' : ''}`}>
+          <HugeiconsIcon icon={HandGrabIcon} aria-hidden className="size-4" />
+          {t.hint}
+        </p>
       </div>
 
       {/* The picture's own app: a weather card, the hour in your hand, and its sections. */}
       <div className="mt-auto flex w-full flex-col items-center gap-4 px-4 pt-14 pb-8 sm:pb-10 lg:flex-row lg:items-end lg:justify-center lg:gap-5">
         <GlassCard className="hidden h-[136px] w-56 flex-col justify-between rounded-[30px] p-5 lg:flex">
-          <p className="flex items-center gap-1.5 text-[15px] font-semibold">
-            {t.place}
-            <HugeiconsIcon icon={NavigationIcon} aria-hidden className="size-3 fill-current" />
-          </p>
+          <div className="flex items-center justify-between">
+            <p className="flex items-center gap-1.5 text-[15px] font-semibold">
+              {t.place}
+              <HugeiconsIcon icon={NavigationIcon} aria-hidden className="size-3 fill-current" />
+            </p>
+            <GlassSoftButton size="sm" aria-label={t.units[unit]} onClick={() => setFahrenheit(!fahrenheit)} className="-my-1 -mr-1.5 w-10 px-0">
+              {unit}
+            </GlassSoftButton>
+          </div>
           <div className="flex items-end justify-between">
             <p className="text-[52px] leading-[0.85] font-light tracking-[-0.05em]">
-              <GlassCounter value={degrees(now)} />°
+              <GlassCounter value={warmth} />°
             </p>
             <p className="text-[13px] font-medium opacity-70">{t.sky[sky]}</p>
           </div>
@@ -253,12 +276,12 @@ export function Hero({ locale }: { locale: Locale }) {
           </p>
           <div className="flex items-center gap-3.5">
             <HugeiconsIcon icon={Sun01Icon} aria-hidden className="size-5 shrink-0 opacity-60" />
-            <RangeSlider label="" ariaLabel={t.time} size="lg" min={5} max={24} step={0.05} value={now} onChange={setHour} showValue={false} format={clock} theme={night ? 'dark' : 'light'} color="#0a84ff" />
+            <RangeSlider label="" ariaLabel={t.time} size="lg" min={5} max={24} step={0.05} value={now} onChange={(to) => (setAim(null), set(to))} showValue={false} format={clock} theme={night ? 'dark' : 'light'} color="#0a84ff" />
             <HugeiconsIcon icon={MoonStarIcon} aria-hidden className="size-5 shrink-0 opacity-60" />
           </div>
         </GlassCard>
         <div className="hidden lg:block">
-          <GlassTabBar items={dock} aria-label={t.dock.label}>
+          <GlassTabBar items={dock} value={aim ?? sky} onValueChange={(to) => (setAim(to), travel(TIMES[to]))} aria-label={t.time}>
             {dock.map((item) => (
               <GlassTabBarPanel key={item.value} value={item.value} tabIndex={-1} className="sr-only">
                 {item.label}

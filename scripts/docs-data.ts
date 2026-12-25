@@ -7,6 +7,7 @@
 //   virtual:docs/releases/<locale>       the changelog
 //   virtual:docs/table/<locale>          where the two above are
 //   virtual:docs/prompt/<locale>/<slug>  the prompt of a component for a coding agent (`prompt`), and what it asks for (`task`)
+//   virtual:docs/needs/<locale>         what each component is for, in that language and in English: the landing page finds one by it
 //   virtual:docs/entries                 how to get at the table: it is long, and the landing page needs it only once a link is reached for
 //   virtual:docs/tiles                   the demo of each component, for the page of all of them
 // In the browser entries, table and tiles are lazy imports. On the server they are all there: nothing is
@@ -17,7 +18,7 @@ import { join } from 'node:path'
 import type { Plugin } from 'vite'
 
 import { shownDemo } from './shown'
-import { SLUGS, demosOf, heroes, navData, sitePage, sitePrompt, siteReleases } from '../src/docs/site-data'
+import { SLUGS, demosOf, heroes, navData, sitePage, sitePrompt, siteNeeds, siteReleases } from '../src/docs/site-data'
 import { LOCALES, type Locale } from '../src/site/i18n'
 
 const ROOT = join(import.meta.dirname, '..')
@@ -74,6 +75,8 @@ export function docsData(): Plugin {
           return pageModule(slug, locale as Locale)
         case 'prompt':
           return Object.entries(sitePrompt(slug, locale as Locale)).map(([k, v]) => `export const ${k} = ${json(v)}`).join('\n')
+        case 'needs':
+          return `export const needs = ${json(siteNeeds(locale as Locale))}`
         case 'releases':
           return `export const releases = ${json(siteReleases(locale as Locale))}`
         case 'table':

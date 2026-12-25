@@ -5,7 +5,9 @@ import { ENTERED_KEY, REPO_URL, SITE_ORIGIN, alternateLinks, localeFromParam, sh
 import { Agents } from '#/site/landing/agents'
 import { Closing } from '#/site/landing/foot'
 import { Hero } from '#/site/landing/hero'
-import { Details, Feel, Questions, Screens, Shelf, Start, Statement } from '#/site/landing/sections'
+import { People } from '#/site/landing/people'
+import { Details, Feel, Questions, Screens, Shelf, Start } from '#/site/landing/sections'
+import { Making, Ordering } from '#/site/landing/try'
 import { fileLinks } from '#/site/pages'
 import { UI } from '#/site/ui'
 
@@ -61,8 +63,10 @@ function Home() {
   return (
     <main id="content" className="overflow-x-clip">
       <Hero locale={locale} />
-      <Statement locale={locale} />
+      <People locale={locale} />
+      <Making locale={locale} />
       <Feel locale={locale} />
+      <Ordering locale={locale} />
       <Screens locale={locale} />
       <Shelf locale={locale} />
       <Agents locale={locale} />

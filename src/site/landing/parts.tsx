@@ -15,7 +15,7 @@ export function Heading({ title, text, className }: { title: string; text?: stri
   return (
     <div className={cn('rise mx-auto flex max-w-[48rem] flex-col items-center gap-5 px-5 text-center', className)}>
       <h2 className={h2}>{title}</h2>
-      {text && <p className={cn(lead, 'max-w-[38rem]')}>{text}</p>}
+      {text && <p className={cn(lead, 'max-w-[38rem] text-balance')}>{text}</p>}
     </div>
   )
 }
@@ -59,6 +59,31 @@ export const LiveDemo = memo(function LiveDemo({ slug, on }: { slug: string; on:
   // (Fades in with opacity alone: glass is measured where it stands.)
   return Demo && <div className="arrive flex w-full min-w-0 items-center justify-center"><Demo /></div>
 })
+
+/** A part of the page that is fetched once it is near: what it is made of is not in the script the page starts with. */
+export function Later<P extends object>({ load, props, className }: { load: () => Promise<ComponentType<P>>; props: P; className: string }) {
+  const [ref, near] = useNear<HTMLDivElement>('120% 0px')
+  const [Part, setPart] = useState<ComponentType<P> | null>(null)
+  useEffect(() => {
+    if (near) load().then((part) => setPart(() => part), () => {})
+  }, [near, load])
+  return (
+    <div ref={ref} className={className}>
+      {Part && <div className="arrive"><Part {...props} /></div>}
+    </div>
+  )
+}
+
+/** Something under or behind glass has moved without a scroll: the glass looks again, for as long as it goes on. */
+export function look(box: HTMLElement | null, ms = 0) {
+  const start = performance.now()
+  const step = () => {
+    if (!box?.isConnected) return
+    box.dispatchEvent(new Event('scroll'))
+    if (performance.now() - start < ms) requestAnimationFrame(step)
+  }
+  step()
+}
 
 /** A stage a component stands on. */
 export const Stage = ({ children, className }: { children: ReactNode; className?: string }) => (

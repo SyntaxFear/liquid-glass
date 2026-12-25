@@ -183,6 +183,23 @@ export function sitePage(slug: string, locale: Locale): SitePage {
 /** The prompt of a component, and the sentence it begins with. */
 export const sitePrompt = (slug: string, locale: Locale) => ({ prompt: promptFor(slug, locale), task: taskFor(slug, locale) })
 
+type Words = { title: string; verb: string; signature: string; description: string; use: string[] }
+/** What a component is for, in English, and in the page's language where that is another. */
+export type Need = { slug: string; en: Words; own?: Words }
+
+/** What the landing page looks a need up in. */
+export const siteNeeds = (locale: Locale): Need[] =>
+  CATALOG.map((p) => {
+    const words = (l: Locale): Words => ({
+      title: p.title[l],
+      verb: p.verb![l],
+      signature: p.signature?.[l] ?? '',
+      description: p.description[l],
+      use: p.blocks.flatMap((b) => (b.type === 'when' ? b.use.map((u) => u[l]) : [])),
+    })
+    return { slug: p.slug, en: words('en'), ...(locale === 'en' ? {} : { own: words(locale) }) }
+  })
+
 /** The demos a page shows, the hero first. */
 export const demosOf = (page: SitePage) => [...new Set([...(page.hero ? [page.hero] : []), ...page.blocks.flatMap((b) => (b.type === 'demo' ? [b.id] : []))])]
 

@@ -26,3 +26,8 @@ declare module 'virtual:docs/tiles' {
   /** The demo of each component by slug: a lazy import in the browser, the module itself on the server. */
   export const tiles: Record<string, Module | (() => Promise<Module>)>
 }
+
+declare module 'virtual:docs/needs/*' {
+  /** What the docs say of each component, for finding one by what it is needed for. */
+  export const needs: import('./site-data').Need[]
+}

@@ -1,13 +1,16 @@
 import { HugeiconsIcon } from '@hugeicons/react'
-import { ArrowLeft02Icon, ArrowRight02Icon, CommandIcon, Folder01Icon, Moon02Icon, PauseIcon, SlowWindsIcon, SquareDashedIcon } from '@hugeicons/core-free-icons'
+import { ArrowLeft02Icon, ArrowRight02Icon, CommandIcon, Folder01Icon, Moon02Icon, PauseIcon, Search01Icon, SlowWindsIcon, SquareDashedIcon } from '@hugeicons/core-free-icons'
 import { Link } from '@tanstack/react-router'
-import { Fragment, useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import { Switch } from '@/components/liquid-glass/controls/Switch'
 import { GlassAccordion, GlassAccordionContent, GlassAccordionItem, GlassAccordionTrigger } from '@/components/liquid-glass/glass-accordion'
 import { GlassButton } from '@/components/liquid-glass/glass-button'
 import { GlassCodeBlock } from '@/components/liquid-glass/glass-code-block'
+import { GlassEmptyState, GlassEmptyStateAction } from '@/components/liquid-glass/glass-empty-state'
+import { GlassInput } from '@/components/liquid-glass/glass-input'
 import { GlassNativeSelect } from '@/components/liquid-glass/glass-native-select'
+import { GlassSoftButton } from '@/components/liquid-glass/glass-soft-button'
 import { GlassTabs } from '@/components/liquid-glass/glass-tabs'
 import { CATALOG, KINDS } from '@/docs/nav'
 import { cn } from '@/lib/utils'
@@ -16,28 +19,12 @@ import { PACKAGE_MANAGERS, installCommand, localeParam, type Locale } from '../i
 import { DocLink } from '../links'
 import { turnTheme, useTheme, warmTheme } from '../theme'
 import { LANDING } from './copy'
+import type { finderOf } from './find'
 import { Heading, LiveDemo, Stage, page, useNear } from './parts'
 
-const section = '-scroll-mt-16 py-24 sm:py-36'
-const more = 'inline-flex items-center gap-1 text-[17px] font-medium text-[#0066cc] underline-offset-4 hover:underline dark:text-[#4da3ff]'
+export const section = '-scroll-mt-16 py-24 sm:py-36'
+export const more = 'inline-flex items-center gap-1 text-[17px] font-medium text-[#0066cc] underline-offset-4 hover:underline dark:text-[#4da3ff]'
 const Arrow = () => <HugeiconsIcon icon={ArrowRight02Icon} aria-hidden className="size-4" />
-
-// ── What the glass is, in a few lines that light up as they are read ──
-
-export function Statement({ locale }: { locale: Locale }) {
-  const words = LANDING[locale].statement.split(' ')
-  return (
-    <section className="py-32 sm:py-52">
-      <p className="read mx-auto max-w-[60rem] px-6 text-[clamp(30px,4.3vw,58px)] leading-[1.14] font-semibold tracking-[-0.035em] text-foreground">
-        {words.map((word, i) => (
-          <Fragment key={i}>
-            <span style={{ '--at': i / words.length } as CSSProperties}>{word}</span>{' '}
-          </Fragment>
-        ))}
-      </p>
-    </section>
-  )
-}
 
 // ── Components one can take hold of ──
 
@@ -47,8 +34,6 @@ const FEEL: [slug: string, className: string][] = [
   ['tabs', 'lg:col-span-5'],
   ['date-reel', 'lg:col-span-7'],
   ['chart', 'lg:col-span-12'],
-  ['audio-player', 'lg:col-span-6'],
-  ['slider', 'lg:col-span-6'],
 ]
 
 function FeelTile({ slug, words: [title, text], className }: { slug: string; words: [string, string]; className: string }) {
@@ -131,6 +116,19 @@ export function Screens({ locale }: { locale: Locale }) {
 /** These show what they do only with room around them. */
 const WIDE = new Set(['carousel', 'navbar', 'navigation-menu', 'sidebar', 'table-of-contents', 'table', 'data-table', 'kanban', 'event-calendar', 'resizable-panels', 'stepper', 'chart', 'timeline', 'rich-text-editor'])
 
+type Find = ReturnType<typeof finderOf>
+const finders: Partial<Record<Locale, Promise<Find>>> = {}
+/** The finder and what it looks in: fetched once somebody reaches for the field, and again if that failed. */
+const getFinder = (locale: Locale) =>
+  (finders[locale] ??= Promise.all([import('./find'), locale === 'tr' ? import('virtual:docs/needs/tr') : import('virtual:docs/needs/en')]).then(
+    ([{ finderOf }, { needs }]) => finderOf(needs),
+    (error) => {
+      delete finders[locale]
+      throw error
+    },
+  ))
+const PAGES = new Map(KINDS.flatMap((k) => k.pages).map((p) => [p.slug, p]))
+
 export function Shelf({ locale }: { locale: Locale }) {
   const t = LANDING[locale].set
   const [id, setId] = useState(KINDS[0].id)
@@ -139,6 +137,36 @@ export function Shelf({ locale }: { locale: Locale }) {
   const row = useRef<HTMLUListElement>(null)
   const [seen, setSeen] = useState<ReadonlySet<string>>(new Set())
   const [ends, setEnds] = useState({ start: true, end: false })
+  // What somebody needs, in their words, and what was found for it. (`null`: nobody asked, the row is a kind.)
+  const [need, setNeed] = useState('')
+  const [found, setFound] = useState<string[] | null>(null)
+  const [failed, setFailed] = useState(false)
+  useEffect(() => {
+    if (!need.trim()) {
+      setFound(null)
+      setFailed(false)
+      return
+    }
+    let live = true
+    const timer = setTimeout(() => {
+      getFinder(locale).then(
+        (find) => live && (setFound(find(need)), setFailed(false)),
+        () => live && (setFound(null), setFailed(true)),
+      )
+    }, 160)
+    return () => {
+      live = false
+      clearTimeout(timer)
+    }
+  }, [need, locale])
+  const pages = found ? found.map((slug) => PAGES.get(slug)!) : kind.pages
+  /** What the row holds, in a word: another row begins at its start again. */
+  const holds = found ? `found ${found.join(' ')}` : id
+  const choose = (to: string) => {
+    setNeed('')
+    setFound(null)
+    setId(to)
+  }
 
   // A component comes to life when it is in the row's view, or the next one to be.
   useEffect(() => {
@@ -154,7 +182,7 @@ export function Shelf({ locale }: { locale: Locale }) {
     )
     for (const item of el.children) io.observe(item)
     return () => io.disconnect()
-  }, [id, near])
+  }, [holds, near])
   useEffect(() => {
     const el = row.current!
     const look = () => setEnds({ start: el.scrollLeft < 8, end: el.scrollLeft > el.scrollWidth - el.clientWidth - 8 })
@@ -166,7 +194,7 @@ export function Shelf({ locale }: { locale: Locale }) {
       el.removeEventListener('scroll', look)
       size.disconnect()
     }
-  }, [id])
+  }, [holds])
   const go = (by: number) => {
     const el = row.current!
     el.scrollBy({ left: by * Math.max(320, el.clientWidth * 0.8), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
@@ -178,15 +206,38 @@ export function Shelf({ locale }: { locale: Locale }) {
       <Heading title={t.title(CATALOG.length)} text={t.lead} />
       <div ref={ref} className="mt-12 sm:mt-16">
         <div className={cn(page, 'flex flex-col items-center')}>
+          <GlassInput
+            type="search"
+            size="lg"
+            aria-label={t.find}
+            placeholder={t.findHint}
+            value={need}
+            onValueChange={setNeed}
+            onFocus={() => void getFinder(locale).catch(() => {})}
+            maxLength={120}
+            autoComplete="off"
+            enterKeyHint="search"
+            start={<HugeiconsIcon icon={Search01Icon} />}
+            clearLabel={t.clear}
+            className="w-full max-w-[28rem]"
+            inputClassName="[&::-webkit-search-cancel-button]:hidden"
+          />
+          <div className="mt-4 mb-8 flex max-w-[34rem] flex-wrap justify-center gap-2">
+            {t.ideas.map((idea) => (
+              <GlassSoftButton key={idea} onClick={() => setNeed(idea)}>
+                {idea}
+              </GlassSoftButton>
+            ))}
+          </div>
           <div role="group" aria-label={t.label} className="hidden max-w-[62rem] flex-wrap justify-center gap-2 md:flex">
             {options.map((o) => (
-              <GlassButton key={o.value} aria-pressed={o.value === id} onClick={() => setId(o.value)} {...(o.value === id ? { material: 'tinted' as const, className: 'bg-foreground text-background' } : {})}>
+              <GlassButton key={o.value} aria-pressed={!found && o.value === id} onClick={() => choose(o.value)} {...(!found && o.value === id ? { material: 'tinted' as const, className: 'bg-foreground text-background' } : {})}>
                   {o.label}
                 </GlassButton>
             ))}
           </div>
           <div className="w-full max-w-xs md:hidden">
-            <GlassNativeSelect aria-label={t.label} value={id} onChange={(event) => setId(event.currentTarget.value)} className="w-full">
+            <GlassNativeSelect aria-label={t.label} value={id} onChange={(event) => choose(event.currentTarget.value)} className="w-full">
               {options.map((o) => (
                 <option key={o.value} value={o.value}>
                   {o.label}
@@ -195,14 +246,24 @@ export function Shelf({ locale }: { locale: Locale }) {
             </GlassNativeSelect>
           </div>
         </div>
+        <p role="status" className={cn(page, 'mt-8 min-h-6 text-center text-[17px] text-muted-foreground')}>
+          {failed ? t.failed : found?.length ? t.found(found.length) : null}
+        </p>
+        {found?.length === 0 && (
+          <div data-none="" className="flex min-h-[600px] items-center justify-center px-5">
+            <GlassEmptyState kind="search" title={<h3>{t.none}</h3>} actions={<GlassEmptyStateAction onClick={() => setNeed('')}>{t.clear}</GlassEmptyStateAction>}>
+              {t.noneText}
+            </GlassEmptyState>
+          </div>
+        )}
         <ul
           ref={row}
-          key={id}
+          key={holds}
           tabIndex={0}
-          aria-label={kind.title[locale]}
-          className="no-bar mt-10 flex min-h-[600px] snap-x snap-proximity scroll-px-[max(20px,calc((100vw-1176px)/2))] gap-4 overflow-x-auto overscroll-x-contain px-[max(20px,calc((100vw-1176px)/2))] outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring sm:gap-5"
+          aria-label={found ? need : kind.title[locale]}
+          className="no-bar mt-4 flex min-h-[600px] [[data-none]+&]:hidden snap-x snap-proximity scroll-px-[max(20px,calc((100vw-1176px)/2))] gap-4 overflow-x-auto overscroll-x-contain px-[max(20px,calc((100vw-1176px)/2))] outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring sm:gap-5"
         >
-          {kind.pages.map((p) => (
+          {pages.map((p) => (
             <li key={p.slug} data-slug={p.slug} className={cn('flex shrink-0 snap-start', WIDE.has(p.slug) ? 'w-[min(86vw,820px)]' : 'w-[min(86vw,440px)]')}>
               <Stage className="@container flex w-full flex-col">
                 <div className="flex min-h-[480px] w-full flex-1 items-center justify-center px-5 pt-10 pb-4 has-[>div>[data-bleed]]:px-0 sm:px-7">

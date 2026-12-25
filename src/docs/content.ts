@@ -15416,6 +15416,20 @@ export type Release = {
 
 const EVERY_RELEASE: Release[] = [
   {
+    version: '4.30.5',
+    date: '2026-12-25',
+    title: t('A home page to play with, in plain words.', 'Oynanacak, sade sözlü bir ana sayfa.'),
+    changes: [
+      {
+        kind: 'improved',
+        text: t(
+          'The home page answers more: go from sunrise to night with a press, make your own glass and copy its code, order from a small coffee shop built from six components, and find a component by saying what you need. What the kit is for is said in plain words, for whoever is asking.',
+          'Ana sayfa daha çok karşılık veriyor: tek basışla gün doğumundan geceye geç, kendi camını yapıp kodunu kopyala, altı bileşenden yapılmış küçük bir kahveciden sipariş ver ve neye ihtiyacın olduğunu söyleyerek bir bileşen bul. Kitin ne işe yaradığı, soran kim olursa olsun, sade sözlerle anlatılıyor.',
+        ),
+      },
+    ],
+  },
+  {
     version: '4.30.4',
     date: '2026-12-25',
     title: t('A new home page, made of the components it shows.', 'Gösterdiği bileşenlerden yapılmış yeni bir ana sayfa.'),
