@@ -289,19 +289,22 @@ export function widthOf(text: string, font: string, even = true) {
   return Math.ceil(pen.measureText(even ? text.replace(/\d/g, '0').replace(/[٠-٩۰-۹]/g, '٣') : text).width)
 }
 
-/** Whether a quarter of it has been on screen. */
+/** Whether a quarter of it has been on screen, or as much of the screen has been filled by it. */
 export function useSeen(ref: RefObject<HTMLElement | null>) {
   const [seen, setSeen] = useState(false)
   useEffect(() => {
     const el = ref.current
     if (!el) return
-    const watch = new IntersectionObserver((entries) => {
+    const come: IntersectionObserverCallback = (entries) => {
       if (!entries.some((entry) => entry.isIntersecting)) return
       setSeen(true)
-      watch.disconnect()
-    }, { threshold: 0.25 })
-    watch.observe(el)
-    return () => watch.disconnect()
+      stop()
+    }
+    // (Of one that is much taller than the window there is never a quarter: it is seen once it reaches the middle.)
+    const watches = [new IntersectionObserver(come, { threshold: 0.25 }), new IntersectionObserver(come, { rootMargin: '-25% 0px' })]
+    const stop = () => watches.forEach((watch) => watch.disconnect())
+    for (const watch of watches) watch.observe(el)
+    return stop
   }, [ref])
   return seen
 }
@@ -578,6 +581,7 @@ export function ReadingGlass({
   keyed,
   follow,
   least = 0,
+  level = false,
   children,
 }: {
   open: boolean
@@ -606,13 +610,15 @@ export function ReadingGlass({
   follow: RefObject<(() => void) | null>
   /** What its values cannot do without, in px: where half of the drawing is less, they come over the lens before a number is cut. */
   least?: number
+  /** The values stand level with the lens however high it is, and not at the top beside one as high as the drawing. */
+  level?: boolean
   children?: ReactNode
 }) {
   const lens = useRef<HTMLDivElement>(null)
   const card = useRef<HTMLDivElement>(null)
   const own = useRef({ at: null as Spring | null, across: { x: across, v: 0 }, x: { x: 0, v: 0 }, y: { x: 0, v: 0 }, wide: { x: width, v: 0 }, tall: { x: height, v: 0 }, side: rtl ? -1 : 1, spare: 0, release: null as (() => void) | null })
-  const latest = useRef({ at, across, where, width, height, room, lying, rtl })
-  latest.current = { at, across, where, width, height, room, lying, rtl }
+  const latest = useRef({ at, across, where, width, height, room, lying, rtl, level })
+  latest.current = { at, across, where, width, height, room, lying, rtl, level }
 
   // How far its glass may be drawn past the chart: what reaches past the window would let a phone drag the page sideways.
   const wrap = useRef<HTMLDivElement>(null)
@@ -653,7 +659,7 @@ export function ReadingGlass({
         if (large && !fits && over < 0 && w + 2 * BESIDE <= width && h + 4 * BESIDE <= height) return { x: rtl ? x - width / 2 + BESIDE : x + width / 2 - BESIDE - w, y: y + height / 2 - BESIDE - h }
         if (large || fits || over >= 0) return { x: clamp(x - w / 2, 0, Math.max(0, room.width - w)), y: fits || over < 0 ? under : over }
       }
-      return { x: me.side > 0 ? right : left, y: latest.current.height > latest.current.width ? 0 : clamp(y - h / 2, 0, Math.max(0, room.height - h)) }
+      return { x: me.side > 0 ? right : left, y: !latest.current.level && latest.current.height > latest.current.width ? 0 : clamp(y - h / 2, 0, Math.max(0, room.height - h)) }
     }
     const put = () => {
       const { at, where } = latest.current
@@ -770,6 +776,26 @@ export function ReadingGlass({
       </div>
     </div>
   )
+}
+
+/**
+ * For a lens over a thing that is itself on its way (new data, a branch that folds): it goes from thing to thing on its own
+ * springs, and along with the one it is on, without a frame between them. `now` is where that one is seen. Gives where the lens
+ * is to go and, for every place on that way, how far it is off by then.
+ */
+export function useRide(key: unknown, goal: { x: number; y: number } | null, now: (key: unknown) => { x: number; y: number } | null) {
+  const own = useRef({ key: null as unknown, base: { x: 0, y: 0 }, off: { x: 0, y: 0 } })
+  const shift = () => {
+    const { key, base, off } = own.current
+    const at = now(key) ?? base
+    return { x: off.x + at.x - base.x, y: off.y + at.y - base.y }
+  }
+  if (goal && key !== own.current.key) {
+    const off = own.current.key === null ? { x: 0, y: 0 } : shift()
+    own.current = { key, base: now(key) ?? goal, off }
+  } else if (!goal && own.current.key !== null) own.current = { key: null, base: { x: 0, y: 0 }, off: { x: 0, y: 0 } }
+  const { base, off } = own.current
+  return { at: base.x - off.x, across: base.y - off.y, shift }
 }
 
 /** The row that is read, and for the 150 ms in which the glass goes the last one that was. */
