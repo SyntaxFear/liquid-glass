@@ -117,6 +117,7 @@ export function GlassCombobox<V extends string = string>({
 }: GlassComboboxProps<V>) {
   const list = useFieldOptions(options, loadOptions, { custom: allowCustom })
   const [chosen, setChosen] = useState<V | null>(defaultValue ?? null)
+  if (value !== undefined && value !== chosen) setChosen(value)
   const current = value !== undefined ? value : chosen
   // The name of what is chosen, once your code has taken it: a choice that is refused never shows.
   const text = list.text ?? (current === null ? '' : list.root.itemToLabel(current))
