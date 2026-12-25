@@ -272,6 +272,8 @@ export function RangeSlider({
         {startIcon !== 'none' && <Icon name={startIcon} size={Math.max(14, trackHeights[size] + 4)} className="relative z-10" />}
         <SliderTrack
           ref={areaRef}
+          data-drawer-no-drag=""
+          data-carousel-no-drag=""
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
