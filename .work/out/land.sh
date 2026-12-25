@@ -1,0 +1,2 @@
+cd /home/user/liquid-glass; T=$(dirname $(ls /tmp/claude-0/-home-user/*/tasks/$2.output)); python3 -I .work/out/rep.py $T/$2.output .work/out/reports/$1-2.md
+bash .work/out/snap.sh $1; git merge -q --no-edit snap-$1 2>&1 | tail -3; timeout 80 node_modules/.bin/tsc --noEmit | grep "error TS" | grep -v dialog-lab; node .work/tools/consistent.cjs main | tail -2; timeout 60 git push -q origin consistency; git status -sb | head -2; echo "queue $(ls .work/out/.line | wc -l)"
