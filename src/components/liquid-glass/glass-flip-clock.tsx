@@ -188,7 +188,7 @@ export function GlassFlipClock({
   const share = (px: number) => `${+((px / own) * 100).toFixed(2)}cqw`
 
   const period = day.words.length > 0 && (
-    <span className="grid shrink-0 self-end font-medium whitespace-nowrap opacity-70" style={{ fontSize: `max(12px, ${share(s.period)})`, lineHeight: 1.4 }}>
+    <span className="grid shrink-0 self-end font-medium whitespace-nowrap" style={{ fontSize: `max(12px, ${share(s.period)})`, lineHeight: 1.4 }}>
       {[...new Set([...day.words, now])].map((word) => (
         <span key={word} className={`col-start-1 row-start-1 ${word === now ? '' : 'invisible'}`}>
           {word}
