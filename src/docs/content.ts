@@ -15624,6 +15624,13 @@ const EVERY_RELEASE: Release[] = [
         ),
       },
       {
+        kind: 'fixed',
+        text: t(
+          'Other people\'s words: a phone number typed with an input method on (wide digits) stays the number that was written. On a right-to-left page Slider and the zoom of Image Cropper run the way their icons and the arrow keys say. A longer instruction takes two lines in Slide to Confirm instead of being cut. A long word breaks in the labels of Field, Checkbox, Radio Group, Switch and Progress. With reduced motion a Badge is as wide as its word, and the arrows of Calendar stay in a very narrow card.',
+          'Başkalarının sözleri: giriş yöntemi açıkken yazılan bir telefon numarası (geniş rakamlar) yazıldığı gibi kalıyor. Sağdan sola bir sayfada Slider ve Image Cropper\'ın yakınlaştırması, ikonlarının ve ok tuşlarının söylediği yöne gidiyor. Slide to Confirm\'de uzunca bir yönerge kesilmek yerine iki satıra geçiyor. Field, Checkbox, Radio Group, Switch ve Progress etiketlerinde uzun bir sözcük bölünüyor. Azaltılmış harekette Badge sözcüğü kadar geniş, Calendar\'ın okları da çok dar bir kartın içinde kalıyor.',
+        ),
+      },
+      {
         kind: 'new',
         page: 'installation',
         text: t(

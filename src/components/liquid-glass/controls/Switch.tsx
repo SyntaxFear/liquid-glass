@@ -220,7 +220,7 @@ export function Switch({
   return (
     <div ref={root} data-theme={theme} className={`inline-flex items-center gap-3 align-middle ${labelSide === 'left' ? 'flex-row-reverse' : ''}`}>
       {control}
-      <label htmlFor={id} className="relative flex cursor-pointer flex-col select-none peer-aria-disabled/box:cursor-not-allowed peer-aria-disabled/box:opacity-40">
+      <label htmlFor={id} className="relative flex min-w-0 wrap-anywhere cursor-pointer flex-col select-none peer-aria-disabled/box:cursor-not-allowed peer-aria-disabled/box:opacity-40">
         <span className={`text-[13px] font-medium ${INK}`}>{label}</span>
         {description && <span className={`text-[12px] ${QUIET}`}>{description}</span>}
       </label>
