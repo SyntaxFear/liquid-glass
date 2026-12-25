@@ -2,7 +2,7 @@
 
 // GlassBattery — how much charge is left, as the battery everybody knows.
 //
-//   <GlassBattery value={80} />                                          // 25 px, in a line of text or a row
+//   <GlassBattery value={80} />                                          // 25 px, at the end of a row  
 //   <GlassBattery size="md" value={64} charging label="Phone" />         // 44 px
 //   <GlassBattery size="lg" value={level * 100} charging={plugged} />    // 120 px, in a tube of clear glass
 //
@@ -17,7 +17,7 @@
 // Under reduced motion it takes its value at once. COPY VERBATIM. MIT, see LICENSE.
 
 import { Meter, MeterLabel, type NumberFormat } from '@ui-sdk/react/meter'
-import { useId, useRef, type HTMLAttributes, type ReactNode, type Ref } from 'react'
+import { useId, useRef, type HTMLAttributes, type ReactNode, type Ref, type SVGProps } from 'react'
 
 import { pressedLens, saturate, stepSpring, type Spring } from './controls/glass/physics'
 import { ControlCanvas, useGlassCanvas } from './controls/glass/useGlassCanvas'
@@ -97,13 +97,13 @@ function Plain({ size, glass, part, color, charging }: CellProps) {
   const room = roomOf(glass)
   const box = boxOf(size, glass)
   const long = reach(size, part) / s.w
-  const bolt = (props: Record<string, unknown>) => (
+  const bolt = ({ mark = '', ...props }: { mark?: string } & SVGProps<SVGPathElement>) => (
     <g transform={`translate(${room + s.w / 2} ${room + s.h / 2}) scale(${(s.h * BOLT_SIZE) / 21})`}>
-      <path d={BOLT} className={`transition-[scale] duration-[600ms] motion-reduce:transition-none ${charging ? 'scale-100' : 'scale-0'}`} style={{ transitionTimingFunction: SPRING }} {...props} />
+      <path d={BOLT} className={`transition-[scale] duration-[600ms] motion-reduce:transition-none ${charging ? 'scale-100' : 'scale-0'} ${mark}`} style={{ transitionTimingFunction: SPRING }} {...props} />
     </g>
   )
   return (
-    <svg aria-hidden="true" viewBox={`0 0 ${box.width} ${box.height}`} className={`pointer-events-none absolute inset-0 size-full ${INK}`}>
+    <svg aria-hidden="true" viewBox={`0 0 ${box.width} ${box.height}`} className="pointer-events-none absolute inset-0 size-full">
       <clipPath id={`${id}-body`}>
         <rect x={room} y={room} width={s.w} height={s.h} rx={s.radius} />
       </clipPath>
@@ -129,7 +129,8 @@ function Plain({ size, glass, part, color, charging }: CellProps) {
       </g>
       {/* (With no tube the knob stands by the body itself.) */}
       <Knob s={s} at={room + s.w + s.knob.gap} middle={box.height / 2} />
-      {bolt({ fill: 'currentColor' })}
+      {/* (Dark or light by the page, as the track under it.) */}
+      {bolt({ mark: 'fill-neutral-900 dark:fill-white' })}
     </svg>
   )
 }
