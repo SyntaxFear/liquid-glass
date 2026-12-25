@@ -448,7 +448,7 @@ export function GlassCitations({ sources, children }: { /** The pages. The first
   return (
     <GlassHoverCard delay={250}>
       <Cited.Provider value={sources}>{children}</Cited.Provider>
-      <GlassHoverCardContent className="w-80">
+      <GlassHoverCardContent side="top" className="w-80">
         {(source: GlassSource) => (
           <>
             <span className="flex items-center gap-2 text-[13px] leading-5">
