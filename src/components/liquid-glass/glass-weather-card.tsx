@@ -235,7 +235,8 @@ export function GlassWeatherCard({
           <p id={`${id}-place`} className="text-[15px] leading-5 font-semibold wrap-anywhere">
             {place}
           </p>
-          <p className="relative mt-1 text-[44px] leading-none font-light tracking-[-0.04em] whitespace-nowrap tabular-nums">
+          {/* (A large figure has air before it: it begins in line with the name.) */}
+          <p className="relative mt-1 text-[44px] ltr:-ms-[3px] leading-none font-light tracking-[-0.04em] whitespace-nowrap tabular-nums">
             {isNumber(temperature) ? (
               <>
                 <span aria-hidden>
