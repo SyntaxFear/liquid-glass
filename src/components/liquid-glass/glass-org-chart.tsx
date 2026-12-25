@@ -76,13 +76,16 @@ export type GlassOrgChartProps = {
 
 /** How wide a plate is where there is room, where there is little, and in an outline; and the least it can be (px). */
 const PLATES = { most: 184, least: 136, outline: 320, last: 96 }
-/** Between two side by side; from one level to the next; between two under each other, and to the first of them; and how far those stand in (px). */
-const GAP = { x: 16, y: 56, list: 10, first: 30, in: 28 }
+/** Between two side by side; from one level to the next; between two under each other, and to the first of them; how far those stand in; and under a disc that has nobody below it now (px). */
+const GAP = { x: 16, y: 56, list: 10, first: 30, in: 28, disc: 16 }
 /** A line's turn, and how far the lens reaches past a plate. */
 const ROUND = 10
 const OVER = 6
 /** So many who lead nobody stand side by side under the one at the top; more are a list. */
 const ROW = 4
+
+// kit-ok: a plate is no fill of the text's colour: under the pointer it has more of its own cover, as Kanban's cards.
+const LIT = 'hover:bg-white/80 dark:hover:bg-white/15 [[data-glass-tone=light]_&]:hover:bg-white/80 [[data-glass-tone=dark]_&]:hover:bg-white/15'
 
 const px = (v: number) => Math.round(v * 100) / 100
 type Look = { rows: number; plate: number; step: number }
@@ -326,13 +329,13 @@ export function GlassOrgChart({
         disabled={item.disabled}
         branch={!!children}
         aria-description={item.description}
-        style={over ? { marginInlineEnd: end ? (row ? 0 : -over) : row ? over : 0 } : undefined}
+        style={{ marginInlineEnd: over ? (end ? (row ? 0 : -over) : row ? over : 0) : undefined, marginBlockEnd: children && !isOpen ? GAP.disc : undefined }}
         className={`flex flex-col outline-none ${row ? 'items-center' : 'items-start'}`}
       >
         <div
           data-card={item.value}
           className={`group/card relative z-1 flex min-h-13 w-(--glass-org-plate) shrink-0 items-center gap-2.5 rounded-[14px] p-2.5 text-start select-none [-webkit-touch-callout:none] ${PLATE} ${INK} ${SHAPED} [[role=treeitem]:focus-visible>&]:outline-2 [[role=treeitem]:focus-visible>&]:outline-offset-2 [[role=treeitem]:focus-visible>&]:outline-[#3291FF] [[role=treeitem]:focus-visible>&]:outline-solid ${
-            item.disabled || disabled ? 'cursor-not-allowed opacity-40' : 'cursor-pointer hover:bg-white/80 dark:hover:bg-white/15 [[data-glass-tone=light]_&]:hover:bg-white/80 [[data-glass-tone=dark]_&]:hover:bg-white/15'
+            item.disabled || disabled ? 'cursor-not-allowed opacity-40' : `cursor-pointer ${LIT}`
           }`}
         >
           <GlassAvatar aria-hidden name={item.icon ? undefined : item.label} src={item.src} shape={item.icon ? 'rounded' : 'circle'}>
