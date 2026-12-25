@@ -374,6 +374,7 @@ function useSwipe(inside: RefObject<HTMLElement | null>, row: RefObject<HTMLElem
       { signal, passive: true },
     )
     box.addEventListener('pointermove', move, { signal, passive: true })
+    window.addEventListener('touchmove', (event) => drag?.moves && event.stopPropagation(), { signal, capture: true, passive: true })
     for (const end of ['pointerup', 'pointercancel'] as const) box.addEventListener(end, up, { signal, passive: true })
     box.addEventListener(
       'click',

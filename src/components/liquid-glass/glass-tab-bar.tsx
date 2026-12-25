@@ -470,6 +470,8 @@ function Bar<T extends string>({ items, value, surface, tint, blur, optics, live
   const column = `(100% - ${2 * ROW_IN}px) / ${items.length}`
   return (
     <TabsList
+      data-drawer-no-drag=""
+      data-carousel-no-drag=""
       ref={host}
       aria-label={label}
       data-glass-host=""

@@ -166,6 +166,8 @@ export function GlassRating({
 
   const rating = (
     <Rating
+      data-drawer-no-drag=""
+      data-carousel-no-drag=""
       {...rest}
       ref={row}
       value={given}
