@@ -16,7 +16,7 @@ const poster = `data:image/svg+xml,${encodeURIComponent(
 
 const vtt = (...lines: string[]) => `data:text/vtt,${encodeURIComponent(['WEBVTT', ...lines].join('\n\n'))}`
 const english = vtt('00:01.000 --> 00:04.500\nWe left Batumi a little after six.', '00:05.000 --> 00:08.000\nThe wind was with us,\nall the way along the coast.', '00:08.500 --> 00:11.500\nThat is Kobuleti, over there.')
-const turkish = vtt('00:01.000 --> 00:04.500\nBatum\'dan altıyı biraz geçe çıktık.', '00:05.000 --> 00:08.000\nRüzgâr kıyı boyunca\nhep arkamızdaydı.', '00:08.500 --> 00:11.500\nŞu karşıdaki Kobuleti.')
+const spanish = vtt('00:01.000 --> 00:04.500\nSalimos de Batumi poco después de las seis.', '00:05.000 --> 00:08.000\nEl viento nos acompañó\npor toda la costa.', '00:08.500 --> 00:11.500\nAquello de allí es Kobuleti.')
 
 // Play it: the lens in the middle runs out into the picture, and the pill bends the waves as they go by.
 // Move along the timeline for the time under the pointer; k, the arrows, m, c and f do the rest. Leave it
@@ -25,7 +25,7 @@ export default function Demo() {
   return (
     <GlassVideoPlayer src={boat} poster={poster} label="A boat on its way to Kobuleti" className="max-w-2xl">
       <track kind="captions" srcLang="en" label="English" src={english} />
-      <track kind="captions" srcLang="tr" label="Türkçe" src={turkish} />
+      <track kind="captions" srcLang="es" label="Español" src={spanish} />
     </GlassVideoPlayer>
   )
 }

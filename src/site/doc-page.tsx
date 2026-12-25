@@ -15,7 +15,7 @@ import { GitHubMark, Inline, Stage, column } from './chrome'
 import { CodeBlock, Commands, InstallCommand } from './code'
 import { markdownPath } from './doc-head'
 import { FrameworkRows, Frameworks } from './frameworks'
-import { REPO_URL, SITE_ORIGIN, localeParam, needsCommand, type Locale } from './i18n'
+import { REPO_URL, SITE_ORIGIN, needsCommand } from './config'
 import { DocLink, exactActive } from './links'
 import { pageNow, type Demo, type PageParts } from './pages'
 import { BadgePill, ComponentNews, WhatsNewCard } from './release'
@@ -64,18 +64,18 @@ function useRowInSight(pathname: string) {
   return list
 }
 
-export function DocsSidebar({ locale }: { locale: Locale }) {
+export function DocsSidebar() {
   const pathname = useLocation({ select: (l) => l.pathname })
   const onChangelog = /\/changelog\/?$/.test(pathname)
   const list = useRowInSight(pathname)
   const link = (p: NavPage) => {
     const active = !onChangelog && isCurrent(pathname, p.slug)
     return (
-      <DocLink key={p.slug} page={p} locale={locale} data-at={active || undefined} className={row(active)}>
-        <span className="truncate">{p.title[locale]}</span>
+      <DocLink key={p.slug} page={p} data-at={active || undefined} className={row(active)}>
+        <span className="truncate">{p.title}</span>
         {p.badge && (
           <span className="ml-auto">
-            <BadgePill locale={locale} kind={p.badge} />
+            <BadgePill kind={p.badge} />
           </span>
         )}
       </DocLink>
@@ -83,25 +83,25 @@ export function DocsSidebar({ locale }: { locale: Locale }) {
   }
   return (
     <aside className="sticky top-16 hidden h-[calc(100dvh-4rem)] w-[248px] shrink-0 flex-col py-8 pr-4 pl-4 lg:flex">
-      <nav ref={list} aria-label={UI[locale].nav.docs} className="flex min-h-0 flex-1 flex-col gap-7 overflow-y-auto overscroll-contain text-ui thin-bar">
-        <FrameworkRows locale={locale} />
-        <Group title={START.title[locale]}>{START.pages.map(link)}</Group>
+      <nav ref={list} aria-label={UI.nav.docs} className="flex min-h-0 flex-1 flex-col gap-7 overflow-y-auto overscroll-contain text-ui thin-bar">
+        <FrameworkRows />
+        <Group title={START.title}>{START.pages.map(link)}</Group>
         {KINDS.map((k, i) => (
-          <Group key={k.id} title={k.title[locale]}>
+          <Group key={k.id} title={k.title}>
             {k.pages.map(link)}
             {/* Held back: a name and "Soon", faint, and nothing to press. */}
             {i === KINDS.length - 1 &&
               SOON.map((p) => (
                 <p key={p.slug} className="flex h-8 items-center gap-2 pr-2 pl-3 text-faint">
-                  <span className="truncate">{p.title[locale]}</span>
-                  <span className="ml-auto text-micro">{UI[locale].docs.soon}</span>
+                  <span className="truncate">{p.title}</span>
+                  <span className="ml-auto text-micro">{UI.docs.soon}</span>
                 </p>
               ))}
           </Group>
         ))}
-        <Group title={UI[locale].docs.resources}>
-          <Link to="/{-$locale}/changelog" params={{ locale: localeParam(locale) }} activeOptions={exactActive} data-at={onChangelog || undefined} className={row(onChangelog)}>
-            {UI[locale].changelog.title}
+        <Group title={UI.docs.resources}>
+          <Link to="/changelog" activeOptions={exactActive} data-at={onChangelog || undefined} className={row(onChangelog)}>
+            {UI.changelog.title}
           </Link>
           <a href={`${SITE_ORIGIN}/llms.txt`} className={row(false)}>
             <span className="font-mono text-caption">llms.txt</span>
@@ -110,17 +110,17 @@ export function DocsSidebar({ locale }: { locale: Locale }) {
       </nav>
       <ScriptOnce>{TO_ROW}</ScriptOnce>
       <div className="pt-4">
-        <WhatsNewCard locale={locale} />
+        <WhatsNewCard />
       </div>
     </aside>
   )
 }
 
 /** Sidebar + page, the frame every docs page and the changelog share. */
-export function DocsShell({ locale, children }: { locale: Locale; children: ReactNode }) {
+export function DocsShell({ children }: { children: ReactNode }) {
   return (
     <div className={`${column} flex min-h-[calc(100dvh-4rem)] gap-10 px-4 sm:px-6 lg:pl-0 xl:gap-14`}>
-      <DocsSidebar locale={locale} />
+      <DocsSidebar />
       <main id="content" className="flex min-w-0 flex-1">{children}</main>
     </div>
   )
@@ -139,14 +139,14 @@ const quickSource = (source: string) => {
 }
 
 /** A live demo with a Preview / Code switch (shadcn Tabs). The code is the demo file itself (scripts/shown.ts). */
-export function Preview({ id, demo, locale, title, tempo: Tempo, className }: { id: string; demo?: Demo; locale: Locale; title?: string; tempo?: PageParts['tempo']; className?: string }) {
+export function Preview({ id, demo, title, tempo: Tempo, className }: { id: string; demo?: Demo; title?: string; tempo?: PageParts['tempo']; className?: string }) {
   if (!demo) throw new Error(`Unknown demo "${id}"`)
-  const frame = (quick: boolean, control?: ReactNode) => <PreviewFrame id={id} demo={demo} locale={locale} title={title} quick={quick} control={control} className={className} />
-  return Tempo ? <Tempo locale={locale}>{frame}</Tempo> : frame(false)
+  const frame = (quick: boolean, control?: ReactNode) => <PreviewFrame id={id} demo={demo} title={title} quick={quick} control={control} className={className} />
+  return Tempo ? <Tempo>{frame}</Tempo> : frame(false)
 }
 
-function PreviewFrame({ id, demo: { Component, source }, locale, title, quick, control, className = '' }: { id: string; demo: Demo; locale: Locale; title?: string; quick: boolean; control?: ReactNode; className?: string }) {
-  const t = UI[locale].code
+function PreviewFrame({ id, demo: { Component, source }, title, quick, control, className = '' }: { id: string; demo: Demo; title?: string; quick: boolean; control?: ReactNode; className?: string }) {
+  const t = UI.code
   return (
     <Tabs defaultValue="preview" className={cn('overflow-hidden rounded-2xl border border-border bg-background', className)}>
       <div className="flex h-11 items-center gap-1 border-b border-border px-2">
@@ -165,40 +165,40 @@ function PreviewFrame({ id, demo: { Component, source }, locale, title, quick, c
         </Stage>
       </TabsContent>
       <TabsContent value="code">
-        <CodeBlock code={quick ? quickSource(source) : source} locale={locale} bare />
+        <CodeBlock code={quick ? quickSource(source) : source} bare />
       </TabsContent>
     </Tabs>
   )
 }
 
-function Install({ item, needs, more, locale }: Omit<Extract<SiteBlock, { type: 'install' }>, 'type'> & { locale: Locale }) {
-  const t = UI[locale].docs
+function Install({ item, needs, more }: Omit<Extract<SiteBlock, { type: 'install' }>, 'type'> & {}) {
+  const t = UI.docs
   const manual = pageBySlug('installation')!
   return (
     <div className="flex flex-col gap-3">
-      <InstallCommand item={item} locale={locale} />
+      <InstallCommand item={item} />
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-ui text-muted-foreground">
         <Badge size="lg" className="font-mono">
           {needs ? '@ui-sdk/core · @ui-sdk/react' : t.noDeps}
         </Badge>
         {item !== 'liquid-glass' && (
-          <DocLink page={manual} locale={locale} className="underline-offset-4 hover:text-foreground hover:underline">
+          <DocLink page={manual} className="underline-offset-4 hover:text-foreground hover:underline">
             {t.manualLink} →
           </DocLink>
         )}
       </div>
       {more && (
         <div className="flex flex-col gap-3 pt-2">
-          <p className="text-ui text-muted-foreground">{UI[locale].code.pageNeeds(more.names)}</p>
-          <Commands of={(pm) => needsCommand(more, pm)} locale={locale} />
+          <p className="text-ui text-muted-foreground">{UI.code.pageNeeds(more.names)}</p>
+          <Commands of={(pm) => needsCommand(more, pm)} />
         </div>
       )}
     </div>
   )
 }
 
-function When({ use, avoid, locale }: { use: string[]; avoid: string[]; locale: Locale }) {
-  const t = UI[locale].docs
+function When({ use, avoid }: { use: string[]; avoid: string[] }) {
+  const t = UI.docs
   const column = (title: string, items: string[], good: boolean) => (
     <div className="flex flex-col gap-3 bg-background p-5">
       <p className="text-ui font-medium text-foreground">{title}</p>
@@ -222,8 +222,8 @@ function When({ use, avoid, locale }: { use: string[]; avoid: string[]; locale: 
   )
 }
 
-export function PropsTable({ rows, locale }: { rows: SiteRow[]; locale: Locale }) {
-  const t = UI[locale].docs
+export function PropsTable({ rows }: { rows: SiteRow[] }) {
+  const t = UI.docs
   return (
     <Table className="min-w-[560px]">
       <TableHeader>
@@ -254,7 +254,7 @@ export function PropsTable({ rows, locale }: { rows: SiteRow[]; locale: Locale }
 
 const h2 = 'scroll-mt-24 pt-10 text-title font-semibold tracking-[-0.02em] text-foreground'
 
-function BlockView({ block, demos, parts, locale }: { block: SiteBlock; demos: Record<string, Demo>; parts: PageParts; locale: Locale }) {
+function BlockView({ block, demos, parts }: { block: SiteBlock; demos: Record<string, Demo>; parts: PageParts }) {
   switch (block.type) {
     case 'p':
       return (
@@ -288,64 +288,64 @@ function BlockView({ block, demos, parts, locale }: { block: SiteBlock; demos: R
       return (
         <figure className="flex flex-col gap-3">
           {block.title && <figcaption className="text-body-sm font-medium text-foreground">{block.title}</figcaption>}
-          <Preview id={block.id} demo={demos[block.id]} locale={locale} title={block.title} />
+          <Preview id={block.id} demo={demos[block.id]} title={block.title} />
         </figure>
       )
     case 'code':
-      return <CodeBlock code={block.code} title={block.title} locale={locale} />
+      return <CodeBlock code={block.code} title={block.title} />
     case 'install':
       return (
         <>
           <h2 id="installation" className={h2}>
-            {UI[locale].docs.install}
+            {UI.docs.install}
           </h2>
-          <Install item={block.item} needs={block.needs} more={block.more} locale={locale} />
+          <Install item={block.item} needs={block.needs} more={block.more} />
         </>
       )
     case 'prompt':
       return (
         <>
           <h2 id="prompt" className={h2}>
-            {UI[locale].docs.prompt}
+            {UI.docs.prompt}
           </h2>
-          {parts.prompt && <parts.prompt locale={locale} code={block.code} />}
+          {parts.prompt && <parts.prompt code={block.code} />}
         </>
       )
     case 'when':
-      return <When use={block.use} avoid={block.avoid} locale={locale} />
+      return <When use={block.use} avoid={block.avoid} />
     case 'props':
-      return <PropsTable rows={block.rows} locale={locale} />
+      return <PropsTable rows={block.rows} />
     case 'index':
-      return parts.index ? <parts.index locale={locale} kinds={block.kinds} /> : null
+      return parts.index ? <parts.index kinds={block.kinds} /> : null
     case 'all':
     case 'link': {
       const page = pageBySlug(block.type === 'link' ? block.page : 'components')!
       return (
         <p className="text-body">
-          <DocLink page={page} locale={locale} className="group inline-flex items-center gap-1 text-foreground">
-            {page.title[locale]}
+          <DocLink page={page} className="group inline-flex items-center gap-1 text-foreground">
+            {page.title}
             <HugeiconsIcon icon={ArrowRight02Icon} aria-hidden className="size-4 motion-safe:transition-transform motion-safe:duration-150 motion-safe:group-hover:translate-x-0.5" />
           </DocLink>
         </p>
       )
     }
     case 'frameworks':
-      return <Frameworks locale={locale} />
+      return <Frameworks />
     case 'playground':
-      return parts.playground ? <parts.playground locale={locale} /> : null
+      return parts.playground ? <parts.playground /> : null
   }
 }
 
 // ── Table of contents ──
 
-function tocOf(page: SitePage, locale: Locale) {
+function tocOf(page: SitePage) {
   return page.blocks.flatMap((b) =>
     b.type === 'h'
       ? [{ id: b.id, label: b.text }]
       : b.type === 'install'
-        ? [{ id: 'installation', label: UI[locale].docs.install }]
+        ? [{ id: 'installation', label: UI.docs.install }]
         : b.type === 'prompt'
-          ? [{ id: 'prompt', label: UI[locale].docs.prompt }]
+          ? [{ id: 'prompt', label: UI.docs.prompt }]
         : b.type === 'index'
           ? b.kinds.map((k) => ({ id: k.id, label: k.title }))
           : [],
@@ -357,7 +357,7 @@ function tocOf(page: SitePage, locale: Locale) {
 export const besideToc = 'flex min-w-0 flex-1 gap-12 xl:grid xl:grid-cols-[minmax(0,1fr)_200px]'
 
 /** "On this page": one marker slides along the rail to the section in view. */
-export function Toc({ items, locale }: { items: { id: string; label: string }[]; locale: Locale }) {
+export function Toc({ items }: { items: { id: string; label: string }[] }) {
   const [active, setActive] = useState<string | null>(null)
   const [mark, setMark] = useState<{ y: number; h: number } | null>(null)
   const list = useRef<HTMLUListElement>(null)
@@ -383,7 +383,7 @@ export function Toc({ items, locale }: { items: { id: string; label: string }[];
     setMark(a ? { y: a.offsetTop, h: a.offsetHeight } : null)
   }, [active, items])
   if (items.length < 2) return null
-  const t = UI[locale].docs
+  const t = UI.docs
   return (
     // No taller than the screen under the header: a long list (the changelog's releases) scrolls inside it. The 4px at each side keep the focus ring clear of that clip.
     <aside className="sticky top-16 -mx-1 hidden h-fit max-h-[calc(100dvh-4rem)] thin-bar w-[208px] shrink-0 overflow-y-auto overscroll-contain px-1 py-10 md:py-14 xl:block">
@@ -422,11 +422,11 @@ export function Toc({ items, locale }: { items: { id: string; label: string }[];
 const meta = 'text-muted-foreground hover:text-foreground'
 
 /** Copies the page's Markdown (the same file agents read) to the clipboard. */
-function CopyPage({ page, locale }: { page: SitePage; locale: Locale }) {
-  const t = UI[locale].docs
+function CopyPage({ page }: { page: SitePage }) {
+  const t = UI.docs
   const [done, setDone] = useState(false)
   const copy = async () => {
-    const text = fetch(markdownPath(page.slug, locale)).then((r) => (r.ok ? r.text() : Promise.reject(new Error(String(r.status)))))
+    const text = fetch(markdownPath(page.slug)).then((r) => (r.ok ? r.text() : Promise.reject(new Error(String(r.status)))))
     try {
       // A ClipboardItem with a pending blob keeps the click's permission across the fetch (Safari).
       await navigator.clipboard.write([new ClipboardItem({ 'text/plain': text.then((s) => new Blob([s], { type: 'text/plain' })) })])
@@ -456,13 +456,13 @@ function CopyPage({ page, locale }: { page: SitePage; locale: Locale }) {
   )
 }
 
-export function DocArticle({ slug, locale }: { slug: string; locale: Locale }) {
-  const { page, demos, parts } = pageNow(slug, locale)!
-  const t = UI[locale].docs
+export function DocArticle({ slug }: { slug: string }) {
+  const { page, demos, parts } = pageNow(slug)!
+  const t = UI.docs
   const i = PAGES.findIndex((p) => p.slug === slug)
   const prev = PAGES[i - 1]
   const next = PAGES[i + 1]
-  const toc = useMemo(() => tocOf(page, locale), [page, locale])
+  const toc = useMemo(() => tocOf(page), [page])
   const badge = PAGES[i].badge
   return (
     <div className={toc.length > 1 ? besideToc : 'flex min-w-0 flex-1 gap-12'}>
@@ -475,14 +475,14 @@ export function DocArticle({ slug, locale }: { slug: string; locale: Locale }) {
             <div className="flex items-center gap-1.5">
               {prev && (
                 <Button asChild variant="outline" size="icon-sm" className={meta}>
-                  <DocLink page={prev} locale={locale} aria-label={`${t.prev}: ${prev.title[locale]}`}>
+                  <DocLink page={prev} aria-label={`${t.prev}: ${prev.title}`}>
                     <HugeiconsIcon icon={ArrowLeft02Icon} aria-hidden />
                   </DocLink>
                 </Button>
               )}
               {next && (
                 <Button asChild variant="outline" size="icon-sm" className={meta}>
-                  <DocLink page={next} locale={locale} aria-label={`${t.next}: ${next.title[locale]}`}>
+                  <DocLink page={next} aria-label={`${t.next}: ${next.title}`}>
                     <HugeiconsIcon icon={ArrowRight02Icon} aria-hidden />
                   </DocLink>
                 </Button>
@@ -491,13 +491,13 @@ export function DocArticle({ slug, locale }: { slug: string; locale: Locale }) {
           </div>
           <h1 className="flex flex-wrap items-center gap-3 font-display text-[40px] leading-[1.05] tracking-[-0.01em] text-foreground">
             {page.title}
-            {badge && <BadgePill locale={locale} kind={badge} />}
+            {badge && <BadgePill kind={badge} />}
           </h1>
           <p className="max-w-[60ch] text-lead text-muted-foreground">{page.description}</p>
           <div className="flex flex-wrap gap-2 pt-1">
-            <CopyPage page={page} locale={locale} />
+            <CopyPage page={page} />
             <Button asChild variant="outline" size="xs" className={meta}>
-              <a href={markdownPath(slug, locale)}>
+              <a href={markdownPath(slug)}>
                 <HugeiconsIcon icon={FileTextIcon} aria-hidden />
                 {t.markdown}
               </a>
@@ -513,35 +513,35 @@ export function DocArticle({ slug, locale }: { slug: string; locale: Locale }) {
             )}
           </div>
         </header>
-        <ComponentNews slug={slug} news={page.news} locale={locale} />
-        {page.hero && <Preview key={page.hero} id={page.hero} demo={demos[page.hero]} locale={locale} tempo={parts.tempo} />}
+        <ComponentNews slug={slug} news={page.news} />
+        {page.hero && <Preview key={page.hero} id={page.hero} demo={demos[page.hero]} tempo={parts.tempo} />}
         {page.blocks.map((b, k) => (
-          <BlockView key={k} block={b} demos={demos} parts={parts} locale={locale} />
+          <BlockView key={k} block={b} demos={demos} parts={parts} />
         ))}
         <nav aria-label={t.pagination} className="mt-10 grid grid-cols-2 gap-3 text-ui">
           {prev ? (
-            <DocLink page={prev} locale={locale} className="flex flex-col gap-1 rounded-xl border border-border p-4 transition-colors hover:bg-muted">
+            <DocLink page={prev} className="flex flex-col gap-1 rounded-xl border border-border p-4 transition-colors hover:bg-muted">
               <span className="flex items-center gap-1 text-muted-foreground">
                 <HugeiconsIcon icon={ArrowLeft02Icon} aria-hidden className="size-3.5" />
                 {t.prev}
               </span>
-              <span className="font-medium text-foreground">{prev.title[locale]}</span>
+              <span className="font-medium text-foreground">{prev.title}</span>
             </DocLink>
           ) : (
             <span />
           )}
           {next && (
-            <DocLink page={next} locale={locale} className="flex flex-col items-end gap-1 rounded-xl border border-border p-4 text-right transition-colors hover:bg-muted">
+            <DocLink page={next} className="flex flex-col items-end gap-1 rounded-xl border border-border p-4 text-right transition-colors hover:bg-muted">
               <span className="flex items-center gap-1 text-muted-foreground">
                 {t.next}
                 <HugeiconsIcon icon={ArrowRight02Icon} aria-hidden className="size-3.5" />
               </span>
-              <span className="font-medium text-foreground">{next.title[locale]}</span>
+              <span className="font-medium text-foreground">{next.title}</span>
             </DocLink>
           )}
         </nav>
       </article>
-      <Toc items={toc} locale={locale} />
+      <Toc items={toc} />
     </div>
   )
 }

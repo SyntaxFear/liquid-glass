@@ -1,14 +1,14 @@
-// The docs as modules, a page at a time. content.ts holds every text in both languages and the
+// The docs as modules, a page at a time. content.ts holds every text and the
 // demos import the whole kit: together they were most of what every page loaded, the landing page
 // too. So the site never imports content.ts. This plugin reads it while the site is built and
 // serves its parts (made in src/docs/site-data.ts):
-//   virtual:docs/nav                     names and links: what every page has in its menus
-//   virtual:docs/page/<locale>/<slug>    one page in one language, with its demos and their source
-//   virtual:docs/releases/<locale>       the changelog
-//   virtual:docs/table/<locale>          where the two above are
-//   virtual:docs/prompt/<locale>/<slug>  the prompt of a component for a coding agent (`prompt`), and what it asks for (`task`)
-//   virtual:docs/entries                 how to get at the table: it is long, and the landing page needs it only once a link is reached for
-//   virtual:docs/tiles                   the demo of each component, for the page of all of them
+//   virtual:docs/nav            names and links: what every page has in its menus
+//   virtual:docs/page/<slug>    one page, with its demos and their source
+//   virtual:docs/releases       the changelog
+//   virtual:docs/table          where the two above are
+//   virtual:docs/prompt/<slug>  the prompt of a component for a coding agent (`prompt`), and what it asks for (`task`)
+//   virtual:docs/entries        how to get at the table: it is long, and the landing page needs it only once a link is reached for
+//   virtual:docs/tiles          the demo of each component, for the page of all of them
 // In the browser entries, table and tiles are lazy imports. On the server they are all there: nothing is
 // waited for while a page is rendered, and there is no import() that Rolldown could cut the server
 // bundle at (it once made a circle of chunks out of one: "__exportAll is not a function").
@@ -18,14 +18,13 @@ import type { Plugin } from 'vite'
 
 import { shownDemo } from './shown'
 import { SLUGS, demosOf, heroes, navData, sitePage, sitePrompt, siteReleases } from '../src/docs/site-data'
-import { LOCALES, type Locale } from '../src/site/i18n'
 
 const ROOT = join(import.meta.dirname, '..')
 const NAME = 'virtual:docs/'
 const json = (v: unknown) => JSON.stringify(v)
 const demo = (id: string) => join(ROOT, `src/docs/demos/${id}.tsx`)
 
-const entriesOf = (l: Locale) => [...SLUGS.map((s) => [s, `${NAME}page/${l}/${s}`]), ['changelog', `${NAME}releases/${l}`]]
+const ENTRIES = [...SLUGS.map((s) => [s, `${NAME}page/${s}`]), ['changelog', `${NAME}releases`]]
 
 /** Blocks that bring a component of the site along: only the pages that have them load it. */
 const PARTS: Record<string, [file: string, name: string]> = {
@@ -35,8 +34,8 @@ const PARTS: Record<string, [file: string, name: string]> = {
   prompt: ['src/site/agent-prompt.tsx', 'AgentPrompt'],
 }
 
-function pageModule(slug: string, locale: Locale) {
-  const page = sitePage(slug, locale)
+function pageModule(slug: string) {
+  const page = sitePage(slug)
   const demos = demosOf(page)
   const parts = [...new Set([...page.blocks.map((b) => b.type as string), ...(page.tempo ? ['tempo'] : [])])].filter((t) => t in PARTS)
   return [
@@ -63,23 +62,23 @@ export function docsData(): Plugin {
     resolveId: (id) => (id.startsWith(NAME) ? `\0${id}` : undefined),
     load(id) {
       if (!id.startsWith(`\0${NAME}`)) return
-      const [what, locale, slug] = id.slice(NAME.length + 1).split('/')
+      const [what, slug] = id.slice(NAME.length + 1).split('/')
       const browser = this.environment.name === 'client'
       switch (what) {
         case 'nav':
           return `export default ${json(navData())}`
         case 'page':
           // (Its code stands in the module as text: written anew, it is served anew.)
-          for (const id of demosOf(sitePage(slug, locale as Locale))) this.addWatchFile(demo(id))
-          return pageModule(slug, locale as Locale)
+          for (const id of demosOf(sitePage(slug))) this.addWatchFile(demo(id))
+          return pageModule(slug)
         case 'prompt':
-          return Object.entries(sitePrompt(slug, locale as Locale)).map(([k, v]) => `export const ${k} = ${json(v)}`).join('\n')
+          return Object.entries(sitePrompt(slug)).map(([k, v]) => `export const ${k} = ${json(v)}`).join('\n')
         case 'releases':
-          return `export const releases = ${json(siteReleases(locale as Locale))}`
+          return `export const releases = ${json(siteReleases())}`
         case 'table':
-          return table('entries', entriesOf(locale as Locale), browser)
+          return table('entries', ENTRIES, browser)
         case 'entries':
-          return `${table('table', LOCALES.map((l) => [l, `${NAME}table/${l}`]), browser)}\nexport const files = ${json(browser ? {} : files)}`
+          return `${browser ? `export const table = () => import(${json(`${NAME}table`)})` : `import * as table from ${json(`${NAME}table`)}\nexport { table }`}\nexport const files = ${json(browser ? {} : files)}`
         case 'tiles':
           return table('tiles', Object.entries(heroes()).map(([s, id]) => [s, demo(id)]), browser)
       }
@@ -104,7 +103,7 @@ export function docsData(): Plugin {
         const route = /[\\/]src[\\/]routes[\\/](.+)\.tsx\?tsr-split=component/.exec(m)
         if (route) files[`route/${route[1].replaceAll('\\', '/')}`] = [...reach(c.fileName, new Set())].map((f) => `/${f}`)
       }
-      for (const l of LOCALES) for (const [slug, id] of entriesOf(l)) files[`${l}/${slug}`] = [...reach(fileOf(id), reach(fileOf(`${NAME}table/${l}`), new Set()))].map((f) => `/${f}`)
+      for (const [slug, id] of ENTRIES) files[slug] = [...reach(fileOf(id), reach(fileOf(`${NAME}table`), new Set()))].map((f) => `/${f}`)
     },
   }
 }

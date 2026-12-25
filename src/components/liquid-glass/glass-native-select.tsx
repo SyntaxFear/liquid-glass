@@ -7,7 +7,7 @@
 //
 //   <GlassNativeSelect aria-label="Country" name="country" defaultValue="ge">
 //     <option value="ge">Georgia</option>
-//     <option value="tr">Türkiye</option>
+//     <option value="pt">Portugal</option>
 //   </GlassNativeSelect>
 //   <GlassNativeSelect aria-label="City" placeholder="Choose a city" options={cities} onValueChange={setCity} />
 //   <GlassNativeSelect aria-label="Role" variant="soft" size="sm" options={roles} />   // one in every row of a table

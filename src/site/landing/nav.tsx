@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react'
 import { GlassNavbar, GlassNavbarAction, GlassNavbarActions, GlassNavbarBrand, GlassNavbarLink, GlassNavbarLinks } from '@/components/liquid-glass/glass-navbar'
 
 import { GitHubMark } from '../chrome'
-import { REPO_URL, localeParam, type Locale } from '../i18n'
+import { REPO_URL } from '../config'
 import { exactActive } from '../links'
 import { turnTheme, useTheme, warmTheme } from '../theme'
 import { UI } from '../ui'
@@ -38,17 +38,16 @@ function useOverDark() {
 }
 
 /** The landing page's bar: the kit's own Navbar, over the picture. */
-export function LandingNav({ locale }: { locale: Locale }) {
-  const t = LANDING[locale].nav
-  const p = { locale: localeParam(locale) }
+export function LandingNav() {
+  const t = LANDING.nav
   const [theme] = useTheme()
   const dark = useOverDark()
   return (
     // (No box of its own: a ground for the glass to take its tone from.)
     <div data-theme={dark ? 'dark' : undefined} className="contents bg-background">
-      <GlassNavbar className="fixed z-[41] max-w-[60rem] text-foreground" skipTo="#content" skipLabel={UI[locale].nav.skip}>
+      <GlassNavbar className="fixed z-[41] max-w-[60rem] text-foreground" skipTo="#content" skipLabel={UI.nav.skip}>
         <GlassNavbarBrand asChild>
-          <Link to="/{-$locale}" params={p} activeOptions={exactActive}>
+          <Link to="/" activeOptions={exactActive}>
             {SITE_NAME}
           </Link>
         </GlassNavbarBrand>
@@ -57,7 +56,7 @@ export function LandingNav({ locale }: { locale: Locale }) {
           <GlassNavbarLink href="#agents">{t.agents}</GlassNavbarLink>
           <GlassNavbarLink href="#start">{t.start}</GlassNavbarLink>
           <GlassNavbarLink asChild>
-            <Link to="/{-$locale}/docs" params={p} activeOptions={exactActive}>
+            <Link to="/docs" activeOptions={exactActive}>
               {t.docs}
             </Link>
           </GlassNavbarLink>

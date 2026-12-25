@@ -1,4 +1,3 @@
-import type { L } from '../site/i18n'
 
 /**
  * The components by kind: the one place that says which kinds there are, what they are called,
@@ -7,20 +6,20 @@ import type { L } from '../site/i18n'
  * table (scripts/ai-files.ts) or the pages in content.ts say something else.
  * A new component goes into one of these, beside what one would look at with it.
  */
-export const KINDS: { id: string; title: L; pages: string[] }[] = [
+export const KINDS: { id: string; title: string; pages: string[] }[] = [
   {
     id: 'buttons',
-    title: { en: 'Buttons and tools', tr: 'Butonlar ve araçlar' },
+    title: 'Buttons and tools',
     pages: ['button', 'action-button', 'slide-to-confirm', 'button-group', 'toggle', 'toggle-group', 'split-button', 'copy-button', 'floating-action-button', 'toolbar', 'action-bar'],
   },
   {
     id: 'navigation',
-    title: { en: 'Finding one\'s way', tr: 'Gezinme' },
+    title: 'Finding one\'s way',
     pages: ['navbar', 'navigation-menu', 'sidebar', 'tab-bar', 'tabs', 'breadcrumb', 'table-of-contents', 'pagination', 'stepper', 'command', 'search'],
   },
   {
     id: 'forms',
-    title: { en: 'Forms and fields', tr: 'Formlar ve alanlar' },
+    title: 'Forms and fields',
     pages: [
       'form', 'field', 'input', 'input-group', 'textarea', 'number-input', 'password-input', 'phone-input', 'otp-input', 'tags-input', 'editable-text', 'rich-text-editor', 'file-upload',
       'image-cropper', 'signature-pad',
@@ -28,32 +27,32 @@ export const KINDS: { id: string; title: L; pages: string[] }[] = [
   },
   {
     id: 'choosing',
-    title: { en: 'Choosing', tr: 'Seçim' },
+    title: 'Choosing',
     pages: ['switch', 'checkbox', 'radio-group', 'choice-card', 'select', 'native-select', 'combobox', 'multi-select', 'listbox', 'tree-view', 'slider', 'knob', 'color-picker', 'rating', 'emoji-picker'],
   },
   {
     id: 'dates',
-    title: { en: 'Dates and times', tr: 'Tarih ve saat' },
+    title: 'Dates and times',
     pages: ['calendar', 'date-picker', 'date-range-picker', 'time-picker', 'date-reel', 'event-calendar'],
   },
   {
     id: 'overlays',
-    title: { en: 'What opens', tr: 'Açılanlar' },
+    title: 'What opens',
     pages: ['dropdown-menu', 'menu', 'context-menu', 'menubar', 'popover', 'tooltip', 'hover-card', 'popconfirm', 'dialog', 'sheet', 'floating-window', 'lightbox', 'tour'],
   },
   {
     id: 'news',
-    title: { en: 'News and waiting', tr: 'Bildirim ve bekleme' },
+    title: 'News and waiting',
     pages: ['toast', 'alert', 'banner', 'empty-state', 'progress', 'progress-circle', 'top-loading-bar', 'spinner', 'skeleton', 'status-dot', 'badge'],
   },
   {
     id: 'lists',
-    title: { en: 'Lists and figures', tr: 'Listeler ve sayılar' },
+    title: 'Lists and figures',
     pages: ['table', 'data-table', 'filters', 'item', 'description-list', 'timeline', 'sortable-list', 'kanban', 'chart', 'stat', 'number-ticker'],
   },
   {
     id: 'content',
-    title: { en: 'Content and layout', tr: 'İçerik ve düzen' },
+    title: 'Content and layout',
     pages: [
       'card', 'avatar', 'avatar-group', 'chip', 'kbd', 'separator', 'typography', 'code-block', 'qr-code', 'marquee', 'accordion', 'collapsible', 'scroll-area', 'resizable-panels', 'aspect-ratio',
       'compare-slider', 'sweep',
@@ -61,7 +60,7 @@ export const KINDS: { id: string; title: L; pages: string[] }[] = [
   },
   {
     id: 'media',
-    title: { en: 'Media and conversation', tr: 'Medya ve sohbet' },
+    title: 'Media and conversation',
     pages: ['video-player', 'audio-player', 'voice-input', 'message-scroller', 'message', 'marker', 'attachment', 'prompt-input', 'questionnaire', 'trace'],
   },
 ]

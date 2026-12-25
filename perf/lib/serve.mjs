@@ -18,7 +18,7 @@ const file = (p) => {
 }
 createServer((req, res) => {
   const url = decodeURIComponent(new URL(req.url, 'http://x').pathname)
-  // (/tr/ is tr.html, as the host serves it.)
+  // (/docs/ is docs.html, as the host serves it.)
   const base = path.join(root, path.normalize(url).replace(/^(\.\.[/\\])+/, '').replace(/(.)\/$/, '$1'))
   const found = file(base) ?? file(`${base}.html`) ?? file(path.join(base, 'index.html')) ?? file(path.join(root, '404.html'))
   res.writeHead(found && !found.endsWith('404.html') ? 200 : 404, { 'content-type': TYPES[path.extname(found ?? '')] ?? 'application/octet-stream', 'cache-control': 'no-cache' })

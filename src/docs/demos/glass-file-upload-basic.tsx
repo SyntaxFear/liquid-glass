@@ -32,5 +32,5 @@ const send = (file: File, { signal, onProgress }: { signal: AbortSignal; onProgr
 // there; × stops a file or takes it away, and Retry sends one that failed again.
 // Press the well for the browser's own picker, or paste a picture while the focus is in it.
 export default function Demo() {
-  return <GlassFileUpload multiple accept="image/*,.pdf,.xlsx,.csv" maxSize={10_000_000} hint="Pictures, PDF and tables, up to 10 MB" upload={send} defaultValue={papers} locale="en" />
+  return <GlassFileUpload multiple accept="image/*,.pdf,.xlsx,.csv" maxSize={10_000_000} hint="Pictures, PDF and tables, up to 10 MB" upload={send} defaultValue={papers} />
 }
