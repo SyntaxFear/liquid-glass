@@ -15,3 +15,5 @@ Subjects
 3. A whole light site on a desktop with real glass, and the same on a phone: opens over glass (Hover Card, Tooltip, Menu, Popover, Select) seen while they are open, long pages, sticky bars.
 4. Props as the docs promise: what a props row says and has no effect; video and toast claims; every controlled value whose parent answers late, refuses, or gives null.
 5. Speed and life in an app: typing in long forms, a hundred rows with controls, opening and closing two hundred times, navigation away in the middle of anything, StrictMode, contexts lost, memory.
+
+(In the first half hour the full check still runs beside you: read more than you run, and do not judge speed by what you measure then.)
