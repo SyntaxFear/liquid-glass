@@ -17,7 +17,7 @@ Places on a plan, pressed. Choice Cards and Radio Group pick from a list; here w
 | a taken one | the ground of an off control and Glyph's cross, in `QUIET` |
 | tiers | `TONE`, as on Badge |
 | press, focus, one too many | `PRESS`, `FOCUS`, `INPUT_SHAKE` |
-| one stop for Tab, and the arrow keys | `useRoving`, with up and down of its own |
+| one stop for Tab, and the arrow keys | its own: as `useRoving`, but in four directions, and it begins with a seat that is not taken |
 | wider than its room | `GlassScrollBar`, as in Table |
 | late, refusing parents; the form | `useAsked` in `glass-asked.ts` |
 
@@ -113,7 +113,7 @@ Open, and decided: the plan does not turn round in right to left, for a hall doe
       {
         type: 'list',
         items: [
-          'Tab stops once. The arrow keys go in all four directions, past aisles and taken seats; Home and End to the ends of a row, with Ctrl to the first and the last seat. Space or Enter picks.',
+          'Tab stops once: first at a seat that is picked, or else at a free one. The arrow keys go in all four directions, past aisles and taken seats; Home and End to the ends of a row, with Ctrl to the first and the last seat. Space or Enter picks.',
           'Each seat is a checkbox with its row, its number, its tier, its price and whether it is taken: “B 4, Balcony $32”.',
           'A seat too many, and a picked seat that somebody else got, are said by themselves.',
           'Name the whole with an `aria-label` or a GlassField. A taken seat has a cross as well as another colour.',
@@ -140,7 +140,7 @@ seat map|seating chart|seat selector|cinema seats|seatmap|seating plan|table pic
 ## imports
 | `GlassSeatPicker` | `glass-seat-picker` | `rows`, `value`, `defaultValue`, `onValueChange`, `taken`, `max`, `tiers`, `stage`, `legend`, `size`, `readOnly` |
 ## agents
-- `glass-seat-picker.tsx` (reserve): hand-written, without glass, for there can be hundreds: put it on a card or a panel. Seats are `role="checkbox"` buttons in rows that stay `dir="ltr"`. `useRoving` gives the one Tab stop; the four arrows are its own, heard in the capture phase, up and down to the nearest seat by its place. Seats are memoised, so a press draws two. A picked seat that turns up in `taken` is let go, said and told to `onValueChange`, but not in `readOnly`. Values go through `useAsked` (`glass-asked.ts`).
+- `glass-seat-picker.tsx` (reserve): hand-written, without glass, for there can be hundreds: put it on a card or a panel. Seats are `role="checkbox"` buttons in rows that stay `dir="ltr"`. The one Tab stop and the four arrows are its own (`useRoving` begins with the first, which may be taken): the seat that was left, else the first picked, else the first free; up and down to the nearest seat by its place. Seats are memoised, so a press draws two. A picked seat that turns up in `taken` is let go, said and told to `onValueChange`, but not in `readOnly`. Values go through `useAsked` (`glass-asked.ts`).
 ## index
 export { GlassSeatPicker, type GlassSeat, type GlassSeatPickerProps, type GlassSeatPickerSize, type GlassSeatRow, type GlassSeatTier } from './glass-seat-picker'
 ## shared

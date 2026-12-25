@@ -106,7 +106,7 @@ export const OnCards = () => (
     {['#0a8f43', '#d0212b', '#ffffff', '#000000'].map((background) => (
       <div key={background} style={{ background }} className="p-6">
         <GlassCard className="p-5">
-          <GlassSeatPicker aria-label={background} rows={ROWS} taken={['A2', 'B4']} defaultValue={['B3']} tiers={TIERS} />
+          <GlassSeatPicker aria-label={background} rows={[...ROWS.slice(0, 2), { label: 'C', seats: ['near', 'box', null, 'side', 'far'].map((tier) => tier && { id: `C${tier}`, label: '9', tier }) }]} taken={['A2', 'B4']} defaultValue={['B3']} tiers={[...TIERS, { id: 'box', label: 'Box', price: '$90', tone: 'red' }, { id: 'side', label: 'Side', tone: 'green' }]} />
         </GlassCard>
       </div>
     ))}
