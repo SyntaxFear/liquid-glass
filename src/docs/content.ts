@@ -15638,6 +15638,20 @@ const EVERY_RELEASE: Release[] = [
           'Başka bir kütüphanenin Select\'i ya da menüsü bir Dialog\'un, Sheet\'in ya da Popover\'ın arkasında değil üstünde nasıl açılır ve jsdom\'daki bir testin neye ihtiyacı var.',
         ),
       },
+      {
+        kind: 'fixed',
+        text: t(
+          'The labels of Switch, Checkbox, Radio Group and Field keep their words whole beside a wide neighbour. A Progress, a video or a table has its width in a Message, an Alert and an Accordion item. A soft button takes the hover colour of your class, a link in a dialog\'s footer stays a link, and `null` leaves a Checkbox unticked.',
+          'Switch, Checkbox, Radio Group ve Field etiketleri geniş bir komşunun yanında sözcüklerini bölmüyor. Progress, video ve tablo; Message, Alert ve Accordion öğesinin içinde genişliğini koruyor. Yumuşak düğme, sınıfınızdaki hover rengini alıyor; iletişim kutusunun altındaki bağlantı bağlantı olarak kalıyor; `null`, Checkbox\'ı işaretsiz bırakıyor.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        text: t(
+          'A time typed on a 12-hour clock stays the same when the page turns to a language with 24 hours, in Time Picker, Date Picker and Date Reel. A pen scrolls the page from a card, an event or a row, as a finger does. An Action Button behind an open dialog no longer takes the focus.',
+          '12 saatlik düzende yazılan bir saat, sayfa 24 saatlik bir dile geçince Time Picker, Date Picker ve Date Reel\'de aynı kalıyor. Kalem de parmak gibi bir kartın, etkinliğin ya da satırın üstünden sayfayı kaydırıyor. Açık bir iletişim kutusunun arkasındaki Action Button artık odağı almıyor.',
+        ),
+      },
     ],
   },
   {
