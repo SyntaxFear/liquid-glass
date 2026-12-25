@@ -126,7 +126,7 @@ export function GlassCard({ children, material = 'clear', surface: ownSurface, t
     [optics, tint],
   )
   // (The controls of `controls/` paint the ground they lie on: here the card's grey, not the page's black.)
-  const ground = surface === 'frosted' && material === 'clear' && !tintColor ? 'dark:[--glass-surface:#2c2d30]' : ''
+  const ground = surface === 'frosted' && material === 'clear' && !tintColor ? '[--glass-surface-dark:#2c2d30]' : ''
   return (
     <div data-glass-host="" className={`${corners} ${fallback[material]} ${ground} ${className}`} style={{ ...look, ...style }} {...rest}>
       {/* The glass layer must be the host's first child. */}
