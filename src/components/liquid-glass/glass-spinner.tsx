@@ -228,7 +228,7 @@ export function SpinnerOver({ children }: { children?: ReactNode }) {
 export function GlassSpinner({ variant = 'strokes', size = 'md', label = 'Loading', showLabel = false, delay = 0, className = '', style, ...rest }: GlassSpinnerProps) {
   const [waiting, setWaiting] = useState(delay > 0)
   useEffect(() => {
-    if (delay <= 0) return setWaiting(false)
+    if (delay <= 0) return waiting ? setWaiting(false) : undefined
     setWaiting(true)
     const timer = setTimeout(() => setWaiting(false), delay)
     return () => clearTimeout(timer)
