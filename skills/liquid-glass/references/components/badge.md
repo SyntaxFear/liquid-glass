@@ -39,7 +39,7 @@ export default function Demo() {
 - Several on one screen: the motion competes.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/badge.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/badge.json
 ```
 
 ## Usage
@@ -292,4 +292,4 @@ Without a position class the badge sits in the line like any inline element. Giv
 - The text is announced once, not as a loop.
 - With reduced motion the text stands still, centred.
 
-Source: https://liquidglass.onemorethink.dev/docs/badge
+Source: https://liquidglasskit.vercel.app/docs/badge

@@ -55,14 +55,14 @@ export default function Demo() {
 - Every button of a dense form: keep the glass for the action that matters.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/button.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/button.json
 ```
 
 The code on this page also uses Card and Hugeicons:
 
 ```bash
 npm install @hugeicons/core-free-icons @hugeicons/react
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/card.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/card.json
 ```
 
 > The button underneath is UI SDK's, so Button needs `@ui-sdk/core` and `@ui-sdk/react`. Return a Promise from `onClick` and the button stays pending until it settles: it ignores further presses and says so to screen readers. The install command adds both packages at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -407,4 +407,4 @@ import { GlassSoftButton } from '@/components/liquid-glass/glass-soft-button'
 - The glass canvas is `aria-hidden`; only your label is announced.
 - Icon-only buttons need an `aria-label`.
 
-Source: https://liquidglass.onemorethink.dev/docs/button
+Source: https://liquidglasskit.vercel.app/docs/button

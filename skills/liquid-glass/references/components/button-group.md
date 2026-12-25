@@ -110,14 +110,14 @@ export default function Demo() {
 - One usual action with a few variations of the same: use Split Button. Many tools that have to fit any width: use Toolbar.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/button-group.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/button-group.json
 ```
 
 The code on this page also uses Menu and Hugeicons:
 
 ```bash
 npm install @hugeicons/core-free-icons @hugeicons/react
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/menu.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/menu.json
 ```
 
 > The group is a toolbar, and its behaviour (one tab stop, the arrow keys between its items, disabled items that stay reachable, ARIA) comes from UI SDK, so Button Group needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -300,4 +300,4 @@ export default function Demo() {
 - Icon-only items need an `aria-label`. Separators are `role="separator"`.
 - Without WebGL2 it keeps its plain CSS colour.
 
-Source: https://liquidglass.onemorethink.dev/docs/button-group
+Source: https://liquidglasskit.vercel.app/docs/button-group
