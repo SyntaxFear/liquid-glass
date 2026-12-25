@@ -388,6 +388,7 @@ Always give `GlassDialogContent` a `GlassDialogTitle`. Long content scrolls in a
 
 - **A form.** `<form method="dialog">` with `<GlassDialogClose type="submit" variant="solid">`: it closes only when the form is valid.
 - **Inside a box.** `inline` on the content, with `modal="trap-focus"`, keeps it inside the nearest positioned box.
+- **Another library's Select or menu inside.** The pane is in the browser's top layer, so what is drawn into `body` lies behind it, whatever its `z-index`: take the pane with `ref` and give it to that library's Portal as `container`. The same in a Sheet and a Popover. The kit's own need nothing.
 - **A question that must be answered.** Pass `alert`: a press outside does not close it, the pane is narrower (`20rem`) and focus starts on the first Close part, so put Cancel first.
 - **Asking from code.** `const ask = createConfirm()`, `controller={ask.controller}` on the dialog, `value="confirm"` on the confirming Close part, then `if (await ask()) …`. With more than two answers, `createAlertDialogController()` and read `returnValue` from `await controller.open()`. `createDialogController()` opens a dialog from anywhere.
 
