@@ -33,7 +33,7 @@ export default function Demo() {
 - A card that opens something: use Card with a link in it.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/choice-card.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/choice-card.json
 ```
 
 > The behaviour (one tab stop and the arrow keys, or a checkbox for each card, the form, the ARIA) comes from UI SDK's Radio Group and Checkbox Group, so Choice Card needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -124,7 +124,7 @@ export default function Demo() {
 This example also uses Field:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/field.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/field.json
 ```
 
 `media` stands over the words, as wide as the card and cut to its corners: an `<img>`, or anything you draw. Give the pictures of a group one height. In a GlassField the label names the group.
@@ -248,4 +248,4 @@ export default function Demo() {
 - Name the group with an `aria-label` or a GlassField's label.
 - With reduced motion the edge is on the other card at once. Without script the chosen card draws its own, and without WebGL2 the wells are plain and the cards frosted by CSS.
 
-Source: https://liquidglass.onemorethink.dev/docs/choice-card
+Source: https://liquidglasskit.vercel.app/docs/choice-card

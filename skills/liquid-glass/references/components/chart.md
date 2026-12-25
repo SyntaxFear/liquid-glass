@@ -48,7 +48,7 @@ export default function Demo() {
 - How far a task has come: use Progress.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/chart.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/chart.json
 ```
 
 ## Usage
@@ -166,7 +166,7 @@ export default function Demo() {
 This example also uses Tabs:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/tabs.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/tabs.json
 ```
 
 New values go to their places on a spring, from the shape the line had, also when there are more or fewer of them. Every line has its own dash and its own colour, and the legend shows both. What you return from `children` is drawn over the marks in SVG: it is given `x(index)`, `y(value)` and the edges of the drawing.
@@ -238,7 +238,7 @@ export default function Demo() {
 This example also uses Tabs:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/tabs.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/tabs.json
 ```
 
 Beside each other to compare the parts, `stacked` to compare the wholes, `horizontal` for long names. `totalLabel` adds the sum of a row to its values.
@@ -298,7 +298,7 @@ export default function Demo() {
 This example also uses Table:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/table.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/table.json
 ```
 
 The ring has its sum in the middle, and the part you point at takes its place. A sparkline is one small SVG with no script and no glass, so a long table may have one in every row. It stretches with its box; give several the same `min` and `max` to compare them.
@@ -341,4 +341,4 @@ The ring has its sum in the middle, and the part you point at takes its place. A
 - A sparkline without an `aria-label` is not read out: the number beside it says it.
 - With reduced motion the marks fade in and the lens is at each point at once. Without WebGL2 the lens is a plain ring, and the pane beside it a frosted one.
 
-Source: https://liquidglass.onemorethink.dev/docs/chart
+Source: https://liquidglasskit.vercel.app/docs/chart

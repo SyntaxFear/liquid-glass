@@ -67,13 +67,13 @@ export default function Demo() {
 - One value on a scale, like the brightness of a lamp: use Slider.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/color-picker.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/color-picker.json
 ```
 
 The code on this page also uses Field:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/field.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/field.json
 ```
 
 > The behaviour (the drag, the keys on each axis, the pipette, the swatches, the pane, the form, ARIA) comes from UI SDK's Color Picker and Popover, so Color Picker needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -212,4 +212,4 @@ With `showValue={false}` the button is only the disc. `onValueCommit` runs once,
 - The pipette is there only where the browser has one (Chrome and Edge on a computer). A colour is never the only sign of something: write its name beside what it marks.
 - With reduced motion the drops are where they belong at once. Without WebGL2 they are plain rings and the pane is frosted.
 
-Source: https://liquidglass.onemorethink.dev/docs/color-picker
+Source: https://liquidglasskit.vercel.app/docs/color-picker

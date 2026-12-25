@@ -60,13 +60,13 @@ export default function Demo() {
 - What everybody has to read: leave it on the page.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/collapsible.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/collapsible.json
 ```
 
 The code on this page also uses Card and Separator:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/card.json https://liquidglass.onemorethink.dev/r/separator.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/card.json https://liquidglasskit.vercel.app/r/separator.json
 ```
 
 > The behaviour (what is open, the keys, the ARIA and find in page) comes from UI SDK's Collapsible, so Collapsible needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -130,7 +130,7 @@ export default function Demo() {
 This example also uses Avatar:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/avatar.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/avatar.json
 ```
 
 `GlassReadMore` cuts a text after `lines` lines and lets the last of them fade. They are lines of its own text, so give the size of the text to it. A text with no more than one line over that is simply shown. If Tab or the browser's find comes to something in what is cut, all of it opens.
@@ -187,7 +187,7 @@ This example also uses Button and Hugeicons:
 
 ```bash
 npm install @hugeicons/core-free-icons @hugeicons/react
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/button.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/button.json
 ```
 
 `asChild` puts the trigger on an element of yours, which can also stand after what it shows. It has `data-open` while that is open. The glass that is pushed down goes with the edge that pushes it.
@@ -214,4 +214,4 @@ npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/button.json
 - A screen reader reads all of a text in `GlassReadMore`, cut or not.
 - With reduced motion it is there at once and only fades. It has no glass, so without WebGL2 it is the same.
 
-Source: https://liquidglass.onemorethink.dev/docs/collapsible
+Source: https://liquidglasskit.vercel.app/docs/collapsible

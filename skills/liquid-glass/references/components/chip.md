@@ -59,7 +59,7 @@ export default function Demo() {
 - One of a few views, where one is always chosen: use Tabs.
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/chip.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/chip.json
 ```
 
 ## Usage
@@ -125,7 +125,7 @@ export default function Demo() {
 This example also uses Avatar and Button:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/avatar.json https://liquidglass.onemorethink.dev/r/button.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/avatar.json https://liquidglasskit.vercel.app/r/button.json
 ```
 
 Take the chip out of your list at once; the group does the rest. The chip shrinks away in 150 ms and the ones after it slide into its place, from the next line too, whoever took it away: its own button, Delete on the keyboard or a "Clear all" of yours. Outside a GlassChipGroup it is simply gone.
@@ -203,4 +203,4 @@ The tones are Apple's system colours as a quiet ground, with words dark enough t
 - When the chip with the focus is taken away, the one in its place has the focus.
 - With reduced motion chips change, come and go where they stand.
 
-Source: https://liquidglass.onemorethink.dev/docs/chip
+Source: https://liquidglasskit.vercel.app/docs/chip
