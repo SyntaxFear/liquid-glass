@@ -1,0 +1,21 @@
+const src = require('fs').readFileSync(__dirname + '/n3.cjs', 'utf8'); const K = eval(src.match(/const K = (\[[\s\S]*?\])\nmodule/)[1])
+const IN = new Set('button,checkbox,combobox,dialog,alertdialog,gridcell,grid,link,listbox,menu,menuitem,menuitemcheckbox,menuitemradio,option,progressbar,radio,radiogroup,searchbox,slider,spinbutton,switch,tab,tablist,textbox,tree,treeitem,toolbar,menubar,separator,image,img,group,meter,article,region,application'.split(','))
+module.exports = async ({ open }) => { const p = await open('Nest', { nogl: true, width: 1000, height: 900 }), w = (ms) => p.waitForTimeout(ms), key = async (k, ms = 60) => { await p.keyboard.press(k); await w(ms) }, cdp = await p.context().newCDPSession(p)
+  const all = (await p.evaluate(() => names)).map((n) => [n, '']), jobs = all.concat(K.filter((k) => / /.test(k[1])))
+  const [i, n] = (process.env.PART || '0/1').split('/').map(Number)
+  for (const [id, keys] of jobs.filter((_, k) => k % n === i)) try {
+    await p.evaluate((x) => { show(null); show(x) }, id); await w(80); await p.focus('#t1'); await key('Enter', 350); await p.focus('#t2'); await key('Enter', 450); await p.focus('#before')
+    for (const k of keys.split(' ').filter(Boolean)) { if (k[0] === '=') { await p.keyboard.type(k.slice(1), { delay: 20 }); await w(250) } else await key(k, k === 'Enter' || k === 'Space' || /F10|Control/.test(k) ? 400 : 100) }
+    await w(200); const { nodes } = await cdp.send('Accessibility.getFullAXTree'), by = new Map(nodes.map((x) => [x.nodeId, x])), out = []
+    const pr = (x, k) => x.properties?.find((q) => q.name === k)?.value?.value, up = (x) => { let c = by.get(x.parentId); while (c && (c.ignored || ['generic', 'none'].includes(c.role?.value))) c = by.get(c.parentId); return c }
+    for (const x of nodes) { const r = x.role?.value, nm = (x.name?.value ?? '').trim(); if (x.ignored) { continue }
+      const f = pr(x, 'focusable'); if ((IN.has(r) || f) && !nm && !['RootWebArea', 'group', 'separator', 'grid', 'region', 'image'].includes(r)) out.push(`noname ${r}${f ? '!' : ''} in ${up(x)?.role?.value}:${up(x)?.name?.value}`)
+      if (['group', 'grid', 'region', 'image', 'separator'].includes(r) && !nm && (f || r === 'image')) out.push(`noname ${r}${f ? '!' : ''}`)
+      if (/0 ?1 ?2 ?3 ?4 ?5/.test(nm) && r !== 'StaticText' && r !== 'InlineTextBox') out.push(`drums ${r} ${nm}`)
+      if (r === 'option' && !['listbox', 'group'].includes(up(x)?.role?.value)) out.push(`option in ${up(x)?.role?.value}`); if (/^menuitem/.test(r) && !['menu', 'menubar', 'group'].includes(up(x)?.role?.value)) out.push(`menuitem in ${up(x)?.role?.value}`)
+      if (r === 'listitem' && up(x)?.role?.value !== 'list') out.push(`listitem in ${up(x)?.role?.value}`); if (r === 'tab' && up(x)?.role?.value !== 'tablist') out.push(`tab in ${up(x)?.role?.value}`)
+      if (pr(x, 'focused') && r !== 'RootWebArea' && keys) out.unshift(`@ ${r} "${nm.slice(0, 70)}" ${x.value?.value ?? ''} ${['expanded', 'checked', 'selected', 'invalid', 'hasPopup'].map((k) => pr(x, k) !== undefined && pr(x, k) !== 'false' ? k + '=' + pr(x, k) : '').filter(Boolean).join(' ')} desc:${x.description?.value ?? ''}`) }
+    const dom = await p.evaluate(() => { const o = []; for (const e of document.querySelectorAll('a[href],button,input,select,textarea,[tabindex]')) { if (e.tabIndex < 0 || e.disabled || e.closest('[inert]') || !e.checkVisibility({ visibilityProperty: true })) continue; const h = e.closest('[aria-hidden=true]'); if (h && (h.closest('#dlg'))) o.push('tab stop hidden: ' + e.outerHTML.slice(0, 120)) }
+      const ids = {}; for (const e of document.querySelectorAll('[id]')) { if (ids[e.id]) o.push('twice id ' + e.id); ids[e.id] = 1 } for (const e of document.querySelectorAll('[aria-labelledby],[aria-controls],[aria-describedby],[aria-activedescendant]')) for (const a of ['aria-labelledby', 'aria-describedby', 'aria-activedescendant']) for (const i of (e.getAttribute(a) || '').split(' ').filter(Boolean)) if (!document.getElementById(i)) o.push(`${a} to nothing on ${e.tagName} ${e.getAttribute('role') || ''} ${e.id}`); return o })
+    const f = [...new Set([...out, ...dom])]; if (f.length) console.log(id, keys ? `{${keys}}` : '', '\n   ', f.slice(0, 9).join('\n    '))
+  } catch (e) { console.log('THREW', id, e.message.slice(0, 150)) } }
