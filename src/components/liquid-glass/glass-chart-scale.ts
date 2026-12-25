@@ -25,11 +25,14 @@ export function niceTicks(lo: number, hi: number, steps: number, whole = false):
 }
 
 /** How the numbers of an axis are written: with the digits its steps differ in, short from ten thousand on where that is shorter, and as powers of ten where nothing else has room. */
-export function tickFormat(ticks: number[], step: number): Intl.NumberFormatOptions {
+export function tickFormat(ticks: number[], step: number, style?: string): Intl.NumberFormatOptions {
   const most = Math.max(...ticks.map(Math.abs))
   const place = Math.floor(Math.log10(step) + 1e-9)
   const digits = Math.floor(Math.log10(most) + 1e-9) - place + 1 + (Math.abs(step / 10 ** place - 2.5) < 1e-6 ? 1 : 0)
   const notation = most >= 1e15 || most < 1e-4 ? 'scientific' : most >= 1e4 && digits <= 3 ? 'compact' : undefined
+  // (Money has both its digits, or none: $3.75, $3.50, and not $3.5.)
+  const cents = Math.max(0, (Math.abs(step / 10 ** place - 2.5) < 1e-6 ? 1 : 0) - place)
+  if (style === 'currency' && !notation && cents) return { minimumFractionDigits: Math.max(2, cents), maximumFractionDigits: Math.max(2, cents), minimumSignificantDigits: undefined, maximumSignificantDigits: undefined }
   return { ...(notation && { notation }), minimumFractionDigits: 0, minimumSignificantDigits: 1, maximumSignificantDigits: Math.min(21, Math.max(1, digits)) }
 }
 

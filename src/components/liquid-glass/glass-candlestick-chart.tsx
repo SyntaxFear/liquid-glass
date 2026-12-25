@@ -233,7 +233,7 @@ export function GlassCandlestickChart<Row extends GlassCandle>({
                 optics={RIM}
                 keyed={reading.keyed}
                 follow={follow}
-                least={roomy.value + Math.min(roomy.label, NAME)}
+                least={roomy.value + Math.min(roomy.label, NAME) + 6}
               >
                 <p className="text-xs leading-4 opacity-70" style={{ minWidth: Math.min(roomy.name, layout.width / 2 - 80) }}>
                   {long[read]}

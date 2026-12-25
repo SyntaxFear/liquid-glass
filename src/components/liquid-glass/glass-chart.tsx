@@ -794,7 +794,7 @@ export const Value = ({ name, sample, value, text, least }: { name?: string; sam
         {sample}
         <span dir="auto" className="min-w-0 truncate opacity-70">{name}</span>
         {/* (Where the pane has no room to spare, this goes before a letter of the name does.) */}
-        <span className="w-5 min-w-1 grow shrink-[999]" />
+        <span className="w-5 min-w-1 grow shrink-[99999]" />
       </>
     )}
     <span className={`font-semibold tabular-nums ${name ? 'text-end' : 'text-[15px]'}`} style={{ minWidth: least }}>
@@ -933,9 +933,14 @@ export function layOut({ keys, values, names, places, turns }: Rows, { mark, ban
       if (to < lo) lo = to
       if (to > hi) hi = to
     }
+  // (What has a band and is no bar is a price, or the like: it stands where it is, with room on both sides if it never moved.)
+  if (lo === hi && bands && !mark) {
+    const room = Math.abs(lo) * 0.02 || 1
+    lo -= room
+    hi += room
+  }
   // (A line stands on zero as well, unless all of it is so far up that zero would press it flat.)
   const flat = lo === hi || mark === 'area' || mark === 'bar'
-  // (What has a band and is no bar is a price, or the like: it stands where it is.)
   if (flat || (!bands && lo < hi / 2)) lo = Math.min(lo, 0)
   if (flat || (!bands && hi > lo / 2)) hi = Math.max(hi, 0)
   // (An end that is no number, 0 / 0, is none.)
@@ -944,7 +949,7 @@ export function layOut({ keys, values, names, places, turns }: Rows, { mark, ban
   if (!(hi > lo)) hi = lo + 1
   const counts = !options?.style && values.every((list) => list.every((v) => v !== v || Number.isInteger(v)))
   const { ticks, step } = niceTicks(lo, hi, clamp(Math.floor((horizontal ? width * 0.7 : height - ROOM.names) / 48), 1, 4), counts)
-  const short = options && new Intl.NumberFormat(locale, { ...options, ...tickFormat(ticks, step) })
+  const short = options && new Intl.NumberFormat(locale, { ...options, ...tickFormat(ticks, step, options.style) })
   // (Zero is 0, not 0E0.)
   const nought = options && new Intl.NumberFormat(locale, { ...options, ...WHOLE })
   const lines = ticks.map((value) => ({ value, text: (value === 0 ? nought : short)?.format(value) ?? say(value) }))
@@ -1010,8 +1015,8 @@ export function layOut({ keys, values, names, places, turns }: Rows, { mark, ban
 }
 
 type AxisLayout = Pick<ReturnType<typeof layOut>, 'width' | 'rtl' | 'top' | 'bottom' | 'start' | 'lines' | 'labels' | 'column' | 'y'>
-/** The lines of the scale with their numbers, and the names under them. */
-export const Axis = ({ of, layout, horizontal = false }: { of: RefObject<HTMLDivElement | null>; layout: AxisLayout; horizontal?: boolean }) => (
+/** The lines of the scale with their numbers, and the names under them. (`upright`: lines that way too, where the names are a scale as well: what it says, and where.) */
+export const Axis = ({ of, layout, horizontal = false, upright = [] }: { of: RefObject<HTMLDivElement | null>; layout: AxisLayout; horizontal?: boolean; upright?: { value: number; at: number }[] }) => (
   <div ref={of} aria-hidden className="absolute inset-0 text-xs leading-4 whitespace-nowrap tabular-nums">
     {layout.lines.map(({ value, text }) => {
       const at = Math.round(layout.y(value))
@@ -1034,6 +1039,9 @@ export const Axis = ({ of, layout, horizontal = false }: { of: RefObject<HTMLDiv
         </Fragment>
       )
     })}
+    {upright.map(({ value, at }) => (
+      <span key={`x ${value}`} className={`absolute w-px ${value === 0 && upright.some((one) => one.value < 0) ? 'bg-current/30' : LINE}`} style={{ left: Math.round(at), top: layout.top, height: layout.bottom - layout.top }} />
+    ))}
     {layout.labels.map(({ i, text, at }) =>
       horizontal ? (
         <span key={i} className="absolute start-0 -translate-y-1/2 truncate" style={{ top: at, width: layout.start - 12 }}>
