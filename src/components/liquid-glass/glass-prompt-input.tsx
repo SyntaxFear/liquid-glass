@@ -35,7 +35,7 @@
 // The glass is GlassInputGroup's, so the box and a field are one material, and what is in it is soft. UI SDK's
 // Textarea, File Input, Trigger Menu and Menu own the behaviour of the parts. Needs @ui-sdk/core and
 // @ui-sdk/react. Under reduced motion the box takes its new size at once. Without WebGL2 it is a plain frosted
-// one. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// one. COPY VERBATIM. MIT, see LICENSE.
 
 import { isComposing } from '@ui-sdk/core'
 import { FileInput, FileInputDropzone, FileInputTrigger, createFileInputController } from '@ui-sdk/react/file-input'

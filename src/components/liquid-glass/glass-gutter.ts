@@ -9,7 +9,7 @@
 //
 //   useFullWindow() // in whatever dims the page
 //
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { useLayoutEffect } from 'react'
 

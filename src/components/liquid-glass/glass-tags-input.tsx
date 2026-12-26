@@ -25,7 +25,7 @@
 // UI SDK's Combobox owns the behaviour (the values, the keys of the chips and the list, the form, ARIA),
 // GlassFieldList the list, GlassInputGroup the field, whose glass follows its lines, and GlassChip
 // the chips. Needs @ui-sdk/core and @ui-sdk/react. Without WebGL2 it is a plain frosted field.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { isComposing } from '@ui-sdk/core'
 import { Combobox, ComboboxChip, ComboboxChips, ComboboxInput, type ComboboxProps } from '@ui-sdk/react/combobox'

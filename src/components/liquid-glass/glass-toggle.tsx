@@ -16,7 +16,7 @@
 // UI SDK's Toggle owns the behaviour (the state, the keys, ARIA); the kit's engine owns the glass.
 // Needs @ui-sdk/core and @ui-sdk/react. Under reduced motion the colour fades in where it stands.
 // Without WebGL2 it is a plain frosted button that fills with the flat colour in the same way.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { Toggle, type ToggleOptions } from '@ui-sdk/react/toggle'
 import { createContext, useContext, useLayoutEffect, useRef, type ComponentProps, type ReactNode, type RefObject } from 'react'

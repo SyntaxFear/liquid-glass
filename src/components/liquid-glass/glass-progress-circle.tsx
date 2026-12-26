@@ -18,7 +18,7 @@
 // UI SDK's Progress says how far it is to a screen reader; the ring and its glass are the kit's, on the
 // renderer of the controls (`controls/`). Needs @ui-sdk/core and @ui-sdk/react. Under reduced motion it takes
 // its value at once, and a ring that runs stands still. Without WebGL2 it is the plain ring at every size.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { Progress, ProgressLabel, ProgressValue, type NumberFormat } from '@ui-sdk/react/progress'
 import { useEffect, useId, useRef, type HTMLAttributes, type ReactNode, type Ref } from 'react'

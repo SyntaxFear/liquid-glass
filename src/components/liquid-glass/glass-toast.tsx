@@ -34,7 +34,7 @@
 // swipe, F6 and Escape, the announcements); the kit's engine owns the material: the glass of
 // every surface that opens over the page. Needs @ui-sdk/core and @ui-sdk/react.
 // Without WebGL2 it is a plain frosted panel and the page stays still.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { Toast, ToastAction, ToastClose, ToastDescription, ToastRegion, ToastTitle, toast as pageToaster, type ToastData, type ToastItem, type ToastRegionProps } from '@ui-sdk/react/toast'
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type CSSProperties, type FocusEvent, type MouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type Ref } from 'react'

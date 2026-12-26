@@ -13,7 +13,7 @@
 //
 // The glass takes the card's corners (rounded-[28px] unless you bring a `rounded-*` class)
 // and stays still under the pointer: a card holds content, it is not a button. Size and
-// padding are yours, with classes. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// padding are yours, with classes. COPY VERBATIM. MIT, see LICENSE.
 
 import { useMemo, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
 

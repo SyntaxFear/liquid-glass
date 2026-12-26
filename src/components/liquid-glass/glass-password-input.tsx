@@ -28,7 +28,7 @@
 // UI SDK's Password Input owns the behaviour (the one native field, the caret that stays where it was,
 // Caps Lock, hiding it again as the form is sent or the page is left); GlassInputGroup is the field.
 // Needs @ui-sdk/core and @ui-sdk/react. Without WebGL2 it is a plain frosted field.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { PasswordInput, PasswordInputControl, PasswordInputToggle, createPasswordInputController, type PasswordInputOptions } from '@ui-sdk/react/password-input'
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps } from 'react'

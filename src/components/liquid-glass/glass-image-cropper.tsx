@@ -19,7 +19,7 @@
 // UI SDK's Image Cropper owns the state (the crop, in the picture's own pixels), the keys and the ARIA;
 // the motion is the kit's, and so is the frame: a lens of the engine's that bends the picture in its rim
 // alone. Needs @ui-sdk/core and @ui-sdk/react. Under reduced motion everything is in its new place at
-// once. Without WebGL2 the frame is a plain pale rim. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// once. Without WebGL2 the frame is a plain pale rim. COPY VERBATIM. MIT, see LICENSE.
 
 import { cropImage } from '@ui-sdk/react/image'
 import { ImageCropper, ImageCropperImage, ImageCropperSelection, ImageCropperViewport, createImageCropperController, type ImageCrop, type ImageCropperOptions } from '@ui-sdk/react/image-cropper'

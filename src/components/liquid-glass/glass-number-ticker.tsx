@@ -19,7 +19,7 @@
 //
 // A screen reader hears the final number, once, and the time that is left when it is asked for. It needs
 // UI SDK's packages, which the page's language (glass-dates.ts) is built on. Under reduced motion the number
-// is simply there. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// is simply there. COPY VERBATIM. MIT, see LICENSE.
 
 import { useEffect, useRef, useState, type HTMLAttributes, type ReactNode } from 'react'
 

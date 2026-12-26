@@ -51,7 +51,7 @@ export function mcpData(): Data {
     for (const f of its) files[f.path] = f.content
     return { name: r.name, json: { ...json, files: its.map(({ content: _, ...f }) => f) } }
   })
-  const exports = Object.fromEntries(Object.entries(files).map(([path, source]) => [nameOf(path), exportsOf(source)]))
+  const exports = Object.fromEntries(Object.entries(files).filter(([path]) => /\.tsx?$/.test(path)).map(([path, source]) => [nameOf(path), exportsOf(source)]))
   const components = CATALOG.map((p): Component => {
     const item = p.blocks.find((b) => b.type === 'install')!.item
     const when = p.blocks.flatMap((b) => (b.type === 'when' ? [b] : []))

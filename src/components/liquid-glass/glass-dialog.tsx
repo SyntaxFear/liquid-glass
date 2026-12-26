@@ -33,7 +33,7 @@
 // `value="confirm"` on the Close part that agrees.
 // UI SDK owns the behaviour (the top layer, the inert page, the focus trap, Escape, the outside
 // press, ARIA); the kit's engine owns the material. Command-Period cancels, as Escape does. Needs @ui-sdk/core and @ui-sdk/react.
-// Without WebGL2 it is a plain frosted panel. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// Without WebGL2 it is a plain frosted panel. COPY VERBATIM. MIT, see LICENSE.
 
 import { AlertDialog, AlertDialogBackdrop, AlertDialogClose, AlertDialogContent, AlertDialogDescription, AlertDialogTitle, AlertDialogTrigger, createAlertDialogController, createConfirm, type AlertDialogProps } from '@ui-sdk/react/alert-dialog'
 import { Dialog, DialogBackdrop, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger, createDialogController, type DialogProps } from '@ui-sdk/react/dialog'

@@ -7,7 +7,7 @@ for (const n of items) {
   for (const f of item.files) seen.set(f.path.replace(/^src\//, ''), path.join(T, f.path))
   for (const d of item.dependencies) { const name = d.replace(/(.)@.*$/, '$1'), want = JSON.parse(fs.readFileSync(path.join(T, 'package.json'), 'utf8')).dependencies[name], has = pkg.dependencies[name]; if (/^\d/.test(want ?? '') && !(has === want || has === `<=${want}`)) wrong.push(`${name} is written down as ${has}, not ${want}`) }
 }
-for (const [to, own] of seen) { const at = path.join(src, to); if (!fs.existsSync(at)) wrong.push(`${to} is not there`); else if (fs.readFileSync(at, 'utf8') !== HEADER + fs.readFileSync(own, 'utf8')) wrong.push(`${to} is not ours`) }
+for (const [to, own] of seen) { const at = path.join(src, to); if (!fs.existsSync(at)) wrong.push(`${to} is not there`); else if (fs.readFileSync(at, 'utf8') !== (to.endsWith('LICENSE') ? '' : HEADER) + fs.readFileSync(own, 'utf8')) wrong.push(`${to} is not ours`) }
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]))
 for (const f of walk(path.join(src, 'components/liquid-glass'))) if (!seen.has(path.relative(src, f))) wrong.push(`${path.relative(src, f)} is no file of the item`)
 

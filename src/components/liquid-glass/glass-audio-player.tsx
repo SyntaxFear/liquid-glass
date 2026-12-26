@@ -23,7 +23,7 @@
 // It is a native <audio>, and every prop of one goes to it. UI SDK's Slider owns the keys and the ARIA of the
 // bars; the drop is drawn by the renderer of RangeSlider (`controls/`). Needs @ui-sdk/core and
 // @ui-sdk/react. Under reduced motion the drop is where it is put, at once. Without WebGL2 the drop is a plain dot, and the panel a frosted one.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { Slider, SliderThumb, SliderTrack } from '@ui-sdk/react/slider'
 import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent, type ReactNode, type RefObject } from 'react'

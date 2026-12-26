@@ -28,7 +28,7 @@
 // UI SDK owns the behaviour (the drag, the throw, the snap points, the top layer, the inert page,
 // the focus trap, Escape, the outside press, ARIA); the kit's engine owns the material. Needs
 // @ui-sdk/core and @ui-sdk/react. Under reduced motion it fades in where it stands. Without WebGL2
-// it is a plain frosted panel. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// it is a plain frosted panel. COPY VERBATIM. MIT, see LICENSE.
 
 import { Drawer, DrawerBackdrop, DrawerClose, DrawerContent, DrawerDescription, DrawerHandle, DrawerTitle, DrawerTrigger, createDrawerController, type DrawerProps } from '@ui-sdk/react/drawer'
 import { createContext, useContext, useLayoutEffect, useMemo, useRef, type ComponentProps, type CSSProperties, type HTMLAttributes, type ReactNode, type Ref } from 'react'

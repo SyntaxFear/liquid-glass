@@ -30,7 +30,7 @@
 // UI SDK's Field owns the behaviour (which control it is, the ids, the ARIA, the browser's own
 // checks, when a message shows); the kit owns the words, their places and the room they take. Needs
 // @ui-sdk/core and @ui-sdk/react. Without WebGL2 nothing changes: there is no glass in it.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { Field, FieldDescription, FieldLabel, FieldLegend, FieldSet } from '@ui-sdk/react/field'
 import { createContext, useContext, useLayoutEffect, useRef, useState, type ComponentProps, type HTMLAttributes, type ReactNode } from 'react'

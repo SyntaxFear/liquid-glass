@@ -42,7 +42,7 @@
 // It is a GlassPanel along the edge of the page, since it is read all day; `variant="glass"` is a
 // GlassCard that floats 12 px from the edges, for an app whose picture goes on behind it. UI SDK's Drawer, Tooltip and Shortcuts are in it:
 // needs @ui-sdk/core and @ui-sdk/react. Under reduced motion nothing slides. Without WebGL2 the glass
-// is a plain frosted panel. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// is a plain frosted panel. COPY VERBATIM. MIT, see LICENSE.
 
 import { useShortcut } from '@ui-sdk/react/shortcuts'
 import { TooltipTrigger } from '@ui-sdk/react/tooltip'

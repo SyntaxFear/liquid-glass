@@ -30,7 +30,7 @@
 // and the words for a screen reader are GlassSortableList's; the columns are quiet wells in the page and
 // the cards plates on them, so a board of hundreds has no canvas but the one in the hand.
 // No packages: React alone. Without WebGL2 the lifted card is a plain frosted one.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { createContext, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type HTMLAttributes, type ReactNode, type RefObject } from 'react'
 

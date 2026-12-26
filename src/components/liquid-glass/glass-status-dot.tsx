@@ -16,7 +16,7 @@
 //
 // It is read, not touched: plain, no engine and no packages, and there may be hundreds. A state that changes
 // while someone looks on is told by you: put it in an element with `role="status"`. Under reduced motion
-// the ring of `pulse` stands still. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// the ring of `pulse` stands still. COPY VERBATIM. MIT, see LICENSE.
 
 import type { CSSProperties, HTMLAttributes, ReactNode } from 'react'
 

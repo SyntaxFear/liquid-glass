@@ -4,7 +4,7 @@
 // the text runs right to left), Home and End move along it, and it is entered again where it was
 // left. Used by GlassAvatarGroup and GlassChipGroup, whose items are your own elements in any order
 // and may come and go; a toolbar of buttons is UI SDK's Toolbar (glass-button-group.tsx).
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { useLayoutEffect, type RefObject } from 'react'
 
