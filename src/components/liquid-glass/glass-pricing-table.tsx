@@ -257,18 +257,18 @@ export function GlassPricingTable({
                   {plan.highlighted && <span aria-hidden className={`pointer-events-none absolute z-1 rounded-[inherit] border-2 border-[#0088ff] dark:border-[#0091ff] ${glass ? '-inset-px' : 'inset-0'}`} />}
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                      <div id={name} dir="auto" className="min-w-0 text-[17px] leading-6 font-semibold text-pretty wrap-anywhere">
+                      <div id={name} dir="auto" className="min-w-0 [text-align:-webkit-match-parent] [text-align:match-parent] text-[17px] leading-6 font-semibold text-pretty wrap-anywhere">
                         {plan.title}
                       </div>
                       {isWord(plan.badge) && <span className={`max-w-full truncate rounded-full px-2.5 text-[12px] leading-6 font-medium ${plan.highlighted ? PICKED : 'bg-current/8'}`}>{plan.badge}</span>}
                     </div>
-                    {isWord(plan.description) && <div dir="auto" className={`mt-1 w-fit max-w-full text-[13px] leading-[18px] text-pretty wrap-anywhere ${QUIET}`}>{plan.description}</div>}
+                    {isWord(plan.description) && <div dir="auto" className={`mt-1 w-fit max-w-full [text-align:-webkit-match-parent] [text-align:match-parent] text-[13px] leading-[18px] text-pretty wrap-anywhere ${QUIET}`}>{plan.description}</div>}
                   </div>
                   <div className="min-w-0">
                     <div className={`font-semibold tracking-tight wrap-anywhere ${isAmount(price) ? `leading-10 ${figure}` : 'py-1.5 text-[22px] leading-7'}`}>
-                      {!isAmount(price) && isWord(plan.priceLabel) ? <span dir="auto" className="block w-fit max-w-full">{plan.priceLabel}</span> : <GlassPrice value={price} original={at(plan.originalPrice, period)} write={write} originalLabel={say.originalPrice} emptyLabel={say.empty} originalClassName="text-[15px] tracking-normal" />}
+                      {!isAmount(price) && isWord(plan.priceLabel) ? <span dir="auto" className="block w-fit max-w-full [text-align:-webkit-match-parent] [text-align:match-parent]">{plan.priceLabel}</span> : <GlassPrice value={price} original={at(plan.originalPrice, period)} write={write} originalLabel={say.originalPrice} emptyLabel={say.empty} originalClassName="text-[15px] tracking-normal" />}
                     </div>
-                    {isAmount(price) && isWord(unit) && <div dir="auto" className={`w-fit max-w-full text-[13px] leading-[18px] text-pretty wrap-anywhere ${QUIET}`}>{unit}</div>}
+                    {isAmount(price) && isWord(unit) && <div dir="auto" className={`w-fit max-w-full [text-align:-webkit-match-parent] [text-align:match-parent] text-[13px] leading-[18px] text-pretty wrap-anywhere ${QUIET}`}>{unit}</div>}
                   </div>
                   {buttons && (
                     <div className="flex min-w-0 pt-1">
@@ -287,7 +287,7 @@ export function GlassPricingTable({
                   )}
                   {lists && (
                     <div className={`min-w-0 text-[14px] leading-5 ${listed ? 'pt-2' : ''}`}>
-                      {isWord(plan.featuresTitle) && <div dir="auto" className="mb-2 w-fit max-w-full font-medium text-pretty wrap-anywhere">{plan.featuresTitle}</div>}
+                      {isWord(plan.featuresTitle) && <div dir="auto" className="mb-2 w-fit max-w-full [text-align:-webkit-match-parent] [text-align:match-parent] font-medium text-pretty wrap-anywhere">{plan.featuresTitle}</div>}
                       {!!plan.features?.length && (
                         <ul className="m-0 flex list-none flex-col gap-2 p-0">
                           {plan.features.map((one, i) => {
@@ -297,7 +297,7 @@ export function GlassPricingTable({
                                 <span aria-hidden className={`flex h-5 shrink-0 items-center [&_svg]:size-4 ${included ? TONE.blue.text : ''}`}>
                                   <Glyph name={included ? 'check' : 'minus'} />
                                 </span>
-                                <span dir="auto" className="min-w-0 text-pretty wrap-anywhere">
+                                <span dir="auto" className="min-w-0 [text-align:-webkit-match-parent] [text-align:match-parent] text-pretty wrap-anywhere">
                                   {!included && <span className="sr-only fixed!">{say.notIncluded}: </span>}
                                   {what}
                                 </span>
