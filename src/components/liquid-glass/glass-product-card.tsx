@@ -19,11 +19,11 @@
 //     onAdd={() => cart.add('mug')}
 //   />
 //   <GlassProductCard … soldOut />                             // the picture says it, and the button is off
-//   <GlassProductCard … actions={<GlassItemAction>Choose a size</GlassItemAction>} />   // a button of yours in its place
+//   <GlassProductCard … actions={<GlassSoftButton size="lg">Choose a size</GlassSoftButton>} />   // a button of yours in its place
 //
 // Return a Promise from `onAdd` and the button waits for it: it says Added when it is, and when it failed that
 // too. The price rolls to a new one, so a choice of colours in `children` can change it. In a row of
-// them all cards are as tall as the tallest, and their prices and buttons stand in one line.
+// them all cards are as tall as the tallest, and their buttons stand in one line, their prices too where the old one fits beside the new one.
 //
 // It is plain, the kit's plate, since a shop has them by the hundred; `variant="glass"` is a GlassCard, for one
 // over a picture. Its button is a soft one, which lies on either. The stars are GlassRating's and
@@ -59,7 +59,7 @@ export type GlassProductCardProps = {
   format?: GlassMoneyFormat
   /** How good people find it, out of 5. */
   rating?: number | null
-  /** How many of them there are. Default 0. */
+  /** How many of them there are, beside the figure. Left out, only the stars are there. */
   ratingCount?: number
   /** A word on the picture: "New", "−25%". */
   badge?: ReactNode
@@ -113,7 +113,7 @@ export function GlassProductCard({
   currency = 'USD',
   format = SHORT,
   rating,
-  ratingCount = 0,
+  ratingCount,
   badge,
   mediaAction,
   children,
@@ -148,14 +148,14 @@ export function GlassProductCard({
           <GlassAspectRatio ratio={ratio} className={`rounded-[20px] transition-opacity duration-150 ${soldOut ? 'opacity-40' : ''}`}>
             {media}
           </GlassAspectRatio>
-          <div className="absolute inset-x-1.5 top-1.5 flex items-start justify-between gap-2">
+          <div className="absolute inset-x-1.5 top-1.5 flex items-center justify-between gap-2">
             <span className="flex min-w-0">{isWord(says) && <span className={pill}>{says}</span>}</span>
             {mediaAction && <span className="relative z-2 flex shrink-0">{mediaAction}</span>}
           </div>
         </div>
       ) : (
         (isWord(says) || mediaAction) && (
-          <div className="flex items-start justify-between gap-2">
+          <div className="flex items-center justify-between gap-2">
             <span className="flex min-w-0">{isWord(says) && <span className={pill}>{says}</span>}</span>
             {mediaAction && <span className="relative z-2 flex shrink-0">{mediaAction}</span>}
           </div>
@@ -167,7 +167,7 @@ export function GlassProductCard({
           {href === undefined ? title : <a href={href} target={target} rel={rel}>{title}</a>}
         </div>
         {isWord(description) && <div className={`mt-0.5 text-[13px] leading-[18px] text-pretty wrap-break-word ${QUIET}`}>{description}</div>}
-        {isAmount(rating) && <GlassRating readOnly size="sm" value={rating} count={ratingCount} className="mt-1.5 flex-wrap" />}
+        {isAmount(rating) && <GlassRating readOnly size="sm" value={rating} count={ratingCount} locale={locale} className="mt-1.5 flex-wrap" />}
         {children && <div className="relative z-2 mt-2.5 w-fit max-w-full empty:hidden">{children}</div>}
         {price !== undefined && (
           <div className="mt-auto pt-2.5 text-[17px] leading-6 font-semibold">
@@ -175,9 +175,11 @@ export function GlassProductCard({
           </div>
         )}
       </div>
-      {(actions || onAdd) && (
+      {(isWord(actions) || onAdd) && (
         <div className="relative z-2 mt-3 flex *:min-w-0 *:flex-1">
-          {actions ?? (
+          {isWord(actions) ? (
+            actions
+          ) : (
             <GlassAskButton
               size="lg"
               variant="solid"
@@ -187,14 +189,15 @@ export function GlassProductCard({
               errorLabel={errorLabel}
               onAsk={onAdd}
               about={`${id}-title`}
+              of={[href, typeof title === 'string' ? title : '', price].join()}
               off={soldOut}
-              // (White words of 14 px need the darker blue, 4.5:1.)
+              // (kit-ok: white words of 14 px need the darker blue, 4.5:1.)
               className="w-full bg-[#1e6ef4]! px-3"
             />
           )}
         </div>
       )}
-      {!(actions || onAdd) && <span aria-hidden className="h-2" />}
+      {!(isWord(actions) || onAdd) && <span aria-hidden className="h-2" />}
     </>
   )
   const has = (what: string) => new RegExp(`(^|\\s)!?${what}-`).test(className)

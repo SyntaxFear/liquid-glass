@@ -6,7 +6,7 @@
 // longer than a moment, then a check draws itself in, and after two seconds it is as it was. One that
 // failed says so, and is asked again by the next press. COPY VERBATIM. MIT, see LICENSE.
 
-import { createContext, useContext, useEffect, useId, useRef, useState, type MouseEvent, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react'
 
 import { GlassStyles, GlassSwap } from './glass-layer'
 import { Glyph } from './glass-parts'
@@ -28,6 +28,8 @@ export type GlassAskButtonProps = {
   icon?: ReactNode
   /** The id of what it is about, said after its name: there are many of these on a page. */
   about?: string
+  /** What it is asked for: a product's address and price, a code. When this is another it has not been asked for that yet: it is as at first, and an answer that is still on its way is not shown. */
+  of?: string | number
   /** There is nothing to press: it keeps the focus, and does nothing. */
   off?: boolean
   /** How long it says that it is done (ms). `0` stays. Default 2000. */
@@ -64,8 +66,8 @@ function Face() {
           <GlassSwap>{words[said]}</GlassSwap>
         </span>
       </span>
-      {/* (Unseen: the width of what it says before and after, so that nothing beside it moves.) */}
-      {[words.idle, words.done].map((word, i) => (
+      {/* (Unseen: the width of all it says when it goes well, so that nothing beside it moves.) */}
+      {[words.idle, words.busy, words.done].map((word, i) => (
         <span key={i} aria-hidden className="invisible flex h-0 min-w-0 items-center gap-[inherit] overflow-clip">
           <span className="size-4 shrink-0" />
           {word}
@@ -75,13 +77,28 @@ function Face() {
   )
 }
 
-export function GlassAskButton({ label, pendingLabel, successLabel, errorLabel, onAsk, icon, about, off = false, resetAfter = 2000, id: ownId, ...rest }: GlassAskButtonProps) {
+export function GlassAskButton({ label, pendingLabel, successLabel, errorLabel, onAsk, icon, about, of, off = false, resetAfter = 2000, id: ownId, ...rest }: GlassAskButtonProps) {
   const made = useId()
   const id = ownId ?? made
   const [said, setSaid] = useState<Said>('idle')
   const alive = useRef(true)
   const running = useRef(false)
   const timer = useRef(0)
+  /** Which press the answer belongs to. */
+  const turn = useRef(0)
+  const [asked, setAsked] = useState(of)
+  if (asked !== of) {
+    setAsked(of)
+    setSaid('idle')
+  }
+  useLayoutEffect(
+    () => () => {
+      turn.current++
+      running.current = false
+      clearTimeout(timer.current)
+    },
+    [of],
+  )
   useEffect(() => {
     alive.current = true
     return () => {
@@ -94,9 +111,10 @@ export function GlassAskButton({ label, pendingLabel, successLabel, errorLabel, 
     if (off || running.current) return
     running.current = true
     clearTimeout(timer.current)
+    const mine = ++turn.current
     const say = (what: Said) => {
+      if (!alive.current || mine !== turn.current) return
       running.current = false
-      if (!alive.current) return
       clearTimeout(timer.current)
       setSaid(what)
       if (resetAfter > 0 && resetAfter < Infinity) timer.current = window.setTimeout(() => setSaid('idle'), resetAfter)
