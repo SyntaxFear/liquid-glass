@@ -74,6 +74,7 @@ const ALSO: Record<string, string> = {
   'tree-view': 'file tree|file explorer|folder tree|hierarchy|nested list',
   slider: 'range|volume|brightness|range slider|price range',
   knob: 'dial|rotary|gain|potentiometer',
+  joystick: 'thumbstick|analog stick|d-pad|direction pad|virtual stick|game controller|gamepad',
   'color-picker': 'colour picker|hex|swatches|eyedropper|palette',
   'gradient-picker': 'gradient editor|gradient generator|color stops|background picker|css gradient',
   'font-picker': 'typeface|font family|font select|google fonts|typography picker',
