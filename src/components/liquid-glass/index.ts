@@ -108,6 +108,7 @@ export { GlassWorkspaceSwitcher, type GlassWorkspace, type GlassWorkspaceSwitche
 export { GlassXYPad, type GlassXYPadAxis, type GlassXYPadProps, type GlassXYPadValue } from './glass-xy-pad'
 export { GlassCoupon, type GlassCouponProps } from './glass-coupon'
 export { GlassFlowDiagram, type GlassFlowDiagramProps, type GlassFlowNode, type GlassFlowWay } from './glass-flow-diagram'
+export { GlassLyrics, parseLyrics, type GlassLyricsLine, type GlassLyricsProps } from './glass-lyrics'
 // GlassCounter is a number whose digits roll to their new value on drums (the value beside a RangeSlider's label); not glass.
 export { GlassCounter, REEL, type GlassCounterProps } from './glass-counter'
 // Which glass everything is made of: the kit's own `liquid`, the milky `frosted` or `hybrid`, per component or for all inside a provider.

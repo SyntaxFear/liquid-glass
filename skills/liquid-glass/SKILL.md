@@ -227,6 +227,7 @@ One need, one component. They never overlap.
 | Place | two values set in one move | `GlassXYPad` | `xy-pad` |
 | Redeem | a discount, its code and its last day | `GlassCoupon` | `coupon` |
 | Route | steps with questions, and the ways between them | `GlassFlowDiagram` | `flow-diagram` |
+| Sing along | Words that follow a song, a talk or a film | `GlassLyrics` | `lyrics` |
 
 ### When two come close
 

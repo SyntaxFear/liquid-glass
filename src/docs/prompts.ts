@@ -204,6 +204,7 @@ const TASKS: Record<string, string> = {
   'video-player': 'Show my product film with its poster, captions, speed and full screen.',
   'audio-player': 'Play the episodes of my podcast, with cover, name and a bar one can drag.',
   playlist: 'Add an album player to my site: the songs in a list, and the one that is playing on top.',
+  lyrics: 'Show the lyrics next to my music player, and light up the line that is being sung.',
   equalizer: 'Add an equalizer with presets to the sound settings.',
   'voice-input': 'Let people record a voice message in my chat, and send it or throw it away.',
   'call-controls': 'Put mute, camera and hang-up buttons over my video call.',
