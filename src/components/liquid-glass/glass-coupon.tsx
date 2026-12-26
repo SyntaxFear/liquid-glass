@@ -5,7 +5,7 @@
 //   .---------.------------------------------.
 //   |  20%    ¦  Your first order             |
 //   |  off    ¦  On everything but gift cards |
-//   |         ¦  Until 31 January             |
+//   |         ¦  Until January 31             |
 //   |         ¦  ( HELLO20 (copy) ) ( Apply )  |      Apply waits for your answer and then says Applied
 //   '---------'------------------------------'
 //
@@ -21,7 +21,7 @@
 // `variant="glass"` is a card of glass, for one over a picture. The buttons on it are soft ones. Dates and
 // the copy button need UI SDK's packages. COPY VERBATIM. MIT, see LICENSE.
 
-import { useId, useMemo, useState, type HTMLAttributes, type ReactNode } from 'react'
+import { useId, useLayoutEffect, useMemo, useRef, useState, type HTMLAttributes, type ReactNode } from 'react'
 
 import { GlassAskButton } from './glass-ask-button'
 import { GlassCopyButton } from './glass-copy-button'
@@ -60,7 +60,7 @@ export type GlassCouponProps = {
   errorLabel?: string
   /** What stands in place of the date, and on the button, after the last day. Default `Expired`. */
   expiredLabel?: string
-  /** The words of the last day, given its date. Default `Until 31 January`. */
+  /** The words of the last day, given its date. Default `Until January 31`. */
   expiresLabel?: (date: string) => string
   /** The name of the button that copies the code. Default `Copy`. */
   copyLabel?: string
@@ -116,10 +116,14 @@ export function GlassCoupon({
   const applied = given ?? (own.on && own.code === code)
 
   const taken = applied && !expired
+  const now = useRef(code)
+  useLayoutEffect(() => void (now.current = code), [code])
 
   const take = () => {
     const heard = (answer: unknown) => {
       if (answer === false) return false
+      // (Another code has come while this one was asked about: that one has not been taken.)
+      if (now.current !== code) return true
       setOwn({ code, on: true })
       if (given !== true) onAppliedChange?.(true)
     }
@@ -160,8 +164,8 @@ export function GlassCoupon({
         {(code || onApply) && (
           <div className="flex flex-wrap items-center gap-2">
             {code && (
-              <span className="flex h-10 max-w-full min-w-0 flex-[999_1_auto] items-center justify-between gap-2 rounded-full bg-current/5 ps-4 pe-1">
-                <span dir="ltr" className="min-w-0 truncate font-mono text-sm font-medium tracking-wide">
+              <span className="flex min-h-10 max-w-full min-w-0 flex-[999_1_auto] items-center justify-between gap-2 rounded-[20px] bg-current/5 py-1 ps-4 pe-1">
+                <span dir="ltr" className="min-w-0 wrap-anywhere font-mono text-sm font-medium tracking-wide">
                   {code}
                 </span>
                 <GlassCopyButton variant="soft" size="md" iconOnly value={code} label={copyLabel} copiedLabel={copiedLabel} />
