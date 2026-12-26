@@ -15,7 +15,7 @@ export const KINDS: { id: string; title: string; pages: string[] }[] = [
   {
     id: 'navigation',
     title: 'Finding one\'s way',
-    pages: ['navbar', 'page-header', 'footer', 'navigation-menu', 'app-switcher', 'sidebar', 'user-menu', 'tab-bar', 'dock', 'tabs', 'breadcrumb', 'table-of-contents', 'scroll-progress', 'pagination', 'stepper', 'command', 'search'],
+    pages: ['navbar', 'page-header', 'footer', 'navigation-menu', 'app-switcher', 'sidebar', 'user-menu', 'tab-bar', 'dock', 'tabs', 'browser-tabs', 'breadcrumb', 'table-of-contents', 'scroll-progress', 'pagination', 'stepper', 'command', 'search'],
   },
   {
     id: 'forms',

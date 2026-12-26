@@ -172,3 +172,4 @@ Each row: the component, its file under `@/components/liquid-glass/`, and its pa
 | `GlassAnalogClock` | `glass-analog-clock` | `at`, `timeZone`, `seconds`, `numerals`, `size`, `variant`, `label`, `color` |
 | `GlassAppSwitcher` | `glass-app-switcher` | `apps` (`value`, `label`, `icon`, `color`, `href`), `value`, `onValueChange`, `columns`, `variant`, `align` |
 | `GlassBattery` | `glass-battery` | `value`, `max`, `charging`, `low`, `size`, `label`, `showValue`, `format` |
+| `GlassBrowserTabs` | `glass-browser-tabs` | `items`, `value`, `onAdd`, `onClose`, `size`, `variant`; `GlassBrowserTabsPanel` (`value`, `keepMounted`) |

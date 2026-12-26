@@ -85,6 +85,7 @@ export { GlassMasonryGrid, type GlassMasonryGridProps } from './glass-masonry-gr
 export { GlassAnalogClock, type GlassAnalogClockProps, type GlassAnalogClockSize } from './glass-analog-clock'
 export { GlassAppSwitcher, type GlassApp, type GlassAppSwitcherProps } from './glass-app-switcher'
 export { GlassBattery, type GlassBatteryProps, type GlassBatterySize } from './glass-battery'
+export { GlassBrowserTabs, GlassBrowserTabsPanel, type GlassBrowserTab, type GlassBrowserTabsLabels, type GlassBrowserTabsPanelProps, type GlassBrowserTabsProps, type GlassBrowserTabsSize } from './glass-browser-tabs'
 // GlassCounter is a number whose digits roll to their new value on drums (the value beside a RangeSlider's label); not glass.
 export { GlassCounter, REEL, type GlassCounterProps } from './glass-counter'
 // Which glass everything is made of: the kit's own `liquid`, the milky `frosted` or `hybrid`, per component or for all inside a provider.
