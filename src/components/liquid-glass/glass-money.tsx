@@ -78,8 +78,9 @@ export function GlassPrice({ value, original, write, originalLabel, emptyLabel, 
   return (
     <span className="inline-flex max-w-full flex-wrap items-baseline gap-x-1.5">
       <GlassAmount value={value} text={write(value)} />
+      {/* (No taller than the price itself, or it would push the price up: beside others it stands in their line.) */}
       {isAmount(original) && original > value && (
-        <span className={`font-normal ${originalClassName} ${QUIET}`}>
+        <span className={`leading-[1.2] font-normal ${originalClassName} ${QUIET}`}>
           <span className="sr-only fixed!">{originalLabel} </span>
           <s className="whitespace-nowrap tabular-nums">{write(original)}</s>
         </span>
