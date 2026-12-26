@@ -133,12 +133,21 @@ type LineProps = {
 const Line = memo(
   function Line({ line: { text, translation }, index, goes, lit, sung, dots, stop, size, pauseLabel, onPress }: LineProps) {
     const s = SIZES[size]
+    // (In its own direction, at the edge its line begins at.)
+    const under = translation && (
+      <span className={`flex font-medium ${lit ? 'opacity-70' : ''} ${s.under}`}>
+        <span dir="auto" className="min-w-0 wrap-break-word">
+          {translation}
+        </span>
+      </span>
+    )
     const words: ReactNode = (
       // (On a span of its own, or the ring of the focus would be as faint as the words.)
       <span className={`block origin-left [transition:opacity_.15s_ease-out,scale_.25s_cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:scale-100! rtl:origin-right ${lit ? '' : 'scale-[0.97] opacity-60'}`}>
         {text ? (
           <span dir="auto" className="block wrap-break-word">
             {text}
+            {under}
           </span>
         ) : (
           <>
@@ -148,12 +157,8 @@ const Line = memo(
                 <span key={i} className={`rounded-full bg-current transition-opacity duration-150 forced-colors:bg-[CanvasText] ${s.dot} ${lit && i >= dots ? 'opacity-40' : ''}`} />
               ))}
             </span>
+            {under}
           </>
-        )}
-        {translation && (
-          <span dir="auto" className={`block font-medium wrap-break-word ${lit ? 'opacity-70' : ''} ${s.under}`}>
-            {translation}
-          </span>
         )}
       </span>
     )
@@ -211,6 +216,9 @@ export function GlassLyrics({ lines, media, value, onValueChange, size = 'md', v
     if (!list.current || !timed) return
     const watch = new ResizeObserver(() => follow('instant'))
     watch.observe(list.current)
+    // (Lower or higher, too.)
+    const box = scrollerOf(list.current)
+    if (box) watch.observe(box)
     return () => {
       watch.disconnect()
       clearTimeout(timer.current)

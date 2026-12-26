@@ -135,7 +135,7 @@ karaoke|synced lyrics|transcript|lrc|song text|captions list|follow along
 ## imports
 | `GlassLyrics`, `parseLyrics` | `glass-lyrics` | `lines`, `media`, `value`, `onValueChange`, `size`, `variant` |
 ## agents
-- `glass-lyrics.tsx` (sing along): the clock is `useGlassMediaTime`, read to 0.05 s, so the list renders often and its lines are memoised by what they say (`Line`). The box is left alone for `HANDS_OFF` after a wheel, a finger, the bar or an arrow key, never after a scroll event, which its own way would send too. `media` may be filled after mount (`useElement` looks after each render).
+- `glass-lyrics.tsx` (sing along): the clock is `useGlassMediaTime`, read to 0.05 s, so the list renders often and its lines are memoised by what they say (`Line`). The box is left alone for `HANDS_OFF` after a wheel, a finger, the bar or an arrow key, never after a scroll event, which its own way would send too. `media` may be filled after mount (`useElement` looks after each render, and when a player on the page speaks: its events pass the document).
 ## index
 export { GlassLyrics, parseLyrics, type GlassLyricsLine, type GlassLyricsProps } from './glass-lyrics'
 ## shared
@@ -151,6 +151,7 @@ none
 - Glass and theme: by machine, light and dark, with and without WebGL2.
 - Motion: goes to the line and stands at 40%; reduced motion jumps.
 - React and the server: by machine; a parent that draws itself again 25 times a second.
+- A player that comes by itself, with no render of the words; a box made lower while a line is sung; a translation of the other direction.
 ## results
 check: CHECK PASS. consistent: CONSISTENT. tsc: the known error only. hooks: HOOKS PASS. shoot: ALL PASS (light, dark, phone, no WebGL). edges: ALL PASS. scenes: ALL PASS; three parts broken on purpose failed their own cases.
 Not tried: Safari, Firefox, a real phone, a screen reader; the bar held for long.
