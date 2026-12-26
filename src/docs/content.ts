@@ -154,6 +154,7 @@ const ITEMS: RegistryItem[] = [
     entries: [liquid('glass-card.tsx'), liquid('glass-panel.tsx')],
   },
   { name: 'product-card', title: 'GlassProductCard', description: 'Sell: a thing that is for sale, with its picture, its price and a button that puts it in the cart and says so.', entries: [liquid('glass-product-card.tsx')], dependencies: ['@ui-sdk/core'] },
+  { name: 'shopping-cart', title: 'GlassShoppingCart', description: 'Check out: what somebody is about to buy, how many of each, and what it comes to; the sums roll and a row that is taken out folds.', entries: [liquid('glass-shopping-cart.tsx')], dependencies: ['@ui-sdk/core'] },
   { name: 'flip-card', title: 'GlassFlipCard', description: 'Flip Card: a card with two sides that turns over in its place, by a press, a button or the keys.', entries: [liquid('glass-flip-card.tsx')] },
   { name: 'tilt-card', title: 'GlassTiltCard', description: 'Tilt Card: a card that leans under the pointer, with layers that float above it.', entries: [liquid('glass-tilt-card.tsx')] },
   { name: 'spotlight-card', title: 'GlassSpotlightCard', description: 'Spotlight Card: a card, or a group of them, with a soft light where the pointer is.', entries: [liquid('glass-spotlight-card.tsx')] },
@@ -4240,6 +4241,105 @@ import { GlassImage } from '@/components/liquid-glass/glass-aspect-ratio'
           'A button that is off keeps the focus and says that it is off (`aria-disabled`).',
           'The old price is said as "Was $32", not only struck through.',
           'With reduced motion the new price is simply there.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'shopping-cart',
+    group: 'components',
+    title: 'Shopping Cart',
+    name: 'GlassShoppingCart',
+    description: 'What somebody is about to buy: the things, how many of each, and what it comes to.',
+    verb: 'Check out',
+    signature: 'Change a number and the sums roll; take one out and its row folds.',
+    hero: 'glass-shopping-cart-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: ['The cart of a shop, on its page or in a sheet beside it.', 'The summary of an order beside a payment form, only read.'],
+        avoid: ['Something that is offered, not chosen yet: use Product Card.', 'The bill after it is paid: use Receipt.', 'Rows that are sorted and compared: use Data Table.'],
+      },
+      { type: 'install', item: 'shopping-cart' },
+      {
+        type: 'note',
+        text: 'The number of each thing is UI SDK\'s, so Shopping Cart needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassShoppingCart } from '@/components/liquid-glass/glass-shopping-cart'
+
+const [items, setItems] = useState([
+  { id: 'mug', title: 'Enamel mug', price: 24, quantity: 2 },
+  { id: 'lamp', title: 'Reading lamp', price: 89.5, max: 3 },
+])
+
+<GlassShoppingCart
+  items={items}
+  onQuantityChange={(id, quantity) => setItems((all) => all.map((item) => (item.id === id ? { ...item, quantity } : item)))}
+  onRemove={(id) => setItems((all) => all.filter((item) => item.id !== id))}
+  adjustments={[{ label: 'Delivery', amount: 4.5 }]}
+  onCheckout={() => pay(items)}
+/>`,
+      },
+      {
+        type: 'p',
+        text: 'The cart does the sums and keeps nothing: the list is yours, and what is pressed is told to you. Return a Promise from `onRemove` or `onCheckout` where a server has to answer. The bin and the button wait for it and ask only once, and while the button waits nothing in the list can be changed; one that fails is still yours to catch. The total is never below nought. A row folds when your list is without it, and the focus goes on to the next.',
+      },
+      {
+        type: 'p',
+        text: 'An item has an `id`, a `title` and a `price`, and if you like a `description`, `media`, `originalPrice`, `quantity`, `min`, `max`, `href` and `soldOut`. What is sold out stays in the list, says so and counts as nothing.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-shopping-cart-sheet', title: 'Beside the page' },
+      {
+        type: 'p',
+        text: 'In a sheet it is `variant="bare"`, since the sheet is the glass already, and `title={null}`, since the sheet has the title.',
+      },
+      { type: 'demo', id: 'glass-shopping-cart-code', title: 'With a code' },
+      {
+        type: 'p',
+        text: 'What you put in it stands between the sums and the button. Each of the `adjustments` is a line before the total: an amount, one below nought for what goes off, or a word such as "Free".',
+      },
+      { type: 'demo', id: 'glass-shopping-cart-summary', title: 'Only read' },
+      {
+        type: 'p',
+        text: 'Without `onQuantityChange` and `onRemove` there is nothing to press: the summary beside a payment form. Give it a height (`className="max-h-120"`) and the things scroll while the total stays.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'items', type: 'GlassShoppingCartItem[]', description: 'What is in it, in order: `id`, `title`, `price`, and `description`, `media`, `originalPrice`, `quantity`, `min`, `max`, `href`, `soldOut`. The plus button ends at `max`; a `quantity` already past it is shown and counted as it is, and is yours to lower.' },
+          { name: 'onQuantityChange', type: '(id: string, quantity: number) => void', description: 'Runs with the new number of one of them. Without it the numbers are only read.' },
+          { name: 'onRemove', type: '(id: string) => unknown', description: 'Runs when one is taken out. Return a Promise where a server has to answer. Without it nothing can be taken out.' },
+          { name: 'adjustments', type: 'GlassShoppingCartAdjustment[]', description: 'Lines between the things and the total: `label`, `amount` (below nought for what goes off, a word, or `null` while it is not known) and `id` where two have the same words.' },
+          { name: 'title', type: 'ReactNode', default: "'Cart'", description: 'Over it, and its name. `null` for none, with an `aria-label` in its place.' },
+          { name: 'countLabel', type: '(count: number) => string', description: 'How many things there are, beside the title. "3 items" by default.' },
+          { name: 'children', type: 'ReactNode', description: 'Between the sums and the button: a field for a code, a line about delivery.' },
+          { name: 'onCheckout', type: '(event) => unknown', description: 'Runs when it is to be paid. Return a Promise and the button waits for it. Without it there is no button.' },
+          { name: 'actions', type: 'ReactNode', description: 'A button of yours in place of that one: a link to the next page.' },
+          { name: 'empty', type: 'ReactNode', description: 'What stands there when it is empty. By default a small empty state that says so.' },
+          { name: 'currency', type: 'string', default: "'USD'", description: 'The currency, by its code of three letters.' },
+          { name: 'format', type: 'Intl.NumberFormatOptions', description: 'How the amounts are written.' },
+          { name: 'variant', type: "'panel' | 'bare'", default: "'panel'", description: '`panel` has a pane of its own. `bare` has nothing under it, for a sheet or a card.' },
+          { name: 'labels', type: 'Partial<GlassShoppingCartLabels>', description: 'Its words, for another language: `subtotal`, `total`, `checkout`, `pending`, `success`, `error`, `remove`, `quantity`, `soldOut`, `originalPrice`, `noAmount`, `empty`.' },
+          { name: 'locale', type: 'string', description: 'The language of the numbers. By default the page\'s (`<html lang>`).' },
+          { name: 'className', type: 'string', description: 'On the whole: its width (that of its place by default), a height the things scroll in.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'A region with the name of the title, and a list in it. Each number and each bin is named after its thing: "Quantity Enamel mug", "Remove Enamel mug".',
+          'In the number the arrow keys go by one. At the least and the most it stops with a small nudge.',
+          'When a thing is taken out the focus goes to the bin of the next one, and from the last one to the cart, which then says that it is empty.',
+          'The new total is announced once, when it has come to rest.',
+          'A finger can draw a row aside; the bin does the same for everyone.',
+          'With reduced motion the figures are simply there and rows go without folding.',
         ],
       },
     ],
@@ -19041,6 +19141,7 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'new', page: 'sankey-chart', text: 'Sankey Chart: where an amount comes from and where it goes, as bands as wide as what flows in them, read with the lens of Chart.' },
       { kind: 'new', page: 'seat-picker', text: 'Seat Picker: seats on a plan, with aisles, tiers, prices and a most. The arrow keys go in all four directions.' },
       { kind: 'new', page: 'share-sheet', text: 'Share Sheet: people and apps in rows, Copy link, and the device\'s own share sheet where there is one.' },
+      { kind: 'new', page: 'shopping-cart', text: 'Shopping Cart: what somebody is about to buy. Change a number and the sums roll; take one out and its row folds.' },
     ],
   },
   {
