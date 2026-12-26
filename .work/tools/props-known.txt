@@ -1,0 +1,188 @@
+action-button: `icon` of GlassActionButton: default arrow, the code names none
+slide-to-confirm: `icon` of GlassSlideToConfirm: default chevron, the code names none
+toggle-group: `deselectable` of GlassToggleGroup: default true, the code names none
+split-button: `defaultValue` of GlassSplitButton: default actions[0].value, the code names none
+split-button: `side` of GlassSplitButton: type 'top' | 'right' | 'bottom' | 'left';  not in the docs: 'end', 'start'
+toolbar: `aria-label` of GlassToolbar: default 'Tools', the code names none
+toolbar: `priority`: GlassToolbar has no `priority`
+toolbar: `showLabel` of GlassToolbarButton: no default told, the code has !icon
+toolbar: GlassToolbarToggle: not in the docs: shortcut
+action-bar: `open` of GlassActionBar: no default told, the code has count > 0
+action-bar: `selectedLabel` of GlassActionBar: default '3 selected', the code has (n) => `${n} selected`
+navbar: `surface` of GlassNavbar: default 'frosted', the code names none
+navbar: `aria-label` of GlassNavbarLinks: default 'Main', the code names none
+navbar: `menuLabel` of GlassNavbarLinks: default 'Menu', the code names none
+navigation-menu: `delay` of GlassNavigationMenu: default 50, the code names none
+navigation-menu: `closeDelay` of GlassNavigationMenu: default 50, the code names none
+navigation-menu: `openOnHover` of GlassNavigationMenu: default true, the code names none
+tab-bar: `defaultValue` of GlassTabBar: default items[0].value, the code names none
+table-of-contents: `levels` of GlassTableOfContents: default [2, 3], the code has LEVELS
+table-of-contents: `progress` of GlassTableOfContents: no default told, the code has variant === 'pill'
+pagination: `defaultPage` of GlassPagination: default 1, the code names none
+pagination: `siblings` of GlassPagination: default 1, the code names none
+pagination: `summary` of GlassPagination: default 4 of 12, the code has (page, all) => `${page} of ${all}`
+pagination: `pageLabel` of GlassPagination: default Page 4, the code has (page) => `Page ${page}`
+stepper: `color` of GlassStepper: default '#1e6ef4', the code names none
+stepper: GlassStepperNext: not in the docs: surface, size, icon, iconPosition, tint, pull, slack, backdrop, asChild, tempo
+stepper: GlassStepperPrevious: not in the docs: surface, size, icon, iconPosition, tint, pull, slack, backdrop, asChild, tempo
+command: `dim` of GlassCommandDialog: default 0.3, the code has PANE_GLASS.dim
+command: GlassCommandDialog: not in the docs: recentLabel, label, announcement, placeholder, query, defaultQuery, onQueryChange, pages, defaultPages, onPagesChange, empty, loadingLabel, errorLabel, retryLabel, footer, keyLabels, controller
+search: `tint` of GlassSearch: default 0.74, the code names none
+search: `blur` of GlassSearch: default 3.5, the code names none
+form: GlassFormReset: not in the docs: size, surface, icon, iconPosition, tint, pull, slack, backdrop, tempo
+input: `hideAfter` of GlassInputError: default 2000, the code has INPUT_ERROR.hideAfter
+number-input: `step` of GlassNumberInput: default 1, the code names none
+number-input: `largeStep` of GlassNumberInput: default 10 steps, the code names none
+number-input: `smallStep` of GlassNumberInput: default a tenth of a step, the code names none
+password-input: `strengthLabels` of GlassPasswordInput: default ['Weak', 'Fair', 'Good', 'Strong'], the code has WORDS
+password-input: `autoComplete` of GlassPasswordInput: default 'current-password', the code has strength || rules ? 'new-password' : undefined
+phone-input: `defaultCountry` of GlassPhoneInput: default 'US', the code has countries?.length && !countries.includes('US') ? countries[0] : 'US'
+otp-input: `length` of GlassOtpInput: default 6, the code has groups?.reduce((sum, count) => sum + count, 0) || 6
+otp-input: `pattern` of GlassOtpInput: default 'digits', the code names none
+otp-input: `autoComplete` of GlassOtpInput: default 'one-time-code', the code names none
+otp-input: `inputMode` of GlassOtpInput: type string; not in the code: string not in the docs: 'text', 'none', 'tel', 'numeric', 'decimal'
+tags-input: `maxLabel` of GlassTagsInput: default 'No more than …', the code has (most) => `No more than ${most}`
+tags-input: `duplicateLabel` of GlassTagsInput: default '… is already there', the code has (tag) => `${tag} is already there`
+rich-text-editor: `maxRows` of GlassRichTextEditor: default 14, the code has variant === 'glass' ? 14 : undefined
+rich-text-editor: `useGlassRichTextEditor()`: GlassRichTextEditor has no `useGlassRichTextEditor()`
+file-upload: `accept` of GlassFileUpload: no default told, the code has variant === 'avatar' ? 'image/*' : undefined
+file-upload: `children` of GlassFileUpload: default 'Drop files here, or choose them', the code names none
+file-upload: `dropTarget` of GlassFileUpload: default 'element', the code names none
+file-upload: `rejectedLabel` of GlassFileUpload: default '3 files were left out', the code has (count) => `${count} files were left out`
+image-cropper: `ref getCropped`: GlassImageCropper has no `getCropped`
+image-cropper: `edgeLabel` of GlassImageCropper: no default told, the code has (edge) => EDGE_NAME[edge]
+signature-pad: `signatureToPng`: GlassSignaturePad has no `signatureToPng`
+signature-pad: `signatureToSvg`: GlassSignaturePad has no `signatureToSvg`
+switch: `color` of Switch: default '#3291FF', the code names none
+checkbox: `checked` of Checkbox: default true, the code names none
+checkbox: `color` of Checkbox: default '#3291FF', the code names none
+radio-group: `value` of RadioGroup: default the first option, the code names none
+radio-group: `label` of RadioGroup: type string;  not in the docs: null
+radio-group: `color` of RadioGroup: default '#3291FF', the code names none
+select: `useGlassPopup({ matchWidth })`: GlassSelect has no `matchWidth`
+select: `useGlassPopup({ matchWidth })`: GlassSelect has no `})`
+combobox: `customLabel` of GlassCombobox: default 'Add “…”', the code has (text) => `Add “${text}”`
+multi-select: `maxLabel` of GlassMultiSelect: default 'No more than …', the code has (most) => `No more than ${most}`
+tree-view: `moveLabel` of GlassTreeView: default 'Storm, 2 of 5 in The crossing', the code has (label, { parent, position, total }) => `${label}, ${position} of ${total}${pare
+slider: `value` of RangeSlider: default 50, the code names none
+slider: `label` of RangeSlider: type string;  not in the docs: null
+slider: `color` of RangeSlider: default '#3291FF', the code names none
+slider: `pressSpeed` of RangeSlider: default 16, the code has PRESS.omega
+slider: `pressBounce` of RangeSlider: default 0.4, the code has 1 - PRESS.zeta
+knob: `color` of GlassKnob: default '#3291FF', the code names none
+color-picker: `defaultValue` of GlassColorPicker: default '#0088ff', the code names none
+color-picker: GlassColorPanel: not in the docs: value, defaultValue, swatches, areaLabel, hueLabel, alphaLabel, valueLabel, formatLabel, pickLabel, swatchesLabel
+rating: `clearable` of GlassRating: default true, false when required, the code has !required
+rating: `icon` of GlassRating: no default told, the code has STAR
+rating: `valueLabel` of GlassRating: default '4 of 5 stars', the code has (score, of) => `${score} of ${of} stars`
+rating: `countLabel` of GlassRating: default '128 ratings', the code has (ratings) => `${ratings} ${ratings === 1 ? 'rating' : 'ratings'}`
+emoji-picker: `storageKey` of GlassEmojiPicker: default 'glass-emoji', the code names none
+emoji-picker: `emojis` of GlassReactionBar: default 👍 ❤️ 😂 😮 😢 🙏, the code has REACTIONS
+emoji-picker: GlassEmojiPanel: not in the docs: skinTone, defaultSkinTone, onSkinToneChange
+calendar: `showOutsideDays` of GlassCalendar: default true, the code names none
+calendar: `weekLabel` of GlassCalendar: default Week 42, the code names none
+calendar: GlassCalendarMonths: not in the docs: value, control, locale, onChoosing, header, weekNumbers, weekLabel, previousLabel, nextLabel
+time-picker: `step` of GlassTimePicker: default 30, 5 in columns, the code has variant === 'list' ? 30 : 5
+event-calendar: `views` of GlassEventCalendar: default all, the code has VIEWS
+event-calendar: `from` of GlassEventCalendar: default '00:00', the code names none
+event-calendar: `to` of GlassEventCalendar: default '24:00', the code names none
+dropdown-menu: `side` of GlassDropdownMenuContent: type 'top' | 'bottom';  not in the docs: 'end', 'start', 'left', 'right'
+dropdown-menu: `sideOffset` of GlassDropdownMenuContent: default 12, the code names none
+menu: `side` of GlassMenuContent: type 'bottom' | 'top' | 'left' | 'right';  not in the docs: 'end', 'start'
+menu: `value` of GlassMenuRadioGroup: type string;  not in the docs: null
+menu: `defaultValue` of GlassMenuRadioGroup: type string;  not in the docs: null
+menu: GlassMenuContent: not in the docs: behind
+context-menu: `aria-label` of GlassContextMenuContent: default 'Context menu', the code names none
+menubar: `aria-label` of GlassMenubar: default 'Main menu', the code names none
+tooltip: `delay` of GlassTooltip: default 600, the code names none
+tooltip: `side` of GlassTooltipContent: default 'top', the code names none
+tooltip: `side` of GlassTooltipContent: type 'top' | 'right' | 'bottom' | 'left';  not in the docs: 'end', 'start'
+tooltip: `align` of GlassTooltipContent: default 'center', the code names none
+tooltip: GlassTooltipTrigger: not in the docs: size, material, icon, iconPosition, tint, pull
+hover-card: `closeDelay` of GlassHoverCard: default 300, the code names none
+hover-card: `side` of GlassHoverCardContent: default 'bottom', the code names none
+hover-card: `align` of GlassHoverCardContent: default 'center', the code names none
+dialog: `dismissible` of GlassDialog: default true, the code names none
+dialog: `dim` of GlassDialogContent: default 0.3, the code has DIM
+dialog: `type` of GlassDialogClose: type 'submit';  not in the docs: 'button', 'reset'
+sheet: `dismissible` of GlassSheet: default true, the code names none
+sheet: `grabber` of GlassSheetContent: default top and bottom, the code names none
+sheet: `dim` of GlassSheetContent: default 0.3, the code has PANE_GLASS.dim
+sheet: `type` of GlassSheetClose: type 'submit';  not in the docs: 'button', 'reset'
+sheet: GlassSheetFooter: not in the docs: stack
+floating-window: `height` of GlassFloatingWindow: default auto, the code names none
+floating-window: `moveHint` of GlassFloatingWindow: default 'Arrow keys move it…', the code names none
+lightbox: `countLabel` of GlassLightbox: no default told, the code has (position, count) => `${position} of ${count}`
+lightbox: GlassLightboxAction: not in the docs: surface, iconPosition, tint, pull, slack, tempo
+tour: `padding` of GlassTourStep: default 8, the code names none
+tour: `dim` of GlassTour: default 0.4, the code names none
+tour: `countLabel` of GlassTour: default '2 of 5', the code has (step, count) => `${step} of ${count}`
+toast: `toast(message, options) / toast(options)`: GlassToaster has no `toast(message`
+toast: `toast(message, options) / toast(options)`: GlassToaster has no `options)`
+toast: `toast(message, options) / toast(options)`: GlassToaster has no `toast(options)`
+toast: `title / description`: GlassToaster has no `description`
+toast: `duration`: GlassToaster has no `duration`
+toast: `action`: GlassToaster has no `action`
+toast: `cancel / dismissible / onDismiss`: GlassToaster has no `cancel`
+toast: `cancel / dismissible / onDismiss`: GlassToaster has no `dismissible`
+toast: `cancel / dismissible / onDismiss`: GlassToaster has no `onDismiss`
+toast: `id / type / priority / data`: GlassToaster has no `id`
+toast: `id / type / priority / data`: GlassToaster has no `type`
+toast: `id / type / priority / data`: GlassToaster has no `priority`
+toast: `id / type / priority / data`: GlassToaster has no `data`
+toast: `maxVisible` of GlassToaster: default 3, the code names none
+toast: `labels` of GlassToaster: default { less: 'Show less', clear: 'Clear', close: 'Close' }, the code names none
+toast: `pendingAnnouncement` of GlassToaster: default 'Loading', the code names none
+toast: `shortcut` of GlassToaster: default 'F6', the code names none
+toast: `aria-label` of GlassToaster: default 'Notifications', the code names none
+banner: `surface` of GlassBanner: default 'frosted', the code names none
+banner: GlassBannerAction: not in the docs: size, variant, iconOnly
+empty-state: GlassEmptyStateAction: not in the docs: onClick
+progress: `color` of Progress: default '#3291FF', the code names none
+progress-circle: `color` of GlassProgressCircle: default '#3291FF', the code names none
+top-loading-bar: `createLoadingBar() start`: GlassTopLoadingBar has no `createLoadingBar()`
+top-loading-bar: `createLoadingBar() start`: GlassTopLoadingBar has no `start`
+top-loading-bar: `createLoadingBar() done`: GlassTopLoadingBar has no `createLoadingBar()`
+top-loading-bar: `createLoadingBar() done`: GlassTopLoadingBar has no `done`
+top-loading-bar: `createLoadingBar() set`: GlassTopLoadingBar has no `createLoadingBar()`
+top-loading-bar: `createLoadingBar() set`: GlassTopLoadingBar has no `set`
+top-loading-bar: `createLoadingBar() track`: GlassTopLoadingBar has no `createLoadingBar()`
+top-loading-bar: `createLoadingBar() track`: GlassTopLoadingBar has no `track`
+top-loading-bar: `createLoadingBar() get / subscribe`: GlassTopLoadingBar has no `createLoadingBar()`
+top-loading-bar: `createLoadingBar() get / subscribe`: GlassTopLoadingBar has no `get`
+top-loading-bar: `createLoadingBar() get / subscribe`: GlassTopLoadingBar has no `subscribe`
+table: `scope` of GlassTableHead: type 'col' | 'row'; not in the code: 'col', 'row' not in the docs: string
+data-table: `rowId` of GlassDataTable: default row.id, the code names none
+filters: `step` of GlassFilterField: default 1, the code names none
+filters: `applyFilters`: GlassFilters has no `applyFilters`
+description-list: `layout` of GlassDescriptionList: no default told, the code has columns === 1 ? 'beside' : 'above'
+sortable-list: `handle` of GlassSortableList: default 'end', or false, the code names none
+kanban: `countLabel` of GlassKanban: default '3 cards', the code has (count, limit) => (limit === undefined ? `${count} ${count === 1 ? 'card' : 'car
+chart: `locale` of GlassChart: default <html lang>, the code names none
+chart: `legend` of GlassChart: no default told, the code has series.length > 1
+chart: `tone` of GlassSparkline: type string; not in the code: string not in the docs: 'neutral', 'blue', 'green', 'orange', 'red', 'teal', 'purple', 'pink', 'gold'
+chart: GlassLineChart: not in the docs: series, curve, xLabel, xFormat
+chart: GlassAreaChart: not in the docs: series, curve, xLabel, xFormat
+chart: GlassBarChart: not in the docs: series, xLabel, xFormat
+stat: `changeFormat` of GlassStat: no default told, the code has { style: 'percent', maximumFractionDigits: 1 }
+card: `tint` of GlassCard: default 0.85 / 0.62, the code names none
+avatar: `statusLabel` of GlassAvatar: default 'Online'…, the code has status && STATUS[status].word
+avatar-group: `max` of GlassAvatarGroup: no default told, the code has Infinity
+avatar-group: `moreLabel` of GlassAvatarGroup: default `5 more`, the code has (count) => `${count} more`
+typography: `size` of GlassHeading: no default told, the code has BY_LEVEL[level - 1]
+code-block: `moreLabel` of GlassCodeBlock: no default told, the code has (lines) => `Show all ${lines} lines`
+qr-code: `color` of GlassQrCode: default black, the code names none
+qr-code: `background` of GlassQrCode: default white, the code names none
+qr-code: `saveQrCode`: GlassQrCode has no `saveQrCode`
+accordion: `collapsible` of GlassAccordion: default true, the code names none
+accordion: GlassAccordionPrevious: not in the docs: size, material, surface, icon, iconPosition, pull, slack, backdrop
+accordion: GlassAccordionNext: not in the docs: size, material, surface, icon, iconPosition, pull, slack, backdrop
+accordion: GlassAccordionClose: not in the docs: size, material, surface, icon, iconPosition, pull, slack, backdrop
+scroll-area: `type` of GlassScrollArea: default 'hover', the code names none
+sweep: no component sweepPage
+audio-player: `duration` of GlassAudioPlayer: no default told, the code has 0
+message-scroller: `newLabel` of GlassMessageScroller: default '3 new messages', the code has (count) => (count === 1 ? '1 new message' : `${count} new messages`)
+message-scroller: `contentClassName` of GlassMessageScroller: default 'p-4', the code has ''
+attachment: `alt` of GlassAttachment: no default told, the code has file.name
+questionnaire: `summary` of GlassQuestionnaire: no default told, the code has questions.length > 1
+questionnaire: `type` of GlassQuestion: default 'single', the code names none
