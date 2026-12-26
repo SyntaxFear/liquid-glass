@@ -5338,8 +5338,8 @@ const [volume, setVolume] = useState(60)
           { name: 'value', type: 'number', default: '50', description: 'Current value.' },
           { name: 'onChange', type: '(value: number) => void', description: 'Called with the new value. Keep it and hand it back: what you do not take is not shown.' },
           { name: 'min / max / step', type: 'number', default: '0 / 100 / 1', description: 'The range and its step.' },
-          { name: 'label', type: 'string', default: "'Volume'", description: 'Label above the track; an empty string hides it.' },
-          { name: 'ariaLabel', type: 'string', description: 'Its name for a screen reader where none is shown (`label=""`).' },
+          { name: 'label', type: 'string', description: 'Label above the track. Without one, name the slider with `ariaLabel`; `null` leaves the name to the GlassField around it.' },
+          { name: 'ariaLabel', type: 'string', description: 'Its name for a screen reader where no label is shown.' },
           { name: 'disabled', type: 'boolean', default: 'false', description: 'It cannot be moved, and is dimmed. A disabled Field or fieldset does it too.' },
           { name: 'name', type: 'string', description: 'Submits the value under this name with the form around it.' },
           { name: 'showValue', type: 'boolean', default: 'true', description: 'Shows the value next to the label. Its digits roll to the new value on drums (GlassCounter, in `glass-counter.tsx`), the way the value went.' },
@@ -5691,7 +5691,7 @@ const [on, setOn] = useState(false)
         rows: [
           { name: 'checked', type: 'boolean', default: 'false', description: 'On or off.' },
           { name: 'onChange', type: '(checked: boolean) => void', description: 'Called with the new state. Keep it and hand it back: what you do not take is not shown.' },
-          { name: 'label', type: 'string', default: "'Notifications'", description: 'Text beside the switch; an empty string leaves the switch alone.' },
+          { name: 'label', type: 'string', description: 'Text beside the switch. Without it the switch stands alone: let a GlassField around it name it.' },
           { name: 'description', type: 'string', description: 'A second, quieter line under the label.' },
           { name: 'name', type: 'string', description: 'Submits with the form around it under this name.' },
           { name: 'required', type: 'boolean', default: 'false', description: 'The form is not sent until it is on; it says so and shakes.' },
@@ -5764,7 +5764,7 @@ const [remember, setRemember] = useState(true)
         rows: [
           { name: 'checked', type: 'boolean', default: 'true', description: 'Checked or not.' },
           { name: 'onChange', type: '(checked: boolean) => void', description: 'Called with the new state. Keep it and hand it back: what you do not take is not shown.' },
-          { name: 'label', type: 'string', default: "'Remember this device'", description: 'Text beside the box; an empty string leaves the box alone.' },
+          { name: 'label', type: 'string', description: 'Text beside the box. Without it the box stands alone: let a GlassField around it name it.' },
           { name: 'description', type: 'string', description: 'A second, quieter line under the label.' },
           { name: 'name', type: 'string', description: 'Submits with the form around it under this name.' },
           { name: 'required', type: 'boolean', default: 'false', description: 'The form is not sent until it is checked; it says so and shakes.' },
@@ -13399,6 +13399,23 @@ export type Release = {
 }
 
 const EVERY_RELEASE: Release[] = [
+  {
+    version: '4.30.8',
+    date: '2026-12-26',
+    title: 'A grey hint in Select, and no words you did not write.',
+    changes: [
+      {
+        kind: 'improved',
+        page: 'select',
+        text: 'Before anything is chosen, the `placeholder` is grey, as in every other field. It looked like a choice.',
+      },
+      {
+        kind: 'improved',
+        page: 'checkbox',
+        text: 'Without a `label` it shows none. Checkbox, Switch and Slider used to show the words of an example ("Remember this device", "Notifications", "Volume"). If you relied on them, write them as `label`.',
+      },
+    ],
+  },
   {
     version: '4.30.7',
     date: '2026-12-25',
