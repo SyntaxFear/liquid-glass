@@ -283,6 +283,41 @@ const parts = {
       await page.context().close()
     }
   },
+  // The files of the page's version are gone (a new one went online), or there is no connection.
+  async gone(browser) {
+    for (const newer of [true, false]) {
+      const page = await open(browser, { viewport: { width: 393, height: 800 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' })
+      await go(page, '[data-piece]')
+      await page.locator('[data-piece] [data-live]').waitFor({ timeout: 30000 })
+      let [loads, gone] = [0, true]
+      page.on('framenavigated', () => loads++)
+      await page.context().route('**/assets/**', (r) => (gone ? r.fulfill({ status: 404, body: '' }) : r.fallback()))
+      await page.context().route((u) => u.pathname === '/', async (r) => {
+        if (!newer) return r.abort()
+        if (r.request().isNavigationRequest()) return (gone = false), r.fallback()
+        r.fulfill({ status: 200, contentType: 'text/html', body: '<script src="/assets/index-another.js"></script>' })
+      })
+      const before = await page.evaluate(() => scrollY)
+      await page.locator('select').first().selectOption('chart')
+      if (!newer) {
+        const again = page.locator('[data-piece] button', { hasText: 'Try again' })
+        await again.waitFor({ timeout: 15000 }).catch(() => {})
+        say(await again.isVisible(), 'without a connection it says so', '')
+        say(!loads, 'and the page is left alone', String(loads))
+        gone = false
+        await again.click()
+      }
+      const there = page.locator('[data-piece=chart] [data-live] svg').first()
+      await there.waitFor({ timeout: 30000 }).catch(() => {})
+      say(await there.isVisible(), newer ? 'after a new version the chart is there' : 'tried again, it is there')
+      if (newer) {
+        await page.waitForTimeout(1500)
+        const after = await page.evaluate(() => scrollY)
+        say(loads === 1 && Math.abs(after - before) < 60, 'loaded anew once, at the same place', JSON.stringify({ loads, before, after }))
+      }
+      await page.context().close()
+    }
+  },
 }
 ;(async () => {
   const only = process.env.PART ? process.env.PART.split(',') : Object.keys(parts)

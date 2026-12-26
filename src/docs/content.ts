@@ -13400,6 +13400,17 @@ export type Release = {
 
 const EVERY_RELEASE: Release[] = [
   {
+    version: '4.30.8',
+    date: '2026-12-26',
+    title: 'An open page keeps up with the site.',
+    changes: [
+      {
+        kind: 'fixed',
+        text: 'The home page showed an empty place instead of a component when a new version of the site had gone online while it was open. It now loads itself anew, where you were, and what cannot be fetched says so and can be tried again. The page of all components too.',
+      },
+    ],
+  },
+  {
     version: '4.30.7',
     date: '2026-12-25',
     title: 'What you drag in a panel moves alone, and turning a phone keeps your place.',
