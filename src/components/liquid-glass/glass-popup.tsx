@@ -61,7 +61,7 @@
 // Without WebGL2 the surface is a plain frosted panel and the anchor keeps its CSS look.
 // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
-import { Children, createContext, useEffect, useMemo, useRef, type CSSProperties, type ReactNode } from 'react'
+import { Children, createContext, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 
 import { drawAround, drawDom } from './dom-snapshot'
 import { GLOW, GLOW_SMALL, GOOEY, HANDED_ON, MENU, MORPH, MORPH_GLOW, MORPH_GLOW_SMALL, QUICK, SPRINGS, TEMPO_CSS, clamp, getGlassEngine, glassHostOf, lerp, mixRgb, rgbCss, smooth, stepSpring, surfaceColorOf, tempoOf, type GlassEngine, type GlassTempo, type GlassLens, type GlassView, type Rgb, type Spring } from './engine'
@@ -1913,7 +1913,7 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
     if (panelView) panelView.repaint = true
     engine?.wake()
   }
-  return { setTrigger, setPanel, setTempo, setSurface, setLook, setDroplet, again, atOnce, keep, whenDrawn, setTrip }
+  return { anchored: () => !!triggerView, setTrigger, setPanel, setTempo, setSurface, setLook, setDroplet, again, atOnce, keep, whenDrawn, setTrip }
 }
 
 export type GlassPopup = ReturnType<typeof createMorph>
@@ -2002,6 +2002,19 @@ export function GlassPopupAnchor({ popup, field = false, droplet = 'none', bare 
       <GlassCanvas ref={canvasRef} />
       {drops && <GlassCanvas ref={dropRef} />}
     </>
+  )
+}
+
+/** In a popup whose trigger is an element of your own (`asChild`), with no glass that could become the surface: the point UI SDK places it by, for the surface to grow out of. */
+export function GlassPopupPoint({ popup, beside = false }: { popup: GlassPopup; beside?: boolean }) {
+  const [alone, setAlone] = useState(false)
+  useEffect(() => setAlone(!popup.anchored()), [popup])
+  return (
+    alone && (
+      <span aria-hidden className={`pointer-events-none absolute -left-6 size-12 [translate:var(--transform-origin)] ${beside ? '-top-12 group-data-[side=top]/glass:top-0' : '-top-6'}`}>
+        <GlassPopupAnchor popup={popup} bare />
+      </span>
+    )
   )
 }
 

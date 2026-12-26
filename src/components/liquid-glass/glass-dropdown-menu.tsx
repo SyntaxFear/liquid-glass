@@ -35,7 +35,7 @@ import { Children, cloneElement, createContext, isValidElement, useContext, type
 
 import type { GlassTempo } from './engine'
 import { cutWords, giveWay, noWider, onlyChild, OPENED_ROOM, selects, useGoesAlong } from './glass-parts'
-import { GlassPopupAnchor, GlassPopupContext, GlassPopupSurface, OVER_CENTER, OVER_EDGE, OVER_ROOM, spellLabel, useGlassPopup } from './glass-popup'
+import { GlassPopupAnchor, GlassPopupContext, GlassPopupPoint, GlassPopupSurface, OVER_CENTER, OVER_EDGE, OVER_ROOM, spellLabel, useGlassPopup } from './glass-popup'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 import type { GlassSurface } from './glass-surface'
 
@@ -146,6 +146,7 @@ export function GlassDropdownMenuContent({ children, className = '', sideOffset,
       {...(centered ? { side: 'bottom' as const } : null)}
     >
       {popup && <GlassPopupSurface popup={popup} />}
+      {popup && <GlassPopupPoint popup={popup} beside />}
       <div data-glass-list="" className={`flex min-h-0 flex-col overflow-y-auto overscroll-contain rounded-[18px] *:shrink-0 ${NO_BARS}`}>
         {/* Each child's place in the queue. */}
         {Children.toArray(children).map((child, i) =>
