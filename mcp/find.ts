@@ -142,6 +142,7 @@ const ALSO: Record<string, string> = {
   stopwatch: 'timer|chronometer|laps|time tracker|elapsed time',
   'world-clock': 'time zones|city clock|clocks|local time|meeting planner',
   'analog-clock': 'clock face|clock widget|watch face|wall clock|hands',
+  'flip-clock': 'split flap|digital clock|desk clock|flap display|big clock',
   card: 'widget|weather card|now playing|glass panel over image|tile|container',
   'flip-card': 'flip cards|flashcard|flash card|two-sided card|double-sided card|card flip|turn over card',
   'tilt-card': '3d card|tilting card|parallax card|hover tilt|perspective card|holographic card',
