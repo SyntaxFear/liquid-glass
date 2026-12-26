@@ -295,10 +295,10 @@ export function GlassDatePicker({
   // (UI SDK keeps what was typed in the hours of the old clock: 2:30 PM would read 02:30 on one of 24.)
   useLayoutEffect(() => void (value && field.setValue(value)), [hourCycle, locale])
   const first = defaultValue ?? null
-  useReset(root, given !== undefined && defaultValue === undefined ? null : () => {
+  useReset(root, () => {
     // (With no date, what was half typed goes.)
     if (!value) field.clear()
-    if (value === first) return
+    if (value === first || (given !== undefined && defaultValue === undefined)) return
     setClock(timeOf(first) ?? time)
     setValue(first)
   })
