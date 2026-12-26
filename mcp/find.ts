@@ -134,6 +134,7 @@ const ALSO: Record<string, string> = {
   'tree-table': 'treegrid|tree grid|nested table|expandable rows|hierarchical table|outline table',
   filters: 'filter by|filter builder|query builder|conditions|filter chips|advanced filter',
   item: 'list row|settings row|swipe to delete|list item|inbox|notification list|list of',
+  'virtual-list': 'infinite scroll|infinite list|windowing|virtualized list|long list|feed|log',
   'description-list': 'key value|details list|metadata|definition list|order details|specs',
   timeline: 'activity feed|order tracking|history|changelog|audit log|tracking',
   'sortable-list': 'drag to reorder|reorder|drag and drop list|dnd|rearrange|put in order',

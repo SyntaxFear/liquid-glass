@@ -150,6 +150,7 @@ const TASKS: Record<string, string> = {
   'tree-table': 'Show our budget as a table where I can open each department and see what its total is made of.',
   filters: 'Let people narrow the orders by status, amount and date, and keep the conditions in the address.',
   item: 'Show my messages as a list of rows with sender, first line and time, where a row can be archived or deleted.',
+  'virtual-list': 'Show our 40,000 customers in one list that scrolls smoothly, and load the next ones as I get to the end.',
   'description-list': 'Show the details of an order: number, customer, address, delivery and total, with the number easy to copy.',
   timeline: 'Show where a parcel is: ordered, packed, on its way and delivered, each with its time.',
   'sortable-list': 'Let people put their tasks in order by hand, with a finger and with the keyboard, and save the order.',
