@@ -33,14 +33,16 @@ import { useEffect, useId, useMemo, useRef, useState, type HTMLAttributes, type 
 import { FOLD, useFold } from './glass-alert'
 import { GlassAskButton } from './glass-ask-button'
 import { GlassAspectRatio } from './glass-aspect-ratio'
+import { usePageLocale } from './glass-dates'
 import { GlassEmptyState } from './glass-empty-state'
-import { GlassItem, GlassItemGroup, useGlassItemAction, type GlassItemSwipeAction } from './glass-item'
+import { GlassItem, GlassItemGroup, useGlassItemAction } from './glass-item'
 import { GlassAmount, GlassPrice, isAmount, useMoney, type GlassMoneyFormat } from './glass-money'
 import { GlassNumberInput } from './glass-number-input'
 import { GlassPanel } from './glass-panel'
 import { Glyph, INK, lowerThanContent, placed, QUIET } from './glass-parts'
 import { GlassScrollArea } from './glass-scroll-area'
 import { GlassSoftButton } from './glass-soft-button'
+import { GlassSpinner } from './glass-spinner'
 import { GlassSums, sumOf, type GlassSum } from './glass-sums'
 
 export type GlassShoppingCartItem = {
@@ -128,27 +130,43 @@ export type GlassShoppingCartProps = {
 const howMany = ({ quantity = 1 }: GlassShoppingCartItem) => (isAmount(quantity) ? Math.max(0, quantity) : 0)
 const costs = (item: GlassShoppingCartItem) => (isAmount(item.price) && !item.soldOut ? item.price * howMany(item) : null)
 
-type RowProps = { item: GlassShoppingCartItem; write: (amount: number) => string; words: GlassShoppingCartLabels; locale?: string } & Pick<GlassShoppingCartProps, 'onQuantityChange' | 'onRemove'>
+type RowProps = { item: GlassShoppingCartItem; write: (amount: number) => string; words: GlassShoppingCartLabels; locale?: string; bare: boolean } & Pick<GlassShoppingCartProps, 'onQuantityChange' | 'onRemove'>
 
 /** (In the row, so that it can ask it to fold.) */
-function Remove({ label, about }: { label: string; about: string }) {
+function Remove({ label, about, busy }: { label: string; about: string; busy: boolean }) {
   const run = useGlassItemAction()
   const id = useId()
   return (
-    <GlassSoftButton variant="bare" iconOnly id={id} aria-label={label} aria-labelledby={`${id} ${about}`} data-glass-item-more="" onClick={() => run(0)} className="-ms-2 pointer-coarse:size-10">
-      <Glyph name="trash" />
+    <GlassSoftButton variant="bare" iconOnly id={id} aria-label={label} aria-labelledby={`${id} ${about}`} aria-busy={busy || undefined} data-glass-item-more="" onClick={() => run(0)} className="-ms-2 pointer-coarse:size-10">
+      {busy ? <GlassSpinner size="sm" label="" /> : <Glyph name="trash" />}
     </GlassSoftButton>
   )
 }
 
-function Row({ item, write, words, locale, onQuantityChange, onRemove }: RowProps) {
+function Row({ item, write, words, locale, bare, onQuantityChange, onRemove }: RowProps) {
   const id = useId()
   const { title, description, media, price, originalPrice, min = 1, max, href, soldOut } = item
   const quantity = howMany(item)
-  const swipe = useMemo<GlassItemSwipeAction[] | undefined>(
-    () => (onRemove ? [{ label: words.remove, icon: <Glyph name="trash" />, tone: 'red', onSelect: () => onRemove(item.id) }] : undefined),
-    [onRemove, words.remove, item.id],
-  )
+  const lang = usePageLocale(locale)
+  const many = useMemo(() => new Intl.NumberFormat(lang).format, [lang])
+  // While your server is asked about it, it is not asked again.
+  const [busy, setBusy] = useState(false)
+  const running = useRef<unknown>(null)
+  const takeOut = () => {
+    if (running.current) return running.current
+    const work = onRemove?.(item.id)
+    if (typeof (work as PromiseLike<unknown> | undefined)?.then !== 'function') return
+    const done = () => {
+      running.current = null
+      setBusy(false)
+    }
+    setBusy(true)
+    running.current = work
+    void (work as PromiseLike<unknown>).then(done, done)
+    return work
+  }
+  /** What is written in the field and is no number of things: empty, or past its ends. It is as it was once the field is left. */
+  const [draft, setDraft] = useState<{ value: number | null } | null>(null)
   const cost = costs(item)
   return (
     <GlassItem
@@ -162,37 +180,42 @@ function Row({ item, write, words, locale, onQuantityChange, onRemove }: RowProp
           </span>
         )
       }
-      swipeActions={swipe}
+      swipeActions={onRemove && [{ label: words.remove, icon: <Glyph name="trash" />, tone: 'red', onSelect: takeOut }]}
       menu={false}
+      // (The pane around it has the room at the sides; a round corner there would cut the hairline.)
+      className={bare ? 'px-0!' : ''}
     >
-      <div className="flex min-h-10 flex-wrap items-center gap-x-3 gap-y-1">
+      <div className={`flex flex-wrap items-center gap-x-3 gap-y-1 ${onQuantityChange || onRemove ? 'min-h-10' : ''}`}>
         {soldOut ? (
           <span className={`text-[13px] font-medium ${QUIET}`}>{words.soldOut}</span>
         ) : onQuantityChange ? (
           <GlassNumberInput
             variant="soft"
             className="w-28"
-            id={`${id}-many`}
-            aria-label={words.quantity}
             aria-labelledby={`${id}-many ${id}-name`}
-            value={quantity}
+            value={draft ? draft.value : quantity}
             min={min}
             max={max}
             locale={locale}
             format={{ maximumFractionDigits: 0 }}
-            // (While somebody writes, the field may be empty or past its ends for a moment: that is no number of things.)
             onValueChange={(next) => {
-              if (isAmount(next) && next >= min && next <= (max ?? Infinity) && next !== quantity) onQuantityChange(item.id, next)
+              const counts = isAmount(next) && next >= min && next <= (max ?? Infinity)
+              setDraft(counts ? null : { value: next })
+              if (counts && next !== quantity) onQuantityChange(item.id, next)
             }}
+            onBlur={() => setDraft(null)}
           />
         ) : (
           <span className={`text-[13px] tabular-nums ${QUIET}`}>
             <span className="sr-only fixed!">{words.quantity} </span>
             <span aria-hidden>× </span>
-            {new Intl.NumberFormat(locale).format(quantity)}
+            {many(quantity)}
           </span>
         )}
-        {onRemove && <Remove label={words.remove} about={`${id}-name`} />}
+        <span id={`${id}-many`} hidden>
+          {words.quantity}
+        </span>
+        {onRemove && <Remove busy={busy} label={words.remove} about={`${id}-name`} />}
         {!soldOut && (
           // (The price from before stands under it: beside it there is no room on a phone.)
           <span className="ms-auto w-min text-end text-sm font-semibold [&>span]:justify-end">
@@ -228,7 +251,7 @@ function Folds({ open, children }: { open: boolean; children: ReactNode }) {
   if (!there) return null
   return (
     <div data-folded={folded ? '' : undefined} inert={folded} className={`shrink-0 ${FOLD}`}>
-      <div ref={inner} className="min-h-0 overflow-clip">
+      <div ref={inner} className="min-h-0 overflow-y-clip">
         {children}
       </div>
     </div>
@@ -277,10 +300,11 @@ export function GlassShoppingCart({
     if (!some && inside.current && document.activeElement === document.body) root.current?.focus({ preventScroll: true })
   }, [some])
 
+  const bare = variant === 'bare'
   const list = (
-    <GlassItemGroup variant="bare" aria-labelledby={title != null ? `${id}-title` : undefined} aria-label={title != null ? undefined : rest['aria-label']}>
+    <GlassItemGroup variant="bare" className={bare ? 'px-0 py-1.5 [&_[data-glass-item-cut]]:rounded-none!' : ''} aria-labelledby={title != null ? `${id}-title` : undefined} aria-label={title != null ? undefined : rest['aria-label']}>
       {items.map((item) => (
-        <Row key={item.id} {...{ item, write, words, locale, onQuantityChange, onRemove }} />
+        <Row key={item.id} {...{ item, write, words, locale, bare, onQuantityChange, onRemove }} />
       ))}
     </GlassItemGroup>
   )
@@ -290,7 +314,7 @@ export function GlassShoppingCart({
         {some ? '' : words.empty}
       </span>
       {title != null && (
-        <div className="flex shrink-0 flex-wrap items-baseline justify-between gap-x-3 px-5 pt-4 pb-1">
+        <div className={`flex shrink-0 flex-wrap items-baseline justify-between gap-x-3 pb-1 ${bare ? '' : 'px-5 pt-4'}`}>
           <div id={`${id}-title`} className="min-w-0 text-[17px] leading-6 font-semibold wrap-anywhere">
             {title}
           </div>
@@ -304,7 +328,7 @@ export function GlassShoppingCart({
       {scrolls ? <GlassScrollArea className="min-h-0 flex-1">{list}</GlassScrollArea> : list}
       <Folds open={!some}>{empty ?? <GlassEmptyState size="sm" title={words.empty} />}</Folds>
       <Folds open={some}>
-        <div className="flex flex-col gap-4 px-5 pt-3 pb-3.5">
+        <div className={`flex flex-col gap-4 pt-3 ${bare ? '' : 'px-5 pb-3.5'}`}>
           <GlassSums
             rows={adjustments.length ? [{ id: 'things', label: words.subtotal, amount: things }, ...adjustments] : adjustments}
             total={total}
@@ -315,8 +339,8 @@ export function GlassShoppingCart({
           {children}
           {actions ??
             (onCheckout && (
-              // (14 px in from the edge of the pane, as in a dialog.)
-              <div className="-mx-1.5 flex">
+              // (14 px in from the edge of the pane, its own or that of the sheet it is in, as every button at the foot of one.)
+              <div className={`flex ${bare ? 'in-[[role=dialog]]:-mx-2' : '-mx-1.5'}`}>
                 <GlassAskButton
                   size="xl"
                   variant="solid"
@@ -337,7 +361,7 @@ export function GlassShoppingCart({
   )
   const whole = { role: 'region', 'aria-labelledby': title != null && !rest['aria-label'] ? `${id}-title` : undefined, ...rest }
   const look = `not-prose flex min-w-0 flex-col ${placed(className)}`
-  if (variant === 'bare')
+  if (bare)
     return (
       <div {...whole} className={`${look} ${INK} ${className}`}>
         {inner}
