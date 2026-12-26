@@ -80,7 +80,7 @@ Open, and decided: a ticket that is used has no code in the page at all, not a p
         rows: [
           { name: 'title', type: 'ReactNode', description: 'What it is for: the name of the show, "Harbour to Hill".' },
           { name: 'description', type: 'ReactNode', description: 'A quieter line under it: where.' },
-          { name: 'details', type: 'GlassTicketDetail[]', description: 'Short names and values (`label`, `value`): the day, the gate, the seat.' },
+          { name: 'details', type: 'GlassTicketDetail[]', description: 'Short names and values (`label`, `value`): the day, the gate, the seat. One of more than ten letters, a name, has a line of its own; `wide` says it for each.' },
           { name: 'code', type: 'string', description: 'The text of its QR code. With neither it nor a `number` there is no stub.' },
           { name: 'number', type: 'string', description: 'Its number, to be read out where a camera fails.' },
           { name: 'status', type: "'valid' | 'used' | 'expired' | 'cancelled'", default: "'valid'", description: 'Whether it still lets somebody in. Else there is no code to scan, and a word says why.' },
@@ -134,6 +134,7 @@ export { GlassTicket, type GlassTicketProps, type GlassTicketStatus, type GlassT
 - Keyboard, open and close: does not apply.
 ## results
 CHECK PASS, CONSISTENT, HOOKS PASS, tsc clean. scenes, edges and shoot: ALL PASS, pictures looked at.
+Found by the judges and repaired: a title in another direction stood at the other end, a name was broken inside a word, a stub that came later built the rest anew.
 Failed first and then repaired: with neither code nor number the word for the status was lost; without a stub there were stitches with nothing behind them; the ring at a notch was too bright on dark glass; a long word for the status was cut.
 Broken on purpose, and caught: the code left in the page once used, the notches where the height changes, what is said of a change.
 Not tried, for it cannot be here: Safari, Firefox, a real phone, a camera, a real screen reader.

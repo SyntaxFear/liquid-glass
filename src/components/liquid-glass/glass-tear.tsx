@@ -70,20 +70,19 @@ export function GlassTear({ children, stub, side = 'end', stubWidth, variant, cl
   // (The edge of a notch: a ring round it, of which only what lies on the sheet is seen.)
   const ring = `absolute size-[16px] rounded-full ring-1 ${variant === 'glass' ? 'ring-white/50 dark:ring-white/25 [[data-glass-tone=light]_&]:ring-white/50 [[data-glass-tone=dark]_&]:ring-white/25' : 'ring-black/8 dark:ring-white/8'} ${side === 'end' ? '@min-[25rem]/tear:end-[calc(var(--tear-stub)-8px)]' : '@min-[25rem]/tear:start-[calc(var(--tear-stub)-8px)]'} top-[calc(var(--tear,-99px)-8px)]`
   const body = <div className="flex min-w-0 flex-1 flex-col">{children}</div>
-  const inside = torn ? (
+  // (The larger part keeps its place in the tree, or a stub that comes later would build anew what is in it.)
+  const inside = (
     <>
-      <span aria-hidden className="pointer-events-none absolute inset-0 overflow-clip rounded-[inherit]">
+      {torn && <span aria-hidden className="pointer-events-none absolute inset-0 overflow-clip rounded-[inherit]">
         <span className={`${ring} -start-[8px] @min-[25rem]/tear:-top-[8px] ${side === 'end' ? '@min-[25rem]/tear:start-auto' : ''}`} />
         <span className={`${ring} -end-[8px] @min-[25rem]/tear:top-auto @min-[25rem]/tear:-bottom-[8px] ${side === 'end' ? '' : '@min-[25rem]/tear:end-auto'}`} />
-      </span>
-      {side === 'start' && <Stub>{stub}</Stub>}
+      </span>}
+      {torn && side === 'start' && <Stub>{stub}</Stub>}
       {side === 'end' && body}
-      <span ref={seam} aria-hidden className="mx-4 h-0 shrink-0 border-t border-dashed border-current/25 @min-[25rem]/tear:mx-0 @min-[25rem]/tear:my-4 @min-[25rem]/tear:h-auto @min-[25rem]/tear:w-0 @min-[25rem]/tear:border-s @min-[25rem]/tear:border-t-0" />
-      {side === 'end' && <Stub>{stub}</Stub>}
+      {torn && <span ref={seam} aria-hidden className="mx-4 h-0 shrink-0 border-t border-dashed border-current/25 @min-[25rem]/tear:mx-0 @min-[25rem]/tear:my-4 @min-[25rem]/tear:h-auto @min-[25rem]/tear:w-0 @min-[25rem]/tear:border-s @min-[25rem]/tear:border-t-0" />}
+      {torn && side === 'end' && <Stub>{stub}</Stub>}
       {side === 'start' && body}
     </>
-  ) : (
-    body
   )
   return (
     <div ref={sheet} {...rest} className={`not-prose @container/tear min-w-0 ${placed(className)} ${/(^|\s)!?rounded-/.test(className) ? '' : 'rounded-[20px]'} ${className}`}>

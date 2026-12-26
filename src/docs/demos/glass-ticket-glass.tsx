@@ -12,6 +12,7 @@ export default function Demo() {
         title="Open day at the lighthouse"
         description="North Pier"
         details={[
+          { label: 'Guest', value: 'Maria Papadopoulou' },
           { label: 'Day', value: '3 May' },
           { label: 'From', value: '10:00' },
         ]}
