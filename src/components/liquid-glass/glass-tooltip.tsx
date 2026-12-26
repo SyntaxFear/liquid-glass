@@ -7,7 +7,7 @@
 //
 //   <GlassTooltip shortcut="mod+k">
 //     <GlassTooltipTrigger asChild>
-//       <GlassButton size="icon" aria-label="Search"><SearchIcon /></GlassButton>
+//       <GlassButton className="w-10 !px-0" aria-label="Search"><SearchIcon /></GlassButton>
 //     </GlassTooltipTrigger>
 //     <GlassTooltipContent>Search <GlassTooltipShortcut /></GlassTooltipContent>
 //   </GlassTooltip>
