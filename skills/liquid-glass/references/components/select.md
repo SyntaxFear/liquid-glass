@@ -145,6 +145,7 @@ export default function Demo() {
 The stretch is not tied to a select. `GlassPopup`, which ships with it, puts the same motion on any control and the surface it opens (a menu, a popover):
 
 ```tsx
+import type { CSSProperties } from 'react'
 import { Menu, MenuContent, MenuItem, MenuTrigger } from '@ui-sdk/react/menu'
 import { GlassPopupAnchor, GlassPopupSurface, useGlassPopup } from '@/components/liquid-glass/glass-popup'
 
@@ -158,8 +159,8 @@ const popup = useGlassPopup()
 <MenuContent data-glass-popup data-glass-skip sideOffset={12} className="rounded-3xl p-1.5">
   <GlassPopupSurface popup={popup} />
   <div data-glass-list="">
-    <MenuItem style={{ '--glass-i': 0 }}>Rename</MenuItem>
-    <MenuItem style={{ '--glass-i': 1 }}>Duplicate</MenuItem>
+    <MenuItem style={{ '--glass-i': 0 } as CSSProperties}>Rename</MenuItem>
+    <MenuItem style={{ '--glass-i': 1 } as CSSProperties}>Duplicate</MenuItem>
   </div>
 </MenuContent>
 </Menu>
