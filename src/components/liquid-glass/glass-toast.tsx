@@ -480,7 +480,7 @@ export function GlassToaster({ children, gather = true, offset = 16, title, labe
                     <GlassToastAction />
                   </div>
                 ) : (
-                  <GlassToastAction />
+                  <GlassToastAction className="ms-auto" />
                 )}
               </GlassToast>
             )}
@@ -760,7 +760,7 @@ function ToastContent({ icon, children }: { icon: ReactNode; children: ReactNode
             <GlassToastTitle />
             <GlassToastDescription />
           </div>
-          <GlassToastAction />
+          <GlassToastAction className="ms-auto" />
         </>
       )}
     </>

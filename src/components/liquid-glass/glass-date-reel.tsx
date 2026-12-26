@@ -400,6 +400,9 @@ export function GlassDateReel({
     () => locale ?? 'en-US',
   )
   const [start] = useState(() => (value === undefined && defaultValue === undefined ? within(nowValue(mode, minuteStep), min, max) : defaultValue))
+  // Another mode is another field (its `key`), which would begin at `start` again: what was chosen goes over to it.
+  const [was, setWas] = useState<{ mode: GlassDateReelMode; ctl: typeof ctl; left?: string | null }>({ mode, ctl })
+  if (was.mode !== mode || was.ctl !== ctl) setWas({ mode, ctl, left: value === undefined && was.mode !== mode && was.mode !== 'time' && mode !== 'time' ? was.ctl.getValue() : undefined })
   const segmentsRef = useRef<DateInputSegmentData[]>([])
   const root = useRef<HTMLDivElement>(null)
   const [introState, setIntro] = useState<'wait' | 'play' | 'done'>(intro ? 'wait' : 'done')
@@ -463,6 +466,7 @@ export function GlassDateReel({
     return () => io.disconnect()
   }, [introState, reels])
 
+  useLayoutEffect(() => void (was.left !== undefined && was.ctl.setValue(was.left)), [was])
   // (UI SDK keeps what was typed in the hours of the old clock: 2:30 PM would read 02:30 on one of 24.)
   useLayoutEffect(() => void (ctl.getValue() && ctl.setValue(ctl.getValue())), [hourCycle, names, mode])
   const thisYear = new Date().getFullYear()
