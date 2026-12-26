@@ -178,11 +178,12 @@ GlassEmojiPanel is the same pane, always open in the page. To put the picker on 
 | `disabled` | `boolean` | `false` | The button is dimmed and opens nothing. |
 | `surface` | `'hybrid' \| 'liquid' \| 'frosted'` | `'hybrid'` | Which glass the button is made of. |
 | `tempo` | `'default' \| 'quick'` | — | `quick`: it opens in 250 ms and shuts in 200. |
-| `className` | `string` | — | On the button, or on the pane of GlassEmojiPanel: its size, its corners, its place. |
+| `className` | `string` | — | On the button, or on the pane of GlassEmojiPanel: its size, its corners, its place. The panel takes `onEmojiSelect`, the skin tone, `frequent` and `labels`, as the picker does. |
 | `GlassReactionBar value / defaultValue / onValueChange` | `string \| null` | — | The emoji that is chosen; the same one pressed again gives `null`. |
 | `GlassReactionBar emojis` | `string[]` | `👍 ❤️ 😂 😮 😢 🙏` | The ones it offers. |
 | `GlassReactionBar more` | `boolean` | `true` | The + at the end, which opens the picker. |
 | `GlassReactionBar size` | `'sm' \| 'md' \| 'lg'` | `'lg'` | 32, 40 or 48 px tall, as Button Group. |
+| `GlassReactionBar labels` | `Partial<GlassEmojiLabels>` | — | The words of the bar and its picker, in your language. |
 
 ## Accessibility
 

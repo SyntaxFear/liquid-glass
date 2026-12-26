@@ -440,7 +440,7 @@ A dialog, a sheet or anything else that an item opens stands beside the menu in 
 | `GlassMenuItem onSelect` | `(event) => unknown` | — | Runs when the item is pressed; the menu then closes (`closeOnSelect={false}` keeps it open), also while a Promise of yours still runs. |
 | `GlassMenuItem destructive / disabled` | `boolean` | `false` | `destructive` paints the item red, for Delete. `disabled` dims it: the arrow keys still reach it, and pressing it does nothing. |
 | `GlassMenuItem asChild` | `boolean` | `false` | Puts the item on your own element: a link, a router's `<Link>`. |
-| `GlassMenuItem shortcut` | `string` | — | The item's keys, as `Mod+R`. Put a `GlassMenuShortcut` inside the item to show them. |
+| `GlassMenuItem shortcut` | `string` | — | The item's keys, as `Mod+R`. Put a `GlassMenuShortcut` inside the item to show them. It does not bind them: UI SDK's `useShortcut` does. |
 | `GlassMenuCheckboxItem value` | `string` | — | Names the option (required). |
 | `GlassMenuCheckboxItem checked / defaultChecked / onCheckedChange` | `boolean / boolean / (checked: boolean) => void` | — | The option's state, yours or its own. A check shows at its end while it is on. |
 | `GlassMenuRadioGroup value / defaultValue / onValueChange` | `string / string / (value: string) => void` | — | The one value its `GlassMenuRadioItem`s share; each item carries its own `value`. |

@@ -93,7 +93,7 @@ import { GlassSplitButton } from '@/components/liquid-glass/glass-split-button'
 />
 ```
 
-The first of `actions` is the usual one and stands on the button; the others are in the list, and a press on one does it at once. Return a promise from `onAction` and the button is busy until it settles: a spinner takes the icon's place, `pendingLabel` the label's, and neither part takes a press.
+The first of `actions` is the usual one and stands on the button; the others are in the list, and a press on one does it at once. Return a promise from `onAction` and the button is busy until it settles: a spinner takes the icon's place, `pendingLabel` the label's, and neither part takes a press. Where it fails the button is simply free again and says nothing, so catch the failure in `onAction` and tell it yourself, with a Toast for one.
 
 ## Examples
 
@@ -157,7 +157,7 @@ With `remember` the list says which action the button does: choosing there chang
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | 32, 40 or 48 px tall, as Button Group. |
 | `material` | `'clear' \| 'tinted'` | `'clear'` | `tinted` takes the colour of the `bg-*` class in `className`. |
 | `surface` | `'hybrid' \| 'liquid' \| 'frosted'` | `'hybrid'` | Which glass it is. Without it, the nearest `GlassSurfaceProvider` decides. |
-| `tint` | `number` | — | Clear glass: how much tint covers what lies behind (0–1). |
+| `tint` | `number` | — | How much tint covers what lies behind (0–1). Giving it makes the glass `liquid`; `hybrid` and `frosted` do not take it. |
 | `disabled` | `boolean` | `false` | Neither part can be pressed. |
 | `side` | `'top' \| 'right' \| 'bottom' \| 'left'` | `'bottom'` | The side the list opens on. It flips when there is no room. |
 | `align` | `'start' \| 'center' \| 'end'` | `'center'` | How the list lines up with the button. |

@@ -38,7 +38,7 @@
 // the details' behaviour (GlassPopover's: the place, the focus, Escape, ARIA), the views and the arithmetic of
 // days. Needs @ui-sdk/core and @ui-sdk/react. Under reduced motion nothing travels. Without WebGL2 the held
 // event is a plain frosted one, and so is the pane.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { addDays, addMonths, endOfMonth, firstDayOfWeek, formatDate, formatDateRange, isISODate, monthGrid, startOfMonth, startOfWeek, todayDate, weekdayNames } from '@ui-sdk/react/date'
 import { Popover, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger, createPopoverController, type PopoverProps } from '@ui-sdk/react/popover'

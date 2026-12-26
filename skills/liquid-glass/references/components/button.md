@@ -245,7 +245,7 @@ export default function Demo() {
 }
 ```
 
-With `asChild` the glass goes on your single child element instead of a `<button>`: an `<a>`, a Next.js `<Link>`, a TanStack Router `<Link>`. Your element keeps its own props and navigation.
+With `asChild` the glass goes on your single child element instead of a `<button>`: an `<a>`, a Next.js `<Link>`, a TanStack Router `<Link>`. Your element keeps its own props and navigation. A Promise from its `onClick` does not make it pending: only the real button waits.
 
 ### Over colour with a scrim
 
@@ -392,7 +392,7 @@ import { GlassSoftButton } from '@/components/liquid-glass/glass-soft-button'
 | `size` | `'sm' \| 'md' \| 'lg' \| 'xl'` | `'md'` | Height 32, 40, 48 or 64 px. |
 | `icon` | `ReactNode` | — | An icon element (e.g. a Hugeicons icon). |
 | `iconPosition` | `'start' \| 'end'` | `'end'` | Which side the icon sits on. |
-| `tint` | `number` | `0.6` | Clear glass only: how much tint covers the backdrop (0–1). Left out, glass with text behind it covers 0.85 and blurs by 3 px, as Card does, so the label reads. |
+| `tint` | `number` | — | Clear glass only: how much tint covers the backdrop (0–1). Giving it makes the glass `liquid`; `hybrid` and `frosted` do not take it. `liquid` glass without it covers 0.6, and over text 0.85 with a blur of 3 px, as Card does, so the label reads. |
 | `asChild` | `boolean` | `false` | Put the glass on the single child element instead of a `<button>`. |
 | `pull` | `boolean` | `true` | Hold and drag: the button follows the pointer a little way, stretches along the pull and swings back when let go. |
 | `…rest` | `button attributes` | — | Passed to the button: `onClick`, `disabled`, `type`, and UI SDK's `pendingAnnouncement` and `focusableWhenDisabled`. |

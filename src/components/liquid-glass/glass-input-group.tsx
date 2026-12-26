@@ -36,7 +36,7 @@
 // Wrap it in a GlassField for a label, a hint and errors. UI SDK owns the behaviour (the native
 // field, a press on a text that goes to it, the form, the Field it is in); the kit's engine draws the
 // glass. Needs @ui-sdk/core and @ui-sdk/react. Without WebGL2 it is a plain frosted field.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { useFieldControl } from '@ui-sdk/react/field'
 import { Input, InputGroup } from '@ui-sdk/react/input'

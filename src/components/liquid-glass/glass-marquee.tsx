@@ -24,7 +24,7 @@
 // changes. Keep what runs plain: a glass in it is drawn again on every frame. Under reduced motion it is a
 // row that stands still and scrolls (GlassScrollArea). The button is a GlassButton: both need UI SDK's
 // packages. Without WebGL2 it starts and stops at once.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { useLayoutEffect, useRef, useState, useSyncExternalStore, type HTMLAttributes, type ReactNode } from 'react'
 

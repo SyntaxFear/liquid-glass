@@ -111,7 +111,7 @@ export const HARNESSES: Harness[] = [
   {
     id: 'antigravity',
     name: 'Antigravity (Gemini CLI)',
-    call: '',
+    call: `/${AGENT_NAME}`,
     setup: [skill('antigravity-cli'), file('.agents/mcp_config.json', MCP_SERVERS)],
     check: 'Still on Gemini CLI? The same skill works, and the same lines go into `.gemini/settings.json`.',
     source: 'https://antigravity.google/docs/cli/gcli-migration',

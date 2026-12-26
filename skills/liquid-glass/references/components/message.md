@@ -269,7 +269,7 @@ export default function Demo() {
 | `attachments` | `ReactNode` | — | Files and pictures over the bubble: a `GlassAttachmentGroup`. Without `children` they are the message, and its actions stand beside them. |
 | `reactions` | `{ emoji, count?, mine?, label? }[]` | — | The emoji it was answered with, on the bubble's edge. `label` says who. |
 | `onReact` | `(emoji: string) => void` | — | Runs with the emoji that was pressed, to give it or take it back. With it there is a button that opens the bar. |
-| `actions` | `ReactNode` | — | What can be done with it: two or three `GlassMessageAction`, one of them (`asChild`) round a `GlassCopyButton` with `variant="soft" size="sm" iconOnly`. |
+| `actions` | `ReactNode` | — | What can be done with it, beside the bubble while the pointer or the focus is on it, or after a tap, and always under a plain answer: two or three `GlassMessageAction`, one of them (`asChild`) round a `GlassCopyButton` with `variant="soft" size="sm" iconOnly`. |
 | `joined` | `boolean` | — | Whether it goes on from the one above. Default: when that is by the same author. |
 | `labels` | `Partial<GlassMessageLabels>` | — | The words it brings itself: `me`, `sending`, `sent`, `read`, `failed`, `retry`, `typing`, `react`. Default: English. |
 | `bubbleClassName` | `string` | — | On the bubble, or the text of a plain one: its colours (`bg-*`, `text-*`), its corners. |

@@ -14,7 +14,7 @@
 // that. The points are joined by quadratic curves from the middle of one step to the middle of the next,
 // with the point between them as the handle: the line has no corners a hand did not make. What is drawn on
 // the screen and what is exported is the same outline.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 /** The points of one stroke: where it is (px), and how wide it is there. */
 export type GlassSignatureStroke = [x: number, y: number, width: number][]

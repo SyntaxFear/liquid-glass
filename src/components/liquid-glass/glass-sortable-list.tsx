@@ -28,7 +28,7 @@
 // a glass of its own under it, for as long as it is there. All that moves is glass-sortable.ts, which draws nothing and
 // which other components stand on. No packages: React alone. Under reduced motion the rows change
 // places at once. Without WebGL2 the pane is a plain frosted one, and everything moves as it does with it.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { Component, createContext, useContext, useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type HTMLAttributes, type ReactNode, type Ref } from 'react'
 import { flushSync } from 'react-dom'

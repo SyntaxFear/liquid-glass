@@ -55,7 +55,7 @@ import { GlassDescriptionItem, GlassDescriptionList } from '@/components/liquid-
 </GlassDescriptionList>
 ```
 
-In one column the names stand beside the values, and a row is 44 px. In two or three they stand above; `layout` says otherwise. `columns` is the most there are: three from 720 px of room, two from 480, one under that. It goes by the width of the place, not of the window, and works before the script does.
+In one column the names stand beside the values, and a row is 44 px. In two or three they stand above; `layout` says otherwise. `columns` is the most there are: three from 720 px of room, two from 480, one under that. The room is what is left inside the panel, 32 px less than its width. It goes by the width of the place, not of the window, and works before the script does.
 
 `copy` puts a button at the end of the value: `true` copies its text, a string copies that. A value that is `null` or empty is the dash of the list (`empty`) and has no button.
 
@@ -172,7 +172,7 @@ A GlassEditableText in place of the text is written where it stands, and no row 
 
 - A real `<dl>`: each value is read with its name. Put a heading over it, or give it an `aria-label`.
 - The dash is not read as a dash: a screen reader says `emptyLabel`.
-- Each copy button is named with its value: "Copy Booking".
+- Each copy button is named after what it copies: "Copy Booking".
 - Nothing in it moves. Without WebGL2 the panel is a plain frosted one.
 
 Source: https://liquidglasskit.vercel.app/docs/description-list

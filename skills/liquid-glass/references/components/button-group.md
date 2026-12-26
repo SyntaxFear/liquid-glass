@@ -283,7 +283,7 @@ export default function Demo() {
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Height of a horizontal group: 32, 40 or 48 px. The items follow. |
 | `material` | `'clear' \| 'tinted'` | `'clear'` | Clear bends the page. A `bg-*` class of your own makes it `tinted`, in that colour; `tinted` without one is white. |
 | `surface` | `'hybrid' \| 'liquid' \| 'frosted'` | `'hybrid'` | Which glass: `hybrid`, frosted with a clear rim, the clear `liquid` or the milky `frosted`; clear glass only. Without it, the nearest `GlassSurfaceProvider` decides, else `hybrid`, or `liquid` where you give a `tint`. |
-| `tint` | `number` | `0.6` | Clear glass only: how much tint covers the backdrop (0–1). |
+| `tint` | `number` | — | Clear glass only: how much tint covers the backdrop (0–1). Giving it makes the glass `liquid`; `hybrid` and `frosted` do not take it. `liquid` glass without it covers 0.6. |
 | `disabled` | `boolean` | `false` | Stops every item from being used. They stay reachable with the arrow keys, so the group keeps its tab stop. |
 | `loop` | `boolean` | `true` | Whether the arrow keys wrap from the last item to the first. Set it on the outermost group. |
 | `…rest` | `div attributes` | — | Passed to the group (`aria-label`, `className`…). |

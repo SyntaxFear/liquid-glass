@@ -29,7 +29,7 @@
 // thousands. That bar is GlassReactionBar, and the pane it
 // opens in is UI SDK's Popover. Needs @ui-sdk/core and @ui-sdk/react.
 // Under reduced motion nothing travels. Without WebGL2 the bar is a plain frosted one.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { Popover, PopoverContent, PopoverTrigger } from '@ui-sdk/react/popover'
 import { TooltipTrigger } from '@ui-sdk/react/tooltip'

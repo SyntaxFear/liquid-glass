@@ -113,7 +113,7 @@ import { GlassNavbar, GlassNavbarAction, GlassNavbarActions, GlassNavbarBrand, G
 </html>
 ```
 
-Put it first in the page. It takes its own room there, stays 12 px from the top of the window as the page goes by, and goes from 56 to 48 px within 250 ms once the page is scrolled; its controls stay concentric with it all the way, and nothing on the page moves. The current link lies under Tabs' highlight: another one, and it travels there as a lens. Hold it, and it can be dragged along the links. In a plain wrapper of your own with a background, give the wrapper `flow-root`: the 12 px are a margin, which would otherwise move the wrapper down with it.
+Put it first in the page. It takes its own room there, stays 12 px (8 on a phone) from the top of the window as the page goes by, and goes from 56 to 48 px within 250 ms once the page is scrolled; its controls stay concentric with it all the way, and nothing on the page moves. The current link lies under Tabs' highlight: another one, and it travels there as a lens. Hold it, and it can be dragged along the links. In a plain wrapper of your own with a background, give the wrapper `flow-root`: the 12 px are a margin, which would otherwise move the wrapper down with it.
 
 What is on it are soft fills, since glass never lies on glass: `GlassNavbarAction`, a GlassAvatar. `scroll-pt-20` on the page keeps what is jumped to out from under the bar.
 
@@ -253,7 +253,7 @@ export default function Demo() {
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `variant` | `'pill' \| 'bar'` | `'pill'` | A pill that floats 12 px from the edges, or a strip from side to side. |
+| `variant` | `'pill' \| 'bar'` | `'pill'` | A pill that floats 12 px from the edges (8 on a phone), or a strip from side to side. |
 | `hideOnScroll` | `boolean` | `false` | It goes out of the way while the page is scrolled down, and is back on the way up. |
 | `skipTo` | `string \| null` | `'#main'` | Where the link past the bar goes, its first stop for Tab. `null` leaves it out. |
 | `skipLabel` | `string` | `'Skip to content'` | The words of that link. Write them in the page's language. |

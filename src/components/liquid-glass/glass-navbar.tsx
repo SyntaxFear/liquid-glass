@@ -30,7 +30,7 @@
 // `scroll-pt-20`, so that what is jumped to does not end up under the bar.
 // GlassSheet is UI SDK's Drawer: needs @ui-sdk/core and @ui-sdk/react. Under reduced motion it changes
 // its size at once and only fades out of the way. Without WebGL2 it is a plain frosted bar.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { DrawerClose } from '@ui-sdk/react/drawer'
 import { Children, cloneElement, createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type HTMLAttributes, type MouseEvent, type ReactElement, type ReactNode, type RefObject } from 'react'

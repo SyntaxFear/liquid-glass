@@ -105,7 +105,7 @@ import { GlassQuestionnaire } from '@/components/liquid-glass/glass-questionnair
 />
 ```
 
-The answers are an object with one entry for each question, by its `id`: the option's value or the words written beside Other, an array for `multiple`, a number for `scale`, and `null` for one that was skipped. Where only one answer can be chosen, a press on it goes on by itself, once it has been seen to be chosen; `autoAdvance={false}` leaves that to Next. Sending is always a press of its own. Return a Promise from `onComplete` and the button is busy until it settles; afterwards the card stays, as a record of what was said.
+The answers are an object with one entry for each question, by its `id`: the option's value or the words written beside Other, an array for `multiple`, a number for `scale`, and `null` for one that was skipped. Where only one answer can be chosen, a press on it goes on by itself, once it has been seen to be chosen; `autoAdvance={false}` leaves that to Next. Sending is always a press of its own. Return a Promise from `onComplete` and the button is busy until it settles; afterwards the card stays, as a record of what was said. To ask anew, give it another `key`.
 
 ## Examples
 

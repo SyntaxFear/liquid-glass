@@ -26,7 +26,7 @@
 // One that sorts, filters and turns its pages is a GlassDataTable, which is made of these parts.
 // One canvas for the whole table, however many rows, and no packages: what stays has a frost of CSS.
 // Without WebGL2, in another glass, or taller than a few screens, the pane is GlassPanel's plainer look.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { createContext, useContext, useId, useLayoutEffect, useMemo, useRef, useState, type ComponentProps } from 'react'
 
@@ -74,7 +74,7 @@ export type GlassTableCellProps = {
  */
 const DENSITY: Record<GlassTableDensity, { row: string; room: string; words: string }> = {
   // (Wider than its box, its last row has room for the bar that lies over it.)
-  compact: { row: 'h-9 in-data-[glass-table-wide]:[:last-child>:last-child>&]:h-10 in-data-[glass-table-wide]:[:last-child>:last-child>&]:pb-[11px]', room: 'py-[3px]', words: 'py-1.5' },
+  compact: { row: 'h-9 in-data-[glass-table-wide]:[:last-child>:last-child>&]:h-10', room: 'py-[3px] in-data-[glass-table-wide]:[:last-child>:last-child>&]:pb-[8px]', words: 'py-1.5 in-data-[glass-table-wide]:[:last-child>:last-child>&]:pb-[11px]' },
   default: { row: 'h-11', room: 'py-[5px]', words: 'py-2.5' },
   relaxed: { row: 'h-13', room: 'py-[5px]', words: 'py-3.5' },
 }

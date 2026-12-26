@@ -83,7 +83,7 @@
 // and drawn again), the ends only blur and fade. What a slide shows is pictured when it is laid
 // out, resized or its content changes, and again when a picture inside it arrives: a hover state
 // or a video inside a slide does not show under the glass.
-// Needs @ui-sdk/core and @ui-sdk/react. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// Needs @ui-sdk/core and @ui-sdk/react. COPY VERBATIM. MIT, see LICENSE.
 
 import {
   Carousel,

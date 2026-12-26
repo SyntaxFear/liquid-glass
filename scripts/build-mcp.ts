@@ -44,6 +44,23 @@ function skillSection(from: string, to: string) {
   return skill.slice(a, b).trim()
 }
 
+/** The skill's way of working and the rules of the docs, said with this server's tools in place of files and addresses. */
+function startGuide() {
+  let guide = [`# Liquid Glass UI ${VERSION}`, skillSection('## The way to work', 'If the `liquid-glass` MCP server is connected'), RULES].join('\n\n')
+  const say = (from: string | RegExp, to: string) => {
+    const said = guide.replace(from, to)
+    if (said === guide) throw new Error(`[mcp] the start guide no longer says ${from}`)
+    guide = said
+  }
+  say('in the table below, by what the visitor does with it', 'with `find_component`, by what the visitor does with it (`list_components` has them all)')
+  say('`references/components/<item>.md`', 'its page with `get_component`')
+  say('all in one run', 'all in one run: `get_install` gives the command')
+  say('against "Before you finish"', 'with `check_code`, for a whole screen against "Before you finish" of `get_guide` "layout"')
+  say(/The components, one verb each: .*? Pick by the verb; they never overlap\. Most take/, 'Most components take')
+  say(`read ${SITE_ORIGIN}/docs/layout.md first`, 'read `get_guide` "layout" first')
+  return guide
+}
+
 export function mcpData(): Data {
   const files: Data['files'] = {}
   const items = REGISTRY.map((r) => {
@@ -51,7 +68,7 @@ export function mcpData(): Data {
     for (const f of its) files[f.path] = f.content
     return { name: r.name, json: { ...json, files: its.map(({ content: _, ...f }) => f) } }
   })
-  const exports = Object.fromEntries(Object.entries(files).map(([path, source]) => [nameOf(path), exportsOf(source)]))
+  const exports = Object.fromEntries(Object.entries(files).filter(([path]) => /\.tsx?$/.test(path)).map(([path, source]) => [nameOf(path), exportsOf(source)]))
   const components = CATALOG.map((p): Component => {
     const item = p.blocks.find((b) => b.type === 'install')!.item
     const when = p.blocks.flatMap((b) => (b.type === 'when' ? [b] : []))
@@ -87,7 +104,7 @@ export function mcpData(): Data {
     pages: Object.fromEntries(PAGES.map((p) => [p.slug, pageToMarkdown(p)])),
     prompts: Object.fromEntries(CATALOG.map((p) => [p.slug, promptFor(p.slug)])),
     guides: {
-      start: [`# Liquid Glass UI ${VERSION}`, skillSection('## The way to work', 'If the `liquid-glass` MCP server is connected'), 'With this server: `find_component` for 1, `get_component` for 2, `get_install` for 3, `check_code` for 5.', RULES].join('\n\n'),
+      start: startGuide(),
       choosing: skillSection('### When two come close', '## Install'),
       setup: pageToMarkdown(pageBySlug('installation')!),
       layout: pageToMarkdown(pageBySlug('layout')!),
@@ -119,11 +136,15 @@ writeFileSync(
 )
 writeFileSync(
   join(DIST, 'README.md'),
-  `# Liquid Glass UI, MCP server\n\nFinds the component for a need, reads its docs, gives the install command and checks the code, as tools for a coding agent. It runs on your computer with the whole of the docs inside: no account, no key, no network.\n\nHow each agent takes it: ${SITE_ORIGIN}/docs/ai\n\nWhat it can do: ${SITE_ORIGIN}/docs/mcp\n\nMIT. It holds the source of the components, with the notices they carry.\n`,
+  `# Liquid Glass UI, MCP server\n\nFinds the component for a need, reads its docs, gives the install command and checks the code, as tools for a coding agent. It runs on your computer with the whole of the docs inside: no account, no key. The one thing it asks the site is whether there is a newer version.\n\nHow each agent takes it: ${SITE_ORIGIN}/docs/ai\n\nWhat it can do: ${SITE_ORIGIN}/docs/mcp\n\nMIT. It holds the source of the components, with the notices they carry.\n`,
 )
 copyFileSync(join(ROOT, 'LICENSE'), join(DIST, 'LICENSE'))
 const packed: { filename: string; size: number }[] = JSON.parse(execFileSync('npm', ['pack', '--json', '--pack-destination', DIST], { cwd: DIST, encoding: 'utf8', shell: process.platform === 'win32' }))
 renameSync(join(DIST, packed[0].filename), join(DIST, 'mcp.tgz'))
 const site = join(ROOT, '.output/public')
-if (existsSync(site)) copyFileSync(join(DIST, 'mcp.tgz'), join(site, new URL(MCP_PACKAGE).pathname))
+if (existsSync(site)) {
+  copyFileSync(join(DIST, 'mcp.tgz'), join(site, new URL(MCP_PACKAGE).pathname))
+  // (mcp/renew.ts asks for it.)
+  writeFileSync(join(site, 'mcp.json'), JSON.stringify({ version: VERSION }))
+}
 console.log(`[mcp] ${data.components.length} components, ${Object.keys(data.pages).length} pages, ${(packed[0].size / 1024).toFixed(0)} kB packed: mcp/dist/mcp.tgz${existsSync(site) ? ' and the site' : ''}`)

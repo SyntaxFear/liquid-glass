@@ -22,7 +22,7 @@
 // the name of every option it has met.
 //
 // UI SDK owns the behaviour; the kit's engine owns the material. Needs @ui-sdk/core and @ui-sdk/react.
-// Without WebGL2 it is a plain frosted list. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// Without WebGL2 it is a plain frosted list. COPY VERBATIM. MIT, see LICENSE.
 
 import { isComposing } from '@ui-sdk/core'
 import { useAsyncOptions } from '@ui-sdk/react/async-options'

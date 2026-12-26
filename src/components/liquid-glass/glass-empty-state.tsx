@@ -20,7 +20,7 @@
 // takes the colour of the text around it, so it may lie on glass.
 // Needs UI SDK's packages, which GlassButton is built on. Under reduced motion the disc is still.
 // Without WebGL2 it is a plain frosted one.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { createContext, useContext, type AriaRole, type HTMLAttributes, type MouseEvent, type ReactNode } from 'react'
 

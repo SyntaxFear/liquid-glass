@@ -63,7 +63,7 @@ import { GlassBlockquote, GlassHeading, GlassLink, GlassMark, GlassProse, GlassT
 <GlassBlockquote by="Lena Fischer">Take the last ferry.</GlassBlockquote>
 ```
 
-`GlassProse` sets plain elements inside it: h1 to h4, paragraphs, lists in lists, tasks, quotes, code, tables, figures, links, rules and footnotes. All the space between them is a share of one step, `--glass-prose-gap`, and everything goes with the size of the text. A line is 65 letters long at most; a `max-w-*` of yours takes its place. `GlassTypography` is the same component under the name of this page.
+`GlassProse` sets plain elements inside it: h1 to h4, paragraphs, lists in lists, tasks, quotes, code, tables, figures, links, rules and footnotes. All the space between them is a share of one step, `--glass-prose-gap` (set yours in `style`: a class can lose to the one of its size), and everything goes with the size of the text. A line is 65 letters long at most; a `max-w-*` of yours takes its place. `GlassTypography` is the same component under the name of this page.
 
 A class of yours on any element inside it wins, without `!`. What is glass is left alone, and so is everything in an element with the class `not-prose`; Code Block brings that itself. The parts have the colour of the text around them, so they are right on the page, on a panel and on a card of glass.
 
@@ -189,7 +189,7 @@ A heading's `level` says what it is on the page and `size` how large it is. `lin
 | `GlassProse size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Text of 14, 16 or 18 px, and everything with it. |
 | `GlassProse asChild` | `boolean` | `false` | Sets the text in your own element, an `<article>`, instead of a `<div>` around it. |
 | `GlassHeading level` | `1 – 6` | `2` | What it is: `h1` to `h6`. |
-| `GlassHeading size` | `'sm' \| 'md' \| 'lg' \| 'xl' \| '2xl'` | — | 17, 20, 24, 32 or 44 px. Default: by its level, `xl`, `lg`, `md`, and `sm` from the fourth on. |
+| `GlassHeading size` | `'sm' \| 'md' \| 'lg' \| 'xl' \| '2xl'` | — | 17, 20, 24, 32 or 44 px (`2xl` is 36 on a phone). Default: by its level, `xl`, `lg`, `md`, and `sm` from the fourth on. |
 | `GlassText size` | `'sm' \| 'md' \| 'lg'` | `'md'` | 13, 15 or 17 px. |
 | `GlassText tone` | `'neutral' \| 'quiet' \| 'blue' \| 'green' \| 'orange' \| 'red'` | `'neutral'` | The colour of the text around it, a step back from it, or a colour of the kit. |
 | `GlassText truncate` | `boolean` | `false` | One line, cut at its end. |

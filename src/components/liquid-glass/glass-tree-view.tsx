@@ -34,7 +34,7 @@
 // that floats over something. The row in the hand is GlassSortableList's glass. UI SDK's Tree owns the behaviour (the keys, typing to an item, what is open, chosen
 // and half on, the loading, ARIA); the drag, the names and the motion are written here. Needs @ui-sdk/core
 // and @ui-sdk/react. Without WebGL2 the glass is a plain frosted panel.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { isComposing } from '@ui-sdk/core'
 import { Tree, TreeGroup, TreeItem, TreeItemCheckbox, TreeItemIndicator, TreeItemLabel, createTreeController, type TreeAnnouncement, type TreeController, type TreeItemState, type TreeProps } from '@ui-sdk/react/tree'

@@ -219,7 +219,7 @@ A group goes into a message's `attachments`. It brings a Lightbox for its own pi
 | `locale` | `string` | — | The language of its size and its percentage. Default: the page's. |
 | `GlassAttachmentGroup layout` | `'wrap' \| 'strip'` | `'wrap'` | As many lines as it takes, or one that scrolls sideways. |
 | `GlassAttachmentGroup size` | `'sm' \| 'md' \| 'lg'` | `'md'` | The size of what is in it, where that gives none. |
-| `GlassAttachmentGroup lightbox` | `boolean` | `true` | Whether a press on a picture opens it. |
+| `GlassAttachmentGroup lightbox` | `boolean` | `true` | Whether a press on a picture opens it. Only a tile does, not a `row`, and not before it is there. |
 
 ## Accessibility
 

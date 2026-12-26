@@ -28,7 +28,7 @@
 // your own elements may stand between the messages. The place is held by measuring, in every browser alike,
 // and the browser's own scroll anchoring is off: it does nothing at the very start. The button is a GlassButton, and all of it needs UI SDK's
 // packages. Under reduced motion it goes there at once. Without WebGL2 the button is a plain frosted one.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type HTMLAttributes, type ReactNode } from 'react'
 
@@ -503,6 +503,15 @@ function createKeeper(list: HTMLElement, control: ReturnType<typeof createScroll
   return {
     /** Goes to the newest. By a key, the focus goes too: the button is about to be gone. */
     jump: (byKey: boolean) => (byKey ? goTo(messages.at(-1)) : toEnd()),
+    /** A turn of the wheel over the button, which stands beside the box and not in it: the box goes on all the same. At its ends the page has it, as anywhere else. */
+    wheel: (event: WheelEvent) => {
+      const by = event.deltaY * (event.deltaMode ? 16 : 1)
+      if (!by || event.ctrlKey || (by < 0 ? box.scrollTop <= 0 : gap() < 1)) return
+      event.preventDefault()
+      stopped()
+      move()
+      box.scrollBy({ top: by, behavior: 'instant' })
+    },
     first: () => messages[0],
     look,
     destroy: () => {
@@ -528,7 +537,7 @@ function Face() {
 }
 
 /** The way to the newest. It stands still over what goes by: it reads that again once that has come to rest. */
-function Jump({ shown, count, words, label, onJump }: { shown: boolean; count: number; words: string; label: string; onJump: (byKey: boolean) => void }) {
+function Jump({ shown, count, words, label, onJump, onTurn }: { shown: boolean; count: number; words: string; label: string; onJump: (byKey: boolean) => void; onTurn: (event: WheelEvent) => void }) {
   const place = useRef<HTMLDivElement>(null)
   const [there, setThere] = useState(shown)
   if (shown && !there) setThere(true)
@@ -544,6 +553,16 @@ function Jump({ shown, count, words, label, onJump }: { shown: boolean; count: n
   useLayoutEffect(() => {
     if (place.current) followGlass(place.current)
   }, [opens])
+  // (By hand: React's own cannot keep the page from scrolling too.)
+  const turn = useRef(onTurn)
+  turn.current = onTurn
+  useEffect(() => {
+    const el = place.current
+    if (!el) return
+    const hear = (event: WheelEvent) => turn.current(event)
+    el.addEventListener('wheel', hear, { passive: false })
+    return () => el.removeEventListener('wheel', hear)
+  }, [there])
   if (!there) return null
   return (
     <div ref={place} data-glass-skip="" className="pointer-events-none absolute inset-x-0 bottom-3 z-3 flex justify-center">
@@ -644,7 +663,7 @@ export function GlassMessageScroller({
       {/* (The sheets of what may come: one that is added later has the browser style the whole conversation again.) */}
       <GlassStyles />
       <ProseStyles />
-      <Jump shown={away} count={count} words={newLabel(count)} label={jumpLabel} onJump={(byKey) => keeper.current?.jump(byKey)} />
+      <Jump shown={away} count={count} words={newLabel(count)} label={jumpLabel} onJump={(byKey) => keeper.current?.jump(byKey)} onTurn={(event) => keeper.current?.wheel(event)} />
       <div aria-live="polite" className="sr-only">
         {said.map(({ id, text }) => (
           <p key={id}>{text}</p>

@@ -14,7 +14,7 @@
 // reader's eyes. (Where a policy forbids inline scripts, a Mac shows Ctrl until React has started.)
 // It is read, not pressed, so it is plain: the kit's small plate, with no glass drawn in it. On glass
 // it takes the glass's own words. Needs @ui-sdk/core and @ui-sdk/react. Under reduced motion a cap that is held darkens
-// and does not move. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// and does not move. COPY VERBATIM. MIT, see LICENSE.
 
 import { isApple } from '@ui-sdk/core/renderer'
 import { ariaKeyshortcuts, formatShortcut } from '@ui-sdk/react/shortcuts'

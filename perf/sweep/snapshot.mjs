@@ -86,7 +86,7 @@ const save = (name, dataUrl) => {
 async function once(browser, base, page, tag) {
   const tab = await openTab(browser, { phone: profile })
   try {
-    await tab.send('Network.setBlockedURLs', { urls: ['*v.akalan.dev*', '*api.github.com*'] })
+    await tab.send('Network.setBlockedURLs', { urls: ['*api.github.com*'] })
     await tab.goto(`${base}${page}`)
     await tab.waitFor(`document.fonts.status === 'loaded'`)
     // The entrance plays once a session (2.8 s) and every load here is a session of its own.

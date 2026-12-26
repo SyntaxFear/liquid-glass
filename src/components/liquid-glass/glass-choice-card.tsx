@@ -22,7 +22,7 @@
 // UI SDK's Radio Group and Checkbox Group own the behaviour (the arrow keys, the form, the Field around
 // them, ARIA); the wells are drawn by the kit's `controls/` renderer. Needs @ui-sdk/core and
 // @ui-sdk/react. Under reduced motion the edge is simply on the other card. Without WebGL2 the wells are
-// plain, and the cards frosted by CSS. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// plain, and the cards frosted by CSS. COPY VERBATIM. MIT, see LICENSE.
 
 import { Checkbox, CheckboxGroup } from '@ui-sdk/react/checkbox'
 import { Radio, RadioGroup } from '@ui-sdk/react/radio'

@@ -20,7 +20,7 @@
 //
 // A `<dl>`: a list of names and what they are. It needs UI SDK's packages, which the page's language
 // (glass-dates.ts) is built on. Under reduced motion the new number is simply there. Without WebGL2 the
-// card is a plain frosted panel. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// card is a plain frosted panel. COPY VERBATIM. MIT, see LICENSE.
 
 import { Children, createContext, useContext, useLayoutEffect, useRef, type HTMLAttributes, type ReactNode } from 'react'
 

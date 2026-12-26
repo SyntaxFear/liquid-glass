@@ -88,7 +88,7 @@ const [stay, setStay] = useState<GlassDateRange | null>(null)
 
 In Next.js with Cache Components, put it in a `<Suspense>`: today is only known when the page is asked for.
 
-The value is `["2026-10-16", "2026-10-20"]`, both days in it, or `null`: a range is whole or it is not, and with one date typed there is none yet. While it is being chosen the field and the count of nights say how far it goes. Shut half way, it is the range it was.
+The value is `["2026-10-16", "2026-10-20"]`, both days in it, or `null`: a range is whole or it is not, and with one date typed there is none yet. While it is being chosen the field and the count of nights say how far it goes. Shut half way, it is the range it was. Without a Field around it, give it an `aria-label`.
 
 ## Examples
 
@@ -150,7 +150,7 @@ The form gets both days: under `startName` and `endName`, or one after the other
 
 ## Accessibility
 
-- The field is a group with the label's name and holds two more, First day and Last day, whose parts are typed and stepped as in Date Picker. The typing goes on from the first date to the last by itself.
+- The field is a group, named by its Field's label or by your `aria-label` or `aria-labelledby`, and holds two more, First day and Last day, whose parts are typed and stepped as in Date Picker. The typing goes on from the first date to the last by itself.
 - In the calendar Enter begins the range, the arrow keys stretch it over the months, and Enter ends it. Escape drops one that has only begun, and pressed again shuts the calendar.
 - The range under the calendar is read out as it changes. A last day that breaks a rule is marked invalid, with `rangeUnderflow` before the first day and `customError` for the rest.
 - With reduced motion the band and its ends are where they belong at once. Without WebGL2 the field and the pane are plain and frosted.

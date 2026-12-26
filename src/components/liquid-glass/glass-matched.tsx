@@ -7,7 +7,7 @@
 //
 // Where the letters are is UI SDK's own filter's answer (`matchRanges`), so what stands out is what the
 // row was found by. Needs @ui-sdk/core and @ui-sdk/react.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { matchRanges, matchSegments } from '@ui-sdk/react/text-match'
 
