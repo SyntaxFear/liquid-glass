@@ -1090,7 +1090,7 @@ function Board<T extends GlassEventCalendarEvent>({ events, setEvents, onEventCh
   }
   const onPointerDown = (event: PointerEvent) => {
     // (A press that closes the details has done what it was for. A mouse has closed them already, a finger does it as it lifts.)
-    quiet.current = control.isOpen() || performance.now() - shut.current < 60 || !!root.current?.closest('fieldset')?.matches(':disabled')
+    quiet.current = !!(event.target as Element).closest('[data-event-value]') || control.isOpen() || performance.now() - shut.current < 60 || !!root.current?.closest('fieldset')?.matches(':disabled')
     if (!quiet.current || (event.target as Element).closest('[data-event-value]')) hand.press(event)
   }
   const onClick = (event: MouseEvent) => {

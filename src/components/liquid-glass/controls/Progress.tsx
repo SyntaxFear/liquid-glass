@@ -138,7 +138,7 @@ export function Progress({
   return (
     <ProgressControl value={indeterminate ? null : fraction * 100} locale={locale} aria-label={label ? undefined : ariaLabel} data-theme={theme} className="flex w-full max-w-md flex-col gap-2">
       {(label || (showValue && !indeterminate)) && (
-        <div className="flex items-center justify-between px-1 text-[13px] font-medium">
+        <div className="flex items-center justify-between gap-2 px-1 text-[13px] font-medium">
           {label ? <ProgressLabel className={`min-w-0 wrap-anywhere ${INK}`}>{label}</ProgressLabel> : <span />}
           {/* (The bar itself is what a screen reader reads.) */}
           {showValue && !indeterminate && (
