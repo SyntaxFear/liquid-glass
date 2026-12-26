@@ -4435,7 +4435,7 @@ import { GlassStat, GlassStatGroup } from '@/components/liquid-glass/glass-stat'
           { name: 'units', type: "('days' | 'hours' | 'minutes' | 'seconds')[]", description: 'With `until`: which cells there are. By default all four.' },
           { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: 'With `until`: cells 56, 64 or 80 px wide, and more for a long name.' },
           { name: 'variant', type: "'plain' | 'glass'", default: "'plain'", description: 'With `until`: a small plate for each cell, or all of them on one card of glass.' },
-          { name: 'onEnd', type: '() => void', description: 'Runs once, when the drums stand still or the time has come.' },
+          { name: 'onEnd', type: '() => void', description: 'Runs once, when the drums stand still or the time has come. A new `until` runs it again when its own time comes.' },
           { name: 'locale', type: 'string', description: 'The language of the number and the units. By default the page\'s.' },
           { name: 'className', type: 'string', description: 'The size, weight and colour of the number; its place.' },
         ],
