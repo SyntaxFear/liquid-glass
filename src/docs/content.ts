@@ -838,6 +838,7 @@ const ITEMS: RegistryItem[] = [
     entries: [liquid('glass-navigation-menu.tsx')],
     dependencies: ['@ui-sdk/core'],
   },
+  { name: 'app-switcher', title: 'GlassAppSwitcher', description: 'Visit: a button of nine dots that opens into a grid of your apps, the open one marked. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('glass-app-switcher.tsx')], dependencies: ['@ui-sdk/core'] },
   {
     name: 'toolbar',
     title: 'GlassToolbar',
@@ -2815,6 +2816,67 @@ import { GlassUserMenu } from '@/components/liquid-glass/glass-user-menu'
           'With reduced motion nothing travels or slides; without WebGL2 it is a plain frosted bar and panels.',
         ],
       },
+    ],
+  },
+  {
+    slug: 'app-switcher',
+    group: 'components',
+    title: 'App Switcher',
+    name: 'GlassAppSwitcher',
+    description: 'The way from one of your apps to another: a button of nine dots, which opens into a grid of their icons and names.',
+    verb: 'Visit',
+    signature: 'The round button swells into a grid of apps, and the one that is open is marked.',
+    hero: 'glass-app-switcher-basic',
+    blocks: [
+      { type: 'when', use: ['Several apps of one company or suite: mail, calendar, documents', 'Each is known by its icon and leads to a place of its own'], avoid: ['The sections of one app or site: GlassNavbar, GlassNavigationMenu or GlassSidebar', 'Apps that should always be in sight: GlassDock', 'More than about twenty: GlassCommand, which finds them by name'] },
+      { type: 'install', item: 'app-switcher' },
+      { type: 'note', text: 'The behaviour (the top layer, its place, Escape, the outside press, the focus) comes from UI SDK\'s Popover, so App Switcher needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.' },
+      h('Usage'),
+      { type: 'code', title: 'app.tsx', code: `import { GlassAppSwitcher } from '@/components/liquid-glass/glass-app-switcher'
+
+<GlassAppSwitcher
+  value="mail"
+  apps={[
+    { value: 'mail', label: 'Mail', icon: <MailIcon />, color: '#1e6ef4', href: 'https://mail.example.com' },
+    { value: 'docs', label: 'Docs', icon: <img src="/docs.png" alt="" />, href: 'https://docs.example.com' },
+  ]}
+/>` },
+      h('Behaviour'),
+      { type: 'p', text: 'An app with an `href` is a real link: it can be opened in another tab, and the pane stays open then. Without one, `onValueChange` says which was chosen. Pressing the app that is open only closes the pane.' },
+      { type: 'p', text: 'An icon stands on a tile, in white if you give it a `color`. An `<img alt="">` fills the tile. Without an icon the app has the first letter of its name.' },
+      { type: 'p', text: 'Three apps stand side by side, or as many as `columns` says; in a narrow window there are fewer. When there are more than the window has room for, the pane scrolls and opens at the app that is open.' },
+      h('Examples'),
+      { type: 'demo', id: 'glass-app-switcher-navbar', title: 'In a bar that is glass already' },
+      { type: 'p', text: 'There the button is `variant="plain"`, since glass never lies on glass. What you put inside stands under the grid.' },
+      h('API reference'),
+      { type: 'props', rows: [
+        { name: 'apps', type: 'readonly GlassApp[]', description: 'The apps, in order.' },
+        { name: 'value', type: 'string | null', description: 'The app that is open. Yours to keep, with `onValueChange`.' },
+        { name: 'defaultValue', type: 'string | null', default: 'null', description: 'The app that is open at first.' },
+        { name: 'onValueChange', type: '(value: string) => void', description: 'Runs with the app that was chosen, unless it is the one that is open.' },
+        { name: 'columns', type: 'number', default: '3', description: 'How many stand side by side, where there is room.' },
+        { name: 'children', type: 'ReactNode', description: 'What stands under the grid: a link to all of them.' },
+        { name: 'empty', type: 'ReactNode', default: "'No apps'", description: 'Said in place of the grid while there are none.' },
+        { name: 'label', type: 'string', default: "'Apps'", description: 'The button and its pane, for a screen reader.' },
+        { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: 'The button: 32, 40 or 48 px.' },
+        { name: 'variant', type: "'glass' | 'plain'", default: "'glass'", description: '`plain`: no glass of its own, for a bar or a panel that is glass already, such as GlassNavbar.' },
+        { name: 'icon', type: 'ReactNode', default: 'nine dots', description: 'An icon of yours in their place.' },
+        { name: 'align', type: "'start' | 'center' | 'end'", default: "'start'", description: 'Which edge of the button the pane is in line with.' },
+        { name: 'open', type: 'boolean', description: 'Whether it is open, when that is yours to keep. `defaultOpen` opens it at first.' },
+        { name: 'onOpenChange', type: '(open: boolean, details) => void', description: 'Runs when it opens or closes.' },
+        { name: 'surface', type: "'hybrid' | 'liquid' | 'frosted'", default: "'hybrid'", description: 'What the glass is made of. Default: the nearest GlassSurfaceProvider\'s.' },
+        { name: 'tempo', type: "'default' | 'quick'", default: "'default'", description: 'How fast it opens and closes.' },
+        { name: 'className', type: 'string', description: 'On the button. Other attributes go to the same element.' },
+        { name: 'GlassApp value', type: 'string', description: 'Its own among them.' },
+        { name: 'GlassApp label', type: 'string', description: 'Its name, under the icon, in two lines at most.' },
+        { name: 'GlassApp icon', type: 'ReactNode', description: 'Its sign on the tile, or an `<img alt="">` that fills it.' },
+        { name: 'GlassApp color', type: 'string', description: 'Any CSS colour for the tile. The icon on it is white.' },
+        { name: 'GlassApp href', type: 'string', description: 'Where it is.' },
+        { name: 'GlassApp target', type: 'string', description: 'As a link\'s: `_blank` for a tab of its own. It then is not the one that is open here.' },
+        { name: 'GlassApp disabled', type: 'boolean', default: 'false', description: 'It cannot be chosen, and can still be reached with the arrow keys.' },
+      ] },
+      h('Accessibility'),
+      { type: 'list', items: ['The pane is a dialog with the button\'s name, and the apps are a list of links in it.', 'As it opens the focus is on the app that is open, which is read as the current one, or else on the first. It goes back to the button.', 'The grid is one tab stop: the arrow keys go in all four directions, Home and End to its ends, turned round in right-to-left pages.', 'With reduced motion the pane fades.'] },
     ],
   },
   {
@@ -17587,6 +17649,7 @@ const EVERY_RELEASE: Release[] = [
     title: 'New diagrams, clocks, lists, shop parts, players and ways to move about.',
     changes: [
       { kind: 'new', page: 'analog-clock', text: 'Analog Clock: what time it is on a face with hands, here or anywhere, now or at a moment of yours.' },
+      { kind: 'new', page: 'app-switcher', text: 'App Switcher: a button of nine dots that opens into a grid of your apps.' },
     ],
   },
   {

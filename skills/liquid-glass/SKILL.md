@@ -202,6 +202,7 @@ One need, one component. They never overlap.
 | Bento Grid | a few different things, the main one larger | `GlassBentoGrid`, `GlassBentoTile` | `bento-grid` |
 | Masonry Grid | things of one width and any height | `GlassMasonryGrid` | `masonry-grid` |
 | Go round | What time it is, on a face with hands | `GlassAnalogClock` | `analog-clock` |
+| Visit | from one app of a suite to another | `GlassAppSwitcher` | `app-switcher` |
 
 ### When two come close
 

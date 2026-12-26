@@ -35,6 +35,7 @@ const TASKS: Record<string, string> = {
   'page-header': 'Give the page of a trip a header with a way back, a large title and a Book button, that turns into a slim glass bar when I scroll.',
   footer: 'Give my site a footer with its name, three groups of links, the legal links and a language picker, that folds on a phone.',
   'navigation-menu': 'Give my site a menu where Products and Resources open panels of links with an icon and a line of text each, and Pricing is a plain link.',
+  'app-switcher': 'Put a button with nine dots in the bar that opens a grid of our apps, each with its icon, and mark the one the visitor is in.',
   sidebar: 'Build the sidebar of my app from my routes, in groups, with the current page marked; it folds to icons and is a sheet on a phone.',
   'user-menu': 'Put my users\' picture at the end of the top bar, with settings, billing and sign out behind it.',
   'tab-bar': 'Add a floating tab bar with Home, Search, Library and Profile to the phone layout of my app.',
