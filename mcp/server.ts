@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 // The kit's MCP server. A coding agent starts it and talks to it over stdin and stdout; all it knows is
-// in data.json beside it (scripts/build-mcp.ts), so it needs no network and reads nothing of the project.
+// in data.json beside it (scripts/build-mcp.ts), so it answers without a network and reads nothing of the project.
 // Its tools are listed for people in src/docs/agents.ts: change the two together.
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 import { McpServer, ResourceTemplate, completable } from '@modelcontextprotocol/server'
 import { serveStdio } from '@modelcontextprotocol/server/stdio'
@@ -14,6 +15,7 @@ import { screenPrompt } from '../src/docs/screens.ts'
 import { checker } from './check.ts'
 import type { Component, Data } from './data.ts'
 import { finder } from './find.ts'
+import { renew } from './renew.ts'
 
 const data: Data = JSON.parse(readFileSync(new URL('./data.json', import.meta.url), 'utf8'))
 const find = finder(data.components)
@@ -218,3 +220,4 @@ function createServer() {
 // (stdout belongs to the protocol. Whoever starts it by hand gets a word on stderr.)
 if (process.stdin.isTTY) console.error(`Liquid Glass UI ${data.version}, MCP server. It is waiting for an agent: add it to yours, ${data.site}/docs/ai. Ctrl+C ends it.`)
 void serveStdio(createServer)
+void renew(fileURLToPath(import.meta.url), data.version, `${data.site}/mcp.json`)

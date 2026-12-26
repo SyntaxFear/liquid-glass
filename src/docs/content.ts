@@ -5,7 +5,7 @@
 // None of this file reaches the browser: a page gets its own part of it (site-data.ts).
 import { installCommand, SHADCN_VERSION, SITE_ORIGIN } from '../site/config.ts'
 import packageJson from '../../package.json' with { type: 'json' }
-import { AGENTS_MD, ANY_HARNESS, HARNESSES, MCP, MCP_PACKAGE, type Setup } from './agents.ts'
+import { AGENTS_MD, ANY_HARNESS, HARNESSES, MCP, type Setup } from './agents.ts'
 import { byKind } from './kinds.ts'
 import { SCREENS, screenPrompt } from './screens.ts'
 import { CHANGE_KINDS, minorOf, type ChangeKind } from './versions.ts'
@@ -1366,7 +1366,7 @@ One of them is chosen, and the total below follows it.`,
     blocks: [
       {
         type: 'p',
-        text: 'It runs on your computer, started by your agent, with the whole of the docs inside: no account, no key, nothing sent anywhere. It never reads your project; it sees the text your agent hands it and nothing else.',
+        text: 'It runs on your computer, started by your agent, with the whole of the docs inside: no account, no key, and nothing of yours is sent anywhere. It never reads your project; it sees the text your agent hands it and nothing else.',
       },
       h('Connect it'),
       {
@@ -1395,7 +1395,7 @@ One of them is chosen, and the total below follows it.`,
       h('Update it'),
       {
         type: 'p',
-        text: `\`npx\` keeps what it has fetched once. For a new version, put its number behind the address, for example \`${MCP_PACKAGE}#4.31\`. \`get_guide\` says which version is running.`,
+        text: 'It keeps itself new: as it starts it asks this site which version is out, and when there is a newer one your agent has it from the next start on. A server connected before 4.30.9 does not do this yet: delete the folder `_npx` in npm\'s cache once (`npm config get cache` says where that is). `get_guide` says which version is running.',
       },
     ],
   },
@@ -13407,6 +13407,11 @@ const EVERY_RELEASE: Release[] = [
       {
         kind: 'improved',
         text: 'Every install now brings the kit\'s `LICENSE` file into its folder, so the notice MIT asks for is there without a thought. The header of each file is shorter for it.',
+      },
+      {
+        kind: 'fixed',
+        page: 'mcp',
+        text: 'The MCP server stayed at the version it was first connected with, because `npx` keeps what it has fetched. It now notices that a newer one is out and has it from the next start on. Connected before today? Delete the folder `_npx` in npm\'s cache once (`npm config get cache` says where that is).',
       },
     ],
   },
