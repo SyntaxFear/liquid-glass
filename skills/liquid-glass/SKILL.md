@@ -219,6 +219,7 @@ One need, one component. They never overlap.
 | Reserve | seats on a plan of a hall, a train or a plane | `GlassSeatPicker` | `seat-picker` |
 | Hand on | Sharing a page, a file or a picture with people and apps | `GlassShareSheet` | `share-sheet` |
 | Check out | what is bought, how many, and the total | `GlassShoppingCart` | `shopping-cart` |
+| Store | what takes the room there is, and how much is left | `GlassStorageMeter` | `storage-meter` |
 
 ### When two come close
 

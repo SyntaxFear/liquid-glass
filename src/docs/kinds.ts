@@ -43,7 +43,7 @@ export const KINDS: { id: string; title: string; pages: string[] }[] = [
   {
     id: 'news',
     title: 'News and waiting',
-    pages: ['toast', 'confetti', 'notification-center', 'alert', 'banner', 'empty-state', 'result-page', 'onboarding-checklist', 'progress', 'progress-circle', 'battery', 'top-loading-bar', 'spinner', 'skeleton', 'status-dot', 'badge'],
+    pages: ['toast', 'confetti', 'notification-center', 'alert', 'banner', 'empty-state', 'result-page', 'onboarding-checklist', 'progress', 'progress-circle', 'battery', 'storage-meter', 'top-loading-bar', 'spinner', 'skeleton', 'status-dot', 'badge'],
   },
   {
     id: 'lists',

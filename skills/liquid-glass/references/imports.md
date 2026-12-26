@@ -187,3 +187,4 @@ Each row: the component, its file under `@/components/liquid-glass/`, and its pa
 | `GlassSeatPicker` | `glass-seat-picker` | `rows`, `value`, `defaultValue`, `onValueChange`, `taken`, `max`, `tiers`, `stage`, `legend`, `size`, `readOnly` |
 | `GlassShareSheet` | `glass-share-sheet` | `GlassShareSheetTrigger`, `GlassShareSheetContent` (`title`, `url`, `image`, `text`, `files`), `GlassShareSheetRow` (`label`), `GlassShareSheetTarget` (`label`, `src`, `icon`, `color`, `shape`, `href`, `onSelect`), `GlassShareSheetMore`, `GlassShareSheetActions`, `GlassShareSheetAction`, `GlassShareSheetCopy` |
 | `GlassShoppingCart` | `glass-shopping-cart` | `items`, `onQuantityChange`, `onRemove`, `adjustments`, `onCheckout`, `currency`, `variant`, `labels`, `title` |
+| `GlassStorageMeter` | `glass-storage-meter` | `data`, `max`, `label`, `format`, `size`, `legend`, `freeLabel`, `valueLabel` |
