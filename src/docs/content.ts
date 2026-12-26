@@ -868,6 +868,7 @@ const ITEMS: RegistryItem[] = [
     entries: [liquid('glass-progress-circle.tsx')],
     dependencies: ['@ui-sdk/core'],
   },
+  { name: 'battery', title: 'GlassBattery', description: 'Charge: how much is left, as a battery that fills in a tube of clear glass, red when it is low and with a bolt while it charges.', entries: [liquid('glass-battery.tsx')], dependencies: ['@ui-sdk/core'] },
   {
     name: 'top-loading-bar',
     title: 'GlassTopLoadingBar',
@@ -8591,6 +8592,89 @@ import { GlassInput } from '@/components/liquid-glass/glass-input'
           'A `progressbar` named by its label, that says its value as `format` writes it; indeterminate, it says it has none. `rings` are a group with one for each.',
           'Colour alone does not tell rings apart: write beside them what each is.',
           'With reduced motion it takes its value at once, and the running stretch stands still at the bottom (the small ones breathe in opacity). Without WebGL2 it is the plain ring at every size.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'battery',
+    group: 'components',
+    title: 'Battery',
+    name: 'GlassBattery',
+    description: 'How much charge is left, as the battery everybody knows: green, red when it is low, and with a bolt while it charges.',
+    verb: 'Charge',
+    signature: 'The charge runs to its new value on a spring, and the bolt springs onto it.',
+    hero: 'glass-battery-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'The charge of a phone, a pair of earphones, a sensor or a car.',
+          'A row of devices, each with what is left in it.',
+          'A status bar of your own, at 25 px.',
+        ],
+        avoid: [
+          'Any other reading on a scale: use Gauge.',
+          'Work that gets done: use Progress Circle.',
+          'What a disk is full of: use Storage Meter.',
+        ],
+      },
+      { type: 'install', item: 'battery' },
+      {
+        type: 'note',
+        text: 'What a screen reader hears comes from UI SDK\'s Meter, so Battery needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassBattery } from '@/components/liquid-glass/glass-battery'
+
+<GlassBattery value={80} aria-label="Phone, battery" />
+
+<GlassBattery size="lg" value={64} charging label="Phone" />
+
+// What the browser says goes up to 1:
+<GlassBattery value={battery.level} max={1} charging={battery.charging} label="This laptop" />`,
+      },
+      {
+        type: 'p',
+        text: 'From `low` down, a fifth of `max` unless you say otherwise, it is red, and a screen reader hears "Low". While it charges it is never red.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-battery-devices', title: 'At the end of a row' },
+      {
+        type: 'p',
+        text: 'The two smaller sizes are plain drawings with no glass of their own, so a list may have hundreds. `value={null}` is no reading: a dash, and `emptyLabel` for a screen reader.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'value', type: 'number | null | undefined', description: 'The charge that is left, from 0 to `max`. `null` is no reading: a dash.' },
+          { name: 'max', type: 'number', default: '100', description: 'The value when it is full.' },
+          { name: 'charging', type: 'boolean', default: 'false', description: 'Whether it is being charged: a bolt stands on it, and it is not red however little there is.' },
+          { name: 'low', type: 'number', description: 'From this value down it is red. By default a fifth of `max`; 0 is never.' },
+          { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'sm'", description: '25, 44 or 120 px long.' },
+          { name: 'label', type: 'ReactNode', description: 'Its name: beside it, and under it at `lg`. Without one, give it an `aria-label`.' },
+          { name: 'showValue', type: 'boolean', default: 'true', description: 'The charge in figures, on drums that roll to it (GlassCounter).' },
+          { name: 'format', type: 'NumberFormatOptions | (value) => string', description: 'How it is written, to the eye and for a screen reader. By default as a percentage.' },
+          { name: 'locale', type: 'string', description: 'The language of the figure. By default the page\'s.' },
+          { name: 'chargingLabel / lowLabel / emptyLabel', type: 'string', default: "'Charging' / 'Low' / 'No data'", description: 'What a screen reader hears while it charges, when there is little, and when there is no value.' },
+          { name: 'color', type: 'string', default: "'#34c759'", description: 'The charge while it is not low: a hex, `rgb()` or named colour, not a CSS variable.' },
+          { name: 'tube', type: 'boolean', default: 'true', description: 'The glass tube at `lg`; `false` leaves the plain battery.' },
+          { name: 'className', type: 'string', description: 'On the whole of it: its place. `flex-row-reverse` puts the figure first.' },
+          { name: '…', type: 'div props', description: 'Every other native prop goes to the root: `aria-label`, `id`, `data-*`…' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'It is a `meter` with its name and one sentence for its value: "64%, Charging", "12%, Low".',
+          'The drawing and the figure are hidden from a screen reader, so nothing is said twice. A change is not announced by itself: where one matters, say it in a Toast.',
+          'Red is never alone: the figure and the length say it too.',
+          'With reduced motion the charge, the figure and the bolt are there at once.',
         ],
       },
     ],
@@ -17650,6 +17734,7 @@ const EVERY_RELEASE: Release[] = [
     changes: [
       { kind: 'new', page: 'analog-clock', text: 'Analog Clock: what time it is on a face with hands, here or anywhere, now or at a moment of yours.' },
       { kind: 'new', page: 'app-switcher', text: 'App Switcher: a button of nine dots that opens into a grid of your apps.' },
+      { kind: 'new', page: 'battery', text: 'Battery: how much charge is left, red when it is low and with a bolt while it charges, from 25 px in a row to a large one of glass.' },
     ],
   },
   {

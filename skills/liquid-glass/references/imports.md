@@ -171,3 +171,4 @@ Each row: the component, its file under `@/components/liquid-glass/`, and its pa
 | `GlassMasonryGrid` | `glass-masonry-grid` | `columns`, `columnWidth` |
 | `GlassAnalogClock` | `glass-analog-clock` | `at`, `timeZone`, `seconds`, `numerals`, `size`, `variant`, `label`, `color` |
 | `GlassAppSwitcher` | `glass-app-switcher` | `apps` (`value`, `label`, `icon`, `color`, `href`), `value`, `onValueChange`, `columns`, `variant`, `align` |
+| `GlassBattery` | `glass-battery` | `value`, `max`, `charging`, `low`, `size`, `label`, `showValue`, `format` |

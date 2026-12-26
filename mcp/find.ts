@@ -113,6 +113,7 @@ const ALSO: Record<string, string> = {
   'onboarding-checklist': 'getting started|setup guide|first steps|setup checklist|activation|welcome|to do list|tasks',
   progress: 'progress bar|loading bar|upload progress|percent done',
   'progress-circle': 'progress ring|circular progress|activity rings|radial|donut progress',
+  battery: 'charge|battery level|power|charging|battery indicator|low battery',
   'top-loading-bar': 'nprogress|route change|page loading|navigation loading',
   spinner: 'loader|loading indicator|loading spinner|activity indicator',
   skeleton: 'placeholder|while it loads|placeholder loading|shimmer|loading placeholder|content loader',
