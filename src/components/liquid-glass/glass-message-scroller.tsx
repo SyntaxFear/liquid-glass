@@ -467,7 +467,7 @@ function createKeeper(list: HTMLElement, control: ReturnType<typeof createScroll
     const one = el.closest<HTMLElement>(MESSAGE)
     if (one && one !== current) stop(one)
     // (By Tab to what stands further up, a link or a reaction: the end is let go, or it would keep what has the focus out of sight.)
-    if (isWithEnd() && !coming && !pressed && !fingers && el.matches(':focus-visible') && (box.scrollTop < was - 1 || el.getBoundingClientRect().top < top())) {
+    if (el !== messages.at(-1) && isWithEnd() && !coming && !pressed && !fingers && el.matches(':focus-visible') && (box.scrollTop < was - 1 || el.getBoundingClientRect().top < top())) {
       letGo()
       stopped()
       move()
