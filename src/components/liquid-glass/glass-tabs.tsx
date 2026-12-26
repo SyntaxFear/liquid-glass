@@ -20,7 +20,7 @@ import type { ReactNode } from 'react'
 
 import { OFF_AS_ONE, GlassLayer } from './glass-layer'
 import { GlassLens } from './glass-lens'
-import { hugs, SURFACE_INK } from './glass-parts'
+import { hugs, noWider, SURFACE_INK } from './glass-parts'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
 
 export type GlassTabOption<T extends string> = { value: T; label: ReactNode; icon?: ReactNode; 'aria-label'?: string }
@@ -120,7 +120,7 @@ export function GlassTabs<T extends string>({
       orientation={orientation}
       name={name}
       data-glass-host=""
-      className={`relative isolate inline-flex max-w-full ${OFF_AS_ONE} ${vertical ? 'flex-col items-stretch' : `items-center ${hugs(className)}`} gap-1 ${corners} ${frosted ? `bg-white/70 backdrop-blur-md dark:bg-neutral-800/70 ${SURFACE_INK}` : `${GROUND} ${/(^|\s)!?bg-/.test(className) ? '' : `${GROUND_ON_GLASS} ${COVERED}`}`} p-1 ${className}`}
+      className={`relative isolate inline-flex ${noWider(className)} ${OFF_AS_ONE} ${vertical ? 'flex-col items-stretch' : `items-center ${hugs(className)}`} gap-1 ${corners} ${frosted ? `bg-white/70 backdrop-blur-md dark:bg-neutral-800/70 ${SURFACE_INK}` : `${GROUND} ${/(^|\s)!?bg-/.test(className) ? '' : `${GROUND_ON_GLASS} ${COVERED}`}`} p-1 ${className}`}
     >
       {/* The glass layer must be the host's first child. */}
       {frosted && <GlassLayer surface={glass} swell={false} optics={TRACK} />}
@@ -148,7 +148,7 @@ export function GlassTabs<T extends string>({
               />
             )}
             {o.icon && <span className="relative z-20 flex shrink-0">{o.icon}</span>}
-            {o.label !== undefined && o.label !== null && o.label !== '' && <span className="relative z-20 min-w-0 overflow-x-clip text-ellipsis">{o.label}</span>}
+            {o.label !== undefined && o.label !== null && o.label !== '' && <span className="relative z-20 -mx-2.5 min-w-0 overflow-x-clip px-2.5 text-ellipsis">{o.label}</span>}
           </SegmentedControlItem>
         )
       })}
