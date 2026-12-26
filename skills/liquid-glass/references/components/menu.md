@@ -312,7 +312,7 @@ Wrap a GlassButtonGroup and the content in the menu, and put the trigger on one 
 <GlassMenu>
   <GlassButtonGroup>
     <GlassMenuTrigger asChild>
-      <GlassButtonGroupItem aria-label="More" className="px-0"><Ellipsis /></GlassButtonGroupItem>
+      <GlassButtonGroupItem aria-label="More" className="px-0!"><Ellipsis /></GlassButtonGroupItem>
     </GlassMenuTrigger>
   </GlassButtonGroup>
   <GlassMenuContent align="end">
