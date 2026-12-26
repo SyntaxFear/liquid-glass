@@ -226,6 +226,7 @@ One need, one component. They never overlap.
 | Switch | from one workspace, team or project to another | `GlassWorkspaceSwitcher` | `workspace-switcher` |
 | Place | two values set in one move | `GlassXYPad` | `xy-pad` |
 | Redeem | a discount, its code and its last day | `GlassCoupon` | `coupon` |
+| Route | steps with questions, and the ways between them | `GlassFlowDiagram` | `flow-diagram` |
 
 ### When two come close
 

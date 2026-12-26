@@ -143,6 +143,7 @@ const ALSO: Record<string, string> = {
   kanban: 'board|trello|columns of cards|task board|pipeline',
   chart: 'line chart|bar chart|area chart|pie chart|donut chart|sparkline|graph|plot|recharts',
   'sankey-chart': 'sankey diagram|flow chart of amounts|money flow|energy flow|alluvial',
+  'flow-diagram': 'flowchart|flow chart|process diagram|decision tree|workflow',
   treemap: 'tree map|area chart of parts|disk usage|heat tiles|hierarchy chart|mosaic',
   'scatter-plot': 'bubble chart|xy chart|point chart|correlation|dot plot',
   'radar-chart': 'spider chart|web chart|star chart|polar chart|skills chart|radar',

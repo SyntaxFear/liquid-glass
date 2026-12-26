@@ -194,3 +194,4 @@ Each row: the component, its file under `@/components/liquid-glass/`, and its pa
 | `GlassWorkspaceSwitcher` | `glass-workspace-switcher` | `workspaces` (`value`, `name`, `detail`, `src`), `value`, `onValueChange` (may return a promise), `onAdd`, `compact`, `variant`, `trigger` |
 | `GlassXYPad` | `glass-xy-pad` | `value`, `defaultValue`, `onValueChange`, `onValueCommit`, `x`, `y`, `showValue`, `color`, `readOnly` |
 | `GlassCoupon` | `glass-coupon` | `offer`, `title`, `description`, `code`, `expires`, `onApply`, `applied`, `variant` |
+| `GlassFlowDiagram` | `glass-flow-diagram` | `data`, `nodes`, `orientation`, `leadsToLabel`, `active`, `empty` |
