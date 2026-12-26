@@ -6635,28 +6635,31 @@ const [speed, setSpeed] = useState<string | null>(null)
       {
         type: 'code',
         title: 'menu.tsx',
-        code: `import { GlassPopupAnchor, GlassPopupSurface, useGlassPopup } from '@/components/liquid-glass/glass-popup'
+        code: `import { Menu, MenuContent, MenuItem, MenuTrigger } from '@ui-sdk/react/menu'
+import { GlassPopupAnchor, GlassPopupSurface, useGlassPopup } from '@/components/liquid-glass/glass-popup'
 
 const popup = useGlassPopup()
 
+<Menu>
 <MenuTrigger data-glass-host className="rounded-full px-5 h-12 bg-white/60 dark:bg-white/10">
   <GlassPopupAnchor popup={popup} />
   Options
 </MenuTrigger>
 <MenuContent data-glass-popup data-glass-skip sideOffset={12} className="rounded-3xl p-1.5">
   <GlassPopupSurface popup={popup} />
-  <div role="menu">
+  <div data-glass-list="">
     <MenuItem style={{ '--glass-i': 0 }}>Rename</MenuItem>
     <MenuItem style={{ '--glass-i': 1 }}>Duplicate</MenuItem>
   </div>
-</MenuContent>`,
+</MenuContent>
+</Menu>`,
       },
       {
         type: 'list',
         items: [
           '`GlassPopupAnchor` is the first child of the control (marked `data-glass-host`); `GlassPopupSurface` is the first child of the content (marked `data-glass-popup`).',
           'The content carries `data-open` while open and `data-ending-style` while it closes, and stays mounted until its animations finish: UI SDK\'s popups do this.',
-          'Items are `role="option"`, `role="menuitem"` or `data-glass-item`; `--glass-i` is each one\'s place in the queue.',
+          'Items are `role="option"`, `role="menuitem"` or `data-glass-item`; `--glass-i` is each one\'s place in the queue. They stand together in one element marked `data-glass-list`.',
           'The surface takes its corners from the content\'s own `rounded-*` class; leave about 12 px between it and the control for the neck.',
         ],
       },
