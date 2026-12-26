@@ -25,6 +25,9 @@ export const Long = () => (
     options={[{ value: '1', label: 'Llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogogoch', children: [{ value: '2', label: 'Donaudampfschifffahrtsgesellschaft', children: [{ value: '3', label: 'مرحبا بكم في القائمة الطويلة', children: [{ value: '4', label: 'Kraftfahrzeughaftpflichtversicherung' }] }] }] }]}
   />
 )
+export const Accents = () => (
+  <GlassCascader aria-label="Place" className="w-80" search="Search" defaultValue={['cl', 'v']} options={[{ value: 'cl', label: 'Chile', children: [{ value: 'v', label: 'Valparaíso' }, { value: 'x', label: 'Łódź' }] }]} />
+)
 export const Any = () => <GlassCascader aria-label="Folder" options={TREE} anyLevel search="Search" onValueChange={log('values')} />
 export const Refusing = () => <GlassCascader aria-label="Place" options={TREE} value={['a', 'y']} onValueChange={log('values')} />
 export const Late = () => {

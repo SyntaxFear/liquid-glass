@@ -32,6 +32,7 @@
 import { Field, useFieldControl } from '@ui-sdk/react/field'
 import { Listbox, ListboxItem } from '@ui-sdk/react/listbox'
 import { Popover, PopoverContent, PopoverTrigger, createPopoverController } from '@ui-sdk/react/popover'
+import { matchRanges } from '@ui-sdk/react/text-match'
 import { Fragment, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type ReactNode, type Ref } from 'react'
 
 import { tellForm, useReset } from './controls/shared'
@@ -142,29 +143,44 @@ function along(options: GlassCascaderOption[], way: readonly string[], fetched: 
 const MOST = 100
 /** Every choice whose way has all the words in it. */
 function findAll(options: GlassCascaderOption[], fetched: Fetched, anyLevel: boolean, query: string) {
-  const words = query.trim().toLocaleLowerCase().split(/\s+/)
-  const found: { way: string[]; name: string; icon?: ReactNode }[] = []
-  const look = (list: GlassCascaderOption[], way: string[], before: string) => {
+  const words = query.trim().split(/\s+/)
+  const found: { way: string[]; names: string[]; name: string; icon?: ReactNode }[] = []
+  const look = (list: GlassCascaderOption[], way: string[], before: string[]) => {
     for (const option of list) {
       if (found.length === MOST) return
       if (option.disabled) continue
       const to = [...way, option.value]
-      const name = before + option.label
+      const names = [...before, option.label]
+      const name = names.join(' / ')
       const more = inside(option, to, fetched)
-      if ((anyLevel || !more) && words.every((word) => name.toLocaleLowerCase().includes(word))) found.push({ way: to, name, icon: option.icon })
-      if (more) look(more, to, `${name} / `)
+      if ((anyLevel || !more) && words.every((word) => matchRanges(name, word, 'contains').length)) found.push({ way: to, names, name, icon: option.icon })
+      if (more) look(more, to, names)
     }
   }
-  look(options, [], '')
+  look(options, [], [])
   return found
 }
 
 // ── The lists ───────────────────────────────────────────────────────────────
 
+/** The names on a way. Each by itself, so that in a page that runs right to left they stand in its order. */
+const Way = ({ names, query = '' }: { names: string[]; query?: string }) =>
+  names.map((name, i) => (
+    <Fragment key={i}>
+      {i > 0 && ' / '}
+      <bdi>{matched(name, query)}</bdi>
+    </Fragment>
+  ))
+
 /** A row: Select's, with the ground of a chosen one while its own list is open beside it. */
 const ROW = `relative flex h-10 shrink-0 cursor-pointer items-center gap-2.5 rounded-2xl px-3.5 font-medium whitespace-nowrap select-none transition-[background-color] duration-150 not-data-[disabled]:hover:bg-current/10 data-[selected]:bg-current/10 forced-colors:data-[selected]:outline-2 forced-colors:data-[selected]:outline-solid forced-colors:data-[selected]:-outline-offset-2 forced-colors:data-[selected]:outline-[Highlight] data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40 [&_svg]:size-4 [&_svg]:shrink-0 ${FOCUS_INSIDE}`
 /** A list: seven rows and a bit, and then it scrolls. */
 const LIST = `max-h-72 min-h-0 overflow-y-auto overscroll-contain rounded-[18px] outline-none ${NO_BARS}`
+
+/** How far the side of the lists with more to show fades (px): GlassScrollArea's. */
+const FADE = 32
+// (A mask, so it needs no colour of the page behind it. gradient-ok.)
+const EDGES = 'linear-gradient(to right,transparent,#000 var(--fade-left,0px),#000 calc(100% - var(--fade-right,0px)),transparent)'
 
 type ListsProps = Required<Pick<GlassCascaderProps, 'options' | 'anyLevel' | 'placeholder' | 'empty' | 'noMatchLabel' | 'loadingLabel' | 'errorLabel' | 'retryLabel'>> &
   Pick<GlassCascaderProps, 'loadChildren' | 'search'> & {
@@ -222,6 +238,7 @@ function Lists({ options, value, anyLevel, placeholder, search, empty, noMatchLa
   const goes = useRef<number | null>(null)
   const [, look] = useState(0)
   const listAt = (level: number) => strip.current?.querySelector<HTMLElement>(`[data-cascader-list="${level}"]`)
+  const toEnd = (el: HTMLElement, behavior: ScrollBehavior = 'instant') => el.scrollTo({ left: getComputedStyle(el).direction === 'rtl' ? -el.scrollWidth : el.scrollWidth, behavior })
   const rowIn = (list?: HTMLElement | null) => list?.querySelector<HTMLElement>('[role=option][aria-selected=true]:not([aria-disabled=true])') ?? list?.querySelector<HTMLElement>('[role=option]:not([aria-disabled=true])')
   const press = (level: number, option: GlassCascaderOption, byKey: boolean) => {
     const way = [...trail.slice(0, level), option.value]
@@ -252,9 +269,25 @@ function Lists({ options, value, anyLevel, placeholder, search, empty, noMatchLa
   const shown = useRef<string>(null)
   useLayoutEffect(() => {
     const el = strip.current!
-    const size = new ResizeObserver(() => void (seen.current = { width: el.offsetWidth, height: heightOf(el) }))
+    const size = new ResizeObserver(() => {
+      // (Its last width comes after it has scrolled to its end: to the end again, by a px or two.)
+      if (seen.current?.width !== el.offsetWidth && !el.getAnimations().length) toEnd(el)
+      seen.current = { width: el.offsetWidth, height: heightOf(el) }
+      fade()
+    })
+    // (The side with more to show fades, as GlassScrollArea's do.)
+    const fade = () => {
+      const all = el.scrollWidth - el.clientWidth
+      const left = getComputedStyle(el).direction === 'rtl' ? all + el.scrollLeft : el.scrollLeft
+      el.style.setProperty('--fade-left', `${Math.min(FADE, Math.max(0, left))}px`)
+      el.style.setProperty('--fade-right', `${Math.min(FADE, Math.max(0, all - left))}px`)
+    }
     size.observe(el)
-    return () => size.disconnect()
+    el.addEventListener('scroll', fade, { passive: true })
+    return () => {
+      size.disconnect()
+      el.removeEventListener('scroll', fade)
+    }
   }, [])
   const shape = query ? 'found' : keyOf(lists.map(({ way, options: its }) => `${keyOf(way)} ${its.length}`))
   const held = useRef(false)
@@ -275,7 +308,7 @@ function Lists({ options, value, anyLevel, placeholder, search, empty, noMatchLa
     const width = el.offsetWidth
     if (before && !still() && Math.abs(width - before.width) > 1) el.animate({ width: [`${before.width}px`, `${width}px`] }, SLIDE)
     if (before) slideHeight(el, before.height)
-    el.scrollTo({ left: getComputedStyle(el).direction === 'rtl' ? -el.scrollWidth : el.scrollWidth, behavior: before && !still() ? 'smooth' : 'instant' })
+    toEnd(el, before && !still() ? 'smooth' : 'instant')
   })
 
   const found = useMemo(() => (query.trim() ? findAll(options, fetched, anyLevel, query) : null), [options, fetched, anyLevel, query])
@@ -284,7 +317,7 @@ function Lists({ options, value, anyLevel, placeholder, search, empty, noMatchLa
     // (Fields of their own: the one around the whole is the choice's, and what is typed or opened here is no change of the form.)
     <Field
       data-glass-list=""
-      className="flex min-h-0 flex-col"
+      className="relative flex min-h-0 flex-col"
       onChange={(event) => event.stopPropagation()}
       onFocus={() => void (held.current = true)}
       onBlur={(event) => void (held.current = !event.relatedTarget && !event.target.isConnected)}
@@ -316,15 +349,15 @@ function Lists({ options, value, anyLevel, placeholder, search, empty, noMatchLa
           <div aria-hidden className="mx-3.5 mb-1.5 h-px bg-current/10" />
         </div>
       )}
-      <div ref={strip} className={`flex min-h-0 overflow-x-auto overflow-y-clip overscroll-x-contain ${found ? 'w-[min(22rem,100%)]' : ''} ${NO_BARS}`}>
+      <div ref={strip} style={{ maskImage: EDGES }} className={`flex min-h-0 overflow-x-auto overflow-y-clip overscroll-x-contain ${found ? 'w-[min(22rem,100%)]' : ''} ${NO_BARS}`}>
         {found ? (
           <div className="relative flex min-w-0 flex-1 flex-col">
             {found.length > 0 && (
               <Listbox<string> activation="manual" id={`${own}-found`} name="" aria-label={search} data-cascader-found="" value={chosen} deselectable onValueChange={(next) => onTake(JSON.parse(next ?? chosen) as string[], true)} className={LIST}>
-                {found.map(({ way, name, icon }) => (
+                {found.map(({ way, names, name, icon }) => (
                   <ListboxItem key={keyOf(way)} value={keyOf(way)} label={name} className={ROW}>
                     {icon}
-                    <span className="min-w-0 truncate">{matched(name, query)}</span>
+                    <span className="min-w-0 truncate"><Way names={names} query={query} /></span>
                     {keyOf(way) === chosen && <Check />}
                   </ListboxItem>
                 ))}
@@ -338,7 +371,7 @@ function Lists({ options, value, anyLevel, placeholder, search, empty, noMatchLa
         ) : (
           lists.map(({ way, name, options: its, owner }, level) => (
             <Fragment key={keyOf(way)}>
-              {level > 0 && <span aria-hidden className="mx-1.5 w-px shrink-0 self-stretch bg-current/10" />}
+              {level > 0 && <span aria-hidden data-glass-item="" style={placed(2 * level)} className="mx-1.5 w-px shrink-0 self-stretch bg-current/10" />}
               <div className={`relative flex w-[min(11rem,50vw-1.375rem)] shrink-0 flex-col ${level ? 'transition-opacity duration-150 starting:opacity-0' : ''}`}>
                 {its.length > 0 ? (
                   <>
@@ -363,7 +396,7 @@ function Lists({ options, value, anyLevel, placeholder, search, empty, noMatchLa
                         const to = [...way, option.value]
                         const taken = value && keyOf(value.slice(0, to.length)) === keyOf(to)
                         return (
-                          <ListboxItem key={option.value} value={option.value} label={option.label} disabled={option.disabled} data-cascader-start={keyOf(to) === start ? '' : undefined} style={placed(level ? 0 : i + (search ? 1 : 0))} className={`${ROW} ${taken ? 'font-semibold' : ''}`}>
+                          <ListboxItem key={option.value} value={option.value} label={option.label} disabled={option.disabled} data-cascader-start={keyOf(to) === start ? '' : undefined} style={placed(i + 2 * level + (search ? 1 : 0))} className={`${ROW} ${taken ? 'font-semibold' : ''}`}>
                             {option.icon}
                             <span className="min-w-0 truncate">{option.label}</span>
                             {keyOf(to) === chosen && <Check />}
@@ -396,6 +429,7 @@ function Lists({ options, value, anyLevel, placeholder, search, empty, noMatchLa
           ))
         )}
       </div>
+      <GlassScrollBar axis="x" of={strip} />
     </Field>
   )
 }
@@ -507,7 +541,7 @@ export function GlassCascader({
           {names ? (
             <>
               {/* (Where there is no room for all of it, the way there gives way to what is chosen.) */}
-              {names.length > 1 && <span className="min-w-0 shrink-[9999] truncate opacity-60">{`${names.slice(0, -1).join(' / ')} /\u00a0`}</span>}
+              {names.length > 1 && <span className="min-w-0 shrink-[9999] truncate opacity-60"><Way names={names.slice(0, -1)} />{' /\u00a0'}</span>}
               <span className="min-w-0 truncate">{names.at(-1)}</span>
             </>
           ) : (
