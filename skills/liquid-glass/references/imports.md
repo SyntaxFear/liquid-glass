@@ -174,3 +174,4 @@ Each row: the component, its file under `@/components/liquid-glass/`, and its pa
 | `GlassBattery` | `glass-battery` | `value`, `max`, `charging`, `low`, `size`, `label`, `showValue`, `format` |
 | `GlassBrowserTabs` | `glass-browser-tabs` | `items`, `value`, `onAdd`, `onClose`, `size`, `variant`; `GlassBrowserTabsPanel` (`value`, `keepMounted`) |
 | `GlassCallControls`, `GlassCallControl`, `GlassCallAction` | `glass-call-controls` | `startedAt`, `status`, `size`, `showLabels`; `kind`, `pressed`, `onPressedChange`, `level`; `kind`, `onAction` |
+| `GlassConfetti`, `throwConfetti` | `glass-confetti` | `active`, `count`, `spread`, `colors`, `onEnd` |

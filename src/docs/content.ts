@@ -266,6 +266,7 @@ const ITEMS: RegistryItem[] = [
     entries: [liquid('glass-toast.tsx')],
     dependencies: ['@ui-sdk/core'],
   },
+  { name: 'confetti', title: 'GlassConfetti', description: 'Celebrate: a handful of bright paper thrown out of whatever went well, over everything and in nobody\'s way.', entries: [liquid('glass-confetti.tsx')] },
   { name: 'notification-center', title: 'GlassNotificationCenter', description: 'Remember: what toasts said, kept in groups that fold, on the page or behind a bell with a count of what is unread. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('glass-notification-center.tsx')], dependencies: ['@ui-sdk/core'] },
   {
     name: 'date-reel',
@@ -16147,6 +16148,74 @@ page?.end()`,
     ],
   },
   {
+    slug: 'confetti',
+    group: 'components',
+    title: 'Confetti',
+    name: 'GlassConfetti',
+    description: 'A handful of bright paper, thrown out of whatever went well. It flutters down over everything, is in nobody\'s way, and is gone.',
+    verb: 'Celebrate',
+    signature: 'It flies up out of what is in it, is caught by the air and flutters down, each piece turning over.',
+    hero: 'glass-confetti-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'What is rare and good: a goal reached, a first sale, the last step of a long one.',
+          'A win in a game or a quiz.',
+        ],
+        avoid: [
+          'What happens every day, such as saving: use Toast.',
+          'Telling that something is done, by itself: say it in words too.',
+          'Work that is not over yet: use Progress.',
+        ],
+      },
+      { type: 'install', item: 'confetti' },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassConfetti } from '@/components/liquid-glass/glass-confetti'
+
+<GlassConfetti active={reached}>
+  <GlassProgressCircle value={saved} label="For the bicycle" />
+</GlassConfetti>`,
+      },
+      {
+        type: 'p',
+        text: 'It is thrown once each time `active` turns true, out of the first element in it. With nothing in it, it comes from both lower corners of the window.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-confetti-throw', title: 'From your own code' },
+      {
+        type: 'p',
+        text: '`throwConfetti(from, { count, spread, colors })` takes an element or a point of the window, `{ x, y }`; without either it comes from the corners. It returns a promise that settles when the last piece is gone. In the `onClick` of a button put `void` before it, or the button waits for it.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'active', type: 'boolean', required: true, description: 'Throws once each time it turns true. True from the start, it throws as it comes.' },
+          { name: 'count', type: 'number', default: '80', description: 'How many pieces, up to 300.' },
+          { name: 'spread', type: 'number', default: '70', description: 'How wide they are thrown, in degrees: 0 is one stream upwards, 180 goes to both sides.' },
+          { name: 'colors', type: 'string[]', description: 'Their colours, in any CSS colour but a variable. By default six of the kit.' },
+          { name: 'onEnd', type: '() => void', description: 'Runs when the last piece is gone.' },
+          { name: 'children', type: 'ReactNode', description: 'What they fly out of.' },
+          { name: 'className', type: 'string', description: 'On the box around `children`: its place, its width.' },
+          { name: '…', type: 'span props', description: 'Every other native prop goes to that box: `id`, `data-*`…' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'A screen reader hears nothing of it: say in words what went well.',
+          'It takes no press and no focus, over a dialog too.',
+          'With reduced motion a few pieces are there around it, do not move, and fade.',
+        ],
+      },
+    ],
+  },
+  {
     slug: 'notification-center',
     group: 'components',
     title: 'Notification Center',
@@ -17914,6 +17983,7 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'new', page: 'battery', text: 'Battery: how much charge is left, red when it is low and with a bolt while it charges, from 25 px in a row to a large one of glass.' },
       { kind: 'new', page: 'browser-tabs', text: 'Browser Tabs: the pages or files that are open, in one bar, to close, to drag to another place and to add to.' },
       { kind: 'new', page: 'call-controls', text: 'Call Controls: microphone, camera, screen and the red button, as discs of glass over a call.' },
+      { kind: 'new', page: 'confetti', text: 'Confetti: a handful of bright paper out of whatever went well, by a prop or from your own code.' },
     ],
   },
   {

@@ -121,6 +121,7 @@ const TASKS: Record<string, string> = {
   tour: 'Show new people round my dashboard in four steps, once, with a way to skip it and to see it again.',
   // News and waiting
   toast: 'Show a toast when a note is archived, with Undo, and one when saving fails.',
+  confetti: 'Throw confetti out of the ring when the savings goal is reached.',
   'notification-center': 'Keep what our toasts say in a Notification Center: a bell in the header with the count of unread ones, grouped by where they come from.',
   alert: 'Show on the billing page that the last payment failed, with a button to update the card.',
   banner: 'Announce my new release across the top of the site, with a link, and keep it closed for whoever closes it.',
