@@ -131,6 +131,7 @@ const ALSO: Record<string, string> = {
   badge: 'new label|beta label|pill',
   table: 'invoice table|simple table|rows and columns|pricing table|comparison table',
   'data-table': 'sorted and searched|searchable table|table of|data grid|datagrid|sortable table|filterable table|admin table|crud|row selection|tanstack table|sort and filter',
+  'tree-table': 'treegrid|tree grid|nested table|expandable rows|hierarchical table|outline table',
   filters: 'filter by|filter builder|query builder|conditions|filter chips|advanced filter',
   item: 'list row|settings row|swipe to delete|list item|inbox|notification list|list of',
   'description-list': 'key value|details list|metadata|definition list|order details|specs',
