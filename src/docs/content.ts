@@ -774,6 +774,7 @@ const ITEMS: RegistryItem[] = [
     dependencies: ['@ui-sdk/core'],
   },
   { name: 'joystick', title: 'GlassJoystick', description: 'Steer: a stick that is pushed in any direction and springs back when it is let go, clear glass while it is held, with a ring that takes colour on the side it leans to.', entries: [liquid('glass-joystick.tsx')], dependencies: ['@ui-sdk/core'] },
+  { name: 'xy-pad', title: 'GlassXYPad', description: 'Place: a field that sets two values in one move, one across and one up, with a drop that turns to clear glass while it is held.', entries: [liquid('glass-xy-pad.tsx')], dependencies: ['@ui-sdk/core'] },
   {
     name: 'filters',
     title: 'GlassFilters',
@@ -8753,6 +8754,95 @@ const [gain, setGain] = useState(40)
           'It is a slider for a screen reader, whose value is how far out it is and whose words say where to. A push needs a held key or finger, so give whatever it steers buttons as well where someone has to be able to do it without.',
           'On a touch screen the page does not scroll under a finger that pushes it.',
           'With reduced motion it follows at once and is back at once. Without WebGL2 it is a plain white disc in the same ring.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'xy-pad',
+    group: 'components',
+    title: 'XY Pad',
+    name: 'GlassXYPad',
+    description: 'A field that sets two values in one move: one across, one up. Press anywhere and the drop comes there; held, it turns to clear glass over the two lines.',
+    verb: 'Place',
+    signature: 'The held drop bends the two coloured lines that meet in its middle.',
+    hero: 'glass-xy-pad-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'Two values that belong together: cutoff and resonance, balance and fade, the place of a light.',
+          'Finding a good pair by feel, with one finger.',
+          'A place on a surface, as two numbers.',
+        ],
+        avoid: [
+          'A push that is over when it is let go: use Joystick.',
+          'One value: use Slider or Knob.',
+          'Saturation and lightness: use Color Picker.',
+        ],
+      },
+      { type: 'install', item: 'xy-pad' },
+      {
+        type: 'note',
+        text: 'XY Pad is drawn by the renderer of Slider, Switch and Checkbox, in plain WebGL2. Its two inputs come from UI SDK\'s Slider, so it needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassXYPad } from '@/components/liquid-glass/glass-xy-pad'
+
+<GlassXYPad
+  aria-label="Filter"
+  x={{ label: 'Cutoff' }}
+  y={{ label: 'Resonance' }}
+  onValueChange={({ x, y }) => filter.set(x, y)}
+/>`,
+      },
+      {
+        type: 'p',
+        text: '`x` and `y` describe the two axes: `label`, `min`, `max`, `step`, `format`, and `name` for a form. Right and up are more. `onValueChange` runs all the while the drop moves, `onValueCommit` once it is let go.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-xy-pad-zero', title: 'Through zero' },
+      {
+        type: 'p',
+        text: 'Where a range goes through zero, its line begins there. `format` says a value in words, over the field and to a screen reader.',
+      },
+      { type: 'demo', id: 'glass-xy-pad-shadow', title: 'Without figures' },
+      {
+        type: 'p',
+        text: '`showValue={false}` leaves the names and figures out. With a height of its own, such as `h-40`, the field takes that height.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'value', type: '{ x: number; y: number }', description: 'The two values, when they are yours to keep.' },
+          { name: 'defaultValue', type: '{ x: number; y: number }', description: 'The values at first, and what a double press and a form\'s reset go back to. By default the middle of each.' },
+          { name: 'onValueChange', type: '(value: { x, y }) => void', description: 'Called all the while the drop moves.' },
+          { name: 'onValueCommit', type: '(value: { x, y }) => void', description: 'Called once the drop is let go or a key comes up: for saving.' },
+          { name: 'x', type: '{ label, min, max, step, format, name }', default: "'X', 0 to 100 by 1", description: 'What goes across. `format` takes `Intl.NumberFormat` options or a function of the value; `name` sends the value with a form.' },
+          { name: 'y', type: '{ label, min, max, step, format, name }', default: "'Y', 0 to 100 by 1", description: 'What goes up, the same.' },
+          { name: 'showValue', type: 'boolean', default: 'true', description: 'The names and values over the field.' },
+          { name: 'color', type: 'string', default: "'#3291FF'", description: 'The two lines: a hex, `rgb()` or named colour, not a CSS variable.' },
+          { name: 'locale', type: 'string', description: 'The language of the figures. By default the page\'s.' },
+          { name: 'disabled', type: 'boolean', default: 'false', description: 'It cannot be moved, and is dimmed. A disabled Field or fieldset does the same.' },
+          { name: 'readOnly', type: 'boolean', default: 'false', description: 'It can be read and focused, and not moved.' },
+          { name: 'form', type: 'string', description: 'The id of a form elsewhere on the page.' },
+          { name: 'className', type: 'string', description: 'On the whole of it: its width (18rem by default), its height (two thirds of that) and its place.' },
+          { name: '…', type: 'div props', description: 'Every other native prop goes to the whole of it: `id`, `ref`, `title`, `data-*`…' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'With the keyboard ← and → change the value across, ↑ and ↓ the one up. With Shift they go a tenth of the way at once, as Page Up and Page Down do upwards, Home and End go to the two ends across.',
+          'For a screen reader it is a group of two sliders, each with its own name. The one that changes has the focus, so that its new value is said. Tab stops once.',
+          'Escape while the drop is held puts both values back, and closes nothing around it.',
+          'Name the whole with an `aria-label` or a GlassField. On a touch screen the page does not scroll under a finger that moves the drop.',
+          'With reduced motion the drop follows at once. Without WebGL2 it is a plain white disc on the same field.',
         ],
       },
     ],
@@ -19601,6 +19691,7 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'new', page: 'tree-table', text: 'Tree Table: rows that hold rows, with their figures in columns.' },
       { kind: 'new', page: 'virtual-list', text: 'Virtual List: a list of thousands, as quick as one of ten, with more loaded as the end comes near.' },
       { kind: 'new', page: 'workspace-switcher', text: 'Workspace Switcher: a button that says which workspace is open and grows into the list of all of them.' },
+      { kind: 'new', page: 'xy-pad', text: 'XY Pad: two values set in one move, by hand or with the arrow keys. Ranges through zero, steps, formats, and a form name for each.' },
     ],
   },
   {

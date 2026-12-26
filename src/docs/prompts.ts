@@ -89,6 +89,7 @@ const TASKS: Record<string, string> = {
   slider: 'Add a volume slider from 0 to 100 to my player.',
   knob: 'Add knobs for gain, bass and treble to my audio settings, side by side.',
   joystick: 'Let people move the camera with a joystick that springs back when they let go.',
+  'xy-pad': 'Let people set the balance and the fade of the sound in one move on an XY pad.',
   'color-picker': 'Let people choose a colour for a label, from my swatches or any other, and keep it as hex.',
   'gradient-picker': 'Let people make the background of their page with a gradient picker.',
   'seat-picker': 'Let people pick up to four seats for a show, with prices by tier.',

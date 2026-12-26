@@ -192,3 +192,4 @@ Each row: the component, its file under `@/components/liquid-glass/`, and its pa
 | `GlassTreeTable` | `glass-tree-table` | `columns`, `data`, `childRows`, `rowId`, `expanded`, `loadChildren`, `selectable`, `selected`, `icon` |
 | `GlassVirtualList` | `glass-virtual-list` | `items`, `children` (`(item, index) =>`), `itemKey`, `estimatedSize`, `onReachEnd`, `controller` (`createVirtualListController`), `empty`, `variant` |
 | `GlassWorkspaceSwitcher` | `glass-workspace-switcher` | `workspaces` (`value`, `name`, `detail`, `src`), `value`, `onValueChange` (may return a promise), `onAdd`, `compact`, `variant`, `trigger` |
+| `GlassXYPad` | `glass-xy-pad` | `value`, `defaultValue`, `onValueChange`, `onValueCommit`, `x`, `y`, `showValue`, `color`, `readOnly` |
