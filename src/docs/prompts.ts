@@ -185,6 +185,7 @@ const TASKS: Record<string, string> = {
   // Media and conversation
   'video-player': 'Show my product film with its poster, captions, speed and full screen.',
   'audio-player': 'Play the episodes of my podcast, with cover, name and a bar one can drag.',
+  equalizer: 'Add an equalizer with presets to the sound settings.',
   'voice-input': 'Let people record a voice message in my chat, and send it or throw it away.',
   'call-controls': 'Put mute, camera and hang-up buttons over my video call.',
   'message-scroller': 'Build the scrolling part of my chat: it follows new messages at the end, and loads older ones at the top.',

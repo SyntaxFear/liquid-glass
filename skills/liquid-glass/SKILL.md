@@ -207,6 +207,7 @@ One need, one component. They never overlap.
 | Line up | pages or files people open and close as they work | `GlassBrowserTabs` | `browser-tabs` |
 | Talk | The buttons of a voice or video call | `GlassCallControls` | `call-controls` |
 | Celebrate | something rare that went well | `GlassConfetti` | `confetti` |
+| Tune | several levels read together, as bass to treble | `GlassEqualizer` | `equalizer` |
 
 ### When two come close
 

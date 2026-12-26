@@ -1016,6 +1016,7 @@ const ITEMS: RegistryItem[] = [
     entries: [liquid('glass-audio-player.tsx')],
     dependencies: ['@ui-sdk/core'],
   },
+  { name: 'equalizer', title: 'GlassEqualizer', description: 'Tune: one upright slider for each band of a sound, with the curve they make and a drop that turns to clear glass while it is held.', entries: [liquid('glass-equalizer.tsx')], dependencies: ['@ui-sdk/core'] },
   {
     name: 'voice-input',
     title: 'GlassVoiceInput',
@@ -7383,6 +7384,98 @@ import { GlassScrollArea } from '@/components/liquid-glass/glass-scroll-area'
           'A file that does not come says so in words. For a recording of speech, give its text beside it.',
           'On a touch screen the page still scrolls under a finger that goes up or down. Time runs from the left in every language.',
           'With reduced motion the drop is where it is put at once. Without WebGL2 it is a plain dot, and the song\'s panel a frosted one.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'equalizer',
+    group: 'components',
+    title: 'Equalizer',
+    name: 'GlassEqualizer',
+    description: 'How loud each part of a sound is: one upright slider for each band, and the curve they make together.',
+    verb: 'Tune',
+    signature: 'One curve runs through all the drops, and the one you hold turns to clear glass over it.',
+    hero: 'glass-equalizer-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'Bass, middle and treble in a player or in its settings.',
+          'Several levels that are read together: a small mixer, weights, shares.',
+          'When the shape of all the values says more than each of them.',
+        ],
+        avoid: [
+          'One value: use Slider or Knob.',
+          'Two values that belong to one move: use XY Pad.',
+          'Numbers nobody changes: use Bar Chart.',
+        ],
+      },
+      { type: 'install', item: 'equalizer' },
+      {
+        type: 'note',
+        text: 'Equalizer only sets numbers: it makes no sound and listens to none. It is drawn by the renderer of Slider, Switch and Checkbox, in plain WebGL2. Its inputs come from UI SDK\'s Slider, so it needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassEqualizer } from '@/components/liquid-glass/glass-equalizer'
+
+<GlassEqualizer
+  aria-label="Equalizer"
+  onValueChange={(gains) => gains.forEach((gain, i) => (filters[i].gain.value = gain))}
+/>`,
+      },
+      {
+        type: 'p',
+        text: 'The value is a list of numbers, one for each band, in the same order. In the browser each goes to the `gain` of a `BiquadFilterNode` of yours. `onValueChange` runs all the while a drop moves, `onValueCommit` once it is let go.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-equalizer-presets', title: 'Presets' },
+      {
+        type: 'p',
+        text: 'A preset is a list of numbers, so any select can choose one. `bands` gives the names, and `detail` says what a screen reader adds to them.',
+      },
+      { type: 'demo', id: 'glass-equalizer-three', title: 'A small mixer' },
+      {
+        type: 'p',
+        text: '`min`, `max`, `step` and `format` make it a set of levels. Where 0 is the least the bands are filled from the bottom. `curve={false}` leaves the curve out.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'bands', type: '(string | { label, detail })[]', default: 'six, 60 Hz to 15 kHz', description: 'The bands from left to right: what stands under each.' },
+          { name: 'value', type: 'number[]', description: 'One number for each band, when they are yours to keep. One that is missing is 0.' },
+          { name: 'defaultValue', type: 'number[]', default: 'all 0', description: 'The numbers at first, and what a double press and a form\'s reset go back to.' },
+          { name: 'onValueChange', type: '(value: number[]) => void', description: 'Called with all of them, all the while a drop moves.' },
+          { name: 'onValueCommit', type: '(value: number[]) => void', description: 'Called once the drop is let go or a key comes up: for saving.' },
+          { name: 'min, max', type: 'number', default: '-12, 12', description: 'The least and the most a band can have.' },
+          { name: 'step', type: 'number', default: '1', description: 'From one value to the next.' },
+          { name: 'showValue', type: 'boolean', default: 'true', description: 'The values over the bands and the names under them. Where there is no room for all, every second or third one stands, and always the value of the band you hold.' },
+          { name: 'curve', type: 'boolean', default: 'true', description: 'The curve through the bands.' },
+          { name: 'format', type: 'Intl.NumberFormatOptions | (value: number) => string', description: 'How a value is written. By default with its sign: `+3`.' },
+          { name: 'unit', type: 'string', default: "'dB', '' with a format", description: 'Said by a screen reader after each value.' },
+          { name: 'color', type: 'string', default: "'#3291FF'", description: 'The bands and the curve: a hex, `rgb()` or named colour, not a CSS variable.' },
+          { name: 'locale', type: 'string', description: 'The language of the figures. By default the page\'s.' },
+          { name: 'name', type: 'string', description: 'Sends each value with a form under this name, in the order of the bands.' },
+          { name: 'form', type: 'string', description: 'The id of a form elsewhere on the page.' },
+          { name: 'disabled', type: 'boolean', default: 'false', description: 'It cannot be moved, and is dimmed. A disabled Field or fieldset does the same.' },
+          { name: 'readOnly', type: 'boolean', default: 'false', description: 'It can be read and focused, and not moved.' },
+          { name: 'className', type: 'string', description: 'On the whole of it: its width (20rem by default), its height and its place.' },
+          { name: '…', type: 'div props', description: 'Every other native prop goes to the whole of it: `id`, `ref`, `title`, `data-*`…' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'Tab stops once. ← and → go from band to band, ↑ and ↓ change it. With Shift, and with Page Up and Page Down, a tenth of the way at once; Home and End to the least and the most.',
+          'For a screen reader it is a group of sliders, each with its band\'s name: “60 Hz, +5 dB”.',
+          'Escape while a drop is held puts it back, and closes nothing around it.',
+          'Name the whole with an `aria-label` or a GlassField. On a touch screen the page does not scroll under a finger that moves a drop.',
+          'With reduced motion the drop follows at once. Without WebGL2 the drops are plain white discs on the same bands.',
         ],
       },
     ],
@@ -17984,6 +18077,7 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'new', page: 'browser-tabs', text: 'Browser Tabs: the pages or files that are open, in one bar, to close, to drag to another place and to add to.' },
       { kind: 'new', page: 'call-controls', text: 'Call Controls: microphone, camera, screen and the red button, as discs of glass over a call.' },
       { kind: 'new', page: 'confetti', text: 'Confetti: a handful of bright paper out of whatever went well, by a prop or from your own code.' },
+      { kind: 'new', page: 'equalizer', text: 'Equalizer: a slider for each band and one curve through them all, with bands, a range and a format of your own.' },
     ],
   },
   {
