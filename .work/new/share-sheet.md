@@ -96,7 +96,7 @@ Left open and decided: a target is a picture over its name, which no button of t
           { name: 'GlassShareSheet controller', type: 'DrawerController', description: 'From `createDrawerController()`, in the same file: opens it from anywhere, with no trigger in it.' },
           { name: 'GlassShareSheetTrigger', type: 'GlassButton props, asChild', description: 'The button that opens it, or your own element.' },
           { name: 'GlassShareSheetContent title', type: 'string', description: 'What is shared, by its name. It names the sheet, too.' },
-          { name: 'GlassShareSheetContent description', type: 'ReactNode', default: 'the address', description: 'A line under it.' },
+          { name: 'GlassShareSheetContent description', type: 'ReactNode', default: '`url`, where you give one', description: 'A line under it.' },
           { name: 'GlassShareSheetContent image / preview', type: 'string / ReactNode', description: 'A small picture of it, or 48 px of your own in its place.' },
           { name: 'GlassShareSheetContent url', type: 'string', default: 'the page\'s', description: 'Its address, also one that begins at your own site.' },
           { name: 'GlassShareSheetContent text / files', type: 'string / File[]', description: 'What goes along with it to the device\'s own share sheet.' },
@@ -104,7 +104,7 @@ Left open and decided: a target is a picture over its name, which no button of t
           { name: 'GlassShareSheetContent dim / tint / blur / className', type: 'number / number / number / string', description: 'The pane\'s, as on Sheet.' },
           { name: 'GlassShareSheetRow label', type: 'string', description: 'What the row holds, for a screen reader.' },
           { name: 'GlassShareSheetTarget label', type: 'string', description: 'Its name, on two lines at most.' },
-          { name: 'GlassShareSheetTarget src / icon', type: 'string / ReactNode', description: 'Its picture, or a mark. With neither, its initials.' },
+          { name: 'GlassShareSheetTarget src / icon', type: 'string / ReactNode', description: 'Its picture, or a mark. A target with neither shows its initials.' },
           { name: 'GlassShareSheetTarget color', type: 'string', description: 'The ground of `icon`: any CSS colour that carries white. Without it, a soft fill.' },
           { name: 'GlassShareSheetTarget shape', type: '\'rounded\' | \'circle\'', default: '\'rounded\'', description: '`circle` for a person.' },
           { name: 'GlassShareSheetTarget badge', type: 'ReactNode', description: 'A small round mark on the corner of a picture: the app a person is reached through.' },
@@ -170,6 +170,7 @@ export { GlassShareSheet, GlassShareSheetAction, GlassShareSheetActions, GlassSh
 - Open and close: in a Dialog Escape and a press close the sheet alone; `defaultOpen`; from your own code by its controller (Sheet's).
 - Where it stands: by machine in nine places; open at 320 × 568 and 700 × 320 with long words.
 - Glass and theme: light, dark, phone, no WebGL2 by picture; the red of a failure measured on the glass.
+- Print: neither the sheet nor its dim is on the paper, also from a row that prints.
 - Motion: Sheet's; reduced motion measured, it stands where it is.
 - React and the server: by machine; the server knows nothing of the device's share sheet.
 ## results
