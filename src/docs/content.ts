@@ -11825,7 +11825,7 @@ import { GlassMessageScroller } from '@/components/liquid-glass/glass-message-sc
       },
       {
         type: 'p',
-        text: '`accept` lets files in: chosen with the plus, dropped on the box, or pasted into it. With `upload`, written as File Upload\'s, each is on its way as soon as it is there, and sending waits until all have arrived. `voice` writes down what is said with the browser\'s own hearing, which Chrome and Safari have and Firefox does not: give it a function that turns a recording into words, and it works in all of them.',
+        text: '`accept` lets files in: chosen with the plus, dropped on the box, or pasted into it. With `upload`, written as File Upload\'s, each is on its way as soon as it is there, and nothing can be sent until all have arrived: one that failed has to be tried again or taken away first. `voice` writes down what is said with the browser\'s own hearing, which Chrome and Safari have and Firefox does not: give it a function that turns a recording into words, and it works in all of them.',
       },
       h('Examples'),
       { type: 'demo', id: 'glass-prompt-input-suggestions', title: 'What one might ask' },
@@ -11873,6 +11873,7 @@ import { GlassMessageScroller } from '@/components/liquid-glass/glass-message-sc
           { name: 'GlassPromptModel models', type: '{ value, label, description, disabled }[]', description: 'The models to choose from.' },
           { name: 'GlassPromptModel value / defaultValue / onValueChange', type: 'string', description: 'The one that answers. By default it begins with the first.' },
           { name: 'GlassPromptModel label', type: 'string', default: "'Model'", description: 'What a screen reader says before its name.' },
+          { name: 'GlassPromptModel disabled', type: 'boolean', default: 'false', description: 'The model cannot be changed.' },
           { name: 'GlassPromptSuggestions suggestions / onSelect', type: 'as above / (text) => void', description: 'The chips alone, and what a press on one does.' },
           { name: 'GlassPromptSuggestions size', type: "'sm' | 'md' | 'lg'", default: "'lg'", description: 'Chips of 24, 28 or 32 px.' },
         ],
