@@ -233,7 +233,7 @@ export function GlassPricingTable({
     <div {...rest} className={`not-prose min-w-0 ${ownWidth(className) ? '' : 'w-full'} ${className}`}>
       <div className="mx-auto flex flex-col gap-5" style={{ maxWidth: `${Math.max(plans.length, 1) * 24}rem` }}>
         {periods.length > 1 && (
-          <div className="flex justify-center" inert={asking !== null}>
+          <div className={`flex justify-center transition-opacity duration-150 ${asking !== null ? 'opacity-40' : ''}`} inert={asking !== null}>
             <GlassTabs aria-label={say.period} size="lg" options={periods} value={period ?? null} onValueChange={setPeriod} className="max-w-full" />
           </div>
         )}
@@ -248,6 +248,7 @@ export function GlassPricingTable({
               const blue = plan.highlighted || !meant
               const unit = plan.unit ?? shown?.unit
               const label = plan.actionLabel ?? say.choose
+              const listed = !!plan.features?.length || isWord(plan.featuresTitle)
               const off = plan.disabled || (asking !== null && asking !== key)
               // (kit-ok: white words of 14 px need the darker blue, 4.5:1.)
               const button = { size: 'lg', variant: blue && !mine ? 'solid' : 'quiet', className: `w-full px-3 ${blue && !mine ? 'bg-[#1e6ef4]!' : ''}` } as const
@@ -276,7 +277,7 @@ export function GlassPricingTable({
                       ) : href !== undefined ? (
                         <GlassSoftButton {...button} asChild disabled={off}>
                           <a id={`${name}-go`} href={href} aria-labelledby={`${name}-go ${name}`}>
-                            <span className="truncate">{label}</span>
+                            <span dir="auto" className="truncate">{label}</span>
                           </a>
                         </GlassSoftButton>
                       ) : (
@@ -285,7 +286,7 @@ export function GlassPricingTable({
                     </div>
                   )}
                   {lists && (
-                    <div className="min-w-0 pt-2 text-[14px] leading-5">
+                    <div className={`min-w-0 text-[14px] leading-5 ${listed ? 'pt-2' : ''}`}>
                       {isWord(plan.featuresTitle) && <div dir="auto" className="mb-2 w-fit max-w-full font-medium text-pretty wrap-anywhere">{plan.featuresTitle}</div>}
                       {!!plan.features?.length && (
                         <ul className="m-0 flex list-none flex-col gap-2 p-0">
@@ -310,7 +311,8 @@ export function GlassPricingTable({
                 </>
               )
               const card = { role: 'article', 'aria-labelledby': name, 'data-highlighted': plan.highlighted ? '' : undefined, 'data-current': mine ? '' : undefined }
-              const look = `relative isolate min-w-0 p-5 ${sub}`
+              // (A plan with no list keeps the row for it, and with that the gap before it: it takes that off its foot.)
+              const look = `relative isolate min-w-0 px-5 pt-5 ${lists && !listed ? 'pb-2' : 'pb-5'} ${sub}`
               return (
                 <li key={plan.value} className={`min-w-0 ${sub}`}>
                   {glass ? (

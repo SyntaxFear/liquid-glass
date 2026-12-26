@@ -29,7 +29,7 @@ module.exports = async ({ open, ok, settle }) => {
   for (const [v, w] of [[null, 'No price yet'], [NaN, 'No price yet'], [0, '$0'], [-3, '-$3'], [1e9, '$1,000,000,000']]) { await W(p, (v) => window.use({ price: v, originalPrice: undefined }), v); await settle(p, 40); ok(`price ${v}`, (await price()) === w, await price()) }
   await W(p, () => window.use({ price: 5, currency: '' })); ok('a currency that is not known yet', (await price()) === '5.00', await price()); await W(p, () => window.use({ currency: 'JPY', price: 1200 })); await settle(p, 60); ok('yen', (await price()) === '¥1,200', await price())
   // Sold out while the focus is on the button.
-  await add(p).focus(); const n = await W(p, () => window.adds); await W(p, () => window.use({ soldOut: true, badge: 'New' })); await p.keyboard.press('Enter'); await add(p).click({ force: true })
+  await add(p).focus(); const n = await W(p, () => window.adds); await W(p, () => window.use({ soldOut: true, badge: 'New' })); await p.keyboard.press('Enter'); await settle(p, 600); await add(p).click({ force: true })
   ok('sold out: the picture says it, the button is off and keeps the focus', (await price()).startsWith('Sold out') && !/New/.test(await price()) && (await add(p).getAttribute('aria-disabled')) === 'true' && (await W(p, () => window.adds)) === n && (await W(p, () => document.activeElement.textContent.includes('Add to cart'))), await price())
   await W(p, () => { window.use({ soldOut: false }); window.answer = () => new Promise((r) => (window.done = r)) }); await add(p).click(); await settle(p, 250); await W(p, () => window.mount(false)); await W(p, () => window.done()); await settle(p, 100); ok('gone while it asks: no error', p.errs.length === errs); await p.done()
 

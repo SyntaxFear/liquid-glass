@@ -64,7 +64,7 @@ function Face() {
     <span className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-[inherit] *:col-start-1 *:row-start-1">
       <span className="flex min-w-0 items-center justify-center gap-[inherit]">
         {mark && <GlassSwap>{mark}</GlassSwap>}
-        <span className="min-w-0 truncate">
+        <span dir="auto" className="min-w-0 truncate">
           <GlassSwap>{words[said]}</GlassSwap>
         </span>
       </span>
