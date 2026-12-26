@@ -175,7 +175,7 @@ const layers: GlassSearchLayer[] = [
 ]
 ```
 
-> Speed: the preview above has a Default / Quick switch. Quick plays Emil Kowalski's timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo('quick')`; the prop wins over the page. Nothing extra to install.
+> Speed: the preview above has a Default / Quick switch. Quick plays Emil Kowalski's timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo('quick')` from `@/components/liquid-glass/engine`; the prop wins over the page. Nothing extra to install.
 
 ## API reference
 

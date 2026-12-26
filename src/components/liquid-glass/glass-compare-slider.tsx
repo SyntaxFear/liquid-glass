@@ -418,7 +418,7 @@ export function GlassCompareSlider({
     drag.current = { id: event.pointerId, by, before: shown, x: event.clientX, y: event.clientY, moved: false }
     seam.current?.hold(true)
     // (A finger may be on its way to scroll the page: it is put there once that is known.)
-    if (!by && event.pointerType !== 'touch') put(event)
+    if (!by && event.pointerType === 'mouse') put(event)
   }
   const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
     const d = drag.current
@@ -435,7 +435,7 @@ export function GlassCompareSlider({
       const [dx, dy] = [Math.abs(event.clientX - d.x), Math.abs(event.clientY - d.y)]
       const [along, across] = vertical ? [dy, dx] : [dx, dy]
       // (A finger that goes the other way means the page.)
-      if (event.pointerType === 'touch' ? along < 6 || along < across : along < 2) return
+      if (event.pointerType !== 'mouse' ? along < 6 || along < across : along < 2) return
       d.moved = true
     }
     put(event, d.by)
@@ -498,6 +498,8 @@ export function GlassCompareSlider({
       {/* The line lies on two pictures and not on the page, and is white in the lens too; its shadow is what parts it from a pale one. */}
       <span ref={line} aria-hidden className={`pointer-events-none absolute top-0 left-0 z-10 bg-white shadow-[0_0_4px_rgb(0_0_0/0.25)] ${vertical ? '-mt-px h-0.5 w-full' : '-ml-px h-full w-0.5'}`} />
       <div
+        data-drawer-no-drag=""
+        data-carousel-no-drag=""
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}

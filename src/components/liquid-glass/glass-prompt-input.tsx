@@ -360,7 +360,7 @@ export function GlassPromptInput<Result = unknown>({
   const triggers = useMemo<TriggerDefinition[]>(() => {
     const data = (options: GlassFieldOption[]) => toItems(options) as TriggerMenuData
     return [
-      ...(commands ? [{ char: '/', boundary: 'start' as const, items: data(commands), insert: ({ value: name }: { value: string }) => `${commands.find((command) => command.value === name)?.text ?? `/${name}`} ` }] : []),
+      ...(commands ? [{ char: '/', boundary: 'start' as const, items: data(commands.map((command) => ({ ...command, onSelect: undefined }))), insert: ({ value: name }: { value: string }) => `${commands.find((command) => command.value === name)?.text ?? `/${name}`} ` }] : []),
       ...(mentions
         ? [
             {

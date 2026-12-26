@@ -666,6 +666,8 @@ export function GlassVoiceInput({
         aria-label={on ? words.send : words.record}
         aria-busy={stage === 'asking' || undefined}
         disabled={disabled}
+        data-drawer-no-drag=""
+        data-carousel-no-drag=""
         onPointerDown={onDown}
         onPointerMove={onMove}
         onPointerUp={onUp}

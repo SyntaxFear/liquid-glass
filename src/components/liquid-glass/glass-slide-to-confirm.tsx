@@ -1106,6 +1106,8 @@ export function GlassSlideToConfirm({
       format={statusText ? () => statusText : undefined}
       aria-busy={state === 'pending'}
       data-glass-host=""
+      data-drawer-no-drag=""
+      data-carousel-no-drag=""
       data-glass-value="0"
       data-state={state}
       className={`relative isolate block ${SHAPED} ${fills(className)} cursor-grab touch-pan-y [-webkit-tap-highlight-color:transparent] rounded-full font-medium whitespace-nowrap text-neutral-600 select-none not-data-[touched]:has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[#3291FF] data-[readonly]:cursor-default data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40 dark:text-neutral-300 ${s.host} ${className}`}

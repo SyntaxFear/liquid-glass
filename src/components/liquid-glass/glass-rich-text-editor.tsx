@@ -528,7 +528,17 @@ function Bubble({ field, words, linking, onLinking }: { field: { current: HTMLEl
       >
         <span ref={inner} aria-hidden className="hidden" />
         {linking ? (
-          <div className="flex items-center gap-1">
+          <div
+            className="flex items-center gap-1"
+            // (It stands in the text for the keys: Tab past either end goes back there, not to the end of the page.)
+            onKeyDown={(event) => {
+              const stops = event.currentTarget.querySelectorAll('input,button,a')
+              if (event.key !== 'Tab' || event.target !== stops[event.shiftKey ? 0 : stops.length - 1]) return
+              event.preventDefault()
+              onLinking(false)
+              editor.focus()
+            }}
+          >
             <Address
               onDone={() => {
                 onLinking(false)
@@ -650,7 +660,8 @@ export function GlassRichTextEditor({
   )
   /** The form's field has the text as it is now. */
   const send = () => {
-    if (sent.current) sent.current.value = editor.html()
+    // (A list or a heading with no word in it is nothing written.)
+    if (sent.current) sent.current.value = /^(?:<[^>]*>)*$/.test(editor.html()) ? '' : editor.html()
   }
   /** The text is what your value says. */
   const follow = () => {
@@ -761,7 +772,10 @@ export function GlassRichTextEditor({
             // (Off, it dims as one, as the field does: the glass with the tools, and those not twice.)
             className={`[:has(textarea:disabled)>&]:opacity-40 [:has(textarea:disabled)>&_:is(:disabled,[data-disabled],[aria-disabled=true])]:opacity-100! ${glass ? '' : 'sticky top-2 z-10 [&_[data-glass-host]]:backdrop-blur-lg'}`}
             onKeyDown={(event) => {
-              if (event.key === 'Escape' && !event.defaultPrevented) editor.focus()
+              if (event.key !== 'Escape' || event.defaultPrevented) return
+              // (It is answered: the dialog around the editor stays.)
+              event.preventDefault()
+              editor.focus()
             }}
           >
             <Tips>{toolbar ?? <Tools />}</Tips>

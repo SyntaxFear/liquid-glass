@@ -101,7 +101,7 @@ const LINES = 'relative px-5 py-4 before:absolute before:inset-y-4 before:-start
 
 const Group = createContext<{ size: GlassStatSize; glass: boolean } | null>(null)
 
-const writer = (format: Format | undefined, locale: string) => (typeof format === 'function' ? format : new Intl.NumberFormat(locale, format).format)
+const writer = (format: Format | undefined, locale: string) => (typeof format === 'function' ? format : new Intl.NumberFormat(locale, { signDisplay: 'negative' as 'auto', ...format }).format)
 const isWords = (what: ReactNode) => what != null && what !== '' && typeof what !== 'boolean'
 const isNumber = (value: number | null | undefined): value is number => value != null && !Number.isNaN(value)
 

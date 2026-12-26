@@ -435,6 +435,8 @@ export function GlassKnob({
           ref={pad}
           // (The ring fills clockwise in every language, so → is more in all of them, and the figure reads from the left.)
           dir="ltr"
+          data-drawer-no-drag=""
+          data-carousel-no-drag=""
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}

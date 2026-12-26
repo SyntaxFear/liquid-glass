@@ -127,7 +127,7 @@ export function GlassPopoverContent({ children, className = '', over = 'center',
       side={over === 'center' ? 'bottom' : side}
       align={align}
       sideOffset={sideOffset ?? 0}
-      className={`group/glass flex ${ownWidth(className) ? '' : 'w-72'} ${noWider(className, 'max-w-[calc(100vw-1rem)]')} flex-col rounded-[26px] ${/(^|\s)!?p-/.test(className) ? '' : 'p-4'} text-[15px] wrap-break-word text-neutral-900 outline-none dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900 ${sideOffset === undefined ? `${OVER[over]} ${OVER_ROOM[over]}` : OPENED_ROOM} ${className}`}
+      className={`group/glass flex ${ownWidth(className) ? '' : 'w-72 has-[[data-slot=calendar]:not([data-slot=popover-content]_[data-slot=popover-content]_*)]:w-min [[data-slot=popover-content]_&]:has-data-[slot=calendar]:w-min'} ${noWider(className, 'max-w-[calc(100vw-1rem)]')} flex-col rounded-[26px] ${/(^|\s)!?p-/.test(className) ? '' : 'p-4'} text-[15px] wrap-break-word text-neutral-900 outline-none dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900 ${sideOffset === undefined ? `${OVER[over]} ${OVER_ROOM[over]}` : OPENED_ROOM} ${className}`}
       {...rest}
     >
       {({ open }) => (

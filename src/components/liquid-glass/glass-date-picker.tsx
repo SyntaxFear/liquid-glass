@@ -336,6 +336,8 @@ export function GlassDatePicker({
       <GlassPopupContext.Provider value={popup}>
         <GlassInputGroup size={size} surface={surface} data-date-field={id} className="w-full">
           <DateInput
+            // (A part that comes later is taken by UI SDK for one typed in, which would bring the focus here: with other parts it is another field.)
+            key={withTime ? 'time' : 'day'}
             controller={field}
             value={value}
             onValueChange={change}

@@ -52,7 +52,7 @@ import { FOLD_QUICK } from './glass-alert'
 import { BUTTON_SQUARE, GlassButton } from './glass-button'
 import { GlassCard } from './glass-card'
 import { GlassCounter } from './glass-counter'
-import { followGlass } from './glass-layer'
+import { followGlass, joined } from './glass-layer'
 import { slideMark } from './glass-listbox'
 import { GlassPanel } from './glass-panel'
 import { EASE, FOCUS_INSIDE, FRAMED, Glyph, LINE, onlyChild, ownWidth, QUIET, ROW_CORNERS, TURNS, useValue, useWritten } from './glass-parts'
@@ -498,7 +498,7 @@ const ROW = `relative flex w-full cursor-pointer items-center overflow-clip ${RO
 
 /** The words of a row in elements of their own, so that they can fade and be cut. */
 const parted = (children: ReactNode) =>
-  Children.map(children, (child) =>
+  Children.map(joined(children), (child) =>
     typeof child === 'string' || typeof child === 'number' ? (
       typeof child === 'string' && !child.trim() ? null : (
         <span className="min-w-0 truncate">{child}</span>
@@ -749,6 +749,8 @@ export function GlassSidebarRail({ label = 'Toggle sidebar', className = '', onC
     <button
       ref={rail}
       type="button"
+      data-drawer-no-drag=""
+      data-carousel-no-drag=""
       // (For the pointer alone: the trigger is what the keyboard and a screen reader have.)
       tabIndex={-1}
       aria-hidden

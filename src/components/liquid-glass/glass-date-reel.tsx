@@ -13,8 +13,8 @@
 // Every reel is a segment of UI SDK's Date Input (Time Input with `mode="time"`): the segment's
 // own input lies over its reel, so the keyboard, typing, the form, the Field it is in and the ARIA
 // (a group of spinbuttons) are UI SDK's, and the reels are drawn over them. The value is UI SDK's:
-// an ISO string ("2026-12-10T09:00", "2026-12-10" or "09:00"), and `onValueChange` runs once a reel
-// has come to rest. Flick a reel and it glides on and lands on an entry; drag it past its first or
+// an ISO string ("2026-12-10T09:00", "2026-12-10" or "09:00"), and `onValueChange` runs once a new
+// entry stands in the band. Flick a reel and it glides on and lands on an entry; drag it past its first or
 // last entry and it stretches and comes back; a tap above or below the band turns that entry in;
 // the wheel turns it too. The month, the day, the hour and the minute go round; the year and AM/PM
 // end. Needs @ui-sdk/core and @ui-sdk/react. COPY VERBATIM. MIT.
@@ -31,7 +31,7 @@
 
 import { DateInput, DateInputSegment, createDateInputController, type DateInputSegmentData } from '@ui-sdk/react/date-input'
 import { TimeInput, TimeInputSegment, createTimeInputController } from '@ui-sdk/react/time-input'
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentProps, type CSSProperties, type FocusEvent, type KeyboardEvent, type PointerEvent } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore, type ComponentProps, type CSSProperties, type FocusEvent, type KeyboardEvent, type PointerEvent } from 'react'
 
 import { tellForm } from './controls/shared'
 import { rubberBand, stepSpring, type Spring } from './engine'
@@ -46,9 +46,9 @@ export type GlassDateReelProps = {
   mode?: GlassDateReelMode
   /** The value, as UI SDK's Date Input takes it: `"2026-12-10T09:00"`, `"2026-12-10"` or `"09:00"`. Pass it to control the picker. */
   value?: string | null
-  /** The value it starts with when uncontrolled. Left out, the reels start at now. */
+  /** The value it starts with when uncontrolled. Left out, the reels start at now, or at the nearest that `min` and `max` allow. */
   defaultValue?: string | null
-  /** Runs once a reel has come to rest on a new entry, and on every change from the keyboard. */
+  /** Runs once a new entry stands in the band, and on every change from the keyboard. */
   onValueChange?: DateInputProps['onValueChange']
   /** The earliest value (ISO). Also where the year reel begins (default: 100 years back). */
   min?: string
@@ -117,6 +117,11 @@ export const DATE_REEL = {
 const SIDE = 5
 const NODES = SIDE * 2 + 1
 
+/** The nearest value `min` and `max` allow, each of which may be a day alone. (A year reel ends with them: past its end it would show another year than the value's.) */
+const within = (at: string, min?: string, max?: string) => {
+  const to = (end: string) => (end + at.slice(end.length)).slice(0, at.length)
+  return min && at < to(min) ? to(min) : max && at > to(max) ? to(max) : at
+}
 /** Calls `change` whenever the page's language (`<html lang>`) changes: a site that switches language without a reload. */
 const onPageLang = (change: () => void) => {
   const watch = new MutationObserver(change)
@@ -164,8 +169,7 @@ const index = (spec: Spec, value: number) => Math.round((value - spec.min) / spe
 const valueAt = (spec: Spec, i: number) => spec.min + (spec.cyclic ? mod(i, spec.count) : Math.max(0, Math.min(spec.count - 1, i))) * spec.step
 
 /** The ISO value for these segments with one of them changed (empty ones take now). */
-function compose(segments: DateInputSegmentData[], mode: GlassDateReelMode, change: Partial<Record<Type, number>>) {
-  const now = new Date()
+function compose(segments: DateInputSegmentData[], mode: GlassDateReelMode, change: Partial<Record<Type, number>>, now: Date) {
   const f: Partial<Record<Type, number>> = {}
   for (const s of segments) if (s.editable) f[s.type] = change[s.type] ?? s.value ?? undefined
   const has = (t: Type) => segments.some((s) => s.type === t)
@@ -201,6 +205,8 @@ class Reels {
   last = 0
   reduced = false
   commit: (type: Type, value: number) => void = () => {}
+  /** What a part that is still empty takes: now, within `min` and `max`. */
+  now = () => new Date()
   /** When a key last went down in a reel: a value that changes just after it is the key's. */
   keyAt = -Infinity
 
@@ -259,6 +265,8 @@ class Reels {
       const left = (reel.target - reel.pos) * Math.exp(-reel.rate * dt)
       reel.pos = reel.target - left
       reel.spring.v = reel.rate * left
+      // (Its entry stands in the band: told now, or a Save pressed while the last of the glide runs out would miss it.)
+      if (Math.abs(left) < 0.5) this.tell(reel)
       if (Math.abs(left) < 0.002) {
         reel.pos = reel.target
         return this.rest(reel)
@@ -279,6 +287,8 @@ class Reels {
     }
     const moving = stepSpring(reel.spring, reel.target, reel.pace, dt)
     reel.pos = reel.spring.x
+    // (As a glide's: told once its entry stands in the band.)
+    if (Math.abs(reel.target - reel.pos) < 0.5) this.tell(reel)
     return moving || !this.rest(reel)
   }
 
@@ -293,15 +303,18 @@ class Reels {
       reel.target = wrapped
     }
     reel.spring.x = reel.pos
-    if (reel.commit) {
-      reel.commit = false
-      const value = valueAt(spec, reel.target)
-      if (value !== reel.value) {
-        reel.value = value
-        this.commit(spec.type, value)
-      }
-    }
+    this.tell(reel)
     return false
+  }
+
+  /** Hands UI SDK the entry a reel goes to, if the user turned it there. */
+  tell(reel: Reel) {
+    if (!reel.commit) return
+    reel.commit = false
+    const value = valueAt(reel.spec, reel.target)
+    if (value === reel.value) return
+    reel.value = value
+    this.commit(reel.spec.type, value)
   }
 
   /** Lays the reel's rows on the drum: up and down a circle, narrowed by perspective, faded as they turn away. */
@@ -393,9 +406,17 @@ export function GlassDateReel({
     () => locale ?? (document.documentElement.lang || navigator.language),
     () => locale ?? 'en-US',
   )
-  const [start] = useState(() => (value === undefined && defaultValue === undefined ? nowValue(mode, minuteStep) : defaultValue))
+  const [start] = useState(() => (value === undefined && defaultValue === undefined ? within(nowValue(mode, minuteStep), min, max) : defaultValue))
+  // Another mode is another field (its `key`), which would begin at `start` again: what was chosen goes over to it.
+  const [was, setWas] = useState<{ mode: GlassDateReelMode; ctl: typeof ctl; left?: string | null; time?: string }>({ mode, ctl })
+  if (was.mode !== mode || was.ctl !== ctl) {
+    // (A day alone has no hour: the one it had is kept for when it is asked for again.)
+    const had = was.ctl.getValue(), time = had?.slice(10) || was.time
+    setWas({ mode, ctl, time, left: value === undefined && was.mode !== mode && was.mode !== 'time' && mode !== 'time' ? had && mode === 'datetime' ? had.slice(0, 10) + (time ?? '') : had : undefined })
+  }
   const segmentsRef = useRef<DateInputSegmentData[]>([])
   const root = useRef<HTMLDivElement>(null)
+  const [, look] = useReducer((n: number) => n + 1, 0)
   const [introState, setIntro] = useState<'wait' | 'play' | 'done'>(intro ? 'wait' : 'done')
 
   // UI SDK's date input tells the form around it nothing of a change: it is told here, of what the
@@ -409,8 +430,11 @@ export function GlassDateReel({
       return done
     },
   }
+  reels.now = () => (mode === 'time' ? new Date() : new Date(within(nowValue('datetime', 1), min, max)))
   reels.commit = (type, v) => {
-    reel.setValue(compose(segmentsRef.current, mode, { [type]: v }))
+    reel.setValue(compose(segmentsRef.current, mode, { [type]: v }, reels.now()))
+    // (Refused by code of yours that draws nothing anew for it, it turns back. One that answers late has this long, in ms.)
+    if (value !== undefined) setTimeout(look, 600)
   }
 
   useEffect(() => {
@@ -456,6 +480,7 @@ export function GlassDateReel({
     return () => io.disconnect()
   }, [introState, reels])
 
+  useLayoutEffect(() => void (was.left !== undefined && was.ctl.setValue(was.left)), [was])
   // (UI SDK keeps what was typed in the hours of the old clock: 2:30 PM would read 02:30 on one of 24.)
   useLayoutEffect(() => void (ctl.getValue() && ctl.setValue(ctl.getValue())), [hourCycle, names, mode])
   const thisYear = new Date().getFullYear()
@@ -493,7 +518,7 @@ export function GlassDateReel({
       {mode === 'time' ? (
         <TimeInput {...(shared as ComponentProps<typeof TimeInput>)}>{render as never}</TimeInput>
       ) : (
-        <DateInput {...(shared as DateInputProps)} granularity={mode === 'date' ? 'day' : 'minute'} unavailable={unavailable}>
+        <DateInput key={mode} {...(shared as DateInputProps)} granularity={mode === 'date' ? 'day' : 'minute'} unavailable={unavailable}>
           {render as never}
         </DateInput>
       )}
@@ -539,9 +564,11 @@ function ReelRow({
       // A value past a reel that ends (a year typed outside its wheel) holds the reel at its end.
       const want = reel.spec.cyclic ? index(reel.spec, s.value) : Math.max(0, Math.min(reel.spec.count - 1, index(reel.spec, s.value)))
       const current = reel.spec.cyclic ? mod(reel.target, reel.spec.count) : reel.target
+      const same = reel.value === s.value
       reel.value = s.value
       if (want === current) continue
-      if (reel.motion === 'drag') continue
+      // (On its way to where the finger sent it, it goes on: what another reel has set is no news of this one.)
+      if (reel.motion === 'drag' || (reel.commit && same)) continue
       let to = want
       if (reel.spec.cyclic) {
         const n = reel.spec.count
@@ -786,7 +813,7 @@ function ReelColumn({
     if (to === null) return
     e.preventDefault()
     e.stopPropagation()
-    ctl.setValue(compose(reelSegments(reels), mode, { [spec.type]: valueAt(spec, to) }))
+    ctl.setValue(compose(reelSegments(reels), mode, { [spec.type]: valueAt(spec, to) }, reels.now()))
   }
   /** Takes a typed minute between two entries to the nearer one. */
   const onStep = () => {

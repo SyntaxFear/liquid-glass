@@ -278,7 +278,7 @@ export function GlassCopyButton({
           </span>
         </Word>
       )}
-      <span role="status" className="sr-only select-none">
+      <span role="status" className="sr-only fixed! select-none">
         {said === 'copied' ? copiedLabel : said === 'failed' ? errorLabel : ''}
       </span>
     </Look.Provider>

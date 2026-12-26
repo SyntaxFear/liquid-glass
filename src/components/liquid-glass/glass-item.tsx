@@ -38,8 +38,9 @@ import { FOLD } from './glass-alert'
 import { followGlass } from './glass-layer'
 import { slideMark } from './glass-listbox'
 import { GlassMenu, GlassMenuContent, GlassMenuItem, GlassMenuSeparator, GlassMenuTrigger } from './glass-menu'
+import { getGlassEngine } from './engine'
 import { GlassPanel } from './glass-panel'
-import { EASE, FOCUS_INSIDE, Glyph, LINE, ownsTap, ROW_CORNERS, SLIDE, still, TONE, ownWidth, type GlassTone, onlyChild } from './glass-parts'
+import { EASE, FOCUS_INSIDE, FRAMED, Glyph, LINE, ownsTap, ROW_CORNERS, SLIDE, still, TONE, ownWidth, type GlassTone, onlyChild } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupContext } from './glass-popup'
 import { GlassSoftButton } from './glass-soft-button'
 
@@ -338,6 +339,7 @@ function useSwipe(inside: RefObject<HTMLElement | null>, row: RefObject<HTMLElem
         drag.x = event.clientX
         spent = true
         el.setPointerCapture(event.pointerId)
+        getGlassEngine()?.dim(event.pointerId)
         return
       }
       const to = Math.min(box.offsetWidth, Math.max(0, drag.at + dx))
@@ -374,6 +376,7 @@ function useSwipe(inside: RefObject<HTMLElement | null>, row: RefObject<HTMLElem
       { signal, passive: true },
     )
     box.addEventListener('pointermove', move, { signal, passive: true })
+    window.addEventListener('touchmove', (event) => drag?.moves && event.stopPropagation(), { signal, capture: true, passive: true })
     for (const end of ['pointerup', 'pointercancel'] as const) box.addEventListener(end, up, { signal, passive: true })
     box.addEventListener(
       'click',
@@ -495,7 +498,8 @@ export function GlassItem({
         if (el.isConnected) return
         if (el.contains(had) && next) handOn(next, had)
         // (Agreed to in a dialog: that gives the focus back to a menu that is gone, so the next row's has it.)
-        const back = () => had !== document.body && document.activeElement === document.body && next?.isConnected && handOn(next, null)
+        const lost = () => document.activeElement === document.body || (!had?.closest('[data-glass-toast]') && !!document.activeElement?.closest('[data-glass-toast]'))
+        const back = () => had !== document.body && lost() && next?.isConnected && handOn(next, null)
         const place = places.find((one) => !one.el.isConnected)
         if (folds && place && foldAway(el, place, back)) {
           // (Still drawn aside, it goes on shutting as it folds.)
@@ -548,7 +552,7 @@ export function GlassItem({
   const corners = /(^|\s)!?rounded-/.test(className) ? '' : swipes ? 'rounded-[inherit]' : ends
   const content = (
     <>
-      {ground && <span aria-hidden data-glass-item-ground="" className={`pointer-events-none absolute inset-0 -z-1 rounded-[inherit] bg-current/10 ${selected ? '' : 'opacity-0'}`} />}
+      {ground && <span aria-hidden data-glass-item-ground="" className={`pointer-events-none absolute inset-0 -z-1 rounded-[inherit] ${FRAMED} bg-current/10 ${selected ? '' : 'opacity-0'}`} />}
       {/* (Over the fill of the press, which would grey a picture, and out of the way of the press itself, but for a box to tick.) */}
       {media && <span className={`pointer-events-none relative z-1 flex shrink-0 items-center [&_:is(a,button,input,label,select)]:pointer-events-auto ${s.media} ${dim}`}>{media}</span>}
       <div className={`flex min-w-0 flex-1 items-center self-stretch rounded-[inherit] ${actions || isWord(meta) ? 'flex-wrap' : ''} ${s.body}`}>

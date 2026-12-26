@@ -185,8 +185,11 @@ export function GlassPagination({
       </GlassButton>
     )
   const place = `${/(^|\s)!?justify-/.test(className) ? '' : 'justify-center'} ${fills(className)}`
+  // A size container has no width of its content's: beside something else it is as wide as its arrows and the words between them.
+  const last = pages ?? Math.max(1, Math.ceil((options.total ?? 1) / (options.pageSize ?? 10)))
+  const least = Math.ceil(2 * s.row + 34 + summary(last, last).length * 0.6 * s.text)
   return (
-    <Pagination pageCount={pages} aria-label="Pagination" className={`group/pages @container flex min-w-0 items-center gap-2 ${place} ${className}`} {...options}>
+    <Pagination pageCount={pages} aria-label="Pagination" className={`group/pages @container flex min-w-0 items-center gap-2 ${place} ${className}`} {...options} style={{ containIntrinsicInlineSize: least, ...options.style }}>
       {(state) => {
         // What the row takes, a little over: digits are at most 0.65 em wide.
         const slot = Math.max(s.slot, (String(state.pageCount).length * 0.65 + 0.9) * s.text)

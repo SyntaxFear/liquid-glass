@@ -355,10 +355,10 @@ export function GlassDialogFooter({ className = '', stack, children, ...rest }: 
   // A row that wraps backwards. Each button starts at half the row (less half the gap) and never
   // narrower than its words, so the two share it in one width until either needs more than half;
   // then they wrap, and the first (Cancel) goes to the bottom line. One alone fills the row.
-  const layout = stacked ? 'flex-col-reverse' : 'flex-wrap-reverse *:grow *:basis-[calc(50%-5px)]'
+  const layout = stacked ? 'flex-col-reverse [&>:is(a,button):is(.h-10,.h-12)]:h-auto [&>:is(a,button)]:whitespace-normal' : 'flex-wrap-reverse [&>:is(a,button):is(.h-10,.h-12)]:h-auto [&>:is(a,button)]:min-w-fit [&>:is(a,button)]:whitespace-normal *:grow ' + (stack === false ? '*:basis-0' : '*:basis-[calc(50%-5px)]')
   return (
     // (Any button here is as tall as the pane's own: a form's GlassFormSubmit too.)
-    <div className={`-mx-2 mt-2.5 flex gap-2.5 [&>:is(a,button)[data-glass-pick],&>:is(a,button)[data-glass-host]]:min-h-12 ${layout} ${className}`} {...rest}>
+    <div className={`-mx-2 mt-2.5 flex gap-2.5 [&>a]:text-center [&>:is(a,button)[data-glass-pick],&>:is(a,button)[data-glass-host]]:min-h-12 ${layout} ${className}`} {...rest}>
       {children}
     </div>
   )

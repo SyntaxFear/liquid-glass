@@ -464,17 +464,28 @@ export function GlassToaster({ children, gather = true, offset = 16, title, labe
         className={`group/toaster [:where(&)]:fixed m-0 h-(--toast-front-height) [contain:layout] [-webkit-tap-highlight-color:transparent] [interpolate-size:numeric-only] ${ownWidth(className) ? noWider(className, 'max-w-[calc(100vw-2rem)]') : 'w-[min(22.5rem,calc(100vw-2rem))]'} overflow-visible border-0 bg-transparent p-0 text-inherit data-[listed]:h-[calc(var(--toast-stack-height)+(var(--toast-count)-1)*var(--glass-toast-gap)+var(--glass-toast-head))] ${className}`}
         {...rest}
       >
-        {children ??
-          ((item) => (
-            <GlassToast>
-              <div className="flex min-w-0 flex-1 flex-col gap-0.5 py-0.5 wrap-anywhere">
-                <GlassToastTitle />
-                <GlassToastDescription />
-              </div>
-              {item.cancel && <GlassToastClose action={item.cancel.onCancel}>{item.cancel.label}</GlassToastClose>}
-              <GlassToastAction />
-            </GlassToast>
-          ))}
+        {(item, state) => (
+          <Dismissible.Provider value={item.dismissible !== false}>
+            {children ? (
+              children(item, state)
+            ) : (
+              <GlassToast>
+                <div data-glass-toast-words="" className="flex min-w-0 flex-[1_1_10rem] flex-col gap-0.5 py-0.5 wrap-anywhere">
+                  <GlassToastTitle />
+                  <GlassToastDescription />
+                </div>
+                {item.cancel ? (
+                  <div className="ms-auto flex max-w-full flex-wrap items-center justify-end gap-3 group-has-data-glass-cut/toast:-mt-1">
+                    <GlassToastClose action={item.cancel.onCancel}>{item.cancel.label}</GlassToastClose>
+                    <GlassToastAction />
+                  </div>
+                ) : (
+                  <GlassToastAction className="ms-auto" />
+                )}
+              </GlassToast>
+            )}
+          </Dismissible.Provider>
+        )}
       </ToastRegion>
       {/* The list's header stands in the region itself, so the pointer on it is still on the stack: the toasts' timers wait. */}
       {region &&
@@ -496,7 +507,11 @@ export function GlassToaster({ children, gather = true, offset = 16, title, labe
             // (The list stays a list while its toasts go: it closes once they have.)
             onClear={() => {
               giveBack()
-              ;(toaster ?? pageToaster).dismiss()
+              // (One that must be answered stays.)
+              const from = toaster ?? pageToaster
+              const all = from.toasts()
+              if (all.every((one) => one.dismissible !== false)) from.dismiss()
+              else for (const one of all) if (one.dismissible !== false) from.dismiss(one.id)
             }}
           />,
           region,
@@ -725,7 +740,7 @@ export function GlassToast({ children, icon, className = '', ...rest }: GlassToa
       {/* What the toast says. It is cut to the toast's height: a toast behind the newest is as tall as the newest, and says nothing until the pile is opened into a list. (It goes quiet a moment late: by then the newer toast has come up over it.) As the toast goes it blurs away, and the blur begins a fifth of the way in: one that grew from nothing would be under a pixel on its first frame, which WebKit draws badly on an element that is also cut. */}
       <div
         ref={inner}
-        className="flex h-full items-center gap-3 overflow-hidden rounded-[inherit] py-3 pr-3 pl-4 has-data-glass-cut:items-start has-data-glass-cut:[&>svg]:mt-0.5 has-data-glass-cut:[&>button]:-mt-1 transition-opacity duration-200 group-[:not([data-front])]/toast:opacity-(--glass-toast-open) group-[:not([data-front])]/toast:[transition-delay:calc((1-var(--glass-toast-open))*300ms)] motion-safe:group-data-[ending-style]/toast:[filter:blur(var(--glass-toast-leave-blur,10px))] motion-safe:group-data-[ending-style]/toast:[transition:filter_var(--glass-toast-leave,.15s)_linear(0.2,0.55,0.8,0.93,1)]"
+        className="flex h-full has-[>[data-glass-toast-words]]:flex-wrap items-center gap-3 overflow-hidden rounded-[inherit] py-3 pr-3 pl-4 has-data-glass-cut:items-start has-data-glass-cut:[&>svg]:mt-0.5 has-data-glass-cut:[&>button]:-mt-1 transition-opacity duration-200 group-[:not([data-front])]/toast:opacity-(--glass-toast-open) group-[:not([data-front])]/toast:[transition-delay:calc((1-var(--glass-toast-open))*300ms)] motion-safe:group-data-[ending-style]/toast:[filter:blur(var(--glass-toast-leave-blur,10px))] motion-safe:group-data-[ending-style]/toast:[transition:filter_var(--glass-toast-leave,.15s)_linear(0.2,0.55,0.8,0.93,1)]"
       >
         <ToastContent icon={icon}>{children}</ToastContent>
       </div>
@@ -741,11 +756,11 @@ function ToastContent({ icon, children }: { icon: ReactNode; children: ReactNode
       {icon === undefined ? <TypeIcon /> : icon}
       {children ?? (
         <>
-          <div className="flex min-w-0 flex-1 flex-col gap-0.5 py-0.5 wrap-anywhere">
+          <div data-glass-toast-words="" className="flex min-w-0 flex-[1_1_10rem] flex-col gap-0.5 py-0.5 wrap-anywhere">
             <GlassToastTitle />
             <GlassToastDescription />
           </div>
-          <GlassToastAction />
+          <GlassToastAction className="ms-auto" />
         </>
       )}
     </>
@@ -783,12 +798,16 @@ export function GlassToastClose({ className = '', ...rest }: { className?: strin
   return <ToastClose data-glass-pick="" className={`${giveWay(className, `${BUTTON} px-2.5`)} -mx-1.5 opacity-70 hover:opacity-100 ${className}`} {...rest} />
 }
 
+/** Whether the toast around may be put away by hand (`dismissible`). */
+const Dismissible = createContext(true)
+
 /**
  * The close button in the toast's corner, as a notification has it: it shows while the pointer
  * is on the toast or the keyboard's focus is in it, and always where there is no pointer to hover with.
  * It is gone the moment the toast begins to leave.
  */
 function ToastCorner({ label }: { label: string }) {
+  if (!useContext(Dismissible)) return null
   return (
     <ToastClose
       aria-label={label}

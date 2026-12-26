@@ -660,7 +660,7 @@ function Pane({
   return (
     <GlassCard
       role="dialog"
-      aria-labelledby={`${id}-title`}
+      aria-labelledby={minimized ? `${id}-pill` : `${id}-title`}
       {...rest}
       // The glass of the page under it does not picture it.
       data-glass-skip=""
@@ -762,6 +762,7 @@ function Pane({
           ref={pill}
           type="button"
           data-glass-pick=""
+          id={`${id}-pill`}
           inert={!minimized}
           aria-expanded={false}
           onPointerDown={press(null)}

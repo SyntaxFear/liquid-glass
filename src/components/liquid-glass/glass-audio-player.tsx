@@ -443,6 +443,8 @@ export function GlassAudioPlayer({
       className="min-w-0 flex-1"
     >
       <SliderTrack
+        data-drawer-no-drag=""
+        data-carousel-no-drag=""
         ref={pad}
         onPointerDown={(event) => {
           if (event.button || drag.current !== null || !duration) return

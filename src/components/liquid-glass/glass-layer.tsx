@@ -333,6 +333,8 @@ ${TEMPO_CSS}
 :where([data-glass-host]){--glass-ink:initial}
 [data-glass-tone=light]{--glass-ink:#171717}
 [data-glass-tone=dark]{--glass-ink:#fff}
+/* UI SDK's unseen field, by which a form gets the value, stands beside the glass with no box around it: far down in a <main> that scrolls it made the page itself longer. */
+[data-slot$="-form-input"][aria-hidden=true]{position:fixed!important}
 /* No grey flash on a tap: the glass answers the press itself. */
 [data-glass-host],[data-glass-anchor]{-webkit-tap-highlight-color:transparent}
 [data-glass-host][data-glass-ready]{background:transparent!important;border-color:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
@@ -401,8 +403,9 @@ const letters = (text: string) => (typeof Intl.Segmenter === 'function' ? Array.
 const isText = (node: ReactNode) => typeof node === 'string' || typeof node === 'number'
 
 /** `Show {n} more` comes from React in three pieces: it is one text, or the gap of the button would open inside it once a piece has changed. (An empty place is left for each piece, so what comes after keeps its own.) */
-function joined(children: ReactNode[]): ReactNode[] {
-  const all = [...children]
+export function joined(children: ReactNode): ReactNode {
+  if (!Array.isArray(children)) return children
+  const all: ReactNode[] = [...children]
   for (let i = all.length - 1; i > 0; i--) if (isText(all[i]) && isText(all[i - 1])) all.splice(i - 1, 2, `${all[i - 1]}${all[i]}`, null)
   return all
 }
@@ -453,7 +456,7 @@ export function GlassSwap({ children, same = sameLook }: { children?: ReactNode;
   const many = Array.isArray(children)
   // (Derived during render: the new look is on the screen in the same paint as the change.)
   if (!many && !same(shown.look, children)) setShown({ look: children, turn: shown.turn + 1 })
-  if (many) return <>{joined(children).map((child, i) => <GlassSwap key={i} same={same}>{child}</GlassSwap>)}</>
+  if (many) return <>{(joined(children) as ReactNode[]).map((child, i) => <GlassSwap key={i} same={same}>{child}</GlassSwap>)}</>
   if (shown.turn === 0 || children === null || children === undefined || typeof children === 'boolean') return <>{children}</>
   if (typeof children === 'string' || typeof children === 'number') {
     const text = String(children)

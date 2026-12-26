@@ -277,7 +277,7 @@ export type GlassCounterProps = {
 }
 
 export function GlassCounter({ value, follow = false, locales, format, text: written, duration, onRest, className }: GlassCounterProps) {
-  const text = written ?? new Intl.NumberFormat(locales, format).format(value)
+  const text = written ?? new Intl.NumberFormat(locales, { signDisplay: 'negative' as 'auto', ...format }).format(value)
   const reel = useRef<HTMLSpanElement>(null)
   const rested = useRef(onRest)
   rested.current = onRest
@@ -367,7 +367,7 @@ export function GlassCounter({ value, follow = false, locales, format, text: wri
       <span ref={reel} aria-hidden dir="ltr" className="t-reel" suppressHydrationWarning>
         {first}
       </span>
-      <span className="sr-only">{text}</span>
+      <span className="sr-only fixed!">{text}</span>
     </span>
   )
 }
