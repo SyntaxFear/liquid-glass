@@ -48,7 +48,7 @@ Open and decided: one level, no rings of rings that open further. Where they sta
     { type: 'p', text: 'A press lets the actions out and a second press chooses one. Or all in one move: press, pull towards one, let go. Only the direction counts, not how far. Pull back to the button and let go, and nothing is chosen. Held without a pull, the button lets them out too.' },
     { type: 'p', text: 'Keep the order the same: it is what the hand learns. They stand clockwise from the top, and in a right-to-left page the other way round.' },
     { type: 'p', text: 'The ring makes do with the room there is, up to the edges of the window and of any box that cuts it: at an edge it is half a ring, in a corner a quarter. With more actions it grows wider, and then a second ring goes round it. `spread` keeps it to one side where something beside it should stay in sight.' },
-    { type: 'p', text: 'It lies over what is beside it, so give it some room: another glass button that it covers melts into it.' },
+    { type: 'p', text: 'It lies over what is beside it, so give it some room: another glass button that it covers melts into it. Where a small box cuts more actions than it can hold, let the box show what stands out of it (`overflow-visible`), or take a GlassMenu.' },
     h('Examples'),
     { type: 'demo', id: 'glass-radial-menu-corner', title: 'In the corner of a canvas' },
     { type: 'p', text: 'Give the button the icon of the tool that is in use, and say its name in `label`.' },

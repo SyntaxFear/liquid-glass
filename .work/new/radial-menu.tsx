@@ -50,3 +50,4 @@ export function Going() {
   useEffect(() => { w.there = setOn })
   return <div className="grid min-h-80 w-full place-items-center">{on && <Said />}</div>
 }
+export const Bright = () => <div className="grid min-h-80 w-full place-items-center bg-[#f1cf76]"><Said items={some(4)} /><GlassRadialMenu label="Tinted" material="tinted" items={some(2)} buttonClassName="bg-[#1e6ef4] text-white" /></div>

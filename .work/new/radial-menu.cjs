@@ -74,8 +74,15 @@ module.exports = async ({ open, ok, settle }) => {
     await button(p).click(); await settle(p, 120); await button(p).click(); await settle(p, 60); await button(p).click(); await settle(p, 1800); s = await p.evaluate(() => window.seen.splice(0)); ok('turned round twice half way: they rest in their places', Math.abs(s.at(-1) - 82) <= 1, s.join(' ')); await p.done()
     const g = await open('radial-menu/Going', { width: 500, height: 420 }); for (let i = 0; i < 4; i++) { await button(g).click(); await settle(g, 90); await g.evaluate(() => window.there(false)); await settle(g, 60); await g.evaluate(() => window.there(true)); await settle(g, 60) } await button(g).click(); await settle(g, 900); ok('taken away on the way out, and new: right', (await items(g).count()) === 5); await g.done()
   }
+  // Judge 7: with no WebGL2, on a dark page, the white icons were lost on what is bright.
+  const bright = async () => {
+    const reads = (p, name) => p.evaluate((name) => { const c = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), px = (...fills) => { for (const f of fills) { c.fillStyle = f; c.fillRect(0, 0, 9, 9) } return [...c.getImageData(1, 1, 1, 1).data] }, lum = (v) => v.slice(0, 3).map((x) => ((x /= 255) <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)).reduce((a, x, i) => a + x * [0.2126, 0.7152, 0.0722][i], 0); return Math.min(...[document.querySelector(`[aria-label="${name}"]`), ...document.querySelectorAll('[role=menuitem]')].map((b) => { const s = getComputedStyle(b), g = lum(px('#f1cf76', s.backgroundColor)), w = lum(px('#f1cf76', s.backgroundColor, s.color)); return (Math.max(g, w) + 0.05) / (Math.min(g, w) + 0.05) })) }, name)
+    for (const theme of ['dark', 'light']) { const p = await open('radial-menu/Bright', { ...quiet, theme }); for (const name of ['Insert', 'Tinted']) { await p.getByRole('button', { name }).click(); await settle(p, 500); const r = await reads(p, name); ok(`no WebGL2, ${theme}, ${name}: the icons read over what is bright`, r >= 4, r); await p.keyboard.press('Escape'); await settle(p, 500) } await p.done() }
+    const g = await open('radial-menu/Bright', { theme: 'dark' }); await settle(g, 600); ok('and glass has no ground of its own', (await button(g).evaluate((b) => getComputedStyle(b).backgroundColor)) === 'rgba(0, 0, 0, 0)', await button(g).evaluate((b) => getComputedStyle(b).backgroundColor)); await g.done()
+  }
 
   await Promise.all([basic(), keys(), pull()])
+  await Promise.all([bright()])
   await Promise.all([room(), yours()])
   // (By itself: beside others a page may get no frames.)
   await glass()

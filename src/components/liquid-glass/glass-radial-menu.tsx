@@ -72,6 +72,8 @@ export type GlassRadialMenuProps = {
 
 /** How wide one is, and the least that is between two (px). */
 const ACROSS = { sm: 32, md: 40, lg: 48 } as const
+/** Where glass cannot be drawn, on a dark page: Input's ground, since this lies on maps and pictures. (Over GlassButton's own, and never over the glass.) */
+const FROST = 'dark:not-data-glass-ready:bg-neutral-900/70!'
 const SIZE = { sm: 'size-8 px-0! [&_svg]:size-4', md: 'size-10 px-0! [&_svg]:size-[18px]', lg: 'size-12 px-0! [&_svg]:size-5' } as const
 const GAP = 12
 /** The nearest ring (× the size of one), the widest that is still one ring, and how far from the edge of the window one stays (px). */
@@ -430,6 +432,7 @@ export function GlassRadialMenu({
   }
 
   const glass = { material, surface, tint, tempo, size, pull: false, slack: SLACK }
+  const look = `${SIZE[size]} ${material === 'tinted' || /(^|\s)!?bg-/.test(buttonClassName) ? '' : FROST} ${buttonClassName}`
   const has = (word: string) => new RegExp(`(^|\\s)!?${word}(\\s|$)`).test(className)
   // (On its way out it says what it said.)
   const [said, setSaid] = useState(0)
@@ -474,13 +477,13 @@ export function GlassRadialMenu({
             else event.currentTarget.focus({ preventScroll: true })
             setOpen(!open)
           }}
-          className={`${SIZE[size]} touch-none [-webkit-touch-callout:none] ${buttonClassName}`}
+          className={`touch-none [-webkit-touch-callout:none] ${look}`}
         >
           <Face />
         </GlassButton>
       </Shown.Provider>
       {there && (
-        <Ring id={id} label={label} items={items} open={open} aim={aim} spots={spots} across={across} list={list} mounted={mounted} glass={{ ...glass, className: `${SIZE[size]} ${buttonClassName}` }} onAim={setAim} onSelect={select} onGone={() => setThere(false)} />
+        <Ring id={id} label={label} items={items} open={open} aim={aim} spots={spots} across={across} list={list} mounted={mounted} glass={{ ...glass, className: look }} onAim={setAim} onSelect={select} onGone={() => setThere(false)} />
       )}
       <GlassTooltip open={aim >= 0} type="description">
         {there && (
