@@ -1780,7 +1780,7 @@ const [view, setView] = useState('week')
       },
       {
         type: 'p',
-        text: 'Where the page has text behind the track, the track covers it and the labels turn a shade stronger, so the options read. A `bg-*` class of your own on the track turns that off.',
+        text: 'Where the page has text behind the track, the track covers it, so the options read; on `liquid` the labels turn a shade stronger too. A `bg-*` class of your own on the track turns that off.',
       },
       h('API reference'),
       {
@@ -1794,7 +1794,7 @@ const [view, setView] = useState('week')
           { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: 'Segment height 28, 32 or 40 px.' },
           { name: 'surface', type: "'hybrid' | 'liquid' | 'frosted'", default: "'hybrid'", description: 'Which glass: `hybrid`, frosted with a clear rim, the clear `liquid` or the milky `frosted`; `hybrid` and `frosted` make the track glass too. Without it, the nearest `GlassSurfaceProvider` decides, else `hybrid`, or `liquid` where you colour it with your own classes.' },
           { name: 'orientation', type: "'horizontal' | 'vertical'", default: "'horizontal'", description: 'Side by side or stacked.' },
-          { name: 'highlightClassName', type: 'string', default: "'bg-white dark:bg-neutral-700'", description: 'Classes of the resting pill; its background is the lens colour.' },
+          { name: 'highlightClassName', type: 'string', description: 'Classes of the resting pill; its background is the lens colour. Without it the pill is a soft shade on `hybrid` and `frosted`, and `bg-white dark:bg-neutral-700` on `liquid`. With it the tabs are `liquid`, unless you give a `surface`.' },
           { name: 'GlassLens value', type: 'string | number | null', description: 'Your own markup: the selected value; any change moves the lens.' },
           { name: 'GlassLens orientation', type: "'horizontal' | 'vertical'", description: "Drag axis. Omit to follow `aria-orientation` or the options' layout." },
           { name: 'GlassLens options', type: 'string', default: '\'[role="radio"], [role="tab"]\'', description: 'CSS selector of the options, where they are neither radios nor tabs.' },
