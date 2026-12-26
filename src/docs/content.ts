@@ -11186,7 +11186,7 @@ async function remove() {
       },
       {
         type: 'p',
-        text: 'It is there from the start, or when `open` says so, and takes no focus: the page stays in use. Drag it by its title bar and let go: it glides on and stops 16 px from the edge of the screen, or, with `snap`, goes to the nearest corner. The minus folds it into a pill in its own corner. It is as tall as what it holds until its edges are pulled, keeps to its corner when the screen changes, and is never past the edge. Of several, the one you use is in front.',
+        text: 'It is there from the start, or when `open` says so, and takes no focus: the page stays in use. Drag it by its title bar and let go: it stays there, or, thrown, glides on, never nearer than 16 px to the edge of the screen. With `snap` it goes to the nearest corner. The minus folds it into a pill in its own corner; what it holds stays mounted there, so a call or a video goes on. Closed, it is taken out of the page. It is as tall as what it holds until its edges are pulled, keeps to its corner when the screen changes, and is never past the edge. Of several, the one you use is in front.',
       },
       {
         type: 'p',
@@ -11230,7 +11230,7 @@ async function remove() {
         type: 'list',
         items: [
           'A `dialog` named by its title that is not modal: the page stays in use, and the window takes no focus when it opens. Closed or folded, it hands the focus on.',
-          'The title bar is a button: the arrow keys move the window by 16 px (with `snap`, to the corner on that side), with Shift they size it, Enter takes it to the next corner, and its folded pill is a button too. Nothing needs a drag.',
+          'The title bar is a button: the arrow keys move the window by 16 px (with `snap`, to the corner on that side), with Shift they size it, Enter takes it to the next corner, and its folded pill is a button too. At the foot of a narrow screen it has one place, and Enter folds it. Nothing needs a drag.',
           'Escape during a drag puts it back where it was; otherwise it closes the window the focus is in, after anything that has opened in it. A `<form method="dialog">` in the window closes it once it is valid.',
           'With reduced motion it is in its new place at once. Without WebGL2 it is a plain frosted panel that moves the same.',
         ],
