@@ -6,6 +6,7 @@
 # has no word on the kit; a wrong prop in the project's own code is still found. The whole kit in Next.js (today's, and a year old): every example
 # of the docs, as its page shows it, on pages of the server's, and every `asChild` on elements a server component wrote, opened in a browser from
 # `next start` and `next dev`: no error, no overlay, no hydration message (install-open.cjs). PASS or FAIL per project.
+# HAND=1: where ui.shadcn.com cannot be reached, the files and packages are put in as the registry says, without the CLI (install-hand.cjs). It then proves nothing of the CLI: say so.
 # ONLY=<part of a name> runs some of them; KEEP=1 keeps the projects; FRESH=1 makes the empty projects anew (else once a day).
 W=/home/user/liquid-glass/.work; T=$W/..; [ "$1" = main ] || T=$W/trees/$1; T=$(realpath "$T")
 R=$T/.output/public/r; [ -f $R/liquid-glass.json ] || { echo "no built registry in $T: pnpm build first"; exit 1; }
@@ -31,6 +32,7 @@ seed() { # next|vite|next-ago|vite-ago
       on('tsconfig.json',s=>s.replace('{','{ \"compilerOptions\": { '+paths+' },'))
       on('tsconfig.app.json',s=>s.replace('\"compilerOptions\": {','\"compilerOptions\": { '+paths+','))"
   fi
+  [ -n "$HAND" ] && { cd $d && echo '{"style": "base-nova"}' > components.json && npm install @hugeicons/react @hugeicons/core-free-icons >> ../$1.log 2>&1 && echo "$(date +%F) $CLI" > .made; return; }
   cd $d && npx -y shadcn@$CLI init -y -b base -p nova < /dev/null >> ../$1.log 2>&1 && npm install @hugeicons/react @hugeicons/core-free-icons >> ../$1.log 2>&1 && echo "$(date +%F) $CLI" > .made
 }
 for k in next vite next-ago vite-ago; do seed $k || { echo "FAIL: no empty $k project, see $S/$k.log"; tail -5 $S/$k.log; exit 1; }; done
@@ -45,7 +47,7 @@ for style in base-nova new-york; do for kind in next vite next-ago vite-ago; do 
   P=$B/$name; rm -rf $P; cp -a $S/$kind $P; cd $P; t0=$SECONDS; no=()
   sed -i "s/\"style\": \"[^\"]*\"/\"style\": \"$style\"/" components.json
   items=$SINGLES; [ $what = whole ] && items=liquid-glass
-  for i in $items; do npx -y shadcn@$CLI add http://127.0.0.1:$PORT/r/$i.json < /dev/null > add-$i.log 2>&1 || no+=("add $i"); done
+  [ -n "$HAND" ] && { node $W/tools/install-hand.cjs $R $P $items > add.log 2>&1 || no+=("add by hand: $(tail -1 add.log)"); } || for i in $items; do npx -y shadcn@$CLI add http://127.0.0.1:$PORT/r/$i.json < /dev/null > add-$i.log 2>&1 || no+=("add $i"); done
   open=; [[ $kind == next* && $what$style == wholebase-nova ]] && open=1
   PAGES=$open node $W/tools/install-check.cjs $T $R $P $items > check.log 2>&1 || no+=("$(tail -1 check.log)")
   npm run build > build.log 2>&1 || no+=("build: $(grep -m1 -iE 'error' build.log | cut -c1-200)")
