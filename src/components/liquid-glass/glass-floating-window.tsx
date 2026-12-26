@@ -717,7 +717,8 @@ function Pane({
             <button
               type="button"
               aria-labelledby={`${id}-move ${id}-title`}
-              aria-describedby={`${id}-hint`}
+              // (There it has one place, so there is nothing to say of moving it.)
+              aria-describedby={docked ? undefined : `${id}-hint`}
               onPointerDown={press(null)}
               onClick={(event) => {
                 // (Only a key's press: a pointer drags. At the foot of a narrow screen it folds.)
