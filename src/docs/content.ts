@@ -254,6 +254,13 @@ const ITEMS: RegistryItem[] = [
     dependencies: ['@ui-sdk/core'],
   },
   {
+    name: 'share-sheet',
+    title: 'GlassShareSheet',
+    description: 'Hand on: a sheet that shares something, with people and apps in rows one draws sideways, Copy link, and the device\'s own share sheet. Waits for a Promise and says when it failed. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-share-sheet.tsx')],
+    dependencies: ['@ui-sdk/core', '@ui-sdk/react'],
+  },
+  {
     name: 'accordion',
     title: 'GlassAccordion',
     description: 'Expand: a list of glass pills that each expand into a card while the others make room, with up, down and close buttons; or, as tiles, a block that parts to let one open. Needs @ui-sdk/core and @ui-sdk/react.',
@@ -15929,6 +15936,113 @@ const [locked, setLocked] = useState(false)
     ],
   },
   {
+    slug: 'share-sheet',
+    group: 'components',
+    title: 'Share Sheet',
+    name: 'GlassShareSheet',
+    description: 'Hands something on: what it is at the top, the people and the apps it can go to in rows one draws sideways, and what else can be done with it.',
+    verb: 'Hand on',
+    signature: 'Sheet\'s pane with faces and apps in rows: choose one, and it goes.',
+    hero: 'glass-share-sheet-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'Sending a page, a file or a picture to people and apps you know of.',
+          'Handing it to the device\'s own share sheet, with your own choices before that.',
+          'A phone, where it stands near the thumb.',
+        ],
+        avoid: [
+          'Only the address is wanted: use Copy Button.',
+          'A few plain actions with no people or apps: use Dropdown Menu.',
+          'Inviting many people at once and saying what they may do: use Dialog with Multi Select.',
+        ],
+      },
+      { type: 'install', item: 'share-sheet' },
+      {
+        type: 'note',
+        text: 'It stands on Sheet, whose behaviour (the drag, the top layer, the inert page, the focus, Escape and the ARIA) is UI SDK\'s Drawer, so it needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassShareSheet, GlassShareSheetAction, GlassShareSheetActions, GlassShareSheetContent, GlassShareSheetCopy, GlassShareSheetMore, GlassShareSheetRow, GlassShareSheetTarget, GlassShareSheetTrigger } from '@/components/liquid-glass/glass-share-sheet'
+
+<GlassShareSheet>
+  <GlassShareSheetTrigger>Share</GlassShareSheetTrigger>
+  <GlassShareSheetContent title="Harbour walk" url="/walks/harbour" image="/walks/harbour.jpg">
+    <GlassShareSheetRow label="People">
+      {people.map((person) => (
+        <GlassShareSheetTarget key={person.id} label={person.name} src={person.photo} shape="circle" onSelect={() => send(person.id)} />
+      ))}
+    </GlassShareSheetRow>
+    <GlassShareSheetRow label="Apps">
+      <GlassShareSheetTarget label="Mail" icon={<MailIcon />} color="#1e6ef4" href={mail} />
+      <GlassShareSheetMore />
+    </GlassShareSheetRow>
+    <GlassShareSheetActions>
+      <GlassShareSheetCopy />
+      <GlassShareSheetAction label="Print" icon={<PrinterIcon />} onSelect={() => window.print()} />
+    </GlassShareSheetActions>
+  </GlassShareSheetContent>
+</GlassShareSheet>`,
+      },
+      {
+        type: 'p',
+        text: '`title`, `text`, `url` and `files` say what is shared. `GlassShareSheetCopy` copies the address, whole, also where you give only its path. `GlassShareSheetMore` hands all of it to the device\'s own share sheet and is only there where the browser has one, which needs https. Everything else is yours: a target leads somewhere with `href`, or runs `onSelect`.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-share-sheet-sending', title: 'When sending takes a while' },
+      {
+        type: 'p',
+        text: 'A press closes the sheet. Return a Promise from `onSelect` and it stays until that is done: the target is busy and the others hold still. One that fails says `errorLabel` under its name, and a press tries again. `event.preventDefault()` keeps the sheet open.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'GlassShareSheet open / defaultOpen / onOpenChange', type: 'boolean / boolean / (open: boolean, details) => void', description: 'As on Sheet, whose other props it takes too.' },
+          { name: 'GlassShareSheet controller', type: 'DrawerController', description: 'From `createDrawerController()`, in the same file: opens it from anywhere, with no trigger in it.' },
+          { name: 'GlassShareSheetTrigger', type: 'GlassButton props, asChild', description: 'The button that opens it, or your own element.' },
+          { name: 'GlassShareSheetContent title', type: 'string', description: 'What is shared, by its name. It names the sheet, too.' },
+          { name: 'GlassShareSheetContent description', type: 'ReactNode', default: '`url`, where you give one', description: 'A line under it.' },
+          { name: 'GlassShareSheetContent image / preview', type: 'string / ReactNode', description: 'A small picture of it, or 48 px of your own in its place.' },
+          { name: 'GlassShareSheetContent url', type: 'string', default: 'the page\'s', description: 'Its address, also one that begins at your own site.' },
+          { name: 'GlassShareSheetContent text / files', type: 'string / File[]', description: 'What goes along with it to the device\'s own share sheet.' },
+          { name: 'GlassShareSheetContent closeLabel', type: 'string', default: '\'Close\'', description: 'What the cross is called.' },
+          { name: 'GlassShareSheetContent dim / tint / blur / className', type: 'number / number / number / string', description: 'The pane\'s, as on Sheet.' },
+          { name: 'GlassShareSheetRow label', type: 'string', description: 'What the row holds, for a screen reader.' },
+          { name: 'GlassShareSheetTarget label', type: 'string', description: 'Its name, on two lines at most.' },
+          { name: 'GlassShareSheetTarget src / icon', type: 'string / ReactNode', description: 'Its picture, or a mark. A target with neither shows its initials.' },
+          { name: 'GlassShareSheetTarget color', type: 'string', description: 'The ground of `icon`: any CSS colour that carries white. Without it, a soft fill.' },
+          { name: 'GlassShareSheetTarget shape', type: '\'rounded\' | \'circle\'', default: '\'rounded\'', description: '`circle` for a person.' },
+          { name: 'GlassShareSheetTarget badge', type: 'ReactNode', description: 'A small round mark on the corner of a picture: the app a person is reached through.' },
+          { name: 'GlassShareSheetTarget / Action onSelect', type: '(event) => unknown', description: 'Runs as it is chosen. A Promise keeps the sheet open until it is done.' },
+          { name: 'GlassShareSheetTarget / Action href', type: 'string', description: 'Where it leads. A page opens beside yours, a mail or a call in its app.' },
+          { name: 'GlassShareSheetTarget / Action errorLabel', type: 'string', default: '\'Not sent\' / \'Not done\'', description: 'What it says when the Promise fails.' },
+          { name: 'GlassShareSheetTarget / Action pendingLabel', type: 'string', default: '\'Sending\' / \'Working\'', description: 'What a screen reader hears while it runs.' },
+          { name: 'GlassShareSheetTarget / Action disabled', type: 'boolean', default: 'false', description: 'Dimmed, and nothing happens.' },
+          { name: 'GlassShareSheetAction label / icon / description', type: 'string / ReactNode / ReactNode', description: 'A row under the others.' },
+          { name: 'GlassShareSheetMore label', type: 'string', default: '\'More\'', description: 'The device\'s own share sheet.' },
+          { name: 'GlassShareSheetCopy label / successLabel / errorLabel', type: 'string', default: '\'Copy link\' / \'Copied\' / \'Not copied\'', description: 'What it says before and after.' },
+          { name: 'GlassShareSheetCopy value', type: 'string', description: 'A text to copy in place of the address.' },
+          { name: 'GlassShareSheetCopy onCopied', type: '(text: string) => void', description: 'Runs with the text once it is copied.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'A `dialog` named by what is shared: the page behind is inert, and the focus goes back to the button after.',
+          'Each row is a group with a name and one stop for Tab. The arrow keys go along it, Home and End to its ends, and it is entered again where it was left.',
+          'That something is being sent, was copied or failed is said aloud once, and written where it happened.',
+          'With reduced motion the sheet fades in where it stands; without WebGL2 it is a plain frosted pane.',
+        ],
+      },
+    ],
+  },
+  {
     slug: 'floating-window',
     group: 'components',
     title: 'Floating Window',
@@ -18926,6 +19040,7 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'new', page: 'quick-look', text: 'Quick Look: a look at a file without opening it, whatever kind it is, and the next one a press away.' },
       { kind: 'new', page: 'sankey-chart', text: 'Sankey Chart: where an amount comes from and where it goes, as bands as wide as what flows in them, read with the lens of Chart.' },
       { kind: 'new', page: 'seat-picker', text: 'Seat Picker: seats on a plan, with aisles, tiers, prices and a most. The arrow keys go in all four directions.' },
+      { kind: 'new', page: 'share-sheet', text: 'Share Sheet: people and apps in rows, Copy link, and the device\'s own share sheet where there is one.' },
     ],
   },
   {

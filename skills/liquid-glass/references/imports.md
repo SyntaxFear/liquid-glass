@@ -185,3 +185,4 @@ Each row: the component, its file under `@/components/liquid-glass/`, and its pa
 | `GlassQuickLook` | `glass-quick-look` | `GlassQuickLookItem` (`index`, `asChild`), and on the root `files` (`name`, `src`, `size`, `thumbnail`, `content`), `actions` |
 | `GlassSankeyChart` | `glass-sankey-chart` | `data`, `nodes`, `tone`, `height`, `amounts`, `inLabel`, `outLabel`, `ofSourceLabel`, `format`, `active` |
 | `GlassSeatPicker` | `glass-seat-picker` | `rows`, `value`, `defaultValue`, `onValueChange`, `taken`, `max`, `tiers`, `stage`, `legend`, `size`, `readOnly` |
+| `GlassShareSheet` | `glass-share-sheet` | `GlassShareSheetTrigger`, `GlassShareSheetContent` (`title`, `url`, `image`, `text`, `files`), `GlassShareSheetRow` (`label`), `GlassShareSheetTarget` (`label`, `src`, `icon`, `color`, `shape`, `href`, `onSelect`), `GlassShareSheetMore`, `GlassShareSheetActions`, `GlassShareSheetAction`, `GlassShareSheetCopy` |
