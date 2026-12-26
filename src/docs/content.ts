@@ -13406,6 +13406,11 @@ const EVERY_RELEASE: Release[] = [
     changes: [
       {
         kind: 'fixed',
+        page: 'date-range-picker',
+        text: 'Reset empties a date that was only half typed, also where the value is kept in your own state. Date Picker and Time Picker too.',
+      },
+      {
+        kind: 'fixed',
         page: 'date-reel',
         text: 'A date your code refuses turns back on the wheels, also where a refusal changes nothing else in your app.',
       },
