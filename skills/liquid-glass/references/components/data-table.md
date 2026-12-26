@@ -138,6 +138,8 @@ It is as plain as Table until you ask for more, one prop each. A press on a colu
 
 With the first chosen row a bar of glass comes up where the count of the rows was, so nothing moves for it; while the end of a long table is out of sight it floats at the foot of the window, over the rows. The checkbox in the header takes the rows that show. What is chosen stays chosen on other pages and under a filter.
 
+Where you filter `data` yourself, with Tabs or a range of days outside the table, keep `page` and set it to 1 along with your filter: the table goes back to page 1 only for its own order and its own filter, and otherwise stays on its page, or on the last one there is. A chosen row that is not in `data` any more is not counted, and `selectionActions` does not get it. Its id stays in `selected` until the next change of the selection, so the row is chosen again if it comes back before that; set `selected` to `[]` with your filter if it should not be. With `manual` the table cannot know the other pages, so every chosen id is counted and handed over.
+
 ## Examples
 
 ### Rows that open, columns to pull
@@ -188,6 +190,117 @@ export default function Demo() {
 ```
 
 `detail` is what a row opens on. With `resizable` the line at the end of a column's name pulls it wider or narrower; from the first touch every column keeps its width and the last one gives way. A double click gives a column its first width back.
+
+### A filter of your own, and a delete that asks
+
+```tsx
+'use client'
+
+'use client'
+
+import { useState } from 'react'
+
+import { GlassButtonGroupItem } from '@/components/liquid-glass/glass-button-group'
+import { GlassChip } from '@/components/liquid-glass/glass-chip'
+import { GlassDataTable, type GlassDataTableColumn } from '@/components/liquid-glass/glass-data-table'
+import { GlassDialog, GlassDialogClose, GlassDialogContent, GlassDialogDescription, GlassDialogFooter, GlassDialogTitle } from '@/components/liquid-glass/glass-dialog'
+import { GlassTabs } from '@/components/liquid-glass/glass-tabs'
+
+type Booking = { id: string; guest: string; room: string; nights: number; status: 'Paid' | 'Due' | 'Late' }
+
+const guests = ['Ana Beridze', 'Mateo Silva', 'Yuki Tanaka', 'Kwame Mensah', 'Ingrid Dahl', 'Farah Aziz', 'Tomasz Nowak', 'Mei Chen']
+const start: Booking[] = Array.from({ length: 22 }, (_, i) => ({
+  id: String(310 + i),
+  guest: guests[(i * 5) % guests.length],
+  room: `Room ${1 + ((i * 7) % 12)}`,
+  nights: 1 + ((i * 3) % 6),
+  status: (['Paid', 'Due', 'Paid', 'Late'] as const)[i % 4],
+}))
+
+const TONE = { Paid: 'green', Due: 'orange', Late: 'red' } as const
+
+const columns: GlassDataTableColumn<Booking>[] = [
+  { accessor: 'guest', header: 'Guest', sortable: true, cell: ({ guest }) => <span className="font-medium">{guest}</span> },
+  { accessor: 'room', header: 'Room', sortable: true },
+  { accessor: 'nights', header: 'Nights', sortable: true, align: 'end' },
+  {
+    accessor: 'status',
+    header: 'Status',
+    cell: ({ status }) => (
+      <GlassChip size="sm" tone={TONE[status]} dot>
+        {status}
+      </GlassChip>
+    ),
+  },
+]
+
+type View = 'All' | Booking['status']
+
+// The tabs filter the rows before the table has them, so the demo does what the table's own filter does
+// by itself: another view begins on page 1 with nothing chosen. Delete asks first. The rows stay chosen
+// while it asks, and go only once you agree.
+export default function Demo() {
+  const [bookings, setBookings] = useState(start)
+  const [view, setView] = useState<View>('All')
+  const [page, setPage] = useState(1)
+  const [selected, setSelected] = useState<string[]>([])
+  const [asks, setAsks] = useState(false)
+  const many = selected.length === 1 ? '1 booking' : `${selected.length} bookings`
+  return (
+    <div className="flex min-h-[29rem] w-full max-w-2xl flex-col items-start gap-4">
+      <GlassTabs
+        aria-label="Bookings"
+        size="sm"
+        value={view}
+        onValueChange={(next) => {
+          setView(next)
+          setPage(1)
+          setSelected([])
+        }}
+        options={(['All', 'Paid', 'Due', 'Late'] as const).map((value) => ({ value, label: value }))}
+      />
+      <GlassDataTable
+        aria-label="Bookings"
+        columns={columns}
+        data={view === 'All' ? bookings : bookings.filter(({ status }) => status === view)}
+        pageSize={6}
+        page={page}
+        onPageChange={setPage}
+        selectable
+        selected={selected}
+        onSelectedChange={setSelected}
+        selectionActions={() => <GlassButtonGroupItem onClick={() => setAsks(true)}>Delete</GlassButtonGroupItem>}
+      />
+      <GlassDialog alert open={asks} onOpenChange={setAsks}>
+        <GlassDialogContent>
+          <GlassDialogTitle>Delete {many}?</GlassDialogTitle>
+          <GlassDialogDescription>The guests are not told. This cannot be undone.</GlassDialogDescription>
+          <GlassDialogFooter>
+            <GlassDialogClose>Cancel</GlassDialogClose>
+            <GlassDialogClose
+              variant="solid"
+              onClick={() => {
+                setBookings(bookings.filter(({ id }) => !selected.includes(id)))
+                setSelected([])
+              }}
+            >
+              Delete
+            </GlassDialogClose>
+          </GlassDialogFooter>
+        </GlassDialogContent>
+      </GlassDialog>
+    </div>
+  )
+}
+```
+
+This example also uses Dialog:
+
+```bash
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/dialog.json
+```
+
+The tabs filter the rows before the table has them, so they also set the page to 1 and let go of what was chosen. Delete opens an alert, and the rows go once you agree.
 
 ### Rows from your server
 
@@ -337,7 +450,7 @@ The whole has a height here, and the rows scroll in it under the header and besi
 | `selected / defaultSelected / onSelectedChange` | `string[]` | — | The ids of the chosen rows. |
 | `selectionActions` | `(ids, clear) => ReactNode` | — | What can be done with them: `GlassButtonGroupItem`s, in the bar. On a phone give them an icon with `reveal`. |
 | `pageSize` | `number` | — | How many rows a page holds. Without it they are all on one. |
-| `page / defaultPage / onPageChange` | `number` | `1` | The page that shows. A new order or filter goes back to 1. |
+| `page / defaultPage / onPageChange` | `number` | `1` | The page that shows. A new order or filter of the table goes back to 1; rows you filter yourself do not. |
 | `hiddenColumns / defaultHiddenColumns / onHiddenColumnsChange` | `string[]` | — | The ids of the columns that are hidden. |
 | `detail` | `(row) => ReactNode` | — | What a row opens on, under it. It gives every row a button. |
 | `resizable` | `boolean` | `false` | The columns can be made wider and narrower by their edge. |

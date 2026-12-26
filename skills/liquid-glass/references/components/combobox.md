@@ -251,7 +251,7 @@ const list = useFieldOptions(options, loadOptions)
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `options` | `{ value; label; description?; icon?; group?; keywords?; disabled? }[]` | — | The choices, in order. Those with the same `group`, next to each other, stand under its name. |
+| `options` | `{ value; label; description?; icon?; group?; keywords?; trailing?; disabled? }[]` | — | The choices, in order. Those with the same `group`, next to each other, stand under its name. `trailing` is quiet text at the row's end: a code, a count. |
 | `loadOptions` | `(query: string, signal: AbortSignal) => Promise<Option[]>` | — | Fetches the choices for what is typed. Without `options` it is also asked, with an empty text, when the list opens. A value whose option has not been fetched shows as it is: give that option in `options`. Where the choices depend on another field, give the Combobox a `key`. |
 | `value` | `string \| null` | — | The chosen value (controlled). `null`: none. |
 | `defaultValue` | `string \| null` | — | The value chosen at first, when the field keeps it itself. |

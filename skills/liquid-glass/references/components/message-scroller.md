@@ -118,7 +118,7 @@ import { GlassMessageScroller } from '@/components/liquid-glass/glass-message-sc
 
 Give it a height, and the messages, the oldest first. It looks at what is in the page and not at your data, so there is nothing to tell it: what comes after the last one is new, what comes before the first is older. Your own message (`from="me"`) always goes to the end. Under a finger, or while a text is being marked, it waits.
 
-`onReachStart` runs as the oldest come near. Return a promise, and a spinner turns until it settles; it is not asked twice for the same ones. Leave the prop out once there are no more. The first message in sight stands where it stood, to the pixel, whatever is loaded above it, in older Safari too, which has no scroll anchoring of its own.
+`onReachStart` runs as the oldest come near. Return a promise, and a spinner turns until it settles; it is not asked twice for the same ones, unless the promise fails: then it is asked again at the next scroll. Leave the prop out once there are no more. The first message in sight stands where it stood, to the pixel, whatever is loaded above it, in older Safari too, which has no scroll anchoring of its own.
 
 - Give each message one `key` for good. A message of yours whose key changes when the server answers is a new one to it: it lands again, and takes you to the end.
 - Where one box shows several conversations, give the scroller the conversation's own key (`key={chat.id}`), so that each opens at its end.

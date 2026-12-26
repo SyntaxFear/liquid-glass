@@ -299,6 +299,7 @@ import { GlassScrollArea } from '@/components/liquid-glass/glass-scroll-area'
 | `adaptive` | `boolean` | `true` | `frosted` and `clear`: the glass answers what is behind it, so your text stays readable. |
 | `tint` | `number` | `0.85 / 0.62` | `liquid` only: how much tint covers the backdrop (0–1): white on a light page (0.85), a dark grey on a dark one (0.62). Yours applies to both. |
 | `blur` | `number` | `3` | `liquid` only: how much the backdrop is frosted, in px like CSS `blur()`. `0` shows it sharp. |
+| `optics` | `GlassOptics` | — | `liquid` only: the fine-tuning of the glass, such as its bend and its rim. |
 | `live` | `boolean` | `false` | Repaint the backdrop every frame, for content that moves behind the card. |
 | `slack` | `number \| { x?, y?, fixedWidth? }` | `0` | For a card that moves over a page that stands still: how much wider than itself, in px, it pictures the page, so it reads from one picture as it goes. |
 | `className` | `string` | — | Size, padding, corners (`rounded-*`) and, for tinted glass, colour (`bg-*`). |
