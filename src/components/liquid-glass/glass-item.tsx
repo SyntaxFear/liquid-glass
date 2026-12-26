@@ -95,6 +95,8 @@ export type GlassItemProps = {
   disabled?: boolean
   /** What one does with it: uncovered by a swipe on a touch screen, in a menu for everyone else. The first is what a full swipe runs. */
   swipeActions?: readonly GlassItemSwipeAction[]
+  /** Whether there is that menu. Turn it off where the row has buttons of its own that do the same (`useGlassItemAction`). Default true. */
+  menu?: boolean
   /** What a screen reader says for that menu's button, before the title. Default `More`. */
   moreLabel?: string
   /** On the row: its room (`px-*`), its ground (`bg-*`), its corners. */
@@ -131,6 +133,14 @@ const PRESSED =
 
 /** (`{note && …}` may leave a `false`: that is no word, and 0 is one.) */
 const isWord = (node: ReactNode) => node != null && typeof node !== 'boolean' && node !== ''
+
+const Run = createContext<(index: number) => void>(() => {})
+/**
+ * For a button of yours in a row that does what one of its `swipeActions` does: call what this gives with the
+ * place of that one. The row then folds when your list loses it, as from the menu. Put `data-glass-item-more` on the button
+ * and the focus goes to that of the next row.
+ */
+export const useGlassItemAction = () => useContext(Run)
 
 // ── Drawn aside ─────────────────────────────────────────────────────────────
 
@@ -463,6 +473,7 @@ export function GlassItem({
   selected,
   disabled = false,
   swipeActions,
+  menu = true,
   moreLabel = 'More',
   className = '',
   ...rest
@@ -482,6 +493,14 @@ export function GlassItem({
   /** When something was last asked of it. */
   const asked = useRef(-Infinity)
   const { open, run } = useSwipe(inside, row, tray, disabled ? undefined : swipeActions, asked)
+  const latest = useRef(swipeActions)
+  useLayoutEffect(() => {
+    latest.current = swipeActions
+  })
+  const [act] = useState(() => (index: number) => {
+    const action = latest.current?.[index]
+    if (action && !action.disabled) void ask(asked, action)
+  })
 
   // It goes with the focus in it (deleted from its own menu): the row that takes its place has it.
   useLayoutEffect(() => {
@@ -551,14 +570,14 @@ export function GlassItem({
   const ends = group?.variant === 'panel' ? ROW_CORNERS : 'rounded-2xl'
   const corners = /(^|\s)!?rounded-/.test(className) ? '' : swipes ? 'rounded-[inherit]' : ends
   const content = (
-    <>
+    <Run value={act}>
       {ground && <span aria-hidden data-glass-item-ground="" className={`pointer-events-none absolute inset-0 -z-1 rounded-[inherit] ${FRAMED} bg-current/10 ${selected ? '' : 'opacity-0'}`} />}
       {/* (Over the fill of the press, which would grey a picture, and out of the way of the press itself, but for a box to tick.) */}
       {media && <span className={`pointer-events-none relative z-1 flex shrink-0 items-center [&_:is(a,button,input,label,select)]:pointer-events-auto ${s.media} ${dim}`}>{media}</span>}
       <div className={`flex min-w-0 flex-1 items-center self-stretch rounded-[inherit] ${actions || isWord(meta) ? 'flex-wrap' : ''} ${s.body}`}>
         {group && <span aria-hidden className={`${HAIRLINE} ${s.line}`} />}
         {/* (Where the words would have less than 7rem beside the actions, or 5 beside `meta`, those stand under them. With the three dots at the end it is 3.5, or they would go down alone.) */}
-        <div className={`${actions ? (swipes ? 'min-w-[min(100%,3.5rem)]' : 'min-w-[min(100%,7rem)]') : isWord(meta) ? (swipes ? 'min-w-[min(100%,3.5rem)]' : 'min-w-[min(100%,5rem)]') : 'min-w-0'} flex-1 rounded-[inherit] ${selected ? 'font-semibold' : 'font-medium'} text-pretty wrap-break-word ${dim}`}>
+        <div className={`${actions ? (swipes && menu ? 'min-w-[min(100%,3.5rem)]' : 'min-w-[min(100%,7rem)]') : isWord(meta) ? (swipes && menu ? 'min-w-[min(100%,3.5rem)]' : 'min-w-[min(100%,5rem)]') : 'min-w-0'} flex-1 rounded-[inherit] ${selected ? 'font-semibold' : 'font-medium'} text-pretty wrap-break-word ${dim}`}>
           {main}
           {isWord(description) && (
             <div id={`${id}-about`} className={`font-normal ${s.second} ${quiet}`}>
@@ -574,7 +593,7 @@ export function GlassItem({
         )}
         {/* (Over the title's press, and no taller than a line of a row that has one.) */}
         {actions && <div className="relative z-1 -my-1 flex shrink-0 items-center gap-2">{actions}</div>}
-        {swipes && (
+        {swipes && menu && (
           <GlassMenu>
             <GlassMenuTrigger asChild>
               <GlassSoftButton
@@ -604,7 +623,7 @@ export function GlassItem({
           </GlassMenu>
         )}
       </div>
-    </>
+    </Run>
   )
   const look = `relative isolate flex min-w-0 items-center ${corners} ${s.row} ${className}`
   const Root = (rows ? 'li' : 'div') as 'div'
