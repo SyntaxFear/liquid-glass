@@ -8104,7 +8104,7 @@ const [align, setAlign] = useState<string | null>('left')
           { name: 'onCopyError', type: '(error: unknown) => void', description: 'Runs with the reason when it could not be.' },
           { name: 'material', type: "'clear' | 'tinted'", default: "'clear'", description: 'With `glass`: `tinted` takes the colour of your own `bg-*` class.' },
           { name: 'surface', type: "'hybrid' | 'liquid' | 'frosted'", default: "'hybrid'", description: 'With `glass`: which glass it is. Without it, the nearest `GlassSurfaceProvider` decides.' },
-          { name: 'tint', type: 'number', description: 'With `glass`: how much tint covers what lies behind (0–1).' },
+          { name: 'tint', type: 'number', description: 'With `glass`: how much tint covers what lies behind (0–1). Giving it makes the glass `liquid`; `hybrid` and `frosted` do not take it.' },
           { name: 'pull', type: 'boolean', default: 'true', description: 'With `glass`: held and dragged, it follows the pointer a little way.' },
           { name: 'tempo', type: "'default' | 'quick'", default: "'default'", description: '`quick`: the words change in 250 ms. Left out: the page\'s tempo.' },
           { name: 'className', type: 'string', description: 'On the button.' },
