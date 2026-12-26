@@ -1,0 +1,5 @@
+// The first glass of a page is a menu from a button of your own.
+module.exports = async ({ open, ok }) => { for (const [at, wait, id] of [['m', 1500, 'top-start'], ['m', 1500, 'bottom-center'], ['d', 1500, 'bottom-center'], ['m', 9000, 'top-start'], ['m', 300, 'top-start']]) {
+  const p = await open('Sides', { theme: 'dark', width: 900, height: 640, at, wait }); await p.locator('#' + id).click(); const t0 = Date.now(), log = []
+  for (const s of [0.5, 1, 2, 4, 8, 14]) { await p.waitForTimeout(Math.max(0, s * 1000 - (Date.now() - t0))); log.push(s + ':' + await p.evaluate(() => { const m = document.querySelector('[role=menu]'); if (!m) return 'none'; let n = 0; for (const c of m.querySelectorAll('canvas')) { const d = c.width && c.getContext('2d')?.getImageData(0, 0, c.width, c.height).data; for (let i = 3; i < (d?.length ?? 0); i += 4) n += d[i] > 8 } return n + JSON.stringify({ ...m.dataset }).replace(/"/g, '').slice(0, 150) + getComputedStyle(m).opacity })) }
+  await p.screenshot({ path: `${__dirname}/first-${at}-${wait}-${id}.png` }); console.log(at, wait, id, '\n  ' + log.join('\n  ')); await p.context().close() } }
