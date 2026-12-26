@@ -6887,7 +6887,7 @@ const list = useFieldOptions(options, loadOptions)
       {
         type: 'props',
         rows: [
-          { name: 'options', type: '{ value; label; description?; icon?; group?; keywords?; disabled? }[]', description: 'The choices, in order. Those with the same `group`, next to each other, stand under its name.' },
+          { name: 'options', type: '{ value; label; description?; icon?; group?; keywords?; trailing?; disabled? }[]', description: 'The choices, in order. Those with the same `group`, next to each other, stand under its name. `trailing` is quiet text at the row\'s end: a code, a count.' },
           { name: 'loadOptions', type: '(query: string, signal: AbortSignal) => Promise<Option[]>', description: 'Fetches the choices for what is typed. Without `options` it is also asked, with an empty text, when the list opens. A value whose option has not been fetched shows as it is: give that option in `options`. Where the choices depend on another field, give the Combobox a `key`.' },
           { name: 'value', type: 'string | null', description: 'The chosen value (controlled). `null`: none.' },
           { name: 'defaultValue', type: 'string | null', description: 'The value chosen at first, when the field keeps it itself.' },
@@ -6995,7 +6995,7 @@ const [teams, setTeams] = useState<string[]>(['guides'])
       {
         type: 'props',
         rows: [
-          { name: 'options', type: '{ value; label; description?; icon?; group?; keywords?; disabled? }[]', description: 'The choices, in order, as on Combobox. An option\'s icon stands in its chip too.' },
+          { name: 'options', type: '{ value; label; description?; icon?; group?; keywords?; trailing?; disabled? }[]', description: 'The choices, in order, as on Combobox. An option\'s icon stands in its chip too.' },
           { name: 'loadOptions', type: '(query: string, signal: AbortSignal) => Promise<Option[]>', description: 'Fetches the choices for what is typed, as on Combobox.' },
           { name: 'value', type: 'string[]', description: 'The chosen values (controlled), in the order they were chosen.' },
           { name: 'defaultValue', type: 'string[]', description: 'The values chosen at first, when the field keeps them itself.' },
