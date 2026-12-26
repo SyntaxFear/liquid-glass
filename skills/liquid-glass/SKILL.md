@@ -201,6 +201,7 @@ One need, one component. They never overlap.
 | Spotlight Card | a few feature cards with one light under the pointer | `GlassSpotlightCard` in a `GlassSpotlightGroup` | `spotlight-card` |
 | Bento Grid | a few different things, the main one larger | `GlassBentoGrid`, `GlassBentoTile` | `bento-grid` |
 | Masonry Grid | things of one width and any height | `GlassMasonryGrid` | `masonry-grid` |
+| Go round | What time it is, on a face with hands | `GlassAnalogClock` | `analog-clock` |
 
 ### When two come close
 

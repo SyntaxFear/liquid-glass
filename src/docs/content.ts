@@ -909,6 +909,13 @@ const ITEMS: RegistryItem[] = [
     dependencies: ['@ui-sdk/core', '@ui-sdk/react'],
   },
   {
+    name: 'analog-clock',
+    title: 'GlassAnalogClock',
+    description: 'Go round: what time it is on a glass face with hands, here or in any time zone, now or at a moment of yours; the second hand ticks and every hand takes the shorter way. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-analog-clock.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
+  {
     name: 'collapsible',
     title: 'GlassCollapsible',
     description: 'Fold: one part of a page that is shown or put away, a plain row whose chevron turns and content that opens to its own height and is still found by the browser; and GlassReadMore, a text cut after a few lines with a button for the rest. Needs @ui-sdk/core and @ui-sdk/react.',
@@ -6449,6 +6456,88 @@ import { GlassStat, GlassStatGroup } from '@/components/liquid-glass/glass-stat'
           'It does not speak up when a minute has gone by.',
           'The sun and the moon only repeat what the hour says, so a screen reader passes over them.',
           'With reduced motion the digits do not roll. Without WebGL2 the pane is a frosted one.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'analog-clock',
+    group: 'components',
+    title: 'Analog Clock',
+    name: 'GlassAnalogClock',
+    description: 'What time it is, on a face with hands: here or anywhere, now or at a moment of yours.',
+    verb: 'Go round',
+    signature: 'Every hand takes the shorter way to its time, and the second hand ticks.',
+    hero: 'glass-analog-clock-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'A widget, a desk or a welcome screen that shows the time.',
+          'Two or three places side by side, each with its name.',
+          'Showing a moment of yours (`at`): when a call starts.',
+        ],
+        avoid: [
+          'More places than fit in a row: use World Clock.',
+          'Read from afar, or to the second: use Flip Clock.',
+          'Choosing a time: use Time Picker.',
+          'Measuring one: use Stopwatch.',
+        ],
+      },
+      { type: 'install', item: 'analog-clock' },
+      {
+        type: 'note',
+        text: 'The page\'s language comes from UI SDK\'s dates, so Analog Clock needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassAnalogClock } from '@/components/liquid-glass/glass-analog-clock'
+
+<GlassAnalogClock seconds aria-label="Local time" />
+
+// Somewhere else, with its name under it:
+<GlassAnalogClock label="Tokyo" timeZone="Asia/Tokyo" size="md" />
+
+// A moment of yours, in a width of yours:
+<GlassAnalogClock at="2026-10-16T09:00Z" className="w-52" />`,
+      },
+      {
+        type: 'p',
+        text: 'The server does not know what time it is where the visitor sits, so a page made there has the face without its hands until it is awake. With `at` and `timeZone` they are there from the start.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-analog-clock-places', title: 'Three places at one moment' },
+      {
+        type: 'p',
+        text: 'On a card of your own a clock is `bare`: the card is the glass.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'at', type: 'Date | number | string', description: 'The moment it shows. By default now, and it goes on. Give a string its zone: `2026-10-16T09:00Z`.' },
+          { name: 'timeZone', type: 'string', description: 'Where the clock hangs: an IANA name, `Asia/Tokyo`. By default the visitor\'s own time zone.' },
+          { name: 'seconds', type: 'boolean', default: 'false', description: 'Whether it has a second hand.' },
+          { name: 'numerals', type: 'boolean', description: 'The hours as numbers, in the language\'s digits. By default at `lg` only.' },
+          { name: 'size', type: '\'sm\' | \'md\' | \'lg\'', default: '\'lg\'', description: '68, 96 or 132 px across. A width in `className` wins.' },
+          { name: 'variant', type: '\'panel\' | \'bare\'', default: '\'panel\'', description: '`bare` has nothing under the hands, for a card or a panel of your own.' },
+          { name: 'label', type: 'ReactNode', description: 'Its name, under it: a city, a person.' },
+          { name: 'color', type: 'string', description: 'The second hand, in any CSS colour. By default the kit\'s blue.' },
+          { name: 'emptyLabel', type: 'string', default: '\'No time\'', description: 'What a screen reader hears where `at` is no moment or the browser does not know the zone. The face then has a dash.' },
+          { name: 'locale', type: 'string', description: 'The language of the numbers and of the time that is read out. By default the page\'s.' },
+          { name: 'className', type: 'string', description: 'On the whole: its width, with which all of it grows, and its place.' },
+          { name: '…', type: 'div props', description: 'Every other native prop goes to the root: `aria-label`, `id`, `data-*`…' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'The time is there in words, in the page\'s language. The hands and the marks are passed over.',
+          'It does not speak up when time goes by.',
+          'With reduced motion the hands are simply where they belong. Without WebGL2 the face is a frosted one.',
         ],
       },
     ],
@@ -17492,6 +17581,14 @@ export type Release = {
 }
 
 const EVERY_RELEASE: Release[] = [
+  {
+    version: '4.33.0',
+    date: '2026-12-28',
+    title: 'New diagrams, clocks, lists, shop parts, players and ways to move about.',
+    changes: [
+      { kind: 'new', page: 'analog-clock', text: 'Analog Clock: what time it is on a face with hands, here or anywhere, now or at a moment of yours.' },
+    ],
+  },
   {
     version: '4.32.0',
     date: '2026-12-28',

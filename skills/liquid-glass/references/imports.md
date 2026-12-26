@@ -169,3 +169,4 @@ Each row: the component, its file under `@/components/liquid-glass/`, and its pa
 | `GlassSpotlightCard`, `GlassSpotlightGroup` | `glass-spotlight-card` | `variant`, `reach` |
 | `GlassBentoGrid`, `GlassBentoTile` | `glass-bento-grid` | `columns`, `rowHeight`, `variant`; `across`, `down`, `title`, `description`, `media` |
 | `GlassMasonryGrid` | `glass-masonry-grid` | `columns`, `columnWidth` |
+| `GlassAnalogClock` | `glass-analog-clock` | `at`, `timeZone`, `seconds`, `numerals`, `size`, `variant`, `label`, `color` |

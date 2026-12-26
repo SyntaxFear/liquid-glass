@@ -82,6 +82,7 @@ export { GlassShortcutRecorder, type GlassShortcutRecorderLabels, type GlassShor
 export { GlassSpotlightCard, GlassSpotlightGroup, type GlassSpotlightCardProps, type GlassSpotlightGroupProps } from './glass-spotlight-card'
 export { GlassBentoGrid, GlassBentoTile, type GlassBentoGridProps, type GlassBentoTileProps } from './glass-bento-grid'
 export { GlassMasonryGrid, type GlassMasonryGridProps } from './glass-masonry-grid'
+export { GlassAnalogClock, type GlassAnalogClockProps, type GlassAnalogClockSize } from './glass-analog-clock'
 // GlassCounter is a number whose digits roll to their new value on drums (the value beside a RangeSlider's label); not glass.
 export { GlassCounter, REEL, type GlassCounterProps } from './glass-counter'
 // Which glass everything is made of: the kit's own `liquid`, the milky `frosted` or `hybrid`, per component or for all inside a provider.
