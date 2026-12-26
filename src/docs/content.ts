@@ -3648,7 +3648,7 @@ import { GlassItem, GlassItemAction, GlassItemGroup } from '@/components/liquid-
       },
       {
         type: 'p',
-        text: '`GlassProse` sets plain elements inside it: h1 to h4, paragraphs, lists in lists, tasks, quotes, code, tables, figures, links, rules and footnotes. All the space between them is a share of one step, `--glass-prose-gap`, and everything goes with the size of the text. A line is 65 letters long at most; a `max-w-*` of yours takes its place. `GlassTypography` is the same component under the name of this page.',
+        text: '`GlassProse` sets plain elements inside it: h1 to h4, paragraphs, lists in lists, tasks, quotes, code, tables, figures, links, rules and footnotes. All the space between them is a share of one step, `--glass-prose-gap` (set yours in `style`: a class can lose to the one of its size), and everything goes with the size of the text. A line is 65 letters long at most; a `max-w-*` of yours takes its place. `GlassTypography` is the same component under the name of this page.',
       },
       {
         type: 'p',
@@ -3672,7 +3672,7 @@ import { GlassItem, GlassItemAction, GlassItemGroup } from '@/components/liquid-
           { name: 'GlassProse size', type: '\'sm\' | \'md\' | \'lg\'', default: '\'md\'', description: 'Text of 14, 16 or 18 px, and everything with it.' },
           { name: 'GlassProse asChild', type: 'boolean', default: 'false', description: 'Sets the text in your own element, an `<article>`, instead of a `<div>` around it.' },
           { name: 'GlassHeading level', type: '1 – 6', default: '2', description: 'What it is: `h1` to `h6`.' },
-          { name: 'GlassHeading size', type: '\'sm\' | \'md\' | \'lg\' | \'xl\' | \'2xl\'', description: '17, 20, 24, 32 or 44 px. Default: by its level, `xl`, `lg`, `md`, and `sm` from the fourth on.' },
+          { name: 'GlassHeading size', type: '\'sm\' | \'md\' | \'lg\' | \'xl\' | \'2xl\'', description: '17, 20, 24, 32 or 44 px (`2xl` is 36 on a phone). Default: by its level, `xl`, `lg`, `md`, and `sm` from the fourth on.' },
           { name: 'GlassText size', type: '\'sm\' | \'md\' | \'lg\'', default: '\'md\'', description: '13, 15 or 17 px.' },
           { name: 'GlassText tone', type: '\'neutral\' | \'quiet\' | \'blue\' | \'green\' | \'orange\' | \'red\'', default: '\'neutral\'', description: 'The colour of the text around it, a step back from it, or a colour of the kit.' },
           { name: 'GlassText truncate', type: 'boolean', default: 'false', description: 'One line, cut at its end.' },
