@@ -5351,7 +5351,7 @@ const [volume, setVolume] = useState(60)
       {
         type: 'props',
         rows: [
-          { name: 'value', type: 'number', default: '50', description: 'Current value.' },
+          { name: 'value', type: 'number', default: '50', description: 'Current value. Without an `onChange` it is where the slider begins, and the slider keeps the value itself.' },
           { name: 'onChange', type: '(value: number) => void', description: 'Called with the new value. Keep it and hand it back: what you do not take is not shown.' },
           { name: 'min / max / step', type: 'number', default: '0 / 100 / 1', description: 'The range and its step.' },
           { name: 'label', type: 'string', description: 'Label above the track. Without one the GlassField around it names the slider; outside a field use `ariaLabel`.' },
@@ -5449,7 +5449,7 @@ const [gain, setGain] = useState(40)
           { name: 'onValueChange', type: '(value: number) => void', description: 'Called with the new value, all the while it turns.' },
           { name: 'onValueCommit', type: '(value: number) => void', description: 'Called once with the value it is left at.' },
           { name: 'min / max / step', type: 'number', default: '0 / 100 / 1', description: 'The range and its step.' },
-          { name: 'marks', type: 'number[]', description: 'Values it clicks into, each a dot on the ring.' },
+          { name: 'marks', type: 'number[]', description: 'Values it clicks into, each a dot on the ring. Each has to be one of its steps.' },
           { name: 'gesture', type: "'vertical' | 'around'", default: "'vertical'", description: 'Drag up and down, or round the middle.' },
           { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: 'A disc of 56, 80 or 112 px; with its ring 68, 96 or 132.' },
           { name: 'format', type: 'NumberFormatOptions | (value) => string', description: 'How the value is written.' },
