@@ -129,7 +129,7 @@ hotspots|image hotspot|image map|annotation|annotations|shoppable image|point of
 ## imports
 | `GlassHotspots`, `GlassHotspot` | `glass-hotspot` | `x`, `y`, `label`, `mark`, `pulse`, `children` (Popover's parts) |
 ## agents
-- `glass-hotspot.tsx` (pinpoint): GlassButton as the trigger of UI SDK's Popover, and GlassCard beside it (`SURFACE_CARD`, `POP`), not Popover's own way of growing out of its button, which would cover what the point is about. `at` keeps the whole button inside the box. `left` and not `start`: a picture is not turned round.
+- `glass-hotspot.tsx` (pinpoint): GlassButton as the trigger of UI SDK's Popover, and GlassCard beside it (`SURFACE_CARD`, `POP`), not Popover's own way of growing out of its button, which would cover what the point is about. `at` keeps the whole button inside the box. `left` and not `start`: a picture is not turned round. Without WebGL2 the point is as dark as a field on a dark page, since the picture behind it can be bright.
 ## index
 export { GlassHotspot, GlassHotspots, type GlassHotspotProps, type GlassHotspotsProps } from './glass-hotspot'
 ## shared
@@ -143,7 +143,7 @@ Nothing.
 - Pointer and finger: a second press, a press beside it, a finger beside the button.
 - Keyboard: Tab, Enter, the space bar, Escape, where the focus goes back to.
 - Where it stands: by machine in nine places; a long card at 320 × 568 and 700 × 320.
-- Glass and theme: light, dark, phone, no WebGL2 by picture, open. Motion: the ring, and that it stands still.
+- Glass and theme: light, dark, phone, no WebGL2 by picture, open. Without glass, on white, black and yellow, light and dark: the mark reads (4.5:1). Motion: the ring, that it stands still, and that it is gone once it was opened, from outside too.
 - React and the server: by machine.
 ## results
 check: PASS. consistent: CONSISTENT. tsc: the known errors only. hooks: PASS. shoot: ALL PASS (light, dark, phone, no WebGL), looked at open too. edges: ALL PASS. scenes: ALL PASS; three parts broken on purpose failed their own cases.
