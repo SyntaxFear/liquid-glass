@@ -12,7 +12,7 @@ const bay = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.
 export default function Demo() {
   const [locked, setLocked] = useState(true)
   return (
-    <div className="relative grid h-[600px] w-full max-w-[300px] place-items-center overflow-clip rounded-[48px] bg-white dark:bg-neutral-900">
+    <div className="relative grid h-[600px] w-full max-w-[300px] place-items-center overflow-clip rounded-[48px] bg-neutral-100 dark:bg-neutral-900">
       <GlassButton onClick={() => setLocked(true)}>Lock</GlassButton>
       <GlassLockScreen inline locked={locked} onLockedChange={setLocked} wallpaper={bay}>
         <GlassItemGroup>
