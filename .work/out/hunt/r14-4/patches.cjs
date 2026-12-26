@@ -1,0 +1,1 @@
+module.exports = [['glass-emoji-picker.tsx', "<div data-glass-part=\"\" className={`flex shrink-0 flex-col gap-1 ${TURN[2]}`}>", "<div data-glass-part=\"\" className={`flex shrink-0 flex-col gap-1 [@media(max-height:26rem)]:hidden ${TURN[2]}`}>"]]

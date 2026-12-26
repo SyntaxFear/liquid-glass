@@ -1,0 +1,7 @@
+module.exports = async ({ open }) => { const h = await open('shop', { width: 1280, height: 800 }), p = h.p
+  for (const i of [0, 1, 2]) { await p.locator('[data-good]').nth(i).getByRole('button', { name: 'Add' }).click(); await h.wait(250) }
+  await p.getByRole('button', { name: 'View' }).first().click(); await p.mouse.move(400, 600); await h.wait(900)
+  await p.evaluate(() => { window.f = []; document.addEventListener('focusin', (e) => window.f.push(Math.round(performance.now()) + ' ' + e.target.tagName + ':' + (e.target.getAttribute('aria-label') ?? e.target.innerText).slice(0, 20).replace(/\n/g, '|') + ' ' + (new Error().stack.split('\n').slice(2, 6).map((l) => l.trim().split(' ')[1]).join('<'))), true) })
+  const b = p.locator('[role=dialog]').filter({ hasText: 'Your cart' }).getByRole('button', { name: /^More/ }).first(); await b.focus(); await p.keyboard.press('Enter'); await h.wait(500); await p.keyboard.press('Enter'); await h.wait(1200)
+  console.log((await p.evaluate(() => window.f)).join('\n')); await h.wait(9000); console.log('9 s later, toasts', await p.locator('[data-slot=toast]').count(), await h.focus()); await p.keyboard.press('Tab'); console.log('tab', await h.focus()); await h.close()
+  { const h = await open('shop', { width: 1280, height: 800 }), p = h.p; await p.locator('[data-good]').nth(0).getByRole('button', { name: 'Add' }).click(); await p.mouse.move(300, 600); await h.wait(9000); console.log('left alone 9 s, toasts', await p.locator('[data-slot=toast]').count()); await h.close() } }

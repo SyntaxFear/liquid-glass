@@ -1,0 +1,9 @@
+// Each surface: opened, then taken out of the page at several moments; what is left. DEV + StrictMode.
+module.exports=async({open,ok})=>{ const p=await open('Pop',{nogl:true,width:1000,height:800}); let ids=await p.evaluate(()=>window.pops); if(process.env.IDS)ids=process.env.IDS.split(','); const [n,of]=(process.env.PART||'1/1').split('/').map(Number); ids=ids.filter((_,i)=>i%of===n-1)
+ const rest=()=>p.evaluate(()=>({body:document.body.getAttribute('style')||'',html:(document.documentElement.getAttribute('style')||'')+[...document.documentElement.attributes].map(a=>a.name).filter(n=>/glass|scroll|inert/.test(n)),kids:[...document.body.children].map(e=>e.tagName+(e.id||e.dataset.slot||'')+(e.inert?'!inert':'')+(e.getAttribute('aria-hidden')||'')).join(),inert:document.querySelectorAll('[inert],[aria-hidden=true]:not(svg)').length,over:getComputedStyle(document.documentElement).overflow+getComputedStyle(document.body).overflow+getComputedStyle(document.body).pointerEvents,hit:(document.elementFromPoint(20,10)||{}).id}))
+ const clean=JSON.stringify(await rest()); console.log(clean)
+ for(const id of ids){ for(const w of [0,60,250,1000]){ await p.evaluate((id)=>window.set({id,p:{},c:{},k:0}),id); await p.waitForTimeout(150)
+   const o=await p.evaluate(()=>!!document.querySelector('[data-open],[data-popup-open]')); if(!o){const t=p.locator('.place-items-center :is(button,input,a,[role=combobox])').first(); await t.click({timeout:3000}).catch(()=>{}); }
+   await p.waitForTimeout(w); await p.evaluate(()=>window.set({id:null})); await p.waitForTimeout(700); const r=JSON.stringify(await rest()); if(r!==clean) ok(id+' taken out after '+w,false,r) }
+  await p.evaluate(()=>{scrollTo(0,200)}); await p.waitForTimeout(50); if(await p.evaluate(()=>scrollY)!==200) ok(id+' page scrolls',false); await p.evaluate(()=>scrollTo(0,0)) }
+ console.log(ids.length,'surfaces') }
