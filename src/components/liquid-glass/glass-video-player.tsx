@@ -26,7 +26,7 @@
 // read: one from another address needs `crossOrigin="anonymous"` here and CORS there. Without that
 // the controls keep their plain, frosted look. The timeline is RangeSlider, the menu GlassMenu; the rest of
 // the behaviour is the kit's own. Needs UI SDK's packages, which those are built on. Under reduced motion things only
-// fade. Without WebGL2 the pill is frosted. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// fade. Without WebGL2 the pill is frosted. COPY VERBATIM. MIT, see LICENSE.
 
 import { useShortcutHint } from '@ui-sdk/react/shortcuts'
 import { TooltipTrigger } from '@ui-sdk/react/tooltip'

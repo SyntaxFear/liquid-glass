@@ -17,7 +17,7 @@
 // The picture fades in once it is there; the initials wait a moment for it, so one that comes at
 // once never shows them first. UI SDK's Avatar owns that (whether the picture is on its way, there
 // or missing); the rest is the kit's. Needs @ui-sdk/core and @ui-sdk/react. Without WebGL2 the rim
-// of `glass` is a plain frosted one. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// of `glass` is a plain frosted one. COPY VERBATIM. MIT, see LICENSE.
 
 import { Avatar, AvatarImage } from '@ui-sdk/react/avatar'
 import { createContext, useContext, type ComponentProps, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'

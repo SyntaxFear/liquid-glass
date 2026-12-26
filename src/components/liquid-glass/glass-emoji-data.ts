@@ -2,7 +2,7 @@
 // picker puts in itself), in the order of its emoji-test, with CLDR's English names and search words.
 // Generated from emojibase-data 18.0.0 (https://github.com/milesj/emojibase), which is made from Unicode's
 // emoji-test.txt and CLDR's annotations. Do not edit by hand.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 //
 // Unicode's data: Copyright (c) 1991-2025 Unicode, Inc., Unicode License v3 (https://www.unicode.org/license.txt).
 // emojibase-data: MIT License. Copyright (c) 2017-2019 Miles Johnson Permission is hereby granted, free of charge,

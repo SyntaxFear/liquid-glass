@@ -19,7 +19,7 @@
 // gestures, the hidden input a form reads and its reset) comes from UI SDK's slider; the turning is the
 // kit's own. Needs @ui-sdk/core and @ui-sdk/react. Under reduced motion it follows at once and neither
 // gives nor nudges. Without WebGL2 it is a plain white disc in the same ring.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { Field, FieldLabel } from '@ui-sdk/react/field'
 import { Slider, SliderThumb, SliderTrack, SliderValue, createSliderController, type NumberFormat } from '@ui-sdk/react/slider'

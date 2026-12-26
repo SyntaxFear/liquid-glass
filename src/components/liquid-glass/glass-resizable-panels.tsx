@@ -19,7 +19,7 @@
 // UI SDK's Resizable owns the behaviour (the drag, over iframes and text too, the limits, the arrow
 // keys, Home and End, ARIA). Needs @ui-sdk/core and @ui-sdk/react. Under reduced motion a panel is shut
 // or open at once. Without WebGL2 the capsule is a plain one. COPY VERBATIM.
-// MIT — https://github.com/bilalgursen/liquid-glass
+// MIT, see LICENSE.
 
 import { Resizable, ResizableHandle, ResizablePanel, createResizableController } from '@ui-sdk/react/resizable'
 import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type ComponentProps, type CSSProperties, type MouseEvent, type ReactNode } from 'react'

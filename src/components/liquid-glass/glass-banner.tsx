@@ -24,7 +24,7 @@
 // link has the focus comes forward.
 // What is about one thing on the page is a GlassAlert, and news that goes by itself a GlassToast.
 // No packages: React alone. Under reduced motion it and its messages only fade. Without WebGL2 it is
-// a plain frosted strip. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// a plain frosted strip. COPY VERBATIM. MIT, see LICENSE.
 
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type HTMLAttributes, type ReactNode } from 'react'
 

@@ -15,7 +15,7 @@
 // for one line over a picture, not for the lines of a list.
 // UI SDK's Separator says what it is to a screen reader. Space alone parts most things: a line is
 // for where it does not. Needs @ui-sdk/core and @ui-sdk/react. Without WebGL2 the rod is a plain
-// frosted one. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// frosted one. COPY VERBATIM. MIT, see LICENSE.
 
 import { Separator } from '@ui-sdk/react/separator'
 import type { HTMLAttributes, ReactNode } from 'react'

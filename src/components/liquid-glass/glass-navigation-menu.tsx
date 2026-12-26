@@ -29,7 +29,7 @@
 // pointer to it, the keys, the focus, touch, ARIA); the kit's engine owns the material. Needs
 // @ui-sdk/core and @ui-sdk/react. Opened or changed with the keyboard, and under reduced motion, a
 // panel is there at once. Without WebGL2 it is a plain frosted bar and panels.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { NavigationMenu, NavigationMenuContent, NavigationMenuItem, NavigationMenuLink, NavigationMenuList, NavigationMenuTrigger, createNavigationMenuController, type NavigationMenuProps } from '@ui-sdk/react/navigation-menu'
 import { cloneElement, createContext, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type AnchorHTMLAttributes, type ComponentProps, type HTMLAttributes, type ReactNode, type RefObject } from 'react'

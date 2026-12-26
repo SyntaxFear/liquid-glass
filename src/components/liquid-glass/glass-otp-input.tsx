@@ -20,7 +20,7 @@
 // UI SDK's OTP Input owns the behaviour (the input, the caret between the cells, the keys, the paste, the
 // form); the kit's engine draws the glass, which is Input's. A code reads from the left in every
 // language. Needs @ui-sdk/core and @ui-sdk/react. Without WebGL2 the cells are plain frosted ones.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { OTPInput, OTPInputGroup, OTPInputSeparator, OTPInputSlot, createOTPInputController, type OTPInputOptions, type OTPInputState } from '@ui-sdk/react/otp-input'
 import { Fragment, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type ComponentProps, type RefObject } from 'react'

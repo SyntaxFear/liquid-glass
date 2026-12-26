@@ -27,7 +27,7 @@
 // at once, as an alert. News that goes by itself is a GlassToast, and what must be answered first
 // is a GlassDialog. No packages: React alone. Under reduced motion it fades and does not fold.
 // Without WebGL2 the glass is a plain frosted panel.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { useEffect, useLayoutEffect, useRef, useState, type HTMLAttributes, type ReactNode, type RefObject } from 'react'
 

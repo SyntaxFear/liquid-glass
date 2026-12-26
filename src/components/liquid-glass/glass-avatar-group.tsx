@@ -18,7 +18,7 @@
 // The row is one tab stop, and the arrow keys move along it. On a touch screen a tap shows the name.
 // The one tooltip is shared by the row and made when it is first reached, so a table full of groups
 // has no glass in it. Needs @ui-sdk/core and @ui-sdk/react. Under reduced motion nothing moves; the
-// names still come. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// names still come. COPY VERBATIM. MIT, see LICENSE.
 
 import { TooltipTrigger } from '@ui-sdk/react/tooltip'
 import { Children, createElement, isValidElement, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type HTMLAttributes, type MouseEvent, type ReactElement, type ReactNode } from 'react'

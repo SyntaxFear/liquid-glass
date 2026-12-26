@@ -36,7 +36,7 @@
 // announcements, ARIA); the kit's engine owns the material. The field is a surface, droplets
 // included: a press lights it where it lands and nothing is pulled. Needs @ui-sdk/core and
 // @ui-sdk/react. Without WebGL2 it is a plain frosted field with round buttons at its end.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { isComposing } from '@ui-sdk/core'
 import { Command, CommandEmpty, CommandInput, CommandItem, CommandList, createCommandController, type CommandProps } from '@ui-sdk/react/command'

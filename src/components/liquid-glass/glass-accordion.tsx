@@ -39,7 +39,7 @@
 // bend the page behind them, so put the accordion over something.
 // UI SDK owns the behaviour (the open items, the keyboard, headings, ARIA, find in page); the
 // kit's engine owns the material. Needs @ui-sdk/core and @ui-sdk/react.
-// Without WebGL2 the pills and the tiles are plain frosted panels. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// Without WebGL2 the pills and the tiles are plain frosted panels. COPY VERBATIM. MIT, see LICENSE.
 
 import { Accordion, AccordionHeader, AccordionItem, AccordionPanel, AccordionTrigger, createAccordionController } from '@ui-sdk/react/accordion'
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ComponentProps, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'

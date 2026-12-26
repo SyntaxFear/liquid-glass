@@ -25,7 +25,7 @@
 // The browser owns the behaviour, all of it (the keys, typing to an option, the form, ARIA); UI SDK's
 // Field ties it to the words around it; the kit's engine owns the material. Needs @ui-sdk/core and
 // @ui-sdk/react. Without WebGL2 it is a plain frosted field.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { FieldControl } from '@ui-sdk/react/field'
 import { useEffect, useImperativeHandle, useLayoutEffect, useRef, type ComponentProps, type ReactNode } from 'react'

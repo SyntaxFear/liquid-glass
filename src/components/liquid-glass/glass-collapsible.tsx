@@ -23,7 +23,7 @@
 // UI SDK's Collapsible owns the behaviour (what is open, the keys, ARIA, find in page). Needs
 // @ui-sdk/core and @ui-sdk/react. Under reduced motion it is there at once and only fades. It has no
 // glass, so without WebGL2 it is the same. COPY VERBATIM.
-// MIT — https://github.com/bilalgursen/liquid-glass
+// MIT, see LICENSE.
 
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from '@ui-sdk/react/collapsible'
 import { useId, useLayoutEffect, useRef, useState, type ComponentProps, type HTMLAttributes, type ReactNode } from 'react'

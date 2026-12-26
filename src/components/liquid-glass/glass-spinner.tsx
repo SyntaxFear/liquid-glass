@@ -16,7 +16,7 @@
 // so itself (GlassActionButton).
 // The strokes are CSS alone: one turning layer, so they keep turning while the page is busy. The
 // droplet is the kit's engine. With reduced motion both stand still and breathe in opacity. Without
-// WebGL2 the droplet is a plain frosted one. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// WebGL2 the droplet is a plain frosted one. COPY VERBATIM. MIT, see LICENSE.
 
 import { useEffect, useRef, useState, type HTMLAttributes, type ReactNode } from 'react'
 

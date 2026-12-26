@@ -1,7 +1,7 @@
 // The arithmetic of glass-chart.tsx: round numbers for an axis, the names of days, months and hours
 // along the other, and the outlines of a line, an area, a bar and a slice. Numbers in, numbers or a
 // path out: no React, no DOM. A gap in the data is NaN here, and a line stops at it.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 export type GlassChartCurve = 'smooth' | 'straight'
 

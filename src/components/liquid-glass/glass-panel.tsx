@@ -12,7 +12,7 @@
 // pane of its own and is a quiet fill of the text's colour, and one taller than a few screens keeps
 // the CSS frost it has before the glass draws, which is also its look without WebGL2: a canvas that
 // large costs more than it shows. It is never a scroll box itself, or its glass would scroll away with
-// what it holds: a GlassScrollArea, or a box of yours, scrolls in it. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// what it holds: a GlassScrollArea, or a box of yours, scrolls in it. COPY VERBATIM. MIT, see LICENSE.
 
 import { createContext, useCallback, useContext, useLayoutEffect, useEffect, useRef, useState, type ComponentProps } from 'react'
 

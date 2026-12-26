@@ -87,7 +87,7 @@ diff -ru a/src/components/liquid-glass/glass-collapsible.tsx b/src/components/li
 --- a/src/components/liquid-glass/glass-collapsible.tsx	2026-12-25 08:40:10.563587092 +0000
 +++ b/src/components/liquid-glass/glass-collapsible.tsx	2026-12-25 08:42:49.482569616 +0000
 @@ -26,10 +26,10 @@
- // MIT — https://github.com/bilalgursen/liquid-glass
+ // MIT, see LICENSE.
  
  import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from '@ui-sdk/react/collapsible'
 -import { Children, useId, useLayoutEffect, useRef, useState, type ComponentProps, type HTMLAttributes, type ReactElement, type ReactNode } from 'react'
@@ -112,7 +112,7 @@ diff -ru a/src/components/liquid-glass/glass-context-menu.tsx b/src/components/l
 --- a/src/components/liquid-glass/glass-context-menu.tsx	2026-12-25 08:40:10.563703786 +0000
 +++ b/src/components/liquid-glass/glass-context-menu.tsx	2026-12-25 08:42:49.491590425 +0000
 @@ -29,10 +29,10 @@
- // it is a plain frosted list. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+ // it is a plain frosted list. COPY VERBATIM. MIT, see LICENSE.
  
  import { MenuContextTrigger } from '@ui-sdk/react/menu'
 -import { Children, useContext, type ComponentProps, type ReactElement, type ReactNode } from 'react'
@@ -228,7 +228,7 @@ diff -ru a/src/components/liquid-glass/glass-hover-card.tsx b/src/components/liq
 --- a/src/components/liquid-glass/glass-hover-card.tsx	2026-12-25 08:40:10.564422563 +0000
 +++ b/src/components/liquid-glass/glass-hover-card.tsx	2026-12-25 08:42:49.502219202 +0000
 @@ -28,12 +28,12 @@
- // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+ // COPY VERBATIM. MIT, see LICENSE.
  
  import { HoverCard, HoverCardContent, HoverCardTrigger, createHoverCardController, type HoverCardController, type HoverCardProps } from '@ui-sdk/react/hover-card'
 -import { Children, createContext, useContext, useEffect, useId, useLayoutEffect, useRef, type ComponentProps, type ReactElement, type ReactNode } from 'react'
@@ -283,7 +283,7 @@ diff -ru a/src/components/liquid-glass/glass-item.tsx b/src/components/liquid-gl
 +++ b/src/components/liquid-glass/glass-item.tsx	2026-12-25 08:42:49.504779845 +0000
 @@ -32,14 +32,14 @@
  // WebGL2 the pane and the menu are plain frosted ones.
- // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+ // COPY VERBATIM. MIT, see LICENSE.
  
 -import { Children, cloneElement, createContext, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type AnchorHTMLAttributes, type HTMLAttributes, type MouseEvent, type MouseEventHandler, type ReactElement, type ReactNode, type RefObject } from 'react'
 +import { cloneElement, createContext, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type AnchorHTMLAttributes, type HTMLAttributes, type MouseEvent, type MouseEventHandler, type ReactElement, type ReactNode, type RefObject } from 'react'
@@ -398,7 +398,7 @@ diff -ru a/src/components/liquid-glass/glass-navigation-menu.tsx b/src/component
 --- a/src/components/liquid-glass/glass-navigation-menu.tsx	2026-12-25 08:40:10.564921823 +0000
 +++ b/src/components/liquid-glass/glass-navigation-menu.tsx	2026-12-25 08:42:49.519141257 +0000
 @@ -32,14 +32,14 @@
- // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+ // COPY VERBATIM. MIT, see LICENSE.
  
  import { NavigationMenu, NavigationMenuContent, NavigationMenuItem, NavigationMenuLink, NavigationMenuList, NavigationMenuTrigger, createNavigationMenuController, type NavigationMenuProps } from '@ui-sdk/react/navigation-menu'
 -import { Children, cloneElement, createContext, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type AnchorHTMLAttributes, type ComponentProps, type HTMLAttributes, type ReactElement, type ReactNode, type RefObject } from 'react'
@@ -437,7 +437,7 @@ diff -ru a/src/components/liquid-glass/glass-parts.tsx b/src/components/liquid-g
 +++ b/src/components/liquid-glass/glass-parts.tsx	2026-12-25 08:42:49.520557732 +0000
 @@ -8,7 +8,7 @@
  // Tailwind reads class names from the source as they are written.)
- // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+ // COPY VERBATIM. MIT, see LICENSE.
  
 -import { Children, createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentProps, type DOMAttributes, type FocusEvent, type MouseEvent, type ReactNode, type RefObject } from 'react'
 +import { Children, createContext, use, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentProps, type DOMAttributes, type FocusEvent, type MouseEvent, type ReactElement, type ReactNode, type RefObject } from 'react'
@@ -458,7 +458,7 @@ diff -ru a/src/components/liquid-glass/glass-popconfirm.tsx b/src/components/liq
 --- a/src/components/liquid-glass/glass-popconfirm.tsx	2026-12-25 08:40:10.565089382 +0000
 +++ b/src/components/liquid-glass/glass-popconfirm.tsx	2026-12-25 08:42:49.521219847 +0000
 @@ -26,12 +26,12 @@
- // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+ // COPY VERBATIM. MIT, see LICENSE.
  
  import { Popover, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger } from '@ui-sdk/react/popover'
 -import { Children, useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type MouseEvent, type ReactElement, type ReactNode } from 'react'
@@ -485,7 +485,7 @@ diff -ru a/src/components/liquid-glass/glass-sheet.tsx b/src/components/liquid-g
 --- a/src/components/liquid-glass/glass-sheet.tsx	2026-12-25 08:40:10.565503384 +0000
 +++ b/src/components/liquid-glass/glass-sheet.tsx	2026-12-25 08:42:49.523864593 +0000
 @@ -31,13 +31,13 @@
- // it is a plain frosted panel. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+ // it is a plain frosted panel. COPY VERBATIM. MIT, see LICENSE.
  
  import { Drawer, DrawerBackdrop, DrawerClose, DrawerContent, DrawerDescription, DrawerHandle, DrawerTitle, DrawerTrigger, createDrawerController, type DrawerProps } from '@ui-sdk/react/drawer'
 -import { Children, createContext, useContext, useLayoutEffect, useMemo, useRef, type ComponentProps, type CSSProperties, type HTMLAttributes, type ReactElement, type ReactNode, type Ref } from 'react'
@@ -544,7 +544,7 @@ diff -ru a/src/components/liquid-glass/glass-soft-button.tsx b/src/components/li
 +++ b/src/components/liquid-glass/glass-soft-button.tsx	2026-12-25 08:42:49.524720532 +0000
 @@ -15,10 +15,10 @@
  // It draws no glass. A press lights the glass it lies on where it lands: the engine does that for
- // whatever carries `data-glass-pick`. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+ // whatever carries `data-glass-pick`. COPY VERBATIM. MIT, see LICENSE.
  
 -import { Children, cloneElement, isValidElement, type ComponentProps, type ReactElement, type ReactNode } from 'react'
 +import { cloneElement, isValidElement, type ComponentProps, type ReactElement, type ReactNode } from 'react'
@@ -589,7 +589,7 @@ diff -ru a/src/components/liquid-glass/glass-tooltip.tsx b/src/components/liquid
 --- a/src/components/liquid-glass/glass-tooltip.tsx	2026-12-25 08:40:10.566260103 +0000
 +++ b/src/components/liquid-glass/glass-tooltip.tsx	2026-12-25 08:42:49.534613123 +0000
 @@ -22,11 +22,11 @@
- // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+ // COPY VERBATIM. MIT, see LICENSE.
  
  import { Tooltip, TooltipContent, TooltipShortcut, TooltipTrigger, createTooltipController, type TooltipProps } from '@ui-sdk/react/tooltip'
 -import { Children, useState, type ComponentProps, type ReactElement, type ReactNode } from 'react'
@@ -616,7 +616,7 @@ diff -ru a/src/components/liquid-glass/glass-typography.tsx b/src/components/liq
 +++ b/src/components/liquid-glass/glass-typography.tsx	2026-12-25 08:42:49.536049473 +0000
 @@ -23,9 +23,9 @@
  // on a panel and on glass. No glass and no packages: React alone. Under reduced motion the stroke and the
- // line are simply there. COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+ // line are simply there. COPY VERBATIM. MIT, see LICENSE.
  
 -import { Children, cloneElement, useEffect, useRef, useState, type AnchorHTMLAttributes, type CSSProperties, type HTMLAttributes, type ReactElement, type ReactNode } from 'react'
 +import { cloneElement, useEffect, useRef, useState, type AnchorHTMLAttributes, type CSSProperties, type HTMLAttributes, type ReactElement, type ReactNode } from 'react'

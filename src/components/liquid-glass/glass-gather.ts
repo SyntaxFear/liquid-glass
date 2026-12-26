@@ -36,7 +36,7 @@
 //   · the lean lasts 360 ms, not 620: a toast must not be kept waiting.
 // It runs on the engine's frame (`engine.drive`), in one WebGL2 context of its own, made on the
 // first gather. Nothing happens under reduced motion, or without WebGL2.
-// COPY THIS FILE VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY THIS FILE VERBATIM. MIT, see LICENSE.
 
 import { drawDom } from './dom-snapshot'
 import { clamp, getGlassEngine, surfaceColorOf } from './engine'

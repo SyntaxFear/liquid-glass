@@ -22,7 +22,7 @@
 //
 // It writes on the elements on the glass engine's frame (`engine.drive`), so that glass under the face
 // (`pane`) is drawn where the face is on that same frame. It renders nothing.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { SPRINGS, clamp, getGlassEngine, rubberBand, stepSpring, type Spring } from './engine'
 import { followGlass } from './glass-layer'

@@ -18,7 +18,7 @@
 // would take the press for spent by the time the text is there.
 // The glass one is a GlassButton, which needs UI SDK's packages. Under reduced motion the check is
 // there at once. Without WebGL2 it is a plain frosted button.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { createContext, useContext, useEffect, useRef, useState, type ButtonHTMLAttributes, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type MouseEventHandler, type ReactNode } from 'react'
 

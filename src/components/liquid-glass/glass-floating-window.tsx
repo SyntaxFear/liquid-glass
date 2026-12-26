@@ -20,7 +20,7 @@
 // UI SDK has no such part: the behaviour is written here, and moves on the engine's springs. The pane is
 // Dialog's glass, which needs UI SDK's packages. Under reduced motion it is in its new place at once.
 // Without WebGL2 it is a plain frosted panel, and moves the same.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { isComposing } from '@ui-sdk/core'
 import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'

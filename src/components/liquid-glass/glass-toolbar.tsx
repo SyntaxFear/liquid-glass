@@ -32,7 +32,7 @@
 // keys, focus, ARIA); the bodies are GlassButtonGroup's and GlassToggleGroup's, and the kit's engine
 // owns the glass. A `shortcut` is only written: bind it with UI SDK's useShortcut. Needs @ui-sdk/core
 // and @ui-sdk/react. Without WebGL2 it is a plain frosted bar.
-// COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY VERBATIM. MIT, see LICENSE.
 
 import { useShortcutHint } from '@ui-sdk/react/shortcuts'
 import { Toolbar, type ToolbarOptions } from '@ui-sdk/react/toolbar'

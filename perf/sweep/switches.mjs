@@ -35,7 +35,7 @@ export const SWITCHES = {
     prod: [{ file: 'glass-sweep', replace: [['removeEventListener(e,Me,!0);k.removeAttribute(`data-sweep`),', 'removeEventListener(e,Me,!0);']] }],
   },
   // The parts of the docs shell a phone does not show (the sidebar from lg up, the table of contents and
-  // the sponsors beside it from xl up) are not rendered at all: what React, the style and the picture of the
+  // what is beside it from xl up) are not rendered at all: what React, the style and the picture of the
   // new page pay for what is display: none there. A production build only.
   hidden: {
     dev: null,
