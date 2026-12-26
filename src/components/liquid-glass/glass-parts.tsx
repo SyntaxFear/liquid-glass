@@ -305,6 +305,8 @@ export const LIST_ROWS = {
 }
 /** Their corners: the panel's less the room around the rows. */
 export const ROW_CORNERS = 'rounded-[14px]'
+/** What GlassItems stand in: a GlassItemGroup, or a list of another kind on a pane (GlassVirtualList). It gives them their size, their corners and the line between them. `inRows`: each stands in an `<li>` of that list's own. */
+export const ItemGroup = createContext<{ size: 'sm' | 'md' | 'lg'; variant: 'panel' | 'bare'; inRows?: boolean } | null>(null)
 
 // ── Motion ──────────────────────────────────────────────────────────────────
 
