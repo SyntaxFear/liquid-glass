@@ -260,7 +260,7 @@ function TreeRow<Row>({ node, columns, icon, open, loading, failed, state, stop,
               {/* (As high as the row: a press beside the letters is meant for them too.) */}
               <div data-glass-tree-name="" onMouseDown={(event) => isYours(event) || noText(event)} onClick={(event) => isYours(event) || (branch ? act.open(id) : ticks && act.tick(id, event.nativeEvent))} className={`-my-1.5 flex min-w-0 grow items-center py-1.5 ${branch || ticks ? 'cursor-pointer' : ''}`}>
                 <span aria-hidden className="me-1 grid size-4 shrink-0 place-items-center">
-                  {loading ? <GlassSpinner size="xs" label="" /> : branch && <Glyph name="chevron-right" className={`opacity-60 ${TURNS} ${open ? 'rotate-90 rtl:-rotate-90' : 'rtl:rotate-180'}`} />}
+                  {loading ? <GlassSpinner size="xs" label="" /> : branch && <Glyph name="chevron-right" className={`opacity-60 ${TURNS} ${open ? 'rotate-90 rtl:-rotate-90' : ''}`} />}
                 </span>
                 {icon && <span className="me-2 grid shrink-0 [&>svg]:size-4">{icon(row, open)}</span>}
                 <span id={`${own}n`} data-glass-tree-words="">
