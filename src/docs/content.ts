@@ -156,6 +156,7 @@ const ITEMS: RegistryItem[] = [
   { name: 'product-card', title: 'GlassProductCard', description: 'Sell: a thing that is for sale, with its picture, its price and a button that puts it in the cart and says so.', entries: [liquid('glass-product-card.tsx')], dependencies: ['@ui-sdk/core'] },
   { name: 'shopping-cart', title: 'GlassShoppingCart', description: 'Check out: what somebody is about to buy, how many of each, and what it comes to; the sums roll and a row that is taken out folds.', entries: [liquid('glass-shopping-cart.tsx')], dependencies: ['@ui-sdk/core'] },
   { name: 'coupon', title: 'GlassCoupon', description: 'Redeem: something off, with a code that is copied or taken at once and a last day after which it says that it has expired.', entries: [liquid('glass-coupon.tsx')], dependencies: ['@ui-sdk/core'] },
+  { name: 'receipt', title: 'GlassReceipt', description: 'Print: what was paid, thing by thing, with the sums and how; a sheet that slides out of its slot once, torn off below.', entries: [liquid('glass-receipt.tsx')], dependencies: ['@ui-sdk/core'] },
   { name: 'flip-card', title: 'GlassFlipCard', description: 'Flip Card: a card with two sides that turns over in its place, by a press, a button or the keys.', entries: [liquid('glass-flip-card.tsx')] },
   { name: 'tilt-card', title: 'GlassTiltCard', description: 'Tilt Card: a card that leans under the pointer, with layers that float above it.', entries: [liquid('glass-tilt-card.tsx')] },
   { name: 'spotlight-card', title: 'GlassSpotlightCard', description: 'Spotlight Card: a card, or a group of them, with a soft light where the pointer is.', entries: [liquid('glass-spotlight-card.tsx')] },
@@ -4525,6 +4526,94 @@ const [items, setItems] = useState([
           'While it waits, once it is taken and when it was not, the word is announced, and the focus stays on the button.',
           'What has expired says so in words, not only by its colour.',
           'The stitches and the notches are only seen.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'receipt',
+    group: 'components',
+    title: 'Receipt',
+    name: 'GlassReceipt',
+    description: 'What was paid: the shop, each thing, the sums, and how.',
+    verb: 'Print',
+    signature: 'A sheet that slides out of its slot once, torn off below.',
+    hero: 'glass-receipt-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: ['After an order is paid, or in the list of past orders.', 'The bill of a table, a ride or a repair.'],
+        avoid: ['What is not paid yet and can be changed: use Shopping Cart.', 'Names and values without sums: use Description List.', 'Many rows that are compared: use Table.'],
+      },
+      { type: 'install', item: 'receipt' },
+      {
+        type: 'note',
+        text: 'The copy button is UI SDK\'s, so Receipt needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassReceipt } from '@/components/liquid-glass/glass-receipt'
+
+<GlassReceipt
+  title="North & Pine"
+  details={[{ label: 'Order', value: 'NP-20417', copy: true }]}
+  items={[
+    { id: 'mug', title: 'Enamel mug', price: 24, quantity: 2 },
+    { id: 'lamp', title: 'Reading lamp', price: 89.5 },
+  ]}
+  adjustments={[{ label: 'Delivery', amount: 4.5 }]}
+  payments={[{ label: 'Visa ending 4242', amount: 142 }]}
+  code="https://northandpine.example/r/20417"
+>
+  Thank you.
+</GlassReceipt>`,
+      },
+      {
+        type: 'p',
+        text: 'It does the sums. Give a `total` where your till has said what was paid: that one is then shown as it is. The amounts of `adjustments` and `payments` are numbers, below nought for what goes off, or a word such as "Free".',
+      },
+      {
+        type: 'p',
+        text: 'Dates are yours to write, in `details`: a receipt has the time of the shop and not of whoever reads it.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-receipt-dialog', title: 'In a dialog' },
+      {
+        type: 'p',
+        text: 'In a dialog, on a card or a panel it is `variant="bare"`, with no paper of its own. In a list of many, `prints={false}` has them all there at once.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'title', type: 'ReactNode', description: 'Whose it is: the name of the shop, or its logo.' },
+          { name: 'description', type: 'ReactNode', description: 'Quieter lines under it: where the shop is.' },
+          { name: 'details', type: 'GlassReceiptDetail[]', description: 'What tells this one from another: `label`, `value`, and `copy` for a button that copies it.' },
+          { name: 'items', type: 'GlassReceiptItem[]', description: 'What was bought, in order: `id`, `title`, `price`, and `description` and `quantity`.' },
+          { name: 'adjustments', type: 'GlassReceiptAmount[]', description: 'Lines between the things and the total: `label` and `amount` (below nought for what goes off, a word, or `null` while it is not known).' },
+          { name: 'total', type: 'number', description: 'What it came to, where your till has said so. By default the sum of it all.' },
+          { name: 'payments', type: 'GlassReceiptAmount[]', description: 'Lines under the total: how it was paid, and what was given back.' },
+          { name: 'code', type: 'string', description: 'A text for a QR code at the foot: a link to this receipt.' },
+          { name: 'children', type: 'ReactNode', description: 'Under all of it: a word of thanks, how to bring something back.' },
+          { name: 'currency', type: 'string', default: "'USD'", description: 'The currency, by its code of three letters.' },
+          { name: 'format', type: 'Intl.NumberFormatOptions', description: 'How the amounts are written.' },
+          { name: 'variant', type: "'paper' | 'bare'", default: "'paper'", description: '`paper` is a sheet of its own, torn off below. `bare` has nothing under it, for a dialog, a card or a panel.' },
+          { name: 'prints', type: 'boolean', default: 'true', description: 'Whether a sheet slides out of its slot as it is first shown.' },
+          { name: 'labels', type: 'Partial<GlassReceiptLabels>', description: 'Its words, for another language: `subtotal`, `total`, `item`, `amount`, `noAmount`, `copy`, `code`.' },
+          { name: 'locale', type: 'string', description: 'The language of the numbers. By default the page\'s (`<html lang>`).' },
+          { name: 'className', type: 'string', description: 'On the whole: its width (20rem by default, never wider than its place).' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'An article with the name of the shop, and in it a table of the things: each amount is read with its thing.',
+          'The sums and the payments are lists of names and values.',
+          'An amount that is not known is a dash, read as "No amount".',
+          'With reduced motion it fades in where it stands.',
         ],
       },
     ],
@@ -20027,6 +20116,7 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'new', page: 'flow-diagram', text: 'Flow Diagram: steps, ways and questions in a drawing that places itself, downwards or across.' },
       { kind: 'new', page: 'lyrics', text: 'Lyrics: the words of a song, line by line with the music. A press on a line goes there.' },
       { kind: 'new', page: 'org-chart', text: 'Org Chart: people on plates, each under the one they report to, with teams that fold in, and an outline on a phone.' },
+      { kind: 'new', page: 'receipt', text: 'Receipt: what was paid, thing by thing, with the sums, on a sheet that slides out of its slot.' },
     ],
   },
   {

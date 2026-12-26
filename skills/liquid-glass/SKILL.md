@@ -229,6 +229,7 @@ One need, one component. They never overlap.
 | Route | steps with questions, and the ways between them | `GlassFlowDiagram` | `flow-diagram` |
 | Sing along | Words that follow a song, a talk or a film | `GlassLyrics` | `lyrics` |
 | Report | who leads whom | `GlassOrgChart` | `org-chart` |
+| Print | what was paid, thing by thing | `GlassReceipt` | `receipt` |
 
 ### When two come close
 
