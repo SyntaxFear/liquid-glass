@@ -106,6 +106,7 @@ const ALSO: Record<string, string> = {
   sheet: 'drawer|bottom sheet|side panel|slide over|slideover|off-canvas|cart panel|filter panel',
   'floating-window': 'draggable window|picture in picture|pip|inspector window|movable panel',
   lightbox: 'zoom a picture|zoom picture|image gallery|photo viewer|zoom image|fullscreen image|enlarge photo',
+  'quick-look': 'file preview|preview|file viewer|document preview|attachment preview|space bar preview|pdf preview',
   'lock-screen': 'lockscreen|lock|unlock|slide to unlock|passcode|pin code|idle screen|screen saver|screensaver',
   tour: 'product tour|walkthrough|coach marks|spotlight tour|feature guide|intro',
   toast: 'snackbar|notification|undo message|saved message|sonner',

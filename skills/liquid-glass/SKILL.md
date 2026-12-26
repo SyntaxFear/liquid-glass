@@ -214,6 +214,7 @@ One need, one component. They never overlap.
 | Unlock | A page put away behind the time, slid open again (a look, no protection) | `GlassLockScreen` | `lock-screen` |
 | Queue | Songs or recordings one after another | `GlassPlaylist` | `playlist` |
 | Sell | a thing for sale, with its price and Add to cart | `GlassProductCard` | `product-card` |
+| Glance | Looking at a file of any kind without opening it | `GlassQuickLook` | `quick-look` |
 
 ### When two come close
 
