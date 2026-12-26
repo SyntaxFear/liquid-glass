@@ -228,6 +228,7 @@ One need, one component. They never overlap.
 | Redeem | a discount, its code and its last day | `GlassCoupon` | `coupon` |
 | Route | steps with questions, and the ways between them | `GlassFlowDiagram` | `flow-diagram` |
 | Sing along | Words that follow a song, a talk or a film | `GlassLyrics` | `lyrics` |
+| Report | who leads whom | `GlassOrgChart` | `org-chart` |
 
 ### When two come close
 

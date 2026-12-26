@@ -196,3 +196,4 @@ Each row: the component, its file under `@/components/liquid-glass/`, and its pa
 | `GlassCoupon` | `glass-coupon` | `offer`, `title`, `description`, `code`, `expires`, `onApply`, `applied`, `variant` |
 | `GlassFlowDiagram` | `glass-flow-diagram` | `data`, `nodes`, `orientation`, `leadsToLabel`, `active`, `empty` |
 | `GlassLyrics`, `parseLyrics` | `glass-lyrics` | `lines`, `media`, `value`, `onValueChange`, `size`, `variant` |
+| `GlassOrgChart` | `glass-org-chart` | `items` (`value`, `label`, `description`, `src`, `icon`, `children`), `value`, `expanded`, `defaultExpanded` |

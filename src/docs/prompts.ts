@@ -160,6 +160,7 @@ const TASKS: Record<string, string> = {
   chart: 'Plot the visits of the last 30 days as a line, with last month behind it.',
   'sankey-chart': 'Show how a month\'s income splits into rent, food and savings as a sankey chart.',
   'flow-diagram': 'Draw how an order goes from the click to the parcel, with the question whether it is in stock, as a flow diagram.',
+  'org-chart': 'Show our company as an org chart, with the teams folded in at first and a photo for each person.',
   treemap: 'Show where the money of a month went as tiles, in groups for house, food, travel and rest, each with a colour.',
   'scatter-plot': 'Show whether houses cost less the farther they are from the centre, a point each, with a colour and a shape for each part of town.',
   'radar-chart': 'Show what guests say of two houses, out of ten for quiet, kitchen, beds and garden, as a radar chart.',

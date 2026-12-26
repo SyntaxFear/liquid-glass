@@ -571,6 +571,7 @@ const ITEMS: RegistryItem[] = [
   },
   { name: 'sankey-chart', title: 'GlassSankeyChart', description: 'Channel: where an amount comes from and where it goes, as bands as wide as what flows in them, read with a pane of clear glass. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('glass-sankey-chart.tsx')], dependencies: ['@ui-sdk/core'] },
   { name: 'flow-diagram', title: 'GlassFlowDiagram', description: 'Route: steps, the ways between them and the questions where they part, in a drawing that places itself, read with a pane of clear glass. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('glass-flow-diagram.tsx')], dependencies: ['@ui-sdk/core'] },
+  { name: 'org-chart', title: 'GlassOrgChart', description: 'Report: people on small plates, each under the one they report to, with teams that fold in. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('glass-org-chart.tsx')], dependencies: ['@ui-sdk/core'] },
   { name: 'treemap', title: 'GlassTreemap', description: 'Pack: the parts of a whole as tiles, each as large as it counts, in groups with a colour each, read with the glass of GlassChart. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('glass-treemap.tsx')], dependencies: ['@ui-sdk/core'] },
   { name: 'scatter-plot', title: 'GlassScatterPlot', description: 'Relate: two numbers of many things, a point each, with a colour and a shape for each group, on the scales of GlassChart and read with its round lens. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('glass-scatter-plot.tsx')], dependencies: ['@ui-sdk/core'] },
   { name: 'radar-chart', title: 'GlassRadarChart', description: 'Weigh: several measures of one thing as a shape around a middle, or a few shapes to compare, read with a clear lens that goes along the outline. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('glass-radar-chart.tsx')], dependencies: ['@ui-sdk/core'] },
@@ -6410,6 +6411,78 @@ const months = [
           'On a touch screen a tap reads and stays; a finger that goes up or down scrolls the page, and sideways the drawing where it is wider than its place.',
           'On a page that is read from right to left it is turned round.',
           'With reduced motion the ways fade in and the glass is on each step at once. Without WebGL2 the lens is a plain ring, and the pane beside it a frosted one.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'org-chart',
+    group: 'components',
+    title: 'Org Chart',
+    name: 'GlassOrgChart',
+    description: 'Who works with whom: people on small plates, each under the one they report to. Clear glass lies over the one you choose, and the line up to the top turns blue.',
+    verb: 'Report',
+    signature: 'Fold a team in, and its people go up under the one who leads them; everybody else closes ranks.',
+    hero: 'glass-org-chart-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'A house, a firm, a club: who leads whom.',
+          'Up to a hundred people or so, with teams folded in at first where there are more.',
+        ],
+        avoid: [
+          'Files, chapters, things inside things: use Tree View.',
+          'Steps and questions: use Flow Diagram.',
+          'People with several bosses: this is a tree, and each has one place in it.',
+        ],
+      },
+      { type: 'install', item: 'org-chart' },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassOrgChart } from '@/components/liquid-glass/glass-org-chart'
+
+<GlassOrgChart
+  aria-label="The house"
+  items={[{ value: 'ana', label: 'Ana Beridze', description: 'Owner', children: [
+    { value: 'mateo', label: 'Mateo Silva', description: 'Kitchen' },
+    { value: 'lena', label: 'Lena Vogt', description: 'Garden' },
+  ] }]}
+/>`,
+      },
+      {
+        type: 'p',
+        text: 'It fits its place: as many levels stand side by side as there is width for, and the rest under each other. On a phone all of it is an outline, and nothing scrolls sideways. Keys and roles come from UI SDK\'s Tree. Needs UI SDK\'s packages (`@ui-sdk/core` and `@ui-sdk/react`).',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-org-chart-folded', title: 'Teams folded in' },
+      {
+        type: 'p',
+        text: 'The disc under a plate folds in who stands below it, and says how many they are. `defaultExpanded` says who is open at first, `expanded` keeps it outside. With an `icon` an item is a team, or a post that is free.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'items', type: 'GlassOrgItem[]', description: 'The people: `value` (their own in the whole chart), `label`, `description`, `src` for a picture, `icon` for what is no person, `children` who report to them, `disabled`.' },
+          { name: 'value', type: 'string | null', description: 'Who is chosen. `defaultValue` for the first one, `onValueChange` to know.' },
+          { name: 'expanded', type: 'string[]', description: 'Whose people are in sight. `defaultExpanded` at first (everybody\'s by default), `onExpandedChange` to know.' },
+          { name: 'disabled', type: 'boolean', default: 'false', description: 'Nobody can be chosen, and no team folded.' },
+          { name: 'empty', type: 'ReactNode', default: "'Nobody here'", description: 'What is said when there is nobody.' },
+          { name: 'locale', type: 'string', default: '<html lang>', description: 'The language of the numbers on the discs.' },
+          { name: 'className', type: 'string', description: 'On the whole: its width.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'It is a tree for screen readers: each person with their level, their place among their own, and whether their team is open. Give it an `aria-label`.',
+          'It is one stop for Tab. The up and down arrow keys go from one to the next in sight, right opens a team and goes into it, left folds it in and goes up, and a letter goes to a name.',
+          'On a page that is read from right to left it is turned round, with the left and right keys.',
+          'With reduced motion nobody travels: who comes into sight fades in where they stand. Without WebGL2 the glass is a plain ring.',
         ],
       },
     ],
@@ -19953,6 +20026,7 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'new', page: 'coupon', text: 'Coupon: something off, for what and until when. Copy its code or take it at once; after its last day it says so.' },
       { kind: 'new', page: 'flow-diagram', text: 'Flow Diagram: steps, ways and questions in a drawing that places itself, downwards or across.' },
       { kind: 'new', page: 'lyrics', text: 'Lyrics: the words of a song, line by line with the music. A press on a line goes there.' },
+      { kind: 'new', page: 'org-chart', text: 'Org Chart: people on plates, each under the one they report to, with teams that fold in, and an outline on a phone.' },
     ],
   },
   {
