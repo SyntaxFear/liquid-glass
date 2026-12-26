@@ -13400,9 +13400,9 @@ export type Release = {
 
 const EVERY_RELEASE: Release[] = [
   {
-    version: '4.30.7',
-    date: '2026-12-25',
-    title: 'What you drag in a panel moves alone, and turning a phone keeps your place.',
+    version: '4.30.8',
+    date: '2026-12-26',
+    title: 'A grey hint in Select, and no words you did not write.',
     changes: [
       {
         kind: 'improved',
@@ -13414,6 +13414,13 @@ const EVERY_RELEASE: Release[] = [
         page: 'checkbox',
         text: 'Without a `label` it shows none. Checkbox, Switch and Slider used to show the words of an example ("Remember this device", "Notifications", "Volume"). If you relied on them, write them as `label`.',
       },
+    ],
+  },
+  {
+    version: '4.30.7',
+    date: '2026-12-25',
+    title: 'What you drag in a panel moves alone, and turning a phone keeps your place.',
+    changes: [
       {
         kind: 'fixed',
         page: 'date-range-picker',
