@@ -7989,7 +7989,7 @@ const [align, setAlign] = useState<string | null>('left')
       },
       {
         type: 'p',
-        text: 'It stands 16 px from the end and the bottom of the screen, or further where a phone\'s home bar asks for it. The droplets are made of the button\'s glass: they leave it on the engine\'s spring for a droplet, melted to it and to each other for as long as they touch, and each opens into its word near its place. The furthest goes first, so none passes another. Where the window is too low for all of them in one column, they stand in two. The page is not dimmed and can be used; a press on it takes them back in and does what it does.',
+        text: 'It stands 16 px from the end and the bottom of the screen, or further where a phone\'s home bar asks for it. The droplets are made of the button\'s glass: they leave it on the engine\'s spring for a droplet, melted to it and to each other for as long as they touch, and each opens into its word near its place. The furthest goes first, so none passes another. Where the window is too low for all of them in one column, they stand in two or more. The page is not dimmed and can be used; a press on it takes them back in and does what it does.',
       },
       h('Examples'),
       { type: 'demo', id: 'glass-floating-action-button-extended', title: 'With its word' },
@@ -8014,7 +8014,7 @@ const [align, setAlign] = useState<string | null>('left')
           { name: 'position', type: "'bottom-end' | 'bottom-center' | 'bottom-start'", default: "'bottom-end'", description: 'Where it stands along the bottom edge.' },
           { name: 'material', type: "'clear' | 'tinted'", default: "'clear'", description: '`tinted` takes the colour of the `bg-*` class in `buttonClassName`.' },
           { name: 'surface', type: "'hybrid' | 'liquid' | 'frosted'", default: "'hybrid'", description: 'Which glass it is. Without it, the nearest `GlassSurfaceProvider` decides.' },
-          { name: 'tint', type: 'number', description: 'Clear glass: how much tint covers what lies behind (0–1).' },
+          { name: 'tint', type: 'number', description: 'How much tint covers what lies behind (0–1). Giving it makes the glass `liquid`; `hybrid` and `frosted` do not take it.' },
           { name: 'pull', type: 'boolean', default: 'true', description: 'Held and dragged, it follows the pointer a little way, as Button does.' },
           { name: 'tempo', type: "'default' | 'quick'", default: "'default'", description: '`quick`: an icon of yours changes in 250 ms. Left out: the page\'s tempo.' },
           { name: 'disabled', type: 'boolean', default: 'false', description: 'It cannot be pressed.' },
