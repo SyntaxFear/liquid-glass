@@ -15,7 +15,7 @@ A file is looked at without being opened, whatever kind it is. Lightbox is for p
 | the pane, the dim, its way in and out | GlassDialog, whole |
 | the file on the page | GlassFileThumb and GlassFileName, or a GlassItem of yours |
 | a picture, a video, a sound | GlassImage, GlassVideoPlayer, GlassAudioPlayer |
-| text and code | GlassCodeBlock, `bare` |
+| code | GlassCodeBlock, `bare` |
 | what cannot be shown | GlassEmptyState `sm` with the mark of the file, and a download |
 | the arrows | GlassSoftButton `lg`, `bare`; the cross is the same look on UI SDK's close |
 
@@ -88,11 +88,11 @@ const files = [
           { name: 'controller', type: 'DialogController', description: 'From `createDialogController()`, in the same file: opens it from anywhere.' },
           { name: 'actions', type: 'ReactNode | (file, index) => ReactNode', description: 'Beside the arrows: GlassSoftButtons of size `lg`, `bare`.' },
           { name: 'labels', type: 'Partial<GlassQuickLookLabels>', description: 'Its words: `close`, `previous`, `next`, `count`, `loading`, `unknown`, `error`, `download`, `cut`.' },
-          { name: 'locale', type: 'string', default: 'the browser\'s', description: 'The language the sizes and the times are written in.' },
+          { name: 'locale', type: 'string', default: 'the page\'s', description: 'The language the sizes and the times are written in.' },
           { name: 'dim / tint / blur', type: 'number / number / number', default: '0.3 / 0.85 / 10.25', description: 'The page behind it and the pane\'s glass, as on Dialog.' },
           { name: 'className', type: 'string', default: '52rem by 44rem', description: 'On the pane: its width and its height. It is never larger than the window.' },
           { name: 'GlassQuickLookFile name', type: 'string', description: 'With its ending: what it is goes by that.' },
-          { name: 'GlassQuickLookFile src', type: 'string | Blob', description: 'Where it is: an address, or the File itself.' },
+          { name: 'GlassQuickLookFile src', type: 'string | Blob', description: 'Where it is: an address, or the File itself. Until it is there, it waits.' },
           { name: 'GlassQuickLookFile size / type', type: 'number / string', description: 'Its bytes, and its type where the name has no ending.' },
           { name: 'GlassQuickLookFile thumbnail', type: 'string', description: 'A small picture of it for the page, and the still of a video.' },
           { name: 'GlassQuickLookFile description', type: 'ReactNode', default: 'its kind and its size', description: 'The line under its name.' },
@@ -153,6 +153,7 @@ Nothing.
 - Open and close: in a Dialog it closes alone; `defaultOpen`; the focus goes to the file it was gone to.
 - Where it stands: by machine in nine places; open at 320 × 568 and 700 × 320, where what is said scrolls.
 - Glass and theme: light, dark, phone, no WebGL2 by picture.
+- A ref of yours on an item and on your button; Arabic and English in one text; letters of 200%, two actions at 320 px; a sound, a film and a picture that are not read, each with its download; its address changing as another is put before it.
 - Motion: Dialog's; reduced motion measured.
 - React and the server: by machine.
 ## results
