@@ -29,7 +29,12 @@ const Set = ({ files, ...rest }: GlassQuickLookProps) => (
 
 export const Basic = () => <Set files={three} />
 export const One = () => <Set files={three.slice(0, 1)} />
-export const Empty = () => <Set files={[]} />
+export const Empty = () => (
+  <GlassQuickLook files={[]}>
+    <p>Nothing here</p>
+    <Items n={1} />
+  </GlassQuickLook>
+)
 export const Kinds = () => (
   <Set
     files={[

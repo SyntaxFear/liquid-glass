@@ -15,12 +15,10 @@ Saturday The botanical garden before noon, it is hot after that.
 Sunday   The boat at five. Nino has the tickets.
 Monday   Home. The bread is from the shop on Gorgiladze Street.
 `
-const code = `import { readFile } from 'node:fs/promises'
-
-/** The days of a trip, from its notes. */
-export async function daysOf(file: string) {
-  const text = await readFile(file, 'utf8')
-  return text.split('\\n').filter((line) => /^[A-Z][a-z]+day/.test(line))
+const code = `/** The days of a trip, from its notes. */
+export function daysOf(notes: string) {
+  const day = /^[A-Z][a-z]+day/
+  return notes.split('\\n').filter((line) => day.test(line))
 }
 `
 
@@ -39,7 +37,7 @@ const files: GlassQuickLookFile[] = [
   { name: 'The bay, in the evening.svg', size: 2_480_000, src: bay, thumbnail: bay },
   { name: 'Four days.txt', size: 312, src: `data:text/plain,${encodeURIComponent(notes)}` },
   { name: 'Harbour bell.wav', size: 44_144 },
-  { name: 'days.ts', size: 284, src: `data:text/plain,${encodeURIComponent(code)}` },
+  { name: 'days.ts', size: 178, src: `data:text/plain,${encodeURIComponent(code)}` },
   { name: 'Old photos.zip', size: 48_200_000, src: 'data:application/zip;base64,UEsFBgAAAAAAAAAAAAAAAAAAAAAAAA==' },
 ]
 

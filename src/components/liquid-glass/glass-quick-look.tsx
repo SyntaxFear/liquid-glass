@@ -33,7 +33,7 @@ import { GlassCodeBlock } from './glass-code-block'
 import { GlassDialog, GlassDialogContent, GlassDialogTitle, type GlassDialogContentProps, type GlassDialogProps } from './glass-dialog'
 import { GlassEmptyState, GlassEmptyStateAction } from './glass-empty-state'
 import { fileEnding, fileKind, formatFileSize, GlassFileName, GlassFileThumb, useFileUrl, type GlassFileKind } from './glass-file'
-import { FOCUS_INSIDE, Glyph, onlyChild, PRESS, QUIET_ON_GLASS, softButton, usePageBody } from './glass-parts'
+import { FOCUS_INSIDE, Glyph, onlyChild, PRESS, QUIET_ON_GLASS, softButton, usePageBody, useWritten } from './glass-parts'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 import { GlassSoftButton } from './glass-soft-button'
 import { GlassSpinner } from './glass-spinner'
@@ -99,6 +99,8 @@ export type GlassQuickLookProps = {
   actions?: ReactNode | ((file: File | GlassQuickLookFile, index: number) => ReactNode)
   /** Its words, in the page's language; the ones you leave out are English. */
   labels?: Partial<GlassQuickLookLabels>
+  /** The language the sizes and the times are written in. Default: the browser's. */
+  locale?: string
   /** Your page, with a GlassQuickLookItem for each file. */
   children?: ReactNode
   /** On the pane: its width and its height. */
@@ -144,7 +146,8 @@ const viewOf = (file: Any): View => {
   return kind === 'image' || kind === 'video' || kind === 'audio' || kind === 'code' ? kind : 'none'
 }
 const isSame = (a?: Any, b?: Any) => a === b || (!!a && !!b && !isBlob(a) && !isBlob(b) && a.name === b.name && a.src === b.src)
-const detailsOf = (file: Any) => ('description' in file && file.description) || [fileEnding(file.name).toUpperCase(), file.size !== undefined && formatFileSize(file.size)].filter(Boolean).join(' · ')
+const detailsOf = (file: Any, locale: string | undefined, sized: boolean) =>
+  ('description' in file && file.description) || [fileEnding(file.name).toUpperCase(), sized && file.size !== undefined && formatFileSize(file.size, locale)].filter(Boolean).join(' · ')
 
 // ── The views ───────────────────────────────────────────────────────────────
 
@@ -197,7 +200,7 @@ async function read(source: string | Blob, signal: AbortSignal) {
   return { text, cut }
 }
 
-type ViewProps = { file: Any; words: GlassQuickLookLabels }
+type ViewProps = { file: Any; words: GlassQuickLookLabels; locale?: string }
 
 function TextView({ file, source, words }: ViewProps & { source: string | Blob }) {
   const [got, setGot] = useState<{ text: string; cut: boolean } | 'failed'>()
@@ -244,7 +247,7 @@ function Nothing({ file, words, says = words.unknown }: ViewProps & { says?: str
   )
 }
 
-function Preview({ file, words }: ViewProps) {
+function Preview({ file, words, locale }: ViewProps) {
   const source = sourceOf(file)
   const [view] = useState(() => viewOf(file))
   const url = useAddress(source, view === 'pdf')
@@ -254,8 +257,8 @@ function Preview({ file, words }: ViewProps) {
   // (An address of a File is there a moment later.)
   if (!url) return null
   if (view === 'image') return <GlassImage src={url} alt={file.name} errorLabel={words.error} draggable={false} className="size-full [--glass-fit:contain]" />
-  if (view === 'video') return <GlassVideoPlayer src={url} label={file.name} poster={isBlob(file) ? undefined : file.thumbnail} className="size-full rounded-none" />
-  if (view === 'audio') return <GlassAudioPlayer variant="card" src={url} title={file.name} cover={<GlassFileThumb file={file} src={isBlob(file) ? undefined : file.thumbnail} className="size-full" />} className="m-auto w-[calc(100%-2rem)] max-w-md" />
+  if (view === 'video') return <GlassVideoPlayer src={url} locale={locale} label={file.name} poster={isBlob(file) ? undefined : file.thumbnail} className="size-full rounded-none" />
+  if (view === 'audio') return <GlassAudioPlayer variant="card" src={url} locale={locale} title={file.name} cover={<GlassFileThumb file={file} src={isBlob(file) ? undefined : file.thumbnail} className="size-full" />} className="m-auto w-[calc(100%-2rem)] max-w-md" />
   // kit-ok: the paper of a document is white, also where the page is dark
   return <iframe src={url} title={file.name} className="size-full border-0 bg-white" />
 }
@@ -268,7 +271,7 @@ const Looks = createContext<Look | null>(null)
 /** What has keys of its own: they stay with it. */
 const KEYED = 'input,textarea,select,[contenteditable=""],[contenteditable=true],[role=slider],[role=tab],[role=listbox],[role=grid],audio,video'
 
-export function GlassQuickLook({ files, index, defaultIndex = 0, onIndexChange, actions, labels, children, className = '', dim, tint = TINT, blur, controller: given, ...rest }: GlassQuickLookProps) {
+export function GlassQuickLook({ files, index, defaultIndex = 0, onIndexChange, actions, labels, locale, children, className = '', dim, tint = TINT, blur, controller: given, ...rest }: GlassQuickLookProps) {
   const words = { ...LABELS, ...labels }
   const [own] = useState(createDialogController)
   const controller = given ?? own
@@ -342,7 +345,9 @@ export function GlassQuickLook({ files, index, defaultIndex = 0, onIndexChange, 
       </GlassSoftButton>
     )
   }
-  const details = file && detailsOf(file)
+  // (The server does not know how the browser writes a number.)
+  const written = useWritten()
+  const details = file && detailsOf(file, locale, !!locale || !written)
   const place = count > 1 && words.count(at + 1, count)
   return (
     <GlassDialog controller={controller} {...rest}>
@@ -392,7 +397,7 @@ export function GlassQuickLook({ files, index, defaultIndex = 0, onIndexChange, 
           </div>
           <div className="relative isolate -mx-2 grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-clip rounded-[24px] bg-current/5">
             {/* (Each file is a view of its own: a film stops as it is left.) */}
-            <Shown key={keyOf(file)} file={file} words={words} />
+            <Shown key={keyOf(file)} file={file} words={words} locale={locale} />
           </div>
           <Said words={`${file.name}${place ? `, ${place}` : ''}`} />
         </GlassDialogContent>
