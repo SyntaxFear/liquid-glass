@@ -164,6 +164,7 @@ const TASKS: Record<string, string> = {
   'flip-clock': 'Make a full-width clock with seconds for the screen in our lobby, over a photo.',
   // Content and layout
   card: 'Put a weather card over the photo on my home screen, with the city, the temperature and a line for today.',
+  'product-card': 'Show the products of my shop as cards with a picture, a price and a button that adds them to the cart.',
   'flip-card': 'Show the word of the day on a card that turns over to its meaning.',
   'tilt-card': 'Show a concert ticket on a card that leans under the pointer, with its title floating above it.',
   'spotlight-card': 'Show four features side by side, with one soft light that follows the pointer across the cards.',
