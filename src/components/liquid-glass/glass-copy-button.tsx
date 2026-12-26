@@ -79,7 +79,8 @@ function copyByCommand(text: string, button: HTMLElement) {
   if (!done) throw new Error('The browser did not copy the text.')
 }
 
-async function copy(made: string | Promise<string>, button: HTMLElement) {
+/** Copies a text, or one that is still on its way. To be called in the press itself: a browser lets a page copy only then. `button` is where it was pressed. */
+export async function copy(made: string | Promise<string>, button: HTMLElement) {
   const clipboard = navigator.clipboard as Clipboard | undefined
   if (typeof made !== 'string' && clipboard?.write && typeof ClipboardItem !== 'undefined') {
     // (One that fails is told below, and is not an error of the page's besides.)
