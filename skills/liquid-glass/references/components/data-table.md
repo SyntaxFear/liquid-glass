@@ -196,8 +196,6 @@ export default function Demo() {
 ```tsx
 'use client'
 
-'use client'
-
 import { useState } from 'react'
 
 import { GlassButtonGroupItem } from '@/components/liquid-glass/glass-button-group'
