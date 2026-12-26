@@ -61,9 +61,11 @@ export type GlassPlaylistLabels = GlassAudioPlayerLabels & {
   repeatOne: string
   /** Where there is no song. */
   empty: string
+  /** A song without a title. */
+  untitled: string
 }
 
-const LABELS = { shuffle: 'Shuffle', repeat: 'Repeat', repeatOne: 'Repeat one', empty: 'No songs' }
+const LABELS = { shuffle: 'Shuffle', repeat: 'Repeat', repeatOne: 'Repeat one', empty: 'No songs', untitled: 'Untitled' }
 
 export type GlassPlaylistProps = {
   /** The songs, in order. */
@@ -312,7 +314,7 @@ function Songs({
         ref={audio}
         variant="card"
         src={track.src}
-        title={track.title}
+        title={track.title || words.untitled}
         artist={track.artist}
         cover={track.cover}
         duration={track.duration}
@@ -365,7 +367,7 @@ function Songs({
               return (
                 <GlassItem
                   key={one.id}
-                  title={<span className="block truncate">{one.title}</span>}
+                  title={<span className="block truncate">{one.title || words.untitled}</span>}
                   description={one.artist && <span className="block truncate">{one.artist}</span>}
                   media={<Mark cover={one.cover} number={i + 1} now={now} playing={now && media.playing} off={one.disabled} />}
                   meta={one.duration ? clock.show(one.duration) : undefined}
