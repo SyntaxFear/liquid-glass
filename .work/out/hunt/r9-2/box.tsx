@@ -19,7 +19,7 @@ const q = new URLSearchParams(location.search), [box, name, dir] = (q.get('at') 
 document.documentElement.dir = dir || 'ltr'
 const localIso = (h) => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}T${String(h).padStart(2, '0')}:00` }
 const own = {
-  cal: () => { const d = new Date(), t = (h) => { const x = new Date(d); x.setHours(h, 0, 0, 0); return x.toISOString() }; const [v, set] = React.useState([{ value: 'a', label: 'Standup', start: localIso(12), end: localIso(13) }]); return <div className="h-[420px] w-full"><GlassEventCalendar events={v} onEventsChange={set} defaultView="day" className="h-full w-full" /></div> },
+  cal: () => { const d = new Date(), t = (h) => { const x = new Date(d); x.setHours(h, 0, 0, 0); return x.toISOString() }; const [v, set] = React.useState([{ value: 'a', label: 'Standup', start: localIso(Math.min(21, new Date().getHours() + 1)), end: localIso(Math.min(21, new Date().getHours() + 1) + 1) }]); return <div className="h-[420px] w-full"><GlassEventCalendar events={v} onEventsChange={set} defaultView="day" className="h-full w-full" /></div> },
   ownrows: () => { const [v, set] = React.useState(['Alpha', 'Beta', 'Gamma', 'Delta', 'Eps'].map((x) => ({ value: x, label: x }))); return <GlassSortableList label="Rows" className="w-full" items={v} onItemsChange={set} onReorder={set} handle={false} /> },
   split: () => <div className="h-60 w-full"><GlassResizablePanels><GlassResizablePanel defaultSize={50}><p>One</p></GlassResizablePanel><GlassResizableHandle /><GlassResizablePanel defaultSize={50}><p>Two</p></GlassResizablePanel></GlassResizablePanels></div>,
 }

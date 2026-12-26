@@ -1,0 +1,10 @@
+const tag = process.env.TAG ?? ''
+module.exports = async ({ open }) => {
+  let p = await open('Caro', { nogl: true, width: 1000 })
+  for (let k = 0; k < 4; k++) { await p.getByText('fold').click(); await p.waitForTimeout(1500); console.log('fold', await p.evaluate(() => { const v = [...document.querySelectorAll('[data-s]')].map((e) => { const r = e.getBoundingClientRect(); return [e.dataset.s, Math.abs(r.x + r.width / 2 - (() => { const q = e.closest('[style*=width]').getBoundingClientRect(); return q.x + q.width / 2 })())] }).sort((a, b) => a[1] - b[1])[0]; return JSON.stringify([window.page, window.log, v]) })) }
+  await p.context().close()
+  p = await open('Rows', { nogl: true, height: 1300 }); console.log(await p.evaluate(() => [...document.querySelectorAll('[data-r]')].map((e) => e.dataset.r + ' ' + Math.round(e.getBoundingClientRect().height) + ': ' + [...e.children].map((c) => { const r = c.getBoundingClientRect(), q = e.getBoundingClientRect(); return `${c.tagName}${c.role === 'status' ? '*' : ''} ${Math.round(r.x - q.x)},${Math.round(r.y - q.y)} ${Math.round(r.width)}x${Math.round(r.height)}` }).join(' ; ')).join('\n')))
+  for (const n of ['Soft', 'On', 'Own']) { const b = p.locator('[data-r=soft] button').filter({ hasText: n }), bg = () => b.evaluate((e) => getComputedStyle(e).backgroundColor); await p.mouse.move(0, 0); await p.waitForTimeout(300); const a = await bg(); await b.hover(); await p.waitForTimeout(400); console.log(n, a, '->', await bg()) }
+  await p.screenshot({ path: `${__dirname}/rows${tag}.png` }); await p.getByRole('button',{name:'Open pop'}).click(); await p.waitForTimeout(1200); await p.screenshot({ path: `${__dirname}/pop${tag}.png` }); await p.keyboard.press('Escape'); await p.waitForTimeout(600)
+  await p.locator('button').filter({ hasText: 'Ask' }).first().click(); await p.waitForTimeout(1200); console.log('ask', await p.evaluate(() => [window.ran, document.querySelectorAll('[role=dialog]').length].join())); await p.context().close()
+}

@@ -1,0 +1,5 @@
+const {PNG}=require('/home/user/liquid-glass/.work/deps/axe/node_modules/pngjs')
+module.exports=async({open,ok})=>{ for(const a of (process.env.A||'P:text,P:plain').split(',')){ const p=await open('Stale',{at:a,width:700,height:620,theme:process.env.TH||'light',wait:2000}); await p.getByRole('button',{name:'Open'}).click(); const n=(x)=>`${__dirname}/stale-${process.argv[2]==='stale.cjs'?'main':process.argv[2]}${process.env.PATCH?'-fix':''}-${a.replace(':','-')}-${x}.png`
+ const g=(x)=>p.screenshot({path:n(x)}); await p.waitForTimeout(3000);const s3=await g('3s'); await p.waitForTimeout(6000);const s9=await g('9s'); await p.evaluate(()=>document.dispatchEvent(new Event('scroll'))); await p.waitForTimeout(2500); const f=await g('scrolled')
+ const d=(x,y)=>{const A=PNG.sync.read(x),B=PNG.sync.read(y);let n=0,m=0;for(let i=0;i<A.data.length;i+=4){const d=Math.max(...[0,1,2].map(k=>Math.abs(A.data[i+k]-B.data[i+k])));if(d>10)n++;m=Math.max(m,d)}return `${n} px, max ${m}`}
+ ok(a+' 3s = after a scroll',+d(s3,f).split(' ')[0]<100,d(s3,f)); ok(a+' 9s',+d(s9,f).split(' ')[0]<100,d(s9,f)); await p.context().close() } }

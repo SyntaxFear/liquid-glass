@@ -1,0 +1,2 @@
+module.exports = async ({ open }) => { let h = await open('glass-search-basic', { reduced: true }); await h.keys('Tab "n":1200 ArrowDown:300 ArrowDown:300 Tab:300 Enter:500 Shift+Tab:300 Enter:900 "zz":900 Escape:400'); await h.close()
+  h = await open('book', {}); await h.keys('Tab "02012027" "02052027" Tab*3 Tab:200 Tab "Ana" Tab*7 Enter:1500 ArrowRight*2 End:1500 Tab:300 Enter:900'); console.log(await h.log(), h.errs); await h.close() }

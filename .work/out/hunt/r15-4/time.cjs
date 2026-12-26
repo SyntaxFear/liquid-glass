@@ -1,0 +1,7 @@
+const {PNG}=require('/home/user/liquid-glass/.work/deps/axe/node_modules/pngjs')
+module.exports=async({open,ok})=>{ for(const a of (process.env.A||'P:text').split(',')){ const p=await open('Stale',{at:a,width:700,height:620,wait:2500})
+ await p.evaluate(()=>{const t0={t:0};window.log=[];addEventListener('click',()=>{t0.t=performance.now();let n=0,last=0;const f=()=>{const now=performance.now();n++;const a=!!document.querySelector('[data-glass-arrived]'),h=document.querySelector('[placeholder="Tide"]')?.closest('[data-glass-host]')?.getBoundingClientRect();const s=(a?'arrived ':'- ')+(h?[h.x,h.y,h.width].map(v=>v.toFixed(1)).join(','):'none');if(s!==last){log.push([Math.round(now-t0.t),n,s]);last=s}if(now-t0.t<9000)requestAnimationFrame(f);else log.push(['frames in 9 s',n])};f()},{capture:true,once:true})})
+ const t=Date.now();await p.getByRole('button',{name:'Open'}).click();const c=Date.now();const shots=[];while(Date.now()-c<9500){shots.push([Date.now()-c,await p.screenshot(process.env.PIC?{path:`${__dirname}/t-${shots.length}.png`}:{})]);await p.waitForTimeout(350)}
+ await p.evaluate(()=>document.dispatchEvent(new Event('scroll')));await p.waitForTimeout(2500);const f=PNG.sync.read(await p.screenshot());
+ for(const [w,s] of shots){const A=PNG.sync.read(s);let n=0;for(let i=0;i<A.data.length;i+=4)if(Math.max(...[0,1,2].map(k=>Math.abs(A.data[i+k]-f.data[i+k])))>10)n++;console.log(a,w+' ms',n+' px off')}
+ console.log(JSON.stringify((await p.evaluate(()=>log)).slice(-14))); await p.context().close() } }

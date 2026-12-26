@@ -1,0 +1,4 @@
+
+module.exports=async({open,ok})=>{for(const [w,vw,pic] of [['none',1000,1],['none',1000,0],['none',390,1],['none',320,0],['w-96',1000,0],['none:range',1000,1],['none:only',1000,0]]){const p=await open('Cal',{at:w,width:vw,height:640,wait:1200,touch:vw<500,nogl:!pic});await p.getByRole('button',{name:'Pick'}).click();await p.waitForTimeout(pic?9000:1500);
+const r=await p.evaluate(()=>{const c=document.querySelector('[data-slot=calendar]').getBoundingClientRect(),b=document.querySelector('[data-slot=popover-content]').getBoundingClientRect();return {over:+(c.right-(b.right-16)).toFixed(1),pane:Math.round(b.width),paneRight:Math.round(b.right),cal:Math.round(c.width),page:document.documentElement.scrollWidth}});
+ok(`${w} at ${vw}`,r.over<=1,JSON.stringify(r));if(pic)await p.screenshot({path:`${__dirname}/cal-${process.env.PATCH?'fix':'main'}-${w.replace(':','-')}-${vw}.png`});await p.context().close()}}

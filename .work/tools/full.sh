@@ -18,5 +18,7 @@ for p in 0 1 2 3; do PART=$p/4 node $W/tools/scroll.cjs $T; done > $O/scroll.txt
 node $W/tools/settings.cjs $T > $O/settings.txt 2>&1; say settings "$(tail -1 $O/settings.txt | cut -c1-160)"
 SLOW=1 node $W/tools/scroller.cjs $T > $O/scroller.txt 2>&1; say scroller "$(tail -1 $O/scroller.txt)"; grep '^FAIL' $O/scroller.txt | cut -c1-200
 node $W/tools/arriving.cjs $T > $O/arriving.txt 2>&1; say arriving "$(tail -1 $O/arriving.txt | cut -c1-160)"
-NEXT_TELEMETRY_DISABLED=1 bash $W/tools/install.sh $T > $O/install.txt 2>&1; say install "$(tail -1 $O/install.txt)" ) &
+# (Where the CLI's own site cannot be reached, the files are put in without it.)
+curl -sfo /dev/null -m 20 https://ui.shadcn.com/r/colors/neutral.json || export HAND=1
+NEXT_TELEMETRY_DISABLED=1 bash $W/tools/install.sh $T > $O/install.txt 2>&1; say "install${HAND:+*}" "$(tail -1 $O/install.txt)" ) &
 wait
