@@ -1513,7 +1513,7 @@ One of them is chosen, and the total below follows it.`,
         type: 'p',
         text: 'Two buttons that come near each other melt into one body, as two drops of liquid do: pull the round button towards the wide one above. Within reach the sides that face each other lean out, nearer still a bridge forms, and it thins and lets go as they part. They begin to melt once the gap between them is under 6 px, and join under half of that (`COHESION` in `engine.ts`). Joined, hold one and part of its light runs on into the other. Every button of the kit does it, Action Button and Button Group included; a card, a menu or a lens never melts.',
       },
-            { type: 'note', text: 'Speed: the kit has two, Default and Quick. Quick plays Emil Kowalski\'s timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo(\'quick\')`; the prop wins over the page. Nothing extra to install.' },
+            { type: 'note', text: 'Speed: the kit has two, Default and Quick. Quick plays Emil Kowalski\'s timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo(\'quick\')` from `@/components/liquid-glass/engine`; the prop wins over the page. Nothing extra to install.' },
       h('A button on glass: GlassSoftButton'),
       {
         type: 'p',
@@ -1743,10 +1743,14 @@ const [view, setView] = useState('week')
         type: 'p',
         text: 'When the selection changes, the highlight leaves its option, becomes clear glass that bends the labels it passes, and settles as a flat pill again. Press and hold, and the glass opens where the press lands: on the selected option the lens opens in place; on another, glass grows out of the press while the highlight fades, and settles there when you let go. Drag it and release to choose.',
       },
+      {
+        type: 'p',
+        text: 'On a phone the names give way inside their track. In a CSS grid of your own give the tabs `className="min-w-0"`, or the grid `grid-cols-1`: a grid is otherwise as wide as what is in it.',
+      },
       h('Your own markup'),
       {
         type: 'p',
-        text: 'Already have tabs (Radix Tabs, your own radio group)? Put the lens on them with `GlassLens`, which ships with GlassTabs:',
+        text: 'Already have tabs (Radix Tabs, your own radio group)? Put the lens on them with `GlassLens`, which ships with GlassTabs (`import { GlassLens } from \'@/components/liquid-glass/glass-lens\'`):',
       },
       {
         type: 'list',
@@ -5340,7 +5344,7 @@ const [volume, setVolume] = useState(60)
           { name: 'name', type: 'string', description: 'Submits the value under this name with the form around it.' },
           { name: 'showValue', type: 'boolean', default: 'true', description: 'Shows the value next to the label. Its digits roll to the new value on drums (GlassCounter, in `glass-counter.tsx`), the way the value went.' },
           { name: 'size', type: "'sm' | 'md' | 'lg' | 'xl'", default: "'md'", description: 'Track height 8, 12, 18 or 26 px; the glass scales with it. It is as wide as its container, up to 448 px.' },
-          { name: 'startIcon / endIcon', type: "IconName | 'none'", default: "'none'", description: 'Icons at either end of the track.' },
+          { name: 'startIcon / endIcon', type: "IconName | 'none'", default: "'none'", description: 'Icons at either end of the track: `sun`, `moon`, `plus`, `minus`, `check`, `close`, `search`, `arrow-right`, `chevron-down`, `settings`, `bell`, `volume`, `sparkle`.' },
           { name: 'color', type: 'string', default: "'#3291FF'", description: 'The filled part of the track: a hex, `rgb()` or named colour, not a CSS variable.' },
           { name: 'theme', type: "'light' | 'dark'", description: 'Overrides the page theme for this slider.' },
           { name: 'restFrost', type: 'number', default: '1', description: 'The thumb at rest: 1 = a white pill, 0 = clear glass. Held, it is always clear glass.' },
@@ -6640,7 +6644,7 @@ const popup = useGlassPopup()
           'The surface takes its corners from the content\'s own `rounded-*` class; leave about 12 px between it and the control for the neck.',
         ],
       },
-            { type: 'note', text: 'Speed: the preview above has a Default / Quick switch. Quick plays Emil Kowalski\'s timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo(\'quick\')`; the prop wins over the page. Nothing extra to install.' },
+            { type: 'note', text: 'Speed: the preview above has a Default / Quick switch. Quick plays Emil Kowalski\'s timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo(\'quick\')` from `@/components/liquid-glass/engine`; the prop wins over the page. Nothing extra to install.' },
       h('API reference'),
       {
         type: 'props',
@@ -7402,7 +7406,7 @@ const [cards, setCards] = useState([
         type: 'p',
         text: '`orientation="vertical"` stacks the items; the separators turn with them and the body takes corners that sit concentric with its items. For icon-only items, add `px-0!` to keep them square and give each an `aria-label`.',
       },
-            { type: 'note', text: 'Speed: the preview above has a Default / Quick switch. Quick plays Emil Kowalski\'s timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo(\'quick\')`; the prop wins over the page. Nothing extra to install.' },
+            { type: 'note', text: 'Speed: the preview above has a Default / Quick switch. Quick plays Emil Kowalski\'s timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo(\'quick\')` from `@/components/liquid-glass/engine`; the prop wins over the page. Nothing extra to install.' },
       h('API reference'),
       {
         type: 'props',
@@ -8183,7 +8187,7 @@ const [align, setAlign] = useState<string | null>('left')
 </GlassDropdownMenu>`,
       },
       { type: 'demo', id: 'glass-dropdown-menu-group', title: 'The three dots of a toolbar' },
-            { type: 'note', text: 'Speed: the preview above has a Default / Quick switch. Quick plays Emil Kowalski\'s timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo(\'quick\')`; the prop wins over the page. Nothing extra to install.' },
+            { type: 'note', text: 'Speed: the preview above has a Default / Quick switch. Quick plays Emil Kowalski\'s timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo(\'quick\')` from `@/components/liquid-glass/engine`; the prop wins over the page. Nothing extra to install.' },
       {
         type: 'p',
         text: 'A dialog, a sheet or anything else that an item opens stands beside the menu in your code, not in it: the menu closes with the press and takes what it holds along. Keep `open` yourself, set it in `onSelect`, and write the `GlassDialog` after `</GlassDropdownMenu>`.',
@@ -8302,7 +8306,7 @@ const popup = useGlassPopup({ opening: 'morph' })
           'The surface takes its corners from the content\'s own `rounded-*` class.',
         ],
       },
-            { type: 'note', text: 'Speed: the preview above has a Default / Quick switch. Quick plays Emil Kowalski\'s timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo(\'quick\')`; the prop wins over the page. Nothing extra to install.' },
+            { type: 'note', text: 'Speed: the preview above has a Default / Quick switch. Quick plays Emil Kowalski\'s timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo(\'quick\')` from `@/components/liquid-glass/engine`; the prop wins over the page. Nothing extra to install.' },
       h('API reference'),
       {
         type: 'props',
@@ -8445,7 +8449,7 @@ const popup = useGlassPopup({ opening: 'morph' })
         type: 'p',
         text: 'Menu is built on `GlassPopup`: `useGlassPopup({ opening: \'grow\' })` gives any control that opens a surface the same motion, with `GlassPopupAnchor` as the control\'s first child and `GlassPopupSurface` as the content\'s. Wrap the content\'s children in an element with `data-glass-list`. The numbers (the spring, which side leads, when the label goes and the content shows) are `MENU` in `engine.ts`.',
       },
-            { type: 'note', text: 'Speed: the preview above has a Default / Quick switch. Quick plays Emil Kowalski\'s timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo(\'quick\')`; the prop wins over the page. Nothing extra to install.' },
+            { type: 'note', text: 'Speed: the preview above has a Default / Quick switch. Quick plays Emil Kowalski\'s timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo(\'quick\')` from `@/components/liquid-glass/engine`; the prop wins over the page. Nothing extra to install.' },
       {
         type: 'p',
         text: 'A dialog, a sheet or anything else that an item opens stands beside the menu in your code, not in it: the menu closes with the press and takes what it holds along. Keep `open` yourself, set it in `onSelect`, and write the `GlassDialog` after `</GlassMenu>`.',
@@ -9119,7 +9123,7 @@ import { GlassTooltip, GlassTooltipContent, GlassTooltipShortcut, GlassTooltipTr
   },
 ]`,
       },
-            { type: 'note', text: 'Speed: the preview above has a Default / Quick switch. Quick plays Emil Kowalski\'s timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo(\'quick\')`; the prop wins over the page. Nothing extra to install.' },
+            { type: 'note', text: 'Speed: the preview above has a Default / Quick switch. Quick plays Emil Kowalski\'s timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo(\'quick\')` from `@/components/liquid-glass/engine`; the prop wins over the page. Nothing extra to install.' },
       h('API reference'),
       {
         type: 'props',
@@ -11323,7 +11327,7 @@ async function remove() {
         type: 'p',
         text: 'Closed content leaves the page. `keepMounted` keeps it in the HTML, hidden, so a crawler that runs no script still reads it; `hiddenUntilFound` also lets the browser\'s find in page match its text, and the item opens when it does. Set either on `GlassAccordion` for every item, or on one `GlassAccordionContent`.',
       },
-            { type: 'note', text: 'Speed: the preview above has a Default / Quick switch. Quick plays Emil Kowalski\'s timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo(\'quick\')`; the prop wins over the page. Nothing extra to install.' },
+            { type: 'note', text: 'Speed: the preview above has a Default / Quick switch. Quick plays Emil Kowalski\'s timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo(\'quick\')` from `@/components/liquid-glass/engine`; the prop wins over the page. Nothing extra to install.' },
       h('API reference'),
       {
         type: 'props',
@@ -12116,7 +12120,7 @@ import { GlassMessageScroller } from '@/components/liquid-glass/glass-message-sc
       {
         type: 'list',
         items: [
-          'The row is a button with `aria-expanded` that points to what it shows: Enter and Space open it. It is 44 px tall, enough for a finger.',
+          'The row is a button with `aria-expanded` that points to what it shows: Enter and Space open it. It is 44 px tall on a phone, enough for a finger, and 40 on a wider screen.',
           'What is put away cannot be reached with Tab. If the focus was in it, it goes back to the row.',
           'A screen reader reads all of a text in `GlassReadMore`, cut or not.',
           'With reduced motion it is there at once and only fades. It has no glass, so without WebGL2 it is the same.',
@@ -13400,6 +13404,16 @@ const EVERY_RELEASE: Release[] = [
     date: '2026-12-25',
     title: 'What you drag in a panel moves alone, and turning a phone keeps your place.',
     changes: [
+      {
+        kind: 'fixed',
+        page: 'prompt-input',
+        text: 'A command with `onSelect` runs once. It ran twice, so one that turns something on turned it off again.',
+      },
+      {
+        kind: 'fixed',
+        page: 'rich-text-editor',
+        text: '`required` is not met by a list or a heading with no word in it.',
+      },
       {
         kind: 'fixed',
         page: 'dialog',
