@@ -2776,7 +2776,7 @@ const steps = [
       },
       {
         type: 'p',
-        text: 'A chip is what you give it: `pressed`, `defaultPressed` or `onPressedChange` make it a button that stays down, `onRemove` gives it a button that takes it away, and with none of them it only marks. The check draws in over 250 ms, as Checkbox\'s does, in the room the word leaves it, or in the place of the dot or the icon.',
+        text: 'A chip is what you give it: `pressed`, `defaultPressed` or `onPressedChange` make it a button that stays down, `onClick` alone a plain button, `onRemove` gives it a button that takes it away, and with none of them it only marks. The check draws in over 250 ms, as Checkbox\'s does, in the room the word leaves it, or in the place of the dot or the icon.',
       },
       h('Examples'),
       { type: 'demo', id: 'glass-chip-removable', title: 'Taken away' },
@@ -2965,7 +2965,7 @@ import { GlassAvatarGroup } from '@/components/liquid-glass/glass-avatar-group'
         rows: [
           { name: 'children', type: 'GlassAvatar[]', description: 'The avatars, or links of yours around one, each with an `aria-label`. The name shown is the avatar\'s `name`, or that label.' },
           { name: 'max', type: 'number', description: 'How many are shown; the rest are a number after them. By default all.' },
-          { name: 'total', type: 'number', description: 'How many there are in all, where you hand over only the first few.' },
+          { name: 'total', type: 'number', description: 'How many there are in all, where you hand over only the first few. Over 99 that are not shown, the number is `99+`.' },
           { name: 'size', type: '\'xs\' | \'sm\' | \'md\' | \'lg\' | \'xl\' | \'2xl\'', default: '\'md\'', description: 'The size of them all, as Avatar\'s.' },
           { name: 'shape', type: '\'circle\' | \'rounded\'', default: '\'circle\'', description: 'The shape of them all.' },
           { name: 'spread', type: 'boolean', default: 'true', description: 'The row spreads apart under the pointer and the keyboard.' },
@@ -3174,6 +3174,7 @@ import { GlassScrollArea } from '@/components/liquid-glass/glass-scroll-area'
           { name: 'adaptive', type: 'boolean', default: 'true', description: '`frosted` and `clear`: the glass answers what is behind it, so your text stays readable.' },
           { name: 'tint', type: 'number', default: '0.85 / 0.62', description: '`liquid` only: how much tint covers the backdrop (0–1): white on a light page (0.85), a dark grey on a dark one (0.62). Yours applies to both.' },
           { name: 'blur', type: 'number', default: '3', description: '`liquid` only: how much the backdrop is frosted, in px like CSS `blur()`. `0` shows it sharp.' },
+          { name: 'optics', type: 'GlassOptics', description: '`liquid` only: the fine-tuning of the glass, such as its bend and its rim.' },
           { name: 'live', type: 'boolean', default: 'false', description: 'Repaint the backdrop every frame, for content that moves behind the card.' },
           { name: 'slack', type: 'number | { x?, y?, fixedWidth? }', default: '0', description: 'For a card that moves over a page that stands still: how much wider than itself, in px, it pictures the page, so it reads from one picture as it goes.' },
           { name: 'className', type: 'string', description: 'Size, padding, corners (`rounded-*`) and, for tinted glass, colour (`bg-*`).' },
