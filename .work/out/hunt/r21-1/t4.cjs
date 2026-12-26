@@ -1,0 +1,17 @@
+module.exports = async ({ open, ok }) => {
+  const L = (...a) => console.log(...a), w = (p, ms = 400) => p.waitForTimeout(ms)
+  const act = (p) => p.evaluate(() => { const a = document.activeElement; return (a.getAttribute('aria-label') || a.textContent || a.tagName).trim().slice(0, 40) })
+  const boxes = (p, sel) => p.$$eval(sel, (els) => els.filter((e) => e.offsetWidth).map((e) => `${(e.getAttribute('aria-label') || e.textContent || '').trim().slice(0, 18)}:${e.offsetWidth}x${e.offsetHeight}`))
+  let p = await open('glass-toolbar-basic', { nogl: true })
+  L('tb', await boxes(p, '[role=toolbar],[role=toolbar] button'))
+  await p.focus('[aria-label=Bold]'); const s = []; for (const k of ['ArrowRight', 'ArrowRight', 'ArrowRight', 'End', 'ArrowRight', 'ArrowRight']) { await p.keyboard.press(k); s.push(await act(p)) } L(s.join(' > ')); await p.keyboard.press('Tab'); L('tab', await act(p)); await p.keyboard.press('Shift+Tab'); L('back', await act(p))
+  await p.hover('[aria-label=Bold]'); await w(p, 1200); L('tip', await p.$$eval('[role=tooltip]', (e) => e.map((x) => x.textContent)))
+  await p.focus('[aria-label="Picture"]'); await p.setViewportSize({ width: 390, height: 760 }); await w(p, 600); L('390', await boxes(p, '[role=toolbar] button'), 'focus', await act(p)); await p.setViewportSize({ width: 900, height: 760 }); await w(p, 600); L('900 focus', await act(p))
+  await p.setViewportSize({ width: 390, height: 760 }); await w(p, 600); await p.click('[data-toolbar-more]'); await w(p, 600); L('menu', await p.$$eval('[role=menu] [role^=menuitem]', (e) => e.map((x) => x.getAttribute('role') + ' ' + x.textContent + ' ' + x.getAttribute('aria-checked')))); await p.close()
+  p = await open('glass-toolbar-vertical', { nogl: true }); L('v', await boxes(p, '[role=toolbar] button')); await p.focus('[aria-label=Colour]'); await p.keyboard.press('Enter'); await w(p, 600); const m = await p.locator('[role=menu]').boundingBox(), t = await p.locator('[role=toolbar]').boundingBox(); L('beside', m.x > t.x + t.width, await act(p)); await p.close()
+  p = await open('glass-action-bar-basic', { nogl: true }); L('ab', await boxes(p, '[role=toolbar],[role=toolbar] button'), await p.getAttribute('[role=toolbar]', 'aria-label'), await p.$$eval('[role=status]', (e) => e.map((x) => x.textContent)))
+  await p.locator('input[type=checkbox]').first().focus(); await p.keyboard.press('Space'); await w(p, 400); L('three', await p.getAttribute('[role=toolbar]', 'aria-label')); await p.keyboard.press('Escape'); await w(p, 500); L('esc', await p.locator('[role=toolbar]').count(), await act(p)); await p.keyboard.press('Space'); await w(p, 600); L('back', await p.locator('[role=toolbar]').count())
+  await p.keyboard.press('Tab'); await p.focus('[aria-label="Clear the selection"]'); await p.keyboard.press('Enter'); await w(p, 500); L('cleared', await act(p), await p.evaluate(() => document.activeElement.tagName)); await p.close()
+  p = await open('glass-action-bar-photos', { nogl: true, phone: true }); L('phone', await boxes(p, '[role=toolbar] button')); await p.close()
+  p = await open('glass-action-bar-changes', { nogl: true }); L('chg', await boxes(p, '[role=toolbar],[role=toolbar] button')); await p.keyboard.press('Escape'); await w(p); L(await p.locator('[role=toolbar]').count()); await p.close()
+}

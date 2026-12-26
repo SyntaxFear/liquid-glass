@@ -1,0 +1,31 @@
+const O=__dirname+'/'
+module.exports = async ({ open, ok }) => {
+  let p = await open('probe-dt', { nogl: true })
+  const st = () => p.evaluate(() => ({ log: document.querySelector('#log').textContent, act: document.querySelector('#act')?.textContent, rows: [...document.querySelectorAll('tbody tr')].map((r) => r.textContent.slice(0, 7)).join(), cur: document.querySelector('[aria-current=page]')?.textContent, ticked: document.querySelectorAll('tbody [role=checkbox][aria-checked=true], tbody input:checked').length, foot: document.querySelector('[data-stage]').innerText.replace(/\n/g,'|').slice(-160) }))
+  const say = async (n) => { await p.waitForTimeout(500); console.log(n, JSON.stringify(await st())) }
+  const page = (n) => p.locator('nav a, nav button').filter({ hasText: new RegExp(`^${n}$`) }).first().click()
+  const tick = (i) => p.locator('tbody [role=checkbox], tbody input[type=checkbox]').nth(i).click({ force: true })
+  await page(4); await say('page4')
+  await tick(0); await tick(1); await say('ticked r15 r16')
+  await p.click('#kb'); await say('only b (6 rows, 2 pages)')
+  await p.click('#k'); await say('all again')
+  await p.click('#ka'); await say('only a')
+  await p.click('#k'); await say('all again')
+  await p.click('#kb'); await tick(0); await say('only b, ticked one')
+  await p.click('#k'); await say('all again, after a tick')
+  await p.locator('[data-stage] input:not([type=checkbox])').first().fill('Row 2'); await say('own filter')
+  await p.locator('#act').click(); await say('clear under own filter')
+  p = await open('probe-stack', { phone: true, nogl: true }); await p.screenshot({ path: O + 'stack.png' })
+  p = await open('glass-data-table-ask', { height: 640 }); 
+  await tick2(p, 0); await tick2(p, 2); await p.waitForTimeout(900); await p.screenshot({ path: O + 'ask1.png' })
+  await p.getByRole('button', { name: 'Delete' }).click(); await p.waitForTimeout(900); await p.screenshot({ path: O + 'ask2.png' })
+  console.log('focus', await p.evaluate(() => document.activeElement.textContent))
+  await p.getByRole('alertdialog').getByRole('button', { name: 'Cancel' }).click(); await p.waitForTimeout(700)
+  ok('kept after Cancel', /2/.test(await p.locator('[data-stage]').innerText().then((t) => t.match(/\d+ selected/)?.[0] ?? '')), await p.evaluate(() => document.activeElement.outerHTML.slice(0, 120)))
+  await p.getByRole('button', { name: 'Delete' }).click(); await p.waitForTimeout(700)
+  await p.getByRole('alertdialog').getByRole('button', { name: 'Delete' }).click(); await p.waitForTimeout(1200)
+  console.log((await p.locator('[data-stage]').innerText()).replace(/\n/g, '|').slice(-200)); console.log('focus', await p.evaluate(() => document.activeElement.outerHTML.slice(0, 200)))
+  await p.getByRole('tab', { name: 'Late' }).or(p.getByRole('radio', { name: 'Late' })).or(p.getByRole('button', { name: 'Late' })).first().click(); await p.waitForTimeout(700); await p.screenshot({ path: O + 'ask3.png' })
+  p = await open('glass-data-table-ask', { phone: true, theme: 'dark' }); await p.locator('tbody [role=checkbox], tbody input[type=checkbox]').first().tap({ force: true }); await p.waitForTimeout(900); await p.screenshot({ path: O + 'ask4.png' })
+}
+const tick2 = (p, i) => p.locator('tbody [role=checkbox], tbody input[type=checkbox]').nth(i).click({ force: true })
