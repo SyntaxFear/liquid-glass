@@ -108,7 +108,7 @@ import { GlassSlideToConfirm } from '@/components/liquid-glass/glass-slide-to-co
 ## The flow
 
 - **Idle.** The thumb rests at the start as clear glass; the instruction is written in the track, dim, and a band of light keeps crossing it (`shimmer`).
-- **Drag.** The thumb turns to clear glass and bends the fill and the label it passes; its chevron stays in place, in the fill's text colour. It stays round while held, and speed stretches it along its travel. The fill trails a moment behind, joined to the thumb by a bridge that thins as they pull apart, and the track and the fill swell around the thumb like a membrane. Pushed against the start the wall gives a little, and the thumb stays round there.
+- **Drag.** Held, the thumb's glass clears further and bends the fill and the label it passes; its chevron stays in place, in the fill's text colour. It stays round while held, and speed stretches it along its travel. The fill trails a moment behind, joined to the thumb by a bridge that thins as they pull apart, and the track and the fill swell around the thumb like a membrane. Pushed against the start the wall gives a little, and the thumb stays round there.
 - **Let go early.** Below `threshold` the thumb springs back, unless it was flicked past half the way, which confirms too; the fill's tail follows and is absorbed after it.
 - **The end.** A thumb carried to the end confirms there, without waiting for the finger to lift.
 - **Pending.** Past the threshold the thumb lands at the end, the track draws in to a ring around it and `pendingLabel` appears beside it while a spinner takes the chevron's place, until the promise from `onConfirm` settles.

@@ -130,7 +130,7 @@ This example also uses Form:
 npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/form.json
 ```
 
-`validate` looks at a word before it is taken and returns what is wrong with it, or nothing. A word that is refused stays in the field, which shakes and holds the form back until it is put right or taken out; `<GlassFieldError match="customError">` is the message, and without one the browser shows yours. At `max` the field takes no more letters and says so in the words of `maxLabel`.
+`validate` looks at a word before it is taken and returns what is wrong with it, or nothing. A word that is refused stays in the field, which shakes and holds the form back until it is put right or taken out; `<GlassFieldError match="customError">` is the message. An empty `<GlassFieldError />` shows the words `validate` returned, and without either the browser does. At `max` the field takes no more letters and says so in the words of `maxLabel`.
 
 ### Suggestions
 

@@ -77,7 +77,7 @@ export default function Demo() {
 | `value` | `number` | `50` | Current value. |
 | `onChange` | `(value: number) => void` | — | Called with the new value. Keep it and hand it back: what you do not take is not shown. |
 | `min / max / step` | `number` | `0 / 100 / 1` | The range and its step. |
-| `label` | `string` | — | Label above the track. Without one, name the slider with `ariaLabel`; `null` leaves the name to the GlassField around it. |
+| `label` | `string` | — | Label above the track. Without one the GlassField around it names the slider; outside a field use `ariaLabel`. |
 | `ariaLabel` | `string` | — | Its name for a screen reader where no label is shown. |
 | `disabled` | `boolean` | `false` | It cannot be moved, and is dimmed. A disabled Field or fieldset does it too. |
 | `name` | `string` | — | Submits the value under this name with the form around it. |

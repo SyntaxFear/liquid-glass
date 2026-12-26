@@ -158,7 +158,7 @@ export default function Demo() {
 | `disabled` | `boolean` | `false` | No item can be pressed. The arrow keys still reach them. |
 | `loop` | `boolean` | `true` | Whether the arrow keys go on from the last item to the first. |
 | `surface` | `'hybrid' \| 'liquid' \| 'frosted'` | `'hybrid'` | Which glass the body is. Without it, the nearest `GlassSurfaceProvider` decides. |
-| `tint` | `number` | — | How much tint covers what lies behind (0–1). |
+| `tint` | `number` | — | How much tint covers what lies behind (0–1). Giving it makes the glass `liquid`; `hybrid` and `frosted` do not take it. |
 | `tempo` | `'default' \| 'quick'` | `'default'` | `quick`: an icon changes in 250 ms. Left out: the page's tempo. |
 | `controller` | `ToggleGroupController` | — | Presses items from anywhere; made with `createToggleGroupController()`. |
 | `className` | `string` | — | On the body: its place, or corners of your own. |
@@ -167,7 +167,7 @@ export default function Demo() {
 | `GlassToggleGroupItem pressedIcon` | `ReactNode` | `icon` | The icon while it is pressed. |
 | `GlassToggleGroupItem disabled` | `boolean` | `false` | It cannot be pressed. |
 | `GlassToggleGroup bare` | `boolean` | `false` | No glass of its own, for a group that lies in another body of glass (a Toolbar). |
-| `GlassToggleGroupItem pressed` | `boolean` | — | Whether it is on, where your own code keeps each item's state instead of the group's `value`. |
+| `GlassToggleGroupItem pressed` | `boolean` | — | Only for an item that stands by itself, outside a group: whether it is on. In a group its `value` decides, and this does nothing. |
 
 ## Accessibility
 
