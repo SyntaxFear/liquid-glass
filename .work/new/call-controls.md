@@ -14,7 +14,7 @@ Toolbar is for the tools of an editor and folds; these are the few big discs of 
 | --- | --- |
 | what is on or off | GlassToggle, an icon alone, with its flood |
 | leave, decline, answer | GlassButton, tinted in the kit's red and green (`PICKED_RED`, `PICKED_GREEN`) |
-| their names | GlassTooltip, or words under them (`showLabels`) |
+| their names | GlassTooltip, or words under them (`showLabels`), on the frost of the time |
 | while Answer waits | GlassSpinner in the disc |
 | the time over them | GlassMarker's frosted pill, the clock of Audio Player |
 | the arrow keys | `useRoving` |
@@ -148,6 +148,7 @@ export { GlassCallAction, GlassCallControl, GlassCallControls, type GlassCallAct
 - Open and close: in a Dialog Escape reaches it; the tooltip opens on focus.
 - Where it stands: by machine in nine places; 320 and 500 px, where the discs wrap.
 - Glass and theme: by machine, light and dark, with and without WebGL2; the demo over a picture.
+- Over a film: the names are read over a dark one on a light page and the other way round; a press beside the discs is the film's.
 - Motion: with reduced motion the ring does not grow.
 - React and the server: by machine; a parent that draws itself again 25 times a second.
 ## results

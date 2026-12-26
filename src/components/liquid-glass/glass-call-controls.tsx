@@ -142,14 +142,15 @@ export function GlassCallControls({ children, startedAt, status, size = 'lg', sh
   const clock = useGlassClock(locale)
   const says = status || seconds !== null
   return (
-    <div className={`flex min-w-0 flex-col items-center gap-4 ${noWider(className)} ${className}`} {...rest}>
+    // (The film beside the discs can still be pressed.)
+    <div className={`pointer-events-none flex min-w-0 flex-col items-center gap-4 ${noWider(className)} ${className}`} {...rest}>
       {(says || startedAt != null) && (
         <p role={status ? 'status' : 'timer'} className={`max-w-full truncate px-3 text-[13px] leading-[26px] font-medium tabular-nums ${FROST_PILL} ${INK} ${says ? '' : 'invisible'}`}>
           {status || clock.show(seconds ?? 0)}
         </p>
       )}
       <Row.Provider value={{ size, showLabels }}>
-        <div ref={row} role="toolbar" aria-label={label} className={`flex max-w-full flex-wrap items-start justify-center ${showLabels ? 'gap-x-4 gap-y-5' : 'gap-3'}`}>
+        <div ref={row} role="toolbar" aria-label={label} className={`flex max-w-full flex-wrap items-start justify-center *:pointer-events-auto ${showLabels ? 'gap-x-4 gap-y-5' : 'gap-3'}`}>
           {children}
         </div>
       </Row.Provider>
@@ -157,12 +158,15 @@ export function GlassCallControls({ children, startedAt, status, size = 'lg', sh
   )
 }
 
+/** What a name lies on: it may be over any film. (Two lines have no round ends.) */
+const NAME = FROST_PILL.replace('rounded-full', 'rounded-[10px]')
+
 /** A disc, with its name under it or in a tooltip. */
 function Disc({ label, children, level }: { label: string; children: ReactElement; level?: number }) {
   const { showLabels } = useContext(Row)
   const loud = Math.min(1, Math.max(0, level || 0))
   return (
-    <span className={`group/call flex flex-col items-center gap-1.5 ${showLabels ? 'w-16' : ''}`}>
+    <span className={`group/call flex flex-col items-center gap-1.5 ${showLabels ? 'w-20' : ''}`}>
       <span className="relative inline-flex">
         {children}
         {level !== undefined && (
@@ -176,7 +180,7 @@ function Disc({ label, children, level }: { label: string; children: ReactElemen
       </span>
       {showLabels && (
         // (The disc has the same name: it is read once.)
-        <span aria-hidden className={`w-full text-center text-xs font-medium wrap-break-word ${INK}`}>
+        <span aria-hidden className={`max-w-full px-1.5 py-0.5 text-center text-xs font-medium wrap-break-word ${NAME} ${INK}`}>
           {label}
         </span>
       )}

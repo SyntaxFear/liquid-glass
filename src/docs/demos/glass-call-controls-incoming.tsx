@@ -16,14 +16,15 @@ export default function Demo() {
       </div>
       {typeof call === 'object' ? (
         <GlassCallControls key="call" showLabels size="xl" startedAt={call.began}>
-          <GlassCallControl kind="microphone" />
+          {/* (The button that was pressed has gone: the focus goes on from here.) */}
+          <GlassCallControl kind="microphone" autoFocus />
           <GlassCallControl kind="speaker" />
           <GlassCallAction kind="leave" onAction={() => setCall('over')} />
         </GlassCallControls>
       ) : (
         <GlassCallControls key="rings" showLabels size="xl" status={call === 'rings' ? 'Is calling…' : 'Call ended'}>
           {call === 'rings' && <GlassCallAction kind="decline" onAction={() => setCall('over')} />}
-          <GlassCallAction kind="answer" label={call === 'rings' ? 'Answer' : 'Call back'} onAction={connect} />
+          <GlassCallAction key={String(call)} autoFocus={call === 'over'} kind="answer" label={call === 'rings' ? 'Answer' : 'Call back'} onAction={connect} />
         </GlassCallControls>
       )}
     </div>

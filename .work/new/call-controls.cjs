@@ -28,6 +28,11 @@ module.exports = async ({ open, ok, settle }) => {
     for (const width of [320, 500]) for (const s of ['Many', 'Long']) { const n = await open(`call-controls/${s}`, { nogl: true, width }); ok(`${s} at ${width} px: the page is no wider`, await n.evaluate(() => document.scrollingElement.scrollWidth <= innerWidth)); await n.done() }
     const g = await open('call-controls/Again', { nogl: true }); await settle(g, 300); const x = await g.evaluate(async () => { const e = [...document.querySelectorAll('[data-place] :is(button,svg)')], seen = new Set(); for (let i = 0; i < 20; i++) { seen.add(e.map((x) => Math.round(x.getBoundingClientRect().y * 10) + '/' + Math.round(x.getBoundingClientRect().x * 10)).join()); await new Promise((r) => setTimeout(r, 25)) } return [seen.size, e.filter((x) => !x.isConnected).length] }); ok('a parent that draws itself again moves nothing', x[0] === 1 && x[1] === 0, x); await g.done()
   }
-  const jobs = [press, waits, keys, looks]
+  const over = async () => {
+    const p = await open('call-controls/Over', { nogl: true }); const box = await p.locator('[aria-label=Film]').boundingBox(); await p.mouse.click(box.x + 12, box.y + box.height - 60); ok('beside the discs the film is pressed', (await says(p)) === 'film', await says(p)); await B(p, 'Mute').click(); ok('and a disc is a disc', (await on(p, 'Mute')) === 'true')
+    for (const theme of ['light', 'dark']) { const q = await open('call-controls/Over', { nogl: true, theme }); const n = await q.evaluate(() => { const c = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), rgb = (v, under) => { c.fillStyle = under; c.fillRect(0, 0, 1, 1); c.fillStyle = v; c.fillRect(0, 0, 1, 1); return [...c.getImageData(0, 0, 1, 1).data].slice(0, 3) }, lum = (a) => a.map((v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0); const e = [...document.querySelectorAll('[role=toolbar] span[aria-hidden]')].find((x) => x.textContent === 'Mute' && !x.closest('button')), s = getComputedStyle(e), film = getComputedStyle(document.querySelector('[aria-label=Film]')).backgroundColor, g = rgb(s.backgroundColor, film), t = rgb(s.color, `rgb(${g})`), [a, b] = [lum(g), lum(t)].sort((x, y) => y - x); return (a + 0.05) / (b + 0.05) }); ok(`${theme}: a name is read over any film`, n >= 4.5, n); await q.done() }
+    await p.done()
+  }
+  const jobs = [over, press, waits, keys, looks]
   await Promise.all([0, 1].map(async () => { for (let j; (j = jobs.shift()); ) await j() }))
 }
