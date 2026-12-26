@@ -13441,7 +13441,7 @@ const EVERY_RELEASE: Release[] = [
   {
     version: '4.30.9',
     date: '2026-12-26',
-    title: 'The licence comes along with every component.',
+    title: 'Every component and its page, checked once more.',
     changes: [
       {
         kind: 'fixed',
