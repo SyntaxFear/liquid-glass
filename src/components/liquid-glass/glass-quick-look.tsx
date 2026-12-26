@@ -25,15 +25,16 @@
 // WebGL2 it is a plain frosted pane. COPY VERBATIM. MIT, see LICENSE.
 
 import { createDialogController, DialogClose, DialogDescription } from '@ui-sdk/react/dialog'
-import { cloneElement, createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ButtonHTMLAttributes, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
+import { cloneElement, createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ButtonHTMLAttributes, type KeyboardEvent, type MouseEvent, type ReactNode, type Ref } from 'react'
 
 import { GlassImage } from './glass-aspect-ratio'
 import { GlassAudioPlayer } from './glass-audio-player'
 import { GlassCodeBlock } from './glass-code-block'
+import { usePageLocale } from './glass-dates'
 import { GlassDialog, GlassDialogContent, GlassDialogTitle, type GlassDialogContentProps, type GlassDialogProps } from './glass-dialog'
 import { GlassEmptyState, GlassEmptyStateAction } from './glass-empty-state'
 import { fileEnding, fileKind, formatFileSize, GlassFileName, GlassFileThumb, useFileUrl, type GlassFileKind } from './glass-file'
-import { FOCUS_INSIDE, Glyph, onlyChild, PRESS, QUIET_ON_GLASS, softButton, usePageBody, useWritten } from './glass-parts'
+import { FOCUS_INSIDE, Glyph, onlyChild, PRESS, QUIET_ON_GLASS, softButton, usePageBody } from './glass-parts'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 import { GlassSoftButton } from './glass-soft-button'
 import { GlassSpinner } from './glass-spinner'
@@ -99,7 +100,7 @@ export type GlassQuickLookProps = {
   actions?: ReactNode | ((file: File | GlassQuickLookFile, index: number) => ReactNode)
   /** Its words, in the page's language; the ones you leave out are English. */
   labels?: Partial<GlassQuickLookLabels>
-  /** The language the sizes and the times are written in. Default: the browser's. */
+  /** The language the sizes and the times are written in. Default: the page's. */
   locale?: string
   /** Your page, with a GlassQuickLookItem for each file. */
   children?: ReactNode
@@ -116,6 +117,8 @@ export type GlassQuickLookItemProps = {
   /** Put it on the single child element, a button of yours. Default false. */
   asChild?: boolean
   className?: string
+  /** The button. */
+  ref?: Ref<HTMLButtonElement>
 } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'className'>
 
 // ── What a file is ──────────────────────────────────────────────────────────
@@ -146,8 +149,14 @@ const viewOf = (file: Any): View => {
   return kind === 'image' || kind === 'video' || kind === 'audio' || kind === 'code' ? kind : 'none'
 }
 const isSame = (a?: Any, b?: Any) => a === b || (!!a && !!b && !isBlob(a) && !isBlob(b) && a.name === b.name && a.src === b.src)
-const detailsOf = (file: Any, locale: string | undefined, sized: boolean) =>
-  ('description' in file && file.description) || [fileEnding(file.name).toUpperCase(), sized && file.size !== undefined && formatFileSize(file.size, locale)].filter(Boolean).join(' · ')
+/** Where a file stands now. One whose address has come, or is another, is known by its name, where that is the only one of it. */
+const whereIs = (file: Any | undefined, files: readonly Any[]) => {
+  const at = files.findIndex((one) => isSame(file, one))
+  if (at >= 0 || !file) return at
+  const named = files.flatMap((one, i) => (one.name === file.name ? i : []))
+  return named.length === 1 ? named[0] : -1
+}
+const detailsOf = (file: Any, locale?: string) => ('description' in file && file.description) || [fileEnding(file.name).toUpperCase(), file.size !== undefined && formatFileSize(file.size, locale)].filter(Boolean).join(' · ')
 
 // ── The views ───────────────────────────────────────────────────────────────
 
@@ -214,10 +223,19 @@ function TextView({ file, source, words }: ViewProps & { source: string | Blob }
   }, [source])
   if (!got) return <GlassSpinner label={words.loading} className="m-auto" />
   if (got === 'failed') return <Nothing file={file} words={words} says={words.error} />
-  const code = fileKind(file) === 'code'
   return (
     <div className="flex size-full min-h-0 flex-col">
-      <GlassCodeBlock variant="bare" copy={false} wrap={!code} lineNumbers={code} code={got.text} lang={code ? fileEnding(file.name) : 'text'} label={file.name} className="min-h-0 flex-1" />
+      {fileKind(file) === 'code' ? (
+        <GlassCodeBlock variant="bare" copy={false} lineNumbers code={got.text} lang={fileEnding(file.name)} label={file.name} className="min-h-0 flex-1" />
+      ) : (
+        <div className="relative flex min-h-0 flex-1">
+          {/* (Each line runs the way of its own letters, whichever way the page does.) */}
+          <pre tabIndex={0} role="region" aria-label={file.name} className={`min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain rounded-[inherit] px-4 py-3 text-start font-mono text-[13px] leading-5 wrap-anywhere whitespace-pre-wrap [tab-size:4] [unicode-bidi:plaintext] ${FOCUS_INSIDE} ${NO_BARS}`}>
+            {got.text}
+          </pre>
+          <GlassScrollBar />
+        </div>
+      )}
       {got.cut && <p className={`shrink-0 border-t border-current/15 px-4 py-2 text-center text-[13px] leading-[18px] ${QUIET_ON_GLASS}`}>{words.cut}</p>}
     </div>
   )
@@ -251,14 +269,29 @@ function Preview({ file, words, locale }: ViewProps) {
   const source = sourceOf(file)
   const [view] = useState(() => viewOf(file))
   const url = useAddress(source, view === 'pdf')
+  const [failed, setFailed] = useState(false)
   if (!isBlob(file) && file.content !== undefined) return <>{file.content}</>
-  if (view === 'none' || !source || (typeof source === 'string' && !url)) return <Nothing file={file} words={words} />
+  if (view === 'none' || (typeof source === 'string' && !url)) return <Nothing file={file} words={words} />
+  if (failed) return <Nothing file={file} words={words} says={words.error} />
+  // (Yours to give a moment later.)
+  if (!source) return <GlassSpinner label={words.loading} className="m-auto" />
   if (view === 'text' || view === 'code') return <TextView file={file} source={source} words={words} />
   // (An address of a File is there a moment later.)
   if (!url) return null
-  if (view === 'image') return <GlassImage src={url} alt={file.name} errorLabel={words.error} draggable={false} className="size-full [--glass-fit:contain]" />
-  if (view === 'video') return <GlassVideoPlayer src={url} locale={locale} label={file.name} poster={isBlob(file) ? undefined : file.thumbnail} className="size-full rounded-none" />
-  if (view === 'audio') return <GlassAudioPlayer variant="card" src={url} locale={locale} title={file.name} cover={<GlassFileThumb file={file} src={isBlob(file) ? undefined : file.thumbnail} className="size-full" />} className="m-auto w-[calc(100%-2rem)] max-w-md" />
+  const still = isBlob(file) ? undefined : file.thumbnail
+  // A browser reads not every kind: a HEIC, an MKV. (The still of a film, or a sleeve, may fail by itself.)
+  if (view !== 'pdf')
+    return (
+      <div className="grid size-full min-h-0 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)]" onErrorCapture={({ target }) => (view === 'image' || target instanceof HTMLMediaElement) && setFailed(true)}>
+        {view === 'image' ? (
+          <GlassImage src={url} alt={file.name} errorLabel={words.error} draggable={false} className="size-full [--glass-fit:contain]" />
+        ) : view === 'video' ? (
+          <GlassVideoPlayer src={url} locale={locale} label={file.name} poster={still} className="size-full rounded-none" />
+        ) : (
+          <GlassAudioPlayer variant="card" src={url} locale={locale} title={file.name} cover={<GlassFileThumb file={file} src={still} className="size-full" />} className="m-auto w-[calc(100%-2rem)] max-w-md" />
+        )}
+      </div>
+    )
   // kit-ok: the paper of a document is white, also where the page is dark
   return <iframe src={url} title={file.name} className="size-full border-0 bg-white" />
 }
@@ -271,8 +304,9 @@ const Looks = createContext<Look | null>(null)
 /** What has keys of its own: they stay with it. */
 const KEYED = 'input,textarea,select,[contenteditable=""],[contenteditable=true],[role=slider],[role=tab],[role=listbox],[role=grid],audio,video'
 
-export function GlassQuickLook({ files, index, defaultIndex = 0, onIndexChange, actions, labels, locale, children, className = '', dim, tint = TINT, blur, controller: given, ...rest }: GlassQuickLookProps) {
+export function GlassQuickLook({ files, index, defaultIndex = 0, onIndexChange, actions, labels, locale: ownLocale, children, className = '', dim, tint = TINT, blur, controller: given, ...rest }: GlassQuickLookProps) {
   const words = { ...LABELS, ...labels }
+  const locale = usePageLocale(ownLocale)
   const [own] = useState(createDialogController)
   const controller = given ?? own
   const [items] = useState(() => new Map<number, HTMLElement>())
@@ -282,7 +316,7 @@ export function GlassQuickLook({ files, index, defaultIndex = 0, onIndexChange, 
   // Which one it is: yours, or the one that was gone to, wherever that stands by now. (Files come and go while one is looked at.)
   const [kept, setKept] = useState<{ index: number; file?: Any }>({ index: defaultIndex, file: files[defaultIndex] })
   const count = files.length
-  const moved = isSame(kept.file, files[kept.index]) ? kept.index : files.findIndex((file) => isSame(kept.file, file))
+  const moved = isSame(kept.file, files[kept.index]) ? kept.index : whereIs(kept.file, files)
   const at = Math.min(count - 1, Math.max(0, index ?? (moved < 0 ? kept.index : moved)))
   const file: Any | undefined = files[at]
   // (One that is gone leaves its place to the next, which is the one looked at from then on.)
@@ -345,9 +379,7 @@ export function GlassQuickLook({ files, index, defaultIndex = 0, onIndexChange, 
       </GlassSoftButton>
     )
   }
-  // (The server does not know how the browser writes a number.)
-  const written = useWritten()
-  const details = file && detailsOf(file, locale, !!locale || !written)
+  const details = file && detailsOf(file, locale)
   const place = count > 1 && words.count(at + 1, count)
   return (
     <GlassDialog controller={controller} {...rest}>
@@ -366,23 +398,21 @@ export function GlassQuickLook({ files, index, defaultIndex = 0, onIndexChange, 
           onKeyDown={onKeyDown}
           className={`${/(^|\s)!?(w|size)-/.test(className) ? '' : 'w-[min(52rem,calc(100%-2rem))]'} ${/(^|\s)!?(h|size)-/.test(className) ? '' : 'h-[44rem]'} gap-3! pt-3.5 focus-visible:outline-none! ${className}`}
         >
-          <div className="-me-2 flex min-h-11 shrink-0 items-center gap-3">
-            <div className="min-w-0 flex-1">
+          <div className="-me-2 flex min-h-11 shrink-0 flex-wrap items-center justify-end gap-x-3">
+            <div className="min-w-24 flex-1">
               <GlassDialogTitle className="flex">
                 <GlassFileName name={file.name} />
               </GlassDialogTitle>
               {(details || place) && (
-                <DialogDescription className={`flex text-[13px] leading-[18px] whitespace-pre ${QUIET_ON_GLASS}`}>
-                  <span className="truncate">{details}</span>
-                  {/* (Its place is always there, however long the rest of it.) */}
-                  <span className="shrink-0">
-                    {details && place && ' · '}
-                    {place}
-                  </span>
+                <DialogDescription className={`truncate text-[13px] leading-[18px] ${QUIET_ON_GLASS}`}>
+                  {/* (First, so that it is there however long the rest is.) */}
+                  {place && <bdi>{place}</bdi>}
+                  {details && place && ' · '}
+                  {details && <bdi>{details}</bdi>}
                 </DialogDescription>
               )}
             </div>
-            <div className="flex shrink-0 items-center">
+            <div className="flex max-w-full shrink-0 flex-wrap items-center justify-end">
               {typeof actions === 'function' ? actions(file, at) : actions}
               {count > 1 && (
                 <>
@@ -440,26 +470,46 @@ function Said({ words }: { words: string }) {
 
 // ── The file on the page ────────────────────────────────────────────────────
 
+/** Hands an element to a ref of yours, and gives back what empties it. */
+function give(ref: Ref<HTMLButtonElement> | undefined, button: HTMLButtonElement) {
+  if (typeof ref !== 'function') {
+    if (ref) ref.current = button
+    return () => void (ref && (ref.current = null))
+  }
+  const end = ref(button)
+  return typeof end === 'function' ? end : () => void ref(null)
+}
+
 /** A file on the page that is looked at with a press or the space bar: its mark and its name, or what you put in it. */
-export function GlassQuickLookItem({ index, children, asChild = false, className = '', onClick, ...rest }: GlassQuickLookItemProps) {
+export function GlassQuickLookItem({ index, children, asChild = false, className = '', onClick, ref, ...rest }: GlassQuickLookItemProps) {
   const look = useContext(Looks)
   if (!look) throw new Error('A GlassQuickLookItem goes in a GlassQuickLook.')
   const { files, items, open } = look
   const file = files[index] as Any | undefined
-  const own = {
-    'aria-haspopup': 'dialog' as const,
-    ref: (button: HTMLButtonElement | null) => {
+  const child = asChild ? onlyChild<ButtonHTMLAttributes<HTMLButtonElement> & { ref?: Ref<HTMLButtonElement> }>(children) : undefined
+  // (Yours, and the one on your button, beside the one that the focus comes back by.)
+  const theirs = child?.props.ref
+  const hold = useCallback(
+    (button: HTMLButtonElement | null) => {
       if (!button) return
       items.set(index, button)
-      return () => void (items.get(index) === button && items.delete(index))
+      const off = [ref, theirs].map((one) => give(one, button))
+      return () => {
+        if (items.get(index) === button) items.delete(index)
+        off.forEach((end) => end())
+      }
     },
+    [items, index, ref, theirs],
+  )
+  const own = {
+    'aria-haspopup': 'dialog' as const,
+    ref: hold,
     onClick: (event: MouseEvent<HTMLButtonElement>) => {
       onClick?.(event)
       if (!event.defaultPrevented && file) open(index, event.currentTarget, event.nativeEvent)
     },
   }
-  if (asChild) {
-    const child = onlyChild<ButtonHTMLAttributes<HTMLButtonElement>>(children)
+  if (child) {
     const press = child.props.onClick
     return cloneElement(child, {
       ...rest,
@@ -476,7 +526,7 @@ export function GlassQuickLookItem({ index, children, asChild = false, className
   const inRow = 'data-glass-item-press' in rest
   return (
     // kit-ok: a picture over its name, which no button of the kit is
-    <button type="button" data-glass-pick="" className={`cursor-pointer select-none disabled:cursor-not-allowed ${inRow ? '' : `rounded-2xl disabled:opacity-40 ${rest.disabled ? '' : PRESS} ${FOCUS_INSIDE}`} ${children == null ? 'flex w-26 shrink-0 flex-col items-center gap-2 p-2 text-[13px] leading-[18px] hover:bg-current/5' : ''} ${className}`} {...rest} {...own}>
+    <button type="button" data-glass-pick="" className={`cursor-pointer select-none disabled:cursor-not-allowed ${inRow ? '' : `rounded-2xl disabled:opacity-40 ${rest.disabled ? '' : PRESS} ${FOCUS_INSIDE}`} ${children == null ? 'flex w-26 shrink-0 flex-col items-center gap-2 p-2 text-[13px] leading-[18px] hover:bg-current/10' : ''} ${className}`} {...rest} {...own}>
       {children ?? (
         <>
           <GlassFileThumb file={file!} src={isBlob(file) ? undefined : (file!.thumbnail ?? (fileKind(file!) === 'image' && typeof file!.src === 'string' ? safe(file!.src) : undefined))} className="size-16 rounded-2xl" />
