@@ -86,6 +86,7 @@ const [list] = useState(createVirtualListController)
         rows: [
           { name: 'items', type: 'T[]', required: true, description: 'All of them, in order. A million is fine.' },
           { name: 'children', type: '(item: T, index: number) => ReactNode', required: true, description: 'Draws a row. It is called only for those that are in the page.' },
+          { name: 'rowProps', type: '(item, index) => li props', description: 'Native props for the `<li>` a row stands in: a `role` where the list has one of yours, a `data-*`.' },
           { name: 'itemKey', type: '(item: T, index: number) => string | number', description: 'What an item is known by, one of its own. By default its place, which is right for a list that only grows at its end.' },
           { name: 'estimatedSize', type: 'number', default: '48', description: 'About how high a row is, in px, until it has been drawn.' },
           { name: 'onReachEnd', type: '() => void | Promise<unknown>', description: 'Runs when the end comes near, to load more. With a promise a spinner turns until it settles.' },

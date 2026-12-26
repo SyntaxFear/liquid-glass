@@ -57,6 +57,8 @@ export type GlassVirtualListProps<T> = {
   items: readonly T[]
   /** Draws a row. It is called only for those that are in the page. */
   children: (item: T, index: number) => ReactNode
+  /** Native props for the `<li>` a row stands in: a `role` where the list has one of yours, a `data-*`. */
+  rowProps?: (item: T, index: number) => HTMLAttributes<HTMLLIElement> & { [data: `data-${string}`]: unknown }
   /** What an item is known by, one of its own. Default: its place, which is right for a list that only grows at its end. */
   itemKey?: (item: T, index: number) => RowKey
   /** About how high a row is, in px, until it has been drawn. Default 48. */
@@ -141,6 +143,7 @@ function useMore(rows: Rows, foot: RefObject<HTMLElement | null>, last: RowKey |
 export function GlassVirtualList<T>({
   items,
   children,
+  rowProps,
   itemKey,
   estimatedSize = 48,
   onReachEnd,
@@ -229,8 +232,8 @@ export function GlassVirtualList<T>({
     held.current = null
     setFocused(null)
     if (document.activeElement !== document.body) return
-    const next = list.current?.querySelector(`[data-index="${Math.min(index, n - 1)}"]`)
-    next?.querySelector<HTMLElement>(FOCUSABLE)?.focus({ preventScroll: true })
+    const next = list.current?.querySelector<HTMLElement>(`[data-index="${Math.min(index, n - 1)}"]`)
+    ;(next?.matches('[tabindex]') ? next : next?.querySelector<HTMLElement>(FOCUSABLE))?.focus({ preventScroll: true })
   }, [keys, focused])
 
   const [rowRef] = useState(() => (row: HTMLLIElement) => {
@@ -242,7 +245,7 @@ export function GlassVirtualList<T>({
   const loading = useMore(rows, foot, keys[n - 1], onReachEnd)
 
   const body = (
-    <GlassScrollArea edges={edges} className="min-h-0 grow rounded-[inherit]" contentClassName={/(^|\s)!?p[xy]?-/.test(contentClassName) ? contentClassName : `p-1.5 ${contentClassName}`}>
+    <GlassScrollArea edges={edges} className="min-h-0 grow rounded-[inherit]" contentClassName={`${/(^|\s)!?p[xy]?-/.test(contentClassName) ? '' : 'p-1.5'} ${none ? 'flex min-h-full flex-col' : ''} ${contentClassName}`}>
       {n > 0 && (
         <ul
           role="list"
@@ -265,11 +268,14 @@ export function GlassVirtualList<T>({
           }}
         >
           <ItemGroup.Provider value={rowsOn[variant]}>
-            {drawn.map((i) => (
-              <li key={keys[i]} ref={rowRef} data-index={i} aria-setsize={onReachEnd ? -1 : n} aria-posinset={i + 1} data-glass-item-line={i ? 'on' : ''} className="absolute inset-x-0 flow-root [&[inert]]:hidden" style={{ top: starts[i] - view.shift }}>
-                {children(items[i], i)}
-              </li>
-            ))}
+            {drawn.map((i) => {
+              const its = rowProps?.(items[i], i)
+              return (
+                <li key={keys[i]} aria-setsize={onReachEnd ? -1 : n} aria-posinset={i + 1} {...its} ref={rowRef} data-index={i} data-glass-item-line={i ? 'on' : ''} className={`absolute inset-x-0 flow-root [&[inert]]:hidden ${its?.className ?? ''}`} style={{ ...its?.style, top: starts[i] - view.shift }}>
+                  {children(items[i], i)}
+                </li>
+              )
+            })}
           </ItemGroup.Provider>
         </ul>
       )}
