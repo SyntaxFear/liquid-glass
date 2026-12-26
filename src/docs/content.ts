@@ -13406,6 +13406,16 @@ const EVERY_RELEASE: Release[] = [
     changes: [
       {
         kind: 'fixed',
+        page: 'date-reel',
+        text: 'A date your code refuses turns back on the wheels, also where a refusal changes nothing else in your app.',
+      },
+      {
+        kind: 'fixed',
+        page: 'date-range-picker',
+        text: 'A form is held back while only one of the two dates is typed, as it is with half a date. It was sent without them, and nothing said so.',
+      },
+      {
+        kind: 'fixed',
         page: 'menu',
         text: 'Opened from a button of your own (`asChild` on a GlassSoftButton, a GlassButton or a plain one), the menu was there but could not be seen. It now swells at the button\'s edge. Dropdown Menu too.',
       },
