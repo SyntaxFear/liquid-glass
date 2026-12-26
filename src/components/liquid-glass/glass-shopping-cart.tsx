@@ -36,7 +36,7 @@ import { GlassAspectRatio } from './glass-aspect-ratio'
 import { usePageLocale } from './glass-dates'
 import { GlassEmptyState } from './glass-empty-state'
 import { GlassItem, GlassItemGroup, useGlassItemAction } from './glass-item'
-import { GlassAmount, GlassPrice, isAmount, useMoney, type GlassMoneyFormat } from './glass-money'
+import { GlassAmount, GlassPrice, isAmount, roundTo, useMoney, type GlassMoneyFormat } from './glass-money'
 import { GlassNumberInput } from './glass-number-input'
 import { GlassPanel } from './glass-panel'
 import { Glyph, INK, lowerThanContent, placed, QUIET } from './glass-parts'
@@ -128,9 +128,9 @@ export type GlassShoppingCartProps = {
 } & Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'children' | 'className'>
 
 const howMany = ({ quantity = 1 }: GlassShoppingCartItem) => (isAmount(quantity) ? Math.max(0, Math.round(quantity)) : 0)
-const costs = (item: GlassShoppingCartItem) => (isAmount(item.price) && !item.soldOut ? item.price * howMany(item) : null)
+const costs = (item: GlassShoppingCartItem, round: (amount: number) => number) => (isAmount(item.price) && !item.soldOut ? round(item.price * howMany(item)) : null)
 
-type RowProps = { item: GlassShoppingCartItem; write: (amount: number) => string; words: GlassShoppingCartLabels; locale?: string; bare: boolean } & Pick<GlassShoppingCartProps, 'onQuantityChange' | 'onRemove'>
+type RowProps = { item: GlassShoppingCartItem; write: (amount: number) => string; round: (amount: number) => number; words: GlassShoppingCartLabels; locale?: string; bare: boolean } & Pick<GlassShoppingCartProps, 'onQuantityChange' | 'onRemove'>
 
 /** (In the row, so that it can ask it to fold.) */
 function Remove({ label, about, busy }: { label: string; about: string; busy: boolean }) {
@@ -143,7 +143,7 @@ function Remove({ label, about, busy }: { label: string; about: string; busy: bo
   )
 }
 
-function Row({ item, write, words, locale, bare, onQuantityChange, onRemove }: RowProps) {
+function Row({ item, write, round, words, locale, bare, onQuantityChange, onRemove }: RowProps) {
   const id = useId()
   const { title, description, media, price, originalPrice, min = 1, max, href, soldOut } = item
   const quantity = howMany(item)
@@ -167,7 +167,7 @@ function Row({ item, write, words, locale, bare, onQuantityChange, onRemove }: R
   }
   /** What is written in the field and is no number of things: empty, or past its ends. It is as it was once the field is left. */
   const [draft, setDraft] = useState<{ value: number | null } | null>(null)
-  const cost = costs(item)
+  const cost = costs(item, round)
   return (
     <GlassItem
       title={<span id={`${id}-name`}>{title}</span>}
@@ -282,9 +282,10 @@ export function GlassShoppingCart({
   const id = useId()
   const words = { ...LABELS, ...labels }
   const write = useMoney(currency, locale, format)
-  const things = sumOf(items.map(costs))
+  const round = useMemo(() => roundTo(currency), [currency])
+  const things = sumOf(items.map((item) => costs(item, round)))
   // (A code for more than there is takes all of it off, and gives nothing back.)
-  const total = Math.max(0, sumOf([things, ...adjustments.map((one) => one.amount)]))
+  const total = Math.max(0, sumOf([things, ...adjustments.map(({ amount }) => (typeof amount === 'number' ? round(amount) : amount))]))
   // While it is being paid nothing in it changes: what was asked for is what was seen.
   const [paying, setPaying] = useState(false)
   const pay = (event: MouseEvent<HTMLButtonElement>) => {
@@ -313,7 +314,7 @@ export function GlassShoppingCart({
   const list = (
     <GlassItemGroup variant="bare" inert={paying} className={bare ? 'px-0 py-1.5 [&_[data-glass-item-cut]]:rounded-none!' : ''} aria-labelledby={title != null ? `${id}-title` : undefined} aria-label={title != null ? undefined : rest['aria-label']}>
       {items.map((item) => (
-        <Row key={item.id} {...{ item, write, words, locale, bare, onQuantityChange, onRemove }} />
+        <Row key={item.id} {...{ item, write, round, words, locale, bare, onQuantityChange, onRemove }} />
       ))}
     </GlassItemGroup>
   )

@@ -24,7 +24,13 @@ export const sumOf = (amounts: readonly unknown[]) => amounts.reduce<number>((su
 /** One amount: a figure that rolls, a word, or a dash where it is not known. */
 export function GlassSumAmount({ amount, write, emptyLabel }: { amount: number | string | null | undefined; write: (amount: number) => string; emptyLabel: string }) {
   if (typeof amount === 'string') return amount
-  if (isAmount(amount)) return <GlassAmount value={amount} text={write(amount)} />
+  // (Right to left a minus would stand behind its figures.)
+  if (isAmount(amount))
+    return (
+      <bdi>
+        <GlassAmount value={amount} text={write(amount)} />
+      </bdi>
+    )
   return (
     <>
       <span aria-hidden>–</span>
@@ -68,7 +74,9 @@ export function GlassSums({ rows, total, totalLabel, write, emptyLabel, classNam
         <span aria-hidden data-line="" className={`absolute inset-x-0 top-0 h-px ${LINE}`} />
         <dt className="min-w-0 wrap-anywhere">{totalLabel}</dt>
         <dd className="ms-auto">
-          <GlassAmount value={total} text={write(total)} />
+          <bdi>
+            <GlassAmount value={total} text={write(total)} />
+          </bdi>
         </dd>
       </div>
     </dl>

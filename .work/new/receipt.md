@@ -134,7 +134,7 @@ export { GlassReceipt, type GlassReceiptProps, type GlassReceiptItem, type Glass
 ## shared
 - `glass-sums.tsx`, `glass-money.tsx`: see shopping-cart.md and product-card.md.
 ## edges
-- Data: nothing bought, 120 things, a price that is not known or no number, half a kilo, two payments with the same words, a total of yours that is nought, one below nought, twelve digits of rupiah, words with no end.
+- Data: lines that round, added as they are seen (three times $1.00 is $3.00), yen, a currency that is none, nothing bought, 120 things, a price that is not known or no number, half a kilo, two payments with the same words, a total of yours that is nought, one below nought, twelve digits of rupiah, words with no end.
 - Forms: the copy button sends nothing.
 - Where it stands: the places and looks of `edges.cjs`, 390 and 320 px, on glass, bare on glass, in a dialog on a phone, two side by side, right to left.
 - Glass and theme: light, dark, glass of the other tone under it; looked at.
@@ -146,3 +146,4 @@ CHECK PASS, CONSISTENT, HOOKS PASS, tsc clean. scenes, edges and shoot: ALL PASS
 Failed first and then repaired: how many there are was written in the server's language; "12 Harbour Street" was turned round right to left.
 Broken on purpose, and caught: a total of nought, the fade of reduced motion, the language of the numbers, the cut at the slot.
 Not tried, for it cannot be here: Safari, Firefox, a real phone, a real screen reader.
+After the first reviews: each line is rounded to what can be paid and then added (`roundTo` in glass-money.tsx, Shopping Cart too), a minus stays before its figures right to left, a price is not broken inside its figures. The case of three times half a kilo failed first.
