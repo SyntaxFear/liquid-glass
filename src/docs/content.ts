@@ -3865,7 +3865,7 @@ const [file, setFile] = useState<string | null>('budget')
       },
       {
         type: 'p',
-        text: 'An item with `children` is a folder; an empty list is an empty folder. A press on a folder chooses it and opens it, and its chevron only opens it. With `multiple` it is a file list, as Listbox is: a press takes one alone, ⌘ or Ctrl adds and takes away, Shift takes all up to it.',
+        text: 'An item with `children` is a folder; an empty list is an empty folder. A press on a folder chooses it and opens or shuts it; its chevron opens or shuts it and chooses nothing. With `multiple` it is a file list, as Listbox is: a press takes one alone, ⌘ or Ctrl adds and takes away, Shift takes all up to it.',
       },
       h('Examples'),
       { type: 'demo', id: 'glass-tree-view-move', title: 'Move and rename' },
@@ -3876,7 +3876,7 @@ const [file, setFile] = useState<string | null>('budget')
       { type: 'demo', id: 'glass-tree-view-checkboxes', title: 'Boxes to tick' },
       {
         type: 'p',
-        text: '`multiple` with `checkboxes`: a folder\'s box ticks all that is in it, and is half on while only some of it is. The value lists the items that are ticked and hold no others.',
+        text: '`multiple` with `checkboxes`: a folder\'s box ticks all that is in it, and is half on while only some of it is. The value lists the items that are ticked and hold no others. A tree sends nothing with a form by itself: put the value in a hidden input there.',
       },
       { type: 'demo', id: 'glass-tree-view-load', title: 'Fetched as it opens' },
       {
