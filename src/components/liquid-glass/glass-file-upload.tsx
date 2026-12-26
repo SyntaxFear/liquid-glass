@@ -55,7 +55,7 @@ export type GlassFileUploadProps<Result = unknown> = {
   variant?: 'well' | 'button' | 'avatar'
   /** A well of 64 px (one row), 160 or 224; a button of 32, 40 or 48; a picture of 64, 96 or 128. Default `md`. */
   size?: GlassFileUploadSize
-  /** What the well or the button says; on an `avatar` only a screen reader does. Default `Drop files here, or choose them`, and `Choose files` where there is no mouse to drop with. */
+  /** What the well or the button says; on an `avatar` only a screen reader does. Default `Drop a file here, or choose one` (`Drop files here, or choose them` with `multiple`), and `Choose a file` or `Choose files` on a button and where there is no mouse to drop with. */
   children?: ReactNode
   /** A quiet line under it: what may go in. */
   hint?: ReactNode
