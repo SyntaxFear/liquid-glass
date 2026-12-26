@@ -145,3 +145,18 @@ export const Refs = () => {
     </Box>
   )
 }
+/** Over the whole window, with a message. */
+export const Over = () => (
+  <GlassLockScreen wallpaper={svg('#2f6f8f')}>
+    <News n={1} />
+  </GlassLockScreen>
+)
+export const RefusingCode = () => <Kept answer="no" check={() => true} />
+export const BesideBox = () => (
+  <>
+    <button>Outside</button>
+    <Box>
+      <Coded inline />
+    </Box>
+  </>
+)

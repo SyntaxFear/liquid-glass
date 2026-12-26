@@ -100,7 +100,7 @@ const [locked, setLocked] = useState(false)
       {
         type: 'list',
         items: [
-          'A `dialog` called Locked, with the page behind it inert. As it opens, the focus goes back to where it was. With `inline` it takes no focus as it comes.',
+          'A `dialog` called Locked, with the page behind it inert. As it opens, the focus goes back to where it was. With `inline` it takes the focus only from what it covers, and gives it back.',
           'The slide is a `slider`: End opens it, and so do Space or Enter, held. Escape does not.',
           'The code is a field of digits, which are not shown. That it is being checked, or was not right, is said aloud.',
           'With reduced motion it fades. Without WebGL2 its glass is plain and frosted.',
@@ -143,6 +143,9 @@ Nothing.
 - In a form: no key and no press sends it.
 - Pointer and finger: let go too early, drawn to the end, with a mouse, on a phone's width, on a page from right to left.
 - Keyboard: Tab does not reach the page behind; Escape opens nothing, and goes back from the code; the focus goes to the slide, and after to where it was.
+- The focus: with `inline`, locked by a key from inside the box (the slide has it, then what had it), come locked (the first thing in the box has it), and one outside the box (it stays).
+- A right code while the parent keeps it locked: the field can be written in again.
+- What is drawn under a message, with glass, on a light page and a dark one, measured.
 - Open and close: over an open Dialog; in a box in a Dialog; what comes into the box later is held too.
 - The time: a zone, a language, the page's own language, Arabic, a time that is none, the change of the minute.
 - Where it stands: by machine in nine places; everything inside at 320 × 568, 700 × 320 and with letters of 200%; twelve messages; a long word in the slide with a button on either side.
