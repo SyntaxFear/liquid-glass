@@ -1,0 +1,122 @@
+'use client'
+
+// GlassHotspot — a point on a picture that says more: a small button of glass right on the thing it is
+// about, and a card beside it when it is pressed.
+//
+//   <GlassHotspots aria-label="The boat">
+//     <img src="/boat.jpg" width={1200} height={800} alt="A sailing boat by the shore" className="w-full" />
+//     <GlassHotspot x={42} y={30} label="Sail">
+//       <GlassPopoverTitle>Sail</GlassPopoverTitle>
+//       <GlassPopoverDescription>Cotton, sewn by hand in Batumi.</GlassPopoverDescription>
+//     </GlassHotspot>
+//   </GlassHotspots>
+//
+// `x` and `y` are the place in the box, in per cent from its left and its top, on a page of either way: a
+// picture is not turned round. So let the picture fill the box uncut (`w-full`, and not `object-cover`), and
+// give it its `width` and `height`, or the points stand in a heap until it is there. A point at the very edge
+// keeps itself inside.
+// Until it was opened once, a ring goes out from it now and then. What is on the card is yours: the parts
+// of GlassPopover (Title, Description, Close) work in it. Without children it is a plain button with your `onClick`.
+// The point is a GlassButton, the card GlassCard; UI SDK's Popover owns the place, the top layer, the focus,
+// Escape and the press beside it. It needs @ui-sdk/core and @ui-sdk/react. Under reduced motion the ring
+// stands still. Without WebGL2 both are plain and frosted. COPY VERBATIM. MIT, see LICENSE.
+
+import { Popover, PopoverContent, PopoverTrigger, type PopoverProps } from '@ui-sdk/react/popover'
+import { useState, type ComponentProps, type ReactNode } from 'react'
+
+import { GlassButton, type GlassButtonProps } from './glass-button'
+import { GlassCard } from './glass-card'
+import { Glyph, noWider, OPENED_ROOM, ownWidth, POP, TURNS } from './glass-parts'
+import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
+import { SURFACE_CARD } from './glass-surface'
+
+export type GlassHotspotsProps = ComponentProps<'div'>
+
+/** The box: the picture, and the points on it. As wide as its place. */
+export function GlassHotspots({ className = '', ...rest }: GlassHotspotsProps) {
+  return <div role="group" className={`relative isolate ${ownWidth(className) ? '' : 'w-full'} ${noWider(className)} [&>img]:block ${className}`} {...rest} />
+}
+
+export type GlassHotspotProps = {
+  /** From the left of the box, in per cent. */
+  x: number
+  /** From its top, in per cent. */
+  y: number
+  /** What is there: the name of the point and of its card. */
+  label: string
+  /** On the card. Without it the point is a button of its own, with your `onClick`. */
+  children?: ReactNode
+  /** In the point, in place of the plus: a number, a letter, an icon. */
+  mark?: ReactNode
+  /** Which side of the point the card stands on; it changes over where there is no room. Default `bottom`. */
+  side?: 'top' | 'right' | 'bottom' | 'left'
+  /** How the card lines up with the point. Default `center`. */
+  align?: 'start' | 'center' | 'end'
+  /** A ring goes out from it until it was opened once. Default true. */
+  pulse?: boolean
+  /** On the card: its width (`w-*`; 16rem by default). */
+  cardClassName?: string
+} & Pick<PopoverProps, 'open' | 'defaultOpen' | 'onOpenChange' | 'controller'> &
+  Omit<GlassButtonProps, 'children' | 'size' | 'icon' | 'iconPosition' | 'asChild' | 'pull'>
+
+const PULSE = '@keyframes glass-hotspot{0%{scale:.7;opacity:.7}45%,to{scale:1.5;opacity:0}}'
+/** Where it is: with its whole button inside the box. (The button is 2rem.) */
+const at = (share: number) => `clamp(1.25rem, ${Math.min(100, Math.max(0, share || 0))}%, 100% - 1.25rem)`
+
+export function GlassHotspot({ x, y, label, children, mark, side = 'bottom', align = 'center', pulse = true, cardClassName = '', open, defaultOpen, onOpenChange, controller, className = '', ...rest }: GlassHotspotProps) {
+  const [seen, setSeen] = useState(false)
+  const opens = children != null && children !== false
+  const point = (
+    <GlassButton
+      size="sm"
+      // (It marks a place: it does not leave it.)
+      pull={false}
+      aria-label={label}
+      // (A finger needs more than it shows.)
+      className={`group/point w-8 px-0! before:absolute before:-inset-1.5 before:rounded-full ${className}`}
+      {...rest}
+    >
+      {mark ?? <Glyph name="plus" className={`${TURNS} group-data-[open]/point:rotate-45`} />}
+    </GlassButton>
+  )
+  return (
+    <div data-glass-hotspot="" className="absolute grid size-8 -translate-1/2 place-items-center" style={{ left: at(x), top: at(y) }}>
+      {pulse && !seen && !rest.disabled && (
+        <>
+          <style href="glass-hotspot" precedence="default">
+            {PULSE}
+          </style>
+          {/* (Not all of them at once.) */}
+          <span aria-hidden data-glass-skip="" className="pointer-events-none absolute -inset-1.5 rounded-full bg-white opacity-40 ring-1 ring-black/20 motion-safe:animate-[glass-hotspot_3s_ease-out_infinite]" style={{ animationDelay: `${-(((x * 7 + y * 13) % 30) / 10 || 0)}s` }} />
+        </>
+      )}
+      {opens ? (
+        <Popover
+          {...{ open, defaultOpen, controller }}
+          onOpenChange={(open, details) => {
+            setSeen(true)
+            onOpenChange?.(open, details)
+          }}
+        >
+          <PopoverTrigger render={point} />
+          <PopoverContent
+            // (The glass around it does not picture it.)
+            data-glass-skip=""
+            aria-label={label}
+            side={side}
+            align={align}
+            sideOffset={10}
+            render={<GlassCard {...SURFACE_CARD} className={`group/glass ${ownWidth(cardClassName) ? '' : 'w-64'} ${noWider(cardClassName, 'max-w-[calc(100vw-1rem)]')} ${OPENED_ROOM} rounded-[26px] text-start text-[15px] leading-5 wrap-break-word overflow-visible! outline-none ${POP} ${cardClassName}`} />}
+          >
+            <div className={`flex max-h-[inherit] flex-col gap-3 overflow-x-hidden overflow-y-auto overscroll-contain rounded-[inherit] p-4 *:shrink-0 ${NO_BARS}`}>{children}</div>
+            <GlassScrollBar />
+          </PopoverContent>
+        </Popover>
+      ) : (
+        point
+      )}
+    </div>
+  )
+}
+
+export default GlassHotspot
