@@ -1,0 +1,1 @@
+module.exports=async({open})=>{for(const nogl of [true,false]){const p=await open('Fields',{nogl,theme:'dark',wait:2500});await p.locator('#i').screenshot({path:__dirname+'/ro'+(nogl?1:0)+'.png'});await p.context().close()}}

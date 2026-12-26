@@ -1,0 +1,6 @@
+module.exports = async ({ open }) => {
+  for (const [touch, first] of [[true, 1], [false, 1], [true, 0]]) { const p = await open('Cal', { at: 'month', touch, nogl: true, width: 1100, height: 800 }); const b = await p.getByText('Kick-off').first().boundingBox(), x = b.x + b.width / 2, y = b.y + b.height / 2
+    await p.evaluate(() => { for (const t of ['pointerdown', 'pointerup', 'pointercancel', 'touchend', 'click']) addEventListener(t, (e) => (window.lg ??= []).push(t + '>' + (e.target.dataset?.eventValue ?? e.target.dataset?.eventDay ?? e.target.dataset?.eventStop ?? e.target.tagName) + '@' + Math.round(e.clientY ?? 0) + ' d' + e.detail), true) })
+    for (const d of first ? [0, 60, 60] : [60]) { touch ? await p.touchscreen.tap(x, y + d) : await p.mouse.click(x, y + d); await p.waitForTimeout(900); console.log(touch, d, await p.evaluate(() => { const l = window.lg; window.lg = []; return l.join(' ') + ' => ' + JSON.stringify(window.ev.at(-1)) + ' view:' + document.querySelector('[aria-checked=true],[data-state=checked],[data-selected]')?.textContent + ' cells ' + document.querySelectorAll('[data-event-day]').length })) }
+    await p.screenshot({ path: __dirname + `/month-${touch}${first}.png` }); await p.context().close() }
+}

@@ -1,0 +1,2 @@
+const T=(p,n)=>p.waitForTimeout(n)
+module.exports=async({open})=>{const p=await open('Prompt',{nogl:true});const ta=p.locator('#p textarea');await ta.focus();await p.keyboard.type('/cl');await T(p,400);await p.keyboard.press('Enter');await T(p,300);console.log('enter',await p.evaluate(()=>window.log.splice(0)));await p.keyboard.type('/cl');await T(p,600);await p.getByRole('option').first().click();await T(p,300);console.log('click',await p.evaluate(()=>window.log.splice(0)))}
