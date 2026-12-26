@@ -74,7 +74,7 @@ export type GlassTableCellProps = {
  */
 const DENSITY: Record<GlassTableDensity, { row: string; room: string; words: string }> = {
   // (Wider than its box, its last row has room for the bar that lies over it.)
-  compact: { row: 'h-9 in-data-[glass-table-wide]:[:last-child>:last-child>&]:h-10 in-data-[glass-table-wide]:[:last-child>:last-child>&]:pb-[11px]', room: 'py-[3px]', words: 'py-1.5' },
+  compact: { row: 'h-9 in-data-[glass-table-wide]:[:last-child>:last-child>&]:h-10', room: 'py-[3px] in-data-[glass-table-wide]:[:last-child>:last-child>&]:pb-[8px]', words: 'py-1.5 in-data-[glass-table-wide]:[:last-child>:last-child>&]:pb-[11px]' },
   default: { row: 'h-11', room: 'py-[5px]', words: 'py-2.5' },
   relaxed: { row: 'h-13', room: 'py-[5px]', words: 'py-3.5' },
 }
