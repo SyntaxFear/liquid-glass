@@ -176,6 +176,7 @@ const TASKS: Record<string, string> = {
   card: 'Put a weather card over the photo on my home screen, with the city, the temperature and a line for today.',
   'product-card': 'Show the products of my shop as cards with a picture, a price and a button that adds them to the cart.',
   'shopping-cart': 'Show the cart of my shop, where people change how many they want, take things out and check out.',
+  coupon: 'Show a discount code that people can copy or apply to their order, with its last day.',
   'flip-card': 'Show the word of the day on a card that turns over to its meaning.',
   'tilt-card': 'Show a concert ticket on a card that leans under the pointer, with its title floating above it.',
   'spotlight-card': 'Show four features side by side, with one soft light that follows the pointer across the cards.',
