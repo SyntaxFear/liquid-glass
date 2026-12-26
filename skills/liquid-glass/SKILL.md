@@ -216,6 +216,7 @@ One need, one component. They never overlap.
 | Sell | a thing for sale, with its price and Add to cart | `GlassProductCard` | `product-card` |
 | Glance | Looking at a file of any kind without opening it | `GlassQuickLook` | `quick-look` |
 | Channel | where amounts come from and go to | `GlassSankeyChart` | `sankey-chart` |
+| Reserve | seats on a plan of a hall, a train or a plane | `GlassSeatPicker` | `seat-picker` |
 
 ### When two come close
 
