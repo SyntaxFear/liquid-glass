@@ -26,6 +26,7 @@ const ALSO: Record<string, string> = {
   footer: 'footer|site footer|sitemap|legal links|copyright line|bottom of the page',
   'navigation-menu': 'mega menu|flyout menu',
   'app-switcher': 'waffle menu|app launcher|nine dots|apps grid|product switcher|app menu|suite navigation',
+  'workspace-switcher': 'team switcher|organization switcher|org switcher|project switcher|tenant switcher|company switcher|change team',
   sidebar: 'admin navigation|navigation for an app|side navigation|side nav|drawer navigation|rail',
   'user-menu': 'account menu|profile menu|avatar menu|account switcher|profile dropdown|user button',
   'tab-bar': 'bottom navigation|bottom nav|bottom tabs|mobile navigation|dock',

@@ -223,6 +223,7 @@ One need, one component. They never overlap.
 | Allocate | Take a good number from many, and see what was taken by itself | `GlassTransferList` | `transfer-list` |
 | Nest | Rows that hold rows, with figures in columns | `GlassTreeTable` | `tree-table` |
 | Skim | A list of thousands, or one that goes on | `GlassVirtualList` | `virtual-list` |
+| Switch | from one workspace, team or project to another | `GlassWorkspaceSwitcher` | `workspace-switcher` |
 
 ### When two come close
 
