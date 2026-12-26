@@ -13,5 +13,6 @@ add old 581f1af2263540e73761f977de39040ace2179f3 --detach            # the origi
 add o8 "$(git log --format=%H --grep='^The skill.s reference follows Calendar, Slide to Confirm and Status Dot' -1)" --detach   # before round 10
 add docs3 HEAD "-B fix-docs3"                                        # the copy that is built and fully checked
 ln -sfn ../../node_modules .work/gallery/node_modules
+ln -sfn ../../zod node_modules/.pnpm/node_modules/zod          # (Where the scenes of the forms look for it.)
 echo "Next: node .work/tools/typing.cjs main   (55 of 55 must pass)"
 echo "For the comparison with the original, once: for th in light dark; do for i in 0 1; do node .work/tools/all.cjs old old \$th \$i/2; done; done"

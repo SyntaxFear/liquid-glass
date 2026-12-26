@@ -32,7 +32,8 @@ for (const page of PAGES.filter((p) => p.group === 'components' && (!only.length
   if (!main) { no(page.slug, `no component ${page.name}`); continue }
   const mine = Object.values(comps).filter((c) => c.file === main.file), told = new Map()
   const find = (w, before) => comps[w] ?? mine.find((c) => c.name.endsWith(w) && c.name !== page.name) ?? (before && comps[before.name.replace(/[A-Z][a-z]+$/, w)])
-  for (const r of rows) { let on = [], names = [], last
+  for (const r of rows) { if (/^use[A-Z]/.test(r.name)) continue // (What a hook takes.)
+    let on = [], names = [], last
     for (const part of r.name.split(/ \/ |, /)) { const ws = part.trim().split(/\s+/); const kind = ws.length > 1 && /^[a-z]+$/.test(ws[0]) && Object.values(types).find((x) => x.file === main.file && x.name.toLowerCase().endsWith(ws[0])); if (kind) { on = [kind]; ws.shift() } else if (ws.length > 1 && types[ws[0]] && !comps[ws[0]]) { on = [types[ws[0]]]; ws.shift() } else if (/^[A-Z]/.test(ws[0])) { const c = find(ws[0], last); if (!c) no(page.slug, `\`${r.name}\`: no component ${ws[0]}`); else { on.push(c); last = c } ws.shift() } names.push(...ws) }
     if (!on.length) on = [main]
     const D = (r.default ?? '').split(' / ')
