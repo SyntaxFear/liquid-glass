@@ -42,6 +42,7 @@ Left open and decided: a press on the name opens; a figure is only read and can 
           'Names alone: use Tree View, where they can be moved and renamed too.',
           'Rows that are all alike, to sort and to filter: use Data Table.',
           'A few rows that open on a text: use Accordion.',
+          'More than a few hundred rows open at once: let them come with `loadChildren`, or use the pages of Data Table.',
         ],
       },
       { type: 'install', item: 'tree-table' },

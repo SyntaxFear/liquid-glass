@@ -204,8 +204,10 @@ type RowProps<Row> = {
 }
 
 const at = (column: { align?: string }) => (column.align === 'center' ? 'text-center' : '')
-/** (Shift with the pointer would select the text between.) */
-const noText = (event: MouseEvent) => event.shiftKey && event.preventDefault()
+/** (Shift with the pointer would select the text between, and a second quick press the word.) */
+const noText = (event: MouseEvent) => (event.shiftKey || event.detail > 1) && event.preventDefault()
+/** The press was on a link, a button or a field of yours beside the name, or you have taken it. */
+const isYours = (event: MouseEvent) => event.defaultPrevented || !!(event.target as Element).closest('[data-glass-tree-name] :is(a, button, input, select, textarea, label, summary, [role=button], [role=link], [contenteditable])')
 
 function TreeRow<Row>({ node, columns, icon, open, loading, failed, state, stop, words, act }: RowProps<Row>) {
   const { row, id, level, place, among, children } = node
@@ -239,13 +241,14 @@ function TreeRow<Row>({ node, columns, icon, open, loading, failed, state, stop,
             {/* (The ring of the whole row is drawn round its name: a column that stays would cover one round the row.) */}
             <div
               style={{ marginInlineStart: (level - 1) * STEP - 6 }}
-              className="-me-1.5 flex items-center rounded-[10px] px-1.5 [tr:focus-visible_&]:outline-2 [tr:focus-visible_&]:-outline-offset-2 [tr:focus-visible_&]:outline-solid [tr:focus-visible_&]:outline-[#3291FF]"
+              className="-my-1 -me-1.5 flex items-center rounded-[10px] px-1.5 py-1 [tr:focus-visible_&]:outline-2 [tr:focus-visible_&]:-outline-offset-2 [tr:focus-visible_&]:outline-solid [tr:focus-visible_&]:outline-[#3291FF]"
             >
               {ticks && (
                 <CheckboxPlain
                   checked={state === true}
                   mixed={state === 'half'}
                   id={`${own}s`}
+                  data-glass-tree-box=""
                   tabIndex={-1}
                   aria-label={words.select}
                   aria-labelledby={`${own}s ${own}n`}
@@ -255,7 +258,7 @@ function TreeRow<Row>({ node, columns, icon, open, loading, failed, state, stop,
                 />
               )}
               {/* (As high as the row: a press beside the letters is meant for them too.) */}
-              <div data-glass-tree-name="" onMouseDown={noText} onClick={(event) => (branch ? act.open(id) : ticks && act.tick(id, event.nativeEvent))} className={`-my-1.5 flex min-w-0 grow items-center py-1.5 ${branch || ticks ? 'cursor-pointer' : ''}`}>
+              <div data-glass-tree-name="" onMouseDown={(event) => isYours(event) || noText(event)} onClick={(event) => isYours(event) || (branch ? act.open(id) : ticks && act.tick(id, event.nativeEvent))} className={`-my-1.5 flex min-w-0 grow items-center py-1.5 ${branch || ticks ? 'cursor-pointer' : ''}`}>
                 <span aria-hidden className="me-1 grid size-4 shrink-0 place-items-center">
                   {loading ? <GlassSpinner size="xs" label="" /> : branch && <Glyph name="chevron-right" className={`opacity-60 ${TURNS} ${open ? 'rotate-90 rtl:-rotate-90' : 'rtl:rotate-180'}`} />}
                 </span>
@@ -350,10 +353,14 @@ export function GlassTreeTable<Row>({
 
   // ── Opening, and what has to be fetched for it ──
   const nameOf = (id: string) => [...(body.current?.rows ?? [])].find((row) => row.dataset.glassRow === id)?.querySelector<HTMLElement>('[data-glass-tree-words]')?.innerText ?? ''
+  // (Several can shut before the next render, as all do where the network is gone: each goes on from the one before.)
+  const now = useRef(expanded)
+  now.current = expanded
   const toggle = (id: string, to = !open.has(id)) => {
     if (to === open.has(id)) return
     setFailed((all) => (all.includes(id) ? all.filter((one) => one !== id) : all))
-    setExpanded(to ? [...expanded, id] : expanded.filter((one) => one !== id))
+    now.current = to ? [...now.current, id] : now.current.filter((one) => one !== id)
+    setExpanded(now.current)
   }
   const asked = useRef(new Map<string, AbortController>())
   const latest = useRef({ loadChildren, toggle, nameOf })
@@ -439,8 +446,10 @@ export function GlassTreeTable<Row>({
   const typed = useRef({ text: '', at: 0 })
   const keys = (event: KeyboardEvent<HTMLTableElement>) => {
     onKeyDown?.(event)
-    const id = (event.target as HTMLElement).dataset.glassRow
-    if (event.defaultPrevented || id === undefined || !body.current?.contains(event.target as Element)) return
+    // (A press on a row's own box leaves the focus there: the arrows go on from its row, the space is the box's.)
+    const target = event.target as HTMLElement
+    const id = (event.key !== ' ' && 'glassTreeBox' in target.dataset ? target.closest('tr')! : target).dataset.glassRow
+    if (event.defaultPrevented || id === undefined || !body.current?.contains(target)) return
     const i = shown.findIndex((node) => node.id === id)
     const node = shown[i]
     if (!node || event.altKey || event.ctrlKey || event.metaKey) return

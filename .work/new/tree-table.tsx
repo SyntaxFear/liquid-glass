@@ -91,3 +91,16 @@ export const OnCard = () => (
     <GlassTreeTable variant="bare" aria-label="Files" columns={COLUMNS} data={TREE} stickyColumn defaultExpanded={['a']} />
   </GlassCard>
 )
+/** Three open at first, and no network. */
+export const Offline = () => <GlassTreeTable aria-label="Files" columns={COLUMNS} data={[row('x', []), row('y', []), row('z', [])]} defaultExpanded={['x', 'y', 'z']} onExpandedChange={log('opened')} loadChildren={() => new Promise((_, fail) => setTimeout(fail, 100))} />
+/** A link, a button and one that says so itself, beside the name. */
+export const Within = () => (
+  <GlassTreeTable
+    aria-label="Files"
+    columns={[{ header: 'Name', cell: (r) => <>{r.name} <a href="#there">Link {r.id}</a> <button type="button" onClick={() => log('mine')(r.id)}>Do {r.id}</button> <span onClick={(e) => e.preventDefault()}>Own {r.id}</span></> }, COLUMNS[1]]}
+    data={TREE}
+    selectable
+    onExpandedChange={log('opened')}
+    onSelectedChange={log('ticked')}
+  />
+)
