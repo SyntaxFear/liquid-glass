@@ -167,6 +167,7 @@ const ALSO: Record<string, string> = {
   'video-player': 'video|movie|youtube|captions|fullscreen video',
   'audio-player': 'audio|podcast|music player|voice note playback|waveform|song',
   'voice-input': 'record voice|microphone|dictation|voice message|speech to text',
+  'call-controls': 'video call|mute button|hang up|end call|meeting controls|answer call|decline|phone call|call bar',
   'message-scroller': 'chatbot|chat window|chat history|auto scroll|conversation view|stick to bottom',
   message: 'chat bubble|chat message|streaming answer|ai answer|comment|typing indicator',
   marker: 'date divider|unread line|day separator|new messages line',
