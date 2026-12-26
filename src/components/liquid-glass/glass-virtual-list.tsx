@@ -28,7 +28,7 @@ import { useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, useSyn
 
 import { GlassEmptyState } from './glass-empty-state'
 import { GlassPanel } from './glass-panel'
-import { ownHeight, placed } from './glass-parts'
+import { ItemGroup, ownHeight, placed } from './glass-parts'
 import { createRows, TALLEST, type RowKey, type Rows, type RowsAlign } from './glass-rows'
 import { GlassScrollArea, type GlassScrollAreaProps } from './glass-scroll-area'
 import { GlassSpinner } from './glass-spinner'
@@ -83,6 +83,8 @@ export type GlassVirtualListProps<T> = {
 
 /** More is asked for this far from the end (px), so that it is there when one gets to it. */
 const NEAR = 400
+/** What a GlassItem among the rows looks like: as in a GlassItemGroup. */
+const rowsOn = { panel: { size: 'md', variant: 'panel', inRows: true }, bare: { size: 'md', variant: 'bare', inRows: true } } as const
 const FOCUSABLE = 'a[href],button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled),[tabindex]:not([tabindex="-1"])'
 
 const isPromise = (value: unknown): value is PromiseLike<unknown> => typeof (value as PromiseLike<unknown> | null)?.then === 'function'
@@ -262,16 +264,18 @@ export function GlassVirtualList<T>({
             if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setFocused(null)
           }}
         >
-          {drawn.map((i) => (
-            <li key={keys[i]} ref={rowRef} data-index={i} aria-setsize={onReachEnd ? -1 : n} aria-posinset={i + 1} className="absolute inset-x-0 flow-root [&[inert]]:hidden" style={{ top: starts[i] - view.shift }}>
-              {children(items[i], i)}
-            </li>
-          ))}
+          <ItemGroup.Provider value={rowsOn[variant]}>
+            {drawn.map((i) => (
+              <li key={keys[i]} ref={rowRef} data-index={i} aria-setsize={onReachEnd ? -1 : n} aria-posinset={i + 1} data-glass-item-line={i ? 'on' : ''} className="absolute inset-x-0 flow-root [&[inert]]:hidden" style={{ top: starts[i] - view.shift }}>
+                {children(items[i], i)}
+              </li>
+            ))}
+          </ItemGroup.Provider>
         </ul>
       )}
       {n === 0 && !loading && (typeof empty === 'string' ? <GlassEmptyState size="sm" title={empty} className="m-auto" /> : empty)}
       {onReachEnd && (
-        <div ref={foot} className={`grid h-12 place-items-center [overflow-anchor:none] transition-opacity duration-150 ${loading ? '' : 'opacity-0'}`}>
+        <div ref={foot} className={`grid h-12 place-items-center ${none && loading ? 'm-auto' : ''} [overflow-anchor:none] transition-opacity duration-150 ${loading ? '' : 'opacity-0'}`}>
           <GlassSpinner size="md" label={loading ? loadingLabel : ''} />
         </div>
       )}

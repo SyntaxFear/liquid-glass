@@ -178,6 +178,13 @@ export function createRows(first: number) {
     return end > now + room - FADE ? (index === plan.keys.length - 1 ? Infinity : end - room + FADE) : now
   }
 
+  const go = (index: number, align: RowsAlign) => {
+    // (The rows there have not been drawn yet: until they have said how high they are, it is gone to again.)
+    goal = { index, align, until: performance.now() + 500 }
+    goTo(placeOf(index, align))
+    look(view.version + 1)
+  }
+
   return {
     subscribe: (hear: () => void) => {
       heard.add(hear)
@@ -194,7 +201,7 @@ export function createRows(first: number) {
     },
     /** Hears of the rows that are drawn: their heights go into the plan. */
     measure: (rows: Iterable<[HTMLElement, RowKey]>) => {
-      let news = false
+      const news: { index: number; more: number }[] = []
       let sum = 0
       let count = 0
       for (const [el, key] of rows) {
@@ -205,16 +212,28 @@ export function createRows(first: number) {
         const was = known.get(key)
         if (was !== undefined && Math.abs(was - height) < 0.1) continue
         known.set(key, height)
-        news = true
+        const index = Number(el.dataset.index)
+        // (One that is no longer where it was drawn: all are laid out again.)
+        news.push({ index: plan.keys[index] === key ? index : -1, more: height - (was ?? plan.estimated) })
       }
-      if (!news) return
+      if (!news.length) return
       // The first rows say how high the others are likely to be. (Only once: another guess would move the bar with every row.)
       let estimated = plan.estimated
       if (!guessed && sum > 0) {
         guessed = true
         estimated = sum / count
       }
-      change({ ...planOf(plan.keys, known, estimated), keys: plan.keys }, false)
+      if (estimated !== plan.estimated || news.some(({ index }) => index < 0)) return change(planOf(plan.keys, known, estimated), false)
+      // Those under a row that is higher than was thought are lower by that. (Of a million, laying out each again takes as long as a frame.)
+      news.sort((a, b) => a.index - b.index)
+      const starts = plan.starts.slice()
+      let more = 0
+      let next = 0
+      for (let i = news[0].index; i < plan.keys.length; i++) {
+        while (next < news.length && news[next].index === i) more += news[next++].more
+        starts[i + 1] += more
+      }
+      change({ ...plan, starts }, false)
     },
     bind: (to: HTMLElement, rows: HTMLElement) => {
       box = to
@@ -222,6 +241,16 @@ export function createRows(first: number) {
       last = to.scrollTop
       // What somebody takes hold of goes where they want.
       const free = () => void (goal = null)
+      // The browser would go to where the end was before the rows there had their heights.
+      const ends = (event: KeyboardEvent) => {
+        const { key, target, defaultPrevented } = event
+        if ((key !== 'Home' && key !== 'End') || defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return
+        const el = target as HTMLElement
+        // (A field has its own use for them, and so has a list or a layer of yours in a row.)
+        if (el.isContentEditable || el.closest('input,textarea,select,[role=menu],[role=listbox],[role=tablist],[role=radiogroup],[role=slider]') || el.closest('[popover],dialog') !== to.closest('[popover],dialog')) return
+        event.preventDefault()
+        go(key === 'End' ? plan.keys.length - 1 : 0, 'nearest')
+      }
       const size = new ResizeObserver(() => {
         if (goal && performance.now() < goal.until) goTo(placeOf(goal.index, goal.align))
         look()
@@ -230,8 +259,10 @@ export function createRows(first: number) {
       size.observe(to)
       to.addEventListener('scroll', onScroll, { passive: true })
       for (const type of ['wheel', 'pointerdown', 'keydown'] as const) to.parentElement!.addEventListener(type, free, { passive: true, capture: true })
+      to.parentElement!.addEventListener('keydown', ends)
       look()
       return () => {
+        to.parentElement?.removeEventListener('keydown', ends)
         size.disconnect()
         clearTimeout(timer)
         to.removeEventListener('scroll', onScroll)
@@ -240,12 +271,7 @@ export function createRows(first: number) {
       }
     },
     scrollTo: (index: number, align: RowsAlign) => {
-      if (!plan.keys.length || !Number.isFinite(index)) return
-      const to = Math.min(plan.keys.length - 1, Math.max(0, Math.round(index)))
-      // (The rows there have not been drawn yet: until they have said how high they are, it is gone to again.)
-      goal = { index: to, align, until: performance.now() + 500 }
-      goTo(placeOf(to, align))
-      look(view.version + 1)
+      if (plan.keys.length && Number.isFinite(index)) go(Math.min(plan.keys.length - 1, Math.max(0, Math.round(index))), align)
     },
     /** How far it is from what is seen to the end (px). */
     left: () => (box ? most() + over() - top() : Infinity),
