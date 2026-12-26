@@ -86,7 +86,7 @@ export function GlassHotspot({ x, y, label, children, mark, side = 'bottom', ali
           <style href="glass-hotspot" precedence="default">
             {PULSE}
           </style>
-          {/* (Not all of them at once.) */}
+          {/* kit-ok: a ring of light over a picture. (Not all of them at once.) */}
           <span aria-hidden data-glass-skip="" className="pointer-events-none absolute -inset-1.5 rounded-full bg-white opacity-40 ring-1 ring-black/20 motion-safe:animate-[glass-hotspot_3s_ease-out_infinite]" style={{ animationDelay: `${-(((x * 7 + y * 13) % 30) / 10 || 0)}s` }} />
         </>
       )}
