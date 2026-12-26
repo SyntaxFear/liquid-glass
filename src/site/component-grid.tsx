@@ -5,6 +5,7 @@ import { tiles } from 'virtual:docs/tiles'
 
 import type { Tile as TileData } from '@/docs/site-data'
 
+import { renewed } from './fresh'
 import { DocLink } from './links'
 import { UI } from './ui'
 
@@ -51,8 +52,9 @@ function lazyDemo(slug: string) {
   const come = () => {
     if (asked) return
     asked = true
-    // (It could not be had: the tile keeps what it shows, and asks again the next time it comes near.)
-    tile().then((m) => ready(m.default), () => (asked = false))
+    // (It could not be had: the page may be of an older version than the site. Else the tile keeps what it
+    // shows, and asks again the next time it comes near.)
+    tile().then((m) => ready(m.default), () => renewed().then(() => (asked = false)))
   }
   return { demo, come }
 }

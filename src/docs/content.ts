@@ -13414,6 +13414,10 @@ const EVERY_RELEASE: Release[] = [
         page: 'checkbox',
         text: 'Without a `label` it shows none. Checkbox, Switch and Slider used to show the words of an example ("Remember this device", "Notifications", "Volume"). If you relied on them, write them as `label`.',
       },
+      {
+        kind: 'fixed',
+        text: 'The home page showed an empty place instead of a component when a new version of the site had gone online while it was open. It now loads itself anew, where you were, and what cannot be fetched says so and can be tried again. The page of all components too.',
+      },
     ],
   },
   {
