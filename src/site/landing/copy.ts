@@ -102,9 +102,9 @@ export const LANDING = {
       ['Which browsers does it work in?', 'The glass needs WebGL2, which today\'s Chrome, Edge, Safari and Firefox have. Without it, the components keep a plain look.'],
       ['Can I change how it looks?', 'Yes, through props and Tailwind classes. The files are in your project, so nothing is out of reach.'],
       ['Which AI agents can use it?', 'Claude Code, Codex, OpenCode, Grok Build (Cursor), GitHub Copilot and Antigravity (Gemini CLI) have their own steps here. Any other tool that reads skills or speaks MCP works too.'],
-      ['Who made it?', 'It began as Liquid Glass by bilalgursen, and grew from there. The behaviour under the glass is UI SDK.'],
+      ['What is it built with?', 'React, Tailwind CSS and WebGL2. Keyboard, focus and screen reader support come from UI SDK.'],
     ] as [string, string][],
   },
   closing: { title: 'Ready?', slide: 'Slide to start', opening: 'Opening' },
-  footer: { line: 'Open source, MIT licensed.', credit: 'Built on Liquid Glass by' },
+  footer: { line: 'Open source, MIT licensed.', inspired: 'Inspired by Liquid Glass (liquidglass.onemorethink.dev).' },
 }

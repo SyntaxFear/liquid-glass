@@ -176,12 +176,7 @@ export function SiteFooter() {
       <div className="border-t border-rail">
         <div className={`${column} flex flex-wrap items-center justify-between gap-3 px-6 py-5 text-caption text-faint sm:px-10`}>
           <Rivets />
-          <p>
-            {t.footer}{' '}
-            <a href="https://github.com/bilalgursen" target="_blank" rel="noreferrer" className="text-muted-foreground hover:text-foreground">
-              bilalgursen
-            </a>
-          </p>
+          <p>{t.footer}</p>
           <p className="font-mono">{t.stack}</p>
         </div>
       </div>

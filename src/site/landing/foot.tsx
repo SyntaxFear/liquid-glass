@@ -126,12 +126,9 @@ export function LandingFoot() {
         </div>
         <div className="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-4 border-t border-border-strong pt-6 text-caption text-muted-foreground">
           <p>
-            {SITE_NAME} {VERSION}. {t.line} {t.credit}{' '}
-            <a href="https://github.com/bilalgursen/liquid-glass" target="_blank" rel="noreferrer" className="text-foreground underline-offset-4 hover:underline">
-              bilalgursen
-            </a>
-            .
+            {SITE_NAME} {VERSION}. {t.line}
           </p>
+          <p>{t.inspired}</p>
         </div>
       </div>
     </footer>
