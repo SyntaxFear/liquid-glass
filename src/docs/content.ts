@@ -12770,7 +12770,7 @@ const [events, setEvents] = useState<GlassEventCalendarEvent[]>([
       },
       {
         type: 'p',
-        text: 'Events can be moved once somebody hears of it: with `onEventsChange` (all of them) or `onEventChange` (the one). They go by quarters of an hour (`step`), from the hours up to the whole days and down again, and their lower edge makes them longer. Give the changed events back at once and send them to your server after; a change that is not taken within a tenth of a second goes back. Where events overlap they stand side by side, and one that ends after midnight goes on in the next day.',
+        text: 'Events of your own (`events`) can be moved once your code hears of it: with `onEventsChange` (all of them) or `onEventChange` (the one). Those the calendar keeps itself (`defaultEvents`) always can, unless it is `readOnly`. In the agenda, and in a month narrower than 640 px, events only open. They go by quarters of an hour (`step`), from the hours up to the whole days and down again, and their lower edge makes them longer. Give the changed events back at once and send them to your server after; a change that is not taken within a tenth of a second goes back. Where events overlap they stand side by side, and one that ends after midnight goes on in the next day.',
       },
       {
         type: 'p',
