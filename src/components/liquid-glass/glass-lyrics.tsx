@@ -90,6 +90,16 @@ function useElement(media: RefObject<HTMLMediaElement | null> | undefined) {
     const now = media?.current ?? null
     if (now !== element) setElement(now)
   })
+  // (Nor does a player that comes by itself, with no render here: but its events pass the document.)
+  useEffect(() => {
+    if (!media) return
+    const look = () => setElement(media.current)
+    const kinds = ['loadstart', 'loadedmetadata', 'play']
+    for (const kind of kinds) document.addEventListener(kind, look, true)
+    return () => {
+      for (const kind of kinds) document.removeEventListener(kind, look, true)
+    }
+  }, [media])
   return useMemo(() => ({ current: element }), [element])
 }
 
