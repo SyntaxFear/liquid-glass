@@ -90,6 +90,7 @@ export { GlassCallAction, GlassCallControl, GlassCallControls, type GlassCallAct
 export { GlassConfetti, throwConfetti, type GlassConfettiOptions, type GlassConfettiProps } from './glass-confetti'
 export { GlassEqualizer, type GlassEqualizerBand, type GlassEqualizerProps } from './glass-equalizer'
 export { GlassFlipClock, type GlassFlipClockProps, type GlassFlipClockSize } from './glass-flip-clock'
+export { formatGradient, GlassGradientPanel, GlassGradientPicker, parseGradient, type GlassGradient, type GlassGradientPanelProps, type GlassGradientPickerProps, type GlassGradientPreset, type GlassGradientStop, type GlassGradientType } from './glass-gradient-picker'
 // GlassCounter is a number whose digits roll to their new value on drums (the value beside a RangeSlider's label); not glass.
 export { GlassCounter, REEL, type GlassCounterProps } from './glass-counter'
 // Which glass everything is made of: the kit's own `liquid`, the milky `frosted` or `hybrid`, per component or for all inside a provider.
