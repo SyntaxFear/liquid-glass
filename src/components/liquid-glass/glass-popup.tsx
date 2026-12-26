@@ -65,7 +65,7 @@ import { Children, createContext, useEffect, useMemo, useRef, type CSSProperties
 
 import { drawAround, drawDom } from './dom-snapshot'
 import { GLOW, GLOW_SMALL, GOOEY, HANDED_ON, MENU, MORPH, MORPH_GLOW, MORPH_GLOW_SMALL, QUICK, SPRINGS, TEMPO_CSS, clamp, getGlassEngine, glassHostOf, lerp, mixRgb, rgbCss, smooth, stepSpring, surfaceColorOf, tempoOf, type GlassEngine, type GlassTempo, type GlassLens, type GlassView, type Rgb, type Spring } from './engine'
-import { GlassCanvas, GlassStyles, OFF_HOST, whenSettled, type GlassDroplet, type GlassOptics } from './glass-layer'
+import { GlassCanvas, GlassStyles, OFF_HOST, joined, whenSettled, type GlassDroplet, type GlassOptics } from './glass-layer'
 import { heedlessClick, useClicks } from './glass-parts'
 import { DEFAULT_SURFACE, FROSTED, OPENED, faceOf, frameOf, useGlassSurface, type GlassSurface } from './glass-surface'
 
@@ -2025,7 +2025,7 @@ export function GlassPopupText({ children, delay = 0, className }: { children: s
 }
 
 /** A control's children, each plain text among them in GlassPopupText: its label comes back letter by letter. */
-export const spellLabel = (children: ReactNode) => Children.map(children, (child) => (typeof child === 'string' && child.trim() ? <GlassPopupText>{child}</GlassPopupText> : child))
+export const spellLabel = (children: ReactNode) => Children.map(joined(children), (child) => (typeof child === 'string' && child.trim() ? <GlassPopupText>{child}</GlassPopupText> : child))
 
 /** One gooey popup: hand the result to its GlassPopupAnchor and GlassPopupSurface. `matchWidth` keeps the surface as wide as the anchor; `opening` picks the motion (see GlassPopupOpening) and `from` the way a morphing surface comes in (see GlassPopupFrom). */
 export function useGlassPopup({ matchWidth = false, opening = 'stretch', from = 'top', tempo, surface }: { matchWidth?: boolean; opening?: GlassPopupOpening; from?: GlassPopupFrom; tempo?: GlassTempo; surface?: GlassSurface } = {}): GlassPopup {

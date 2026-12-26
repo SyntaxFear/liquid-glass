@@ -37,7 +37,7 @@ import { Children, cloneElement, createContext, useCallback, useContext, useEffe
 
 import { getGlassEngine, stepSpring, type Spring } from './engine'
 import { GlassCard, type GlassCardProps } from './glass-card'
-import { followGlass } from './glass-layer'
+import { followGlass, joined } from './glass-layer'
 import { GlassLens } from './glass-lens'
 import { FOCUS_INSIDE, SETTLE, TONE, giveWay, softButton, goesWith, useScrolledDown, ownWidth, onlyChild } from './glass-parts'
 import { GlassSheet, GlassSheetBody, GlassSheetContent, GlassSheetTitle, GlassSheetTrigger } from './glass-sheet'
@@ -326,7 +326,7 @@ export function GlassNavbarBrand({ children, asChild = false, className = '', ..
     asChild,
     children,
     { ...(asChild ? undefined : { href: '/' }), ...rest, className: `col-start-1 row-start-1 ${giveWay(className, 'h-10 px-3')} inline-flex items-center justify-self-start gap-2 max-md:max-w-full in-data-[folded]:max-w-full rounded-full text-[15px] font-semibold whitespace-nowrap [&_svg]:size-5 [&_svg]:shrink-0 ${FOCUS_INSIDE} ${className}` },
-    (words) => Children.map(words, (word) => (typeof word === 'string' && word.trim() ? <span className="truncate">{word}</span> : word)),
+    (words) => Children.map(joined(words), (word) => (typeof word === 'string' && word.trim() ? <span className="truncate">{word}</span> : word)),
   )
 }
 
