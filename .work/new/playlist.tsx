@@ -33,3 +33,8 @@ export const InDialog = () => <GlassDialog defaultOpen><GlassDialogContent><Glas
 export const InForm = () => <form onSubmit={(e) => { e.preventDefault(); say(`sent ${[...new FormData(e.currentTarget).keys()].join() || 'none'}`) }}><GlassPlaylist tracks={four_} /></form>
 export const Again = () => { const [n, set] = useState(0); useEffect(() => { const t = setInterval(() => set((x) => x + 1), 40); return () => clearInterval(t) }, []); return <div data-draws={n}><GlassPlaylist tracks={four_.map((t) => ({ ...t, cover: <Cover /> }))} onValueChange={() => {}} /></div> }
 export const Leaves = () => { const [there, set] = useState(true); w().leave = () => set(false); return there ? <GlassPlaylist tracks={four_} /> : null }
+export const Mixed = () => <GlassPlaylist tracks={four_} defaultShuffle {...told} />
+const bad = 'data:audio/wav;base64,AAAA'
+export const Gap = () => <GlassPlaylist tracks={[brief[0], { ...brief[1], src: bad }, { ...brief[2], id: 'x', src: bad }, song('d', 20)]} {...told} />
+export const Gone = () => <GlassPlaylist tracks={[brief[0], { ...brief[1], src: bad }, { ...brief[2], src: bad }]} defaultRepeat="all" {...told} />
+export const Dead = () => <GlassPlaylist tracks={['a', 'b', 'c', 'd'].map((id, i) => song(id, 1, { src: bad + i }))} defaultRepeat="all" {...told} />
