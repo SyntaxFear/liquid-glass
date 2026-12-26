@@ -5349,8 +5349,8 @@ const [list] = useState(createVirtualListController)
       {
         type: 'props',
         rows: [
-          { name: 'items', type: 'T[]', required: true, description: 'All of them, in order. A million is fine.' },
-          { name: 'children', type: '(item: T, index: number) => ReactNode', required: true, description: 'Draws a row. It is called only for those that are in the page.' },
+          { name: 'items', type: 'T[]', description: 'All of them, in order. A million is fine.' },
+          { name: 'children', type: '(item: T, index: number) => ReactNode', description: 'Draws a row. It is called only for those that are in the page.' },
           { name: 'rowProps', type: '(item, index) => li props', description: 'Native props for the `<li>` a row stands in: a `role` where the list has one of yours, a `data-*`.' },
           { name: 'itemKey', type: '(item: T, index: number) => string | number', description: 'What an item is known by, one of its own. By default its place, which is right for a list that only grows at its end.' },
           { name: 'estimatedSize', type: 'number', default: '48', description: 'About how high a row is, in px, until it has been drawn.' },
@@ -6089,8 +6089,8 @@ const columns: GlassTreeTableColumn<Post>[] = [
       {
         type: 'props',
         rows: [
-          { name: 'columns', type: 'GlassTreeTableColumn<Row>[]', required: true, description: '`accessor` and `header`, and if you like `cell`, `align`, `width` (at least, in px) and `id`. The first holds the names. Keep the array the same between renders.' },
-          { name: 'data', type: 'Row[]', required: true, description: 'The rows, each with what is in it.' },
+          { name: 'columns', type: 'GlassTreeTableColumn<Row>[]', description: '`accessor` and `header`, and if you like `cell`, `align`, `width` (at least, in px) and `id`. The first holds the names. Keep the array the same between renders.' },
+          { name: 'data', type: 'Row[]', description: 'The rows, each with what is in it.' },
           { name: 'childRows', type: '(row) => Row[] | undefined', description: 'What is in a row. A list makes it one that opens. By default its `children`.' },
           { name: 'rowId', type: '(row) => string', description: 'What tells a row from all the others. By default its `id`, else its place.' },
           { name: 'icon', type: '(row, open) => ReactNode', description: 'An icon before the name.' },
@@ -9518,7 +9518,7 @@ const [cover, setCover] = useState('linear-gradient(90deg, #ff2d55, #6155f5)')
       {
         type: 'props',
         rows: [
-          { name: 'rows', type: '{ label, seats, gap }[]', required: true, description: 'The seats, row by row, the first one next to the stage. A seat is an id, `{ id, label, tier, icon, detail }`, or `null` for none.' },
+          { name: 'rows', type: '{ label, seats, gap }[]', description: 'The seats, row by row, the first one next to the stage. A seat is an id, `{ id, label, tier, icon, detail }`, or `null` for none.' },
           { name: 'value', type: 'string[]', description: 'The ids of the picked seats, when they are yours to keep.' },
           { name: 'defaultValue', type: 'string[]', default: '[]', description: 'The picked seats at first, and those a form\'s reset goes back to.' },
           { name: 'onValueChange', type: '(value: string[]) => void', description: 'Called with every picked seat, in the order they were picked.' },
@@ -10559,8 +10559,8 @@ import { GlassInput } from '@/components/liquid-glass/glass-input'
       {
         type: 'props',
         rows: [
-          { name: 'data', type: '{ label, value, tone?, color? }[]', required: true, description: 'What it is full of, from the start of the bar on.' },
-          { name: 'max', type: 'number', required: true, description: 'How much there is room for.' },
+          { name: 'data', type: '{ label, value, tone?, color? }[]', description: 'What it is full of, from the start of the bar on.' },
+          { name: 'max', type: 'number', description: 'How much there is room for.' },
           { name: 'label', type: 'ReactNode', description: 'Its name, over the start of the bar. Without one, give it an `aria-label`.' },
           { name: 'format', type: '(value: number) => string', description: 'How sizes are written. By default as bytes: 41 GB.' },
           { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: 'The bar 6, 10 or 16 px thick.' },
@@ -11548,7 +11548,7 @@ const [folder, setFolder] = useState<string | null>('inbox')
       {
         type: 'props',
         rows: [
-          { name: 'options', type: 'GlassListboxOption[]', required: true, description: 'All there is, as in Listbox: `value`, `label`, and if you like `description`, `icon`, `trailing`, `group`, `disabled`.' },
+          { name: 'options', type: 'GlassListboxOption[]', description: 'All there is, as in Listbox: `value`, `label`, and if you like `description`, `icon`, `trailing`, `group`, `disabled`.' },
           { name: 'value / defaultValue', type: 'string[]', description: 'What is in the second list.' },
           { name: 'onValueChange', type: '(value: string[]) => void', description: 'Runs with what is in it now.' },
           { name: 'fromLabel / toLabel', type: 'string', default: '\'Available\' / \'Chosen\'', description: 'The names of the two lists.' },
@@ -18304,7 +18304,7 @@ page?.end()`,
       {
         type: 'props',
         rows: [
-          { name: 'active', type: 'boolean', required: true, description: 'Throws once each time it turns true. True from the start, it throws as it comes.' },
+          { name: 'active', type: 'boolean', description: 'Throws once each time it turns true. True from the start, it throws as it comes.' },
           { name: 'count', type: 'number', default: '80', description: 'How many pieces, up to 300.' },
           { name: 'spread', type: 'number', default: '70', description: 'How wide they are thrown, in degrees: 0 is one stream upwards, 180 goes to both sides.' },
           { name: 'colors', type: 'string[]', description: 'Their colours, in any CSS colour but a variable. By default six of the kit.' },
