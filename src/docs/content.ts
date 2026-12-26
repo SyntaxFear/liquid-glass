@@ -11937,7 +11937,7 @@ import { GlassMessageScroller } from '@/components/liquid-glass/glass-message-sc
       },
       {
         type: 'p',
-        text: 'The answers are an object with one entry for each question, by its `id`: the option\'s value or the words written beside Other, an array for `multiple`, a number for `scale`, and `null` for one that was skipped. Where only one answer can be chosen, a press on it goes on by itself, once it has been seen to be chosen; `autoAdvance={false}` leaves that to Next. Sending is always a press of its own. Return a Promise from `onComplete` and the button is busy until it settles; afterwards the card stays, as a record of what was said.',
+        text: 'The answers are an object with one entry for each question, by its `id`: the option\'s value or the words written beside Other, an array for `multiple`, a number for `scale`, and `null` for one that was skipped. Where only one answer can be chosen, a press on it goes on by itself, once it has been seen to be chosen; `autoAdvance={false}` leaves that to Next. Sending is always a press of its own. Return a Promise from `onComplete` and the button is busy until it settles; afterwards the card stays, as a record of what was said. To ask anew, give it another `key`.',
       },
       h('Examples'),
       { type: 'demo', id: 'glass-questionnaire-single', title: 'One question in a conversation' },
@@ -12035,7 +12035,7 @@ import { GlassMessageScroller } from '@/components/liquid-glass/glass-message-sc
       { type: 'demo', id: 'glass-trace-tools', title: 'What a tool was given' },
       {
         type: 'p',
-        text: '`detail` takes anything: here a Code Block. A step that failed says so in words, and its reason is open. With `defaultOpen` nothing folds by itself.',
+        text: '`detail` takes anything: here a Code Block. A step that failed says so in words, and its reason is open. With `defaultOpen` the list of steps does not fold by itself; the detail of a step that was running still does, once that step is done.',
       },
       h('API reference'),
       {
