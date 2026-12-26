@@ -1,0 +1,2 @@
+module.exports = async ({ open }) => { for (const at of ['Overview','Orders','Calendar','Messages','Crew','Settings']) for (const width of [1440, 390]) { const h = await open('admin', { width, height: 900, touch: width < 500, pg: at, theme: 'dark' }).catch((e) => console.log(at, e.message.slice(0, 200))); if (!h) continue
+ console.log(at, width, await h.p.evaluate(() => document.documentElement.scrollWidth + 'x' + document.documentElement.scrollHeight), [...new Set(h.errs)].slice(0, 5).join('\n')); await h.shot(`a-${at}-${width}`); await h.close() } }
