@@ -67,7 +67,7 @@ const [items, setItems] = useState([
       },
       {
         type: 'p',
-        text: 'The cart does the sums and keeps nothing: the list is yours, and what is pressed is told to you. Return a Promise from `onRemove` or `onCheckout` where a server has to answer. The bin and the button wait for it and ask only once; one that fails is still yours to catch. A row folds when your list is without it, and the focus goes on to the next.',
+        text: 'The cart does the sums and keeps nothing: the list is yours, and what is pressed is told to you. Return a Promise from `onRemove` or `onCheckout` where a server has to answer. The bin and the button wait for it and ask only once, and while the button waits nothing in the list can be changed; one that fails is still yours to catch. The total is never below nought. A row folds when your list is without it, and the focus goes on to the next.',
       },
       {
         type: 'p',
@@ -93,7 +93,7 @@ const [items, setItems] = useState([
       {
         type: 'props',
         rows: [
-          { name: 'items', type: 'GlassShoppingCartItem[]', description: 'What is in it, in order: `id`, `title`, `price`, and `description`, `media`, `originalPrice`, `quantity`, `min`, `max`, `href`, `soldOut`.' },
+          { name: 'items', type: 'GlassShoppingCartItem[]', description: 'What is in it, in order: `id`, `title`, `price`, and `description`, `media`, `originalPrice`, `quantity`, `min`, `max`, `href`, `soldOut`. The plus button ends at `max`; a `quantity` already past it is shown and counted as it is, and is yours to lower.' },
           { name: 'onQuantityChange', type: '(id: string, quantity: number) => void', description: 'Runs with the new number of one of them. Without it the numbers are only read.' },
           { name: 'onRemove', type: '(id: string) => unknown', description: 'Runs when one is taken out. Return a Promise where a server has to answer. Without it nothing can be taken out.' },
           { name: 'adjustments', type: 'GlassShoppingCartAdjustment[]', description: 'Lines between the things and the total: `label`, `amount` (below nought for what goes off, a word, or `null` while it is not known) and `id` where two have the same words.' },
@@ -151,7 +151,7 @@ export { GlassShoppingCart, type GlassShoppingCartProps, type GlassShoppingCartI
 - `glass-item.tsx`: `menu` (default true; `false` leaves the three dots out where the row has buttons of its own) and the hook `useGlassItemAction`, with which such a button does what a swipe action does, so that the row folds. Row for its page: `{ name: 'menu', type: 'boolean', default: 'true', description: 'Whether there is that menu. Turn it off where the row has buttons of its own that do the same (`useGlassItemAction`).' }`. In index.ts: `useGlassItemAction` beside `GlassItem`.
 - `glass-money.tsx`, `glass-ask-button.tsx`: see product-card.md.
 ## edges
-- The value: one that refuses, one 80 ms late with five quick presses, a field left empty, nought, 99 of 3; field and sums the same each time.
+- The value: one that refuses, one 80 ms late with five quick presses, a field left empty, nought, 2.7, 99 of 3; field and sums the same each time.
 - Data: none, one, 120 at a height of its own, sold out, no price, 0.1 three times, a total that comes to nothing (not −0), two adjustments with the same words, emptied and filled again.
 - Forms: nothing in it sends the form it is in.
 - Pointer and finger: a press on the bin twice while the server is asked (once is told), a row drawn all the way aside, the bin under a finger.

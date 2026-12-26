@@ -62,7 +62,7 @@ export type GlassShoppingCartItem = {
   quantity?: number
   /** The least one can take. Default 1. */
   min?: number
-  /** The most there are. */
+  /** The most there are: the plus button ends there. A `quantity` already past it is yours to lower. */
   max?: number
   /** Where its name leads. */
   href?: string
@@ -127,7 +127,7 @@ export type GlassShoppingCartProps = {
   className?: string
 } & Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'children' | 'className'>
 
-const howMany = ({ quantity = 1 }: GlassShoppingCartItem) => (isAmount(quantity) ? Math.max(0, quantity) : 0)
+const howMany = ({ quantity = 1 }: GlassShoppingCartItem) => (isAmount(quantity) ? Math.max(0, Math.round(quantity)) : 0)
 const costs = (item: GlassShoppingCartItem) => (isAmount(item.price) && !item.soldOut ? item.price * howMany(item) : null)
 
 type RowProps = { item: GlassShoppingCartItem; write: (amount: number) => string; words: GlassShoppingCartLabels; locale?: string; bare: boolean } & Pick<GlassShoppingCartProps, 'onQuantityChange' | 'onRemove'>
@@ -199,7 +199,7 @@ function Row({ item, write, words, locale, bare, onQuantityChange, onRemove }: R
             locale={locale}
             format={{ maximumFractionDigits: 0 }}
             onValueChange={(next) => {
-              const counts = isAmount(next) && next >= min && next <= (max ?? Infinity)
+              const counts = isAmount(next) && Number.isInteger(next) && next >= min && next <= (max ?? Infinity)
               setDraft(counts ? null : { value: next })
               if (counts && next !== quantity) onQuantityChange(item.id, next)
             }}
@@ -283,7 +283,16 @@ export function GlassShoppingCart({
   const words = { ...LABELS, ...labels }
   const write = useMoney(currency, locale, format)
   const things = sumOf(items.map(costs))
-  const total = sumOf([things, ...adjustments.map((one) => one.amount)])
+  // (A code for more than there is takes all of it off, and gives nothing back.)
+  const total = Math.max(0, sumOf([things, ...adjustments.map((one) => one.amount)]))
+  // While it is being paid nothing in it changes: what was asked for is what was seen.
+  const [paying, setPaying] = useState(false)
+  const pay = (event: MouseEvent<HTMLButtonElement>) => {
+    const work = onCheckout?.(event)
+    if (typeof (work as PromiseLike<unknown> | undefined)?.then !== 'function') return work
+    setPaying(true)
+    return Promise.resolve(work).finally(() => setPaying(false))
+  }
   const count = items.reduce((sum, item) => sum + (item.soldOut ? 0 : howMany(item)), 0)
   const some = items.length > 0
   const scrolls = lowerThanContent(className)
@@ -302,7 +311,7 @@ export function GlassShoppingCart({
 
   const bare = variant === 'bare'
   const list = (
-    <GlassItemGroup variant="bare" className={bare ? 'px-0 py-1.5 [&_[data-glass-item-cut]]:rounded-none!' : ''} aria-labelledby={title != null ? `${id}-title` : undefined} aria-label={title != null ? undefined : rest['aria-label']}>
+    <GlassItemGroup variant="bare" inert={paying} className={bare ? 'px-0 py-1.5 [&_[data-glass-item-cut]]:rounded-none!' : ''} aria-labelledby={title != null ? `${id}-title` : undefined} aria-label={title != null ? undefined : rest['aria-label']}>
       {items.map((item) => (
         <Row key={item.id} {...{ item, write, words, locale, bare, onQuantityChange, onRemove }} />
       ))}
@@ -320,7 +329,9 @@ export function GlassShoppingCart({
           </div>
           {count > 0 && (
             <div className={`text-[13px] leading-5 ${QUIET}`}>
-              <GlassAmount value={count} text={countLabel(count)} />
+              <bdi>
+                <GlassAmount value={count} text={countLabel(count)} />
+              </bdi>
             </div>
           )}
         </div>
@@ -348,7 +359,7 @@ export function GlassShoppingCart({
                   pendingLabel={words.pending}
                   successLabel={words.success}
                   errorLabel={words.error}
-                  onAsk={onCheckout}
+                  onAsk={pay}
                   off={!count}
                   className="w-full"
                 />
