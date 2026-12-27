@@ -209,3 +209,4 @@ Each row: the component, its file under `@/components/liquid-glass/`, and its pa
 | `GlassThemeSwitcher`, `GlassThemeScript` | `glass-theme-switcher` | none needed; `compact`, `showLabel`, `variant`, `value`, `onValueChange`, `turn`, `target`; the script in the `<head>` |
 | `GlassStoryViewer` | `glass-story-viewer` | `people`, `onSeen`, `open`, `person`, `actions`, `duration`, `row` |
 | `GlassGanttChart` | `glass-gantt-chart` | `tasks` (`value`, `label`, `start`, `end`, `progress`, `after`, `milestone`), `onTasksChange`, `now` |
+| `GlassDrawingCanvas` | `glass-drawing-canvas` | `value` / `defaultValue` / `onValueChange`, `brush`, `colors`, `children`, `toolbar`; `drawingToPng`, `drawingToSvg` |

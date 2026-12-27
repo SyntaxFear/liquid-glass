@@ -62,6 +62,7 @@ const ALSO: Record<string, string> = {
   'file-upload': 'dropzone|drag and drop files|upload|attach file|file picker',
   'image-cropper': 'crop|crop photo|crop avatar|zoom and rotate photo',
   'signature-pad': 'signature|draw signature|sign document',
+  'drawing-canvas': 'sketch|sketchpad|paint|whiteboard|annotate|annotation|freehand|draw on image|doodle|ink',
   switch: 'toggle setting|on off|enable|disable setting|dark mode switch',
   'theme-switcher': 'dark mode|dark mode toggle|theme toggle|color scheme|light and dark|night mode|mode toggle|appearance',
   checkbox: 'yes or no|tick box|accept terms|consent|check',

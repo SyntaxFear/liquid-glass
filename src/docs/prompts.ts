@@ -73,6 +73,7 @@ const TASKS: Record<string, string> = {
   'file-upload': 'Add a place to drop receipts, PDF or images up to 10 MB, that uploads each one and shows how far it is.',
   'image-cropper': 'Let people crop their profile picture to a square before it is uploaded.',
   'signature-pad': 'Add a signature to the end of my delivery form, required, and sent with it as a picture.',
+  'drawing-canvas': 'Let people mark the damage on a photo of their car, and send the marks with the claim form.',
   // Choosing
   switch: 'Add a switch for email notifications to my settings that saves at once and goes back if saving fails.',
   'theme-switcher': 'Give the site a dark look, and let visitors choose between light, dark and what their system has, with a small button in the bar at the top. It must not flash white on loading.',
