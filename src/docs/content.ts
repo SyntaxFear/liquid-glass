@@ -154,6 +154,7 @@ const ITEMS: RegistryItem[] = [
     entries: [liquid('glass-card.tsx'), liquid('glass-panel.tsx')],
   },
   { name: 'weather-card', title: 'GlassWeatherCard', description: 'Forecast: the weather of one place on a card, how it is now, the hours that follow side by side, and the days with how cold and how warm they get.', entries: [liquid('glass-weather-card.tsx')], dependencies: ['@ui-sdk/core'] },
+  { name: 'testimonial', title: 'GlassTestimonial', description: 'Vouch: what somebody says about it, in the quotation marks of the page\'s language, with their picture, their name and the stars they gave.', entries: [liquid('glass-testimonial.tsx')], dependencies: ['@ui-sdk/core'] },
   { name: 'product-card', title: 'GlassProductCard', description: 'Sell: a thing that is for sale, with its picture, its price and a button that puts it in the cart and says so.', entries: [liquid('glass-product-card.tsx')], dependencies: ['@ui-sdk/core'] },
   { name: 'shopping-cart', title: 'GlassShoppingCart', description: 'Check out: what somebody is about to buy, how many of each, and what it comes to; the sums roll and a row that is taken out folds.', entries: [liquid('glass-shopping-cart.tsx')], dependencies: ['@ui-sdk/core'] },
   { name: 'coupon', title: 'GlassCoupon', description: 'Redeem: something off, with a code that is copied or taken at once and a last day after which it says that it has expired.', entries: [liquid('glass-coupon.tsx')], dependencies: ['@ui-sdk/core'] },
@@ -4381,6 +4382,93 @@ import { GlassScrollArea } from '@/components/liquid-glass/glass-scroll-area'
           'Every sky and every arrow is also said in words, and the degrees are said with their unit.',
           'Hours that do not fit can be reached with Tab and scrolled with the arrow keys.',
           'New weather is not announced by itself.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'testimonial',
+    group: 'components',
+    title: 'Testimonial',
+    name: 'GlassTestimonial',
+    description: 'What somebody says about it, in the quotation marks of the page\'s language, with their picture, their name and the stars they gave.',
+    verb: 'Vouch',
+    signature: 'Side by side the cards are as tall as the tallest, and the names stand in one line at the foot.',
+    hero: 'glass-testimonial-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'Words of a customer on a landing page, a price page or a page about a product.',
+          'A wall of them, or a row that runs by in a Marquee.',
+          'One that matters most, large and over a picture.',
+        ],
+        avoid: [
+          'A quotation inside an article: use Typography\'s Blockquote.',
+          'Asking for a verdict: use Rating.',
+          'A conversation: use Message.',
+        ],
+      },
+      { type: 'install', item: 'testimonial' },
+      {
+        type: 'note',
+        text: 'The picture and the stars stand on UI SDK\'s Avatar and Rating, so Testimonial needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassTestimonial } from '@/components/liquid-glass/glass-testimonial'
+
+<GlassTestimonial name="Ana Beridze" description="Bakery owner, Tbilisi" src="/people/ana.jpg" rating={5}>
+  The oven went at six in the morning. We were open again by noon.
+</GlassTestimonial>`,
+      },
+      {
+        type: 'p',
+        text: 'Leave the quotation marks out of your text: it has those of the page\'s language. Without a picture there are initials on a colour. In a grid each card fills its cell.',
+      },
+      {
+        type: 'p',
+        text: 'Many of them, or ones that move in a Marquee, take `variant="plate"`: it looks the same and draws no glass. With `lines` a long one is cut and has a button for the rest.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-testimonial-glass', title: 'Large, over a picture' },
+      {
+        type: 'p',
+        text: 'Show only real words of real people, with their leave. `href` is the page they said it on: the name becomes a link to it.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'children', type: 'ReactNode', description: 'What is said: one paragraph, without quotation marks.' },
+          { name: 'name', type: 'string', description: 'Who says it.' },
+          { name: 'description', type: 'ReactNode', description: 'What they do, and where.' },
+          { name: 'src', type: 'string', description: 'Their picture. Without one, their initials.' },
+          { name: 'avatar', type: 'ReactNode', description: 'In place of the picture; `null` for none.' },
+          { name: 'href', type: 'string', description: 'Where they said it: the name becomes a link.' },
+          { name: 'rating', type: 'number | null', description: 'How many stars of five they gave.' },
+          { name: 'ratingLabel', type: '(value, max) => string', description: 'What a screen reader says for them. By default "4 of 5 stars".' },
+          { name: 'trailing', type: 'ReactNode', description: 'At the end of the line with the name, or under it where both have no room: a date, the mark of their firm.' },
+          { name: 'lines', type: 'number', description: 'Cut after so many lines, with a button for the rest.' },
+          { name: 'moreLabel', type: 'string', default: "'Read more'", description: 'What that button says.' },
+          { name: 'lessLabel', type: 'string', default: "'Show less'", description: 'What it says once all of it shows.' },
+          { name: 'size', type: "'md' | 'lg'", default: "'md'", description: 'The words at 15 or 20 px.' },
+          { name: 'variant', type: "'plain' | 'plate' | 'glass'", default: "'plain'", description: 'On a panel, on a plate that draws no glass, or on a pane over a picture.' },
+          { name: 'marks', type: 'boolean', default: 'true', description: 'The quotation marks.' },
+          { name: 'className', type: 'string', description: 'On the whole of it: its width, by default all of its place.' },
+          { name: '…', type: 'div props', description: 'Every other native prop goes to the root: `id`, `data-*`…' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'It is a `figure`: a `blockquote`, and a caption that says whose words they are.',
+          'The name is said once, and the picture beside it is passed over.',
+          'The stars are one image with its words, "4 of 5 stars".',
+          'A text that is cut is still read whole.',
         ],
       },
     ],
@@ -21421,6 +21509,7 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'new', page: 'drawing-canvas', text: 'Drawing Canvas: a sheet with a pen, a marker and a rubber that cuts what it touches. Put a photograph or a plan under the ink to mark a place on it.' },
       { kind: 'new', page: 'code-editor', text: 'Code Editor: a field to write code in, coloured as one types. It keeps the indent, closes brackets, moves lines, and marks those with something wrong in them.' },
       { kind: 'new', page: 'barcode-scanner', text: 'Barcode Scanner: reads QR codes and barcodes with the camera, one or many. The frame goes to the code it finds; without a camera the code is typed.' },
+      { kind: 'new', page: 'testimonial', text: 'Testimonial: what somebody says about it, with their picture, their name and the stars they gave.' },
     ],
   },
   {
