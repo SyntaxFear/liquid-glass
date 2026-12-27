@@ -1,12 +1,12 @@
 import { useState } from 'react'
 
-import { GlassActivityFeed, type GlassActivity, type GlassActivityFeedProps } from '@/components/liquid-glass/glass-activity-feed'
+import { GlassActivityFeed, type GlassActivityEntry, type GlassActivityFeedProps } from '@/components/liquid-glass/glass-activity-feed'
 
 const w = (typeof window === 'undefined' ? {} : window) as any
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
-const one = (id: string, name: string, more: Partial<GlassActivity> = {}): GlassActivity => ({ id, people: [{ name }], action: 'did it', time: '2020-03-04T10:20', ...more })
+const one = (id: string, name: string, more: Partial<GlassActivityEntry> = {}): GlassActivityEntry => ({ id, people: [{ name }], action: 'did it', time: '2020-03-04T10:20', ...more })
 
-const LIST: GlassActivity[] = [
+const LIST: GlassActivityEntry[] = [
   one('a b', 'Ana', { action: <>liked <a href="#x">Plan</a></>, group: 'like', time: '2020-03-04T15:00', unread: false }),
   one('b', 'Kwame', { group: 'like', time: '2020-03-04T14:00', unread: true }),
   one('c', 'Ana', { group: 'like', time: '2020-03-04T13:00' }),
@@ -19,7 +19,7 @@ const LIST: GlassActivity[] = [
   one('j', 'Tariq', { time: 'once' }),
 ]
 /** Kept as an app would: `window.set` puts entries in. */
-const Live = ({ begin = LIST, ...props }: Partial<GlassActivityFeedProps> & { begin?: GlassActivity[] }) => {
+const Live = ({ begin = LIST, ...props }: Partial<GlassActivityFeedProps> & { begin?: GlassActivityEntry[] }) => {
   const [items, set] = useState(begin)
   w.set = set
   w.one = one

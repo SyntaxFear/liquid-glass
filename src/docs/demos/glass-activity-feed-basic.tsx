@@ -1,13 +1,13 @@
 import { Comment01Icon, FavouriteIcon, ImageAdd01Icon, Task01Icon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 
-import { GlassActivityFeed, type GlassActivity } from '@/components/liquid-glass/glass-activity-feed'
+import { GlassActivityFeed, type GlassActivityEntry } from '@/components/liquid-glass/glass-activity-feed'
 import { GlassChip } from '@/components/liquid-glass/glass-chip'
 
 const HOUR = 36e5
 const now = Date.now()
 const link = 'py-0.5 font-medium underline decoration-current/30 underline-offset-2 hover:decoration-current'
-const like = (id: string, name: string, hours: number): GlassActivity => ({
+const like = (id: string, name: string, hours: number): GlassActivityEntry => ({
   id,
   people: [{ name }],
   action: (
@@ -21,7 +21,7 @@ const like = (id: string, name: string, hours: number): GlassActivity => ({
   group: 'like harbour',
 })
 
-const ITEMS: GlassActivity[] = [
+const ITEMS: GlassActivityEntry[] = [
   {
     id: 'comment',
     people: [{ name: 'Kwame Mensah' }],

@@ -46,7 +46,7 @@ export type GlassActivityPerson = {
   href?: string
 }
 
-export type GlassActivity = {
+export type GlassActivityEntry = {
   /** Its own among all of them. */
   id: string
   /** Who did it. */
@@ -83,7 +83,7 @@ export type GlassActivityFeedSize = 'sm' | 'md' | 'lg'
 
 export type GlassActivityFeedProps = {
   /** The entries, the newest first. */
-  items: readonly GlassActivity[]
+  items: readonly GlassActivityEntry[]
   /** What arrives on top waits behind a button that says how many there are, and moves nothing one is reading. Default false: it is there at once. */
   hold?: boolean
   /** The entries of a day stand under its name, and say the hour. Default true. */
@@ -119,9 +119,9 @@ const SIZE: Record<GlassActivityFeedSize, { face: number; words: string; second:
 const NAMED = 2
 const ENTRY = '[data-glass-activity]'
 
-type Told = { first: GlassActivity; all: GlassActivity[]; people: { person: GlassActivityPerson; time?: GlassMoment }[] }
+type Told = { first: GlassActivityEntry; all: GlassActivityEntry[]; people: { person: GlassActivityPerson; time?: GlassMoment }[] }
 /** Entries that are told as one, each person in it once. */
-function tell(items: readonly GlassActivity[]): Told[] {
+function tell(items: readonly GlassActivityEntry[]): Told[] {
   const told: Told[] = []
   for (const item of items) {
     const last = told[told.length - 1]
@@ -168,7 +168,7 @@ export function GlassActivityFeed({ items, hold = false, groupByDay = true, size
   }
 
   // The days, each with its entries. (One with no time belongs to the day before it.)
-  const days: { day: number | null; key: string; items: GlassActivity[] }[] = []
+  const days: { day: number | null; key: string; items: GlassActivityEntry[] }[] = []
   for (const item of shown) {
     const when = groupByDay ? readTime(item.time, now !== null) : null
     const day = when && dayOf(when.wall)
@@ -183,7 +183,7 @@ export function GlassActivityFeed({ items, hold = false, groupByDay = true, size
   // One more told with others, on top or at the end, leaves them as they are, unfolded or not.
   const [keys] = useState(() => new Map<string, string>())
   const taken = new Set<string>()
-  const keyOf = (all: GlassActivity[]) => {
+  const keyOf = (all: GlassActivityEntry[]) => {
     const key = all.map((item) => keys.get(item.id)).find((one) => one !== undefined && !taken.has(one)) ?? all.map((item) => item.id).find((one) => !taken.has(one)) ?? all[0].id
     taken.add(key)
     for (const item of all) keys.set(item.id, key)
