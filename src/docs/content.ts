@@ -21168,6 +21168,7 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'fixed', page: 'phone-input', text: 'Phone Input: a number that became whole while the field was off is no longer called wrong.' },
       { kind: 'fixed', page: 'input-group', text: 'Input Group, Number Input and Field look only at themselves: a neighbour on the same pane, or a dialog that opens, no longer changes how they look.' },
       { kind: 'improved', page: 'combobox', text: 'Combobox and Multi Select take a `filter` of your own, which may also rank what it finds.' },
+      { kind: 'fixed', page: 'otp-input', text: 'OTP Input: after a wrong code that stays in the field, a press on a cell takes the whole code, so the next one takes its place.' },
     ],
   },
   {
