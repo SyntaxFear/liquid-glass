@@ -257,7 +257,7 @@ export function GlassLeaderboard({ items, podium = false, max, goodWhen = 'up', 
     const press = `outline-none before:absolute before:inset-0 before:rounded-2xl hover:before:bg-current/5 ${FOCUS_INSIDE.replaceAll('focus-visible:', 'focus-visible:before:')}`
     return (
       <li key={one.id} className={`flex min-w-0 flex-col justify-end ${order}`}>
-        <div data-glass-leader={one.id} className="relative isolate flex min-w-0 flex-col items-center gap-1 px-1 pt-2 pb-3 text-center">
+        <div data-glass-leader={one.id} className="relative isolate flex min-w-0 flex-col items-center gap-1 px-0.5 pt-2 pb-3 text-center">
           <GlassAvatar aria-hidden size={face} name={one.name} src={one.src} />
           <span className="mt-1 max-w-full text-[15px] leading-5 font-semibold wrap-anywhere">
             {one.href !== undefined ? (
@@ -303,7 +303,8 @@ export function GlassLeaderboard({ items, podium = false, max, goodWhen = 'up', 
       {...rest}
     >
       {steps.length > 0 && (
-        <ol role="list" className="grid grid-cols-3 items-end gap-1.5 px-6">
+        // (Closer to the sides where it is narrow, so that a name keeps its words whole.)
+        <ol role="list" className="grid grid-cols-3 items-end gap-1.5 px-[clamp(0.75rem,10%-1rem,1.5rem)]">
           {steps.map(step)}
         </ol>
       )}
