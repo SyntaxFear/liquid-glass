@@ -20,7 +20,7 @@ Read, not pressed: it stands in the colours of the text around it, like Timeline
 | the picture, the number | `GlassAvatar`, `GlassCounter` |
 | More comments | `GlassLoadMore` (new, small; Activity Feed has it too) |
 
-Left open and decided: the comments are the app's, it only says what somebody wants. Answers go two steps in and not further: on a phone a third leaves no room for the words; a deeper one stands beside the one it answers and says to whom it is. A new text is kept while its field is shut, a change is not. No question before Delete: that is the app's (`onRemove`), with GlassAlertDialog. A deleted one that has answers is the app's choice too (`removed`).
+Left open and decided: the comments are the app's, it only says what somebody wants. Answers go two steps in and not further: on a phone a third leaves no room for the words; a deeper one stands beside the one it answers and says to whom it is. A new text is kept while its field is shut, a change is not. No question before Delete: that is the app's (`onRemove`), with `createConfirm()` of GlassDialog. A deleted one that has answers is the app's choice too (`removed`).
 ## page
 ```ts
 {
@@ -73,11 +73,11 @@ Left open and decided: the comments are the app's, it only says what somebody wa
       },
       {
         type: 'p',
-        text: 'Return a Promise from `onSend` or `onEdit` and the field waits for it. If it fails, the text stays in the field and it says so. An answer that was begun is still there when its field is opened again.',
+        text: 'Return a Promise from `onSend` or `onEdit` and the field waits for it. If it fails, the text stays in the field and it says so, also when the field was shut meanwhile. An answer that was begun is still there when its field is opened again.',
       },
       {
         type: 'p',
-        text: 'Edit and Delete are in the menu of those that are `mine`, for as long as you give `onEdit` and `onRemove`. Only a `body` that is text can be changed. `menu` adds your own GlassMenuItems to the menu of any comment. Delete runs at once: ask first with GlassAlertDialog if it cannot be undone.',
+        text: 'Edit and Delete are in the menu of those that are `mine`, for as long as you give `onEdit` and `onRemove`. Only a `body` that is text can be changed. `menu` adds your own GlassMenuItems to the menu of any comment. Delete runs at once: ask first with `createConfirm()` of GlassDialog if it cannot be undone.',
       },
       h('Examples'),
       { type: 'demo', id: 'glass-comment-thread-flat', title: 'Only to read, on a card' },
@@ -168,8 +168,8 @@ export { GlassCommentThread, toCommentTree, type GlassComment, type GlassComment
 - New support files: `glass-ago.tsx`, `glass-load-more.tsx`.
 ## edges
 - Data: none, sixty with answers, six steps deep, ids with spaces, an answer to one that is not there, an answer whose own is deleted, a time that is none, a body that is no text, names and words of 60 letters, 1,234,567 likes.
-- Writing: spaces only, new lines, Ctrl Enter and the button, twice at once, slow, failed, thrown at once, again after that; a field shut and opened again keeps its text; one field at a time; sent while one writes elsewhere; an answer under folded ones.
-- Changing: kept, left, nothing changed, deleted elsewhere meanwhile. Deleting: the middle one, the last one.
+- Writing: spaces only, new lines, Ctrl Enter and the button, twice at once, slow, failed, thrown at once, again after that; a field shut and opened again keeps its text; one field at a time; sent while one writes elsewhere; failed while its field is shut, or another is open; opened again while on its way; an answer under folded ones.
+- Changing: kept, left, nothing changed, deleted elsewhere meanwhile. Deleting: the middle one, the last one, by somebody else while it is answered.
 - Folding: open and shut, at first, the count of all below. Depth 0, 2 and beyond.
 - More: waits, brings, goes, and the focus.
 - Pointer, finger, keyboard, in a Dialog; right to left, 320 px, themes, no WebGL2, reduced motion, StrictMode: by machine.
