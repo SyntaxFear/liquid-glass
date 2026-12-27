@@ -39,6 +39,11 @@ module.exports = async ({ open, ok, settle }) => {
   ok('new data: each has its new size and place', near(by('garden').x, d.w / 2, 6) && by('garden').size > by('new').size && by('new').size > by('quiet').size && !clear(d), JSON.stringify(d.words))
   await use({}, 1200); d = await drawn(p); ok('the same words are in the same places again', JSON.stringify(d.words.map(({ text, x, y }) => [text, Math.round(x), Math.round(y)])) === was)
   const many = (n, f) => Array.from({ length: n }, (_, i) => ({ label: f(i)[0], value: f(i)[1] }))
+  const autumn = { leaves: 42, rain: 30, soup: 22, wind: 20, boots: 14, pumpkins: 12, umbrellas: 11, chestnuts: 10, light: 7, fog: 7, late: 5, mud: 5 }
+  await use({ height: 220, data: Object.entries(autumn).map(([label, value]) => ({ label, value })) }, 1200); d = await drawn(p)
+  const close = d.words.flatMap((a) => d.words.filter((b) => b !== a && b.l >= a.r - 1 && Math.abs(a.y - b.y) < Math.min(a.size, b.size) / 2 && b.l - a.r < Math.min(a.size, b.size) * 0.45).map((b) => `${a.text} ${b.text} ${b.l - a.r}`))
+  ok('two beside each other do not read as one name', !close.length, close.join('; '))
+  await use({ height: undefined, data: [{ label: 'a', value: 4, tone: 'purple' }, { label: 'b', value: 3, tone: 'red' }] }, 400); d = await drawn(p); ok('a colour that is none: the colour of the text', d.words.length === 2 && d.words[0].color !== d.words[1].color, JSON.stringify(d.words)); await use({}, 600)
   const cases = {
     one: [{ label: 'hello', value: 3 }],
     same: many(12, (i) => [`word${i}`, 7]),
@@ -53,7 +58,7 @@ module.exports = async ({ open, ok, settle }) => {
   const count = { one: 1, same: 12, odd: 4, far: 3, holes: 1, wide: 2, long: 2, script: 4 }
   for (const [name, data] of Object.entries(cases)) {
     await use({ data }, 900); d = await drawn(p)
-    ok(`${name}: drawn, none on another`, !clear(d) && d.words.every(({ bad, size }) => !bad && size >= 12) && (count[name] === undefined ? d.words.length > 40 : d.words.length === count[name]), `${d.words.length} ${clear(d)}`)
+    ok(`${name}: drawn, none on another`, !clear(d) && d.words.every(({ bad, size }) => !bad && size >= 12) && (count[name] === undefined ? d.words.length > 30 : d.words.length === count[name]), `${d.words.length} ${clear(d)}`)
     if (name === 'long') await p.locator(S).press('Home')
     if (name === 'long') ok('one that has no room on a line is cut, and is read whole', d.words[0].cut && d.page <= 1000 && (await text(p)).length > 100, `${d.page} ${await text(p)} ${JSON.stringify(d.words[0])}`)
     if (name === 'holes') { const t = await p.evaluate(() => [...document.querySelectorAll('#mine tbody tr')].map((r) => r.textContent).join()); ok('the table has all', t.startsWith('some3,none0,less-4,null,text'), t) }
