@@ -13,7 +13,7 @@ Light, dark, or as the system has it. Tabs switch between views, Toggle Group be
 | Piece | Part |
 | --- | --- |
 | the three | GlassTabs, in a wrapper that has your `className`, `id` and `ref` |
-| the one | GlassButton; `plain`: GlassSoftButton `bare` |
+| the one | GlassButton; `plain`: GlassSoftButton, the soft disc that every action in a bar has |
 | late parents | `useHeld` |
 | a way over | `turn`, which any function can fill, also `sweepPage`; the switcher imports none |
 
