@@ -114,6 +114,7 @@ export { GlassReceipt, type GlassReceiptProps, type GlassReceiptItem, type Glass
 export { GlassHotspot, GlassHotspots, type GlassHotspotProps, type GlassHotspotsProps } from './glass-hotspot'
 export { GlassCascader, type GlassCascaderOption, type GlassCascaderProps } from './glass-cascader'
 export { GlassWeatherCard, type GlassWeather, type GlassWeatherCardProps, type GlassWeatherDay, type GlassWeatherHour } from './glass-weather-card'
+export { GlassRadialMenu, type GlassRadialMenuItem, type GlassRadialMenuProps } from './glass-radial-menu'
 // GlassCounter is a number whose digits roll to their new value on drums (the value beside a RangeSlider's label); not glass.
 export { GlassCounter, REEL, type GlassCounterProps } from './glass-counter'
 // Which glass everything is made of: the kit's own `liquid`, the milky `frosted` or `hybrid`, per component or for all inside a provider.

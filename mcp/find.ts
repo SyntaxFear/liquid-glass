@@ -18,6 +18,7 @@ const ALSO: Record<string, string> = {
   'copy-button': 'clipboard|copy to clipboard|copy link',
   'download-button': 'save file|export button|file download|download progress|fetch button',
   'floating-action-button': 'fab|speed dial|plus button',
+  'radial-menu': 'pie menu|marking menu|circular menu|circle menu|radial|action ring|tool wheel',
   'back-to-top': 'scroll to top|go to top|jump to top|return to top|up button',
   toolbar: 'editor tools|overflow tools|ribbon',
   'action-bar': 'selected rows|ticked rows|items are selected|rows are selected|bulk delete|bulk actions|selection bar|unsaved changes|batch',

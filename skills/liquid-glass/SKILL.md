@@ -233,6 +233,7 @@ One need, one component. They never overlap.
 | Pinpoint | Points on a picture that say more when pressed | `GlassHotspot` | `hotspot` |
 | Descend | One choice that lies in lists in lists: a place, a category, a folder | `GlassCascader` | `cascader` |
 | Forecast | the weather of one place | `GlassWeatherCard` | `weather-card` |
+| Fan out | a few actions by direction, on a canvas or a map | `GlassRadialMenu` | `radial-menu` |
 
 ### When two come close
 
