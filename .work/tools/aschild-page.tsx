@@ -12,7 +12,9 @@ import { GlassButtonGroup, GlassButtonGroupItem } from '@/components/liquid-glas
 import { GlassChip, GlassChipGroup } from '@/components/liquid-glass/glass-chip'
 import { GlassCollapsible, GlassCollapsibleContent, GlassCollapsibleTrigger } from '@/components/liquid-glass/glass-collapsible'
 import { GlassContextMenu, GlassContextMenuContent, GlassContextMenuTrigger } from '@/components/liquid-glass/glass-context-menu'
+import { GlassControlButton, GlassControlCenter } from '@/components/liquid-glass/glass-control-center'
 import { GlassDialog, GlassDialogContent, GlassDialogTitle, GlassDialogTrigger } from '@/components/liquid-glass/glass-dialog'
+import { GlassDock, GlassDockItem } from '@/components/liquid-glass/glass-dock'
 import { GlassDropdownMenu, GlassDropdownMenuContent, GlassDropdownMenuItem, GlassDropdownMenuTrigger } from '@/components/liquid-glass/glass-dropdown-menu'
 import { GlassEmojiPicker } from '@/components/liquid-glass/glass-emoji-picker'
 import { GlassHoverCard, GlassHoverCardContent, GlassHoverCardTrigger } from '@/components/liquid-glass/glass-hover-card'
@@ -160,6 +162,12 @@ export default function Page() {
       </Case>
       <Case name="stepper" mine={1}>
         <GlassStepper aria-label="Trip" steps={[{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }]} defaultValue="a"><GlassStepperPanel value="a"><p className="mine">First</p></GlassStepperPanel><GlassStepperPanel value="b"><p>Second</p></GlassStepperPanel></GlassStepper>
+      </Case>
+      <Case name="dock" mine={2}>
+        <GlassDock aria-label="Apps"><GlassDockItem label="Trips" icon={<b>T</b>} asChild><a href="/x" className="mine" /></GlassDockItem><GlassDockItem label="Maps" icon={<b>M</b>} asChild><Link href="/x" className="mine" /></GlassDockItem></GlassDock>
+      </Case>
+      <Case name="control-center" mine={2}>
+        <GlassControlCenter aria-label="Controls"><GlassControlButton label="Trips" icon={<b>T</b>} asChild><a href="/x" className="mine" /></GlassControlButton><GlassControlButton label="Maps" icon={<b>M</b>} asChild><Link href="/x" className="mine" /></GlassControlButton></GlassControlCenter>
       </Case>
     </main>
   )
