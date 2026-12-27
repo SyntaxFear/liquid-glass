@@ -105,3 +105,8 @@ export const InDialog = () => {
     </>
   )
 }
+export const OverInk = () => (
+  <GlassDrawingCanvas aria-label="Mark" colors={['currentColor', '#ff383c']}>
+    <div className="h-60 bg-[#dfe7ef]" />
+  </GlassDrawingCanvas>
+)

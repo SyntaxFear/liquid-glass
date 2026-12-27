@@ -120,6 +120,9 @@ const COLORS: GlassDrawingColor[] = [
   { value: '#0088ff', label: 'Blue' },
 ]
 
+/** Over something of yours: that is the same on a light page and on a dark one, and so are the colours. Red first, which is seen on most things. */
+const OVER: GlassDrawingColor[] = [...COLORS.slice(1), { value: '#000000', label: 'Black' }, { value: '#ffffff', label: 'White' }]
+
 export type GlassDrawingCanvasProps = {
   /** The drawing, when it is yours to keep: what `onValueChange` gave, also from a sheet of another size. `null`: none. */
   value?: GlassDrawing | null
@@ -133,7 +136,7 @@ export type GlassDrawingCanvasProps = {
   defaultBrush?: Partial<GlassDrawingBrush>
   /** Runs with all three when one of them is chosen. */
   onBrushChange?: (brush: GlassDrawingBrush) => void
-  /** The colours there are, each a CSS colour, or one with its name. With one there is nothing to choose. Default: the page's ink, red, orange, green, blue. */
+  /** The colours there are, each a CSS colour, or one with its name. With one there is nothing to choose. Default: the page's ink, red, orange, green, blue; over something of yours black and white in place of the ink. */
   colors?: GlassDrawingColor[]
   /** Whether the tools stand over the sheet. Default true. */
   toolbar?: boolean
@@ -222,7 +225,7 @@ export function GlassDrawingCanvas({
   brush: ownBrush,
   defaultBrush,
   onBrushChange,
-  colors = COLORS,
+  colors: ownColors,
   toolbar = true,
   size = 'md',
   children,
@@ -245,6 +248,7 @@ export function GlassDrawingCanvas({
   const off = disabled || !!field?.disabled
   const still = off || readOnly
   const over = children !== undefined && children !== null && children !== false
+  const colors = ownColors ?? (over ? OVER : COLORS)
   const made = useGlassSurface(surface, DEFAULT_SURFACE)
   const host = useRef<HTMLDivElement>(null)
   const sheet = useRef<HTMLDivElement>(null)
@@ -532,7 +536,7 @@ export function GlassDrawingCanvas({
   const tall = ownHeight(className)
   const colorNow = colors.map(valueOf).find((one) => one.value.toLowerCase() === brush.color.toLowerCase()) ?? valueOf(brush.color)
   const thick = THICKNESS.find((one) => one.px === brush.thickness)
-  const dot = (color: string) => <span aria-hidden className="size-4 shrink-0 rounded-full shadow-[inset_0_0_0_1px_rgb(0_0_0/0.12)] forced-color-adjust-none" style={{ background: color }} />
+  const dot = (color: string) => <span aria-hidden className="size-4 shrink-0 rounded-full shadow-[inset_0_0_0_1px_rgb(0_0_0/0.12)] forced-color-adjust-none" style={{ background: over && color.toLowerCase() === 'currentcolor' ? '#000000' : color }} />
   const width = (px: number) => (
     <span aria-hidden className="grid size-4 shrink-0 place-items-center">
       <span className="rounded-full bg-current forced-colors:bg-[CanvasText]" style={{ width: px, height: px }} />
@@ -633,7 +637,8 @@ export function GlassDrawingCanvas({
           onKeyDown={onSheetKey}
           className={`absolute inset-0 rounded-[inherit] ${FOCUS} ${still ? '' : brush.tool === 'eraser' ? 'cursor-none touch-none' : 'cursor-crosshair touch-none'}`}
         >
-          <div className="pointer-events-none absolute inset-0 overflow-clip rounded-[inherit]">
+          {/* (Over something of yours the ink is black in either theme, as it is in the pictures: what lies under it has no other theme.) */}
+          <div className={`pointer-events-none absolute inset-0 overflow-clip rounded-[inherit] ${over ? 'text-black' : ''}`}>
             {/* As large as the drawing's own sheet, or smaller where it has to be: that is `zoomOn`, said in CSS, so that it is right before a script runs. */}
             {paper && (
               <svg aria-hidden viewBox={`0 0 ${paper.width} ${paper.height}`} preserveAspectRatio="xMinYMin" className="absolute top-0 left-0 size-full forced-color-adjust-none" style={over ? undefined : { maxWidth: paper.width, maxHeight: paper.height }}>
@@ -645,7 +650,7 @@ export function GlassDrawingCanvas({
             <svg aria-hidden className="absolute inset-0 size-full forced-color-adjust-none">
               <path ref={live} />
             </svg>
-            <span ref={ring} hidden aria-hidden className="absolute top-0 left-0 rounded-full border border-current shadow-[0_0_0_1px_rgb(255_255_255/0.5)] in-data-[glass-tone=dark]:shadow-[0_0_0_1px_rgb(0_0_0/0.5)]" />
+            <span ref={ring} hidden aria-hidden className={`absolute top-0 left-0 rounded-full border border-current ${over ? 'shadow-[0_0_0_1px_rgb(255_255_255/0.8)]' : 'shadow-[0_0_0_1px_rgb(255_255_255/0.5)] in-data-[glass-tone=dark]:shadow-[0_0_0_1px_rgb(0_0_0/0.5)]'}`} />
           </div>
         </div>
         <span id={`${id}-keys`} hidden>
