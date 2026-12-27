@@ -72,6 +72,7 @@ const ALSO: Record<string, string> = {
   'country-picker': 'country select|country dropdown|country list|nationality|flag picker|region picker',
   listbox: 'selectable list|two-pane picker|folders list',
   'transfer-list': 'dual listbox|dual list|shuttle|pick list|two lists|assign|move between lists',
+  cascader: 'cascading select|nested select|dependent dropdowns|category picker|location picker|miller columns|multi-level select',
   'wheel-picker': 'wheel|spinner|drum picker|scroll picker|roller|slot',
   'tree-view': 'file tree|file explorer|folder tree|hierarchy|nested list',
   slider: 'range|volume|brightness|range slider|price range',
