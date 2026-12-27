@@ -240,7 +240,7 @@ export function GlassActivityFeed({ items, hold = false, groupByDay = true, size
             {all.some((item) => item.unread) && (
               <span className="grid shrink-0 place-items-center" style={{ height: s.face }}>
                 <span aria-hidden className={`size-2 rounded-full bg-[#0088ff] dark:bg-[#0091ff] ${FILLED}`} />
-                <span className="sr-only">{words.unread}</span>
+                <span className="sr-only fixed!">{words.unread}</span>
               </span>
             )}
           </article>
