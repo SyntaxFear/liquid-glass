@@ -79,7 +79,7 @@ Left open and decided. The line at the top is the clock (a Web Animation), so wh
       { type: 'demo', id: 'glass-story-viewer-reply', title: 'A reply, from a button of your own' },
       {
         type: 'p',
-        text: '`actions` stand at the foot of the picture, and while somebody writes there the story waits. With `row={false}` nothing is on the page: open it with `open`, and say whose stories with `person`.',
+        text: '`actions` stand at the foot of the picture, and while somebody writes there the story waits; a press on the picture then only ends the writing. For the next person they are new: what was written to one is not sent to another. With `row={false}` nothing is on the page: open it with `open`, and say whose stories with `person`.',
       },
       h('API reference'),
       {
@@ -93,7 +93,7 @@ Left open and decided. The line at the top is the clock (a Web Animation), so wh
           { name: 'person / defaultPerson', type: 'string', description: 'Whose stories, by `id`. Default: the first in the row.' },
           { name: 'onPersonChange', type: '(id) => void', description: "Runs when somebody else's come." },
           { name: 'onSeen', type: '(story, person) => void', description: 'Runs once for each story, when it is shown.' },
-          { name: 'duration', type: 'number', default: '5', description: 'How long a picture stays, in seconds.' },
+          { name: 'duration', type: 'number', default: '5', description: 'How long a picture stays, in seconds. `Infinity`: until one goes on.' },
           { name: 'actions', type: 'ReactNode | ((person, story) => ReactNode)', description: 'At the foot of the picture: a field, a button.' },
           { name: 'labels', type: 'GlassStoryViewerLabels', description: 'The words of its buttons and what a screen reader says, in the language of the page.' },
           { name: 'className', type: 'string', description: 'On the row: its width, its place.' },
@@ -142,8 +142,8 @@ export { GlassStoryViewer, type GlassStory, type GlassStoryPerson, type GlassSto
 none
 ## edges
 - The value: a parent that refuses the person, or to close (at the end too: asked once); one that is late; one that says at once what was seen.
-- Data: nobody, also when it is to be open; 200 people with 0 to 29 stories; the order turned, the one that is shown taken off, all taken off; a very long name, caption and time, Georgian, Arabic.
-- In a form: sends nothing; a form of yours in `actions` is sent, and Escape, arrows and Space are the field's.
+- Data: nobody, also when it is to be open; 200 people with 0 to 29 stories; the order turned, the one that is shown taken off, all taken off; an earlier one taken off (the same picture, its time goes on); a `duration` of NaN, 0 and Infinity; a very long name, caption and time, Georgian, Arabic.
+- In a form: sends nothing; a form of yours in `actions` is sent, and Escape, arrows and Space are the field's. A press while one writes or has a menu open only ends that; words for one person are not there for the next.
 - Pointer and finger: press, first third, hold, sweep and back, less than a sweep, past the first person, pull a little and down; the tap that closes presses nothing behind it.
 - Keyboard: all of it; the focus goes back to whom it was browsed to, or to a button of yours; on a phone the buttons at the sides are seen once they have the focus.
 - Open and close: in a Dialog Escape closes it alone; opened again it begins with the first that is new.
