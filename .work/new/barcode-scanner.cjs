@@ -12,6 +12,7 @@ module.exports = async ({ open, ok, settle }) => {
       getUserMedia: async (want) => {
         window.asks.push(want)
         if (window.wait) await new Promise((r) => setTimeout(r, window.wait))
+        if (want.video.deviceId && !window.cameras.includes(want.video.deviceId.exact)) throw new DOMException('gone', 'OverconstrainedError')
         if (window.refuse) throw new DOMException('no', window.refuse)
         const stream = window.room(), [track] = stream.getVideoTracks()
         window.track = track
@@ -75,6 +76,8 @@ module.exports = async ({ open, ok, settle }) => {
   ok('one that looks at you is a mirror, and the frame with it', (await p.evaluate(() => getComputedStyle(document.querySelector('video')).scale)) === '-1 1' && Math.abs(f.x - (384 - 200 * 0.6 - 14)) < 1.5, JSON.stringify(f))
   // The camera is pulled out.
   await p.evaluate(() => { window.track.dispatchEvent(new Event('ended')) }); ok('one that goes is said', (await shows(p, 'problem')) && (await p.getByRole('alert').textContent()).includes('No camera found') && String(await w(p, 'problems')) === 'missing')
+  await p.evaluate(() => { window.cameras = ['back'] }); await p.getByRole('button', { name: 'Try again' }).click()
+  ok('and again asks for the one that is still there', (await shows(p, 'on')) && !(await w(p, 'asks')).at(-1).video.deviceId, JSON.stringify((await w(p, 'asks')).at(-1)))
   await p.done()
 
   // ── What can go wrong ──
@@ -120,5 +123,21 @@ module.exports = async ({ open, ok, settle }) => {
   // ── A page that leaves, StrictMode, a dialog ──
   p = await open(at('InDialog'), { nogl: true }); await camera(p); await p.getByRole('button', { name: 'Open' }).click(); ok('in a dialog it is on from the start, and asked for once', (await shows(p, 'on')) && (await count(p, 'asks')) === 1); await p.keyboard.press('Escape'); ok('closed, the camera is off', await until(p, async () => (await count(p, 'stopped')) === 1))
   await p.getByRole('button', { name: 'Open' }).click(); await shows(p, 'on'); await p.evaluate(() => { window.codes = [['in', 280, 200, 80, 80]] }); ok('a code closes it', (await until(p, async () => !(await w(p, 'open')))) && (await count(p, 'codes_read')) === 1 && (await until(p, async () => (await count(p, 'stopped')) === 2)))
+  await p.done()
+
+  // ── The glass of the pill has under it what is there now ──
+  /** How light the pill is, where it has no words (0 to 255). */
+  const pill = async (p) => {
+    const b = await p.locator('[data-scanner-stage] [data-glass-host]').last().boundingBox()
+    const shot = (await p.screenshot({ clip: { x: b.x + b.width * 0.62, y: b.y + b.height / 2 - 4, width: 20, height: 8 } })).toString('base64')
+    return p.evaluate(async (src) => { const i = new Image(); i.src = `data:image/png;base64,${src}`; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d'); x.drawImage(i, 0, 0); const d = x.getImageData(0, 0, c.width, c.height).data; let n = 0; for (let k = 0; k < d.length; k += 4) n += d[k + 1]; return Math.round(n / (d.length / 4)) }, shot)
+  }
+  p = await open(at('InDialog')); await camera(p); await p.evaluate(() => { window.cameras = ['back'] }); await p.getByRole('button', { name: 'Open' }).click(); await shows(p, 'on'); let light = 0
+  /** With the glass there, and time for it to have settled. */
+  const glass = async (p) => { await until(p, () => p.locator('[data-scanner-stage] [data-glass-host][data-glass-ready]').count(), 6000); await settle(p, 1500); return (light = await pill(p)) }
+  ok('in a dialog, which it came into while it was black, it is as light as the camera’s picture', (await glass(p)) > 45, light)
+  await p.getByRole('textbox').fill('1'); await p.done()
+  p = await open(at('Basic')); await camera(p); await p.evaluate(() => { window.cameras = ['back'] }); await start(p); await shows(p, 'on'); ok('on the page too', (await glass(p)) > 45, light); await p.getByRole('textbox').fill('1'); await p.keyboard.press('Enter'); await shows(p, 'done')
+  ok('typed, it is as dark as the stage', (await glass(p)) < 30, light)
   await p.done()
 }

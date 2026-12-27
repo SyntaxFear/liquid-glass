@@ -171,4 +171,6 @@ Nothing.
 - `scenes.cjs main barcode-scanner`: ALL PASS. `edges.cjs main barcode-scanner`: ALL PASS. `shoot.cjs` with the three demos: ALL PASS, 12 of 12, looked at; the demos played through to the end as well.
 - With a real reader: `barcode-detector` 3.2.6 with its own file, a QR code of the kit's drawn askew into a stream of 1280 × 720: read. (In a folder of its own; the repository has no such package.)
 - `check.cjs`: CHECK PASS. `consistent.cjs main barcode`: CONSISTENT. `hooks.sh main`: HOOKS PASS. `tsc`: the 2 known errors only.
+- The test itself: twelve faults put in on purpose, eleven found. The twelfth, a first wait before anything is asked, changes nothing to be seen: the wait for the reader does the same.
+- Repaired after the first judging (90): a chosen camera that had gone was asked for again for good, and the glass of the pill kept the picture it came with.
 - Not tried here: a real camera, its light, Safari, Firefox, a phone, a screen reader.
