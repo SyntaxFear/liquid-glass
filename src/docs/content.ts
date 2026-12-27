@@ -5266,6 +5266,7 @@ import { GlassItem, GlassItemAction, GlassItemGroup } from '@/components/liquid-
           { name: 'selected', type: 'boolean', description: 'It is the one chosen: a soft fill, and a screen reader says so of a link or a button.' },
           { name: 'disabled', type: 'boolean', default: 'false', description: 'It cannot be pressed or drawn aside, and its words dim. What is in `actions` is yours to disable.' },
           { name: 'swipeActions', type: '{ label, icon, onSelect, tone?, removes?, disabled? }[]', description: 'What one does with it. `tone` is a kit colour (`red` is red in the menu too, and last there, under a line); `removes` takes the row away first under a finger, by default when it is red. `onSelect` may return a Promise.' },
+          { name: 'menu', type: 'boolean', default: 'true', description: 'Whether there is that menu. Turn it off where the row has buttons of its own that do the same (`useGlassItemAction`).' },
           { name: 'moreLabel', type: 'string', default: '\'More\'', description: 'What a screen reader says for the menu\'s button, before the title.' },
           { name: 'className', type: 'string', description: 'On the row: its room (`px-*`), its ground (`bg-*`), its corners.' },
           { name: 'GlassItemGroup variant', type: '\'panel\' | \'bare\'', default: '\'panel\'', description: 'On a GlassPanel of its own, or with nothing under it, for a card or a panel of yours.' },
@@ -14569,6 +14570,7 @@ import { GlassInput, GlassInputError } from '@/components/liquid-glass/glass-inp
         type: 'props',
         rows: [
           { name: 'GlassInputGroup size', type: '\'sm\' | \'md\' | \'lg\'', default: '\'md\'', description: '32, 40 or 48 px tall, as Input. What is in it follows.' },
+          { name: 'GlassInputGroup variant', type: '\'glass\' | \'soft\'', default: '\'glass\'', description: '`soft` is a quiet fill with no glass of its own, for inside something that is glass or a panel already.' },
           { name: 'GlassInputGroup disabled', type: 'boolean', default: 'false', description: 'Turns off the input and every button in it.' },
           { name: 'GlassInputGroup shake', type: 'boolean', default: 'true', description: 'Shake from side to side when the value fails its check, as Input does.' },
           { name: 'GlassInputGroup droplet', type: 'object', description: 'A clear button that pinches off the group\'s end as a droplet, as Input\'s: `out` while there is something to clear, and the button\'s own props (`onClick`, an `aria-label`).' },
@@ -14757,6 +14759,7 @@ import { GlassNumberInput } from '@/components/liquid-glass/glass-number-input'
           { name: 'wheel', type: 'boolean', default: 'true', description: 'The wheel steps it, only while the field has the focus.' },
           { name: 'layout', type: '\'split\' | \'stacked\'', default: '\'split\'', description: 'Minus and plus at the two ends, or two chevrons at the end.' },
           { name: 'size', type: '\'sm\' | \'md\' | \'lg\'', default: '\'md\'', description: '32, 40 or 48 px tall, as Input.' },
+          { name: 'variant', type: '\'glass\' | \'soft\'', default: '\'glass\'', description: '`soft` is a quiet fill with no glass of its own, for inside something that is glass or a panel already.' },
           { name: 'decrementLabel', type: 'string', default: '\'Decrease\'', description: 'The minus\'s accessible name. Write it in the page\'s language.' },
           { name: 'incrementLabel', type: 'string', default: '\'Increase\'', description: 'The plus\'s accessible name.' },
           { name: 'name / form', type: 'string', description: 'Submits the number as it is, `1234.5`, never as it is written.' },
@@ -20117,6 +20120,9 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'new', page: 'lyrics', text: 'Lyrics: the words of a song, line by line with the music. A press on a line goes there.' },
       { kind: 'new', page: 'org-chart', text: 'Org Chart: people on plates, each under the one they report to, with teams that fold in, and an outline on a phone.' },
       { kind: 'new', page: 'receipt', text: 'Receipt: what was paid, thing by thing, with the sums, on a sheet that slides out of its slot.' },
+      { kind: 'improved', page: 'input-group', text: 'Input Group and Number Input have a `variant="soft"` without glass of its own, for the rows of a panel.' },
+      { kind: 'improved', page: 'item', text: 'Item: `menu={false}` and `useGlassItemAction` for rows that have buttons of their own.' },
+      { kind: 'fixed', page: 'knob', text: 'Knob, Slider and Radio Group with a label of their own are off with the Field around them.' },
     ],
   },
   {
