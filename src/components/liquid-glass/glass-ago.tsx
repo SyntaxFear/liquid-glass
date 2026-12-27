@@ -110,8 +110,8 @@ export function GlassAgo({ time, tips, locale: ownLocale, className }: GlassAgoP
     <TooltipTrigger
       controller={tips}
       payload={words.exact(when)}
-      render={({ type: _, children: __, ...props }) => (
-        // (The clock of the page and the server's: the words are put right as it wakes. The label is for UI SDK, which finds no name in a `<time>` and would warn you.)
+      render={({ type: _, children: __, 'aria-describedby': ___, ...props }) => (
+        // (The clock of the page and the server's: the words are put right as it wakes. The label is for UI SDK, which finds no name in a `<time>` and would warn you. It names no tooltip as its description: that is on the page only while it shows.)
         <time suppressHydrationWarning aria-label={words.ago(when, now)} {...(props as object)} dateTime={when.iso} className={className}>
           {words.ago(when, now)}
         </time>
