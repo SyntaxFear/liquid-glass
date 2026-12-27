@@ -427,6 +427,8 @@ function Comment({ comment, depth, last }: { comment: Said; depth: number; last:
                     close(more)
                   }}
                   onCancel={() => {
+                    // (Given up: there is nothing left that failed.)
+                    tell(asEdit, 'idle')
                     drafts.current.delete(asEdit)
                     close(more)
                   }}

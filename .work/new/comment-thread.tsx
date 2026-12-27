@@ -40,8 +40,9 @@ const Live = (props: Partial<GlassCommentThreadProps>) => {
         log('liked')(c.id, liked)
         change(c.id, { liked, likes: (c.likes ?? 0) + (liked ? 1 : -1) })
       }}
-      onEdit={(c, body) => {
+      onEdit={async (c, body) => {
         log('edited')(c.id, body)
+        if (w.fails) throw new Error('no')
         change(c.id, { body, edited: true })
       }}
       onRemove={(c) => {
