@@ -139,7 +139,8 @@ const LETTERS: Record<string, GlassAddressPart> = { s: 'line1', a: 'line2', c: '
 // `!` has the row to itself, `?` may be left empty. Only what is certain is asked for: a country that is not
 // here has a city and may have a code.
 const KINDS: [codes: string, shape: string, words?: Kind['words']][] = [
-  ['AT BE BG CH CY CZ DE DK EE FI FR GR HR HU IS LI LT LU MC NL NO PL PT RO SE SI SK', 's a z c'],
+  ['AT BE BG CH CY CZ DE DK EE FI FR GR HR IS LI LT LU MC NL NO PL PT RO SE SI SK', 's a z c'],
+  ['HU', 'c! s a z!'],
   ['GB GG IM JE', 's a c z', { city: 'town', postalCode: 'postcode' }],
   ['MT NZ ZA', 's a c z', { postalCode: 'postcode' }],
   ['LV', 's a c z'],
@@ -155,7 +156,7 @@ const KINDS: [codes: string, shape: string, words?: Kind['words']][] = [
   ['PH VN', 's a c! r z?', { region: 'province' }],
   ['ES IT TR', 's a z c r!', { region: 'province' }],
   ['AR', 's a z c r!?', { region: 'province' }],
-  ['IE', 's a c! r z?', { city: 'town', region: 'county', postalCode: 'eircode' }],
+  ['IE', 's a c! r? z?', { city: 'town', region: 'county', postalCode: 'eircode' }],
   ['AE', 's a c? r', { region: 'emirate' }],
   ['CO', 's a c! r z?', { region: 'department' }],
   ['EG', 's a c! r z?', { region: 'governorate' }],
@@ -218,8 +219,16 @@ function Street({ value, country, load, minLength, filling, onText, onChoose, si
   const { controller } = useGoesAlong({}, createAutocompleteController)
   const input = useRef<HTMLInputElement>(null)
   const enough = (text: string) => text.trim().length >= Math.max(1, minLength)
-  const loaded = useAsyncOptions<GlassAddressOption>((text, { signal }) => (enough(text) ? load(text.trim(), signal, country) : Promise.resolve([])))
-  const items = useMemo(() => toItems(loaded.items), [loaded.items])
+  /** In which country each was found. */
+  const [found] = useState(() => new WeakMap<GlassAddressOption, string | null>())
+  const loaded = useAsyncOptions<GlassAddressOption>(async (text, { signal }) => {
+    if (!enough(text)) return []
+    const options = await load(text.trim(), signal, country)
+    for (const option of options) found.set(option, country)
+    return options
+  })
+  // (While another answer is on its way the last one shows, but never one of another country.)
+  const items = useMemo(() => toItems(loaded.items.filter((option) => found.get(option) === country)), [loaded.items, found, country])
   // For which text and country the answers are.
   const asked = useRef('')
   const ask = (text: string) => {
@@ -418,7 +427,7 @@ export function GlassAddressInput({
     left.current = country ?? was
     const next: Partial<GlassAddress> = { country }
     // (A state is one of its country's. While there was none to begin with, what is written stays.)
-    if (was && country) {
+    if (was && country && was !== country) {
       next.region = ''
       for (const part of ['city', 'postalCode'] as const) if (!has(country, part)) next[part] = ''
     }
