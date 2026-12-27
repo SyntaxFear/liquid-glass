@@ -242,6 +242,7 @@ One need, one component. They never overlap.
 | Flick | Pictures of people that go on by themselves | `GlassStoryViewer` | `story-viewer` |
 | Schedule | tasks on their days, and what waits for what | `GlassGanttChart` | `gantt-chart` |
 | Draw | A sketch, or marks on a picture | `GlassDrawingCanvas` | `drawing-canvas` |
+| Code | A setting, a query or a style, written in the page | `GlassCodeEditor` | `code-editor` |
 
 ### When two come close
 

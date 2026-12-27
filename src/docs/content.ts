@@ -246,6 +246,7 @@ const ITEMS: RegistryItem[] = [
     entries: [liquid('glass-textarea.tsx')],
     dependencies: ['@ui-sdk/core'],
   },
+  { name: 'code-editor', title: 'GlassCodeEditor', description: 'Code: a field that colours what is typed, keeps the indent, and marks the lines with something wrong.', entries: [liquid('glass-code-editor.tsx')], dependencies: ['@ui-sdk/core', '@ui-sdk/react'] },
   {
     name: 'dialog',
     title: 'GlassDialog',
@@ -16604,6 +16605,101 @@ import { GlassTextarea } from '@/components/liquid-glass/glass-textarea'
     ],
   },
   {
+    slug: 'code-editor',
+    group: 'components',
+    title: 'Code Editor',
+    name: 'GlassCodeEditor',
+    description: 'A field to write code in. It is coloured as one types, keeps the indent, closes brackets, and marks the lines that have something wrong in them.',
+    verb: 'Code',
+    signature: 'The letters take their colours as they are typed, and the two brackets that belong together show it.',
+    hero: 'glass-code-editor-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'A setting in JSON, a query, a style, a template: some lines that someone changes in the page.',
+          'An example that one can change and see what happens.',
+          'A field of a form whose value is code.',
+        ],
+        avoid: [
+          'Code that is only read or copied: use Code Block.',
+          'Prose, also with bold words and lists: use Textarea or Rich Text Editor.',
+          'Whole files of many thousand lines, or suggestions as one types: that is a program of its own.',
+        ],
+      },
+      { type: 'install', item: 'code-editor' },
+      {
+        type: 'note',
+        text: 'The Field around it is UI SDK\'s, so Code Editor needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change. No editor library is used.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassCodeEditor } from '@/components/liquid-glass/glass-code-editor'
+
+const [text, setText] = useState('{ "radius": 12 }')
+
+<GlassCodeEditor
+  title="theme.json"
+  lang="json"
+  value={text}
+  onValueChange={setText}
+/>
+
+// In a form it is a field as every other.
+<GlassCodeEditor name="query" lang="sql" rows={6} required />`,
+      },
+      {
+        type: 'p',
+        text: 'Tab moves the marked lines a step in, Shift with Tab a step back. Enter keeps the indent and opens a block between two brackets. A bracket or a quote brings its other half, goes around what is marked, and is stepped over when one types it again. ⌘ or Ctrl with / makes the lines a comment and back. Alt with the up or down arrow moves them, and with Shift it copies them. All of it is taken back with ⌘Z or Ctrl+Z, as a letter is.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-code-editor-json', title: 'With what is wrong' },
+      {
+        type: 'p',
+        text: 'Give it `problems`: each has a line, from 1, and a message for people. The line is marked, and the messages stand under the code; press one and the caret goes there. What is wrong is for you to say. Read the text on every change, and keep the last good value while it cannot be read.',
+      },
+      { type: 'demo', id: 'glass-code-editor-form', title: 'In a form, in a language of yours' },
+      {
+        type: 'p',
+        text: 'It reads TypeScript, JavaScript, JSON, CSS, HTML and shell by itself, as Code Block does. For another language give it `highlight`: a function that gets the code and returns its lines, each a list of pieces with a `kind`. Keep that function outside the component. In a Field it has a label, a hint and errors, and it shakes when it is sent empty and is `required`.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'value / defaultValue / onValueChange', type: 'string', default: "''", description: 'The text. You are told on every change; its line breaks are always `\\n`.' },
+          { name: 'lang', type: "'tsx' | 'ts' | 'js' | 'json' | 'css' | 'html' | 'bash' | 'text' | string", default: "'text'", description: 'What it is coloured as. It also decides the sign of a comment. Another name goes to `highlight`.' },
+          { name: 'highlight', type: '(code, lang) => GlassCodeToken[][]', description: 'Reads the code in place of the kit\'s own. Each piece is `{ text, kind?, className?, style? }`. Keep the function the same between renders.' },
+          { name: 'problems', type: '{ line, message }[]', default: '[]', description: 'Lines with something wrong in them. They are marked, and listed under the code.' },
+          { name: 'title', type: 'ReactNode', description: 'Over the code: the name of the file. It names the field, too.' },
+          { name: 'lineNumbers', type: 'boolean', default: 'true', description: 'Numbers before the lines.' },
+          { name: 'wrap', type: 'boolean', default: 'false', description: 'Long lines break, and do not scroll to the side.' },
+          { name: 'indent', type: "number | 'tab'", default: '2', description: 'One step in: so many spaces, or a tab.' },
+          { name: 'closeBrackets', type: 'boolean', default: 'true', description: 'A bracket or a quote brings its other half.' },
+          { name: 'rows / maxRows', type: 'number', default: '5 / 20', description: 'The lines it has room for while empty, and those it grows to. Past them it scrolls.' },
+          { name: 'copy', type: 'boolean', default: 'true', description: 'A button that copies the code.' },
+          { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: 'Letters of 12, 13 or 14 px. On a phone they are 16, or the page would zoom in.' },
+          { name: 'shake', type: 'boolean', default: 'true', description: 'Whether it shakes when its value is refused.' },
+          { name: 'labels', type: 'Partial<GlassCodeEditorLabels>', description: 'Its own words in your language: `editor`, `keys`, `copy`, `line`.' },
+          { name: 'className', type: 'string', description: 'On the panel: its width (as wide as its place), its corners (`rounded-*`) and its height (`h-*`).' },
+          { name: '...rest', type: 'TextareaHTMLAttributes', description: 'What a text area takes: `name`, `form`, `required`, `disabled`, `readOnly`, `placeholder`, `maxLength`, `autoFocus`, `id`, `aria-*`. The `ref` is the text area, too.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'It is a real text area. A screen reader reads it line by line, and finding, marking and the clipboard are the browser\'s.',
+          'Tab writes, so Escape comes first to leave: Escape, then Tab. A screen reader hears that with the field. Where it is `readOnly`, Tab goes on at once.',
+          'The colours, the numbers and the marks are hidden from a screen reader. The problems are read with the field, each with its line.',
+          'Give it a name: a `title`, a Field\'s label or an `aria-label`. Without one it is called Code.',
+        ],
+      },
+    ],
+  },
+  {
     slug: 'rich-text-editor',
     group: 'components',
     title: 'Rich Text Editor',
@@ -21215,6 +21311,7 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'new', page: 'gantt-chart', text: 'Gantt Chart: tasks as bars on their days. Take one, and what has to wait for it goes along.' },
       { kind: 'fixed', page: 'chart', text: 'A drawing that changes under glass no longer blinks: the last picture of it stays until the new one is there.' },
       { kind: 'new', page: 'drawing-canvas', text: 'Drawing Canvas: a sheet with a pen, a marker and a rubber that cuts what it touches. Put a photograph or a plan under the ink to mark a place on it.' },
+      { kind: 'new', page: 'code-editor', text: 'Code Editor: a field to write code in, coloured as one types. It keeps the indent, closes brackets, moves lines, and marks those with something wrong in them.' },
     ],
   },
   {
