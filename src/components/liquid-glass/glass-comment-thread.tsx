@@ -337,7 +337,7 @@ function Comment({ comment, depth, last }: { comment: Said; depth: number; last:
   const folded = thread.folded.has(comment.id)
   const shown = nested && !folded
   // kit-ok: the corner of the ring round a word
-  const link = comment.href ? <a href={comment.href} className={`rounded-sm hover:underline ${FOCUS}`}>{author}</a> : author
+  const link = comment.href ? <a href={comment.href} className={`rounded-sm py-0.5 hover:underline ${FOCUS}`}>{author}</a> : author
 
   return (
     <li

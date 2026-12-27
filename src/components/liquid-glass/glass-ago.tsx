@@ -95,25 +95,30 @@ export type GlassAgoProps = {
   time: GlassMoment
   /** The tooltip that says the whole date: one for a list, on a GlassTooltipShared. */
   tips: ReturnType<typeof createTooltipController>
+  /** The hour alone, under a heading that says the day. Default false. */
+  hour?: boolean
   /** The language. Default: the page's. */
   locale?: string
   className?: string
 }
 
-export function GlassAgo({ time, tips, locale: ownLocale, className }: GlassAgoProps) {
+export function GlassAgo({ time, tips, hour = false, locale: ownLocale, className }: GlassAgoProps) {
   const locale = usePageLocale(ownLocale)
   const now = useMinute()
   const words = useWords(locale)
   const when = readTime(time, now !== null)
   if (!when) return typeof time === 'string' ? <span className={className}>{time}</span> : null
+  const said = hour ? words.clock(when) : words.ago(when, now)
+  // (A day alone has no hour.)
+  if (!said) return null
   return (
     <TooltipTrigger
       controller={tips}
       payload={words.exact(when)}
       render={({ type: _, children: __, 'aria-describedby': ___, ...props }) => (
         // (The clock of the page and the server's: the words are put right as it wakes. The label is for UI SDK, which finds no name in a `<time>` and would warn you. It names no tooltip as its description: that is on the page only while it shows.)
-        <time suppressHydrationWarning aria-label={words.ago(when, now)} {...(props as object)} dateTime={when.iso} className={className}>
-          {words.ago(when, now)}
+        <time suppressHydrationWarning aria-label={said} {...(props as object)} dateTime={when.iso} className={className}>
+          {said}
         </time>
       )}
     />
