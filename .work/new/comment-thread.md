@@ -175,4 +175,5 @@ export { GlassCommentThread, toCommentTree, type GlassComment, type GlassComment
 - Pointer, finger, keyboard, in a Dialog; right to left, 320 px, themes, no WebGL2, reduced motion, StrictMode: by machine.
 - The server: eight scenes, server against browser.
 ## results
-RESULTS
+check: PASS (on the joined files). props: PASS. consistent: CONSISTENT. tsc: the known errors of dialog-lab. hooks: PASS. shoot: both demos, 8 of 8. edges: ALL PASS. scenes: ALL PASS; five things taken out one at a time, each failed its own case.
+Not tried: Safari, Firefox, a real phone, a screen reader, an input method's own keys.
