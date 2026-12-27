@@ -216,3 +216,4 @@ Each row: the component, its file under `@/components/liquid-glass/`, and its pa
 | `GlassPoll` | `glass-poll` | `question`, `options`, `multiple`, `value`, `onValueChange`, `results`, `ended`, `voters`, `note` |
 | `GlassWordCloud` | `glass-word-cloud` | `data` (`label`, `value`, `tone`), `height`, `format` |
 | `GlassAddressInput` | `glass-address-input` | `value` / `defaultValue` / `onValueChange` (`{ country, line1, line2, city, region, postalCode }`), `loadOptions(query, signal, country)`, `regions`, `countries`, `suggested`, `legend`, `required`, `name`, `autoComplete`, `labels`, `size` |
+| `GlassCommentThread` | `glass-comment-thread` | `comments` (`{ id, author, time, body, likes, liked, mine, removed, replies }`; `toCommentTree` makes them from a list with `parentId`), `onSend(text, to)`, `onLike`, `onEdit`, `onRemove`, `menu`, `avatar`, `maxDepth`, `lines`, `onLoadMore`, `labels` |
