@@ -127,6 +127,7 @@ export { GlassCodeEditor, type GlassCodeEditorLabels, type GlassCodeEditorProps,
 export { GlassBarcodeScanner, type GlassBarcode, type GlassBarcodeDetector, type GlassBarcodeScannerLabels, type GlassBarcodeScannerProblem, type GlassBarcodeScannerProps } from './glass-barcode-scanner'
 export { GlassTestimonial, type GlassTestimonialProps } from './glass-testimonial'
 export { GlassPoll, type GlassPollProps, type GlassPollOption } from './glass-poll'
+export { GlassWordCloud, type GlassWord, type GlassWordCloudProps } from './glass-word-cloud'
 // GlassCounter is a number whose digits roll to their new value on drums (the value beside a RangeSlider's label); not glass.
 export { GlassCounter, REEL, type GlassCounterProps } from './glass-counter'
 // Which glass everything is made of: the kit's own `liquid`, the milky `frosted` or `hybrid`, per component or for all inside a provider.

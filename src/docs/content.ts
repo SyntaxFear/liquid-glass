@@ -596,6 +596,7 @@ const ITEMS: RegistryItem[] = [
   { name: 'flow-diagram', title: 'GlassFlowDiagram', description: 'Route: steps, the ways between them and the questions where they part, in a drawing that places itself, read with a pane of clear glass. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('glass-flow-diagram.tsx')], dependencies: ['@ui-sdk/core'] },
   { name: 'org-chart', title: 'GlassOrgChart', description: 'Report: people on small plates, each under the one they report to, with teams that fold in. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('glass-org-chart.tsx')], dependencies: ['@ui-sdk/core'] },
   { name: 'gantt-chart', title: 'GlassGanttChart', description: 'Schedule: tasks as bars on their days, with what waits for them, to be read and moved. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('glass-gantt-chart.tsx')], dependencies: ['@ui-sdk/core'] },
+  { name: 'word-cloud', title: 'GlassWordCloud', description: 'Echo: words, each as large as it is often said, read with clear glass. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('glass-word-cloud.tsx')], dependencies: ['@ui-sdk/core'] },
   { name: 'treemap', title: 'GlassTreemap', description: 'Pack: the parts of a whole as tiles, each as large as it counts, in groups with a colour each, read with the glass of GlassChart. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('glass-treemap.tsx')], dependencies: ['@ui-sdk/core'] },
   { name: 'scatter-plot', title: 'GlassScatterPlot', description: 'Relate: two numbers of many things, a point each, with a colour and a shape for each group, on the scales of GlassChart and read with its round lens. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('glass-scatter-plot.tsx')], dependencies: ['@ui-sdk/core'] },
   { name: 'radar-chart', title: 'GlassRadarChart', description: 'Weigh: several measures of one thing as a shape around a middle, or a few shapes to compare, read with a clear lens that goes along the outline. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('glass-radar-chart.tsx')], dependencies: ['@ui-sdk/core'] },
@@ -7151,6 +7152,80 @@ export function Plan() {
           'A finger that rests on a bar takes it; one that goes on scrolls the page.',
           'On a page that is read from right to left the days run to the left.',
           'With reduced motion everything is where it goes at once. Without WebGL2 the glass is a plain ring.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'word-cloud',
+    group: 'components',
+    title: 'Word Cloud',
+    name: 'GlassWordCloud',
+    description: 'Words, each as large as it is often said, close around the largest. Clear glass lies over the one you read.',
+    verb: 'Echo',
+    signature: 'Give it other words, and those that stay go to their new places and sizes, with the glass on them.',
+    hero: 'glass-word-cloud-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'What many people wrote in their own words: answers, reviews, a guest book.',
+          'A first look at a text: which words come again.',
+        ],
+        avoid: [
+          'Numbers to compare: use Bar Chart.',
+          'Words to press, to filter by them: use Chip or Filters.',
+        ],
+      },
+      { type: 'install', item: 'word-cloud' },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassWordCloud } from '@/components/liquid-glass/glass-word-cloud'
+
+<GlassWordCloud
+  aria-label="What guests wrote"
+  data={[
+    { label: 'quiet', value: 64 },
+    { label: 'breakfast', value: 41, tone: 'orange' },
+    { label: 'garden', value: 27, tone: 'green' },
+  ]}
+/>`,
+      },
+      {
+        type: 'p',
+        text: 'Count the words yourself, and leave out the small ones ("and", "the"). A word that was said four times as often is twice as tall. Where there are more words than have room, those that count least are only in the table a screen reader has. Needs UI SDK\'s packages (`@ui-sdk/core` and `@ui-sdk/react`).',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-word-cloud-seasons', title: 'Other words' },
+      {
+        type: 'p',
+        text: 'With other `data` a word with the same `label` is the same word: it goes to where it stands now. What is new fades in.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'data', type: 'GlassWord[]', description: 'The words, in any order: `label`, `value` (how often), and a `tone` for a kind of word. What is nothing, or less, is not drawn.' },
+          { name: 'height', type: 'number', default: '280', description: 'How tall it is, in px. The words are as large as this and the width let them be.' },
+          { name: 'format', type: 'Intl.NumberFormatOptions | (value: number) => string', description: 'How the numbers are written.' },
+          { name: 'locale', type: 'string', default: '<html lang>', description: 'The language of the numbers.' },
+          { name: 'active', type: 'number | null', description: 'The word that is read, by its place in `data`. `defaultActive` for the first one, `onActiveChange` to know.' },
+          { name: 'wordLabel', type: 'string', default: "'Word'", description: 'Over the words, in the table a screen reader has.' },
+          { name: 'valueLabel', type: 'string', default: "'Value'", description: 'Over the numbers there.' },
+          { name: 'empty', type: 'ReactNode', default: "'Nothing here'", description: 'What is said when there are no words.' },
+          { name: 'className', type: 'string', description: 'On the whole: its width.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'It is one stop for Tab. The arrow keys go from the word that counts most to the least, Home and End to the first and the last, and each is read out with its number. Give it an `aria-label`.',
+          'A table of all the words is there for screen readers, also of those that had no room.',
+          'No word is smaller than 12 px, and all of them lie level.',
+          'With reduced motion the words are at their new places at once. Without WebGL2 the glass is a plain ring.',
         ],
       },
     ],
@@ -21606,6 +21681,7 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'new', page: 'barcode-scanner', text: 'Barcode Scanner: reads QR codes and barcodes with the camera, one or many. The frame goes to the code it finds; without a camera the code is typed.' },
       { kind: 'new', page: 'testimonial', text: 'Testimonial: what somebody says about it, with their picture, their name and the stars they gave.' },
       { kind: 'new', page: 'poll', text: 'Poll: one question to many people, where each answer fills up to its share of the votes.' },
+      { kind: 'new', page: 'word-cloud', text: 'Word Cloud: words, each as large as it is often said, always in the same places for the same words.' },
     ],
   },
   {
