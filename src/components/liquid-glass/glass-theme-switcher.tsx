@@ -257,7 +257,7 @@ export function GlassThemeSwitcher(props: GlassThemeSwitcherProps) {
     return (
       <Face.Provider value={{ seen, words }}>
         {variant === 'plain' ? (
-          <GlassSoftButton {...button} ref={take as Ref<HTMLButtonElement>} size={({ sm: 'md', md: 'lg', lg: 'xl' } as const)[size]} variant="bare" iconOnly>
+          <GlassSoftButton {...button} ref={take as Ref<HTMLButtonElement>} size={({ sm: 'md', md: 'lg', lg: 'xl' } as const)[size]} variant="quiet" iconOnly>
             <TheOther />
           </GlassSoftButton>
         ) : (
@@ -270,8 +270,11 @@ export function GlassThemeSwitcher(props: GlassThemeSwitcherProps) {
   }
   const shown: { value: GlassTheme; label: ReactNode; icon?: ReactNode; 'aria-label'?: string }[] = options.filter(isTheme).map((one) => ({ value: one, ...(showLabel ? { label: words[one], icon: <Sign of={one} /> } : { label: <Sign of={one} />, 'aria-label': words[one] }) }))
   return (
-    <span ref={take} id={id} inert={disabled} className={`inline-flex max-w-full ${disabled ? 'opacity-40' : ''} ${className}`}>
-      <GlassTabs aria-label={label} options={shown} value={value} onValueChange={(next) => root.current && press(next, root.current)} size={size} surface={variant === 'plain' ? 'liquid' : surface} className="flex-auto" />
+    <span ref={take} id={id} className={`inline-flex max-w-full ${disabled ? 'pointer-events-none opacity-40' : ''} ${className}`}>
+      {/* (Off by the browser's own word, so that it is still read out, as off.) */}
+      <fieldset role="none" disabled={disabled} className="contents">
+        <GlassTabs aria-label={label} options={shown} value={value} onValueChange={(next) => root.current && press(next, root.current)} size={size} surface={variant === 'plain' ? 'liquid' : surface} className="flex-auto" />
+      </fieldset>
     </span>
   )
 }
