@@ -199,6 +199,7 @@ const TASKS: Record<string, string> = {
   separator: 'Part "Sign in with email" from "Continue with Google" with a line that says "or".',
   typography: 'Style the Markdown of my blog posts: headings, lists, quotes, code and pictures.',
   'code-block': 'Show the code in my docs with colours, line numbers and a copy button, and install commands in tabs for npm and pnpm.',
+  'json-viewer': 'Show the raw answer of our server on the order page so that support can open it, search it and copy a part.',
   'qr-code': 'Show a QR code for the invite link, with my logo in its middle, that can be saved for print.',
   marquee: 'Let the logos of my customers pass by under the hero of my landing page.',
   accordion: 'Add the frequently asked questions to my pricing page, opened one at a time.',

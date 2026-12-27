@@ -236,6 +236,7 @@ One need, one component. They never overlap.
 | Fan out | a few actions by direction, on a canvas or a map | `GlassRadialMenu` | `radial-menu` |
 | Admit | a ticket with the code for the door | `GlassTicket` | `ticket` |
 | Price | plans side by side with their prices | `GlassPricingTable` | `pricing-table` |
+| Inspect | Raw data to look through: a server's answer, a log | `GlassJsonViewer` | `json-viewer` |
 
 ### When two come close
 

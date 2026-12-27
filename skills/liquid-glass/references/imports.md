@@ -204,3 +204,4 @@ Each row: the component, its file under `@/components/liquid-glass/`, and its pa
 | `GlassRadialMenu` | `glass-radial-menu` | `label`, `items` (`label`, `icon`, `onSelect`, `disabled`), `icon`, `spread`, `radius`, `size`, `buttonClassName` |
 | `GlassTicket` | `glass-ticket` | `title`, `description`, `details`, `code`, `number`, `status`, `variant`, `labels` |
 | `GlassPricingTable` | `glass-pricing-table` | `plans`, `periods`, `onChoose`, `currentPlan`, `compare`, `currency`, `variant`, `labels` |
+| `GlassJsonViewer` | `glass-json-viewer` | `data`, `title`, `expanded`, `defaultExpanded`, `search`, `copy`, `size`, `variant` |
