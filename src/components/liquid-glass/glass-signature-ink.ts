@@ -80,7 +80,7 @@ export function createPen(x: number, y: number, time: number, pressure: number |
 const SPACE = 3
 
 /** Points along the curve through the middles of its steps. */
-function along(stroke: GlassSignatureStroke): GlassSignatureStroke {
+export function along(stroke: GlassSignatureStroke): GlassSignatureStroke {
   const out: GlassSignatureStroke = [stroke[0]]
   const middle = (i: number) => stroke[i].map((n, k) => (n + stroke[i + 1][k]) / 2) as GlassSignatureStroke[number]
   let from = stroke[0]
