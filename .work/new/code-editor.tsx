@@ -9,7 +9,7 @@ import { GlassInputError } from '@/components/liquid-glass/glass-input'
 const w = () => (typeof window === 'undefined' ? {} : window) as unknown as Record<string, unknown>
 const CODE = `import { useState } from 'react'
 
-export function Pier({ boats = 2 }: { boats?: number }) {
+function Pier({ boats = 2 }: { boats?: number }) {
   // Only those that still leave today.
   const [open, setOpen] = useState(false)
   return <Row open={open}>{boats} "boats"</Row>
@@ -82,3 +82,4 @@ export const InDialog = () => {
     </>
   )
 }
+export const Gone = () => <GlassCodeEditor aria-label="Code" defaultValue={'a\n  b'} problems={[{ line: 9, message: 'Too much' }]} />
