@@ -35,8 +35,9 @@
 
 import { Timeline, TimelineDescription, TimelineItem, TimelineMarker, TimelineTime, TimelineTitle } from '@ui-sdk/react/timeline'
 import { TooltipTrigger } from '@ui-sdk/react/tooltip'
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type HTMLAttributes, type ReactNode, type RefObject } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type HTMLAttributes, type ReactNode, type RefObject } from 'react'
 
+import { DAY, dayOf, readTime, useMinute, useWords, type GlassMoment } from './glass-ago'
 import { GlassButton } from './glass-button'
 import { usePageLocale } from './glass-dates'
 import { FILLED, FRAMED, LINE, PLATE, TONE, fills, type GlassTone } from './glass-parts'
@@ -53,7 +54,7 @@ export type GlassTimelineEvent = {
   /** What happened, in a few words. */
   title: ReactNode
   /** When: an ISO string (`2026-12-24T06:30`, or with its zone, or a day alone), milliseconds or a Date. */
-  time?: string | number | Date
+  time?: GlassMoment
   /** What stands there in place of the time in words: `Around noon`. */
   timeLabel?: ReactNode
   /** An icon or a GlassAvatar in place of the dot. */
@@ -94,78 +95,6 @@ const SIZE: Record<GlassTimelineSize, { disc: number; dot: number; line: number;
   sm: { disc: 24, dot: 8, line: 18, words: 'text-[13px] leading-[18px]', second: 'text-xs leading-[18px]', icon: 'text-[11px] [&>svg]:size-3.5' },
   md: { disc: 32, dot: 10, line: 20, words: 'text-[15px] leading-5', second: 'text-[13px] leading-5', icon: 'text-xs [&>svg]:size-4' },
   lg: { disc: 40, dot: 12, line: 24, words: 'text-[17px] leading-6', second: 'text-sm leading-6', icon: 'text-sm [&>svg]:size-5' },
-}
-
-// ── The time in words ───────────────────────────────────────────────────────
-
-const beat = (change: () => void) => {
-  const timer = setInterval(change, 15_000)
-  document.addEventListener('visibilitychange', change)
-  return () => {
-    clearInterval(timer)
-    document.removeEventListener('visibilitychange', change)
-  }
-}
-/** The minute it is, as it goes by. `null` on the server and while hydrating: its clock and its zone are not the visitor's. */
-const useMinute = () => useSyncExternalStore(beat, () => Math.floor(Date.now() / 6e4), () => null)
-
-const MINUTE = 6e4
-const DAY = 864e5
-/** What a clock on the wall says at a moment, as if it hung in Greenwich: with days and hours made like this there is no zone left to mind. */
-const wallOf = (at: number) => at - new Date(at).getTimezoneOffset() * MINUTE
-const dayOf = (wall: number) => Math.floor(wall / DAY)
-
-type When = { /** The moment. */ at: number; wall: number; /** A day, with no hour. */ whole: boolean; iso: string }
-/** `here`: in the visitor's zone. (On the server a moment is told as Greenwich has it; a time written with no zone is the same everywhere.) */
-function readTime(time: GlassTimelineEvent['time'], here: boolean): When | null {
-  if (time === undefined || time === null) return null
-  const given = typeof time === 'string' ? time.trim().replace(' ', 'T') : time
-  const zoned = typeof given !== 'string' || /T.*(Z|[+-]\d\d:?\d\d)$/i.test(given)
-  const whole = typeof given === 'string' && !/T/i.test(given)
-  const read = +new Date(zoned || whole ? given : `${given}Z`)
-  if (Number.isNaN(read)) return null
-  const wall = zoned && here ? wallOf(read) : read
-  // (Without a zone it is the visitor's own: `Date` knows which one it had then, also on the day the clocks change.)
-  return { at: zoned || whole || !here ? read : +new Date(given), wall, whole, iso: typeof given === 'string' ? given : new Date(given).toISOString() }
-}
-
-/** A name of a day begins with a capital, but in Georgian, which has none. */
-const capital = (words: string, locale: string) => (/^\p{Script=Georgian}/u.test(words) ? words : words.replace(/^\p{L}/u, (first) => first.toLocaleUpperCase(locale)))
-
-function useWords(locale: string) {
-  return useMemo(() => {
-    const make = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale, { timeZone: 'UTC', ...options })
-    const near = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' })
-    const clock = make({ timeStyle: 'short' })
-    const exact = make({ dateStyle: 'full', timeStyle: 'short' })
-    const day = make({ dateStyle: 'full' })
-    const short = make({ day: 'numeric', month: 'long' })
-    const long = make({ day: 'numeric', month: 'long', year: 'numeric' })
-    const week = make({ weekday: 'long', day: 'numeric', month: 'long' })
-    const yearOf = (wall: number) => new Date(wall).getUTCFullYear()
-    return {
-      exact: ({ wall, whole }: When) => (whole ? day : exact).format(wall),
-      clock: ({ wall, whole }: When) => (whole ? null : clock.format(wall)),
-      /** As one says it: `now` is the visitor's, in minutes. */
-      ago({ at, wall, whole }: When, now: number | null) {
-        if (now === null) return long.format(wall)
-        const today = wallOf(now * MINUTE)
-        const days = dayOf(wall) - dayOf(today)
-        const minutes = Math.floor(at / MINUTE) - now
-        if (!whole && Math.abs(minutes) < 60) return minutes ? near.format(minutes, 'minute') : near.format(0, 'second')
-        if (!whole && (!days || Math.abs(minutes) < 720)) return near.format(Math.round(minutes / 60), 'hour')
-        if (Math.abs(days) < 7) return near.format(days, 'day')
-        return (yearOf(wall) === yearOf(today) ? short : long).format(wall)
-      },
-      /** The name of a day over its events. */
-      day(wall: number, now: number | null) {
-        if (now === null) return long.format(wall)
-        const today = wallOf(now * MINUTE)
-        const days = dayOf(wall) - dayOf(today)
-        return capital(Math.abs(days) < 2 ? near.format(days, 'day') : (yearOf(wall) === yearOf(today) ? week : long).format(wall), locale)
-      },
-    }
-  }, [locale])
 }
 
 // ── The line that is drawn ──────────────────────────────────────────────────
