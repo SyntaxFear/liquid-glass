@@ -117,7 +117,7 @@ export function GlassAgo({ time, tips, hour = false, locale: ownLocale, classNam
       payload={words.exact(when)}
       render={({ type: _, children: __, 'aria-describedby': ___, ...props }) => (
         // (The clock of the page and the server's: the words are put right as it wakes. The label is for UI SDK, which finds no name in a `<time>` and would warn you. It names no tooltip as its description: that is on the page only while it shows.)
-        <time suppressHydrationWarning aria-label={said} {...(props as object)} dateTime={when.iso} className={className}>
+        <time suppressHydrationWarning aria-label={said} {...(props as object)} dateTime={when.iso} className={`[unicode-bidi:isolate] ${className ?? ''}`}>
           {said}
         </time>
       )}
