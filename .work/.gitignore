@@ -13,3 +13,4 @@ out/build3.log
 out/docs3/
 out/g1/
 out/judge-*/
+out/sizes-*.json
