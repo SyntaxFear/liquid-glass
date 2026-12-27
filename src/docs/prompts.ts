@@ -75,6 +75,7 @@ const TASKS: Record<string, string> = {
   'signature-pad': 'Add a signature to the end of my delivery form, required, and sent with it as a picture.',
   // Choosing
   switch: 'Add a switch for email notifications to my settings that saves at once and goes back if saving fails.',
+  'theme-switcher': 'Give the site a dark look, and let visitors choose between light, dark and what their system has, with a small button in the bar at the top. It must not flash white on loading.',
   checkbox: 'Add an "I accept the terms" checkbox to my form, without which it cannot be sent.',
   'radio-group': 'Ask for the delivery in my checkout: Standard, Express or Pick-up, one of them, with a line about each.',
   'choice-card': 'Show my three plans as cards to choose from, each with its price and what is in it.',

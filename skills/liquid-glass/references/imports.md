@@ -206,3 +206,4 @@ Each row: the component, its file under `@/components/liquid-glass/`, and its pa
 | `GlassPricingTable` | `glass-pricing-table` | `plans`, `periods`, `onChoose`, `currentPlan`, `compare`, `currency`, `variant`, `labels` |
 | `GlassJsonViewer` | `glass-json-viewer` | `data`, `title`, `expanded`, `defaultExpanded`, `search`, `copy`, `size`, `variant` |
 | `GlassCookieConsent`, `useCookieConsent` | `glass-cookie-consent` | `categories`, `policy`, `onConsent`, `choice`, `storageKey`, `version`, `days` / `choice`, `ask`, `forget` |
+| `GlassThemeSwitcher`, `GlassThemeScript` | `glass-theme-switcher` | none needed; `compact`, `showLabel`, `variant`, `value`, `onValueChange`, `turn`, `target`; the script in the `<head>` |
