@@ -71,6 +71,12 @@ module.exports = async ({ open, ok, settle }) => {
 
   const no = await open('word-cloud/Refusing', { nogl: true }); await no.locator('[data-word="1"]').hover({ force: true }); await settle(no, 200); ok('refused: told, and nothing is read', (await told(no)).startsWith('[1') && (await drawn(no)).lens.length === 0); await no.done()
   const ag = await open('word-cloud/Again', { nogl: true }); await settle(ag, 700); const a0 = await drawn(ag); await settle(ag, 300); ok('words written in render stand still', JSON.stringify(a0.words) === JSON.stringify((await drawn(ag)).words)); await ag.done()
+  // A phrase nearly as wide as the cloud: its pane has no room beside it.
+  for (const width of [330, 360, 640]) for (const label of ['apricot jam', 'warm bread in the morning']) {
+    const q = await open('word-cloud/Driven', { nogl: true, width }); await q.evaluate((label) => window.use({ data: [{ label, value: 60 }, { label: 'garden', value: 20 }, { label: 'slow', value: 9 }] }), label); await settle(q, 500)
+    await q.keyboard.press('Tab'); await q.keyboard.press('Home'); await settle(q, 500); d = await drawn(q); const [lens, pane] = d.lens
+    ok(`${label} at ${width}: its pane is whole, inside, and not on the word`, pane && pane.r - pane.l >= 60 && pane.b - pane.t < 90 && pane.t >= -1 && pane.b <= d.h + 1 && pane.l >= -20 && pane.r <= d.w + 20 && (pane.t >= lens.b - 1 || pane.b <= lens.t + 1 || pane.l >= lens.r - 1 || pane.r <= lens.l + 1) && d.page <= width, JSON.stringify([d.lens, d.page])); await q.done()
+  }
   const crowd = await open('word-cloud/Many', { nogl: true }); await settle(crowd, 900); d = await drawn(crowd)
   ok('420 words: as many as have room, none on another', d.words.length > 60 && d.words.length <= 300 && !clear(d), `${d.words.length} ${clear(d)}`)
   ok('the largest is still told from the least', Math.max(...d.words.map(({ size }) => size)) >= 18, Math.max(...d.words.map(({ size }) => size)))

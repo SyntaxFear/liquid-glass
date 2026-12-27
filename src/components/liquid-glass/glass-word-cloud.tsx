@@ -61,6 +61,8 @@ const SIZE = { least: 12, most: 64, part: 0.28, largest: 18 }
 const LINE = 1.2
 const FREE = { part: 0.5, least: 5 }
 const EDGE = 6
+/** Where neither side of a word has this much for the pane (px), it stands under the word or over it. */
+const BESIDE = 110
 /** The places that are tried are so far apart (px), and no more words than this are drawn. */
 const STEP = 4
 const MOST = 300
@@ -229,6 +231,7 @@ export function GlassWordCloud({
     return track ? { x: track[0], y: track[1] } : null
   })
   const size = box && { width: Math.max(LENS.slim, box.w + 4 * EDGE), height: Math.max(LENS.slim, box.h + EDGE) }
+  const large = !!box && !!size && !!layout && Math.max(box.x, layout.width - box.x) - size.width / 2 < BESIDE
   const caption = label ?? (labelledBy ? undefined : wordLabel)
 
   return (
@@ -259,7 +262,7 @@ export function GlassWordCloud({
                 open={reading.active !== null}
                 at={ride.at}
                 across={ride.across}
-                where={(x, y): Spot => ({ x: x + ride.shift().x, y: y + ride.shift().y, ...size })}
+                where={(x, y): Spot => ({ x: x + ride.shift().x, y: y + ride.shift().y, ...size, large })}
                 width={size.width}
                 height={size.height}
                 corners="rounded-[14px]"
