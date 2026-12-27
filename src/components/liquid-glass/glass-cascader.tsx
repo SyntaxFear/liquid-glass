@@ -164,13 +164,17 @@ function findAll(options: GlassCascaderOption[], fetched: Fetched, anyLevel: boo
 // ── The lists ───────────────────────────────────────────────────────────────
 
 /** The names on a way. Each by itself, so that in a page that runs right to left they stand in its order. */
-const Way = ({ names, query = '' }: { names: string[]; query?: string }) =>
-  names.map((name, i) => (
+function Way({ names, query = '' }: { names: string[]; query?: string }) {
+  const hits = names.map((name) => !!query.trim() && matchRanges(name, query, 'contains').length > 0)
+  // (Where one of them matches, the others step back, as the rest of its own letters does.)
+  const back = hits.includes(true) ? 'opacity-60' : undefined
+  return names.map((name, i) => (
     <Fragment key={i}>
-      {i > 0 && ' / '}
-      <bdi>{matched(name, query)}</bdi>
+      {i > 0 && <span className={back}>{' / '}</span>}
+      <bdi className={hits[i] ? undefined : back}>{matched(name, query)}</bdi>
     </Fragment>
   ))
+}
 
 /** A row: Select's, with the ground of a chosen one while its own list is open beside it. */
 const ROW = `relative flex h-10 shrink-0 cursor-pointer items-center gap-2.5 rounded-2xl px-3.5 font-medium whitespace-nowrap select-none transition-[background-color] duration-150 not-data-[disabled]:hover:bg-current/10 data-[selected]:bg-current/10 forced-colors:data-[selected]:outline-2 forced-colors:data-[selected]:outline-solid forced-colors:data-[selected]:-outline-offset-2 forced-colors:data-[selected]:outline-[Highlight] data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40 [&_svg]:size-4 [&_svg]:shrink-0 ${FOCUS_INSIDE}`
