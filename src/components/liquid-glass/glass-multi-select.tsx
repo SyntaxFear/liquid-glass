@@ -30,7 +30,7 @@ import { useRef, useState, type ComponentProps } from 'react'
 
 import { GlassChip, useComings, type GlassChipSize } from './glass-chip'
 import { FieldChevron } from './glass-combobox'
-import { GlassFieldList, LIST_ROW, ListCheck, placed, useFieldOptions, type GlassFieldListProps, type GlassFieldOption, type GlassLoadOptions } from './glass-field-list'
+import { GlassFieldList, LIST_ROW, ListCheck, placed, useFieldOptions, type GlassFieldFilter, type GlassFieldListProps, type GlassFieldOption, type GlassLoadOptions } from './glass-field-list'
 import type { GlassInputSize } from './glass-input'
 import { GlassInputGroup, INPUT_TEXT, type GlassInputGroupProps } from './glass-input-group'
 import { useValue } from './glass-parts'
@@ -42,6 +42,8 @@ export type GlassMultiSelectProps<V extends string = string> = {
   options?: GlassMultiSelectOption<V>[]
   /** Fetches the choices for what is typed, as GlassCombobox's. */
   loadOptions?: GlassLoadOptions<V>
+  /** What finds an option for what is typed, in place of its letters: `true` or `false`, or a score over 0 that ranks it. Default: its name, its second line, its group and its `keywords`. */
+  filter?: GlassFieldFilter
   /** The chosen values, when they are yours to keep, in the order they were chosen. */
   value?: V[]
   /** The values chosen at first, when the field keeps them itself. */
@@ -97,6 +99,7 @@ const NONE: never[] = []
 export function GlassMultiSelect<V extends string = string>({
   options,
   loadOptions,
+  filter,
   value,
   defaultValue,
   onValueChange,
@@ -127,7 +130,7 @@ export function GlassMultiSelect<V extends string = string>({
   onBlur,
   ...rest
 }: GlassMultiSelectProps<V>) {
-  const list = useFieldOptions<V, true>(options, loadOptions, { max })
+  const list = useFieldOptions<V, true>(options, loadOptions, { max, filter })
   const [values, setValues] = useValue<V[]>(value === null ? NONE : value, defaultValue ?? NONE, onValueChange)
   const s = LINES[size]
   const lines = useRef<HTMLDivElement>(null)

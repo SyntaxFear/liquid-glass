@@ -26,8 +26,9 @@
 
 import { isComposing } from '@ui-sdk/core'
 import { useAsyncOptions } from '@ui-sdk/react/async-options'
-import { ComboboxContent, ComboboxEmpty, ComboboxGroup, ComboboxGroupLabel, ComboboxItem, ComboboxList, createComboboxController, type ComboboxQueryChangeReason } from '@ui-sdk/react/combobox'
+import { ComboboxContent, ComboboxEmpty, ComboboxGroup, ComboboxGroupLabel, ComboboxItem, ComboboxList, createComboboxController, type ComboboxProps, type ComboboxQueryChangeReason } from '@ui-sdk/react/combobox'
 import { SelectInput } from '@ui-sdk/react/select'
+import { matchRanges } from '@ui-sdk/react/text-match'
 import { useEffect, useMemo, useRef, useState, type ComponentProps, type CSSProperties, type ElementType, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
 
 import { glassHostOf, type GlassTempo } from './engine'
@@ -56,8 +57,17 @@ export type GlassFieldOption<V extends string = string> = {
   group?: string
   /** More words it is found by. */
   keywords?: string[]
+  /** What else it is called, whole: a code, another name. Written out, or filled in by the browser, it is chosen as by its own name. */
+  names?: string[]
+  /** How its name is drawn, in its row and in the field once it is chosen: `{ fontFamily }`. */
+  nameStyle?: CSSProperties
+  /** The element of its name in the row, for as long as the list is on the page. */
+  nameRef?: (name: HTMLElement | null) => void | (() => void)
   disabled?: boolean
 }
+
+/** What is typed, against an option of yours: `true` or `false`, or a score over 0 by which those that match are ranked. */
+export type GlassFieldFilter = Extract<ComboboxProps['filter'], (...args: never[]) => unknown>
 
 /** Options that are fetched as you type: called with what is typed, and aborted when that changes. */
 export type GlassLoadOptions<V extends string = string> = (query: string, signal: AbortSignal) => Promise<GlassFieldOption<V>[]>
@@ -70,14 +80,62 @@ const NONE: never[] = []
 export function toItems<V extends string>(options: GlassFieldOption<V>[]) {
   const items: (GlassFieldOption<V> | Group<V>)[] = []
   for (const option of options) {
-    const { group, description, keywords = NONE } = option
-    const item = { ...option, keywords: [...keywords, ...(description ? [description] : NONE), ...(group ? [group] : NONE)] }
+    const { group, description, keywords = NONE, names = NONE } = option
+    const item = { ...option, keywords: [...keywords, ...names, ...(description ? [description] : NONE), ...(group ? [group] : NONE)] }
     const last = items.at(-1)
     if (!group) items.push(item)
     else if (last && 'type' in last && last.label === group) last.items.push(item)
     else items.push({ type: 'group', label: group, items: [item] })
   }
   return items
+}
+
+/**
+ * Options of which some stand first under a heading of their own, in the order of `suggested`, and the rest
+ * under another, or under the headings they have; without them it is one plain list. `only`: no others can be chosen, but one that is `held`
+ * still has its name.
+ */
+export function arranged(options: GlassFieldOption[], { only, suggested, suggestedLabel, allLabel, held }: { only?: readonly string[]; suggested: readonly string[]; suggestedLabel: string; allLabel: string; held: readonly string[] }): GlassFieldOption[] {
+  const mine = only ? options.filter(({ value }) => only.includes(value)) : options
+  const first = [...new Set(suggested)].flatMap((value) => mine.find((option) => option.value === value) ?? NONE)
+  const group = first.length ? { group: allLabel } : null
+  return [
+    ...first.map((option) => ({ ...option, group: suggestedLabel })),
+    ...mine.filter((option) => !first.includes(option)).map((option) => ({ ...group, ...option })),
+    ...options.filter((option) => held.includes(option.value) && !mine.includes(option)).map((option) => ({ ...option, disabled: true, ...group })),
+  ]
+}
+
+/**
+ * A name as it is compared when people may write it in more than one way: without its marks and its points,
+ * `&` as `and`, no `The` before it: `Côte d’Ivoire` and `cote d'ivoire`.
+ */
+export const plainName = (text: string) =>
+  text
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f'’.]/g, '')
+    .replaceAll('ı', 'i')
+    .replaceAll('&', ' and ')
+    .replace(/[-_\s]+/g, ' ')
+    .trim()
+    .replace(/^the /, '')
+
+const SAINT = /\b(saint|st)\b/g
+/** Two plain names are one also where the one has `St. Lucia` and the other `Saint Lucia`. */
+export const sameName = (a: string, b: string) => a === b || a.replace(SAINT, 'st') === b.replace(SAINT, 'st')
+
+const isLetter = (letter: string | undefined) => !!letter && /\p{L}/u.test(letter)
+/** Where a text has what is typed, both as `plainName` has them, for a filter that ranks: at its start 3, at the start of a word 2, inside one 1, nowhere 0. */
+export const placeOf = (text: string, query: string) => {
+  // (`st lucia`, and `sai` on the way to `saint lucia`.)
+  const other = text.replace(SAINT, (word) => (word === 'st' ? 'saint' : 'st'))
+  return Math.max(
+    ...[text, other].map((written) => {
+      const [at] = matchRanges(written, query, 'contains')
+      return !at ? 0 : at.start === 0 ? 3 : isLetter(written[at.start - 1]) ? 1 : 2
+    }),
+  )
 }
 
 /**
@@ -101,8 +159,9 @@ const isLeft = (reason: string) => reason === 'focus-out' || reason === 'outside
  *
  * An option whose whole name is written is chosen as the field is left. What the browser fills in is
  * chosen by its name or its value, or with `custom` as it is when no option has it. `max`: no more than that.
+ * `filter` finds the options in place of the letters they contain.
  */
-export function useFieldOptions<V extends string, Multiple extends boolean = false>(options?: GlassFieldOption<V>[], load?: GlassLoadOptions<V>, { custom = false, max = Infinity }: { custom?: boolean; max?: number } = {}) {
+export function useFieldOptions<V extends string, Multiple extends boolean = false>(options?: GlassFieldOption<V>[], load?: GlassLoadOptions<V>, { custom = false, max = Infinity, filter }: { custom?: boolean; max?: number; filter?: GlassFieldFilter } = {}) {
   const { controller } = useGoesAlong({}, () => createComboboxController<V, Multiple>())
   const loaded = useAsyncOptions<GlassFieldOption<V>>((text, { signal }) => (load ? load(text, signal) : Promise.resolve([])))
   // What is typed, until something is chosen or the list shuts; null while the field shows what is chosen.
@@ -137,7 +196,9 @@ export function useFieldOptions<V extends string, Multiple extends boolean = fal
     if (!word) return false
     const all = [...new Map([...(options ?? NONE), ...loaded.items].map((o) => [o.value, o])).values()].filter((o) => !o.disabled)
     const named = all.filter((o) => same(o.label, word))
-    const [hit, twin] = named.length || !filled ? named : all.filter((o) => same(o.value, word))
+    // (By another of its whole names, where it has some.)
+    const called = named.length ? named : all.filter((o) => o.names && [o.label, ...o.names].some((name) => sameName(plainName(name), plainName(word))))
+    const [hit, twin] = called.length || !filled ? called : all.filter((o) => same(o.value, word))
     const value = hit ? hit.value : filled && custom && last ? (word as V) : undefined
     if (twin || value === undefined) return false
     const now = chosen()
@@ -191,7 +252,7 @@ export function useFieldOptions<V extends string, Multiple extends boolean = fal
       status,
       // What was fetched is right as it is. Until the next answer is here, the last one goes on
       // showing what still matches, so that Enter never takes an option that does not.
-      filter: fetches && status === 'idle' ? (false as const) : ('contains' as const),
+      filter: fetches && status === 'idle' ? (false as const) : (filter ?? ('contains' as const)),
       itemToLabel: (value: V) => met.get(value)?.label ?? value,
       onQueryChange: (next: string, { reason }: { reason: ComboboxQueryChangeReason }) => {
         const byHand = reason === 'input-change'
@@ -378,7 +439,10 @@ export function GlassFieldList({
       <Item key={o.value} value={o.value} label={o.label} keywords={o.keywords} disabled={o.disabled} style={placed(i)} className={`${LIST_ROW} ${second ? 'h-13!' : ''}`}>
         {o.icon}
         <span className="min-w-0">
-          <span className="block truncate leading-5">{name}</span>
+          {/* (A letter of another font may be taller than the kit's.) */}
+          <span ref={o.nameRef} className={`block truncate ${o.nameStyle ? 'leading-8' : 'leading-5'}`} style={o.nameStyle}>
+            {name}
+          </span>
           {second && <span className={`block truncate text-[13px] leading-[18px] font-normal ${typeof second === 'string' ? 'opacity-60' : ''}`}>{second}</span>}
         </span>
         {o.trailing && <span className="ms-auto shrink-0 font-normal tabular-nums opacity-60 [&+svg]:ms-0">{o.trailing}</span>}
