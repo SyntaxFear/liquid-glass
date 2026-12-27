@@ -101,6 +101,7 @@ const TASKS: Record<string, string> = {
   'seat-picker': 'Let people pick up to four seats for a show, with prices by tier.',
   'font-picker': 'Add a font picker for the headings of my editor, with the fonts of my own server.',
   rating: 'Ask for a rating of one to five stars after an order, and show the average beside the product\'s name.',
+  poll: 'Ask the team where the summer party shall be, and show the shares once somebody has voted.',
   'emoji-picker': 'Let people react to a post with an emoji, and show the reactions with their counts.',
   'icon-picker': 'Let people choose an icon for each of my folders, from the icon set that my app uses.',
   // Dates and times

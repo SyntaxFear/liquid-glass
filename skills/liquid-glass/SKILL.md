@@ -245,6 +245,7 @@ One need, one component. They never overlap.
 | Code | A setting, a query or a style, written in the page | `GlassCodeEditor` | `code-editor` |
 | Capture | A code that is printed on something | `GlassBarcodeScanner` | `barcode-scanner` |
 | Vouch | words of a customer | `GlassTestimonial` | `testimonial` |
+| Vote | one question to many people | `GlassPoll` | `poll` |
 
 ### When two come close
 

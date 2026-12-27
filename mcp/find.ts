@@ -89,6 +89,7 @@ const ALSO: Record<string, string> = {
   'seat-picker': 'seat map|seating chart|seat selector|cinema seats|seatmap|seating plan|table picker',
   'font-picker': 'typeface|font family|font select|google fonts|typography picker',
   rating: 'stars|star rating|review score|feedback score',
+  poll: 'vote|voting|survey|ballot',
   'emoji-picker': 'emoji|reactions|emoticon',
   'icon-picker': 'icon select|symbol picker|glyph picker|folder icon|icon chooser',
   calendar: 'month view|pick days|availability|days off',
