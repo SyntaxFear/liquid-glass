@@ -4,7 +4,7 @@ title: Story Viewer
 name: GlassStoryViewer
 file: glass-story-viewer.tsx
 kind: media
-after: lightbox
+after: video-player
 sdk: Dialog, Avatar, Button
 ---
 ## decided
