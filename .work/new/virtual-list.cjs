@@ -18,7 +18,7 @@ module.exports = async ({ open, ok, settle }) => {
       ok('of 5000 a few are in the page', s.n > 7 && s.n < 30, String(s.n)); ok('up to 24rem high', s.h === 384, String(s.h)); ok('a list that says how many', s.first.pos === 1 && s.first.size === 5000, say(s.first)); ok('the bar is as long as all', Math.abs(s.most - (5000 * s.first.h + 12 - 384)) < 2, `${s.most} ${s.first.h}`)
       await to(p, -1); await settle(p, 200); s = await look(p); ok('the end is the last one', s.last.text === 'Guest 4999' && s.last.top + s.last.h <= s.h + 1 && s.full, say(s.last))
       await p.mouse.move(...await p.evaluate((V) => { const b = document.querySelector(V).getBoundingClientRect(); return [b.x + b.width / 2, b.y + 100] }, VIEW)); let bad = 0; for (let i = 0; i < 25; i++) { await p.mouse.wheel(0, -700); await settle(p, 16); s = await look(p); if (!s.full || s.gap > 0.6) bad++ } ok('the wheel never uncovers an empty place', bad === 0, String(bad))
-      await p.mouse.down(); await p.mouse.up(); ok('a press is on the row under it', await p.evaluate(() => typeof window.pressed === 'number')); await p.done()
+      await settle(p, 200); await p.mouse.down(); await p.mouse.up(); ok('a press is on the row under it', await p.evaluate(() => typeof window.pressed === 'number')); await p.done()
     },
     async (p, s, y) => {
       p = await open('virtual-list/Many', { nogl: true }); await settle(p, 200); s = await look(p); ok('heights nobody told it of: end to end', s.gap < 0.6 && !s.over && s.full, say([s.gap, s.over, s.full]))
