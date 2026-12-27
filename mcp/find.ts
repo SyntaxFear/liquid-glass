@@ -105,6 +105,7 @@ const ALSO: Record<string, string> = {
   'control-center': 'quick settings|settings panel|smart home|device controls|brightness|volume tile|control panel',
   tooltip: 'hint on hover|icon name|title on hover',
   'hover-card': 'profile preview|link preview|preview on hover',
+  hotspot: 'hotspots|image hotspot|image map|annotation|annotations|shoppable image|point of interest|marker on a picture|pin',
   popconfirm: 'are you sure|confirm delete|delete confirmation|inline confirmation',
   dialog: 'modal|alert dialog|lightbox form|modal window|confirm dialog|popup window|overlay',
   sheet: 'drawer|bottom sheet|side panel|slide over|slideover|off-canvas|cart panel|filter panel',

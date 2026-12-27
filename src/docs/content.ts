@@ -808,6 +808,13 @@ const ITEMS: RegistryItem[] = [
     dependencies: ['@ui-sdk/core'],
   },
   {
+    name: 'hotspot',
+    title: 'GlassHotspot',
+    description: 'Pinpoint: points on a picture that say more. A small button of glass on each thing, a card beside it when it is pressed, placed in per cent. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-hotspot.tsx')],
+    dependencies: ['@ui-sdk/core', '@ui-sdk/react'],
+  },
+  {
     name: 'popconfirm',
     title: 'GlassPopconfirm',
     description: 'Make sure: a button that unfolds into a small question with two answers, right where it was pressed; busy while a promise runs, still there when it fails, or on your own button with asChild. Needs @ui-sdk/core and @ui-sdk/react.',
@@ -829,17 +836,17 @@ const ITEMS: RegistryItem[] = [
     dependencies: ['@ui-sdk/core'],
   },
   {
-    name: 'quick-look',
-    title: 'GlassQuickLook',
-    description: 'Glance: a look at a file without opening it. Pictures, video, sound, PDF, text and code on a pane over the page, with the arrow keys to the next one. Takes Files of the browser\'s as they are. Needs @ui-sdk/core and @ui-sdk/react.',
-    entries: [liquid('glass-quick-look.tsx')],
-    dependencies: ['@ui-sdk/core', '@ui-sdk/react'],
-  },
-  {
     name: 'lock-screen',
     title: 'GlassLockScreen',
     description: 'Unlock: a page put away behind the time and the date until somebody slides it open, with a code if you ask for one. A look and a gesture, no protection by itself. Needs @ui-sdk/core and @ui-sdk/react.',
     entries: [liquid('glass-lock-screen.tsx')],
+    dependencies: ['@ui-sdk/core', '@ui-sdk/react'],
+  },
+  {
+    name: 'quick-look',
+    title: 'GlassQuickLook',
+    description: 'Glance: a look at a file without opening it. Pictures, video, sound, PDF, text and code on a pane over the page, with the arrow keys to the next one. Takes Files of the browser\'s as they are. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-quick-look.tsx')],
     dependencies: ['@ui-sdk/core', '@ui-sdk/react'],
   },
   {
@@ -3084,7 +3091,7 @@ import { GlassUserMenu } from '@/components/liquid-glass/glass-user-menu'
       { type: 'props', rows: [
         { name: 'workspaces', type: 'readonly GlassWorkspace[]', description: 'All of them, in order.' },
         { name: 'value', type: 'string | null', description: 'The one that is open. Yours to keep, with `onValueChange`.' },
-        { name: 'defaultValue', type: 'string | null', default: 'the first of them', description: 'The one that is open at first.' },
+        { name: 'defaultValue', type: 'string | null', description: 'The one that is open at first. Without one: the first of them.' },
         { name: 'onValueChange', type: '(value: string) => unknown', description: 'Runs with the one that was chosen, unless it is the one that is open. It may return a promise.' },
         { name: 'onAdd', type: '() => void', description: 'Puts an item for a new one under the list, and runs when it is chosen.' },
         { name: 'addLabel', type: 'ReactNode', default: "'New workspace'", description: 'What that item says.' },
@@ -3096,7 +3103,7 @@ import { GlassUserMenu } from '@/components/liquid-glass/glass-user-menu'
         { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: 'The button: 32, 40 or 48 px.' },
         { name: 'variant', type: "'glass' | 'plain'", default: "'glass'", description: '`plain`: no glass of its own, for a bar or a panel that is glass already.' },
         { name: 'trigger', type: 'ReactElement', description: 'A control of yours in place of the button.' },
-        { name: 'side', type: "'top' | 'right' | 'bottom' | 'left'", default: "'bottom'", description: 'Where the list opens.' },
+        { name: 'side', type: "'top' | 'right' | 'bottom' | 'left' | 'start' | 'end'", default: "'bottom'", description: 'Where the list opens.' },
         { name: 'align', type: "'start' | 'center' | 'end'", default: "'start'", description: 'Which edge of the button it is in line with.' },
         { name: 'open', type: 'boolean', description: 'Whether it is open, when that is yours to keep. `defaultOpen` opens it at first.' },
         { name: 'onOpenChange', type: '(open: boolean, details) => void', description: 'Runs when it opens or closes.' },
@@ -3108,7 +3115,7 @@ import { GlassUserMenu } from '@/components/liquid-glass/glass-user-menu'
         { name: 'GlassWorkspace name', type: 'string', description: 'Its name, cut in one line.' },
         { name: 'GlassWorkspace detail', type: 'string', description: 'A word about it under the name, in the list.' },
         { name: 'GlassWorkspace src', type: 'string', description: 'Its logo. Without one: the first letter of its name.' },
-        { name: 'GlassWorkspace color', type: 'string', default: 'chosen by the name', description: 'The colour behind that letter, any that carries white.' },
+        { name: 'GlassWorkspace color', type: 'string', description: 'The colour behind that letter, any that carries white. Without one it is chosen by the name.' },
         { name: 'GlassWorkspace disabled', type: 'boolean', default: 'false', description: 'It cannot be chosen.' },
       ] },
       h('Accessibility'),
@@ -9432,7 +9439,9 @@ const [cover, setCover] = useState('linear-gradient(90deg, #ff2d55, #6155f5)')
           { name: 'name', type: 'string', description: 'The form gets the gradient under this name. By default the name of the Field around it.' },
           { name: 'form', type: 'string', description: 'The id of a form elsewhere on the page.' },
           { name: 'typeNames', type: '{ linear, radial, conic }', description: 'What the three kinds are called, in your language.' },
-          { name: 'stopLabel, addLabel, removeLabel, angleLabel, typeLabel, presetsLabel', type: 'string', description: 'The accessible names. Color Picker\'s own (`hueLabel`, `areaLabel`…) are taken too.' },
+          { name: 'stopLabel, addLabel, removeLabel, angleLabel, typeLabel, presetsLabel', type: 'string', description: 'The accessible names of the gradient\'s own parts.' },
+          { name: 'areaLabel, valueLabel, hueLabel, alphaLabel, formatLabel, pickLabel, swatchesLabel', type: 'string', description: 'The accessible names of the mixer\'s parts, as Color Picker takes them.' },
+          { name: 'GlassGradientPanel', type: 'the props above', description: 'The pane alone takes `value`, `defaultValue`, `types`, `maxStops`, `presets`, every label and the rest above, and `className`. What follows is the button\'s.' },
           { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: '32, 40 or 48 px tall.' },
           { name: 'showValue', type: 'boolean', default: 'true', description: 'Its kind and its angle beside the disc. Without it the button is a disc itself.' },
           { name: 'chooseLabel', type: 'string', default: "'Choose a gradient'", description: 'The accessible name of the button and the pane, where no `aria-label` says it.' },
@@ -13979,6 +13988,90 @@ import { GlassTooltip, GlassTooltipContent, GlassTooltipShortcut, GlassTooltipTr
     ],
   },
   {
+    slug: 'hotspot',
+    group: 'components',
+    title: 'Hotspot',
+    name: 'GlassHotspot',
+    description: 'A point on a picture that says more: a small button of glass right on the thing it is about, and a card beside it when it is pressed.',
+    verb: 'Pinpoint',
+    signature: 'A small bead of glass on the picture, a ring going out from it, and a card at its side.',
+    hero: 'glass-hotspot-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'The parts of a product, a room or a machine, right where they are.',
+          'A plan or a drawing with a few places worth a word.',
+          'A picture with things in it that can be bought.',
+        ],
+        avoid: [
+          'Leading somebody through a page step by step: use Tour.',
+          'A look at what is behind a link: use Hover Card.',
+          'More than a dozen points on a small picture: use a list beside it, or two pictures.',
+        ],
+      },
+      { type: 'install', item: 'hotspot' },
+      {
+        type: 'note',
+        text: 'The place of the card, the top layer, the focus, Escape and the ARIA are UI SDK\'s Popover, so it needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassHotspot, GlassHotspots } from '@/components/liquid-glass/glass-hotspot'
+import { GlassPopoverDescription, GlassPopoverTitle } from '@/components/liquid-glass/glass-popover'
+
+<GlassHotspots aria-label="Parts of the boat">
+  <img src="/boat.jpg" width={1200} height={800} alt="A sailing boat by the shore" className="h-auto w-full" />
+  <GlassHotspot x={59} y={42} label="Sail">
+    <GlassPopoverTitle>Sail</GlassPopoverTitle>
+    <GlassPopoverDescription>Cotton, sewn by hand in Batumi.</GlassPopoverDescription>
+  </GlassHotspot>
+</GlassHotspots>`,
+      },
+      {
+        type: 'p',
+        text: '`x` and `y` are the place in the box, in per cent from its left and its top. So let the picture fill the box whole: with `object-cover` a part of it is cut away, and the points stand beside what they mean. Give it its `width` and `height`, so that its room is there before it is.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-hotspot-list', title: 'With the same places in a list' },
+      {
+        type: 'p',
+        text: '`mark` puts a number, a letter or an icon in the point. `open` is yours to keep where something else opens it too. Without children the point is a button of its own, with your `onClick`: a way into the next room.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'x / y', type: 'number / number', description: 'Where it is, in per cent from the left and the top of the box, on a page of either way.' },
+          { name: 'label', type: 'string', description: 'What is there: the name of the point and of its card.' },
+          { name: 'children', type: 'ReactNode', description: 'On the card. Without it the point is a plain button.' },
+          { name: 'mark', type: 'ReactNode', description: 'In the point: a number, a letter, an icon. Without it, a plus.' },
+          { name: 'side', type: '\'top\' | \'right\' | \'bottom\' | \'left\'', default: '\'bottom\'', description: 'Which side of the point the card stands on. It changes over where there is no room.' },
+          { name: 'align', type: '\'start\' | \'center\' | \'end\'', default: '\'center\'', description: 'How the card lines up with the point.' },
+          { name: 'pulse', type: 'boolean', default: 'true', description: 'A ring goes out from it until it was opened once.' },
+          { name: 'onOpenChange / defaultOpen / open', type: '(open: boolean, details) => void / boolean / boolean', description: 'As on Popover.' },
+          { name: 'controller', type: 'PopoverController', description: 'UI SDK\'s: opens it from anywhere.' },
+          { name: 'cardClassName', type: 'string', description: 'On the card: its width, 16rem of itself. It is never wider than the window.' },
+          { name: 'material / surface / tint / disabled / className', type: 'as on Button', description: 'On the point, with all that a button takes.' },
+          { name: 'GlassHotspots className', type: 'string', description: 'The box of the picture and its points, as wide as its place. Give it an `aria-label`.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'Each point is a button with its `label`, in the order they are written; the card is a `dialog` of that name, and the focus goes into it and back.',
+          'Enter or the space bar opens it, Escape or a press beside it closes it.',
+          'The point is 32 px and takes a finger on 44.',
+          'What is on the cards is not in the picture\'s `alt`: say there what is seen.',
+          'With reduced motion the ring stands still and the card fades. Without WebGL2 both are plain and frosted.',
+        ],
+      },
+    ],
+  },
+  {
     slug: 'popconfirm',
     tempo: true,
     group: 'components',
@@ -16650,6 +16743,93 @@ async function remove() {
     ],
   },
   {
+    slug: 'lock-screen',
+    group: 'components',
+    title: 'Lock Screen',
+    name: 'GlassLockScreen',
+    description: 'Puts a page away behind the time and the date, until somebody slides it open. With a code after the slide, if you ask for one.',
+    verb: 'Unlock',
+    signature: 'The time in large over a picture, and a slide that opens what lies behind.',
+    hero: 'glass-lock-screen-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'A page left open on a desk, a wall or a counter, put away after a while.',
+          'Showing a phone and its app on a page of yours.',
+          'A pause between two people at one device, with what has come in meanwhile.',
+        ],
+        avoid: [
+          'Keeping something secret: it only covers the page. Sign the visitor out, and ask for a password on your server.',
+          'Signing in: use a form with Input and OTP Input.',
+          'Confirming one weighty act: use Slide to Confirm.',
+        ],
+      },
+      { type: 'install', item: 'lock-screen' },
+      {
+        type: 'note',
+        text: 'It is a look and a gesture, and no protection by itself. What it covers is still in the page, and whoever opens the browser\'s tools can read it, take the cover away, or load the page again. Where that matters, sign the visitor out on your server and take what is private off the page as you lock it.',
+      },
+      {
+        type: 'note',
+        text: 'Its top layer, the inert page and the focus are UI SDK\'s Dialog, so it needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassLockScreen } from '@/components/liquid-glass/glass-lock-screen'
+
+const [locked, setLocked] = useState(false)
+
+<GlassLockScreen locked={locked} onLockedChange={setLocked} wallpaper="/bay.jpg">
+  <GlassItemGroup>
+    <GlassItem title="Ana Beridze" description="The jeep leaves at six" meta="2 min" />
+  </GlassItemGroup>
+</GlassLockScreen>`,
+      },
+      { type: 'p', text: 'Put it anywhere in your page: it covers the whole window. You lock it, with a button or after a time of your own. The children stand over the slide and say what has come in meanwhile.' },
+      h('With a code'),
+      { type: 'demo', id: 'glass-lock-screen-code' },
+      { type: 'p', text: '`check` is given the code after the slide and says whether it is right: `true`, or a Promise of it. Anything else shakes the cells, also a check that fails, and one tries again. Ask your server, count the tries there, and never write the code itself into the page. Escape or Cancel goes back to the time.' },
+      h('In a box'),
+      { type: 'p', text: 'With `inline` it fills the positioned box around it (`relative`, with a height) and takes its corners. What else is in that box cannot be reached until it is open; the rest of the page can.' },
+      h('What lies behind'),
+      { type: 'p', text: '`wallpaper` is the address of a picture, or an element that fills the place, a film for example. Its words are white, so the picture is darkened: `dim` says how much. Without a wallpaper it is the page itself, dark and far out of focus.' },
+      h('Props'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'locked', type: 'boolean', description: 'Whether it is locked, where that is yours to keep.' },
+          { name: 'defaultLocked', type: 'boolean', default: 'true', description: 'Whether it is locked at first, where it is left to it.' },
+          { name: 'onLockedChange', type: '(locked: boolean) => void', description: 'Runs with `false` as it is opened. Keep `locked` as it is, and the slide goes back.' },
+          { name: 'check', type: '(code: string) => boolean | PromiseLike<boolean>', description: 'Asks for a code after the slide and says whether it is right.' },
+          { name: 'codeLength', type: 'number', default: '4', description: 'How many digits it has, 4 to 8.' },
+          { name: 'wallpaper', type: 'ReactNode', description: 'The address of a picture, or an element that fills the place. Default: the page itself, out of focus.' },
+          { name: 'dim', type: 'number', default: '0.5', description: 'How dark the wallpaper goes, 0 to 1. One that is nearly white needs 0.6.' },
+          { name: 'inline', type: 'boolean', default: 'false', description: 'In the positioned box around it, and not over the whole window.' },
+          { name: 'children', type: 'ReactNode', description: 'Over the slide: what has come in. Where there is much of it, it scrolls.' },
+          { name: 'start / end', type: 'ReactNode', description: 'A round button on either side of the slide; in a narrow place, over it. A GlassButton of size `lg` with `w-12 px-0!`.' },
+          { name: 'time', type: 'Date', description: 'Another time than now.' },
+          { name: 'timeZone', type: 'string', description: 'Where it is that time, such as `Asia/Tbilisi`. Default: the visitor\'s own.' },
+          { name: 'hour12', type: 'boolean', description: '12 hours or 24. Default: as the language has it.' },
+          { name: 'locale', type: 'string', description: 'The language of the time and the date. Default: the page\'s.' },
+          { name: 'labels', type: 'Partial<GlassLockScreenLabels>', description: 'Its words: `locked`, `slide`, `code`, `checking`, `wrong`, `cancel`.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'A `dialog` called Locked, with the page behind it inert. As it opens, the focus goes back to where it was. With `inline` it takes the focus only from what it covers, and gives it back.',
+          'The slide is a `slider`: End opens it, and so do Space or Enter, held. Escape does not.',
+          'The code is a field of digits, which are not shown. That it is being checked, or was not right, is said aloud.',
+          'With reduced motion it fades. Without WebGL2 its glass is plain and frosted.',
+        ],
+      },
+    ],
+  },
+  {
     slug: 'quick-look',
     group: 'components',
     title: 'Quick Look',
@@ -16715,14 +16895,14 @@ const files = [
           { name: 'controller', type: 'DialogController', description: 'From `createDialogController()`, in the same file: opens it from anywhere.' },
           { name: 'actions', type: 'ReactNode | (file, index) => ReactNode', description: 'Beside the arrows: GlassSoftButtons of size `lg`, `bare`.' },
           { name: 'labels', type: 'Partial<GlassQuickLookLabels>', description: 'Its words: `close`, `previous`, `next`, `count`, `loading`, `unknown`, `error`, `download`, `cut`.' },
-          { name: 'locale', type: 'string', default: 'the page\'s', description: 'The language the sizes and the times are written in.' },
+          { name: 'locale', type: 'string', description: 'The language the sizes and the times are written in. Without it, the page\'s.' },
           { name: 'dim / tint / blur', type: 'number / number / number', default: '0.3 / 0.85 / 10.25', description: 'The page behind it and the pane\'s glass, as on Dialog.' },
-          { name: 'className', type: 'string', default: '52rem by 44rem', description: 'On the pane: its width and its height. It is never larger than the window.' },
+          { name: 'className', type: 'string', description: 'On the pane: its width and its height, 52rem by 44rem of itself. It is never larger than the window.' },
           { name: 'GlassQuickLookFile name', type: 'string', description: 'With its ending: what it is goes by that.' },
           { name: 'GlassQuickLookFile src', type: 'string | Blob', description: 'Where it is: an address, or the File itself. Leave it out only while it is still to come: it waits for it. Where there will be none, give `src: \'\'`, or a `content` of yours.' },
           { name: 'GlassQuickLookFile size / type', type: 'number / string', description: 'Its bytes, and its type where the name has no ending.' },
           { name: 'GlassQuickLookFile thumbnail', type: 'string', description: 'A small picture of it for the page, and the still of a video.' },
-          { name: 'GlassQuickLookFile description', type: 'ReactNode', default: 'its kind and its size', description: 'The line under its name.' },
+          { name: 'GlassQuickLookFile description', type: 'ReactNode', description: 'The line under its name. Without it, its kind and its size.' },
           { name: 'GlassQuickLookFile content', type: 'ReactNode', description: 'A view of your own, in place of the one it would have.' },
           { name: 'GlassQuickLookItem index', type: 'number', description: 'Which of the files it is, from 0.' },
           { name: 'GlassQuickLookItem children / asChild', type: 'ReactNode / boolean', description: 'What stands there in place of its mark and its name, or a button of your own that opens it.' },
@@ -16737,92 +16917,6 @@ const files = [
           'Which file is gone to is said aloud, with its place among them.',
           'A PDF is the browser\'s own viewer in a frame: once the focus is in it the keys are the viewer\'s, and Tab leads out again. Where a browser has none, the download is offered.',
           'With reduced motion it fades. Without WebGL2 it is a plain frosted pane.',
-        ],
-      },
-    ],
-  },
-  {
-    slug: 'lock-screen',
-    group: 'components',
-    title: 'Lock Screen',
-    name: 'GlassLockScreen',
-    description: 'Puts a page away behind the time and the date, until somebody slides it open. With a code after the slide, if you ask for one.',
-    verb: 'Unlock',
-    signature: 'The time in large over a picture, and a slide that opens what lies behind.',
-    hero: 'glass-lock-screen-basic',
-    blocks: [
-      {
-        type: 'when',
-        use: [
-          'A page left open on a desk, a wall or a counter, put away after a while.',
-          'Showing a phone and its app on a page of yours.',
-          'A pause between two people at one device, with what has come in meanwhile.',
-        ],
-        avoid: [
-          'Keeping something secret: it only covers the page. Sign the visitor out, and ask for a password on your server.',
-          'Signing in: use a form with Input and OTP Input.',
-          'Confirming one weighty act: use Slide to Confirm.',
-        ],
-      },
-      { type: 'install', item: 'lock-screen' },
-      {
-        type: 'note',
-        text: 'It is a look and a gesture, and no protection by itself. What it covers is still in the page, and whoever opens the browser\'s tools can read it, take the cover away, or load the page again. Where that matters, sign the visitor out on your server and take what is private off the page as you lock it.',
-      },
-      {
-        type: 'note',
-        text: 'Its top layer, the inert page and the focus are UI SDK\'s Dialog, so it needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
-      },
-      h('Usage'),
-      {
-        type: 'code',
-        title: 'app.tsx',
-        code: `import { GlassLockScreen } from '@/components/liquid-glass/glass-lock-screen'
-
-const [locked, setLocked] = useState(false)
-
-<GlassLockScreen locked={locked} onLockedChange={setLocked} wallpaper="/bay.jpg">
-  <GlassItemGroup>
-    <GlassItem title="Ana Beridze" description="The jeep leaves at six" meta="2 min" />
-  </GlassItemGroup>
-</GlassLockScreen>`,
-      },
-      { type: 'p', text: 'Put it anywhere in your page: it covers the whole window. You lock it, with a button or after a time of your own. The children stand over the slide and say what has come in meanwhile.' },
-      h('With a code'),
-      { type: 'demo', id: 'glass-lock-screen-code' },
-      { type: 'p', text: '`check` is given the code after the slide and says whether it is right: `true`, or a Promise of it. Anything else shakes the cells, also a check that fails, and one tries again. Ask your server, count the tries there, and never write the code itself into the page. Escape or Cancel goes back to the time.' },
-      h('In a box'),
-      { type: 'p', text: 'With `inline` it fills the positioned box around it (`relative`, with a height) and takes its corners. What else is in that box cannot be reached until it is open; the rest of the page can.' },
-      h('What lies behind'),
-      { type: 'p', text: '`wallpaper` is the address of a picture, or an element that fills the place, a film for example. Its words are white, so the picture is darkened: `dim` says how much. Without a wallpaper it is the page itself, dark and far out of focus.' },
-      h('Props'),
-      {
-        type: 'props',
-        rows: [
-          { name: 'locked / defaultLocked', type: 'boolean', default: '– / true', description: 'Whether it is locked: yours to keep, or left to it, locked at first.' },
-          { name: 'onLockedChange', type: '(locked: boolean) => void', description: 'Runs with `false` as it is opened. Keep `locked` as it is, and the slide goes back.' },
-          { name: 'check', type: '(code: string) => boolean | PromiseLike<boolean>', description: 'Asks for a code after the slide and says whether it is right.' },
-          { name: 'codeLength', type: 'number', default: '4', description: 'How many digits it has, 4 to 8.' },
-          { name: 'wallpaper', type: 'ReactNode', description: 'The address of a picture, or an element that fills the place. Default: the page itself, out of focus.' },
-          { name: 'dim', type: 'number', default: '0.5', description: 'How dark the wallpaper goes, 0 to 1. One that is nearly white needs 0.6.' },
-          { name: 'inline', type: 'boolean', default: 'false', description: 'In the positioned box around it, and not over the whole window.' },
-          { name: 'children', type: 'ReactNode', description: 'Over the slide: what has come in. Where there is much of it, it scrolls.' },
-          { name: 'start / end', type: 'ReactNode', description: 'A round button on either side of the slide; in a narrow place, over it. A GlassButton of size `lg` with `w-12 px-0!`.' },
-          { name: 'time', type: 'Date', description: 'Another time than now.' },
-          { name: 'timeZone', type: 'string', description: 'Where it is that time, such as `Asia/Tbilisi`. Default: the visitor\'s own.' },
-          { name: 'hour12', type: 'boolean', description: '12 hours or 24. Default: as the language has it.' },
-          { name: 'locale', type: 'string', description: 'The language of the time and the date. Default: the page\'s.' },
-          { name: 'labels', type: 'Partial<GlassLockScreenLabels>', description: 'Its words: `locked`, `slide`, `code`, `checking`, `wrong`, `cancel`.' },
-        ],
-      },
-      h('Accessibility'),
-      {
-        type: 'list',
-        items: [
-          'A `dialog` called Locked, with the page behind it inert. As it opens, the focus goes back to where it was. With `inline` it takes the focus only from what it covers, and gives it back.',
-          'The slide is a `slider`: End opens it, and so do Space or Enter, held. Escape does not.',
-          'The code is a field of digits, which are not shown. That it is being checked, or was not right, is said aloud.',
-          'With reduced motion it fades. Without WebGL2 its glass is plain and frosted.',
         ],
       },
     ],
@@ -17071,11 +17165,11 @@ const [locked, setLocked] = useState(false)
         rows: [
           { name: 'GlassShareSheet open / defaultOpen / onOpenChange', type: 'boolean / boolean / (open: boolean, details) => void', description: 'As on Sheet, whose other props it takes too.' },
           { name: 'GlassShareSheet controller', type: 'DrawerController', description: 'From `createDrawerController()`, in the same file: opens it from anywhere, with no trigger in it.' },
-          { name: 'GlassShareSheetTrigger', type: 'GlassButton props, asChild', description: 'The button that opens it, or your own element.' },
+          { name: 'GlassShareSheetTrigger', type: 'GlassButton props, asChild', description: 'The button that opens it, with all of Button\'s props, or your own element.' },
           { name: 'GlassShareSheetContent title', type: 'string', description: 'What is shared, by its name. It names the sheet, too.' },
-          { name: 'GlassShareSheetContent description', type: 'ReactNode', default: '`url`, where you give one', description: 'A line under it.' },
+          { name: 'GlassShareSheetContent description', type: 'ReactNode', description: 'A line under it. Without it, the `url` you give.' },
           { name: 'GlassShareSheetContent image / preview', type: 'string / ReactNode', description: 'A small picture of it, or 48 px of your own in its place.' },
-          { name: 'GlassShareSheetContent url', type: 'string', default: 'the page\'s', description: 'Its address, also one that begins at your own site.' },
+          { name: 'GlassShareSheetContent url', type: 'string', description: 'Its address, also one that begins at your own site. Without it, the page\'s.' },
           { name: 'GlassShareSheetContent text / files', type: 'string / File[]', description: 'What goes along with it to the device\'s own share sheet.' },
           { name: 'GlassShareSheetContent closeLabel', type: 'string', default: '\'Close\'', description: 'What the cross is called.' },
           { name: 'GlassShareSheetContent dim / tint / blur / className', type: 'number / number / number / string', description: 'The pane\'s, as on Sheet.' },
@@ -17092,6 +17186,8 @@ const [locked, setLocked] = useState(false)
           { name: 'GlassShareSheetTarget / Action disabled', type: 'boolean', default: 'false', description: 'Dimmed, and nothing happens.' },
           { name: 'GlassShareSheetAction label / icon / description', type: 'string / ReactNode / ReactNode', description: 'A row under the others.' },
           { name: 'GlassShareSheetMore label', type: 'string', default: '\'More\'', description: 'The device\'s own share sheet.' },
+          { name: 'GlassShareSheetMore pendingLabel', type: 'string', default: '\'Sending\'', description: 'What a screen reader hears while the device\'s sheet is open.' },
+          { name: 'GlassShareSheetActions variant / size', type: '\'panel\' | \'bare\' / \'sm\' | \'md\' | \'lg\'', default: '\'panel\' / \'md\'', description: 'As on Item\'s group.' },
           { name: 'GlassShareSheetCopy label / successLabel / errorLabel', type: 'string', default: '\'Copy link\' / \'Copied\' / \'Not copied\'', description: 'What it says before and after.' },
           { name: 'GlassShareSheetCopy value', type: 'string', description: 'A text to copy in place of the address.' },
           { name: 'GlassShareSheetCopy onCopied', type: '(text: string) => void', description: 'Runs with the text once it is copied.' },
@@ -20123,6 +20219,7 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'improved', page: 'input-group', text: 'Input Group and Number Input have a `variant="soft"` without glass of its own, for the rows of a panel.' },
       { kind: 'improved', page: 'item', text: 'Item: `menu={false}` and `useGlassItemAction` for rows that have buttons of their own.' },
       { kind: 'fixed', page: 'knob', text: 'Knob, Slider and Radio Group with a label of their own are off with the Field around them.' },
+      { kind: 'new', page: 'hotspot', text: 'Hotspot: points on a picture that say more, each with a card beside it.' },
     ],
   },
   {
