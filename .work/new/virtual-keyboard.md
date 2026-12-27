@@ -54,7 +54,7 @@ import { GlassVirtualKeyboard } from '@/components/liquid-glass/glass-virtual-ke
       },
       {
         type: 'p',
-        text: 'There is nothing to connect. It writes in the field that has the focus, or had it last: an input, a text of several lines, an editor. A list that has opened under the field, or a popover it stands in, stays open while the keys are pressed. For a field in a dialog, put the keyboard into the dialog too: what lies under it cannot be pressed. `target` names one field instead. `inputMode="none"` on the field keeps the machine\'s own keyboard away on a touch screen.',
+        text: 'There is nothing to connect. It writes in the field that has the focus, or had it last: an input, a text of several lines, an editor. A list that has opened under the field, or a popover it stands in, stays open while the keys are pressed. A list opens downwards, over what is there: leave it room above the keyboard, or put the keyboard beside the fields. For a field in a dialog, put the keyboard into the dialog too: what lies under it cannot be pressed. `target` names one field instead. `inputMode="none"` on the field keeps the machine\'s own keyboard away on a touch screen.',
       },
       h('Examples'),
       { type: 'demo', id: 'glass-virtual-keyboard-email', title: 'An address' },
@@ -79,7 +79,7 @@ import { GlassVirtualKeyboard } from '@/components/liquid-glass/glass-virtual-ke
           { name: 'locale', type: 'string', description: 'Whose capitals the letters have. Without it, the page\'s language.' },
           { name: 'disabled', type: 'boolean', default: 'false', description: 'No key can be pressed.' },
           { name: 'labels', type: '{ keyboard, shift, capsLock, delete, space, enter, more }', description: 'Its own words. `space` and `enter` are seen, the others are for a screen reader.' },
-          { name: 'className', type: 'string', description: 'On the pane: its width (40rem by default, never more than its place), its height, its place.' },
+          { name: 'className', type: 'string', description: 'On the pane: its width (40rem by default, never more than its place or the window), its height, its place.' },
           { name: '…', type: 'div props', description: 'Every other native prop goes to the pane.' },
         ],
       },
