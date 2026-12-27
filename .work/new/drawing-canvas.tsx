@@ -6,7 +6,7 @@ import { GlassDrawingCanvas, drawingToPng, drawingToSvg, type GlassDrawing, type
 import { GlassField, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
 import { GlassInputError } from '@/components/liquid-glass/glass-input'
 
-const w = () => window as unknown as Record<string, unknown>
+const w = () => (typeof window === 'undefined' ? {} : window) as unknown as Record<string, unknown>
 const line = (y: number, color = 'currentColor', marker = false, from = 40, to = 260) => ({ color, ...(marker ? { marker } : {}), points: Array.from({ length: 23 }, (_, i) => [from + ((to - from) * i) / 22, y + 6 * Math.sin(i), marker ? 16 : 4] as [number, number, number]) })
 const SAVED: GlassDrawing = { width: 600, height: 288, strokes: [line(60), line(120, '#ff383c'), line(180, '#0088ff', true)] }
 
@@ -49,7 +49,11 @@ export const InForm = () => {
         w().sent = new FormData(event.currentTarget).getAll('sketch')
       }}
       onReset={() => { w().resets = ((w().resets as number) ?? 0) + 1 }}
-      onChange={() => { w().changes = ((w().changes as number) ?? 0) + 1 }}
+      ref={(form) => {
+        const hear = (event: Event) => { w().changes = [...((w().changes as unknown[]) ?? []), [event.type, new FormData(form!).get('sketch') !== '']] }
+        for (const type of ['input', 'change']) form?.addEventListener(type, hear)
+        return () => { for (const type of ['input', 'change']) form?.removeEventListener(type, hear) }
+      }}
     >
       <fieldset disabled={off} className="contents">
         <GlassField name="sketch">
