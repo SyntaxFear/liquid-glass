@@ -298,16 +298,19 @@ export function GlassShoppingCart({
   const some = items.length > 0
   const scrolls = lowerThanContent(className)
 
-  // The last one was taken out with the focus on its button: the title has it, and not the page.
+  // The last one was taken out with the focus on its button, or the order was placed with it on Check out, which folds
+  // away: the word that it is empty has it, and not the page.
   const root = useRef<HTMLSpanElement>(null)
   const inside = useRef(false)
+  const foot = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const on = ({ target }: FocusEvent) => void (inside.current = !!root.current?.parentElement?.contains(target as Node))
     document.addEventListener('focusin', on)
     return () => document.removeEventListener('focusin', on)
   }, [])
   useEffect(() => {
-    if (!some && inside.current && document.activeElement === document.body) root.current?.focus({ preventScroll: true })
+    const at = document.activeElement
+    if (!some && inside.current && (at === document.body || foot.current?.contains(at))) root.current?.focus({ preventScroll: true })
   }, [some])
 
   const bare = variant === 'bare'
@@ -340,7 +343,7 @@ export function GlassShoppingCart({
       {scrolls ? <GlassScrollArea className="min-h-0 flex-1">{list}</GlassScrollArea> : list}
       <Folds open={!some}>{empty ?? <GlassEmptyState size="sm" title={words.empty} />}</Folds>
       <Folds open={some}>
-        <div className={`flex flex-col gap-4 pt-3 ${bare ? '' : 'px-5 pb-3.5'}`}>
+        <div ref={foot} className={`flex flex-col gap-4 pt-3 ${bare ? '' : 'px-5 pb-3.5'}`}>
           <GlassSums
             rows={adjustments.length ? [{ id: 'things', label: words.subtotal, amount: things }, ...adjustments] : adjustments}
             total={total}
