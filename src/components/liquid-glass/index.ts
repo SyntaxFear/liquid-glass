@@ -118,6 +118,7 @@ export { GlassRadialMenu, type GlassRadialMenuItem, type GlassRadialMenuProps } 
 export { GlassTicket, type GlassTicketProps, type GlassTicketStatus, type GlassTicketDetail, type GlassTicketLabels } from './glass-ticket'
 export { GlassPricingTable, type GlassPricingTableProps, type GlassPricingPlan, type GlassPricingPeriod, type GlassPricingFeature, type GlassPricingRow, type GlassPricingLabels, type GlassPerPeriod } from './glass-pricing-table'
 export { GlassJsonViewer, type GlassJsonViewerProps } from './glass-json-viewer'
+export { GlassCookieConsent, useCookieConsent, type GlassCookieCategory, type GlassCookieChoice, type GlassCookieConsentLabels, type GlassCookieConsentProps } from './glass-cookie-consent'
 // GlassCounter is a number whose digits roll to their new value on drums (the value beside a RangeSlider's label); not glass.
 export { GlassCounter, REEL, type GlassCounterProps } from './glass-counter'
 // Which glass everything is made of: the kit's own `liquid`, the milky `frosted` or `hybrid`, per component or for all inside a provider.

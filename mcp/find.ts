@@ -122,6 +122,7 @@ const ALSO: Record<string, string> = {
   'notification-center': 'inbox|notification bell|alerts list|unread count|activity inbox|notification drawer|notification list',
   alert: 'payment failed|went wrong|callout|inline message|warning box|error box|info box|notice',
   banner: 'announcement|cookie banner|site-wide message|maintenance notice',
+  'cookie-consent': 'cookie banner|cookie notice|cookies|consent|gdpr|privacy banner|tracking consent|cookie preferences|cookie settings',
   'empty-state': 'no results|nothing here|zero state|blank slate|empty list',
   'result-page': 'success page|confirmation page|order confirmation|thank you page|payment failed|receipt|status page|outcome',
   'onboarding-checklist': 'getting started|setup guide|first steps|setup checklist|activation|welcome|to do list|tasks',
