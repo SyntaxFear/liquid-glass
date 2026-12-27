@@ -235,6 +235,7 @@ One need, one component. They never overlap.
 | Forecast | the weather of one place | `GlassWeatherCard` | `weather-card` |
 | Fan out | a few actions by direction, on a canvas or a map | `GlassRadialMenu` | `radial-menu` |
 | Admit | a ticket with the code for the door | `GlassTicket` | `ticket` |
+| Price | plans side by side with their prices | `GlassPricingTable` | `pricing-table` |
 
 ### When two come close
 

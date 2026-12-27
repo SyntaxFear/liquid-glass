@@ -168,6 +168,7 @@ const ALSO: Record<string, string> = {
   coupon: 'voucher|promo code|discount code|promotion|gift voucher|offer',
   receipt: 'bill|invoice|order confirmation|proof of purchase|sales slip',
   ticket: 'boarding pass|event ticket|admission|pass|entry pass|seat ticket',
+  'pricing-table': 'pricing|plans|subscription|tiers|price list|monthly yearly toggle|compare plans|billing plans',
   'flip-card': 'flip cards|flashcard|flash card|two-sided card|double-sided card|card flip|turn over card',
   'tilt-card': '3d card|tilting card|parallax card|hover tilt|perspective card|holographic card',
   'spotlight-card': 'glow card|hover glow|cursor light|mouse follow card|magic card|feature cards',

@@ -159,6 +159,7 @@ const ITEMS: RegistryItem[] = [
   { name: 'coupon', title: 'GlassCoupon', description: 'Redeem: something off, with a code that is copied or taken at once and a last day after which it says that it has expired.', entries: [liquid('glass-coupon.tsx')], dependencies: ['@ui-sdk/core'] },
   { name: 'receipt', title: 'GlassReceipt', description: 'Print: what was paid, thing by thing, with the sums and how; a sheet that slides out of its slot once, torn off below.', entries: [liquid('glass-receipt.tsx')], dependencies: ['@ui-sdk/core'] },
   { name: 'ticket', title: 'GlassTicket', description: 'Admit: what lets somebody in, its details and a stub with the code that is read at the door; once it is used, nothing is left to scan.', entries: [liquid('glass-ticket.tsx')], dependencies: ['@ui-sdk/core'] },
+  { name: 'pricing-table', title: 'GlassPricingTable', description: 'Price: plans side by side with a price by the month or the year, a button that waits for its answer, and a table that compares them.', entries: [liquid('glass-pricing-table.tsx')], dependencies: ['@ui-sdk/core'] },
   { name: 'flip-card', title: 'GlassFlipCard', description: 'Flip Card: a card with two sides that turns over in its place, by a press, a button or the keys.', entries: [liquid('glass-flip-card.tsx')] },
   { name: 'tilt-card', title: 'GlassTiltCard', description: 'Tilt Card: a card that leans under the pointer, with layers that float above it.', entries: [liquid('glass-tilt-card.tsx')] },
   { name: 'spotlight-card', title: 'GlassSpotlightCard', description: 'Spotlight Card: a card, or a group of them, with a soft light where the pointer is.', entries: [liquid('glass-spotlight-card.tsx')] },
@@ -4809,6 +4810,109 @@ const [items, setItems] = useState([
           'An article with the name of the title, a list of names and values, the code as a picture with a name, and the number as text.',
           'A status that changes while it is on the screen is announced; the word stands over the code for everyone.',
           'The stitches and the notches are only seen.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'pricing-table',
+    group: 'components',
+    title: 'Pricing Table',
+    name: 'GlassPricingTable',
+    description: 'What a thing costs in its two or three sizes, side by side, by the month or by the year.',
+    verb: 'Price',
+    signature: 'The prices roll to another period, and one button at a time is asked.',
+    hero: 'glass-pricing-table-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: ['The plans of an app, a club or a paper, with a button to take one.', 'Changing the plan somebody has.'],
+        avoid: ['One of several in a form that is sent later: use Choice Card.', 'A thing in a shop: use Product Card.', 'Figures in rows and columns: use Table.'],
+      },
+      { type: 'install', item: 'pricing-table' },
+      {
+        type: 'note',
+        text: 'The switch is UI SDK\'s, so Pricing Table needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassPricingTable } from '@/components/liquid-glass/glass-pricing-table'
+
+<GlassPricingTable
+  periods={[
+    { value: 'month', label: 'Monthly', unit: 'a month' },
+    { value: 'year', label: 'Yearly −20%', unit: 'a month, paid yearly' },
+  ]}
+  plans={[
+    { value: 'solo', title: 'Solo', price: 0, unit: 'for good', features: ['1 seat'] },
+    { value: 'team', title: 'Team', price: { month: 15, year: 12 }, highlighted: true, features: ['10 seats', 'Shared pages'] },
+  ]}
+  onChoose={(plan, period) => startCheckout(plan, period)}
+/>`,
+      },
+      {
+        type: 'p',
+        text: 'Return a Promise from `onChoose` and the button waits for it: it says so, then that it is done, or that it did not work where the Promise fails or gives `false`. Until then no other plan can be taken, and the period stays.',
+      },
+      {
+        type: 'p',
+        text: 'A price is one number, or one for each period by its `value`. It does no sums: write what is to be read, and what it is for in `unit`. With `price: null` a `priceLabel` of yours stands there, "Let\'s talk", and with an `href` the button is a link.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-pricing-table-compare', title: 'Line by line' },
+      {
+        type: 'p',
+        text: 'With `compare` there is a table under the plans: words or numbers, `true` for a check and `false` for a dash. A line without `values` is a heading. The first column stays where the table scrolls sideways. `currentPlan` is the one somebody has.',
+      },
+      { type: 'demo', id: 'glass-pricing-table-glass', title: 'Over a picture' },
+      {
+        type: 'p',
+        text: 'With `variant="glass"` each plan is a card of glass. Leave it plain on a page: glass shows what lies behind it, and there it has nothing to show.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'plans', type: 'GlassPricingPlan[]', description: 'The plans, in their order. What each takes is under `GlassPricingPlan` below.' },
+          { name: 'periods', type: 'GlassPricingPeriod[]', description: 'How it can be paid: `value`, `label` and the `unit` under each price. With two or more there is a switch.' },
+          { name: 'period', type: 'string', description: 'The period that is shown (controlled).' },
+          { name: 'defaultPeriod', type: 'string', description: 'The one at first. Default: the first.' },
+          { name: 'onPeriodChange', type: '(period: string) => void', description: 'Runs when another is chosen.' },
+          { name: 'onChoose', type: '(plan: string, period: string | undefined) => unknown', description: 'Runs when a plan is taken. Return a Promise and the button waits for it. Without it only a plan with an `href` has a button.' },
+          { name: 'currentPlan', type: 'string', description: 'The plan somebody has: its button says so and cannot be pressed.' },
+          { name: 'currentPeriod', type: 'string', description: 'The period they pay it by: the same plan can then be taken for another.' },
+          { name: 'compare', type: 'GlassPricingRow[]', description: 'What the plans have, line by line (`label`, and `values` by plan), in a table under them.' },
+          { name: 'currency', type: 'string', default: "'USD'", description: 'The currency, by its code of three letters.' },
+          { name: 'format', type: 'Intl.NumberFormatOptions', description: 'How a price is written. By default a whole number has nothing behind it.' },
+          { name: 'locale', type: 'string', description: 'The language of the numbers. Default: the page\'s.' },
+          { name: 'variant', type: "'plain' | 'glass'", default: "'plain'", description: '`plain` is plates. `glass` is cards of glass, over a picture.' },
+          { name: 'labels', type: 'Partial<GlassPricingLabels>', description: 'Its words, for another language: `choose`, `pending`, `success`, `error`, `current`, `period`, `compare`, `feature`, `included`, `notIncluded`, `originalPrice`, `empty`.' },
+          { name: 'className', type: 'string', description: 'On all of it: its width (that of its place by default).' },
+          { name: 'GlassPricingPlan value', type: 'string', description: 'What `onChoose` is told.' },
+          { name: 'GlassPricingPlan title', type: 'ReactNode', description: 'What it is called.' },
+          { name: 'GlassPricingPlan description', type: 'ReactNode', description: 'A quieter line under it: who it is for.' },
+          { name: 'GlassPricingPlan price', type: 'number | null | Record<string, number | null>', description: 'What it costs, in whole units of the currency, or one for each period. `null`: `priceLabel` stands there.' },
+          { name: 'GlassPricingPlan originalPrice', type: 'number | null | Record<string, number | null>', description: 'What it cost before, struck through. Shown only where it is more.' },
+          { name: 'GlassPricingPlan priceLabel', type: 'ReactNode', description: 'What stands there without a number.' },
+          { name: 'GlassPricingPlan unit', type: 'ReactNode', description: 'Under its price, in place of the period\'s.' },
+          { name: 'GlassPricingPlan features', type: '(string | GlassPricingFeature)[]', description: 'What is in it: words, or `{ label, included: false }` for what is not.' },
+          { name: 'GlassPricingPlan featuresTitle', type: 'ReactNode', description: 'A line over those: "Everything in Solo, and".' },
+          { name: 'GlassPricingPlan badge', type: 'ReactNode', description: 'A short word beside its name.' },
+          { name: 'GlassPricingPlan highlighted', type: 'boolean', default: 'false', description: 'The one that is meant: a blue edge, and the one blue button. With none, all buttons are blue.' },
+          { name: 'GlassPricingPlan actionLabel', type: 'string', description: 'What its button says.' },
+          { name: 'GlassPricingPlan href', type: 'string | Record<string, string>', description: 'Its button is a link there, and `onChoose` is not asked.' },
+          { name: 'GlassPricingPlan disabled', type: 'boolean', default: 'false', description: 'It cannot be taken now.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'A list of articles, each with the name of its plan. Its button is read with that name: "Choose Team".',
+          'The switch is one stop for Tab; the arrow keys change the period. The button keeps the focus while it waits, and what came of it is announced.',
+          'What a plan does not have is said as "Not included", and the table reads its checks and dashes as words.',
         ],
       },
     ],
@@ -20562,6 +20666,7 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'new', page: 'weather-card', text: 'Weather Card: how it is now, the hours that follow, and the days with how cold and how warm they get.' },
       { kind: 'new', page: 'radial-menu', text: 'Radial Menu: a round button whose actions come out around it, chosen with a press or by pulling towards one.' },
       { kind: 'new', page: 'ticket', text: 'Ticket: what lets somebody in, with the code that is read at the door on its stub.' },
+      { kind: 'new', page: 'pricing-table', text: 'Pricing Table: plans side by side, with prices that roll from the month to the year and a table that compares them.' },
     ],
   },
   {
