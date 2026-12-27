@@ -247,6 +247,7 @@ One need, one component. They never overlap.
 | Vouch | words of a customer | `GlassTestimonial` | `testimonial` |
 | Vote | one question to many people | `GlassPoll` | `poll` |
 | Echo | which words are said most | `GlassWordCloud` | `word-cloud` |
+| Locate | A postal address whose fields follow the country, with suggestions under the street | `GlassAddressInput` | `address-input` |
 
 ### When two come close
 

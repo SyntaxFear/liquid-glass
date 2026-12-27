@@ -215,3 +215,4 @@ Each row: the component, its file under `@/components/liquid-glass/`, and its pa
 | `GlassTestimonial` | `glass-testimonial` | `name`, `description`, `src`, `href`, `rating`, `trailing`, `lines`, `size`, `variant` |
 | `GlassPoll` | `glass-poll` | `question`, `options`, `multiple`, `value`, `onValueChange`, `results`, `ended`, `voters`, `note` |
 | `GlassWordCloud` | `glass-word-cloud` | `data` (`label`, `value`, `tone`), `height`, `format` |
+| `GlassAddressInput` | `glass-address-input` | `value` / `defaultValue` / `onValueChange` (`{ country, line1, line2, city, region, postalCode }`), `loadOptions(query, signal, country)`, `regions`, `countries`, `suggested`, `legend`, `required`, `name`, `autoComplete`, `labels`, `size` |
