@@ -536,7 +536,7 @@ export function GlassDrawingCanvas({
   const tall = ownHeight(className)
   const colorNow = colors.map(valueOf).find((one) => one.value.toLowerCase() === brush.color.toLowerCase()) ?? valueOf(brush.color)
   const thick = THICKNESS.find((one) => one.px === brush.thickness)
-  const dot = (color: string) => <span aria-hidden className="size-4 shrink-0 rounded-full shadow-[inset_0_0_0_1px_rgb(0_0_0/0.12)] forced-color-adjust-none" style={{ background: over && color.toLowerCase() === 'currentcolor' ? '#000000' : color }} />
+  const dot = (color: string) => <span aria-hidden className="size-4 shrink-0 rounded-full shadow-[inset_0_0_0_1px_rgb(0_0_0/0.12)] dark:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.25)] in-data-[glass-tone=dark]:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.25)]! in-data-[glass-tone=light]:shadow-[inset_0_0_0_1px_rgb(0_0_0/0.12)]! forced-color-adjust-none" style={{ background: over && color.toLowerCase() === 'currentcolor' ? '#000000' : color }} />
   const width = (px: number) => (
     <span aria-hidden className="grid size-4 shrink-0 place-items-center">
       <span className="rounded-full bg-current forced-colors:bg-[CanvasText]" style={{ width: px, height: px }} />
