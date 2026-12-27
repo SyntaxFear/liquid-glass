@@ -93,7 +93,7 @@ Open, and decided: `votes` are those of the others, and the own one is added her
           { name: 'ended', type: 'boolean', default: 'false', description: 'It is over: the shares show and nothing can be chosen.' },
           { name: 'voters', type: 'number', description: 'With `multiple`: how many others have voted. The shares are then of the people.' },
           { name: 'note', type: 'ReactNode', description: 'After the number of votes: "2 days left".' },
-          { name: 'votesLabel', type: '(votes) => string', description: 'How the number of votes is written. By default "33 votes".' },
+          { name: 'votesLabel', type: '(votes) => string', description: 'How the number of votes is written. By default "33 votes", with `voters` "33 people".' },
           { name: 'ownLabel', type: 'string', default: "'Your vote'", description: 'What a screen reader hears after the own answer once it has ended.' },
           { name: 'resultsLabel', type: 'string', default: "'Results'", description: 'What it hears before the shares as they come.' },
           { name: 'disabled', type: 'boolean', default: 'false', description: 'Nothing can be chosen, and it is pale.' },
