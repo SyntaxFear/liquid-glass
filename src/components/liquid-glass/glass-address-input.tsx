@@ -225,10 +225,8 @@ function Street({ value, country, load, minLength, filling, onText, onChoose, si
   const ask = (text: string) => {
     const key = `${country} ${text}`
     if (asked.current === key) return
-    const same = loaded.query === text
     asked.current = key
     loaded.setQuery(text)
-    if (same) loaded.reload()
   }
   return (
     <Autocomplete
