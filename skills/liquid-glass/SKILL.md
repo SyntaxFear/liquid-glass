@@ -240,6 +240,7 @@ One need, one component. They never overlap.
 | Consent | Asks once what may be kept, and remembers | `GlassCookieConsent` + `useCookieConsent` | `cookie-consent` |
 | Dim | between light, dark and the system's theme | `GlassThemeSwitcher` | `theme-switcher` |
 | Flick | Pictures of people that go on by themselves | `GlassStoryViewer` | `story-viewer` |
+| Schedule | tasks on their days, and what waits for what | `GlassGanttChart` | `gantt-chart` |
 
 ### When two come close
 
