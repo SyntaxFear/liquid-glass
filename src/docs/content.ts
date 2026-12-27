@@ -575,6 +575,7 @@ const ITEMS: RegistryItem[] = [
     entries: [liquid('glass-file-upload.tsx')],
     dependencies: ['@ui-sdk/core'],
   },
+  { name: 'barcode-scanner', title: 'GlassBarcodeScanner', description: 'Capture: a camera that reads QR codes and barcodes, with a field to type them.', entries: [liquid('glass-barcode-scanner.tsx')], dependencies: ['@ui-sdk/core', '@ui-sdk/react'] },
   {
     name: 'image-cropper',
     title: 'GlassImageCropper',
@@ -17141,6 +17142,113 @@ const send = (file: File, { signal, onProgress }: { signal: AbortSignal; onProgr
     ],
   },
   {
+    slug: 'barcode-scanner',
+    group: 'components',
+    title: 'Barcode Scanner',
+    name: 'GlassBarcodeScanner',
+    description: 'Reads a QR code or a barcode with the camera. The frame goes to the code it has found, and where there is no camera the code is typed.',
+    verb: 'Capture',
+    signature: 'The four corners of the frame wait in the middle, and spring to the code as it is found.',
+    hero: 'glass-barcode-scanner-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'A number that is printed on something: a ticket, a parcel, a device, a product.',
+          'Many things one after the other: stock, a till, guests at a door (`continuous`).',
+          'A long code that nobody wants to type.',
+        ],
+        avoid: [
+          'Showing a code for somebody else to scan: use QR Code.',
+          'A number people know by heart: use Input or Masked Input.',
+          'Taking a photograph to keep: it reads and keeps nothing.',
+        ],
+      },
+      { type: 'install', item: 'barcode-scanner' },
+      {
+        type: 'note',
+        text: 'The field and its button are UI SDK\'s, so Barcode Scanner needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change. The camera needs a page with https, or `localhost`.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassBarcodeScanner } from '@/components/liquid-glass/glass-barcode-scanner'
+
+<GlassBarcodeScanner onScan={({ value, format }) => find(value)} />
+
+// One after the other, and only the codes of products.
+<GlassBarcodeScanner continuous formats={['ean_13', 'ean_8']} onScan={({ value }) => add(value)} />`,
+      },
+      {
+        type: 'p',
+        text: 'The browser asks for the camera when Start is pressed, and never before. With the first code the camera goes off and the picture stays, with the frame on what was read. The picture stays on the device: it is not kept and not sent.',
+      },
+      h('A reader for every browser'),
+      {
+        type: 'p',
+        text: 'Some browsers can read codes by themselves, Chrome on Android and on a Mac among them; Safari, Firefox and Chrome on Windows cannot. For these, give it a `detector`. The package `barcode-detector` (MIT, tried with 3.2.6) has the same interface. It is not a part of the kit: add it to your app. Written as a function, it is loaded only when somebody presses Start.',
+      },
+      {
+        type: 'code',
+        title: 'scanner.tsx',
+        code: `async function reader() {
+  const { BarcodeDetector, prepareZXingModule } = await import('barcode-detector/ponyfill')
+  // Its reader is a file of about 1 MB. Without this line it comes from a public server:
+  // copy zxing_reader.wasm out of the package zxing-wasm and serve it yourself.
+  prepareZXingModule({ overrides: { locateFile: (file: string) => '/' + file } })
+  return new BarcodeDetector({ formats: ['qr_code', 'ean_13'] })
+}
+
+<GlassBarcodeScanner detector={reader} onScan={({ value }) => find(value)} />`,
+      },
+      {
+        type: 'p',
+        text: 'Without any reader it asks for no camera. It says that this browser cannot read codes, and the field under it takes the code from the keyboard.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-barcode-scanner-list', title: 'One after the other' },
+      {
+        type: 'p',
+        text: 'With `continuous` the camera stays on until it is stopped. A code that stays in the picture counts once; taken away for a moment and shown again, it counts again. The pictures on this page are drawn: they come from a `stream` of the page, and your camera stays off.',
+      },
+      { type: 'demo', id: 'glass-barcode-scanner-field', title: 'From a field' },
+      {
+        type: 'p',
+        text: 'In a dialog it can be on from the start, with `defaultActive`: the press that opened the dialog was the question. Closed, or taken off the page, it lets go of the camera. `manual={false}` leaves its own field out where there is one already.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'onScan', type: '({ value, format, typed }) => void', description: 'Runs with each code. `format` is the web\'s name of its kind, as `qr_code` or `ean_13`; a typed one is `unknown` and has `typed`.' },
+          { name: 'active / defaultActive / onActiveChange', type: 'boolean', default: 'false', description: 'Whether the camera is on. On from the start, the browser asks as the page opens.' },
+          { name: 'continuous', type: 'boolean', default: 'false', description: 'It goes on after a code. The same one counts again once it has been away for a second and a half.' },
+          { name: 'formats', type: 'string[]', default: 'all it knows', description: 'The kinds the browser\'s own reader looks for. Fewer are quicker. A `detector` of yours has its own.' },
+          { name: 'detector', type: '{ detect } | () => Promise<{ detect }>', default: 'the browser\'s', description: 'What reads the codes: anything with the `detect` of the web\'s `BarcodeDetector`, or a function that gets it once it is needed.' },
+          { name: 'facing', type: "'environment' | 'user'", default: "'environment'", description: 'Which camera first: at the back or at the front. With more than one there is a button to change.' },
+          { name: 'constraints', type: 'MediaTrackConstraints', description: 'What else to ask of the camera.' },
+          { name: 'stream', type: 'MediaStream', description: 'A picture of yours in place of the camera. It is not stopped for you.' },
+          { name: 'manual', type: 'boolean', default: 'true', description: 'A field under the picture to type the code.' },
+          { name: 'onProblem', type: "(problem: 'denied' | 'missing' | 'unsupported') => void", description: 'Runs when it cannot scan: no access, no camera, no reader. It says so itself, too.' },
+          { name: 'disabled', type: 'boolean', default: 'false', description: 'The camera is off and nothing can be pressed.' },
+          { name: 'labels', type: 'Partial<GlassBarcodeScannerLabels>', description: 'Its own words in your language: `scanner`, `title`, `about`, `start`, `starting`, `hint`, `read`, `again`, `stop`, `light`, `other`, `type`, `use`, `retry`, `instead`, `denied`, `missing`, `unsupported`.' },
+          { name: 'className', type: 'string', description: 'On all of it: its width (as wide as its place) and its height (`h-*`; the picture is 4 to 3 without one).' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'What was read is said, and so is every problem. The frame is not the only sign: the code stands in words under it.',
+          'Who cannot aim a camera types the code: the field is always there, and Enter uses it without sending the form around it.',
+          'The focus stays: the button that starts hands it to the one that stops, and that one becomes Scan again.',
+          'With reduced motion the frame is on the code at once.',
+        ],
+      },
+    ],
+  },
+  {
     slug: 'signature-pad',
     group: 'components',
     title: 'Signature Pad',
@@ -21312,6 +21420,7 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'fixed', page: 'chart', text: 'A drawing that changes under glass no longer blinks: the last picture of it stays until the new one is there.' },
       { kind: 'new', page: 'drawing-canvas', text: 'Drawing Canvas: a sheet with a pen, a marker and a rubber that cuts what it touches. Put a photograph or a plan under the ink to mark a place on it.' },
       { kind: 'new', page: 'code-editor', text: 'Code Editor: a field to write code in, coloured as one types. It keeps the indent, closes brackets, moves lines, and marks those with something wrong in them.' },
+      { kind: 'new', page: 'barcode-scanner', text: 'Barcode Scanner: reads QR codes and barcodes with the camera, one or many. The frame goes to the code it finds; without a camera the code is typed.' },
     ],
   },
   {

@@ -61,6 +61,7 @@ const ALSO: Record<string, string> = {
   'editable-text': 'inline edit|edit in place|rename title|click to edit',
   'rich-text-editor': 'wysiwyg|text editor|tiptap|markdown editor|format text',
   'file-upload': 'dropzone|drag and drop files|upload|attach file|file picker',
+  'barcode-scanner': 'qr scanner|qr reader|barcode reader|scan|camera|ean|upc|ticket scanner|code reader',
   'image-cropper': 'crop|crop photo|crop avatar|zoom and rotate photo',
   'signature-pad': 'signature|draw signature|sign document',
   'drawing-canvas': 'sketch|sketchpad|paint|whiteboard|annotate|annotation|freehand|draw on image|doodle|ink',
