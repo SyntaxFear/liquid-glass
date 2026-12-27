@@ -86,7 +86,7 @@ Open, and decided: the quotation marks come from the language of the page (`open
           { name: 'href', type: 'string', description: 'Where they said it: the name becomes a link.' },
           { name: 'rating', type: 'number | null', description: 'How many stars of five they gave.' },
           { name: 'ratingLabel', type: '(value, max) => string', description: 'What a screen reader says for them. By default "4 of 5 stars".' },
-          { name: 'trailing', type: 'ReactNode', description: 'At the end of the line with the name: a date, the mark of their firm.' },
+          { name: 'trailing', type: 'ReactNode', description: 'At the end of the line with the name, or under it where both have no room: a date, the mark of their firm.' },
           { name: 'lines', type: 'number', description: 'Cut after so many lines, with a button for the rest.' },
           { name: 'moreLabel', type: 'string', default: "'Read more'", description: 'What that button says.' },
           { name: 'lessLabel', type: 'string', default: "'Show less'", description: 'What it says once all of it shows.' },
@@ -138,7 +138,7 @@ Nothing changed.
 - In a form: does not apply.
 - Pointer, keyboard: the link and the button are the kit's own.
 - Open and close: the rest of a text, by a press.
-- Where it stands: by machine in nine places; three in a row, in a Marquee, 320 px.
+- Where it stands: by machine in nine places; three in a row, in a Marquee, 320 px, and from 160 to 340 px with a date.
 - Glass and theme: the three grounds in light and dark over a colour; sixty plates have no canvas.
 - Motion: that of Read More.
 - React and the server: by machine; `ref` on all three grounds.
