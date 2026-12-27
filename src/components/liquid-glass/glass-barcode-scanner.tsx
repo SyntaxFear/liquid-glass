@@ -331,43 +331,49 @@ export function GlassBarcodeScanner({
       let fails = 0
       let last = 0
       const seen = new Map<string, number>()
+      const read = async () => {
+        if (document.hidden || el.readyState < 2 || !el.videoWidth) return
+        let codes: Awaited<ReturnType<GlassBarcodeDetector['detect']>> = []
+        try {
+          codes = await reader.detect(el)
+          fails = 0
+        } catch {
+          if (++fails >= FAILS) return fail('unsupported')
+        }
+        if (over) return
+        const now = performance.now()
+        const { videoWidth: wide, videoHeight: tall, clientWidth: w, clientHeight: h } = el
+        const scale = Math.max(w / wide, h / tall)
+        // How far a code is from the middle of what is seen, and whether it is seen at all: the picture is cut at its sides.
+        const off = ({ boundingBox: b }: (typeof codes)[number]) => ({ x: Math.abs(b.x + b.width / 2 - wide / 2) * scale, y: Math.abs(b.y + b.height / 2 - tall / 2) * scale })
+        const inside = codes.filter((one) => one.rawValue && off(one).x <= w / 2 && off(one).y <= h / 2).sort((a, b) => Math.hypot(off(a).x, off(a).y) - Math.hypot(off(b).x, off(b).y))
+        const [first] = inside
+        if (first) {
+          last = now
+          const { x, y, width, height } = first.boundingBox
+          setPlace({ box: { x, y, width, height }, wide, tall })
+        } else if (now - last > LOST) setPlace(null)
+        const fresh = first && now - (seen.get(first.rawValue) ?? -Infinity) > AWAY
+        for (const one of inside) if (one === first || seen.has(one.rawValue)) seen.set(one.rawValue, now)
+        if (fresh) {
+          // (The picture stays there as the camera goes off: some browsers clear theirs.)
+          const kept = still.current
+          const ctx = latest.current.continuous ? null : kept?.getContext('2d')
+          if (kept && ctx) {
+            Object.assign(kept, { width: wide, height: tall })
+            ctx.drawImage(el, 0, 0)
+          }
+          told.current({ value: first.rawValue, format: first.format, typed: false })
+        }
+      }
       const look = async () => {
         if (over) return
-        if (!document.hidden && el.readyState >= 2 && el.videoWidth) {
-          let codes: Awaited<ReturnType<GlassBarcodeDetector['detect']>> = []
-          try {
-            codes = await reader.detect(el)
-            fails = 0
-          } catch {
-            if (++fails >= FAILS) return fail('unsupported')
-          }
-          if (over) return
-          const now = performance.now()
-          const { videoWidth: wide, videoHeight: tall, clientWidth: w, clientHeight: h } = el
-          const scale = Math.max(w / wide, h / tall)
-          // How far a code is from the middle of what is seen, and whether it is seen at all: the picture is cut at its sides.
-          const off = ({ boundingBox: b }: (typeof codes)[number]) => ({ x: Math.abs(b.x + b.width / 2 - wide / 2) * scale, y: Math.abs(b.y + b.height / 2 - tall / 2) * scale })
-          const inside = codes.filter((one) => one.rawValue && off(one).x <= w / 2 && off(one).y <= h / 2).sort((a, b) => Math.hypot(off(a).x, off(a).y) - Math.hypot(off(b).x, off(b).y))
-          const [first] = inside
-          if (first) {
-            last = now
-            const { x, y, width, height } = first.boundingBox
-            setPlace({ box: { x, y, width, height }, wide, tall })
-          } else if (now - last > LOST) setPlace(null)
-          const fresh = first && now - (seen.get(first.rawValue) ?? -Infinity) > AWAY
-          for (const one of inside) if (one === first || seen.has(one.rawValue)) seen.set(one.rawValue, now)
-          if (fresh) {
-            // (The picture stays there as the camera goes off: some browsers clear theirs.)
-            const kept = still.current
-            const ctx = latest.current.continuous ? null : kept?.getContext('2d')
-            if (kept && ctx) {
-              Object.assign(kept, { width: wide, height: tall })
-              ctx.drawImage(el, 0, 0)
-            }
-            told.current({ value: first.rawValue, format: first.format, typed: false })
-          }
+        try {
+          await read()
+        } finally {
+          // (Also when `onScan` of the page has failed: the next code is still looked for.)
+          if (!over) timer = window.setTimeout(look, PAUSE)
         }
-        if (!over) timer = window.setTimeout(look, PAUSE)
       }
       void look()
     }

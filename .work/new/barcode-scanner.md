@@ -173,4 +173,5 @@ Nothing.
 - `check.cjs`: CHECK PASS. `consistent.cjs main barcode`: CONSISTENT. `hooks.sh main`: HOOKS PASS. `tsc`: the 2 known errors only.
 - The test itself: twelve faults put in on purpose, eleven found. The twelfth, a first wait before anything is asked, changes nothing to be seen: the wait for the reader does the same.
 - Repaired after the first judging (90): a chosen camera that had gone was asked for again for good, and the glass of the pill kept the picture it came with.
+- An `onScan` that fails does not end the looking (judge-1's B).
 - Not tried here: a real camera, its light, Safari, Firefox, a phone, a screen reader.

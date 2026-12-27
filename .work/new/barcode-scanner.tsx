@@ -41,7 +41,10 @@ export function room() {
   return stream
 }
 if (typeof window !== 'undefined') w().room = room
-const told: GlassBarcodeScannerProps = { onScan: (code) => log('codes_read', code), onActiveChange: (on) => log('active', on), onProblem: (problem) => log('problems', problem) }
+const told: GlassBarcodeScannerProps = { onScan: (code) => {
+    log('codes_read', code)
+    if (w().throws) throw new Error('the page')
+  }, onActiveChange: (on) => log('active', on), onProblem: (problem) => log('problems', problem) }
 
 export const Basic = () => <GlassBarcodeScanner {...told} detector={reader} className="w-96" />
 export const Many = () => <GlassBarcodeScanner {...told} detector={reader} continuous className="w-96" />
