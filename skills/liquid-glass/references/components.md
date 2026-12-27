@@ -23,7 +23,9 @@ One line each, and the file with its page: how it is called, every prop, accessi
 - [GlassNavbar](components/navbar.md) (lead): One pill for the whole site: the page goes by under it, and the current link lies under a lens that travels to the next.
 - [GlassNavigationMenu](components/navigation-menu.md) (explore): Products, Learn, Prices: one pane of glass under them that slides from one to the next and takes its size.
 - [GlassSidebar](components/sidebar.md) (dock): Fold it and only the names go: every icon stays where it was, and the highlight still slides to the page you choose.
+- [GlassUserMenu](components/user-menu.md) (greet): Press the picture: its rim of glass swells into a menu that says whose it is.
 - [GlassTabBar](components/tab-bar.md) (navigate): Drag the selection past either end and the bar stretches after you, then springs back.
+- [GlassDock](components/dock.md) (launch): The icon under the pointer grows, its neighbours with it, and the glass makes room at its two ends.
 - [GlassTabs](components/tabs.md) (travel): The selection travels as a lens that magnifies what it passes.
 - [GlassBreadcrumb](components/breadcrumb.md) (trace): The way down to a page on one line, at any width: what does not fit waits in a menu the dots grow into.
 - [GlassTableOfContents](components/table-of-contents.md) (follow): The bar slides and stretches with the page: as long as what you see, not a dot on one line.
@@ -42,6 +44,7 @@ One line each, and the file with its page: how it is called, every prop, accessi
 - [GlassNumberInput](components/number-input.md) (step): A figure on drums that turn up or down with each step, and nudge the field where the range ends.
 - [GlassPasswordInput](components/password-input.md) (hide): An eye that opens, and dots that turn into letters within 200 ms and back the same way.
 - [GlassPhoneInput](components/phone-input.md) (call): Write or paste a number any way you like: it is grouped as you go, and a plus brings its own country.
+- [GlassCardInput](components/card-input.md) (pay): Write, paste or let the browser fill it in: it is read as you mean it, and the caret goes on by itself.
 - [GlassOtpInput](components/otp-input.md) (verify): Digits that drop into cells of glass, one lit rim that moves along, and a single input under them.
 - [GlassTagsInput](components/tags-input.md) (label): Words of the visitor's own, kept as chips; one that is there already nods instead of coming twice.
 - [GlassEditableText](components/editable-text.md) (rename): The glass comes and the letters stay: none of them moves by a pixel, on one line or on five.
@@ -61,6 +64,7 @@ One line each, and the file with its page: how it is called, every prop, accessi
 - [GlassCombobox](components/combobox.md) (pick): Input's field and Select's list in one: what you type sorts through the options, and the caret never leaves the field.
 - [GlassMultiSelect](components/multi-select.md) (collect): The list stays open while you choose, and the field keeps what you chose in sight.
 - [GlassListbox](components/listbox.md) (list): Menu's rows, there to stay: nothing opens, and the choice is where you left it.
+- [GlassWheelPicker](components/wheel-picker.md) (roll): Flick a wheel of anything: it glides on and lands on an entry, and several share one band.
 - [GlassTreeView](components/tree-view.md) (branch): Listbox's rows with rows inside them: open one, tick it, drag it somewhere else, give it another name.
 - [RangeSlider](components/slider.md) (slide): The thumb opens into a wide lens that bends the track and stretches as it moves.
 - [GlassKnob](components/knob.md) (dial): The rim of the disc gathers the colour of the ring, and clicks into the marks you give it.
@@ -84,6 +88,8 @@ One line each, and the file with its page: how it is called, every prop, accessi
 - [GlassContextMenu](components/context-menu.md) (point): Press anywhere with the right button, and the glass grows out of that point.
 - [GlassMenubar](components/menubar.md) (preside): One bar, one surface under it: it travels from menu to menu instead of closing and opening.
 - [GlassPopover](components/popover.md) (unfold): The button unfolds into a small surface, right where it is.
+- [GlassDynamicIsland](components/dynamic-island.md) (swell): The pill is as wide as what it says; a second activity buds off its end as a droplet.
+- [GlassControlCenter](components/control-center.md) (control): A tile fills with colour from where it is pressed, and a slider is pulled from anywhere on it.
 - [GlassTooltip](components/tooltip.md) (whisper): Words that grow out of a control when the pointer rests on it; along a row, the next ones are there at once.
 - [GlassHoverCard](components/hover-card.md) (peek): A card that grows out of a link, and travels from one link to the next.
 - [GlassPopconfirm](components/popconfirm.md) (make sure): A button that unfolds into its own "are you sure?", and waits with you until it is done.
@@ -96,6 +102,7 @@ One line each, and the file with its page: how it is called, every prop, accessi
 ## News and waiting
 
 - [GlassToaster](components/toast.md) (arrive): The page leans in towards one place, and a toast comes up out of it.
+- [GlassNotificationCenter](components/notification-center.md) (remember): A toast leaves, and its news waits here in its group.
 - [GlassAlert](components/alert.md) (warn): A plate with a quiet wash of one colour and its mark; closed, it folds and takes its gap along.
 - [GlassBanner](components/banner.md) (announce): A strip of glass from side to side that pushes the page down, and slides out over the edge when it is closed.
 - [GlassEmptyState](components/empty-state.md) (invite): A disc of glass that floats over a few words and one button; in a table or a list, the same without the glass.
@@ -118,12 +125,15 @@ One line each, and the file with its page: how it is called, every prop, accessi
 - [GlassSortableList](components/sortable-list.md) (reorder): A quiet list until you take a row: then that one rises as glass of its own, and the rest make way for it.
 - [GlassKanban](components/kanban.md) (board): Sortable List's hand over quiet columns: the card is glass while it travels, and plain again where it lands.
 - [GlassChart](components/chart.md) (plot): Plain lines and bars with a reading glass: it rides along the line, and the numbers beside it roll.
+- [GlassHeatmap](components/heatmap.md) (shade): The reading glass of Chart goes from cell to cell, both ways, and the number rolls beside it.
 - [GlassStat](components/stat.md) (measure): Digits that roll the way the figure went, and fewer cancelled in green.
+- [GlassGauge](components/gauge.md) (gauge): The ring runs to the new value on Progress' spring, and takes the colour of the zone it stands in.
 - [GlassNumberTicker](components/number-ticker.md) (count): Drums that set off one after the other and land on a spring, and nothing beside them moves.
 
 ## Content and layout
 
 - [GlassCard](components/card.md) (hold): Holds your content; its rim bends what slides behind.
+- [GlassCardStack](components/card-stack.md) (flick): The top card goes with your hand, and the pile rises as it leaves.
 - [GlassAvatar](components/avatar.md) (meet): A face, or two letters on a colour of their own; what stands on the edge has a notch cut out for it.
 - [GlassAvatarGroup](components/avatar-group.md) (gather): Faces that stand close together, each in a notch cut out of the next, and make room when one is pointed at.
 - [GlassChip](components/chip.md) (tag): A word that steps aside for its check, so the chip keeps its width and the row never breaks anew.
