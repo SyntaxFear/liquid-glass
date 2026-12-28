@@ -18,7 +18,8 @@
 // says so. Until somebody answers, `choice` is `null`: that is no yes.
 // Yes and no are two buttons of the same weight side by side, nothing is switched on beforehand, and neither
 // Escape nor a press beside it is an answer. It does not hold the page: one can read on under it.
-// Put it first in the page, so that the keyboard comes to it first. `ask()` brings it back with what was chosen.
+// Wherever you write it, it is the first thing in the page, so that the keyboard comes to it first, and its title is
+// said to whoever hears the page. `ask()` brings it back with what was chosen.
 // It asks again after 180 days (`days`), where a category is new, or where you count up `version` (give the
 // hook the same one). `choice` and `onConsent` keep the answer somewhere of your own, in a cookie for example.
 //
@@ -27,13 +28,14 @@
 // Without WebGL2 it is a plain frosted card. COPY VERBATIM. MIT, see LICENSE.
 
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@ui-sdk/react/dialog'
-import { useCallback, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 
 import { Switch } from './controls/Switch'
 import { GlassCard } from './glass-card'
 import { GlassField, GlassFieldHint, GlassFieldLabel } from './glass-field'
 import { useGrow } from './glass-grow'
-import { Glyph, noWider, ownWidth, QUIET_ON_GLASS, SURFACE_INK, usePageBody } from './glass-parts'
+import { Glyph, noWider, ownWidth, QUIET_ON_GLASS, SURFACE_INK } from './glass-parts'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 import { GlassSoftButton } from './glass-soft-button'
 import { SURFACE_CARD } from './glass-surface'
@@ -94,8 +96,8 @@ const KEY = 'cookie-consent'
 const DAY = 86_400_000
 /** Where nothing can be kept (a private window), the answer holds for this page. */
 const here = new Map<string, string>()
-/** Asked for again, by name. */
-const asking = new Set<string>()
+/** Asked for again, by name: how often, until it is answered. */
+const asking = new Map<string, number>()
 const heard = new Set<() => void>()
 const tell = () => heard.forEach((hear) => hear())
 const listen = (hear: () => void) => {
@@ -109,7 +111,8 @@ const listen = (hear: () => void) => {
 }
 const read = (key: string) => {
   try {
-    return localStorage.getItem(key) ?? here.get(key) ?? ''
+    // (A full storage keeps what was in it before.)
+    return here.get(key) ?? localStorage.getItem(key) ?? ''
   } catch {
     return here.get(key) ?? ''
   }
@@ -142,7 +145,7 @@ export function useCookieConsent({ storageKey = KEY, version = 1 }: { storageKey
   const raw = useRaw(storageKey)
   const choice = useMemo(() => answerIn(raw, version), [raw, version])
   const ask = useCallback(() => {
-    asking.add(storageKey)
+    asking.set(storageKey, (asking.get(storageKey) ?? 0) + 1)
     tell()
   }, [storageKey])
   const forget = useCallback(() => {
@@ -161,13 +164,22 @@ const COMES =
 
 export function GlassCookieConsent({ categories, children, policy, onConsent, choice: yours, storageKey = KEY, version = 1, days = 180, align = 'start', labels, className = '' }: GlassCookieConsentProps) {
   const raw = useRaw(storageKey)
-  const again = useSyncExternalStore(listen, () => asking.has(storageKey), () => false)
+  const again = useSyncExternalStore(listen, () => asking.get(storageKey) ?? 0, () => 0)
   const kept = useMemo(() => answerIn(raw, version), [raw, version])
   const choice = yours === undefined ? kept : yours
   // (What came with a new category was never asked.)
   const answered = !!choice && categories.every(({ id, required }) => required || id in choice)
   const known = yours !== undefined || raw !== null
-  const body = usePageBody()
+  // (First in the body, where Tab comes to it before all that it lies over.)
+  const [place, setPlace] = useState<HTMLElement>()
+  useEffect(() => {
+    const el = document.createElement('div')
+    document.body.prepend(el)
+    setPlace(el)
+    return () => el.remove()
+  }, [])
+  /** What had the focus before it came to the card. */
+  const from = useRef<HTMLElement | null>(null)
   const leave = () => {
     asking.delete(storageKey)
     tell()
@@ -178,36 +190,57 @@ export function GlassCookieConsent({ categories, children, policy, onConsent, ch
     leave()
     onConsent?.(next)
   }
-  const open = known && (again || !answered)
+  const open = !!place && known && (!!again || !answered)
+  // (What a screen reader is to say has to come into a line that was there, empty, before.)
+  const [said, setSaid] = useState(false)
+  useEffect(() => {
+    if (!open || again) return setSaid(false)
+    const soon = setTimeout(() => setSaid(true), 200)
+    return () => clearTimeout(soon)
+  }, [open, again])
+  const words = { ...LABELS, ...labels }
   return (
-    <Dialog
-      open={open}
-      modal={false}
-      dismissible={answered}
-      onOpenChange={(open, details) => {
-        if (open) return
-        // (One reads on beside it.)
-        if (/outside|focus/.test(details.reason)) details.cancel()
-        else leave()
-      }}
-    >
-      <DialogContent
-        container={body}
-        data-glass-skip=""
-        data-glass-cookies=""
-        initialFocus={again ? 'content' : 'none'}
-        render={
-          <GlassCard
-            {...SURFACE_CARD}
-            className={`group/glass fixed inset-auto start-2 end-2 bottom-[max(.5rem,env(safe-area-inset-bottom))] z-50 m-0 h-auto max-h-[calc(100dvh-1rem)] w-auto overflow-visible! rounded-[34px] p-0 text-start text-[15px] leading-5 wrap-break-word outline-none sm:bottom-4 ${align === 'end' ? 'sm:start-auto' : 'sm:end-auto'} ${PLACE[align]} ${ownWidth(className) ? '' : 'sm:w-[calc(100vw-2rem)]'} ${noWider(className, 'sm:max-w-[26rem]')} ${SURFACE_INK} ${COMES} ${className}`}
-          />
-        }
+    <>
+      {place &&
+        createPortal(
+          <span role="status" className="sr-only">
+            {said && words.title}
+          </span>,
+          place,
+        )}
+      <Dialog
+        open={open}
+        modal={false}
+        dismissible={answered}
+        onOpenChange={(open, details) => {
+          if (open) return
+          // (One reads on beside it.)
+          if (/outside|focus/.test(details.reason)) details.cancel()
+          else leave()
+        }}
       >
-        <Inside {...{ categories, policy, choice, answer, leave }} again={again && answered} words={{ ...LABELS, ...labels }}>
-          {children}
-        </Inside>
-      </DialogContent>
-    </Dialog>
+        <DialogContent
+          container={place}
+          data-glass-skip=""
+          data-glass-cookies=""
+          initialFocus={again ? 'content' : 'none'}
+          finalFocus={() => (from.current?.isConnected ? from.current : null)}
+          onFocus={({ currentTarget, relatedTarget }) => {
+            if (relatedTarget instanceof HTMLElement && !currentTarget.contains(relatedTarget)) from.current = relatedTarget
+          }}
+          render={
+            <GlassCard
+              {...SURFACE_CARD}
+              className={`group/glass fixed inset-auto start-2 end-2 bottom-[max(.5rem,env(safe-area-inset-bottom))] z-50 m-0 h-auto max-h-[calc(100dvh-1rem)] w-auto overflow-visible! rounded-[34px] p-0 text-start text-[15px] leading-5 wrap-break-word outline-none sm:bottom-4 ${align === 'end' ? 'sm:start-auto' : 'sm:end-auto'} ${PLACE[align]} ${ownWidth(className) ? '' : 'sm:w-[calc(100vw-2rem)]'} ${noWider(className, 'sm:max-w-[26rem]')} ${SURFACE_INK} ${COMES} ${className}`}
+            />
+          }
+        >
+          <Inside {...{ categories, policy, choice, answer, leave }} asked={again} again={!!again && answered} words={words}>
+            {children}
+          </Inside>
+        </DialogContent>
+      </Dialog>
+    </>
   )
 }
 
@@ -215,12 +248,14 @@ type InsideProps = Pick<GlassCookieConsentProps, 'categories' | 'children' | 'po
   choice: GlassCookieChoice | null
   answer: (allows: (category: GlassCookieCategory) => boolean) => void
   leave: () => void
+  /** How often it was asked for since it came. */
+  asked: number
   again: boolean
   words: GlassCookieConsentLabels
 }
 
 /** What is on it: new each time it comes. */
-function Inside({ categories, children, policy, choice, answer, leave, again, words }: InsideProps) {
+function Inside({ categories, children, policy, choice, answer, leave, asked, again, words }: InsideProps) {
   const card = useRef<HTMLElement>(null)
   const inside = useRef<HTMLDivElement>(null)
   const rows = useRef<HTMLDivElement>(null)
@@ -234,6 +269,10 @@ function Inside({ categories, children, policy, choice, answer, leave, again, wo
     if (!first.current && chooses) rows.current?.querySelector<HTMLElement>('input:not(:disabled),[role=switch]:not(:disabled)')?.focus()
     first.current = false
   }, [chooses])
+  // (Asked for while it is there: the focus goes to it.)
+  useEffect(() => {
+    if (asked && !card.current?.contains(document.activeElement)) card.current?.focus()
+  }, [asked])
   const optional = categories.some(({ required }) => !required)
   return (
     <>
@@ -269,7 +308,7 @@ function Inside({ categories, children, policy, choice, answer, leave, again, wo
               {categories.map(({ id, label, description, required }) => (
                 <GlassField key={id} orientation="horizontal" className="py-3">
                   <GlassFieldLabel>{label}</GlassFieldLabel>
-                  {description && <GlassFieldHint>{description}</GlassFieldHint>}
+                  {description && <GlassFieldHint className={`text-inherit! ${QUIET_ON_GLASS}`}>{description}</GlassFieldHint>}
                   <Switch size="sm" checked={!!required || !!draft[id]} disabled={required} onChange={(on) => setDraft((now) => ({ ...now, [id]: on }))} />
                 </GlassField>
               ))}
