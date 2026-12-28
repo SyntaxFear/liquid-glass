@@ -58,7 +58,6 @@ export function GlassSums({ rows, total, totalLabel, write, emptyLabel, classNam
   useLayoutEffect(() => {
     if (first.current) first.current = false
     else glide()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rows.length])
   return (
     <dl ref={box} className={`flex flex-col gap-2 overflow-clip text-sm leading-5 ${className}`}>

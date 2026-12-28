@@ -405,7 +405,6 @@ export function GlassFlowDiagram({
     if (!place || !measured || measured.boxes.length !== ids.length || measured.boxes.some((box) => !box)) return null
     return { goal: layOut(graph, measured, across, rtl, pads), measured }
     // `pads` go with the graph and the way it runs.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [place, measured, graph, across, rtl])
 
   // ── What is read ──

@@ -508,7 +508,7 @@ function Viewer({ people, index, setPerson, seen, onShown, open, away, buttonOf,
   const key = keyOf(person, story)
   useEffect(() => {
     if (open) shown.current(person, story)
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- once for each story, whatever else is drawn again
+    // (Once for each story, whatever else is drawn again.)
   }, [open, key])
   // The next picture is fetched while this one is looked at.
   const next = person.stories[at + 1] ?? (people[index + 1] && people[index + 1].stories[placeOf(people[index + 1])])
@@ -558,7 +558,7 @@ function Viewer({ people, index, setPerson, seen, onShown, open, away, buttonOf,
     const from = buttonOf(person.id)?.getBoundingClientRect()
     const seen = from && from.width > 0 && from.right > 0 && from.left < innerWidth && from.bottom > 0 && from.top < innerHeight
     page.current!.style.transformOrigin = seen ? `${from.left + from.width / 2 - box.left}px ${from.top + from.width / 2 - box.top}px` : ''
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- as it opens and as it closes
+    // (As it opens and as it closes.)
   }, [open])
 
   // ── A finger on it ──
