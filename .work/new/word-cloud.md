@@ -120,7 +120,7 @@ export { GlassWordCloud, type GlassWord, type GlassWordCloudProps } from './glas
 none of its own; it uses `useRide` in `glass-chart.tsx`, which came with Flow Diagram.
 ## edges
 - The value: refused, given from outside, one that is not there, words written anew in every render: tested.
-- Data: none, one, all the same, nothing, less than nothing, no number, no words, the same word twice, `__proto__`, 1e300 beside 1e-300, a word wider than its place, a sentence, 80 and 420 words, Arabic, Thai, Japanese, an emoji, others while one is read: tested, each for none on another and none past the edge.
+- Data: none, one, all the same, nothing, less than nothing, no number, no words, the same word twice, `__proto__`, 1e300 beside 1e-300, a word wider than its place, a sentence, 80 and 420 words, a tone that is none, Arabic, Thai, Japanese, an emoji, others while one is read: tested, each for none on another and none past the edge.
 - In a form: does not apply.
 - Pointer and finger: mouse, tap, beside the words: tested. The rest is Chart's.
 - Keyboard and screen reader: every key, Escape, what is said, the table: tested.
