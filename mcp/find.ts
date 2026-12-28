@@ -76,6 +76,7 @@ const ALSO: Record<string, string> = {
   'event-calendar': 'scheduler|week view|agenda|appointments|bookings calendar|google calendar',
   'dropdown-menu': 'three dots|kebab menu|more actions|overflow menu|ellipsis|actions menu',
   menu: 'submenu|checkable menu|view options|menu with checkboxes',
+  'language-switcher': 'locale switcher|language picker|language menu|i18n|translation menu',
   'context-menu': 'right click|right-click|long press menu',
   menubar: 'main menu|file edit view|desktop menu|application menu',
   popover: 'notification bell|popup|small panel|bubble|popout',

@@ -189,6 +189,7 @@ What the components share in looks, so that none of it is drawn twice:
 
 - `glass-picker-board.tsx`: the board of a picker with many small pictures (the search that keeps the focus, rows of eight of which only those in sight are on the page, the foot, the kinds). Emoji Picker and Icon Picker are this board on a pane. It knows nothing of what it shows: `find`, `keyOf`, `nameOf` and `draw` are given, and must stay the same functions, or every row is drawn again. With `chosen` it opens there. One group alone has no heading and no row of kinds; more than nine scroll sideways.
 - `glass-icon-picker.tsx` (symbolize): the board with icons of the page's. It ships none. A name is spelled in words for the eye and the search. The field a form reads is filled by the browser's own setter, or an `onChange` on the form hears nothing.
+- `glass-language-switcher.tsx` (translate): GlassMenu with the languages in it. `NAMES` has each language in itself, since browsers lack some and the server's words must be the page's; a tag it has not is asked of `Intl`. `nearest` finds the row for any tag by language, script and country. A row with an `href` is a link (`menuitem`, `aria-current`), any other a radio.
 
 ## Rules
 

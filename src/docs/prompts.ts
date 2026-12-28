@@ -90,6 +90,7 @@ const TASKS: Record<string, string> = {
   // What opens
   'dropdown-menu': 'Put Rename, Duplicate and Delete behind the three dots of my project card.',
   menu: 'Add a View menu with columns that can be shown or hidden, one of three densities, and an Export submenu.',
+  'language-switcher': 'Put a language switcher in my footer that links to the English, German and Georgian version of the page.',
   'context-menu': 'Add a right-click menu to the files in my list: Open, Rename, Move and Delete, which are also in a visible menu.',
   menubar: 'Add a menu bar to my editor with File, Edit and View, their commands and their shortcuts.',
   popover: 'Let a Remind me button open into a small surface with three times to choose from and a field for another.',
