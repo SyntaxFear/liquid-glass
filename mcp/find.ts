@@ -12,6 +12,7 @@ const ALSO: Record<string, string> = {
   'toggle-group': 'bold italic underline|text alignment|formatting buttons',
   'split-button': 'button with dropdown|send later|merge options',
   'copy-button': 'clipboard|copy to clipboard|copy link',
+  'download-button': 'save file|export button|file download|download progress|fetch button',
   'floating-action-button': 'fab|speed dial|plus button',
   'back-to-top': 'scroll to top|go to top|jump to top|return to top|up button',
   toolbar: 'editor tools|overflow tools|ribbon',
