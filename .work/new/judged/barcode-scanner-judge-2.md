@@ -1,21 +1,19 @@
-# Barcode Scanner: judge-2, 90 (at 3de59ba1). Goes back.
+# Barcode Scanner, second time: judge-2, 100 (at 3a4eace6). Passed.
+
+The first judging (90, at 3de59ba1) is in the history of this file. Both A are repaired: a chosen camera that has gone is forgotten, and the pill's glass follows the picture.
 
 | | |
 | --- | --- |
 | the kit's own parts | 20 of 20 |
-| surface and light | 14 of 20 (A2) |
+| surface and light | 20 of 20 |
 | sizes, spacing, corners, type | 15 of 15 |
 | greys, colours, contrast | 15 of 15 |
 | hover, press, focus | 10 of 10 |
-| opening, closing, moving | 11 of 15 (A1) |
+| opening, closing, moving | 15 of 15 |
 | demos and page | 5 of 5 |
 
-## A
-1. `glass-barcode-scanner.tsx`, `other` and `begin`: once Use another camera was pressed its name is asked for with `exact`, for good. With that camera pulled out (a webcam on a laptop) Try again asks for the one that is gone each time and says "No camera found", though the first one is still there; only a new page helps. From: `device` stays after a problem. To: `setDevice(undefined)` in `fail('missing')`, or as a named camera is not found ask once more by `facingMode`. A case: change to the other, take it out of `cameras`, `ended`, Try again: it is on.
-2. The pill's glass keeps the picture of the stage from when it came. In a dialog with `defaultActive` it came while the stage was black, and stays black over the light picture of the camera for as long as it is on; the other way round it stays blue-grey over the black stage once a code was typed. From: nothing tells the glass that the picture has changed. To: what GlassVideoPlayer does, a `scroll` on the stage for the frames the video presents (`requestVideoFrameCallback`, one here and there is enough), and one as `view` changes.
-
-No B.
+No A. No B.
 
 ## Ran
-`check`, `consistent`, `scenes` and `eye` pass; the nine pictures looked at. Mine, with a camera that is a canvas: another camera, pulled out, Try again (A1); seven quick presses on Start and Stop, four asked for and three stopped with one on; with the glass on, light and dark, waiting, read and typed, sixty digits; in a dialog from the start (A2).
+`check`, `consistent`, `scenes` and `edges` pass. The change read. Mine, once more: the other camera, pulled out, Try again brings the first; in a dialog from the start the pill is the colour of what lies under it, and over the black stage after a typed code.
 Not seen: a real camera, Safari, Firefox, a phone, a screen reader.
