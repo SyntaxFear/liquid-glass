@@ -72,6 +72,28 @@ function Parents({ how, auto = false }: { how: string; auto?: boolean }) {
     />
   )
 }
+/** A tab for the colour: another set, with another number of photos, while it turns or is held. */
+export function Sets({ keep = true }: { keep?: boolean }) {
+  const [many, setMany] = useState(false)
+  const [value, setValue] = useState(0)
+  useEffect(() => void Object.assign(w(), { said: [], use: () => setMany((is) => !is) }), [])
+  return (
+    <GlassViewer360
+      alt="A blue thing"
+      className="w-60"
+      images={many ? Array.from({ length: 18 }, (_, i) => flat(i)) : TWELVE}
+      autoPlay={keep}
+      duration={4}
+      value={value}
+      onValueCommit={say('!')}
+      onValueChange={(next) => {
+        say('')(next)
+        setValue(next)
+      }}
+    />
+  )
+}
+export const SetsHeld = () => <Sets keep={false} />
 export const Late = () => <Parents how="late" />
 export const LateAuto = () => <Parents how="late" auto />
 export const Slow = () => <Parents how="slow" />
