@@ -6,6 +6,7 @@ import type { Component } from './data.ts'
 const ALSO: Record<string, string> = {
   button: 'cta|call to action|link button|press',
   'action-button': 'async button|loading button|submit button|deploy|publish|save button|pending',
+  'sign-in-buttons': 'social login|social sign in|oauth buttons|login buttons|single sign-on|sso|passkey button|auth buttons',
   'slide-to-confirm': 'swipe to pay|slide to pay|slide to unlock|swipe to confirm|slider button|confirm payment',
   'hold-button': 'hold to confirm|long press button|press and hold|hold to delete|hold to submit|confirm button',
   'button-group': 'segmented buttons|icon buttons|actions row|map controls',

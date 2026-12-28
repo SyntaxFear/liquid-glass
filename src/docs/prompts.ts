@@ -15,6 +15,7 @@ const TASKS: Record<string, string> = {
   // Buttons and tools
   button: 'Add a "Get started" glass button to the hero of my home page that links to my sign-up page.',
   'action-button': 'Add a Deploy button that shows "Deploying" while my deploy function runs and "Deployed" with a check once it is done.',
+  'sign-in-buttons': 'Build a sign-in card with email, passkey and work account, where the pressed one shows a spinner and an error appears under the buttons.',
   'slide-to-confirm': 'Put a "Slide to pay" control at the end of my checkout that runs my payment, and lets people try again if it fails.',
   'hold-button': 'Make people hold the delete button for a second before the project is deleted.',
   'button-group': 'Put Reply, Archive and Delete for the open message into one group of glass icon buttons, each with a name for screen readers.',

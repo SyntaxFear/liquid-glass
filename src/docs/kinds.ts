@@ -10,7 +10,7 @@ export const KINDS: { id: string; title: string; pages: string[] }[] = [
   {
     id: 'buttons',
     title: 'Buttons and tools',
-    pages: ['button', 'action-button', 'slide-to-confirm', 'hold-button', 'button-group', 'toggle', 'like-button', 'toggle-group', 'split-button', 'copy-button', 'download-button', 'floating-action-button', 'back-to-top', 'toolbar', 'action-bar'],
+    pages: ['button', 'action-button', 'sign-in-buttons', 'slide-to-confirm', 'hold-button', 'button-group', 'toggle', 'like-button', 'toggle-group', 'split-button', 'copy-button', 'download-button', 'floating-action-button', 'back-to-top', 'toolbar', 'action-bar'],
   },
   {
     id: 'navigation',

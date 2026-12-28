@@ -154,3 +154,4 @@ Each row: the component, its file under `@/components/liquid-glass/`, and its pa
 | `GlassResultPage`, `GlassResultPageAction` | `glass-result-page` | `kind` (`done`, `pending`, `warning`, `error`), `title`, `details`, `actions`, `size` (`md` on glass), `autoFocus`; `variant`, `asChild` |
 | `GlassScatterPlot` | `glass-scatter-plot` | `data`, `x`, `y`, `size`, `label`, `group`, `groups`, `xLabel`, `yLabel`, `format`, `xFormat`, `children`, `active` |
 | `GlassScrollProgress` | `glass-scroll-progress` | `from`, `color`, `className` (`absolute` for the top of a box, `top-14` under a bar) |
+| `GlassSignInButtons`, `GlassSignInButton` | `glass-sign-in-buttons` | `onSignIn` (return the promise), `last`, `layout`, `variant` (`glass` on the page), `pending`, `error`, `errorLabel`; `value`, `icon`, `asChild` |

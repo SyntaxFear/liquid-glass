@@ -186,6 +186,7 @@ One need, one component. They never overlap.
 | Conclude | how something went that was just paid, booked or sent | `GlassResultPage` | `result-page` |
 | Relate | whether two numbers go together, over many things | `GlassScatterPlot` | `scatter-plot` |
 | Track | how much of a long text has gone by | `GlassScrollProgress` | `scroll-progress` |
+| Enter | several ways to sign in, one at a time | `GlassSignInButtons` | `sign-in-buttons` |
 
 ### When two come close
 
