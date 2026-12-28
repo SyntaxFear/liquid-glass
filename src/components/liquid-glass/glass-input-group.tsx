@@ -149,7 +149,7 @@ export function GlassInputGroup({ children, size = 'md', disabled = false, shake
     <InputGroup
       ref={host}
       data-glass-host={soft ? undefined : ''}
-      className={`group/glass relative inline-flex ${ownHeight(className) ? 'shrink-0' : ''} cursor-text has-[:is(input,textarea):disabled]:cursor-not-allowed has-[:is(input,textarea):disabled]:opacity-40 ${corners} ${width} ${soft ? 'border border-transparent bg-current/5' : material === 'tinted' ? 'border border-transparent' : INPUT_GLASS.fallback.clear} ${className}`}
+      className={`group/glass group/input relative inline-flex ${ownHeight(className) ? 'shrink-0' : ''} cursor-text has-[:is(input,textarea):disabled]:cursor-not-allowed has-[:is(input,textarea):disabled]:opacity-40 ${corners} ${width} ${soft ? 'border border-transparent bg-current/5' : material === 'tinted' ? 'border border-transparent' : INPUT_GLASS.fallback.clear} ${className}`}
       {...rest}
     >
       {/* The glass must be the host's first child. Still under the pointer, as a field is. */}
@@ -197,7 +197,7 @@ export function GlassInputGroupTextarea({ rows = 2, maxRows = 8, disabled, class
 
 /** What is only read: `https://`, a unit, a count, the keys of a shortcut; as quiet as GlassInput's `start` and `end`. A press on it goes to the input. */
 export function GlassInputGroupText({ className = '', ...rest }: GlassInputGroupTextProps) {
-  return <span className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap tabular-nums opacity-60 select-none group-has-[textarea]/glass:px-3 ${className}`} {...rest} />
+  return <span className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap tabular-nums opacity-60 select-none group-has-[textarea]/input:px-3 ${className}`} {...rest} />
 }
 
 /** A control of the field: GlassSoftButton's soft capsule in its glass. A label or an icon that changes comes in as in every glass button. */
@@ -209,7 +209,7 @@ export function GlassInputGroupButton({ children, asChild = false, type = 'butto
     ...rest,
     'data-slot': 'input-group-button',
     'data-glass-pick': '',
-    className: `${look} after:absolute after:-inset-y-1 after:inset-x-0 focus-visible:-outline-offset-2! group-has-[:is(input,textarea):disabled]/glass:opacity-100! ${className}`,
+    className: `${look} after:absolute after:-inset-y-1 after:inset-x-0 focus-visible:-outline-offset-2! group-has-[:is(input,textarea):disabled]/input:opacity-100! ${className}`,
   }
   if (asChild) {
     const child = onlyChild<{ className?: string }>(children)

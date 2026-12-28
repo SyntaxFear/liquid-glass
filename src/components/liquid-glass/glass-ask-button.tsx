@@ -20,7 +20,7 @@ export type GlassAskButtonProps = {
   pendingLabel: string
   /** What it says once it is done. */
   successLabel: string
-  /** What it says when it failed: `onAsk` threw, or its Promise did. */
+  /** What it says when it failed: `onAsk` returned `false` or threw, or its Promise did. */
   errorLabel: string
   /** Runs when it is pressed. Return a Promise and the button waits for it. */
   onAsk?: (event: MouseEvent<HTMLButtonElement>) => unknown
@@ -30,6 +30,8 @@ export type GlassAskButtonProps = {
   about?: string
   /** What it is asked for: a product's address and price, a code. When this is another it has not been asked for that yet: it is as at first, and an answer that is still on its way is not shown. */
   of?: string | number
+  /** It has been done, and stays so: it says that, and cannot be pressed. */
+  done?: boolean
   /** There is nothing to press: it keeps the focus, and does nothing. */
   off?: boolean
   /** How long it says that it is done (ms). `0` stays. Default 2000. */
@@ -77,7 +79,7 @@ function Face() {
   )
 }
 
-export function GlassAskButton({ label, pendingLabel, successLabel, errorLabel, onAsk, icon, about, of, off = false, resetAfter = 2000, id: ownId, ...rest }: GlassAskButtonProps) {
+export function GlassAskButton({ label, pendingLabel, successLabel, errorLabel, onAsk, icon, about, of, done = false, off = false, resetAfter = 2000, id: ownId, ...rest }: GlassAskButtonProps) {
   const made = useId()
   const id = ownId ?? made
   const [said, setSaid] = useState<Said>('idle')
@@ -108,7 +110,7 @@ export function GlassAskButton({ label, pendingLabel, successLabel, errorLabel, 
   }, [])
 
   const press = (event: MouseEvent<HTMLButtonElement>) => {
-    if (off || running.current) return
+    if (off || done || running.current) return
     running.current = true
     clearTimeout(timer.current)
     const mine = ++turn.current
@@ -126,11 +128,11 @@ export function GlassAskButton({ label, pendingLabel, successLabel, errorLabel, 
       say('failed')
       throw error
     }
-    if (typeof (work as PromiseLike<unknown> | null | undefined)?.then !== 'function') return say('done')
+    if (typeof (work as PromiseLike<unknown> | null | undefined)?.then !== 'function') return say(work === false ? 'failed' : 'done')
     timer.current = window.setTimeout(() => setSaid('busy'), PATIENCE)
     // (A failure is still your log's to hear of: nobody else waits for this Promise.)
     void Promise.resolve(work).then(
-      () => say('done'),
+      (answer) => say(answer === false ? 'failed' : 'done'),
       (error) => {
         say('failed')
         throw error
@@ -140,9 +142,9 @@ export function GlassAskButton({ label, pendingLabel, successLabel, errorLabel, 
 
   const words = { idle: label, busy: pendingLabel, done: successLabel, failed: errorLabel }
   return (
-    <Look value={{ said, words, icon }}>
+    <Look value={{ said: done ? 'done' : said, words, icon }}>
       {/* (Its name stays: what has happened is said once, by the status.) */}
-      <GlassSoftButton {...rest} id={id} aria-label={label} aria-labelledby={about ? `${id} ${about}` : undefined} aria-busy={said === 'busy' || undefined} aria-disabled={off || undefined} data-state={said} onClick={press}>
+      <GlassSoftButton {...rest} id={id} aria-label={done ? successLabel : label} aria-labelledby={about ? `${id} ${about}` : undefined} aria-busy={said === 'busy' || undefined} aria-disabled={off || done || undefined} data-state={done ? 'done' : said} onClick={press}>
         <GlassStyles />
         <Face />
       </GlassSoftButton>
