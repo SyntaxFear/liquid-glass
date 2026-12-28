@@ -12,7 +12,7 @@
 //
 //   <GlassBarcodeScanner onScan={({ value }) => find(value)} />
 //   <GlassBarcodeScanner continuous formats={['ean_13', 'ean_8']} onScan={add} />
-//   <GlassBarcodeScanner detector={async () => new (await import('barcode-detector/pure')).BarcodeDetector()} />
+//   <GlassBarcodeScanner detector={async () => reader} onScan={add} />
 //
 // The camera is asked for at a press and never before, and goes off with the first code, with `active={false}` and
 // as it leaves the page. Nothing of the picture is kept or sent anywhere.
@@ -31,7 +31,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import { GlassEmptyState, GlassEmptyStateAction } from './glass-empty-state'
 import { GlassInputGroup, GlassInputGroupButton, GlassInputGroupInput } from './glass-input-group'
 import { GlassLayer } from './glass-layer'
-import { EASE, Glyph, ownHeight, placed, useValue } from './glass-parts'
+import { EASE, Glyph, noWider, ownHeight, placed, useValue } from './glass-parts'
 import { GlassSoftButton } from './glass-soft-button'
 import { GlassSpinner } from './glass-spinner'
 
@@ -433,7 +433,7 @@ export function GlassBarcodeScanner({
   const flip = mirrored ? '-scale-x-100' : ''
   const picture = `absolute inset-0 size-full object-cover transition-opacity duration-150 ${flip}`
   return (
-    <div ref={root} data-glass-scanner="" aria-disabled={disabled || undefined} className={`not-prose flex min-w-0 flex-col gap-3 ${placed(className)} ${className}`} {...rest}>
+    <div ref={root} data-glass-scanner="" aria-disabled={disabled || undefined} className={`not-prose flex min-w-0 flex-col gap-3 ${placed(className)} ${noWider(className)} ${className}`} {...rest}>
       <div
         ref={stage}
         role="group"
@@ -469,7 +469,7 @@ export function GlassBarcodeScanner({
             kind={problem ? 'error' : 'empty'}
             icon={problem ? undefined : <Mark name="code" />}
             title={problem ? words[problem] : words.title}
-            className="relative"
+            className="relative m-px rounded-[31px] bg-black"
             actions={
               <GlassEmptyStateAction data-scanner-main="" disabled={disabled} onClick={start}>
                 {problem ? words.retry : words.start}
