@@ -8,8 +8,10 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { INPUT_SHAKE, startNow, still, useValue } from './glass-parts'
 
-/** What of UI SDK's change this reads: whether you have called it off. */
-type Details = { readonly canceled: boolean }
+/** What of UI SDK's change this reads: whether you have called it off, and whether somebody pressed. */
+type Details = { readonly canceled: boolean; readonly reason: string }
+/** How long a parent that keeps `pressed` may take to answer (ms): a press before that is on what the last one asked for, as `useAnswers` has it for text. */
+const ANSWER = 300
 
 export type PressedOptions<D extends Details> = {
   pressed?: boolean
@@ -43,8 +45,16 @@ export function usePressed<D extends Details>({ pressed, defaultPressed = false,
   const gone = useRef(-1)
   if (last.current === stands.current.press) stands.current.on = on
 
+  /** What was asked of a parent, and when. */
+  const told = useRef({ on, at: -Infinity })
+  const shown = useRef(on)
+  shown.current = on
   const change = useCallback(
-    (next: boolean, details: D) => {
+    (asked: boolean, details: D) => {
+      const { on: before, at } = told.current
+      const waits = latest.current.yours && details.reason === 'press' && before !== shown.current && performance.now() - at < ANSWER
+      const next = waits ? !before : asked
+      told.current = { on: next, at: performance.now() }
       const work = latest.current.onPressedChange?.(next, details)
       if (details.canceled) return
       const press = ++last.current
