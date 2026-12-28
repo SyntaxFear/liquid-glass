@@ -93,7 +93,7 @@ import { GlassUserMenu } from '@/components/liquid-glass/glass-user-menu'
           { name: 'open / defaultOpen / onOpenChange', type: 'boolean / boolean / (open: boolean) => void', description: 'Whether it is open, when that is yours to say. `controller`, `tempo` and `surface` are Menu\'s too.' },
           { name: 'disabled', type: 'boolean', default: 'false', description: 'It does not open.' },
           { name: 'className', type: 'string', description: 'On the button.' },
-          { name: 'GlassUserMenuAccounts accounts', type: '{ value, name?, email?, src?, status?, disabled? }[]', description: 'The accounts, in order. With none, nothing is shown.' },
+          { name: 'GlassUserMenuAccounts accounts', type: '{ value, name?, email?, src?, status?, statusLabel?, disabled? }[]', description: 'The accounts, in order. With none, nothing is shown.' },
           { name: 'GlassUserMenuAccounts value / defaultValue / onValueChange', type: 'string / string / (value: string) => void', description: 'The one that is signed in.' },
           { name: 'GlassUserMenuAccounts label', type: 'ReactNode', default: "'Accounts'", description: 'The quiet heading over them. `null` leaves it out.' },
         ],
@@ -102,7 +102,7 @@ import { GlassUserMenu } from '@/components/liquid-glass/glass-user-menu'
       {
         type: 'list',
         items: [
-          'The button says whose account it is, and the status in words; the picture is not read a second time.',
+          'The button says whose account it is, and the status in words; the picture is not read a second time. In the menu the status is said in words too.',
           'The keys and the focus are Menu\'s: Enter or an arrow opens, letters go to an item, Escape closes and the focus goes back to the button.',
           'The head is no stop for the arrow keys. It names the items under it.',
           'The accounts are radio items, so the one that is signed in is read as chosen.',
@@ -151,6 +151,6 @@ none
 - Motion: Menu's; reduced motion.
 - React and the server: by machine.
 ## results
-check: PASS. consistent: CONSISTENT. tsc: the known error only. hooks: PASS. shoot: ALL PASS (light, dark, phone, no WebGL). edges: ALL PASS. scenes: 44 of 44; five parts taken out one at a time, each failed its own case.
+check: PASS. consistent: CONSISTENT. tsc: the known error only. hooks: PASS. shoot: ALL PASS (light, dark, phone, no WebGL). edges: ALL PASS. scenes: 47 of 47; five parts taken out one at a time, each failed its own case.
 Not tried: Safari, Firefox, a real phone, a screen reader.
 Unsure: with `details` the head says the same again, so the demo leaves it out; it stays by default, since on a phone the button may be cut.
