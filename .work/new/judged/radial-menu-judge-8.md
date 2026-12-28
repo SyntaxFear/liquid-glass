@@ -1,4 +1,6 @@
-# Radial Menu, judge-8: 98 at 5b1f3c24, no A
+# Radial Menu, judge-8: 100 at 87cf8067, no A
+(98 at 5b1f3c24, no A; what follows is that first time.) Both B are repaired: a dark ground without WebGL2, and it shuts once its button has scrolled out of sight. The changes are read; check, consistent and scenes pass.
+
 
 | | |
 | --- | --- |
