@@ -1,3 +1,12 @@
+# Cookie Consent at 05a427f3, judge-7: 98, passed, no A open
+Parts 20 · surface and light 20 · sizes 15 · greys and contrast 15 · hover, press, focus 10 · motion 14 · demos and page 4.
+Ran afresh: CHECK PASS, CONSISTENT, edges, shoot and scenes ALL PASS, and my keys again.
+Both are gone. By Tab from the top: Privacy, Only necessary, Accept all, Choose, and then the page's first link. Its title is said once it has come. Answered by keys, the focus is on the link that had it before; asked for again and saved, on the button that asked; the line that was said is empty then. From the first link, Shift and Tab goes back into the card.
+Nothing new to repair. (The card's place is now an empty `div` at the start of `body`: a page that styles `body > :first-child` would meet it. One clause on the page, if you like.)
+
+---
+The first time:
+
 # Cookie Consent at 54861bb4, judge-7: 94, one A open
 Parts 20 · surface and light 20 · sizes 15 · greys and contrast 15 · hover, press, focus 7 · motion 14 · demos and page 3.
 Ran: CHECK PASS, CONSISTENT, edges, shoot and scenes ALL PASS, and scenes of my own (written first on a page of 1400 px with a link and a button after it: by Tab from the top, Escape, Choose, a switch, Save, asked for again, Escape; an answer kept by the page, right to left at 390 px with letters at 200%; with glass over three colours, light at 700 px, dark at 390 px, shut and open). Lines in `glass-cookie-consent.tsx`.
