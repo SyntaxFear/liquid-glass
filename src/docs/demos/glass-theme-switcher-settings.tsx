@@ -12,7 +12,7 @@ export default function Demo() {
   return (
     <div className="flex min-h-64 w-full max-w-lg items-center">
       <GlassItemGroup aria-label="Settings">
-        <GlassItem title="Appearance" description={SAYS[theme]} actions={<GlassThemeSwitcher variant="plain" size="sm" showLabel label="Appearance" value={theme} onValueChange={setTheme} />} />
+        <GlassItem title="Appearance" description={SAYS[theme]} actions={<GlassThemeSwitcher variant="plain" size="sm" showLabel label="Appearance" className="max-sm:mb-2" value={theme} onValueChange={setTheme} />} />
         <GlassItem title="Language" description="Of the whole app" meta="English" />
       </GlassItemGroup>
     </div>
