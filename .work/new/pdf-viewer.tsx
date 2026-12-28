@@ -60,10 +60,10 @@ const paper = (pages: number, { size = () => [420, 595], text = (n: number) => [
 const made = (doc: () => GlassPdfDocument, after = 20) => async () => (count('loads'), await new Promise((done) => setTimeout(done, after)), doc())
 
 export const Many = () => <GlassPdfViewer src="a" load={made(() => paper(1000))} onPageChange={(page) => (say('page', page), count('pages'))} aria-label="A thousand" />
-export const Long = () => <GlassPdfViewer src="a" load={made(() => paper(3, { text: () => ['Donaudampfschifffahrtsgesellschaftskapitän', 'مرحبا بالعالم'] }))} aria-label="Long words" />
+export const Long = () => <GlassPdfViewer src="a" load={made(() => paper(3, { text: () => ['Donaudampfschifffahrtsgesellschaftskapitän', 'مرحبا بالعالم', 'Crème brûlée'] }))} aria-label="Long words" />
 export const Mixed = () => <GlassPdfViewer src="a" defaultPage={9} load={made(() => paper(12, { size: (n) => (n % 3 ? [420, 595] : [595, 420]) }))} onPageChange={(page) => say('page', page)} aria-label="Mixed" />
 export const One = () => <GlassPdfViewer src="a" load={made(() => paper(1))} aria-label="One" className="h-72 w-80 rounded-2xl" />
-export const Slow = () => <GlassPdfViewer src="a" load={made(() => paper(30, { wait: 200 }))} aria-label="Slow" className="w-96" />
+export const Slow = () => <GlassPdfViewer src="a" load={made(() => paper(30, { wait: 200 }))} onPageChange={(page) => (say('page', page), count('pages'))} aria-label="Slow" className="w-96" />
 export const Never = () => <GlassPdfViewer src="a" load={() => new Promise(() => {})} aria-label="Never" />
 
 export function Password() {
@@ -73,6 +73,7 @@ export function Password() {
       aria-label="Locked"
       load={async ({ password }) => {
         count('loads')
+        await new Promise((done) => setTimeout(done, 80))
         if (password !== 'sesame') throw Object.assign(new Error('locked'), { name: 'PasswordException' })
         return paper(2)
       }}
@@ -146,3 +147,4 @@ export const InForm = () => (
     <button type="submit">Send</button>
   </form>
 )
+export const Small = () => <GlassPdfViewer src="a" defaultZoom={0.25} load={made(() => paper(40))} onPageChange={(page) => say('page', page)} aria-label="Small" />

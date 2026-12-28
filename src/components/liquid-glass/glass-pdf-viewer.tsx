@@ -614,7 +614,9 @@ export function GlassPdfViewer<S = string>({
   // ── Which sheet is read, and which are near ──
   const [page, setPage] = useValue(givenPage, defaultPage, onPageChange)
   const at = useRef(1)
-  const going = useRef<number | null>(null)
+  const going = useRef(false)
+  /** Where it was sent: as long as it stands there that sheet is read, though others may be in sight. */
+  const sent = useRef(NaN)
   const [near, setNear] = useState({ from: 1, to: 2 })
   const see = () => {
     const el = box.current
@@ -625,7 +627,8 @@ export function GlassPdfViewer<S = string>({
     setNear((old) => (old.from === from && old.to === to ? old : { from, to }))
     const end = el.scrollTop + el.clientHeight >= el.scrollHeight - 2 && el.scrollTop > 0
     const now = end ? all.length : sheetAt(el.scrollTop + el.clientHeight * 0.4) + 1
-    if (going.current !== null) return
+    if (going.current || Math.abs(el.scrollTop - sent.current) < 2) return
+    sent.current = NaN
     if (now !== at.current) {
       at.current = now
       setPage(now)
@@ -636,8 +639,10 @@ export function GlassPdfViewer<S = string>({
     clearTimeout(settle.current)
     // (On its way to a sheet it says nothing of those that go by.)
     settle.current = window.setTimeout(() => {
-      going.current = null
+      going.current = false
       tell()
+      // (A hand may have stopped it on its way.)
+      see()
     }, 140)
     see()
   }
@@ -647,7 +652,8 @@ export function GlassPdfViewer<S = string>({
     const sheet = sheets()?.[to - 1]
     if (!el || !sheet) return
     const top = sheet.offsetTop - ROOM.top + down * sheet.offsetHeight
-    going.current = to
+    going.current = true
+    sent.current = Math.min(top, el.scrollHeight - el.clientHeight)
     if (at.current !== to) {
       at.current = to
       setPage(to)
@@ -852,7 +858,6 @@ export function GlassPdfViewer<S = string>({
   }
   const keys = (event: ReactKeyboardEvent) => {
     if (event.defaultPrevented || !doc) return
-    const inField = (event.target as Element).matches('input')
     if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === 'f') {
       event.preventDefault()
       return openFind()
@@ -862,7 +867,8 @@ export function GlassPdfViewer<S = string>({
       event.stopPropagation()
       return closeFind()
     }
-    if (inField || event.ctrlKey || event.metaKey || event.altKey) return
+    // (In the reader itself: a nought in a field is a nought.)
+    if (event.target !== box.current || event.ctrlKey || event.metaKey || event.altKey) return
     if (event.key === '+' || event.key === '=') nextZoom(1)
     else if (event.key === '-' || event.key === '_') nextZoom(-1)
     else if (event.key === '0') setZoom('width')
@@ -937,9 +943,9 @@ export function GlassPdfViewer<S = string>({
             </GlassToolbar>
           )}
           {finding && (
-            <GlassToolbar aria-label={words.find} slack={{ y: 64 }} className="absolute inset-x-3 top-3 w-auto justify-items-end">
-              <div className="flex min-w-0 flex-1 items-center gap-2 ps-3">
-                <Glyph name="search" className="opacity-60" />
+            <GlassToolbar aria-label={words.find} slack={{ y: 64 }} className="@container absolute inset-x-3 top-3 w-auto justify-items-end">
+              <div className="flex min-w-0 flex-1 items-center gap-2 ps-3 @max-xs:w-36">
+                <Glyph name="search" className="opacity-60 @max-xs:hidden" />
                 <input
                   ref={field}
                   type="text"
@@ -954,9 +960,9 @@ export function GlassPdfViewer<S = string>({
                     event.preventDefault()
                     step(event.shiftKey ? -1 : 1)
                   }}
-                  className={`${FIELD_TEXT} w-28 sm:w-44`}
+                  className={`${FIELD_TEXT} w-28 @max-xs:min-w-16 @md:w-44`}
                 />
-                <span role="status" className="shrink-0 pe-1 text-[13px] whitespace-nowrap tabular-nums opacity-70">
+                <span role="status" dir="auto" className="truncate pe-1 text-[13px] tabular-nums opacity-70">
                   {query.trim() && found.query === query ? (found.all.length ? words.match(digits(found.done ? spot + 1 : 1), digits(found.all.length)) : found.done ? words.noMatch : '') : ''}
                 </span>
               </div>
