@@ -143,7 +143,7 @@ none
 ## edges
 - Value: kept by itself and by a parent, one that is 80 ms late, one that says no; three ticks in one moment; set from outside; taken back; `open` of yours that does not move.
 - Data: no steps, 40 of them, steps that come late or are changed for others, long words at 320 px, a step with nothing to unfold, one that is disabled.
-- Focus: the button of a step that is done, by Enter and by mouse, also the last one; a step done in a dialog that closes with it; Tab past what is folded.
+- Focus: the button of a step that is done, by Enter and by mouse, also the last one, and one that opened in the place of a step that was taken away; a step done in a dialog that closes with it; Tab past what is folded.
 - Pointer: 44 px for a finger, each its own.
 - Glass and theme: plain and glass, light, dark, no WebGL2.
 - Motion: reduced motion. React and the server: `edges.cjs`, and a `ref`.
