@@ -32,7 +32,7 @@
 // WebGL2 the pane and the menu are plain frosted ones.
 // COPY VERBATIM. MIT, see LICENSE.
 
-import { cloneElement, createContext, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type AnchorHTMLAttributes, type HTMLAttributes, type MouseEvent, type MouseEventHandler, type ReactNode, type RefObject } from 'react'
+import { cloneElement, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type AnchorHTMLAttributes, type HTMLAttributes, type MouseEvent, type MouseEventHandler, type ReactNode, type RefObject } from 'react'
 
 import { FOLD } from './glass-alert'
 import { followGlass } from './glass-layer'
@@ -40,7 +40,7 @@ import { slideMark } from './glass-listbox'
 import { GlassMenu, GlassMenuContent, GlassMenuItem, GlassMenuSeparator, GlassMenuTrigger } from './glass-menu'
 import { getGlassEngine } from './engine'
 import { GlassPanel } from './glass-panel'
-import { EASE, FOCUS_INSIDE, FRAMED, Glyph, LINE, ownsTap, ROW_CORNERS, SLIDE, still, TONE, ownWidth, type GlassTone, onlyChild } from './glass-parts'
+import { EASE, FOCUS_INSIDE, FRAMED, Glyph, ItemGroup, LINE, ownsTap, ROW_CORNERS, SLIDE, still, TONE, ownWidth, type GlassTone, onlyChild } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupContext } from './glass-popup'
 import { GlassSoftButton } from './glass-soft-button'
 
@@ -121,17 +121,16 @@ const SIZE: Record<GlassItemSize, { row: string; body: string; line: string; sec
 /**
  * The hairline over a row, from where its words start: an element that takes no room beside them (`line`),
  * since a border or a shadow would run round the row's corners. It gives way on either side of a row that
- * is filled, under the pointer or because it is chosen.
+ * is filled, under the pointer or because it is chosen. (`data-glass-item-line`: an `<li>` of GlassVirtualList's,
+ * in which the row is alone, `on` where there is one before it.)
  */
-const HAIRLINE = `pointer-events-none h-px w-full shrink-0 self-start opacity-0 ${LINE} [[data-glass-item-row]:not(:first-child)_&]:opacity-100 [[data-glass-item-row][data-selected]_&]:opacity-0! [[data-glass-item-row][data-selected]+*_&]:opacity-0! [[data-glass-item-row][data-pressable]:hover_&]:opacity-0! [[data-glass-item-row][data-pressable]:hover+*_&]:opacity-0!`
+const HAIRLINE = `pointer-events-none h-px w-full shrink-0 self-start opacity-0 ${LINE} [[data-glass-item-row]:not(:first-child)_&]:opacity-100 [[data-glass-item-line=on]_&]:opacity-100 [[data-glass-item-line]:has([data-selected])_&]:opacity-0! [[data-glass-item-line]:has([data-selected])+*_&]:opacity-0! [[data-glass-item-line]:has([data-pressable]:hover)_&]:opacity-0! [[data-glass-item-line]:has([data-pressable]:hover)+*_&]:opacity-0! [[data-glass-item-row][data-selected]_&]:opacity-0! [[data-glass-item-row][data-selected]+*_&]:opacity-0! [[data-glass-item-row][data-pressable]:hover_&]:opacity-0! [[data-glass-item-row][data-pressable]:hover+*_&]:opacity-0!`
 /** What is pressed: the title, spread under all of the row. */
 const PRESSED =
   'block w-full rounded-[inherit] text-start outline-none before:absolute before:inset-0 before:rounded-[inherit] before:transition-[background-color] before:duration-150 focus-visible:before:outline-2 focus-visible:before:-outline-offset-2 focus-visible:before:outline-[#3291FF]'
 
 /** (`{note && …}` may leave a `false`: that is no word, and 0 is one.) */
 const isWord = (node: ReactNode) => node != null && typeof node !== 'boolean' && node !== ''
-
-const Group = createContext<{ size: GlassItemSize; variant: 'panel' | 'bare' } | null>(null)
 
 // ── Drawn aside ─────────────────────────────────────────────────────────────
 
@@ -468,7 +467,8 @@ export function GlassItem({
   className = '',
   ...rest
 }: GlassItemProps) {
-  const group = useContext(Group)
+  const group = useContext(ItemGroup)
+  const rows = group && !group.inRows
   const id = useId()
   const s = SIZE[ownSize ?? group?.size ?? 'md']
   // (A colour and not an opacity: words with one are painted over the press that is spread under the row, and take it. A row that is off dims as a whole.)
@@ -607,8 +607,8 @@ export function GlassItem({
     </>
   )
   const look = `relative isolate flex min-w-0 items-center ${corners} ${s.row} ${className}`
-  const Root = (group ? 'li' : 'div') as 'div'
-  const own = { ref: root as RefObject<HTMLDivElement>, 'data-glass-item-row': group ? '' : undefined, 'data-selected': selected ? '' : undefined, 'data-disabled': disabled ? '' : undefined, 'data-pressable': !disabled && (goes || onClick) ? '' : undefined, ...rest }
+  const Root = (rows ? 'li' : 'div') as 'div'
+  const own = { ref: root as RefObject<HTMLDivElement>, 'data-glass-item-row': rows ? '' : undefined, 'data-selected': selected ? '' : undefined, 'data-disabled': disabled ? '' : undefined, 'data-pressable': !disabled && (goes || onClick) ? '' : undefined, ...rest }
   if (!swipes)
     return (
       <Root {...own} className={look}>
@@ -658,7 +658,7 @@ export function GlassItemGroup({ children, variant = 'panel', size = 'md', class
   // (6 px around the rows: their corners run inside the pane's.)
   const list = (look: string) => (
     <ul ref={rows} role="list" className={`flex min-w-0 flex-col ${look}`} {...rest}>
-      <Group.Provider value={shape}>{children}</Group.Provider>
+      <ItemGroup.Provider value={shape}>{children}</ItemGroup.Provider>
     </ul>
   )
   if (variant === 'panel')
