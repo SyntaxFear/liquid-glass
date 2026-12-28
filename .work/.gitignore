@@ -5,3 +5,4 @@ out/.line/
 out/every/
 gallery/dist/
 *.png
+deps/lint/kit/
