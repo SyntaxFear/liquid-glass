@@ -591,6 +591,7 @@ const ITEMS: RegistryItem[] = [
   { name: 'sankey-chart', title: 'GlassSankeyChart', description: 'Channel: where an amount comes from and where it goes, as bands as wide as what flows in them, read with a pane of clear glass. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('glass-sankey-chart.tsx')], dependencies: ['@ui-sdk/core'] },
   { name: 'flow-diagram', title: 'GlassFlowDiagram', description: 'Route: steps, the ways between them and the questions where they part, in a drawing that places itself, read with a pane of clear glass. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('glass-flow-diagram.tsx')], dependencies: ['@ui-sdk/core'] },
   { name: 'org-chart', title: 'GlassOrgChart', description: 'Report: people on small plates, each under the one they report to, with teams that fold in. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('glass-org-chart.tsx')], dependencies: ['@ui-sdk/core'] },
+  { name: 'gantt-chart', title: 'GlassGanttChart', description: 'Schedule: tasks as bars on their days, with what waits for them, to be read and moved. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('glass-gantt-chart.tsx')], dependencies: ['@ui-sdk/core'] },
   { name: 'treemap', title: 'GlassTreemap', description: 'Pack: the parts of a whole as tiles, each as large as it counts, in groups with a colour each, read with the glass of GlassChart. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('glass-treemap.tsx')], dependencies: ['@ui-sdk/core'] },
   { name: 'scatter-plot', title: 'GlassScatterPlot', description: 'Relate: two numbers of many things, a point each, with a colour and a shape for each group, on the scales of GlassChart and read with its round lens. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('glass-scatter-plot.tsx')], dependencies: ['@ui-sdk/core'] },
   { name: 'radar-chart', title: 'GlassRadarChart', description: 'Weigh: several measures of one thing as a shape around a middle, or a few shapes to compare, read with a clear lens that goes along the outline. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('glass-radar-chart.tsx')], dependencies: ['@ui-sdk/core'] },
@@ -6978,6 +6979,86 @@ const months = [
           'It is one stop for Tab. The up and down arrow keys go from one to the next in sight, right opens a team and goes into it, left folds it in and goes up, and a letter goes to a name.',
           'On a page that is read from right to left it is turned round, with the left and right keys.',
           'With reduced motion nobody travels: who comes into sight fades in where they stand. Without WebGL2 the glass is a plain ring.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'gantt-chart',
+    group: 'components',
+    title: 'Gantt Chart',
+    name: 'GlassGanttChart',
+    description: 'A plan: each task is a bar on the days it takes, with what has to wait for it hanging on it. Clear glass lies over the bar you read, and takes it to other days.',
+    verb: 'Schedule',
+    signature: 'Take a bar to later days, and all that waits for it is pushed on, one after the other.',
+    hero: 'glass-gantt-chart-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'A house, a launch, a move: what is done when, and what waits for what.',
+          'A year at a glance, only to be read.',
+        ],
+        avoid: [
+          'Appointments with their hours: use Event Calendar.',
+          'What has happened, one after the other: use Timeline.',
+          'Steps and questions without days: use Flow Diagram.',
+        ],
+      },
+      { type: 'install', item: 'gantt-chart' },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { useState } from 'react'
+import { GlassGanttChart } from '@/components/liquid-glass/glass-gantt-chart'
+
+export function Plan() {
+  const [tasks, setTasks] = useState([
+    { value: 'roof', label: 'Roof', start: '2026-10-12', end: '2026-10-16', progress: 60 },
+    { value: 'walls', label: 'Walls', start: '2026-10-19', end: '2026-10-23', after: 'roof' },
+  ])
+  return <GlassGanttChart aria-label="The house" tasks={tasks} onTasksChange={setTasks} />
+}`,
+      },
+      {
+        type: 'p',
+        text: '`start` and `end` are days as you read them off the wall, and `end` is the last one. It fits its place: days, weeks, months or years stand over it, whichever there is room for. In a narrow place the names stand over their bars. Needs UI SDK\'s packages (`@ui-sdk/core` and `@ui-sdk/react`).',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-gantt-chart-year', title: 'A year, only to be read' },
+      {
+        type: 'p',
+        text: 'Without `onTasksChange` and `onTaskChange` your `tasks` are only read. A `milestone` is a day to reach. Where one task says its `progress`, every bar shows what is done and what is not.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'tasks', type: 'GlassGanttTask[]', description: 'From top to bottom: `value` (its own), `label`, `start`, `end` (the last day; the same day by default), `progress` from 0 to 100, `after` (the `value` it waits for, or several), `milestone`, `tone`, `description`, `locked`. With a time, `"2026-10-12T09:00"`, a task takes a part of a day.' },
+          { name: 'defaultTasks', type: 'GlassGanttTask[]', description: 'The tasks at first, when the chart keeps them itself.' },
+          { name: 'onTasksChange', type: '(tasks: GlassGanttTask[]) => void', description: 'Runs with all the tasks after one was moved or made longer. With it the bars can be taken.' },
+          { name: 'onTaskChange', type: '(task: GlassGanttTask, was: GlassGanttTask) => void', description: 'Runs with each task that is somewhere else now, also those that were pushed on: for your server.' },
+          { name: 'readOnly', type: 'boolean', default: 'false', description: 'Nothing can be moved.' },
+          { name: 'tone', type: 'GlassChartTone', default: "'blue'", description: 'The colour of the bars; a task may have its own.' },
+          { name: 'color', type: 'string', description: 'A colour of your own in place of `tone`.' },
+          { name: 'now', type: 'string', default: 'today', description: 'The day, or the time, the red line stands at.' },
+          { name: 'active', type: 'string | null', description: 'The task that is read. `defaultActive` for the first one, `onActiveChange` to know.' },
+          { name: 'labels', type: 'Partial<GlassGanttLabels>', description: 'The chart\'s own words in your language.' },
+          { name: 'locale', type: 'string', default: '<html lang>', description: 'The language of the days.' },
+          { name: 'empty', type: 'ReactNode', default: "'Nothing planned'", description: 'What is said when there are no tasks.' },
+          { name: 'className', type: 'string', description: 'On the whole: its width.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'It is one stop for Tab. The up and down arrow keys go from task to task, Home and End to the first and the last. Give it an `aria-label`.',
+          'Space lifts a task, the left and right arrow keys move it by a day, with Shift its end; Space lets it go and Escape puts it back. All of it is said to a screen reader, which has the plan as a table too.',
+          'A finger that rests on a bar takes it; one that goes on scrolls the page.',
+          'On a page that is read from right to left the days run to the left.',
+          'With reduced motion everything is where it goes at once. Without WebGL2 the glass is a plain ring.',
         ],
       },
     ],
@@ -21037,6 +21118,7 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'new', page: 'cookie-consent', text: 'Cookie Consent: asks once what may be kept, with yes and no of the same weight, and remembers the answer.' },
       { kind: 'new', page: 'theme-switcher', text: 'Theme Switcher: light, dark or as the system has it, as three signs or one button. It turns the page and remembers.' },
       { kind: 'new', page: 'story-viewer', text: 'Story Viewer: a row of people with rings, and their stories one after another over the whole screen.' },
+      { kind: 'new', page: 'gantt-chart', text: 'Gantt Chart: tasks as bars on their days. Take one, and what has to wait for it goes along.' },
     ],
   },
   {

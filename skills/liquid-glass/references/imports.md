@@ -208,3 +208,4 @@ Each row: the component, its file under `@/components/liquid-glass/`, and its pa
 | `GlassCookieConsent`, `useCookieConsent` | `glass-cookie-consent` | `categories`, `policy`, `onConsent`, `choice`, `storageKey`, `version`, `days` / `choice`, `ask`, `forget` |
 | `GlassThemeSwitcher`, `GlassThemeScript` | `glass-theme-switcher` | none needed; `compact`, `showLabel`, `variant`, `value`, `onValueChange`, `turn`, `target`; the script in the `<head>` |
 | `GlassStoryViewer` | `glass-story-viewer` | `people`, `onSeen`, `open`, `person`, `actions`, `duration`, `row` |
+| `GlassGanttChart` | `glass-gantt-chart` | `tasks` (`value`, `label`, `start`, `end`, `progress`, `after`, `milestone`), `onTasksChange`, `now` |

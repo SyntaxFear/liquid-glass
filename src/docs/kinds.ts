@@ -48,7 +48,7 @@ export const KINDS: { id: string; title: string; pages: string[] }[] = [
   {
     id: 'lists',
     title: 'Lists and figures',
-    pages: ['table', 'data-table', 'tree-table', 'filters', 'item', 'virtual-list', 'description-list', 'timeline', 'sortable-list', 'kanban', 'chart', 'sankey-chart', 'flow-diagram', 'org-chart', 'treemap', 'scatter-plot', 'radar-chart', 'funnel-chart', 'candlestick-chart', 'heatmap', 'stat', 'gauge', 'number-ticker', 'stopwatch', 'world-clock', 'analog-clock', 'flip-clock'],
+    pages: ['table', 'data-table', 'tree-table', 'filters', 'item', 'virtual-list', 'description-list', 'timeline', 'sortable-list', 'kanban', 'chart', 'sankey-chart', 'flow-diagram', 'org-chart', 'gantt-chart', 'treemap', 'scatter-plot', 'radar-chart', 'funnel-chart', 'candlestick-chart', 'heatmap', 'stat', 'gauge', 'number-ticker', 'stopwatch', 'world-clock', 'analog-clock', 'flip-clock'],
   },
   {
     id: 'content',
