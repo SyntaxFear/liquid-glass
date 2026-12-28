@@ -85,6 +85,7 @@ const TASKS: Record<string, string> = {
   calendar: 'Show a month where people choose the day of their visit, with the days we are closed turned off.',
   'date-picker': 'Add a due date to my task form that can be typed or picked, and cannot be in the past.',
   'date-range-picker': 'Add the dates of a stay to my booking form, arrival and departure, two nights at least.',
+  'month-picker': 'Let people choose the month of the invoice on my billing page, from March 2025 to this month.',
   'time-picker': 'Add a pick-up time to my order form, every half hour from 09:00 to 18:00.',
   'date-reel': 'Add wheels for a day and a time to my "Send later" sheet, in steps of 5 minutes, never in the past.',
   'duration-picker': 'Let people set how long their workout rest is, between 30 seconds and 5 minutes, in steps of 5 seconds.',

@@ -195,6 +195,7 @@ What the components share in looks, so that none of it is drawn twice:
 - `glass-masked-input.tsx` (shape): one GlassInputGroupInput that keeps its own text, as Phone Input's. What the browser changed is found by comparing with the text that was there and with where the caret was before (`stood`, the browser's own `beforeinput`: React's is another event); without it the text is taken for a whole new one, as a browser fills it in. What is left of the shape lies over the input, whose own words are unseen in it: the input is one line tall for that. A place left open is `_` everywhere, in the value too, or a parent that gives the value back would close it.
 - `keys` holds what was typed since the field was empty: whoever types `+1 (555`, or `2031` into `20##`, means the mask's own front and not its first places (`readKeys`). Any other edit forgets it.
 - `glass-mask.ts`: what a mask is, without React. `takeOut` and `putIn` never lose a character that was not meant; keep that.
+- `glass-month-picker.tsx` (settle): Date Picker's pane on Input's field, with Calendar's own pages of months and years (`CalendarChoices`, `CalendarPage`): change those there. The field is one button, since UI SDK's Date Input knows no date without a day. Two inputs out of sight: a hidden one is what the form gets, a date input on the first of the month is what the browser checks. The form is told only once the field holds the month, so that a parent that answers late is told of truly.
 
 ## Rules
 
