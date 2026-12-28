@@ -896,6 +896,7 @@ const ITEMS: RegistryItem[] = [
     entries: [liquid('glass-compare-slider.tsx')],
     dependencies: ['@ui-sdk/core'],
   },
+  { name: 'magnifier', title: 'GlassMagnifier', description: 'Magnify: a round lens of clear glass over a picture or small print, that shows what is under it larger.', entries: [liquid('glass-magnifier.tsx')] },
   {
     name: 'navbar',
     title: 'GlassNavbar',
@@ -18822,6 +18823,82 @@ const files = [
     ],
   },
   {
+    slug: 'magnifier',
+    group: 'components',
+    title: 'Magnifier',
+    name: 'GlassMagnifier',
+    description: 'A round lens of clear glass over a picture, that shows what is under it larger.',
+    verb: 'Magnify',
+    signature: 'The glass comes down clear and magnifies as it lands.',
+    hero: 'glass-magnifier-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'A picture with more in it than its place can show: a map, a fabric, a painting.',
+          'Small print that has to stay small.',
+          'When the whole has to stay in sight while a part is looked at.',
+        ],
+        avoid: [
+          'One picture, as large as the window: use Lightbox.',
+          'Two versions of one picture: use Compare Slider.',
+          'Text that everybody has to read: make it larger.',
+        ],
+      },
+      { type: 'install', item: 'magnifier' },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassMagnifier } from '@/components/liquid-glass/glass-magnifier'
+
+<GlassMagnifier className="aspect-[3/2]">
+  <img src="/map.jpg" alt="The old town, seen from above" />
+</GlassMagnifier>`,
+      },
+      {
+        type: 'p',
+        text: 'Point at it and the lens is there. A finger that rests on it, or goes to the side, brings the lens above itself. A tap puts it down, and another takes it away. The lens draws the picture from its file, so a file larger than its place is sharp in it. If you want to keep the page light, give the larger one as `detail`: it is fetched when the lens first comes.',
+      },
+      {
+        type: 'note',
+        text: 'A picture from another address has to allow that it is read (CORS) to be seen through glass. One that does not is shown larger in a plain round window. A `detail` from another address has to allow it too, or the lens shows the first picture.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-magnifier-print', title: 'Small print' },
+      {
+        type: 'p',
+        text: 'What is in it can be text, a table or a drawing, as long as it is only looked at: links and buttons in it take no press. `rest` is where the lens lies while nobody uses it.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'children', type: 'ReactNode', description: 'A picture, or anything else that is only looked at.' },
+          { name: 'zoom', type: 'number', default: '2', description: 'How many times larger, from 1 to 8.' },
+          { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: 'The lens: 96, 144 or 200 px across, and never more than most of the picture.' },
+          { name: 'rest', type: '{ x: number; y: number }', description: 'Where the lens lies while nobody uses it, in hundredths from the left and from the top. Without it there is no lens until it is wanted.' },
+          { name: 'detail', type: 'string', description: 'The address of a larger picture of the same shape, for the lens alone.' },
+          { name: 'live', type: 'boolean', default: 'false', description: 'What moves under the lens moves in it too: for a video. It is then drawn on every frame.' },
+          { name: 'label', type: 'string', default: "'Magnify'", description: 'What a screen reader calls the button that brings the lens.' },
+          { name: 'disabled', type: 'boolean', default: 'false', description: 'No lens comes. A disabled fieldset does the same.' },
+          { name: 'className', type: 'string', description: 'On the whole of it: its shape (`aspect-video`, `h-80`) and its corners (`rounded-3xl` by default).' },
+          { name: '…', type: 'div props', description: 'Every other native prop goes to the whole of it: `id`, `ref`, `style`, `data-*`…' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'The picture keeps its `alt`. Over it is one button, `aria-pressed` while the lens is put down.',
+          'With the keyboard Enter or Space puts the lens down, the arrows move it, with Shift four times as far, and Escape takes it away.',
+          'A finger up or down scrolls the page. Held first, it moves the lens every way.',
+          'With reduced motion the lens fades in and out and does not glide. Without WebGL2 it is a round window with a plain rim.',
+        ],
+      },
+    ],
+  },
+  {
     slug: 'sheet',
     group: 'components',
     title: 'Sheet',
@@ -22153,6 +22230,7 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'new', page: 'comment-thread', text: 'Comment Thread: comments and the answers to them, on lines that show who answers whom. An answer is written where it will stand, and nothing written is lost when sending fails.' },
       { kind: 'new', page: 'activity-feed', text: 'Activity Feed: who did what, under the days it was on. The same thing done by many is told once, and what is new waits behind a button while you read.' },
       { kind: 'new', page: 'leaderboard', text: 'Leaderboard: names in the order of their scores, with the first three on steps. A new score rolls in, and whoever is ahead moves past the others.' },
+      { kind: 'new', page: 'magnifier', text: 'Magnifier: a round lens of clear glass over a picture or small print, that shows what is under it larger. For a mouse, a finger and the keys.' },
     ],
   },
   {

@@ -219,3 +219,4 @@ Each row: the component, its file under `@/components/liquid-glass/`, and its pa
 | `GlassCommentThread` | `glass-comment-thread` | `comments` (`{ id, author, time, body, likes, liked, mine, removed, replies }`; `toCommentTree` makes them from a list with `parentId`), `onSend(text, to)`, `onLike`, `onEdit`, `onRemove`, `menu`, `avatar`, `maxDepth`, `lines`, `onLoadMore`, `labels` |
 | `GlassActivityFeed` | `glass-activity-feed` | `items` (`{ id, people: [{ name, src, href }], action, time, icon, tone, body, unread, group }`), `hold`, `groupByDay`, `size`, `onLoadMore`, `labels` |
 | `GlassLeaderboard` | `glass-leaderboard` | `items` (`{ id, name, score, src, description, change, me, href, onSelect }`), `podium`, `max`, `goodWhen`, `format`, `variant`, `size`, `labels` |
+| `GlassMagnifier` | `glass-magnifier` | `children`, `zoom`, `size`, `rest`, `detail`, `live`, `label`, `disabled` |

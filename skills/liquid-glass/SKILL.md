@@ -251,6 +251,7 @@ One need, one component. They never overlap.
 | Discuss | Comments with answers to each other, written, liked, changed and deleted in place | `GlassCommentThread` | `comment-thread` |
 | Recap | Who did what, by day, with many doing the same told once | `GlassActivityFeed` | `activity-feed` |
 | Outrun | Names ranked by their scores, moving past each other | `GlassLeaderboard` | `leaderboard` |
+| Magnify | a part of a picture, larger, under a lens | `GlassMagnifier` | `magnifier` |
 
 ### When two come close
 
