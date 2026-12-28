@@ -79,8 +79,8 @@ const BEND = 8
 
 const px = (v: number) => Math.round(v * 100) / 100
 
-/** All that is in a part. (Halves first, so that two of the largest numbers there are do not add up to no number.) */
-const sum = (node: GlassTreemapNode): number => (node.children?.length ? node.children.reduce((all, child) => all + sum(child), 0) : Math.max(0, real(node.value) || 0))
+/** All that is in a part. (More than the largest number there is would be no number.) */
+const sum = (node: GlassTreemapNode): number => (node.children?.length ? Math.min(Number.MAX_VALUE, node.children.reduce((all, child) => all + sum(child), 0)) : Math.max(0, real(node.value) || 0))
 
 /** Boxes for these weights, the largest first, each as near to a square as it goes: rows along the short side of what is left, a row for as long as its worst box gets better. */
 function squares(weights: number[], box: Box): Box[] {
@@ -160,21 +160,27 @@ export function GlassTreemap({
         times.set(path, nth + 1)
         return `${path} ${nth}`
       }
-      const groups = data.map((node) => ({ label: String(node.label ?? ''), named: !!node.children?.length, value: sum(node), id: id(`g ${node.label}`) }))
+      const groups = data.map((node) => ({ label: String(node.label ?? ''), named: !!node.children?.length, id: id(`g ${node.label}`) }))
       const tiles = data.flatMap((node, group): Tile[] => (node.children?.length ? node.children : [node]).map((one) => ({ label: String(one.label ?? ''), value: sum(one), group, id: id(`t ${grouped ? node.label : ''} ${one.label}`) })))
       return { tiles, groups: grouped ? groups : [] }
     }, [data]),
   )
   const some = tiles.some(({ value }) => value > 0)
-  const whole = useMemo(() => tiles.reduce((all, { value }) => all + value, 0), [tiles])
+  // What each is of all and of its group. (Counted in shares of the largest, so that no number is too large to add up.)
+  const shares = useMemo(() => {
+    const most = tiles.reduce((top, { value }) => Math.max(top, value), 0)
+    const parts = tiles.map(({ value }) => value / most)
+    const inGroup: number[] = []
+    tiles.forEach(({ group }, i) => (inGroup[group] = (inGroup[group] ?? 0) + parts[i]))
+    const all = parts.reduce((sum, part) => sum + part, 0)
+    return tiles.map(({ group }, i) => ({ part: parts[i], ofAll: parts[i] / all, ofGroup: parts[i] / inGroup[group] }))
+  }, [tiles])
   const inks = groups.length ? data.map(inkOf) : [inkOf({ tone }, 0)]
 
   const layout = useMemo(() => {
     if (!place || !some) return null
     const { width, font, rtl } = place
-    // (Shares of the largest, so that no number is too large to add up.)
-    const most = tiles.reduce((top, { value }) => Math.max(top, value), 0)
-    const weight = (list: number[]) => list.map((i) => tiles[i].value / most)
+    const weight = (list: number[]) => list.map((i) => shares[i].part)
     const sorted = (list: number[]) => list.filter((i) => tiles[i].value > 0).sort((a, b) => tiles[b].value - tiles[a].value || a - b)
     const boxes: (Box | undefined)[] = tiles.map(() => undefined)
     const heads: { group: number; box: Box }[] = []
@@ -220,7 +226,7 @@ export function GlassTreemap({
       // (A name with more lines than there are, or a word that is too long, is cut at its end.)
       if (needs > down && across < WORDS.least) return []
       const rows = needs > down ? (needs === Infinity ? 1 : down) : needs
-      return { i, rows, number: rows < down && wide(say(tiles[i].value)) <= across }
+      return { i, rows, cut: needs > down, number: rows < down && wide(say(tiles[i].value)) <= across }
     })
 
     const goal: Tracks = {}
@@ -233,7 +239,7 @@ export function GlassTreemap({
     order.forEach((i) => track(tiles[i].id, boxes[i] as Box))
     heads.forEach(({ group, box }) => track(groups[group].id, box))
     return { width, rtl, order, heads, named, goal, born }
-  }, [place, some, tiles, groups, height, say])
+  }, [place, some, tiles, groups, shares, height, say])
 
   const stops = useMemo(() => layout?.order ?? tiles.flatMap(({ value }, i) => (value > 0 ? i : [])), [layout, tiles])
   const drawn = useMemo(() => {
@@ -282,11 +288,11 @@ export function GlassTreemap({
   const cells = useSame(
     useMemo(
       () =>
-        tiles.map(({ value, group }) => {
+        tiles.map(({ value, group }, i) => {
           const part = groups[group]
-          return [...(groups.length ? [part.named ? part.label : ''] : []), say(value), percent(value / whole), ...(groups.length ? [part.named ? percent(value / part.value) : ''] : [])]
+          return [...(groups.length ? [part.named ? part.label : ''] : []), say(value), percent(shares[i].ofAll), ...(groups.length ? [part.named ? percent(shares[i].ofGroup) : ''] : [])]
         }),
-      [tiles, groups, whole, say, percent],
+      [tiles, groups, shares, say, percent],
     ),
   )
   // (The same lists as long as they say the same: a table of thousands is not to be written again at every step.)
@@ -341,10 +347,11 @@ export function GlassTreemap({
                   </span>
                 </p>
               ))}
-              {layout.named.map(({ i, rows, number }) => (
+              {layout.named.map(({ i, rows, cut, number }) => (
                 <div key={tiles[i].id} data-at={tiles[i].id} className="absolute top-0 left-0 overflow-hidden">
                   <div className="px-2 py-1.5">
-                    <p dir="auto" className="line-clamp-(--rows) font-medium rtl:text-right" style={{ '--rows': rows } as object}>
+                    {/* (On one line it is cut within a word, or of `4 Winterreifen` there would be the 4. What is cut stands at its beginning, whichever way the page goes.) */}
+                    <p dir="auto" className={`font-medium ${rows > 1 ? 'line-clamp-(--rows)' : 'truncate'} ${cut ? '' : 'rtl:text-right'}`} style={{ '--rows': rows } as object}>
                       {tiles[i].label}
                     </p>
                     {number && <p className={`whitespace-nowrap tabular-nums ${QUIET}`}><bdi>{say(tiles[i].value)}</bdi></p>}
@@ -383,8 +390,8 @@ export function GlassTreemap({
                   </p>
                 )}
                 <Value value={tile.value} text={say(tile.value)} least={0} />
-                <Value name={ofAllLabel} value={tile.value / whole} text={percent(tile.value / whole)} least={0} />
-                {part && <Value name={ofGroupLabel} value={tile.value / part.value} text={percent(tile.value / part.value)} least={0} />}
+                <Value name={ofAllLabel} value={shares[read].ofAll} text={percent(shares[read].ofAll)} least={0} />
+                {part && <Value name={ofGroupLabel} value={shares[read].ofGroup} text={percent(shares[read].ofGroup)} least={0} />}
               </ReadingGlass>
             )}
           </>
