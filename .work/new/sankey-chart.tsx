@@ -66,3 +66,20 @@ export const Read = () => (
     <GlassSankeyChart data={data} aria-label="B" active={2} height={220} />
   </div>
 )
+/** Four columns, for a phone. */
+export const Narrow = () => (
+  <GlassSankeyChart
+    aria-label="Budget"
+    format={{ style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }}
+    data={[
+      { from: 'Salary', to: 'Budget', value: 3200 },
+      { from: 'Garden flat', to: 'Budget', value: 900 },
+      { from: 'Budget', to: 'Home', value: 1750 },
+      { from: 'Budget', to: 'Food', value: 780 },
+      { from: 'Budget', to: 'Market', value: 420 },
+      { from: 'Home', to: 'Rent and all that', value: 1300 },
+      { from: 'Food', to: 'Restaurants', value: 450 },
+      { from: 'Market', to: 'Fruit and flowers', value: 300 },
+    ]}
+  />
+)

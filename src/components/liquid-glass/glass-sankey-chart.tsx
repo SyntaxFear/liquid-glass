@@ -404,12 +404,14 @@ export function GlassSankeyChart({
       const order = bars.flatMap((bar, k) => (bar.c === c ? k : [])).sort((a, b) => bars[b].h - bars[a].h || a - b)
       for (const k of order) {
         const y = heights[k]
-        if (limitOf(k, numbers, heights) >= 20 && spots.every((spot) => Math.abs(spot.y - y) >= NAME.line - 0.5)) spots.push({ y, k })
+        if (limitOf(k, numbers, heights) >= Math.min(text[k].name, 40) && spots.every((spot) => Math.abs(spot.y - y) >= NAME.line - 0.5)) spots.push({ y, k })
       }
       for (const { y, k } of spots) {
         const most = limitOf(k, numbers, heights)
+        // (Two lines reach further up and down, to where a name that comes towards it may stand.)
+        const meets = c >= n - 2 && bars.some((bar, j) => bar.c !== c && bar.c >= n - 2 && Math.abs(heights[j] - y) < 1.5 * NAME.line && most + long(j, numbers) + NAME.apart > free)
         // (A name that is too long goes on in a second line, if there is room over it and under it and no word is torn.)
-        const two = text[k].name > most && shown[bars[k].one].split(/\s+/).every((word) => wideOf(word, false) <= most) && y >= NAME.line && y <= height - NAME.line && spots.every((spot) => spot.k === k || Math.abs(spot.y - y) >= 2 * NAME.line - 2)
+        const two = text[k].name > most && shown[bars[k].one].split(/\s+/).every((word) => wideOf(word, false) <= most) && y >= NAME.line && y <= height - NAME.line && spots.every((spot) => spot.k === k || Math.abs(spot.y - y) >= 2 * NAME.line - 2) && !meets
         const { one, x } = bars[k]
         const before = c === n - 1
         const right = before === rtl
