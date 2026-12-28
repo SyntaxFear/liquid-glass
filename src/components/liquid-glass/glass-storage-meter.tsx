@@ -9,10 +9,11 @@
 //   />
 //   <GlassStorageMeter label="Seats" max={40} data={plans} format={(seats) => `${seats} seats`} />
 //
-// Values are bytes unless `format` says otherwise. The bar is Progress', the colours are Chart's six, and a piece keeps
-// its own while others go and come; what comes after the sixth is put together as "Other", in grey. Its names and sizes stand under it, and the room that is left
-// after them. Each piece runs to its new length on Progress' spring. What is there can be seen, however small it is
-// beside the rest; more than there is room for fills the bar, and is still written as it is.
+// Values are bytes unless `format` says otherwise. The bar is Progress', the colours are Chart's six, and a piece
+// keeps its own while others go and come; what comes after the sixth is put together as "Other", in grey. Its names
+// and sizes stand under it, and the room that is left after them. Each piece runs to its new length on Progress'
+// spring. What is there can be seen, however small it is beside the rest; more than there is room for fills the bar,
+// and is still written as it is.
 // For parts of a whole that has no limit take GlassDonutChart, for a single reading GlassGauge or GlassBattery.
 //
 // UI SDK's Meter says how full it is; the bar and its glass are the kit's, on the renderer of the controls
@@ -83,7 +84,7 @@ type Raw = Omit<Part, 'ink'> & { ink?: Ink }
 
 /** What is drawn and named: the first six (and every one with a colour of its own), then the rest as one. */
 function partsOf(data: readonly GlassStorageMeterItem[], restLabel: string): Raw[] {
-  const real = (value: number) => (value > 0 ? value : 0)
+  const real = (value: number) => (value > 0 && Number.isFinite(value) ? value : 0)
   const own = ({ tone, color }: GlassStorageMeterItem) => !!(tone || color)
   let plain = 0
   const seen = new Map<string, number>()
@@ -288,17 +289,19 @@ export function GlassStorageMeter({
   const whole = Math.max(max, used)
   const thick = HEIGHTS[size]
   const words = none ? emptyLabel : valueLabel(say(used), say(max))
+  // (The counter keeps to one line. Where the figure is wider than the bar, it stands there in words that wrap.)
+  const tight = width > 0 && words.length * 7 > width - 8
   const props: BarProps = { parts: all, shares: all.map(({ value }) => (none ? 0 : value / whole)), width, thick }
 
   return (
     <div className={`flex min-w-0 flex-col gap-2 ${ownWidth(className) ? '' : 'w-full'} ${noWider(className, 'max-w-[min(100%,28rem)]')} ${noContent(className, '[--glass-own:28rem]')} ${INK} ${className}`} {...rest}>
       <Meter value={none ? 0 : Math.min(used, max)} min={0} max={none ? 100 : max} getValueLabel={() => words} aria-label={ariaLabel} aria-labelledby={labelledBy} className="flex flex-col gap-2">
         {((label != null && label !== '') || showValue) && (
-          <span className="flex items-start justify-between gap-3 px-1 text-[13px] leading-5 font-medium">
-            {label != null && label !== '' ? <MeterLabel className="min-w-0 wrap-anywhere">{label}</MeterLabel> : <span />}
+          <span className="flex flex-wrap items-start justify-between gap-x-3 px-1 text-[13px] leading-5 font-medium">
+            {label != null && label !== '' ? <MeterLabel className="min-w-[min(100%,5rem)] flex-1 wrap-anywhere">{label}</MeterLabel> : <span />}
             {showValue && (
-              <span aria-hidden className={`shrink-0 text-end tabular-nums ${QUIET}`}>
-                {none ? words : <GlassCounter value={used} text={words} follow />}
+              <span aria-hidden className={`max-w-full text-end wrap-anywhere tabular-nums ${QUIET}`}>
+                {none || tight ? words : <GlassCounter value={used} text={words} follow />}
               </span>
             )}
           </span>

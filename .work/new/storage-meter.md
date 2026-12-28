@@ -19,7 +19,7 @@ What a disk is full of. Progress has one length and no names; a Donut Chart has 
 | the role, the name, the value | UI SDK's `Meter`, `MeterLabel` |
 
 Glass: the tube alone. Nothing is pressed, so there is no hover, press or focus.
-Open, and decided: more than six pieces without a colour of their own become six and "Other", since a seventh colour would be one of the six again (Chart's rule). Every piece that is something is at least 3 px. The room that is left is in the legend with the colour of the track. Too much fills the bar, and the figures say so. A piece that is taken out of `data` runs together before it goes; one that comes grows. A piece keeps its colour for as long as it is there; a new one takes the first that is free. The bar runs from the left in every language, as Progress does. Phone: the names wrap. Reduced motion: at once. No WebGL2: the same bar in CSS.
+Open, and decided: more than six pieces without a colour of their own become six and "Other", since a seventh colour would be one of the six again (Chart's rule). Every piece that is something is at least 3 px. The room that is left is in the legend with the colour of the track. Too much fills the bar, and the figures say so. A piece that is taken out of `data` runs together before it goes; one that comes grows. A piece keeps its colour for as long as it is there; a new one takes the first that is free. The bar runs from the left in every language, as Progress does. Phone: the names wrap. In a very narrow place the figure goes under the name, and into two lines. Reduced motion: at once. No WebGL2: the same bar in CSS.
 ## page
 ```ts
 {
@@ -133,10 +133,10 @@ export { GlassStorageMeter, type GlassStorageMeterItem, type GlassStorageMeterPr
 ## shared
 Nothing changed. Its names look as Chart's legend does (`Sample`, which is not exported): were it, two lines here could go.
 ## edges
-- The value: nothing, too much, less than nothing, no number, no room at all; one byte of a hundred gigabytes; forty quick changes of `data`.
+- The value: nothing, too much, less than nothing, no number, one without an end, no room at all; one byte of a hundred gigabytes; forty quick changes of `data`.
 - Data: none, twelve, forty, one name twice, colours of your own, very long names, another language.
 - In a form, pointer, keyboard, open and close: nothing here is touched.
-- Where it stands: by machine in nine places; 320 px, `w-40`, `w-fit`, on a card.
+- Where it stands: by machine in nine places; 320, 90 and 60 px, `w-40`, `w-fit`, on a card.
 - Glass and theme: light, dark, on a card over colour; how much of the tube is coloured counted on the picture.
 - Motion: a piece that goes and one that comes, measured on the way; it rests; reduced is there at once.
 - React and the server: by machine.
