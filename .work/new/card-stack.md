@@ -116,7 +116,7 @@ Open, and decided: dragged to either side it goes ON, for a pile is gone through
 ```
 ## item
 ```ts
-{ name: 'card-stack', title: 'GlassCardStack', description: 'Card Stack: cards in a pile, one on top of the other, flicked away to either side by hand, by buttons or by the arrow keys.', entries: [liquid('glass-card-stack.tsx')], dependencies: ['@ui-sdk/core'] },
+{ name: 'card-stack', title: 'GlassCardStack', description: 'Flick: cards in a pile, one on top of the other, flicked away to either side by hand, by buttons or by the arrow keys.', entries: [liquid('glass-card-stack.tsx')], dependencies: ['@ui-sdk/core'] },
 ```
 ## change
 ```ts
@@ -127,19 +127,19 @@ Show today's tips as a pile of cards that people flick through.
 ## also
 swipe cards|swipeable cards|card deck|pile of cards|stacked cards|flashcards
 ## skill
-| Card Stack | things read one at a time, flicked away | `GlassCardStack` | `card-stack` |
+| Flick | things read one at a time, flicked away | `GlassCardStack` | `card-stack` |
 ## imports
 | `GlassCardStack` | `glass-card-stack` | `value`, `defaultValue`, `onValueChange`, `loop`, `variant`, `controls`, `cardClassName` |
 ## agents
-- `glass-card-stack.tsx` (card-stack): its pile is Toast's, its hand Item's, its band Sortable's: change them there first. The card on top is kept by its key; a list that changes is no `onValueChange`. Only three cards and those on their way out are in the page. The styles `translate`, `scale`, `opacity` and `z-index` of a card are written by its `paint`, never by a class. It is drawn past its place by padding with a negative margin and `overflow-x: clip`, so the page gets no wider.
+- `glass-card-stack.tsx` (flick): its pile is Toast's, its hand Item's, its band Sortable's: change them there first. The card on top is kept by its key; a list that changes is no `onValueChange`. Only three cards and those on their way out are in the page. The styles `translate`, `scale`, `opacity` and `z-index` of a card are written by its `paint`, never by a class. It is drawn past its place by padding with a negative margin and `overflow-x: clip`, so the page gets no wider.
 ## index
 export { GlassCardStack, type GlassCardStackProps } from './glass-card-stack'
 ## shared
 none
 ## edges
 - Pointer: dragged to both sides, slowly and not far, a flick, up and down, past the end, Escape in the middle, taken away while held, the click that ends a drag, Enter right after one: tested. A finger, also right to left, and the page that scrolls under it (the browser's own pointercancel).
-- Keyboard: arrows, Home, End, at both ends, right to left, in a field (left to it), without the buttons; the focus goes along to the card that comes and stays on a button that is off.
-- Values: past both ends, a fraction, NaN; a parent that refuses and one that is 80 ms late.
+- Keyboard: arrows, Home, End, at both ends, right to left, in a field (left to it), without the buttons; the focus goes along to the card that comes, also when the one it was in is taken out (from the last one to the whole), and stays on a button that is off.
+- Values: past both ends, a fraction, NaN; a parent that refuses and one that is 80 ms late: a drag, five quick keys, four quick clicks, two back, refused and asked again.
 - Data: none, one, two, three, five, a thousand; round and not; one more before, one taken away on top, all taken, and back; long words, a long text and Arabic.
 - In a form: its buttons send nothing, text in a field can be marked.
 - Where it stands: the nine places and eight looks of `edges.cjs`; a dialog (Escape gives up the drag first); a light panel at 500 and 320 px, measured on every frame; a phone.
@@ -147,7 +147,7 @@ none
 - Motion: three on and one back in a breath, with glass and without, reduced motion (nothing travels).
 - React and the server: `edges.cjs`; id, style, data and class arrive.
 ## results
-CHECK PASS, CONSISTENT, HOOKS PASS, tsc clean. scenes: ALL PASS (60 lines). edges: ALL PASS. shoot: ALL PASS for the three demos, pictures looked at, also with a card on its way in both themes.
+CHECK PASS, CONSISTENT, HOOKS PASS, tsc clean. scenes: ALL PASS (70 lines). edges: ALL PASS. shoot: ALL PASS for the three demos, pictures looked at, also with a card on its way in both themes.
 Failed first and then repaired: no drag began at all, for the pile's own "no drag" for a drawer counted as its content's; white cards on each other were one white block before the glass is drawn; the caption of a picture was too pale.
 Broken on purpose, and caught: the focus that goes along, Escape in a drag, the room beside the pile, Enter after a drag.
 Broken on purpose, and not caught: the guard on the click that ends a drag. Chromium already gives that click to the pile and not to the button under it; the guard stays for browsers that do not.
