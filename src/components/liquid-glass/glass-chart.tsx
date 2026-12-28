@@ -791,7 +791,7 @@ export const Sample = ({ ink, dash, line }: { ink: Ink; dash?: string; line: boo
       <path d="M1.5 4h19" fill="none" stroke={INK} strokeWidth={2} strokeLinecap="round" strokeDasharray={dash} />
     </svg>
   ) : (
-    <span aria-hidden style={ink.style} className={`me-2 size-2.5 shrink-0 rounded-[3px] bg-(--glass-chart-ink) ${ink.className}`} />
+    <span aria-hidden style={ink.style} className={`me-2 size-2.5 shrink-0 rounded-[3px] bg-(--glass-chart-ink) forced-color-adjust-none ${ink.className}`} />
   )
 
 /** One value on the pane: a number alone, or after whose it is. */
