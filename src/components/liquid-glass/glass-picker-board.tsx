@@ -35,7 +35,7 @@ export type GlassPickerBoardProps<T> = {
   draw: (one: T) => ReactNode
   /** The font of the pictures, where they are letters of one. */
   font?: string
-  /** The key of the one that is chosen, where one is. */
+  /** The key of the one that is chosen, where one is. It is marked, and in sight at first. */
   chosen?: string | null
   labels: { search: string; kinds: string; hint: string; empty: string; open: string; found: (count: number) => string }
   /** A button beside the search. */
@@ -66,10 +66,12 @@ export function rankOf(asked: string[], words: string[], names: number) {
 const ACROSS = 8
 const CELL = 36
 const HEAD = 32
-/** Seven rows, before it is known how tall it is. */
+/** Seven rows, before it is known how tall it is. Fewer pictures than fill them make a lower board, of three rows at least. */
 const TALL = 7 * CELL
 /** Rows over and under the ones in sight, so that a quick turn of the wheel meets no gap. */
 const SPARE = 4
+/** As many kinds stand beside one another; more of them are a row that scrolls sideways. */
+const KINDS = 9
 
 type Row<T> = { top: number; tall: number; head?: string; list: T[] }
 
@@ -115,7 +117,7 @@ function LineOf<T>({ id, index, row, at, title, keyOf, nameOf, draw, font, chose
             data-glass-highlight={i === at ? '' : undefined}
             data-glass-pick=""
             data-cell={`${index} ${i}`}
-            className="grid size-9 cursor-pointer place-items-center rounded-[14px] select-none aria-selected:bg-current/10 [&>span]:transition-[scale] [&>span]:duration-150 motion-safe:active:[&>span]:scale-[0.97] motion-safe:aria-selected:not-active:[&>span]:scale-115"
+            className={`grid size-9 cursor-pointer place-items-center rounded-[14px] select-none ${keyOf(one) === chosen ? 'bg-current/15' : 'aria-selected:bg-current/10'} [&>span]:transition-[scale] [&>span]:duration-150 motion-safe:active:[&>span]:scale-[0.97] motion-safe:aria-selected:not-active:[&>span]:scale-115`}
           >
             <span aria-hidden>{draw(one)}</span>
           </div>
@@ -141,7 +143,10 @@ export function GlassPickerBoard<T>({ groups, find, onPick, keyOf, nameOf, draw,
   useRoving(tabs, 'button')
 
   const searching = query.trim() !== ''
-  const { rows, starts, tall } = useMemo(() => rowsOf(searching ? [{ id: null, list: find(query) }] : groups), [groups, find, query, searching])
+  // (One kind alone needs no heading and no row of kinds.)
+  const kinds = groups.length > 1
+  const everything = useMemo(() => rowsOf(groups.map(({ id, list }) => ({ id: kinds ? id : null, list }))), [groups, kinds])
+  const { rows, starts, tall } = useMemo(() => (searching ? rowsOf([{ id: null, list: find(query) }]) : everything), [everything, find, query, searching])
   const count = searching ? rows.reduce((sum, row) => sum + row.list.length, 0) : 0
 
   const look = useCallback(() => {
@@ -169,6 +174,23 @@ export function GlassPickerBoard<T>({ groups, find, onPick, keyOf, nameOf, draw,
   const from = Math.max(0, at.row - SPARE)
   let to = at.row
   while (to < rows.length && rows[to].top < (rows[at.row]?.top ?? 0) + view + CELL * SPARE) to++
+
+  /** The row and the place of the one that is chosen. */
+  const held = () => {
+    for (const [row, { list }] of rows.entries()) {
+      const at = list.findIndex((one) => keyOf(one) === chosen)
+      if (at >= 0) return { row, at }
+    }
+  }
+  useLayoutEffect(() => {
+    const el = grid.current
+    const place = chosen == null ? undefined : held()
+    if (!el || !place) return
+    const { top } = rows[place.row]
+    if (top + CELL > el.clientHeight) el.scrollTop = top - (el.clientHeight - CELL) / 2
+    look()
+    // (As it opens, and never while somebody looks around.)
+  }, [])
 
   // A press on a kind goes there at once: past a thousand emoji there is nothing to see on the way.
   const goal = useRef<string | null>(null)
@@ -238,7 +260,10 @@ export function GlassPickerBoard<T>({ groups, find, onPick, keyOf, nameOf, draw,
       if (row !== now.row) move(row, by > 0 ? 0 : rows[row].list.length - 1)
     }
     const below = (by: number) => {
-      if (!now) return by > 0 && move(start, 0)
+      if (!now) {
+        const from = (!searching && held()) || { row: start, at: 0 }
+        return by > 0 && move(from.row, from.at)
+      }
       const row = step(now.row, by)
       if (row === now.row && by === -1) return setActive(null)
       move(row, Math.min(now.at, rows[row].list.length - 1))
@@ -286,6 +311,34 @@ export function GlassPickerBoard<T>({ groups, find, onPick, keyOf, nameOf, draw,
     disc.current.style.transition = `opacity .15s ease-out, ${matchMedia('(prefers-reduced-motion: reduce)').matches ? 'translate 0s' : now < was.until ? 'translate .15s cubic-bezier(0.23,1,0.32,1)' : `translate .6s ${glide((to - was.at) * 32)}`}`
     under.current = { at: to, until: now + 600 }
   }, [current])
+  const strip = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const [box, one] = [strip.current, tabs.current?.querySelector('[aria-current]')].map((el) => el?.getBoundingClientRect())
+    if (strip.current && box && one) strip.current.scrollLeft += one.left + one.width / 2 - box.left - box.width / 2
+  }, [current])
+  const row = (
+    <div ref={tabs} role="group" aria-label={labels.kinds} className={`relative isolate flex gap-1 ${groups.length > KINDS ? 'w-max' : ''}`}>
+      <span ref={disc} aria-hidden className={`absolute start-0 top-0 -z-1 size-7 rounded-full bg-current/10 transition-opacity duration-150 ${current < 0 ? 'opacity-0' : ''} translate-x-[calc(var(--glass-kind)*2rem)] rtl:translate-x-[calc(var(--glass-kind)*-2rem)]`} style={{ '--glass-kind': Math.max(0, current) } as CSSProperties} />
+      {groups.map((group, i) => (
+        <GlassSoftButton
+          key={group.id}
+          size="sm"
+          variant="bare"
+          iconOnly
+          aria-label={group.label}
+          aria-current={i === current || undefined}
+          onClick={() => {
+            goal.current = group.id
+            if (searching) search('')
+            else go()
+          }}
+          className="aria-[current]:opacity-100 [&_svg]:size-4!"
+        >
+          {group.icon}
+        </GlassSoftButton>
+      ))}
+    </div>
+  )
   return (
     <div data-glass-list="" className="flex min-h-0 flex-1 flex-col gap-2">
       <div data-glass-part="" className={`flex h-10 shrink-0 items-center gap-2 ${TURN[0]}`}>
@@ -339,6 +392,7 @@ export function GlassPickerBoard<T>({ groups, find, onPick, keyOf, nameOf, draw,
           if (one) onPick(one)
         }}
         data-glass-part=""
+        style={everything.tall < TALL ? { height: Math.max(3 * CELL, everything.tall) } : undefined}
         className={`relative -me-[11px] h-63 min-h-9 shrink grow overflow-x-hidden overflow-y-auto overscroll-contain text-[24px] leading-none outline-none ${NO_BARS} ${TURN[1]}`}
       >
         <div style={{ height: tall }}>
@@ -346,7 +400,7 @@ export function GlassPickerBoard<T>({ groups, find, onPick, keyOf, nameOf, draw,
             <Line key={from + i} id={id} index={from + i} row={row} at={active?.row === from + i ? active.at : -1} title={row.head && groups.find((group) => group.id === row.head)?.label} {...{ keyOf, nameOf, draw, font, chosen }} />
           ))}
         </div>
-        {searching && !count && <GlassEmptyState size="sm" kind="search" role={undefined} title={labels.empty} className="absolute inset-0" />}
+        {!rows.length && <GlassEmptyState size="sm" kind="search" role={undefined} title={labels.empty} className="absolute inset-0" />}
       </div>
       <GlassScrollBar />
       <span role="status" className="sr-only">
@@ -369,27 +423,7 @@ export function GlassPickerBoard<T>({ groups, find, onPick, keyOf, nameOf, draw,
             <span className={QUIET_ON_GLASS}>{labels.hint}</span>
           )}
         </div>
-        <div ref={tabs} role="group" aria-label={labels.kinds} className="relative isolate flex gap-1">
-          <span ref={disc} aria-hidden className={`absolute start-0 top-0 -z-1 size-7 rounded-full bg-current/10 transition-opacity duration-150 ${current < 0 ? 'opacity-0' : ''} translate-x-[calc(var(--glass-kind)*2rem)] rtl:translate-x-[calc(var(--glass-kind)*-2rem)]`} style={{ '--glass-kind': Math.max(0, current) } as CSSProperties} />
-          {groups.map((group, i) => (
-            <GlassSoftButton
-              key={group.id}
-              size="sm"
-              variant="bare"
-              iconOnly
-              aria-label={group.label}
-              aria-current={i === current || undefined}
-              onClick={() => {
-                goal.current = group.id
-                if (searching) search('')
-                else go()
-              }}
-              className="aria-[current]:opacity-100 [&_svg]:size-4!"
-            >
-              {group.icon}
-            </GlassSoftButton>
-          ))}
-        </div>
+        {kinds && (groups.length > KINDS ? <div ref={strip} className={`-ms-1 -me-3 -my-1 overflow-x-auto overscroll-x-contain p-1 pe-3 ${NO_BARS}`}>{row}</div> : row)}
       </div>
     </div>
   )
