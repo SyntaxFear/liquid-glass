@@ -1,4 +1,9 @@
-# Testimonial, judge-6: 93. Back for one repair.
+# Testimonial, judge-6, second time: 100. Passed. No A, no B.
+Commit 2cc3eb0e. The old A1 is repaired: what is at the end goes under the name as soon as both have no room in one line. Tried at 180, 220, 260 and 320 px with a long name of two words, a name of two letters and one word of 22 letters: a word is broken only where it is wider than all of its line. Diff read.
+Run: scenes, edges, shoot (both demos), check, consistent: all pass.
+
+---
+# The first time: 93. Back for one repair.
 Commit d350c302. Parts 20, surface 20, sizes 8 of 15 (A1), colours 15, hover, press and focus 10, motion 15, demos 5.
 
 ## A
