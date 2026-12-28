@@ -109,7 +109,7 @@ export type GlassStoryViewerProps = {
   onPersonChange?: (id: string) => void
   /** Runs once for each story, when it is shown. */
   onSeen?: (story: GlassStory, person: GlassStoryPerson) => void
-  /** How long a picture stays, in seconds. Default 5. */
+  /** How long a picture stays, in seconds; `Infinity`: until one goes on. Default 5. */
   duration?: number
   /** At the foot of the picture: a field for a reply, a button. Or a function that is given whose story it is, and which. */
   actions?: ReactNode | ((person: GlassStoryPerson, story: GlassStory) => ReactNode)
@@ -155,6 +155,8 @@ const GAP = 16
 const LATE = 400
 
 const ROOT = '[data-glass-story-viewer]'
+/** The field somebody writes in. */
+const WRITES = 'input:focus, textarea:focus, select:focus, [contenteditable]:focus'
 const DISC = 'not-data-[glass-ready]:border-white/20! not-data-[glass-ready]:bg-black/45! not-data-[glass-ready]:text-white!'
 /** Words over a picture have a frost of their own. (White on it is 6.9:1 over a white picture.) */
 const PILL = 'bg-black/65 text-white backdrop-blur-md'
@@ -163,8 +165,13 @@ const CARD =
   '[@media(min-width:40rem)_and_(min-height:30rem)]:h-[min(100dvh-3rem,44rem)] [@media(min-width:40rem)_and_(min-height:30rem)]:w-auto [@media(min-width:40rem)_and_(min-height:30rem)]:aspect-9/16'
 
 const idOf = (story: GlassStory) => story.id ?? story.src
+/** For React: not its number, which is another once an earlier one is taken off; the same picture twice is told apart. */
+const nameOf = (stories: GlassStory[], at: number) => `${idOf(stories[at])} ${stories.slice(0, at).filter((one) => idOf(one) === idOf(stories[at])).length}`
 const keyOf = (person: GlassStoryPerson, story: GlassStory) => JSON.stringify([person.id, idOf(story)])
-const seconds = (value: number | undefined) => (value !== undefined && value > 0 && value < Infinity ? value : undefined)
+/** How long a picture stays: `Infinity` is until one goes on. */
+const stays = (value: number | undefined) => (value !== undefined && value > 0 ? value : undefined)
+/** How long a film is, where it knows. */
+const seconds = (value: number) => (value > 0 && value < Infinity ? value : undefined)
 
 // ── The ring ────────────────────────────────────────────────────────────────
 
@@ -328,7 +335,7 @@ type PartProps = Omit<SceneProps, 'story' | 'first' | 'onReady' | 'onMoves'> & {
 function Part({ person, at, round, duration, open, front, runs, onEnd, onLook, ...rest }: PartProps) {
   const { stories } = person
   const story = stories[at]
-  const key = `${idOf(story)} ${at} ${round}`
+  const key = `${nameOf(stories, at)} ${round}`
   // The one before stays under the one that comes, until that is there.
   const [layers, setLayers] = useState([{ key, story }])
   const top = layers[layers.length - 1]
@@ -364,13 +371,13 @@ function Part({ person, at, round, duration, open, front, runs, onEnd, onLook, .
       </div>
       <div className="pointer-events-none absolute inset-x-3 top-[max(0.75rem,env(safe-area-inset-top))] transition-opacity duration-200 group-data-[quiet]/stories:opacity-0">
         <div aria-hidden className={`flex h-[3px] drop-shadow-[0_0_1px_rgb(0_0_0/0.7)] ${stories.length > 24 ? 'gap-px' : 'gap-1'}`}>
-          {stories.map((one, i) => (
-            <span key={`${idOf(one)} ${i}`} className="relative min-w-0 flex-1 overflow-clip rounded-full bg-white/40 forced-colors:outline-1 forced-colors:outline-solid">
+          {stories.map((_, i) => (
+            <span key={nameOf(stories, i)} className="relative min-w-0 flex-1 overflow-clip rounded-full bg-neutral-500/80 forced-colors:outline-1 forced-colors:outline-solid">
               {i < at ? (
                 // kit-ok: a line over a picture, white in both themes
                 <span className="absolute inset-0 bg-white forced-colors:bg-[Highlight]" />
               ) : (
-                i === at && front && open && <Clock key={key} ms={(long ?? seconds(story.duration) ?? duration) * 1000} runs={goes && (!long || moves)} film={long ? film : null} onEnd={() => !long && onEnd()} />
+                i === at && front && open && <Clock key={key} ms={(long ?? stays(story.duration) ?? stays(duration) ?? STAYS) * 1000} runs={goes && (!long || moves)} film={long ? film : null} onEnd={() => !long && onEnd()} />
               )}
             </span>
           ))}
@@ -395,6 +402,9 @@ function Part({ person, at, round, duration, open, front, runs, onEnd, onLook, .
 
 // ── The viewer ──────────────────────────────────────────────────────────────
 
+/** Which of somebody's stories: its number, and its own id, for the numbers change. */
+type Place = { at: number; id: string }
+
 type ViewerProps = {
   people: GlassStoryPerson[]
   index: number
@@ -418,14 +428,23 @@ function Viewer({ people, index, setPerson, seen, onShown, open, away, buttonOf,
   const controls = useRef<HTMLDivElement>(null)
   const foot = useRef<HTMLDivElement>(null)
   const person = people[index]
+  const focusPane = () => root.current?.closest<HTMLElement>('[role=dialog]')?.focus({ preventScroll: true })
 
   // ── Where each of them is ──
   // It begins with the first story that was not seen when this was opened, and is kept once somebody was there.
-  const [places, setPlaces] = useState<Record<string, number>>({})
-  const [starts] = useState(() => new Map<string, number>())
+  const [places, setPlaces] = useState<Record<string, Place>>({})
+  const [starts] = useState(() => new Map<string, Place>())
   const placeOf = (one: GlassStoryPerson) => {
-    if (!starts.has(one.id)) starts.set(one.id, Math.max(0, one.stories.findIndex((story) => !seen(one, story))))
-    return clamp(places[one.id] ?? starts.get(one.id)!, 0, one.stories.length - 1)
+    const { stories } = one
+    if (!starts.has(one.id)) {
+      const at = Math.max(0, stories.findIndex((story) => !seen(one, story)))
+      starts.set(one.id, { at, id: idOf(stories[at]) })
+    }
+    const { at, id } = places[one.id] ?? starts.get(one.id)!
+    if (stories[at] && idOf(stories[at]) === id) return at
+    // (An earlier one was taken off meanwhile, or this one: then it is the one in its place.)
+    const found = stories.findIndex((story) => idOf(story) === id)
+    return found < 0 ? clamp(at, 0, stories.length - 1) : found
   }
   const at = placeOf(person)
   const story = person.stories[at]
@@ -434,7 +453,7 @@ function Viewer({ people, index, setPerson, seen, onShown, open, away, buttonOf,
   const [last, setLast] = useState({ id: person.id, index, slides: true })
   if (last.id !== person.id || last.index !== index) setLast({ id: person.id, index, slides: last.id !== person.id && Math.abs(index - last.index) === 1 })
 
-  const go = (one: GlassStoryPerson, to: number) => setPlaces((was) => ({ ...was, [person.id]: at, [one.id]: to }))
+  const go = (one: GlassStoryPerson, to: number) => setPlaces((was) => ({ ...was, [person.id]: { at, id: idOf(story) }, [one.id]: { at: to, id: idOf(one.stories[to]) } }))
   const turn = (by: 1 | -1) => {
     const next = people[index + by]
     if (!next) return false
@@ -467,7 +486,7 @@ function Viewer({ people, index, setPerson, seen, onShown, open, away, buttonOf,
   // (Somebody writes, or has a menu of `actions` open.)
   useEffect(() => {
     const el = root.current!
-    const look = () => setBusy(!!el.querySelector('[aria-expanded=true]') || !!el.querySelector('input:focus, textarea:focus, select:focus, [contenteditable]:focus'))
+    const look = () => setBusy(!!el.querySelector('[aria-expanded=true]') || !!el.querySelector(WRITES))
     const later = () => queueMicrotask(look)
     const watch = new MutationObserver(look)
     watch.observe(el, { subtree: true, attributeFilter: ['aria-expanded'] })
@@ -479,6 +498,9 @@ function Viewer({ people, index, setPerson, seen, onShown, open, away, buttonOf,
       el.removeEventListener('focusout', later)
     }
   }, [])
+  // (A menu shuts before the press that shuts it is told here.)
+  const freed = useRef(0)
+  useLayoutEffect(() => (busy ? () => void (freed.current = performance.now()) : undefined), [busy])
   const runs = !paused && !held && !busy && !hidden
 
   const shown = useRef(onShown)
@@ -524,7 +546,11 @@ function Viewer({ people, index, setPerson, seen, onShown, open, away, buttonOf,
     if (foot.current) watch.observe(foot.current)
     measure()
     return () => watch.disconnect()
-  }, [!!actions])
+  }, [!!actions, person.id])
+  // (The focus was in what is gone with the person: the keys go on from here.)
+  useLayoutEffect(() => {
+    if (document.activeElement === document.body) focusPane()
+  }, [person.id])
 
   // It comes out of the picture in the row, and goes back to the one it was browsed to.
   useLayoutEffect(() => {
@@ -536,7 +562,7 @@ function Viewer({ people, index, setPerson, seen, onShown, open, away, buttonOf,
   }, [open])
 
   // ── A finger on it ──
-  const drag = useRef<{ id: number; x: number; y: number; t: number; what: 'press' | 'turn' | 'pull'; rtl: number } | null>(null)
+  const drag = useRef<{ id: number; x: number; y: number; t: number; what: 'press' | 'turn' | 'pull'; rtl: number; busy: boolean } | null>(null)
   const trail = useRef<{ x: number; y: number; t: number }[]>([])
   const calm = useRef(0)
   useEffect(() => () => clearTimeout(calm.current), [])
@@ -559,7 +585,7 @@ function Viewer({ people, index, setPerson, seen, onShown, open, away, buttonOf,
     // (A second finger: neither a press nor a pull.)
     if (drag.current) return letGo()
     if (!open || event.button !== 0 || (event.target as Element).closest('a, button, input, textarea, select')) return
-    drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY, t: event.timeStamp, what: 'press', rtl: getComputedStyle(event.currentTarget).direction === 'rtl' ? -1 : 1 }
+    drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY, t: event.timeStamp, what: 'press', rtl: getComputedStyle(event.currentTarget).direction === 'rtl' ? -1 : 1, busy: busy || performance.now() - freed.current < 50 }
     trail.current = []
     setHeld(true)
     clearTimeout(calm.current)
@@ -600,6 +626,11 @@ function Viewer({ people, index, setPerson, seen, onShown, open, away, buttonOf,
     // (What lies there next, or the page behind, is not pressed with the same finger.)
     if (track.current) ownsTap(track.current)()
     if (now.what === 'press') {
+      // (It was to end the writing, or to shut a menu. No click follows a tap, and so no focus either.)
+      if (now.busy) {
+        if (root.current?.querySelector(WRITES)) focusPane()
+        return
+      }
       if (event.timeStamp - now.t > TAP) return
       const { left } = frame.current!.getBoundingClientRect()
       const share = (event.clientX - left) / width
@@ -704,7 +735,8 @@ function Viewer({ people, index, setPerson, seen, onShown, open, away, buttonOf,
           </GlassButton>
         </div>
         {actions && (
-          <div ref={foot} className={`absolute inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom),var(--keyboard-inset,0px))] flex items-center gap-2 ${fade}`}>
+          // (Another one for each person: what is written to one is not sent to the next.)
+          <div key={person.id} ref={foot} className={`absolute inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom),var(--keyboard-inset,0px))] flex items-center gap-2 ${fade}`}>
             {typeof actions === 'function' ? actions(person, story) : actions}
           </div>
         )}
