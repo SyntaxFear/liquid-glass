@@ -124,6 +124,7 @@ const TASKS: Record<string, string> = {
   'number-ticker': 'Count down to the opening day on my launch page.',
   // Content and layout
   card: 'Put a weather card over the photo on my home screen, with the city, the temperature and a line for today.',
+  'card-stack': 'Show today\'s tips as a pile of cards that people flick through.',
   avatar: 'Show the signed-in person\'s picture in the header, with their initials until it is there.',
   'avatar-group': 'Show who is in each project: four faces and a number for the rest.',
   chip: 'Add filter chips over my list, Unread, Starred and With files, that can be on together.',

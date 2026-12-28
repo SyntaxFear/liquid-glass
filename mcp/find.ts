@@ -107,6 +107,7 @@ const ALSO: Record<string, string> = {
   gauge: 'meter|dial|speedometer|thermometer|radial gauge|battery level',
   'number-ticker': 'countdown|count up|animated number|counter animation|odometer',
   card: 'widget|weather card|now playing|glass panel over image|tile|container',
+  'card-stack': 'swipe cards|swipeable cards|card deck|pile of cards|stacked cards|flashcards',
   avatar: 'profile picture|user photo|initials|user image',
   'avatar-group': 'facepile|stacked avatars|members|collaborators',
   chip: 'tag|pill|filter chip|label|token',
