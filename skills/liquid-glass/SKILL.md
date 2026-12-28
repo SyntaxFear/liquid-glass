@@ -180,6 +180,7 @@ One need, one component. They never overlap.
 | Like | A press that joins everybody else's: like, star, save, helpful, with the number | `GlassLikeButton` | `like-button` |
 | Shape | A text of a fixed shape: a plate, a serial number, a postcode | `GlassMaskedInput` | `masked-input` |
 | Settle | A whole month as a value: a billing month, a statement, the start of a contract | `GlassMonthPicker` | `month-picker` |
+| Tap | A PIN, an amount or a number on large keys | `GlassNumberKeypad` | `number-keypad` |
 
 ### When two come close
 

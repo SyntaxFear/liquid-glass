@@ -148,3 +148,4 @@ Each row: the component, its file under `@/components/liquid-glass/`, and its pa
 | `GlassLikeButton` | `glass-like-button` | `count`, `pressed` / `defaultPressed` / `onPressedChange` (a failed promise takes it back), `label`, `showLabel`, `countLabel`, `icon`, `tone`, `variant`, `size` |
 | `GlassMaskedInput`, `maskText` | `glass-masked-input` | `mask`, `tokens`, `uppercase`, `literals`, `value` / `defaultValue` / `onValueChange(value, { text, complete })` |
 | `GlassMonthPicker` | `glass-month-picker` | `value` (`"2026-10"`) / `defaultValue` / `onValueChange`, `min`, `max`, `required`, `name` |
+| `GlassNumberKeypad` | `glass-number-keypad` | `value` / `defaultValue` / `onValueChange`, `type`, `maxLength`, `places`, `onComplete`, `letters`, `corner`, `size` |

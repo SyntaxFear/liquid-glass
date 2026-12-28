@@ -55,6 +55,7 @@ const TASKS: Record<string, string> = {
   'masked-input': 'Add a field for a number plate that writes the dashes by itself and does not send one that is not whole.',
   'card-input': 'Add a card field to my checkout that takes only Visa and Mastercard, and hands the card to my payment provider.',
   'otp-input': 'Build the step where people type the 6-digit code from their email, sent as soon as it is whole.',
+  'number-keypad': 'Add a screen that asks for an amount with large number keys and a Send button.',
   'tags-input': 'Add a tags field to my post editor, up to five, with the tags I already use as suggestions.',
   'editable-text': 'Make the title of my project editable where it stands, saved on Enter and put back on Escape.',
   'rich-text-editor': 'Add an editor for posts with headings, lists, quotes and links, and show the saved text on the post\'s page.',
