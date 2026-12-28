@@ -1,4 +1,6 @@
-# App Switcher, judge-8: 98 at 486c2ce3, no A
+# App Switcher, judge-8: 99 at 5799bed2, no A
+(98 at 486c2ce3, no A; what follows is that first time.) B1 is repaired. B2 stays, and is withdrawn: the rules allow 10 or 15% there. The change is read whole; check, consistent, scenes and edges pass again.
+
 Lines in `glass-app-switcher.tsx`.
 
 | | |
