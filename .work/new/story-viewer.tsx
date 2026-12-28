@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { GlassDialog, GlassDialogContent, GlassDialogTitle } from '@/components/liquid-glass/glass-dialog'
 import { GlassInput } from '@/components/liquid-glass/glass-input'
+import { GlassMenu, GlassMenuContent, GlassMenuItem, GlassMenuTrigger } from '@/components/liquid-glass/glass-menu'
 import { GlassStoryViewer, type GlassStory, type GlassStoryPerson } from '@/components/liquid-glass/glass-story-viewer'
 const w = () => (typeof window === 'undefined' ? {} : window) as any
 const say = (x: unknown) => { (w().said ??= []).push(x) }
@@ -38,3 +39,10 @@ export const Leaves = () => { const [there, set] = useState(true); w().leave = (
 export const Alone = () => { const [open, set] = useState(false); return <><button id="mine" onClick={() => set(true)}>Mine</button><GlassStoryViewer row={false} people={three} person="c" duration={30} open={open} onOpenChange={(o) => set(o)} /></> }
 /** window.film: the address of a film without sound, that the test makes. */
 export const Film = () => { const [src, set] = useState(''); w().film = set; return src ? <GlassStoryViewer defaultOpen people={[{ id: 'a', name: 'Ana', stories: [{ id: 'v', src: pic(1), video: src, alt: 'A film' }, story('after')] }]} duration={30} {...told} /> : <p>Film</p> }
+export const Words = () => <GlassStoryViewer people={three} duration={30} defaultOpen {...told} actions={(p) => <><GlassInput size="lg" aria-label={`Answer ${p.name}`} className="w-full" /><button id="heart">Heart</button></>} />
+/** window.gone(id): that story's day is over. */
+export const Over = () => { const [off, set] = useState(''); w().gone = set; return <GlassStoryViewer people={three.map((p) => ({ ...p, stories: p.stories.filter((s) => s.id !== off) }))} duration={3} defaultOpen {...told} /> }
+export const NoTime = () => <GlassStoryViewer people={three} duration={NaN} defaultOpen {...told} />
+export const Zero = () => <GlassStoryViewer people={three} duration={0} defaultOpen {...told} />
+export const Ever = () => <GlassStoryViewer people={three} duration={Infinity} defaultOpen {...told} />
+export const Select = () => <GlassStoryViewer people={three} duration={30} defaultOpen {...told} actions={<GlassMenu><GlassMenuTrigger>More</GlassMenuTrigger><GlassMenuContent><GlassMenuItem>One</GlassMenuItem><GlassMenuItem>Two</GlassMenuItem></GlassMenuContent></GlassMenu>} />
