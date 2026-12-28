@@ -323,12 +323,13 @@ export function GlassStopwatch({
           {running ? stopLabel : startLabel}
         </GlassSoftButton>
       </div>
-      <div ref={box} className="relative w-full overflow-clip">
+      {/* (On the card the bar has the room beside the times. On a surface of yours there may be none.) */}
+      <div ref={box} className={`relative overflow-clip ${variant === 'glass' ? '-mx-3 w-[calc(100%+1.5rem)]' : 'w-full'}`}>
         {laps.length > 0 && (
           <>
             {/* (Half a row at its foot says that there are more.) */}
-            <ul role="list" aria-label={lapsLabel} className={`mt-4 max-h-[13.75rem] overflow-y-auto border-t border-current/15 ${NO_BARS}`}>
-              <li className={row}>
+            <ul role="list" aria-label={lapsLabel} className={`mt-4 max-h-[13.75rem] overflow-y-auto ${variant === 'glass' ? 'px-3' : ''} ${NO_BARS}`}>
+              <li className={`${row} border-t border-current/15`}>
                 <span className="min-w-0 flex-1 wrap-anywhere">{lapName(laps.length + 1)}</span>
                 <span ref={lapNow} dir="ltr" />
               </li>
