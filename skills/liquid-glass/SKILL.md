@@ -157,6 +157,7 @@ One need, one component. They never overlap.
 | — | All of them, the controls included | — | `liquid-glass` |
 | Launch | icons one goes back to all day, at the foot of a window | `GlassDock` | `dock` |
 | Swell | what is going on right now, at the top of every page | `GlassDynamicIsland` | `dynamic-island` |
+| Control | switches and levels one reaches for all day, as tiles | `GlassControlCenter` | `control-center` |
 
 ### When two come close
 

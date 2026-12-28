@@ -83,6 +83,7 @@ const TASKS: Record<string, string> = {
   menubar: 'Add a menu bar to my editor with File, Edit and View, their commands and their shortcuts.',
   popover: 'Let a Remind me button open into a small surface with three times to choose from and a field for another.',
   'dynamic-island': 'Show the running timer and the current song in a Dynamic Island at the top of the app, and let each open into its controls.',
+  'control-center': 'Build the quick settings of the app as a Control Center: Wi-Fi and Bluetooth toggles, brightness and volume sliders, and a Focus switch.',
   tooltip: 'Give every icon button in my app a tooltip with its name, and its shortcut where it has one.',
   'hover-card': 'Show a person\'s picture, role and team when the pointer rests on their name in my list.',
   popconfirm: 'Ask before a row of my table is deleted, right at its Delete button, and wait until it is gone.',
