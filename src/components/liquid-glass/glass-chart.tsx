@@ -234,7 +234,7 @@ const PANE = 240
 /** Values on their way: Sheet's spring, which lands 1% past its place. */
 const VALUES = { omega: 16, zeta: 0.82 }
 /** A line is drawn from its first point to its last. */
-const DRAW = { duration: 600, easing: 'cubic-bezier(0.2,0.8,0.2,1)' }
+export const DRAW = { duration: 600, easing: 'cubic-bezier(0.2,0.8,0.2,1)' }
 
 export const real = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : NaN)
 
@@ -878,6 +878,27 @@ type Shape = Required<Pick<GlassChartProps<object>, 'stacked' | 'horizontal' | '
     bands?: boolean
   }
 
+/** What the rows are of: their names under the axis and over their values, and where they stand if they are numbers or dates. (`here`: this is the visitor's own page by now, not the server's.) */
+export function useNames<Row extends object>(data: Row[], x: GlassChartProps<Row>['x'], xFormat: GlassChartProps<Row>['xFormat'], locale: string, here: boolean) {
+  // (A Date is a moment, and which day that is depends on where one is: the server and the first render say it in UTC.)
+  return useSame(
+    useMemo(() => {
+      const raw = data.map((row) => (typeof x === 'function' ? x(row) : (row[x] as string | number | Date)))
+      const moments = raw.map(placeOf)
+      const told = moments.every((at): at is number => at !== null && at === at)
+      const places = told && data.length > 0 && raw.every((at) => (typeof at === 'number') === (typeof raw[0] === 'number')) ? (moments as number[]) : null
+      const time = places && typeof raw[0] !== 'number' && !xFormat ? timeWords(places, locale, !(here && raw.some((at) => at instanceof Date))) : null
+      const write = xFormat ?? String
+      return {
+        names: time && places ? places.map(time.short) : raw.map(write),
+        long: time && places ? places.map(time.long) : raw.map(write),
+        places,
+        turns: time ? time.turns : [],
+      }
+    }, [data, x, xFormat, locale, here]),
+  )
+}
+
 /** Without decimals, whatever was asked for. */
 const WHOLE: Intl.NumberFormatOptions = { minimumFractionDigits: 0, maximumFractionDigits: 0, minimumSignificantDigits: undefined, maximumSignificantDigits: undefined }
 
@@ -907,8 +928,9 @@ export function layOut({ keys, values, names, places, turns }: Rows, { mark, ban
     }
   // (A line stands on zero as well, unless all of it is so far up that zero would press it flat.)
   const flat = lo === hi || mark === 'area' || mark === 'bar'
-  if (flat || lo < hi / 2) lo = Math.min(lo, 0)
-  if (flat || hi > lo / 2) hi = Math.max(hi, 0)
+  // (What has a band and is no bar is a price, or the like: it stands where it is.)
+  if (flat || (!bands && lo < hi / 2)) lo = Math.min(lo, 0)
+  if (flat || (!bands && hi > lo / 2)) hi = Math.max(hi, 0)
   // (An end that is no number, 0 / 0, is none.)
   if (real(min) < lo) lo = real(min)
   if (real(max) > hi) hi = real(max)
@@ -1060,25 +1082,7 @@ export function GlassChart<Row extends object>({
 
   const keys = useSame(series.map(({ key }) => key as string))
   const values = useSame(useMemo(() => series.map(({ key }) => data.map((row) => real(row[key]))), [data, series]))
-  // (A Date is a moment, and which day that is depends on where one is: the server and the first render say it in UTC.)
-  const here = !!place
-  const rows = useSame(
-    useMemo(() => {
-      const raw = data.map((row) => (typeof x === 'function' ? x(row) : (row[x] as string | number | Date)))
-      const moments = raw.map(placeOf)
-      const told = moments.every((at): at is number => at !== null && at === at)
-      const places = told && data.length > 0 && raw.every((at) => (typeof at === 'number') === (typeof raw[0] === 'number')) ? (moments as number[]) : null
-      const time = places && typeof raw[0] !== 'number' && !xFormat ? timeWords(places, locale, !(here && raw.some((at) => at instanceof Date))) : null
-      const write = xFormat ?? String
-      return {
-        names: time && places ? places.map(time.short) : raw.map(write),
-        long: time && places ? places.map(time.long) : raw.map(write),
-        places,
-        turns: time ? time.turns : [],
-      }
-    }, [data, x, xFormat, locale, here]),
-  )
-  const { names, long, places, turns } = rows
+  const { names, long, places, turns } = useNames(data, x, xFormat, locale, !!place)
   const stops = useMemo(() => names.flatMap((_, i) => (values.some((list) => list[i] === list[i]) ? i : [])), [names, values])
   const some = stops.length > 0
   const layout = useMemo(
