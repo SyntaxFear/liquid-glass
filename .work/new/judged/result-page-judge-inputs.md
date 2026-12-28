@@ -11,3 +11,6 @@ Its own scenes; demos in light, dark, phone, no WebGL2 (ALL PASS, looked at). My
 
 ## Not seen
 Safari, Firefox, a real phone, a screen reader, smoothness, paper.
+
+## Again, at c5307568 (1357047d): 100, no A
+The repair read: only what was pressed in it and went with the change hands the focus to the title. Its own scenes run again: ALL PASS.

@@ -23,3 +23,6 @@ Its own scenes; demos in light, dark, phone, no WebGL2 (ALL PASS, looked at). My
 
 ## Not seen
 Safari, Firefox, a real phone, a screen reader, smoothness.
+
+## Again, at 45ff93a3: 100, no A
+The A is closed: a player that comes without a render of the words is found, by what it says to the document. The box that gets lower keeps the sung line in sight, and a translation of the other direction stands at the edge of its line. The three changes read, its own scenes run again: ALL PASS.
