@@ -159,7 +159,7 @@ export function GlassOtpInput({
     const input = root.current?.querySelector('input')
     if (!invalid || !input) return
     const take = () => input.select()
-    if (input === document.activeElement) return take()
+    if (input === document.activeElement) take()
     input.addEventListener('focus', take)
     input.addEventListener('click', take, { once: true })
     return () => {
