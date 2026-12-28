@@ -30,6 +30,7 @@ const ALSO: Record<string, string> = {
   tabs: 'switch between|day week month|segmented control|switch between views|view switcher',
   breadcrumb: 'breadcrumbs|path|folder path',
   'table-of-contents': 'toc|on this page|scrollspy|outline of an article',
+  'scroll-progress': 'reading progress|reading bar|scroll indicator|page progress|read progress|article progress',
   pagination: 'page through|pager|page numbers|next page|previous page',
   stepper: 'wizard|steps|multi-step|multi step form|checkout steps|onboarding steps',
   command: 'command palette|cmdk|cmd k|spotlight|quick actions|launcher',

@@ -185,6 +185,7 @@ One need, one component. They never overlap.
 | Weigh | several measures of one thing on one scale, as a shape | `GlassRadarChart` | `radar-chart` |
 | Conclude | how something went that was just paid, booked or sent | `GlassResultPage` | `result-page` |
 | Relate | whether two numbers go together, over many things | `GlassScatterPlot` | `scatter-plot` |
+| Track | how much of a long text has gone by | `GlassScrollProgress` | `scroll-progress` |
 
 ### When two come close
 

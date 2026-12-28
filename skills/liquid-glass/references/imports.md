@@ -153,3 +153,4 @@ Each row: the component, its file under `@/components/liquid-glass/`, and its pa
 | `GlassRadarChart` | `glass-radar-chart` | `data`, `x`, `series`, `min`, `max`, `height`, `format`, `legend`, `active` |
 | `GlassResultPage`, `GlassResultPageAction` | `glass-result-page` | `kind` (`done`, `pending`, `warning`, `error`), `title`, `details`, `actions`, `size` (`md` on glass), `autoFocus`; `variant`, `asChild` |
 | `GlassScatterPlot` | `glass-scatter-plot` | `data`, `x`, `y`, `size`, `label`, `group`, `groups`, `xLabel`, `yLabel`, `format`, `xFormat`, `children`, `active` |
+| `GlassScrollProgress` | `glass-scroll-progress` | `from`, `color`, `className` (`absolute` for the top of a box, `top-14` under a bar) |
