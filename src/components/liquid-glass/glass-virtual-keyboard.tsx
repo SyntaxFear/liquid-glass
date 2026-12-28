@@ -279,7 +279,7 @@ export function GlassVirtualKeyboard({
   const cols = Math.max(20, ...rows.map((row, i) => 2 * Math.max([...row].length, letters[i]) + (i === rows.length - 1 ? 6 : 0)))
   const s = PAD_SIZES[size]
   const key = (value: string, at: string, columns: string, content: ReactNode, { label, bare = false, word = false, pressed: on }: { label?: string; bare?: boolean; word?: boolean; pressed?: boolean } = {}) => (
-    <PadKey key={at} value={value} size={size} variant={bare ? 'bare' : 'quiet'} down={isDown(value)} disabled={disabled} word={word} aria-label={label} aria-pressed={on} style={{ gridColumn: columns }} className={word ? '@max-md:text-[13px]!' : ''}>
+    <PadKey key={at} value={value} size={size} variant={bare ? 'bare' : 'quiet'} down={isDown(value)} disabled={disabled} word={word} aria-label={label} aria-pressed={on} style={{ gridColumn: columns }} className={word ? '@max-md:text-[13px]! @max-xs:text-xs!' : ''}>
       {content}
     </PadKey>
   )
