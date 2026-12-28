@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 
 import { GlassDialog, GlassDialogClose, GlassDialogContent, GlassDialogTrigger } from '@/components/liquid-glass/glass-dialog'
+import { GlassButtonGroupItem } from '@/components/liquid-glass/glass-button-group'
 import { GlassMap, type GlassMapHandle, type GlassMapPlace, type GlassMapTile, type GlassMapView } from '@/components/liquid-glass/glass-map'
 
 declare global {
@@ -165,3 +166,9 @@ export function Ground() {
     </div>
   )
 }
+
+/** A field on the card, and only a button of yours beside it. */
+export const Field = () => (
+  <GlassMap aria-label="Notes" controls={false} attribution="© The people who drew it" actions={<GlassButtonGroupItem aria-label="Where I am">I</GlassButtonGroupItem>} defaultSelected="a" places={[{ id: 'a', label: 'Here', lat: 41.7, lng: 44.8, detail: <input aria-label="Note" /> }]} />
+)
+export const Wide = () => <GlassMap aria-label="Two" places={[{ label: 'West', lat: 41.7, lng: 44.6 }, { label: 'East', lat: 41.71, lng: 45 }]} />
