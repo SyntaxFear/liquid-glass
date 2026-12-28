@@ -191,7 +191,7 @@ function Face({ size: { width: w, height: h }, parts, zero, curve, hand, color }
         bg.lineTo(to, middle)
         bg.lineTo(from, middle)
         bg.fill()
-        bg.globalAlpha = 0.5
+        bg.globalAlpha = own ? 0.8 : 0.5
         bg.beginPath()
         drawCurve(bg, points, from, to)
         bg.lineWidth = 1.5
@@ -211,7 +211,8 @@ function Face({ size: { width: w, height: h }, parts, zero, curve, hand, color }
       bg.shadowOffsetY = 1.5
       bg.fillStyle = '#ffffff'
       points.forEach(([x, y], i) => {
-        if (i === glass) return
+        // (The glass one has the same shadow, which goes as it turns clear.)
+        bg.globalAlpha = i === glass ? 1 - saturate(s.press.x) : 1
         bg.beginPath()
         bg.arc(x, y, rest / 2, 0, 2 * Math.PI)
         bg.fill()
