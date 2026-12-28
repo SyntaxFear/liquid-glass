@@ -137,6 +137,17 @@ export function GlassResultPage({ kind = 'done', size = 'lg', icon, art, title, 
     news.current?.animate({ opacity: [0, 1] }, { duration: 200, easing: 'ease-out' })
   }, [kind])
 
+  // (A button of it that is pressed may go with the change, and the focus with it: it goes on from the title.)
+  const held = useRef(false)
+  useLayoutEffect(() => {
+    const el = heading.current
+    if (held.current && el && document.activeElement === document.body) {
+      el.tabIndex = -1
+      el.focus({ preventScroll: true })
+    }
+    held.current = !!root.current?.contains(document.activeElement)
+  }, [kind])
+
   const s = SIZE[size]
   const Tag = `h${level}` as const
   const plain = size === 'md'
@@ -146,6 +157,15 @@ export function GlassResultPage({ kind = 'done', size = 'lg', icon, art, title, 
       data-kind={kind}
       className={`flex min-w-0 flex-col items-center justify-center text-center ${fills(className)} ${INK} ${giveWay(className, s.room)} ${className}`}
       {...rest}
+      onFocus={(event) => {
+        held.current = true
+        rest.onFocus?.(event)
+      }}
+      onBlur={(event) => {
+        // (What is taken off the page loses the focus to nothing.)
+        if (event.relatedTarget || event.target.isConnected) held.current = false
+        rest.onBlur?.(event)
+      }}
     >
       <GlassStyles />
       {art ?? (

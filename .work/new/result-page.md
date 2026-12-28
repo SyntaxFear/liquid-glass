@@ -139,6 +139,7 @@ none
 - Value: `kind` from outside, five of them in 200 ms; each prop given and taken away.
 - Data: a title alone, very long words and lines, nothing for `false` and `null`.
 - In a form: it takes the place of one of 3200 px, and the focus goes to its title, which is seen.
+- Focus: a button that goes with the change hands it to the title; one that is elsewhere is left alone.
 - Pointer and keyboard: its buttons by mouse and Enter, one as a link.
 - Where it stands: the places and looks of `edges.cjs`; in a panel.
 - Glass and theme: each kind in both themes, on the page and on a panel, no WebGL2.
