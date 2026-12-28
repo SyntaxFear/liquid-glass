@@ -137,8 +137,9 @@ export default function Demo() {
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `options` | `{ value; label; description?; icon?; group?; keywords?; trailing?; disabled? }[]` | — | The choices, in order, as on Combobox. An option's icon stands in its chip too. |
+| `options` | `{ value; label; description?; icon?; group?; keywords?; names?; trailing?; disabled? }[]` | — | The choices, in order, as on Combobox. An option's icon stands in its chip too. |
 | `loadOptions` | `(query: string, signal: AbortSignal) => Promise<Option[]>` | — | Fetches the choices for what is typed, as on Combobox. |
+| `filter` | `(item: { label?; keywords? }, query: string) => boolean \| number` | — | Finds the options in place of the letters they contain. A number ranks: the highest stands first, 0 is left out. |
 | `value` | `string[]` | — | The chosen values (controlled), in the order they were chosen. |
 | `defaultValue` | `string[]` | — | The values chosen at first, when the field keeps them itself. |
 | `onValueChange` | `(value: string[]) => void` | — | Called with the new values. |

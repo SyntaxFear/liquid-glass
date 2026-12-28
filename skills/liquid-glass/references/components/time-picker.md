@@ -54,7 +54,8 @@ export default function Demo() {
 
 - A time that belongs to a day: use Date Picker with `withTime`.
 - A near time on a phone, roughly known: use Date Reel with `mode="time"`.
-- How long something takes: use Number Input.
+- How long something takes: use Duration Picker.
+- A time zone: use Time Zone Picker.
 
 ```bash
 npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/time-picker.json

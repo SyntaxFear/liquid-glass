@@ -8,19 +8,27 @@ One line each, and the file with its page: how it is called, every prop, accessi
 
 - [GlassButton](components/button.md) (press): Swells under the pointer, bends the page behind it.
 - [GlassActionButton](components/action-button.md) (merge): The arrow is a droplet: press it and it melts in for good.
+- [GlassSignInButtons](components/sign-in-buttons.md) (enter): A spinner takes the place of the icon and nothing moves; the others step back until it is over.
 - [GlassSlideToConfirm](components/slide-to-confirm.md) (drag): Drag the glass thumb to the end to confirm.
+- [GlassHoldButton](components/hold-button.md) (confirm): Hold it: red glass runs over the button, and only at the end does it happen.
 - [GlassButtonGroup](components/button-group.md) (share): Several buttons, one body of glass.
 - [GlassToggle](components/toggle.md) (pin): Press it near an edge: the colour comes from there, and the outline of the icon fills.
+- [GlassLikeButton](components/like-button.md) (like): Press it: the heart fills from its middle and swells, and the number turns by one.
+- [GlassFollowButton](components/follow-button.md) (subscribe): Press Follow: the blue runs out to the point of the press, and clear glass is left that says Following.
 - [GlassToggleGroup](components/toggle-group.md) (mode): Press Italic beside Bold, and the two fills join into one.
 - [GlassSplitButton](components/split-button.md) (split): Press the long part and it is done; press the chevron and choose another way of doing it.
 - [GlassCopyButton](components/copy-button.md) (copy): Copied only when it was: if the text could not be copied, the button says that instead.
+- [GlassDownloadButton](components/download-button.md) (fetch): Press it: the arrow becomes a ring that fills as the file comes, and ends in a check.
 - [GlassFloatingActionButton](components/floating-action-button.md) (float): Press the plus: it turns into a cross, and the actions come away from it like drops from a tap.
+- [GlassBackToTop](components/back-to-top.md) (return): Scroll down: the button comes up out of the corner. Press it, and the page glides back to its beginning.
 - [GlassToolbar](components/toolbar.md) (equip): Each tool is written once: an icon in the bar, a row with its word and its keys in the menu.
 - [GlassActionBar](components/action-bar.md) (act on): Tick a row and the bar comes up from under the edge; at the end of the list it stands under the last row, and covers none.
 
 ## Finding one's way
 
 - [GlassNavbar](components/navbar.md) (lead): One pill for the whole site: the page goes by under it, and the current link lies under a lens that travels to the next.
+- [GlassPageHeader](components/page-header.md) (head): As the large name goes by under the top, a bar of glass comes and the name stands in it.
+- [GlassFooter](components/footer.md) (end): With room the groups lie side by side. Without it each is a row, and a press unfolds its links.
 - [GlassNavigationMenu](components/navigation-menu.md) (explore): Products, Learn, Prices: one pane of glass under them that slides from one to the next and takes its size.
 - [GlassSidebar](components/sidebar.md) (dock): Fold it and only the names go: every icon stays where it was, and the highlight still slides to the page you choose.
 - [GlassUserMenu](components/user-menu.md) (greet): Press the picture: its rim of glass swells into a menu that says whose it is.
@@ -29,6 +37,7 @@ One line each, and the file with its page: how it is called, every prop, accessi
 - [GlassTabs](components/tabs.md) (travel): The selection travels as a lens that magnifies what it passes.
 - [GlassBreadcrumb](components/breadcrumb.md) (trace): The way down to a page on one line, at any width: what does not fit waits in a menu the dots grow into.
 - [GlassTableOfContents](components/table-of-contents.md) (follow): The bar slides and stretches with the page: as long as what you see, not a dot on one line.
+- [GlassScrollProgress](components/scroll-progress.md) (track): The line is tied to the page: it goes exactly as far as you do, and the drop of glass bends what passes under it.
 - [GlassPagination](components/pagination.md) (page): Tabs' lens over the pages of a list, in a row that keeps its width from the first page to the last.
 - [GlassStepper](components/stepper.md) (advance): Radio Group's wells joined by Progress' tube: the fill runs on and lights each step as it gets there.
 - [GlassCommand](components/command.md) (summon): Everything the app can do, two keys away: type a few letters of it and press Enter.
@@ -44,8 +53,13 @@ One line each, and the file with its page: how it is called, every prop, accessi
 - [GlassNumberInput](components/number-input.md) (step): A figure on drums that turn up or down with each step, and nudge the field where the range ends.
 - [GlassPasswordInput](components/password-input.md) (hide): An eye that opens, and dots that turn into letters within 200 ms and back the same way.
 - [GlassPhoneInput](components/phone-input.md) (call): Write or paste a number any way you like: it is grouped as you go, and a plus brings its own country.
+- [GlassMaskedInput](components/masked-input.md) (shape): Say the shape once, `@@-###`. Whatever is written or pasted goes into it.
 - [GlassCardInput](components/card-input.md) (pay): Write, paste or let the browser fill it in: it is read as you mean it, and the caret goes on by itself.
 - [GlassOtpInput](components/otp-input.md) (verify): Digits that drop into cells of glass, one lit rim that moves along, and a single input under them.
+- [GlassNumberKeypad](components/number-keypad.md) (tap): Large keys, one pane. What is written stands where you put it.
+- [GlassVirtualKeyboard](components/virtual-keyboard.md) (spell): Put it on the page. It writes in the field that has the focus.
+- [GlassCalculator](components/calculator.md) (reckon): The sum stays over its result.
+- [GlassShortcutRecorder](components/shortcut-recorder.md) (bind): Press the field, then the keys.
 - [GlassTagsInput](components/tags-input.md) (label): Words of the visitor's own, kept as chips; one that is there already nods instead of coming twice.
 - [GlassEditableText](components/editable-text.md) (rename): The glass comes and the letters stay: none of them moves by a pixel, on one line or on five.
 - [GlassRichTextEditor](components/rich-text-editor.md) (compose): The tools float in bodies of glass, and the ones for a few words come to where the words are.
@@ -63,28 +77,36 @@ One line each, and the file with its page: how it is called, every prop, accessi
 - [GlassNativeSelect](components/native-select.md) (defer): Glass around the control, and the system's own list behind it: it works before any script has run.
 - [GlassCombobox](components/combobox.md) (pick): Input's field and Select's list in one: what you type sorts through the options, and the caret never leaves the field.
 - [GlassMultiSelect](components/multi-select.md) (collect): The list stays open while you choose, and the field keeps what you chose in sight.
+- [GlassCountryPicker](components/country-picker.md) (settle): Every country, under its flag and in the page's language, found by a name, a code or “uk”.
 - [GlassListbox](components/listbox.md) (list): Menu's rows, there to stay: nothing opens, and the choice is where you left it.
 - [GlassWheelPicker](components/wheel-picker.md) (roll): Flick a wheel of anything: it glides on and lands on an entry, and several share one band.
 - [GlassTreeView](components/tree-view.md) (branch): Listbox's rows with rows inside them: open one, tick it, drag it somewhere else, give it another name.
 - [RangeSlider](components/slider.md) (slide): The thumb opens into a wide lens that bends the track and stretches as it moves.
 - [GlassKnob](components/knob.md) (dial): The rim of the disc gathers the colour of the ring, and clicks into the marks you give it.
 - [GlassColorPicker](components/color-picker.md) (mix): Three drops of clear glass on the colours themselves: you see the one you are on, larger.
+- [GlassFontPicker](components/font-picker.md) (typeset): Fonts that show themselves: each name in its own letters, fetched as it scrolls into sight.
 - [GlassRating](components/rating.md) (rate): One edge moves along the row, so 4.3 is 4.3 stars and not four and a half.
 - [GlassEmojiPicker](components/emoji-picker.md) (react): Six emoji in a pill that swell under the pointer like the icons of a dock, and a + for all the others.
+- [GlassIconPicker](components/icon-picker.md) (symbolize): The icons of your own set in a pane that swells out of the one that is chosen.
 
 ## Dates and times
 
 - [GlassCalendar](components/calendar.md) (date): The chosen day lies on a disc that travels as Tabs' lens does, and the months slide by the way time goes.
 - [GlassDatePicker](components/date-picker.md) (set): A field you can type a date in, and one body of glass with the calendar that opens out of it.
 - [GlassDateRangePicker](components/date-range-picker.md) (span): Two dates in one field, and a band that stretches after the pointer from the first day to the last.
+- [GlassMonthPicker](components/month-picker.md) (settle): Press a field and a year of months swells out of it, for a value that is a month and not a day.
+- [GlassBookingSlots](components/booking-slots.md) (book): A month of free days and the times of each, on one pane: press a day, press a time.
 - [GlassTimePicker](components/time-picker.md) (clock): A field you can type a time in, and one body of glass with the list, or the columns, that open out of it.
+- [GlassTimeZonePicker](components/time-zone-picker.md) (sync): Every time zone from west to east, the visitor's own first, found by “mumbai”, “pst” or “+5:30”.
 - [GlassDateReel](components/date-reel.md) (spin): Flick a wheel of dates: it glides on and lands on an entry.
+- [GlassDurationPicker](components/duration-picker.md) (allot): Hours and minutes on two wheels, and one length of time comes out.
 - [GlassEventCalendar](components/event-calendar.md) (plan): The held event is glass that shows the hours under it, and where it has room it says when it would be if you let go now.
 
 ## What opens
 
 - [GlassDropdownMenu](components/dropdown-menu.md) (open): Actions pour out of the control that opens them, a whole button group included.
 - [GlassMenu](components/menu.md) (grow): The button's glass grows into a full menu, on whichever side the menu lies.
+- [GlassLanguageSwitcher](components/language-switcher.md) (translate): A globe and a name that swell into every language the page speaks, each in its own letters.
 - [GlassContextMenu](components/context-menu.md) (point): Press anywhere with the right button, and the glass grows out of that point.
 - [GlassMenubar](components/menubar.md) (preside): One bar, one surface under it: it travels from menu to menu instead of closing and opening.
 - [GlassPopover](components/popover.md) (unfold): The button unfolds into a small surface, right where it is.
@@ -106,6 +128,8 @@ One line each, and the file with its page: how it is called, every prop, accessi
 - [GlassAlert](components/alert.md) (warn): A plate with a quiet wash of one colour and its mark; closed, it folds and takes its gap along.
 - [GlassBanner](components/banner.md) (announce): A strip of glass from side to side that pushes the page down, and slides out over the edge when it is closed.
 - [GlassEmptyState](components/empty-state.md) (invite): A disc of glass that floats over a few words and one button; in a table or a list, the same without the glass.
+- [GlassResultPage](components/result-page.md) (conclude): A drop of glass runs round its ring until it is known, and then a check draws itself on glass of its colour.
+- [GlassOnboardingChecklist](components/onboarding-checklist.md) (welcome): As a step gets done its part of the ring fills, and the next one unfolds.
 - [Progress](components/progress.md) (fill): Slider's track in a tube of glass: it fills as the work gets done.
 - [GlassProgressCircle](components/progress-circle.md) (ring): A tube with no ends: the colour springs round it, closes, and leaves a check in the middle.
 - [GlassTopLoadingBar](components/top-loading-bar.md) (rush): A line that hurries off and then holds back, with a drop of glass running at its head.
@@ -125,14 +149,26 @@ One line each, and the file with its page: how it is called, every prop, accessi
 - [GlassSortableList](components/sortable-list.md) (reorder): A quiet list until you take a row: then that one rises as glass of its own, and the rest make way for it.
 - [GlassKanban](components/kanban.md) (board): Sortable List's hand over quiet columns: the card is glass while it travels, and plain again where it lands.
 - [GlassChart](components/chart.md) (plot): Plain lines and bars with a reading glass: it rides along the line, and the numbers beside it roll.
+- [GlassTreemap](components/treemap.md) (pack): The glass takes the size of what it reads, from the largest tile to the smallest.
+- [GlassScatterPlot](components/scatter-plot.md) (relate): Each group has a colour and a shape of its own, so it is read without the colours too.
+- [GlassRadarChart](components/radar-chart.md) (weigh): The reading glass of Chart goes round the outline, and a point goes along on every other shape.
+- [GlassFunnelChart](components/funnel-chart.md) (sift): Bars that open from one middle line, and what is lost between two of them as a pale piece.
+- [GlassCandlestickChart](components/candlestick-chart.md) (trade): Hollow for up and filled for down, so it is read without the colours too.
 - [GlassHeatmap](components/heatmap.md) (shade): The reading glass of Chart goes from cell to cell, both ways, and the number rolls beside it.
 - [GlassStat](components/stat.md) (measure): Digits that roll the way the figure went, and fewer cancelled in green.
 - [GlassGauge](components/gauge.md) (gauge): The ring runs to the new value on Progress' spring, and takes the colour of the zone it stands in.
 - [GlassNumberTicker](components/number-ticker.md) (count): Drums that set off one after the other and land on a spring, and nothing beside them moves.
+- [GlassStopwatch](components/stopwatch.md) (time): Start, stop, take laps: the fastest and the slowest find their own names.
+- [GlassWorldClock](components/world-clock.md) (tell): The hour in every place, and whether they are asleep there.
 
 ## Content and layout
 
 - [GlassCard](components/card.md) (hold): Holds your content; its rim bends what slides behind.
+- [GlassFlipCard](components/flip-card.md) (turn over): The whole pane turns to its edge, and comes round with the other side on it.
+- [GlassTiltCard](components/tilt-card.md) (lean): The side under your hand goes down, and what floats above the card goes along by more.
+- [GlassSpotlightCard](components/spotlight-card.md) (spotlight): The light goes from card to card with the pointer, and the edges near it show first.
+- [GlassBentoGrid](components/bento-grid.md) (pack): Every tile has its size, and where the room gets narrow the last ones stretch to fill it.
+- [GlassMasonryGrid](components/masonry-grid.md) (stack up): Each one goes under the shortest column, and all close up when one grows.
 - [GlassCardStack](components/card-stack.md) (flick): The top card goes with your hand, and the pile rises as it leaves.
 - [GlassAvatar](components/avatar.md) (meet): A face, or two letters on a colour of their own; what stands on the edge has a notch cut out for it.
 - [GlassAvatarGroup](components/avatar-group.md) (gather): Faces that stand close together, each in a notch cut out of the next, and make room when one is pointed at.
