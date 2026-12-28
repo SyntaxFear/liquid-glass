@@ -63,6 +63,24 @@ export const InForm = () => {
     </form>
   )
 }
+/** Four wheels on a panel of a small phone, and days that are one or more. */
+export const Small = () => (
+  <>
+    {(['en', 'de'] as const).map((locale) => (
+      <div key={locale} style={{ width: locale === 'en' ? 248 : 300 }}>
+        <GlassDurationPicker aria-label={locale} locale={locale} intro={false} className="w-full" units={['days', 'hours', 'minutes', 'seconds']} defaultValue={26 * H} />
+      </div>
+    ))}
+    <GlassDurationPicker aria-label="days" intro={false} units={['days', 'hours']} defaultValue={24 * H} />
+  </>
+)
+/** Steps that do not go into an hour. */
+export const Uneven = () => (
+  <>
+    <GlassDurationPicker aria-label="seven" intro={false} step={7} max={2 * H} defaultValue={H} />
+    <GlassDurationPicker aria-label="much" intro={false} step={45} min={50 * M} onValueChange={log('said')} />
+  </>
+)
 export const Off = () => (
   <>
     <GlassDurationPicker aria-label="Off" intro={false} disabled defaultValue={90 * M} onValueChange={log('said')} />
