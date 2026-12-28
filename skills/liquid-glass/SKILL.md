@@ -220,6 +220,7 @@ One need, one component. They never overlap.
 | Hand on | Sharing a page, a file or a picture with people and apps | `GlassShareSheet` | `share-sheet` |
 | Check out | what is bought, how many, and the total | `GlassShoppingCart` | `shopping-cart` |
 | Store | what takes the room there is, and how much is left | `GlassStorageMeter` | `storage-meter` |
+| Allocate | Take a good number from many, and see what was taken by itself | `GlassTransferList` | `transfer-list` |
 
 ### When two come close
 
