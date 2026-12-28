@@ -92,6 +92,7 @@ Open, and decided: five steps, for more are not told apart; zero is a step of it
           { name: 'GlassHeatmapDays from', type: 'string', description: 'The first day, and `to` the last. By default the earliest and the latest in `data`.' },
           { name: 'GlassHeatmapDays missing', type: 'number | null', default: 'null', description: 'The value of a day that is not in `data`: `0` for a list of what was done, `null` where nobody looked.' },
           { name: 'GlassHeatmapDays weekStartsOn', type: 'number', description: 'The first day of a week, from 0 (Sunday) to 6. By default the language\'s.' },
+          { name: 'GlassHeatmapDays …', type: 'GlassHeatmap props', description: 'All of those below.' },
           { name: 'tone', type: 'GlassChartTone', default: "'blue'", description: 'Its colour, one of Chart\'s nine. `color` is one of your own.' },
           { name: 'belowTone', type: 'GlassChartTone', default: "'orange'", description: 'The colour of what lies under `middle`. `belowColor` is one of your own.' },
           { name: 'middle', type: 'number | null', description: 'The value from which two colours go apart. By default zero, where there are values on both sides of it; `null` keeps one colour.' },

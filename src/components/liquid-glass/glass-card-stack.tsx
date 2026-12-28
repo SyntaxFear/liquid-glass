@@ -150,7 +150,8 @@ export function GlassCardStack({
       missed: scene.missed + (was < 0 && scene.top !== null ? 1 : 0),
       taken: was < 0 && scene.top !== null && drawn.current.has(scene.top) ? { key: scene.top, child: drawn.current.get(scene.top) } : scene.taken,
     })
-  } else if (scene.out.some((key) => !keys.includes(key))) setScene({ ...scene, out: scene.out.filter((key) => keys.includes(key)) })
+  } else if (scene.taken && keys.includes(scene.taken.key)) setScene({ ...scene, taken: undefined })
+  else if (scene.out.some((key) => !keys.includes(key))) setScene({ ...scene, out: scene.out.filter((key) => keys.includes(key)) })
   const out = scene.top === top ? scene.out.filter((key) => keys.includes(key)) : []
   const taken = scene.taken && !keys.includes(scene.taken.key) ? scene.taken : undefined
   const pile: string[] = []

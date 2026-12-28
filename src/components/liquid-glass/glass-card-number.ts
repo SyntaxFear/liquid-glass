@@ -55,7 +55,7 @@ export const isUsualLength = (digits: string) => {
 }
 
 /** A number at the beginning of a text, as its groups say, with no stroke of a date behind it: `6212 3456 7890 0000 003`, or 16 to 19 digits in one, or 6 and 13. */
-const AT_FIRST = /^\D*(\d{16,19}|\d{6}[\s-]\d{13}|\d{4}([\s-])\d{4}\2\d{4}\2\d{4}(?:\2\d{1,3})?)(?![\d/])/
+const AT_FIRST = /^\D*(\d{16,19}|\d{6}[\s-]\d{13}|\d{4}([\s-])\d{4}\2\d{4}\2\d{4}(?:\2\d{3}|\2\d{1,2}(?!\s*[/.-]))?)(?![\d/])/
 
 /** The number's digits, no more than there can be. `pasted`: with something after it (`4242 4242 4242 4242 12/28`), the number is its first digits that fit, or its first groups where no last digit says it. */
 export function readCardNumber(text: string, pasted = false) {
