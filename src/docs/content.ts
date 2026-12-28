@@ -648,6 +648,13 @@ const ITEMS: RegistryItem[] = [
     dependencies: ['@ui-sdk/core'],
   },
   {
+    name: 'masked-input',
+    title: 'GlassMaskedInput',
+    description: 'Shape: a field for a text of a fixed shape, a plate or a serial number: dashes that come by themselves, the rest of the shape faint behind the text, several shapes in one field, and corrections in the middle that lose nothing. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-masked-input.tsx')],
+    dependencies: ['@ui-sdk/core', '@ui-sdk/react'],
+  },
+  {
     name: 'card-input',
     title: 'GlassCardInput',
     description: 'Pay: a payment card in one field of glass, its number grouped and named by its brand, its date and code beside it or under it, checked for being written right and sent nowhere. Needs @ui-sdk/core and @ui-sdk/react.',
@@ -11599,6 +11606,91 @@ import { GlassPhoneInput } from '@/components/liquid-glass/glass-phone-input'
     ],
   },
   {
+    slug: 'masked-input',
+    group: 'components',
+    title: 'Masked Input',
+    name: 'GlassMaskedInput',
+    description: 'A field for a text that always has the same shape: a number plate, a serial number, a tax number. The dashes come by themselves, what is still to come stands there faintly, and a correction in the middle loses nothing.',
+    verb: 'Shape',
+    signature: 'Say the shape once, `@@-###`. Whatever is written or pasted goes into it.',
+    hero: 'glass-masked-input-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: ['A text with a fixed shape: a plate, a serial number, a tax or customer number, a postcode.', 'A text that people copy from paper, with or without its dashes.'],
+        avoid: [
+          'A telephone number: use Phone Input. A payment card: Credit Card Input. A date or a time: Date Picker, Time Picker.',
+          'A code that was just sent to somebody: use OTP Input, a cell for each character.',
+          'A shape that has exceptions. Take any text and check it afterwards; a field that refuses a right answer is worse than none.',
+        ],
+      },
+      { type: 'install', item: 'masked-input' },
+      { type: 'note', text: 'UI SDK\'s Input is the field and brings the form and the Field around it; the kit reads the text into its shape and draws the glass.' },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassField, GlassFieldError, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
+import { GlassMaskedInput } from '@/components/liquid-glass/glass-masked-input'
+
+<GlassField name="plate">
+  <GlassFieldLabel>Number plate</GlassFieldLabel>
+  <GlassMaskedInput mask="@@-###-@@" uppercase required className="w-full" />
+  <GlassFieldError match="valueMissing">Enter the plate.</GlassFieldError>
+  <GlassFieldError match="customError">A plate looks like AB-123-CD.</GlassFieldError>
+</GlassField>`,
+      },
+      {
+        type: 'p',
+        text: 'In a mask `#` is a digit, `@` a letter and `*` either. Every other character stands there by itself and nobody has to write it. After a backslash one of the three is itself, too. Whoever types what the mask begins with means that: in `20##` the keys `2`, `0` are the mask\'s own, and two more are to come. For 2020 write all four. What you get is what was written, `AB123CD`; with `literals` it is `AB-123-CD`. To show a kept value somewhere else, `maskText(\'@@-###-@@\', plate)` writes it out the same way, also on a server.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-masked-input-kinds', title: 'Four shapes' },
+      {
+        type: 'p',
+        text: 'With several masks the first one that the text fits in is taken, so a short and a long form are one field. Masks that begin differently (`+1 …`, `+44 …`) want `literals`: without it the value does not say which of them was meant. `tokens` adds characters of your own to the mask. A `placeholder` as long as the mask stays behind the text as one writes; without one the open places are shown.',
+      },
+      { type: 'demo', id: 'glass-masked-input-form', title: 'In a form' },
+      {
+        type: 'p',
+        text: 'A text that has been begun and is not whole holds the form back. An empty one is right unless the field is `required`.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'mask', type: 'string | string[]', description: 'The shape: `#` a digit, `@` a letter, `*` either, everything else as it is. Several, from short to long, where the text may have more than one.' },
+          { name: 'tokens', type: '{ [character]: RegExp }', description: 'Characters of your own in the mask, each with what may stand in its place: `{ h: /[0-9a-f]/i }`. A `_` cannot be written: it is a place left open.' },
+          { name: 'uppercase', type: 'boolean', default: 'false', description: 'Letters are written as capitals.' },
+          { name: 'literals', type: 'boolean', default: 'false', description: '`value`, what you are told and what a form sends have the mask\'s own characters in them.' },
+          { name: 'value / defaultValue', type: 'string', description: 'The text, when it is yours to keep, or what the field begins with. It is put into the mask, with or without the mask\'s own characters.' },
+          { name: 'onValueChange', type: '(value, { text, complete }) => void', description: 'Called with every change, with the text as it is seen and whether every place is filled. A place left open in the middle is a `_`.' },
+          { name: 'placeholder', type: 'string', description: 'What stands in it while it is empty. Default an example of the mask, `AA-000`.' },
+          { name: 'incompleteLabel', type: 'string', default: "'This is not complete.'", description: 'What is said of a text that is not whole, where a GlassFieldError has no words of its own.' },
+          { name: 'start / end', type: 'ReactNode', description: 'Inside the glass, before and after the text: an icon, a word. Not part of the value.' },
+          { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: '32, 40 or 48 px tall, as Input.' },
+          { name: 'disabled / readOnly / required', type: 'boolean', default: 'false', description: 'As on a native input.' },
+          { name: 'name / form', type: 'string', description: 'The value is sent under this name. A GlassField\'s `name` does it too.' },
+          { name: 'shake', type: 'boolean', default: 'true', description: 'Shake from side to side when it fails its check, as Input does.' },
+          { name: 'surface / material', type: 'as Input Group', description: 'Which glass the field is made of.' },
+          { name: 'className / inputClassName', type: 'string', description: 'On the glass: its width (18rem by default) and its corners. On the native input.' },
+          { name: '…', type: 'input props', description: 'Every other native prop goes to the input: `autoComplete`, `aria-label`, `onBlur`…' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'One native input. A mask of digits alone brings the keyboard of digits on a phone; set `autoComplete` where the browser may know the text (`postal-code`).',
+          'The caret stays where you write. Backspace after a dash takes the character before it, Delete before one the character after it.',
+          'What is left of the shape is only seen: say the shape in the label or a GlassFieldHint if somebody has to know it before they write.',
+          'It reads from the left in every language, and stands at the field\'s start. On a page that runs right to left, and where `inputClassName` moves the text to the middle or the end, what is left of the shape is not shown.',
+          'An input method is waited for. A phone\'s keyboard that puts letters together first, as many on Android do, gets the dashes and the capitals once the word is finished; one for digits gets them at once.',
+        ],
+      },
+    ],
+  },
+  {
     slug: 'card-input',
     group: 'components',
     title: 'Credit Card Input',
@@ -15519,6 +15611,7 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'new', page: 'icon-picker', text: 'Icon Picker: a pane of your own icons that swells out of the one that is chosen, with a search, their kinds and a value for your form.' },
       { kind: 'new', page: 'language-switcher', text: 'Language Switcher: the language of the page in a button that grows into the others, each written in itself. As a value, or as a real link to each page.' },
       { kind: 'new', page: 'like-button', text: 'Like Button: a heart that fills when it is pressed, with the number of everybody who did. A press that cannot be saved is taken back.' },
+      { kind: 'new', page: 'masked-input', text: 'Masked Input: a field for a text of a fixed shape. The dashes come by themselves, and a correction in the middle loses nothing.' },
     ],
   },
   {

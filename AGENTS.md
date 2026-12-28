@@ -192,6 +192,10 @@ What the components share in looks, so that none of it is drawn twice:
 - `glass-language-switcher.tsx` (translate): GlassMenu with the languages in it. `NAMES` has each language in itself, since browsers lack some and the server's words must be the page's; a tag it has not is asked of `Intl`. `nearest` finds the row for any tag by language, script and country. A row with an `href` is a link (`menuitem`, `aria-current`), any other a radio.
 - `glass-like-button.tsx` (like): UI SDK's Toggle on GlassButton or GlassSoftButton, with GlassCounter. `count` holds the visitor's own press; `useCount` remembers how it stood when the count came, so a new count is never counted twice. The fill is `scale` 0 to 1 in 250 ms, the swell `SWELL` of `glass-parts.tsx`, for a press alone. The face gets what it shows by context: GlassButton builds its content anew when it is given something else, and the fill would start over. `glass-pressed.ts` shows a press at once and takes it back when its promise fails; Follow Button stands on it too.
 
+- `glass-masked-input.tsx` (shape): one GlassInputGroupInput that keeps its own text, as Phone Input's. What the browser changed is found by comparing with the text that was there and with where the caret was before (`stood`, the browser's own `beforeinput`: React's is another event); without it the text is taken for a whole new one, as a browser fills it in. What is left of the shape lies over the input, whose own words are unseen in it: the input is one line tall for that. A place left open is `_` everywhere, in the value too, or a parent that gives the value back would close it.
+- `keys` holds what was typed since the field was empty: whoever types `+1 (555`, or `2031` into `20##`, means the mask's own front and not its first places (`readKeys`). Any other edit forgets it.
+- `glass-mask.ts`: what a mask is, without React. `takeOut` and `putIn` never lose a character that was not meant; keep that.
+
 ## Rules
 
 - Files under `src/components/liquid-glass/` are copied into users' projects: only relative imports between them (the build fails on `#/` or `@/` there), no site code, keep `"use client"` on React files.
