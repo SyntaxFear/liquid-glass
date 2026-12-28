@@ -76,9 +76,9 @@ export function pressKey(sum: Sum, key: SumKey): Sum {
     if (made) return { ...sum, entry: '', made: false }
     if (entry) return { ...sum, entry: entry.slice(0, -1).replace(/^-$/, '') }
     if (!parts.length) return sum
-    // (The sign goes, and the number before it is being written again.)
+    // (The sign goes, and the number before it is being written again: one with more digits than are seen as a whole.)
     const last = String(parts.at(-2))
-    return { ...sum, parts: parts.slice(0, -2), entry: last, made: last.includes('e') }
+    return { ...sum, parts: parts.slice(0, -2), entry: last, made: last.includes('e') || last.replace(/\D/g, '').length > MOST }
   }
   if (failed) return sum
   const now = shownOf(sum)
