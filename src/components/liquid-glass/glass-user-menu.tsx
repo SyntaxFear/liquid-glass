@@ -51,7 +51,7 @@ export type GlassUserMenuProps = {
   size?: 'sm' | 'md' | 'lg'
   /** `plain`: no glass of its own, for a bar or a panel that is glass already. Default `glass`. */
   variant?: 'glass' | 'plain'
-  /** A control of yours in place of the button: a row of a GlassSidebar. */
+  /** A control of yours in place of the button: a row of a GlassSidebar. Its `className`, its name and its `ref` go on it, not here. */
   trigger?: ReactElement
   /** Who it is, at the head of the menu. Default `true`; with `details` it is seen already, and may go. */
   head?: boolean
@@ -144,7 +144,7 @@ export function GlassUserMenu({
           </button>
         </GlassMenuTrigger>
       ) : (
-        <GlassMenuTrigger aria-label={name} disabled={disabled} {...rest} ref={ref} className={`${shape} ${written ? '[&>span]:w-full [&>span]:min-w-0' : ''}`}>
+        <GlassMenuTrigger aria-label={name} disabled={disabled} {...rest} ref={ref} className={`${shape} ${written ? 'ps-[3px]! [&>span]:w-full [&>span]:min-w-0' : ''}`}>
           {inside}
         </GlassMenuTrigger>
       )}
@@ -170,9 +170,8 @@ export type GlassUserMenuAccount = { value: string; disabled?: boolean } & Glass
 
 export type GlassUserMenuAccountsProps = {
   accounts: readonly GlassUserMenuAccount[]
-  /** The one that is signed in. */
+  /** The one that is signed in, as the button's `user` is: yours to keep. */
   value?: string
-  defaultValue?: string
   /** Runs with the account that was chosen; the menu closes. */
   onValueChange?: (value: string) => void
   /** The quiet heading over them. Default `Accounts`. */
@@ -180,12 +179,12 @@ export type GlassUserMenuAccountsProps = {
 }
 
 /** Several accounts of one person, one of them signed in: choose another to go over to it. */
-export function GlassUserMenuAccounts({ accounts, value, defaultValue, onValueChange, label = 'Accounts' }: GlassUserMenuAccountsProps) {
+export function GlassUserMenuAccounts({ accounts, value, onValueChange, label = 'Accounts' }: GlassUserMenuAccountsProps) {
   if (!accounts.length) return null
   return (
     <GlassMenuGroup>
       {label != null && <GlassMenuLabel>{label}</GlassMenuLabel>}
-      <GlassMenuRadioGroup value={value} defaultValue={defaultValue} onValueChange={onValueChange}>
+      <GlassMenuRadioGroup value={value ?? ''} onValueChange={onValueChange}>
         {accounts.map(({ value: key, disabled, ...user }) => (
           <GlassMenuRadioItem key={key} value={key} disabled={disabled} closeOnSelect className={`ps-2! pe-3.5! ${user.name && user.email ? 'h-13!' : ''}`}>
             <Picture user={user} size="md" />
