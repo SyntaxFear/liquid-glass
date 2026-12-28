@@ -12,7 +12,7 @@ Judged at `020d30c3` (`claude/project-thread-99y7vn`). A: none. B: 1.
 | the demos and the page | 5 of 5 |
 
 ## To change
-1. **B** (the glass over the disc). `src/components/liquid-glass/glass-org-chart.tsx`: the lens reaches 6 px past the plate (`OVER`) and its lower edge goes through the disc of the one who is chosen. With a team that is folded in, the edge cuts the top off the "2" (Look for it: choose somebody, fold them). Lift the disc over the lens, for it is still a button there, or let the lens end above it.
+1. **B** (the glass over the disc). `src/components/liquid-glass/glass-org-chart.tsx`: the lens reaches 6 px past the plate (`OVER`) and its lower edge goes through the disc of the one who is chosen. With a team that is folded in, the edge cuts the top off the "2". Lift the disc over the lens, for it is still a button there, or let the lens end above it.
 
 ## Run
 - The builder's own: scenes, edges, shoot (two demos) ALL PASS; CHECK PASS, CONSISTENT, HOOKS PASS. `tsc` by itself was not run again.
