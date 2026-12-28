@@ -36,7 +36,9 @@ module.exports = async ({ open, ok, settle }) => {
   await p.evaluate(() => window.use({ flipped: false })); await settle(p, 900); ok('turned from the outside, nothing is told', (await now(p)).up === 'front'); await p.evaluate(() => { window.told = []; window.use({ pressable: false }) }); await p.mouse.click(box.x + 150, box.y + 180); await settle(p, 100); ok('without `pressable` only the button turns it', (await told(p)) === '[]'); await p.done()
 
   p = await open('flip-card/Refusing', { nogl: true }); await button(p).click(); await settle(p, 300); n = await now(p); ok('a parent that refuses', n.up === 'front' && n.said === 'false' && n.a === 0, S(n)); await p.done()
-  p = await open('flip-card/Late', { nogl: true }); await button(p).click(); const first = await now(p); await settle(p, 1000); n = await now(p); ok('a parent that is late', first.said === 'false' && n.up === 'back' && n.said === 'true', S([first, n])); await p.done()
+  p = await open('flip-card/Late', { nogl: true }); await button(p).click(); const first = await now(p); await settle(p, 1000); n = await now(p); ok('a parent that is late', first.said === 'false' && n.up === 'back' && n.said === 'true', S([first, n]))
+  const quick = (times) => p.evaluate(async (times) => { for (let i = 0; i < times; i++) { document.querySelector('[aria-pressed]').click(); await new Promise((r) => setTimeout(r, 30)) } }, times)
+  await quick(2); await settle(p, 1100); const two = (await now(p)).up; await quick(5); await settle(p, 1100); ok('late, and pressed twice, then five times, in a breath', two === 'back' && (await now(p)).up === 'front', two); await p.done()
 
   p = await open('flip-card/InForm', { nogl: true }); await button(p).first().click(); await settle(p, 800); ok('its button sends nothing', (await p.evaluate(() => window.sent)) === undefined); await button(p).first().click(); await settle(p, 800)
   await p.getByText('Send').click(); await settle(p, 1000); n = await now(p); ok('a field that is missing on the other side: it turns to it', n.up === 'back' && n.active === 'Code' && (await p.evaluate(() => window.sent)) === undefined, S(n))

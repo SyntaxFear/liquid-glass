@@ -54,6 +54,8 @@ export type GlassFlipCardProps = {
 
 /** How far off the eye is (× the card's width): the edge that turns away is then a fifth smaller at most. */
 const EYE = 4
+/** How long a parent that keeps `flipped` may take to answer (ms), as `useAnswers` has it. */
+const ANSWER = 300
 /** The ring of the button that is out of sight, round the card. */
 const RING = 'has-[>.peer:focus-visible]:outline-2 has-[>.peer:focus-visible]:outline-solid has-[>.peer:focus-visible]:outline-offset-2 has-[>.peer:focus-visible]:outline-[#3291FF]'
 /** What has a press of its own. */
@@ -143,6 +145,19 @@ export function GlassFlipCard({
     [],
   )
 
+  /** What was last asked for, while a parent that keeps `flipped` has not answered yet: two quick presses are there and back. */
+  const said = useRef({ next: flipped, at: -ANSWER })
+  useLayout(() => {
+    if (said.current.next === flipped) said.current.at = -ANSWER
+  }, [flipped])
+  const turnOver = () => {
+    const now = performance.now()
+    const next = !(now - said.current.at < ANSWER ? said.current.next : flipped)
+    said.current = { next, at: now }
+    asked.current = null
+    setFlipped(next)
+  }
+
   /** Whether the press began on something with a press of its own (a slider that is let go over the card). A click that no pointer made (`detail` 0) began nowhere. */
   const theirs = useRef(false)
   const isTheirs = (target: EventTarget, card: Element) => {
@@ -156,7 +171,7 @@ export function GlassFlipCard({
     // (Marking words is no press.)
     const marked = getSelection()
     if (marked && !marked.isCollapsed && card.contains(marked.anchorNode)) return
-    setFlipped(!flipped)
+    turnOver()
   }
   const began = (event: PointerEvent<HTMLDivElement>) => {
     onPointerDown?.(event)
@@ -184,7 +199,7 @@ export function GlassFlipCard({
     </div>
   )
   // One button for both sides, so the focus stays where it is. It comes first: a screen reader reads on into the side that came up.
-  const toggle = { ref: button, 'aria-pressed': flipped, 'aria-label': toggleLabel, onClick: () => setFlipped(!flipped) }
+  const toggle = { ref: button, 'aria-pressed': flipped, 'aria-label': toggleLabel, onClick: turnOver }
   const control = controls ? (
     <GlassSoftButton {...toggle} iconOnly className="absolute! end-3 top-3 z-1">
       <Glyph name="rotate" />
