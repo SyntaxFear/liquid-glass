@@ -32,6 +32,12 @@ module.exports = async ({ open, ok, settle }) => {
     await knob(p, 'Shuffle').click(); await press(p, 1); await settle(p, 100); await knob(p, 'Next').click(); await settle(p, 150); ok('off: the order of the list', (await at(p)).head === 'Song c'); await p.done()
     const q = await open('playlist/Basic', { nogl: true }); await knob(q, 'Shuffle').click(); await press(q, 3); const s = ['a', 'd']; for (let i = 0; i < 2; i++) { await knob(q, 'Next').click(); await settle(q, 100); s.push((await at(q)).head.slice(-1)) } ok('one that is picked counts as played', new Set(s).size === 4, s.join('')); await q.done()
   }
+  const gaps = async () => {
+    for (let k = 0; k < 3; k++) { const p = await open('playlist/Mixed', { nogl: true }); await press(p, 2); const s = ['a', 'c']; for (let i = 0; i < 2; i++) { await knob(p, 'Next').click(); await settle(p, 100); s.push((await at(p)).head.slice(-1)) } ok('mixed from the beginning: each once', new Set(s).size === 4, s.join('')); await p.done() }
+    const g = await open('playlist/Gap', { nogl: true, quiet: true }); await press(g, 0); ok('two files that do not come are passed over', await plays(g, 'd'), JSON.stringify([await at(g), await says(g)])); await press(g, 1); await settle(g, 400); ok('one that is pressed says so', (await g.locator('[role=alert]').count()) === 1 && (await at(g)).head === 'Song b'); await knob(g, 'Next').click(); ok('Next from it: they go on listening', await plays(g, 'd'), JSON.stringify(await at(g))); await g.done()
+    const z = await open('playlist/Dead', { nogl: true, quiet: true }); await press(z, 1); await settle(z, 300); ok('none comes: the one that was pressed stays', (await says(z)) === 'b', await says(z)); await knob(z, 'Next').click(); await settle(z, 1000); const n1 = (await says(z)).split(',').length; await settle(z, 600); ok('Next: once round, and no more', n1 > 2 && n1 <= 6 && (await says(z)).split(',').length === n1 && (await z.locator('[role=alert]').count()) === 1, await says(z)); await z.done()
+    const n = await open('playlist/Gone', { nogl: true, quiet: true }); await press(n, 0); ok('and the first comes round again', (await till(n, () => window.said.filter((x) => x === 'a').length > 1)), await says(n)); await n.done()
+  }
   const parents = async () => {
     const r = await open('playlist/Refusing', { nogl: true }); await press(r, 2); let a = await at(r); ok('refused: nothing changes, nothing plays', !a.plays && a.head === 'Song a' && a.rows === 'Song a' && (await says(r)) === 'c', JSON.stringify(a)); await r.done()
     const l = await open('playlist/Late', { nogl: true }); await l.evaluate(() => { const n = document.querySelector('button[aria-label=Next]'); for (let i = 0; i < 3; i++) n.click() }); await settle(l, 400); a = await at(l); ok('a late one, three quick presses: three on', a.head === 'Song d' && (await says(l)) === 'b,c,d', JSON.stringify([a, await says(l)])); await press(l, 0); ok('a press: it plays once agreed', await plays(l, 'a')); await l.done()
@@ -58,6 +64,6 @@ module.exports = async ({ open, ok, settle }) => {
     const l = await open('playlist/Leaves', { nogl: true }); await press(l, 0); const el = await l.evaluateHandle(() => document.querySelector('audio')); await l.evaluate(() => window.leave()); await settle(l, 100); ok('gone from the page: quiet', await el.evaluate((x) => x.paused)); await l.done()
     for (const width of [320, 500]) { const n = await open('playlist/Long', { nogl: true, width }); await row(n, 0).hover(); ok(`${width} px: the page is no wider`, await n.evaluate(() => document.scrollingElement.scrollWidth <= innerWidth)); await n.done() }
   }
-  const jobs = [hand, ends, mix, parents, keys, rest]
+  const jobs = [hand, gaps, ends, mix, parents, keys, rest]
   await Promise.all([0, 1, 2].map(async () => { for (let j; (j = jobs.shift()); ) await j() }))
 }

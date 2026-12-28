@@ -108,6 +108,8 @@ export type GlassPlaylistProps = {
 
 /** A parent may take this long (ms) to agree: until then the next press goes on from what was asked for. */
 const ANSWER = 300
+/** From so many songs on, only the rows in sight are drawn. */
+const MANY = 50
 /** A song that was pressed plays when it comes this soon (ms). Later, it is somebody else who has put it on. */
 const WANTED = 3000
 
@@ -153,6 +155,7 @@ function useOrder(tracks: GlassPlaylistTrack[]) {
     begin: (now?: string) => void (order.current = mixed(ids, now)),
     /** The one that is picked is on now: what has been played stays played. */
     pick: (id: string, now?: string) => {
+      if (!order.current.length) order.current = mixed(ids, now)
       const rest = order.current.filter((one) => one !== id)
       rest.splice(rest.indexOf(now ?? '') + 1, 0, id)
       order.current = rest
@@ -258,7 +261,10 @@ function Songs({
   }
   /** The song that was pressed, or whose turn it is: it plays as soon as it is on. */
   const wanted = useRef<{ id: string; until: number }>(undefined)
+  /** Somebody is listening, even if the file of this one does not come. */
+  const listens = useRef(false)
   const put = (id: string, plays: boolean) => {
+    listens.current = plays || media.playing
     wanted.current = plays ? { id, until: performance.now() + WANTED } : undefined
     song.ask(id)
   }
@@ -273,9 +279,24 @@ function Songs({
     else put(to, plays)
     return true
   }
+  /** The song whose turn came by itself, and how many of those did not come one after another. */
+  const turn = useRef<string>(undefined)
+  const skipped = useRef(0)
+  /** After its end, or after a file that did not come when its turn did: that is passed over. (One that was pressed says so, and stays.) */
+  const goOn = (ended: boolean) => {
+    if (!ended && (turn.current !== track.id || ++skipped.current >= tracks.length)) return
+    if (step(1, true, repeats.next() === 'all')) turn.current = song.next() ?? undefined
+  }
+  const next = () => {
+    const plays = media.playing || (media.failed && listens.current)
+    skipped.current = 0
+    step(1, plays, true)
+    turn.current = plays ? (song.next() ?? undefined) : undefined
+  }
   const press = ({ id }: GlassPlaylistTrack) => {
     const el = audio.current
     if (!el) return
+    turn.current = undefined
     if (id !== track.id) {
       order.pick(id, track.id)
       return put(id, true)
@@ -292,7 +313,11 @@ function Songs({
     before.current = track
     if (was.id === track.id) return
     // (The same file twice in the list: it would go on where it was.)
-    if (was.src === track.src && audio.current) audio.current.currentTime = 0
+    const el = audio.current
+    if (was.src === track.src && el) {
+      if (el.error) el.load()
+      else el.currentTime = 0
+    }
     if (wanted.current?.id === track.id && performance.now() < wanted.current.until) play(audio.current)
     wanted.current = undefined
   }, [track])
@@ -324,10 +349,12 @@ function Songs({
         labels={words}
         locale={locale}
         loop={repeats.now === 'one'}
-        onPrevious={() => step(-1, false, repeats.next() === 'all') || (audio.current && (audio.current.currentTime = 0))}
-        onNext={() => step(1, false, true)}
+        onPrevious={() => step(-1, media.failed && listens.current, repeats.next() === 'all') || (audio.current && (audio.current.currentTime = 0))}
+        onNext={next}
         onPlay={() => none && song.next() === null && song.ask(track.id)}
-        onEnded={() => step(1, true, repeats.next() === 'all')}
+        onEnded={() => goOn(true)}
+        onPlaying={() => (skipped.current = 0)}
+        onError={() => goOn(false)}
         className="w-full shrink-0 rounded-none bg-transparent text-inherit"
       />
       <div className="flex shrink-0 items-center gap-1 ps-5 pe-3">
@@ -376,7 +403,7 @@ function Songs({
                   swipeActions={trackActions?.(one)}
                   moreLabel={moreLabel}
                   onClick={() => press(one)}
-                  className="group/song [content-visibility:auto] [contain-intrinsic-size:auto_56px]"
+                  className={`group/song ${tracks.length > MANY ? '[content-visibility:auto] [contain-intrinsic-size:auto_56px]' : ''}`}
                 />
               )
             })}

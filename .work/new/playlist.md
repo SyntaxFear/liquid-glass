@@ -71,6 +71,10 @@ const tracks = [
       { type: 'demo', id: 'glass-playlist-queue', title: 'A queue one can change' },
       {
         type: 'p',
+        text: 'A song whose file does not come when its turn does is passed over. One that is pressed stays, and says that it cannot be played.',
+      },
+      {
+        type: 'p',
         text: '`trackActions` says what can be done with a song. The song that is on plays to its end, also when it is taken off the list; then comes the one that stands in its place.',
       },
       h('API reference'),
@@ -139,7 +143,7 @@ export { GlassPlaylist, type GlassPlaylistLabels, type GlassPlaylistProps, type 
 none
 ## edges
 - The value: a parent that refuses (nothing is heard), one 80 ms late with three quick presses, one that puts a song on from outside, `null`, a song that is not there.
-- Data: none, one, a thousand; the same file twice; the one that is on taken off, the list emptied and filled; no title, German, Arabic and Georgian words; a file that does not come.
+- Data: none, one, a thousand; the same file twice; the one that is on taken off, the list emptied and filled; no title, German, Arabic and Georgian words; a file that does not come: pressed it says so, in its turn it is passed over, once round at most when none comes.
 - In a form: sends nothing and has no field.
 - Pointer and finger: press, tap, the menu; the swipe is GlassItem's.
 - Keyboard: Enter, Space, the menu, taking a row off keeps the focus in the list; what is read out.
