@@ -15,7 +15,6 @@ export default function Demo() {
         ]}
         defaultValue={['wed']}
         voters={18}
-        votesLabel={(people) => `${people} people`}
         note="Choose as many as you like"
       />
       <GlassPoll
