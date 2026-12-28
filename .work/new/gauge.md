@@ -19,7 +19,7 @@ A reading on a scale that goes up and down. Progress Circle is work that gets do
 | words | `INK`, `QUIET`, 13 px and 12 px |
 
 Glass: the tube alone. Nothing is pressed, so there is no hover, press or focus. The tube goes all the way round while the ring is open below: the renderer's lens is a disc with a hole, and it is the same tube as Progress Circle's.
-Open, and decided: the fill begins at `min` also when the scale goes below zero (as a thermometer). The colour changes at once and the fill runs. The zone's name is under the label at every size, so its colour is never alone. A figure that has no room is made smaller, then written short ("1.2M"). The dot is larger than Knob's (0.3 of the ring for 0.22), for nothing else tells of it.
+Open, and decided: the fill begins at `min` also when the scale goes below zero (as a thermometer). The colour fades in .15 s, in the tube as in the plain ring, and the fill runs as one length: no piece shows colour before the one ahead of it is full. The zone's name is under the label at every size, so its colour is never alone. A figure that has no room is made smaller, then written short ("1.2M"); a function's text that still has no room is cut at its end, so its digits stay. The dot is larger than Knob's (0.3 of the ring for 0.22), for nothing else tells of it.
 ## page
 ```ts
 {
@@ -97,7 +97,7 @@ Open, and decided: the fill begins at `min` also when the scale goes below zero 
           { name: 'children', type: 'ReactNode', description: 'What stands in the middle in place of the value.' },
           { name: 'showValue', type: 'boolean', default: 'true', description: 'The value in the middle, on drums that roll to it (GlassCounter).' },
           { name: 'showRange', type: 'boolean', default: 'false', description: '`min` and `max` under the two ends of the ring.' },
-          { name: 'format', type: 'NumberFormatOptions | (value) => string', description: 'How values are written, to the eye and for a screen reader. As a percentage it is the way from `min` to `max`.' },
+          { name: 'format', type: 'NumberFormatOptions | (value) => string', description: 'How values are written, to the eye and for a screen reader. Keep what a function gives short: about eight characters have room, and more is cut at its end. As a percentage it is the way from `min` to `max`.' },
           { name: 'locale', type: 'string', description: 'The language of the figures. By default the page\'s.' },
           { name: 'emptyLabel', type: 'string', default: "'No data'", description: 'What a screen reader hears when there is no value.' },
           { name: 'color', type: 'string', default: "'#3291FF'", description: 'The filled part where no zone says it: a hex, `rgb()` or named colour, not a CSS variable.' },
@@ -140,6 +140,7 @@ meter|dial|speedometer|thermometer|radial gauge|battery level
 export { GlassGauge, type GlassGaugeProps, type GlassGaugeSize, type GlassGaugeTone, type GlassGaugeZone } from './glass-gauge'
 ## shared
 `glass-progress-circle.tsx`: `export` before `TRACK`, `TUBE`, `MARGIN`, `FILL`, `FILL_CSS`, `COLOURS`, `share` and `apart`. The Gauge draws the same ring. In a commit of its own ("Shared: …").
+The same file, a commit of its own: the plain ring in steps (`segments`) filled in separate islands. It is one length behind the pieces now.
 ## edges
 - The value: null, undefined, NaN, endless, zero, below zero, past both ends, `min = max`, `max < min`: tested. It has no value of its own, so no late or refusing parent.
 - Data: no zones, one, 300, two alike, in any order, one with no number; very long words and numbers at 320 px; 200 gauges; Arabic digits, euros in German: tested.
@@ -150,6 +151,7 @@ export { GlassGauge, type GlassGaugeProps, type GlassGaugeSize, type GlassGaugeT
 - Motion: sampled on its way, turned round in the middle, fifty changes in 0.6 s, reduced motion.
 - React and the server: `edges.cjs` (server against browser, comes and goes twenty times, StrictMode); id, style, data, class and ref arrive.
 ## results
-CHECK PASS, CONSISTENT, HOOKS PASS, tsc clean. scenes: ALL PASS (37 lines). edges: ALL PASS. shoot: ALL PASS for the three demos, pictures looked at, also beside Progress Circle and Knob in both themes.
-Failed first and then repaired: "-0" for a small negative reading written in whole numbers; the numbers of the range lay on the rim of the tube.
+CHECK PASS, CONSISTENT, HOOKS PASS, tsc clean. scenes: ALL PASS (54 lines). edges: ALL PASS. shoot: ALL PASS for the three demos, pictures looked at, also beside Progress Circle and Knob in both themes. Progress Circle's own three demos: ALL PASS, and the same pictures as before, but for the one ring that spins.
+Failed first and then repaired: "-0" for a small negative reading written in whole numbers; the numbers of the range lay on the rim of the tube. From the judges, each with a case that fails on the version before: the plain ring filled in islands (Progress Circle's in steps too); a long figure was cut at both ends; eight characters at `md` were 10 px; the colour jumped in the tube.
+Broken on purpose, and caught: no reading taken for a number; a zone that begins after its own value.
 Not tried, for it cannot be here: Safari, Firefox, a real phone, a real screen reader, smoothness on a real screen.

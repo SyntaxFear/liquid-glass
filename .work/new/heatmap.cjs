@@ -107,4 +107,12 @@ module.exports = async ({ open, ok, settle }) => {
   ok('forty steps over them in under two seconds', took < 2000, `${Math.round(took)} ms`); await m.done()
   const n = await open('heatmap/Long', { nogl: true, width: 320 }); await n.keyboard.press('Tab'); await settle(n, 500)
   ok('long names: the words stay in the pane', await n.evaluate(() => { const c = [...document.querySelectorAll('[data-glass-skip] .group\\/glass')][0]; return !!c && [...c.querySelectorAll('p')].every((p) => p.scrollWidth <= p.clientWidth + 1) && document.documentElement.scrollWidth <= 320 })); await n.done()
+  // On a light panel, on narrow pages, with glass and (faster to draw here) without: over the first cell and the last the glass and its pane make the page no wider.
+  for (const [scene, width] of [['Basic', 500], ['Basic', 320], ['Days', 500], ['Days', 320]]) {
+    const p = await open(`heatmap/${scene}`, { in: 'Panel', width, nogl: (scene === 'Basic') === (width === 500), wait: 1500 })
+    await p.evaluate(() => { window.wide = 0; (function f() { window.wide = Math.max(window.wide, document.documentElement.scrollWidth); requestAnimationFrame(f) })() })
+    const b = await p.locator(S).first().boundingBox(), right = Math.min(b.x + b.width, width - 20), read = []
+    for (const [x, y] of [[Math.max(b.x, 20) + 60, b.y + 6], [right - 4, b.y + 6], [right - 4, b.y + b.height - 50], [Math.max(b.x, 20) + 60, b.y + b.height - 50]]) { await p.mouse.move(x, y, { steps: 5 }); await settle(p, 350); read.push(await p.evaluate(() => document.querySelectorAll('[data-glass-skip] .group\\/glass').length)) }
+    ok(`${scene} on a panel, ${width} px: the page gets no wider`, (await p.evaluate(() => window.wide)) <= width && read.some(Boolean), `${await p.evaluate(() => window.wide)} ${read}`); await p.done()
+  }
 }

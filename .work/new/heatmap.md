@@ -151,6 +151,6 @@ export { GlassHeatmap, GlassHeatmapDays, type GlassHeatmapCell, type GlassHeatma
 - Motion: the lens sampled on its way, and at once with reduced motion.
 - React and the server: `edges.cjs`. Dates are plain days, so no time zone can move one.
 ## results
-CHECK PASS, CONSISTENT, HOOKS PASS, tsc clean. scenes: ALL PASS (65 lines). edges: ALL PASS. shoot: ALL PASS for the three demos, pictures looked at, also with the lens over them.
+CHECK PASS, CONSISTENT, HOOKS PASS, tsc clean. scenes: ALL PASS (69 lines). edges: ALL PASS. shoot: ALL PASS for the three demos, pictures looked at, also with the lens over them.
 Failed first and then repaired: a long name ran out of the pane; so did a billion at 320 px; the fade at the side was not there; Ctrl+Home on days went to the first Sunday and not to the first day.
 Not tried, for it cannot be here: Safari, Firefox, a real phone, a real screen reader, smoothness on a real screen.
