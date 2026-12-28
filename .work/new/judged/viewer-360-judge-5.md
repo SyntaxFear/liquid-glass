@@ -1,5 +1,19 @@
 # 360 Viewer, judge-5: 100. Passed.
 
+Judged afresh at `1b9f7395` (`new100/w4-views`), after a repair from the hunter's round. A: none open. B: none open. All seven parts have full points, as in the table below. The first time, at `1e72abee`: 100, below.
+
+- What changed: one block of the component, for another set with more photos or fewer, and two scenes (Sets, SetsHeld). The demos are the same.
+- At this commit: scenes and edges ALL PASS, CHECK PASS, CONSISTENT, HOOKS PASS. My own tries of the first time were run again, among them fewer photos while it is held, no photos and back, a value of the app's while it runs on, StrictMode, right to left, less motion and a finger: the same answers as before, and no fault on the page.
+- My pictures and those of the demos were not taken again: nothing that is drawn has changed.
+
+## Not seen
+
+Safari, Firefox, a real phone, a screen reader.
+
+---
+
+# The first time: 100
+
 Judged at `1e72abee` (`new100/w4-views`). A: none open. B: none open.
 
 | Part | Of | Points |
