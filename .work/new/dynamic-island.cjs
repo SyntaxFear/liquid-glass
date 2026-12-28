@@ -158,5 +158,7 @@ module.exports = async ({ open, ok, settle }) => {
     ok('no ring looks out over the open pane', await p.evaluate((q) => { const s = getComputedStyle(document.querySelector(q)); return !/rgb\(50, 145, 255\)/.test(s.boxShadow) }, B)); await p.done()
     const r = await open('dynamic-island/Refs', { nogl: true }); await settle(r, 500); ok('a ref of yours is called once, however often it renders', (await said(r)).filter((s) => s === 'ref').length <= 2 && (await r.evaluate(() => window.renders)) > 4, await said(r)); await r.done()
   }
-  await Promise.all([comes().then(atOnce), press().then(places).then(kept).then(behind).then(sizes), hand().then(read).then(fades).then(falls)])
+  await Promise.all([comes().then(atOnce), press().then(places).then(kept).then(behind).then(sizes), hand().then(read)])
+  // (What is looked at frame by frame has the machine for itself: beside other pages with glass it is hardly drawn.)
+  await fades(); await falls()
 }
