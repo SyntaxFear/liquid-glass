@@ -16,7 +16,7 @@ export default function Demo() {
       <div ref={lake} className="relative grid h-52 w-72 max-w-full place-items-center overflow-hidden rounded-[20px] bg-[#7cc7e8] dark:bg-[#1f5f7d]">
         <span className="absolute top-6 left-7 h-12 w-16 rounded-full bg-[#8fcf8a] dark:bg-[#3f7d4a]" />
         <span className="absolute right-8 bottom-7 h-9 w-20 rounded-full bg-[#8fcf8a] dark:bg-[#3f7d4a]" />
-        <span ref={boat} className="relative h-4 w-9 rounded-full bg-white" />
+        <span ref={boat} className="relative h-4 w-9 rounded-[5px_8px_8px_5px] bg-[#f5f5f7]" />
       </div>
       <GlassJoystick
         size="lg"
