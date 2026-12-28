@@ -20,7 +20,7 @@ export default function Demo() {
   return (
     <div className="flex h-[24rem] w-full max-w-xl flex-col items-center justify-center gap-5">
       <GlassWheelPicker aria-label="Cook for">
-        <GlassWheel aria-label="Hours" unit={hour === 1 ? 'hour' : 'hours'} options={hours} value={hour} onValueChange={setHour} />
+        <GlassWheel aria-label="Hours" unit="h" options={hours} value={hour} onValueChange={setHour} />
         <GlassWheel aria-label="Minutes" unit="min" loop options={minutes} value={minute} onValueChange={setMinute} />
       </GlassWheelPicker>
       <div className="flex flex-wrap justify-center gap-2">
