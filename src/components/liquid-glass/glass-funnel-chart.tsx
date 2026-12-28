@@ -82,6 +82,15 @@ const px = (v: number) => Math.round(v * 100) / 100
 /** What is left of `whole`, or NaN where that says nothing. */
 const shareOf = (value: number, whole: number | undefined) => (whole !== undefined && whole > 0 ? value / whole : NaN)
 
+/** Writes a share, by the language; nothing where there is none (NaN). */
+export function usePercent(locale: string) {
+  return useMemo(() => {
+    const [whole, tenths, tiny] = [{ maximumFractionDigits: 0 }, { maximumFractionDigits: 1 }, { maximumSignificantDigits: 1 }].map((digits) => new Intl.NumberFormat(locale, { style: 'percent', ...digits }))
+    // (What is nearly nothing is not nothing, and what is nearly all is not all.)
+    return (share: number) => (share !== share ? '' : (share > 0 && share < 0.001 ? tiny : share < 0.1 || (share > 0.99 && share < 1) ? tenths : whole).format(share))
+  }, [locale])
+}
+
 export function GlassFunnelChart({
   data,
   tone = 'blue',
@@ -111,11 +120,7 @@ export function GlassFunnelChart({
   const place = usePlace(room)
   const seen = useSeen(room)
   const { say } = useNumbers(format, locale)
-  const percent = useMemo(() => {
-    const [whole, tenths, tiny] = [{ maximumFractionDigits: 0 }, { maximumFractionDigits: 1 }, { maximumSignificantDigits: 1 }].map((digits) => new Intl.NumberFormat(locale, { style: 'percent', ...digits }))
-    // (What is nearly nothing is not nothing, and what is nearly all is not all.)
-    return (share: number) => (share !== share ? '' : (share > 0 && share < 0.001 ? tiny : share < 0.1 || (share > 0.99 && share < 1) ? tenths : whole).format(share))
-  }, [locale])
+  const percent = usePercent(locale)
 
   const names = useSame(data.map((step) => String(step.label ?? '')))
   const values = useSame(data.map((step) => real(step.value)))
