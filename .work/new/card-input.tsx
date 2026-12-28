@@ -57,6 +57,14 @@ export const Wrong = () => (
     </GlassPanel>
   </form>
 )
+/** Nineteen digits, on two lines and on one. */
+export const Nineteen = () => <div className="grid gap-3">{[288, 400, 420, 434, 442, 446, 448, 464, 480, 488, 512].flatMap((width) => (['sm', 'md', 'lg'] as const).map((size) => <div key={width + size} data-at={`${width} ${size}`} style={{ width }}><GlassCardInput size={size} defaultValue={{ ...whole, number: '6212345678900000003' }} className="w-full" /></div>))}</div>
+/** The words come in another language while they stand. */
+export const Relabel = () => {
+  const [number, set] = useState('Check it')
+  w.words = set
+  return <form onSubmit={(e) => e.preventDefault()}><GlassField name="card"><GlassFieldLabel>Card</GlassFieldLabel><GlassCardInput required defaultValue={{ number: '4242424242424241', expiry: '12/34', cvc: '123' }} labels={{ wrongNumber: number }} className="w-72" /><GlassFieldError hideAfter={0} /></GlassField><button>Save</button></form>
+}
 /** The longest names of brands in the narrowest places. */
 export const Narrow = () => (
   <div className="grid gap-3">

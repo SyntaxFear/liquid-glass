@@ -48,8 +48,11 @@ export function isCardNumber(digits: string) {
   const { lengths, unchecked } = brand ? CARD_BRANDS[brand] : { lengths: CARD_BRANDS.maestro.lengths, unchecked: false }
   return lengths.includes(digits.length) && !/^0+$/.test(digits) && (!!unchecked || fits(digits))
 }
-/** Whether it has as many digits as nearly all of its brand: nobody has to write on. */
-export const isUsualLength = (digits: string) => digits.length === CARD_BRANDS[cardBrand(digits) ?? 'visa'].usual
+/** Whether it has as many digits as nearly all of its brand: nobody has to write on. (Where no last digit says that a shorter one is whole, as many as there can be: a UnionPay number may have 16 to 19.) */
+export const isUsualLength = (digits: string) => {
+  const { usual, unchecked, lengths } = CARD_BRANDS[cardBrand(digits) ?? 'visa']
+  return digits.length === (unchecked ? Math.max(...lengths) : usual)
+}
 
 /** The number's digits, no more than there can be. `pasted`: with something after it (`4242 4242 4242 4242 12/28`), the number is its first digits that fit. */
 export function readCardNumber(text: string, pasted = false) {
