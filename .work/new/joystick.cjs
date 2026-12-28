@@ -97,6 +97,10 @@ module.exports = async ({ open, ok, settle }) => {
   // ── Reduced motion: at once. Right to left: right is right.
   p = await open('joystick/Driven', { nogl: true, reduced: true, dir: 'rtl', lang: 'ar' }); c = await at(p); await p.mouse.move(c.x, c.y); await p.mouse.down(); await p.mouse.move(c.x + 48, c.y); await settle(p, 40); const out = (await disc(p))[0]; ok('right to left: to the right is still right', (await last(p)) === '1,0' && Math.round(out) === 48, `${await last(p)} ${out}`); await p.mouse.up(); await settle(p, 40); ok('reduced motion: back at once', (await disc(p))[0] === 0, await disc(p)); await p.done()
 
+  // ── StrictMode comes twice with one canvas: whichever is ready first, none stays empty (it did on one page in eight; `controls/glass/useGlassCanvas.ts`)
+  let empty = 0; for (let n = 0; n < 5; n++) await Promise.all([0, 1, 2, 3].map(async () => { const p = await open('joystick/Two', { wait: 2500 }); empty += await p.evaluate(() => [...document.querySelectorAll('canvas')].filter((k) => { const d = k.getContext('2d').getImageData(0, 0, k.width, k.height).data; for (let i = 3; i < d.length; i += 4) if (d[i]) return false; return true }).length); await p.done() }))
+  ok('twenty pages, and no stick is empty', empty === 0, `${empty}`)
+
   // ── On a card over a strong colour its marks follow the card's ink and not the page
   await Promise.all(['light', 'dark'].map(async (theme) => {
     const p = await open('joystick/OnCards', { theme, wait: 2500 })
