@@ -221,6 +221,7 @@ const TASKS: Record<string, string> = {
   'resizable-panels': 'Put my list of mails beside the open one, with a line between them that can be dragged and is remembered.',
   'aspect-ratio': 'Keep the place of the cover pictures on my cards while they load, all 16 by 9.',
   'compare-slider': 'Show the photo before and after the edit, with a line to drag between the two.',
+  magnifier: 'Let people look closer at a photo of fabric without leaving the page.',
   sweep: 'Turn the whole page behind a band of colour when someone presses Open the app, and show the dashboard behind it.',
   // Media and conversation
   'video-player': 'Show my product film with its poster, captions, speed and full screen.',
