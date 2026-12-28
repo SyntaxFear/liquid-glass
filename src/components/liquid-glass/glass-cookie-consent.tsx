@@ -174,6 +174,8 @@ export function GlassCookieConsent({ categories, children, policy, onConsent, ch
   const [place, setPlace] = useState<HTMLElement>()
   useEffect(() => {
     const el = document.createElement('div')
+    // (No part of a body that is a flex or a grid with a gap.)
+    el.style.position = 'absolute'
     document.body.prepend(el)
     setPlace(el)
     return () => el.remove()
