@@ -21,7 +21,7 @@ Judged at `dd3d8e6f` (`new100/w2-time`). A: 2. B: 3.
 
 ## Small (B)
 3. The times that do not fit are cut hard through the middle of a pill, 8 px over the edge of the pane, at rest and in the hero itself, and the bar lies on the pills of the right column (sizes 1). `:327` and the `GlassScrollBar` after it: a `GlassScrollArea`, with its fade, and room for the bar.
-4. On a phone a `label` wraps ("7:00 · 6 / places left") beside an empty half of the row (sizes 1). `:338`: `repeat(auto-fill,minmax(min(100%,9rem),1fr))` to `auto-fit`, so that one alone has the row.
+4. On a phone a `label` wraps ("7:00 · 6 / places left") beside an empty half of the row (sizes 1). `:334`: `repeat(auto-fill,minmax(min(100%,9rem),1fr))` to `auto-fit`, so that one alone has the row.
 5. Turned off, the day over the times and "Morning" keep their full strength, while the month's title and the times are at 40% (greys 1). `:308`: add `${off ? 'opacity-40' : ''}`, and the same on the part's name (`opacity-40` in place of `opacity-60`).
 
 ## Run
