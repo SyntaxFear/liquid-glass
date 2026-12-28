@@ -40,6 +40,7 @@ export type GlassBackToTopProps = {
   className?: string
   /** On the glass: with `material="tinted"`, its colour (`bg-*`). */
   buttonClassName?: string
+  // (`surface`, `tint` and `pull` are Button's and go to the glass.)
 } & Omit<GlassButtonProps, 'children' | 'className' | 'icon' | 'iconPosition' | 'size' | 'asChild' | 'slack' | 'backdrop' | 'type'>
 
 /** It is out of the page this long after it goes (ms): the time of its fade. */
