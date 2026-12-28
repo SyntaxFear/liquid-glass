@@ -21119,6 +21119,7 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'new', page: 'theme-switcher', text: 'Theme Switcher: light, dark or as the system has it, as three signs or one button. It turns the page and remembers.' },
       { kind: 'new', page: 'story-viewer', text: 'Story Viewer: a row of people with rings, and their stories one after another over the whole screen.' },
       { kind: 'new', page: 'gantt-chart', text: 'Gantt Chart: tasks as bars on their days. Take one, and what has to wait for it goes along.' },
+      { kind: 'fixed', page: 'chart', text: 'A drawing that changes under glass no longer blinks: the last picture of it stays until the new one is there.' },
     ],
   },
   {
