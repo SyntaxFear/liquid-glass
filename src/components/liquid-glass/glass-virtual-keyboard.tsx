@@ -295,7 +295,7 @@ export function GlassVirtualKeyboard({
       aria-label={rest['aria-labelledby'] ? undefined : labels.keyboard}
       {...rest}
       ref={root}
-      className={`@container flex flex-col p-2 ${upTo(className, 'w-160')} ${/(^|\s)!?rounded-/.test(className) ? '' : s.pane} ${className}`}
+      className={`@container flex flex-col p-2 ${upTo(className, 'w-[min(40rem,100vw-2rem)]')} ${/(^|\s)!?rounded-/.test(className) ? '' : s.pane} ${className}`}
     >
       {/* (A keyboard stands from the left in every language, and moves nothing that lies under it.) */}
       <div
