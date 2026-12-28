@@ -143,3 +143,4 @@ Each row: the component, its file under `@/components/liquid-glass/`, and its pa
 | `GlassFooter`, `GlassFooterBrand`, `GlassFooterLinks`, `GlassFooterGroup`, `GlassFooterLink`, `GlassFooterEnd`, `GlassFooterActions` | `glass-footer` | `variant`; `title`, `defaultOpen`; `current`, `asChild`; `description` |
 | `GlassFunnelChart` | `glass-funnel-chart` | `data`, `tone`, `height`, `shares`, `ofFirstLabel`, `ofPreviousLabel`, `valueLabel`, `format`, `active` |
 | `GlassHoldButton` | `glass-hold-button` | `onConfirm` (a promise keeps it waiting), `duration`, `pendingLabel`, `successLabel`, `errorLabel`, `resetAfter`, `tone`, `icon`, `iconOnly`, `variant`, `size` |
+| `GlassIconPicker`, `GlassIconPanel` | `glass-icon-picker` | `icons` (required), `value` / `defaultValue` / `onValueChange` (names), `suggested`, `groupIcons`, `clearable`, `name`, `size`, `asChild` |

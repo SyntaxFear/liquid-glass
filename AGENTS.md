@@ -187,6 +187,9 @@ What the components share in looks, so that none of it is drawn twice:
 - `glass-funnel-chart.tsx` (sift): lying bars on one middle line. What it is read with, its colours and its moves come from `glass-chart.tsx`: change them there. The piece between two bars begins where the straight side of a bar ends, under its round corner, so the bars have to be drawn after all the pieces. It is not sorted, and one colour is the rule.
 - `glass-hold-button.tsx` (confirm): UI SDK's `bindHold` on GlassButton or GlassSoftButton. Three layers are cut at one line that travels: the fill (GlassToggle's second glass) and the words in its colour before it, the words in the button's colour behind it; keep their numbers the same (`PAST`), or the line breaks. Once full the classes say it (`data-full`) and no animation is held. A click that no press made asks for a second one; the click after a short press of a finger or key is that press's and asks nothing. `spoilt` is a hold that was switched off half way.
 
+- `glass-picker-board.tsx`: the board of a picker with many small pictures (the search that keeps the focus, rows of eight of which only those in sight are on the page, the foot, the kinds). Emoji Picker and Icon Picker are this board on a pane. It knows nothing of what it shows: `find`, `keyOf`, `nameOf` and `draw` are given, and must stay the same functions, or every row is drawn again. With `chosen` it opens there. One group alone has no heading and no row of kinds; more than nine scroll sideways.
+- `glass-icon-picker.tsx` (symbolize): the board with icons of the page's. It ships none. A name is spelled in words for the eye and the search. The field a form reads is filled by the browser's own setter, or an `onChange` on the form hears nothing.
+
 ## Rules
 
 - Files under `src/components/liquid-glass/` are copied into users' projects: only relative imports between them (the build fails on `#/` or `@/` there), no site code, keep `"use client"` on React files.
