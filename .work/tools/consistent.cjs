@@ -11,7 +11,7 @@ const RULES = [
   [/<GlassPanel\b[^>]*\boverflow-(x-|y-)?(auto|scroll)\b/, 'a panel that scrolls: its glass goes with it. A box in it scrolls'],
   [/\bPANEL\b(?!_)/, 'the white PANEL: GlassPanel'],
   [/\bbg-white(?![\/\w])(?!.*size-)/, 'plain white'],
-  [/\bduration-(?!150\b|200\b|0\b|\[250ms\]|\[600ms\])[\w\[]+/, 'a duration that is not 150, 200, 250 or 600'],
+  [/\bduration-(?!picker\b|150\b|200\b|0\b|\[250ms\]|\[600ms\])[\w\[]+/, 'a duration that is not 150, 200, 250 or 600'],
   [/cubic-bezier\((?!0?\.2, ?0?\.8, ?0?\.2, ?1\)|0?\.23, ?1, ?0?\.32, ?1\))/, 'a curve that is not the kit\'s'],
   [/\brounded-(sm|md|lg|xl)\b/, 'a corner that is not in the rulebook'],
   [/\bopacity-(?!0\b|40\b|50\b|60\b|70\b|100\b)\d+/, 'an opacity that is not 0, 40, 50 (a shortcut), 60 (an icon, a placeholder), 70 or 100'],
