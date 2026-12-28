@@ -16,3 +16,6 @@ Its scenes (36), edges (69) and shoot: ALL PASS; both demos looked at in light, 
 
 ## Not seen
 Safari, Firefox, a real phone, a screen reader; a film that plays under them.
+
+# Again at 9238b869: 100, no A. Passed from me.
+Both repaired, and read whole. My own cases on it: the names over a dark and a light film in both themes looked at, a press beside the discs reaches the film, one tab stop as discs come and go, Answer that waits. Its scenes and the incoming demo's pictures ALL PASS. No point of mine open.
