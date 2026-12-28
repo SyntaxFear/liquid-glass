@@ -20,6 +20,7 @@ export const Nearest = () => (
       ['EN_us', ['en-GB', 'en-US'], 'English (US)'],
       ['en-AU', ['de', 'en-US', 'en-GB'], 'English (US)'],
       ['zh-TW', ['zh-Hans', 'zh-Hant'], '繁體中文'],
+      ['zh-HK', ['zh-Hans', 'zh-Hant'], '繁體中文'],
       ['zh', ['zh-TW', 'zh-CN'], '简体中文'],
       ['pt', ['pt-PT', 'pt-BR'], 'Português (Brasil)'],
       ['pt-BR', ['pt-BR', 'en'], 'Português'],
