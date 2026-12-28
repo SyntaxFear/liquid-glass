@@ -254,6 +254,13 @@ const ITEMS: RegistryItem[] = [
     dependencies: ['@ui-sdk/core'],
   },
   {
+    name: 'duration-picker',
+    title: 'GlassDurationPicker',
+    description: 'Allot: how long something takes, turned in on wheels of hours and minutes or of any units, with a shortest and a longest time, one value in milliseconds and a form (GlassWheelPicker included). Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-duration-picker.tsx')],
+    dependencies: ['@ui-sdk/core', '@ui-sdk/react'],
+  },
+  {
     name: 'carousel',
     title: 'GlassCarousel',
     description: 'Browse: a row of slides (or a column, `orientation="vertical"`) with the current one in the middle and its neighbours at the sides, smaller and dimmer; dragged, flicked or stepped through with round glass buttons, over a pill of dots whose current one is a bar that fills while it rotates (GlassButton included). Needs @ui-sdk/core and @ui-sdk/react.',
@@ -13857,6 +13864,89 @@ export function Header() {
     ],
   },
   {
+    slug: 'duration-picker',
+    group: 'components',
+    title: 'Duration Picker',
+    name: 'GlassDurationPicker',
+    description: 'How long something takes, turned in on wheels: hours and minutes, or whichever units you name, under one band. With a shortest and a longest time, and one value for a form.',
+    verb: 'Allot',
+    signature: 'Hours and minutes on two wheels, and one length of time comes out.',
+    hero: 'glass-duration-picker-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'A length of time somebody sets: a timer, a meeting, a rest between two sets.',
+          'A touch screen, where turning is quicker than typing.',
+        ],
+        avoid: [
+          'A time of day: use Time Picker, or Date Reel with `mode="time"`.',
+          'From one day to another: use Date Range Picker.',
+          'Three or four usual lengths: use Toggle Group or Choice Card.',
+        ],
+      },
+      { type: 'install', item: 'duration-picker' },
+      {
+        type: 'note',
+        text: 'The Field it stands in and the page\'s language are UI SDK\'s, so Duration Picker needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassDurationPicker } from '@/components/liquid-glass/glass-duration-picker'
+
+const MINUTE = 60_000
+
+<GlassDurationPicker aria-label="Cook for" defaultValue={45 * MINUTE} step={5} onValueChange={setTime} />
+
+// Minutes and seconds, from half a minute to ten:
+<GlassDurationPicker aria-label="Rest" units={['minutes', 'seconds']} min={0.5 * MINUTE} max={10 * MINUTE} />`,
+      },
+      {
+        type: 'p',
+        text: 'A length of time is a number of milliseconds, as in Stopwatch. `onValueChange` runs once a wheel stands on a new entry, not while it turns by, and at once for a key. A value you set turns the wheels to it, and one your code refuses turns them back.',
+      },
+      {
+        type: 'p',
+        text: 'What `min` and `max` leave out is fainter, and no wheel comes to rest on it. If the hours are turned so that the whole would go over an end, the minutes turn back to it. A value of yours between two steps has a row of its own.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-duration-picker-form', title: 'In a form, from half an hour to three' },
+      {
+        type: 'p',
+        text: 'Without a value there is no time yet: the wheels are quiet, and with `required` the form asks for one. In a Field, the label names the picker and its name is what is sent.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'value / defaultValue', type: 'number | null', default: 'null', description: 'The length of time in ms: yours to keep, or only what it starts with. `null` is none.' },
+          { name: 'onValueChange', type: '(value: number) => void', description: 'Called when a wheel stands on a new entry, with the whole of it in ms.' },
+          { name: 'units', type: '(\'days\' | \'hours\' | \'minutes\' | \'seconds\')[]', default: '[\'hours\', \'minutes\']', description: 'Which wheels there are, the largest first.' },
+          { name: 'step', type: 'number', default: '1', description: 'How far apart the entries of the last wheel are, in its unit.' },
+          { name: 'min / max', type: 'number', description: 'The shortest and the longest, in ms. By default from nothing to under a day, or under 31 of them with `days`.' },
+          { name: 'name / form / required', type: 'string / string / boolean', description: 'For a form: it gets the milliseconds under `name`, by default the name of the GlassField around it.' },
+          { name: 'disabled / readOnly', type: 'boolean', default: 'false', description: 'It cannot be turned; or it can only be read.' },
+          { name: 'intro', type: 'boolean', default: 'true', description: 'Whether the wheels turn in the first time they are seen.' },
+          { name: 'locale', type: 'string', description: 'The language of the numbers and the units. By default the page\'s.' },
+          { name: 'className', type: 'string', description: 'Its width: as wide as its wheels by default, `w-full` for that of its place.' },
+          { name: '…', type: 'div props', description: 'Every other native prop goes to the picker: `aria-label`, `id`, `data-*`…' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'Each wheel is a listbox named after its unit, and an entry is read with it: 30 min.',
+          'Arrow keys, Page Up and Down, Home and End turn a wheel; Left and Right go from one to the next; a number that is typed goes to it.',
+          'With no time yet, Enter or Space takes what stands in the band.',
+          'With reduced motion a wheel is at its entry at once.',
+        ],
+      },
+    ],
+  },
+  {
     slug: 'calendar',
     group: 'components',
     title: 'Calendar',
@@ -14664,6 +14754,7 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'new', page: 'candlestick-chart', text: 'Candlestick Chart: where a price opened and closed each day and how far it went, read with the lens of Chart.' },
       { kind: 'new', page: 'country-picker', text: 'Country Picker: one country out of all, with its flag, found by its name, its code or what people call it. `useCountryOptions` gives the same list to Multi Select.' },
       { kind: 'new', page: 'download-button', text: 'Download Button: the arrow turns into a ring that fills as the file comes. Press again to stop it.' },
+      { kind: 'new', page: 'duration-picker', text: 'Duration Picker: how long something takes, turned in on wheels of hours and minutes.' },
     ],
   },
   {

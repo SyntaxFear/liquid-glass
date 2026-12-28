@@ -169,6 +169,7 @@ One need, one component. They never overlap.
 | Trade | a price with where it opened, closed and how far it went | `GlassCandlestickChart` | `candlestick-chart` |
 | Settle | One country out of all of them, with flags, found by name, code or nickname | `GlassCountryPicker` | `country-picker` |
 | Fetch | Downloading a file with its progress, a stop and a retry | `GlassDownloadButton` | `download-button` |
+| Allot | How long something takes, in hours and minutes or other units | `GlassDurationPicker` | `duration-picker` |
 
 ### When two come close
 

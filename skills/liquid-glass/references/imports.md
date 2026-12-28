@@ -137,3 +137,4 @@ Each row: the component, its file under `@/components/liquid-glass/`, and its pa
 | `GlassCandlestickChart` | `glass-candlestick-chart` | `data` (`open`, `high`, `low`, `close`), `x`, `format`, `upTone`, `downTone`, `min`, `max`, `children`, `active` |
 | `GlassCountryPicker`, `useCountryOptions` | `glass-country-picker` | `value` / `defaultValue` / `onValueChange` (ISO codes), `countries`, `suggested`, `locale`, and all of `GlassCombobox`'s field props |
 | `GlassDownloadButton` | `glass-download-button` | `href` or `onDownload` (`signal`, `progress`), `filename`, `onDownloaded`, `onDownloadError`, `label`, `pendingLabel`, `successLabel`, `errorLabel`, `resetAfter`, `iconOnly`, `variant`, `size` |
+| `GlassDurationPicker` | `glass-duration-picker` | `value` / `defaultValue` / `onValueChange` (ms or `null`), `units`, `step`, `min`, `max`, `name` |
