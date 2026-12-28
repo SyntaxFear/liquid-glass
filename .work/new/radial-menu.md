@@ -3,9 +3,9 @@ slug: radial-menu
 title: Radial Menu
 name: GlassRadialMenu
 file: glass-radial-menu.tsx
-kind: actions
+kind: buttons
 after: floating-action-button
-sdk: 
+sdk: none
 ---
 ## decided
 Actions that are known by their direction. Floating Action Button lets out a column of actions with their words at the foot of a screen; Menu and Dropdown Menu are lists of words; Radial Menu stands anywhere, and after a few times the hand finds an action by pulling towards it, without looking.
