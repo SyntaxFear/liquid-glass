@@ -65,6 +65,8 @@ export type GlassRatingProps = {
   valueLabel?: (value: number, max: number) => string
   /** What `count` is called. Default `128 ratings`. */
   countLabel?: (count: number) => string
+  /** The language of the figures. Default: the page's (`<html lang>`). */
+  locale?: string
   /** On the whole of it: its place, and the size of the figures. */
   className?: string
 } & Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue' | 'children' | 'className' | 'onChange'>
@@ -117,6 +119,7 @@ export function GlassRating({
   tone = 'yellow',
   valueLabel = (score, of) => `${score} of ${of} stars`,
   countLabel = (ratings) => `${ratings} ${ratings === 1 ? 'rating' : 'ratings'}`,
+  locale: ownLocale,
   className = '',
   'aria-label': label,
   ...rest
@@ -131,7 +134,7 @@ export function GlassRating({
   const [cleared, setCleared] = useState<number | null>(null)
   const row = useRef<HTMLDivElement>(null)
   const running = useRef<Animation[]>([])
-  const locale = usePageLocale()
+  const locale = usePageLocale(ownLocale)
   useInputShake(row, !readOnly)
   const s = SIZE[size]
   const gap = readOnly ? s.read : s.press
