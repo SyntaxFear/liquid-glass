@@ -1,3 +1,6 @@
+# Workspace Switcher, judge-8, second time: 100 at 3bf43205, no A
+(96 with one A at 3a2f83f2; that first time follows.) A1 is repaired: the mark lies on the logo alone, in three sizes, glass and plain, light and dark, with and without WebGL2. B1 is repaired: a new one at the front does not take the place of the one that is open. The changes are read whole and bring nothing new. check, consistent, shoot, scenes, edges: all pass.
+
 # Workspace Switcher, judge-8: 96 at 3a2f83f2, one A
 
 | | |
