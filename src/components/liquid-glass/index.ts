@@ -99,6 +99,7 @@ export { GlassQuickLook, GlassQuickLookItem, type GlassQuickLookFile, type Glass
 export { GlassSankeyChart, type GlassSankeyChartProps, type GlassSankeyFlow, type GlassSankeyNode } from './glass-sankey-chart'
 export { GlassSeatPicker, type GlassSeat, type GlassSeatPickerProps, type GlassSeatPickerSize, type GlassSeatRow, type GlassSeatTier } from './glass-seat-picker'
 export { GlassShareSheet, GlassShareSheetAction, GlassShareSheetActions, GlassShareSheetContent, GlassShareSheetCopy, GlassShareSheetMore, GlassShareSheetRow, GlassShareSheetTarget, GlassShareSheetTrigger, type GlassShareSheetActionProps, type GlassShareSheetActionsProps, type GlassShareSheetContentProps, type GlassShareSheetCopyProps, type GlassShareSheetMoreProps, type GlassShareSheetProps, type GlassShareSheetRowProps, type GlassShareSheetTargetProps, type GlassShareSheetTriggerProps } from './glass-share-sheet'
+export { GlassShoppingCart, type GlassShoppingCartProps, type GlassShoppingCartItem, type GlassShoppingCartAdjustment, type GlassShoppingCartLabels } from './glass-shopping-cart'
 // GlassCounter is a number whose digits roll to their new value on drums (the value beside a RangeSlider's label); not glass.
 export { GlassCounter, REEL, type GlassCounterProps } from './glass-counter'
 // Which glass everything is made of: the kit's own `liquid`, the milky `frosted` or `hybrid`, per component or for all inside a provider.

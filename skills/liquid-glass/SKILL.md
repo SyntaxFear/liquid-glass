@@ -218,6 +218,7 @@ One need, one component. They never overlap.
 | Channel | where amounts come from and go to | `GlassSankeyChart` | `sankey-chart` |
 | Reserve | seats on a plan of a hall, a train or a plane | `GlassSeatPicker` | `seat-picker` |
 | Hand on | Sharing a page, a file or a picture with people and apps | `GlassShareSheet` | `share-sheet` |
+| Check out | what is bought, how many, and the total | `GlassShoppingCart` | `shopping-cart` |
 
 ### When two come close
 
