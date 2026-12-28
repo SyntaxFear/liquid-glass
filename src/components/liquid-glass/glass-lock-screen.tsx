@@ -147,7 +147,11 @@ function Ask({ check, length, words, open, back }: AskProps) {
     if (!here.current) return
     // (A parent that keeps it locked all the same finds a field that can be written in.)
     setState(right === true ? 'idle' : 'wrong')
-    if (right === true) open()
+    // (What was refused is gone, so that no digit of it is left in the next one. A right one stays to be seen as the pane fades.)
+    const empty = () => setCode((now) => (now === code ? '' : now))
+    if (right !== true) return empty()
+    open()
+    setTimeout(empty, 600)
   }
   return (
     <div
