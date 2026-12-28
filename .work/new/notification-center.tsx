@@ -3,6 +3,7 @@ import { Calendar03Icon, Mail01Icon } from '@hugeicons/core-free-icons'
 import { useState, type ComponentProps } from 'react'
 
 import { GlassItemAction } from '@/components/liquid-glass/glass-item'
+import { GlassNavbar, GlassNavbarAction, GlassNavbarActions } from '@/components/liquid-glass/glass-navbar'
 import { GlassNotificationBell, GlassNotificationCenter, useToastNotifications, type GlassNotification } from '@/components/liquid-glass/glass-notification-center'
 import { GlassToaster, createToaster } from '@/components/liquid-glass/glass-toast'
 
@@ -198,3 +199,11 @@ export function Drawn() {
     </div>
   )
 }
+export const InBar = () => (
+  <GlassNavbar>
+    <GlassNavbarActions>
+      {(['sm', 'md', 'lg'] as const).map((size) => <Bell key={size} variant="plain" size={size} label={size} defaultItems={SIX} />)}
+      <GlassNavbarAction>Sign in</GlassNavbarAction>
+    </GlassNavbarActions>
+  </GlassNavbar>
+)

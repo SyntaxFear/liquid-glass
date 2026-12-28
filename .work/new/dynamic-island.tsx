@@ -2,6 +2,7 @@ import { HugeiconsIcon } from '@hugeicons/react'
 import { Clock01Icon, MusicNote03Icon } from '@hugeicons/core-free-icons'
 import { useCallback, useEffect, useState } from 'react'
 
+import { GlassDialog, GlassDialogContent, GlassDialogTitle } from '@/components/liquid-glass/glass-dialog'
 import { GlassDynamicIsland, type GlassActivity } from '@/components/liquid-glass/glass-dynamic-island'
 
 const clock = <HugeiconsIcon icon={Clock01Icon} />
@@ -93,4 +94,14 @@ export function Refs() {
     if (n < 6) setN(n + 1)
   }, [n, view])
   return <GlassDynamicIsland ref={hears} activities={[{ id: 'n', label: 'Count', trailing: `${n}` }]} />
+}
+export function Behind() {
+  const [open, setOpen] = useState(false)
+  Object.assign(w, { modal: setOpen })
+  return (
+    <div>
+      <GlassDynamicIsland activities={[timer, song]} />
+      <GlassDialog open={open} onOpenChange={setOpen}><GlassDialogContent><GlassDialogTitle>Ask</GlassDialogTitle></GlassDialogContent></GlassDialog>
+    </div>
+  )
 }
