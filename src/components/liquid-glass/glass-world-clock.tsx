@@ -136,7 +136,11 @@ function wordsOf(locale: string) {
   const first = (text: string) => text.replace(/^./u, (letter) => letter.toLocaleUpperCase(locale))
   const unit = (n: number, of: 'hour' | 'minute', long: boolean, signed: boolean) => new Intl.NumberFormat(locale, { style: 'unit', unit: of, unitDisplay: long ? 'long' : 'narrow', signDisplay: signed ? 'always' : 'never' }).format(n)
   const lists = [false, true].map((long) => new Intl.ListFormat(locale, { type: 'unit', style: long ? 'long' : 'narrow' }))
+  // (Between the first two of three: between two of two some languages say "and".)
+  const comma = new Intl.ListFormat(locale, { type: 'unit', style: 'short' }).formatToParts(['1', '2', '3'])[1].value.replace(/\p{L}/gu, '')
   return {
+    /** What the language puts between the day and the way there. */
+    comma,
     day: (n: number) => first(days.format(n, 'day')),
     weekday: (wall: number) => first(weekdays.format(wall)),
     /** +5h 30m, or in whole words. */
@@ -221,15 +225,14 @@ export function GlassWorldClock({
         minutes === null ? (
           day || '\u00a0'
         ) : minutes === 0 ? (
-          `${day}, ${sameLabel}`
+          day + words.comma + sameLabel
         ) : (
           <>
             <span aria-hidden dir="auto">
-              {day}, <span dir="ltr">{words.away(minutes, false)}</span>
+              {day + words.comma}
+              <span dir="ltr">{words.away(minutes, false)}</span>
             </span>
-            <span className="sr-only fixed!">
-              {day}, {words.away(minutes, true)}
-            </span>
+            <span className="sr-only fixed!">{day + words.comma + words.away(minutes, true)}</span>
           </>
         ),
       actions: (
