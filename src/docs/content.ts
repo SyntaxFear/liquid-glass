@@ -4638,7 +4638,7 @@ import { GlassImage } from '@/components/liquid-glass/glass-aspect-ratio'
 
 const [items, setItems] = useState([
   { id: 'mug', title: 'Enamel mug', price: 24, quantity: 2 },
-  { id: 'lamp', title: 'Reading lamp', price: 89.5, max: 3 },
+  { id: 'lamp', title: 'Reading lamp', price: 89.5, quantity: 1, max: 3 },
 ])
 
 <GlassShoppingCart
@@ -6104,6 +6104,7 @@ const [list] = useState(createVirtualListController)
         type: 'code',
         title: 'app.tsx',
         code: `<GlassCommentThread
+  comments={comments}
   labels={{
     write: 'Kommentar schreiben', send: 'Senden', cancel: 'Abbrechen', save: 'Speichern', reply: 'Antworten',
     like: 'Gefällt mir', to: 'an', replies: (n) => (n === 1 ? '1 Antwort' : \`\${n} Antworten\`),
@@ -8151,6 +8152,7 @@ import { GlassStat, GlassStatGroup } from '@/components/liquid-glass/glass-stat'
         type: 'code',
         title: 'app.tsx',
         code: `<GlassLeaderboard
+  items={items}
   labels={{
     me: 'Du', place: (n) => \`Platz \${n}\`, up: (n) => \`\${n} gewonnen\`, down: (n) => \`\${n} verloren\`,
     same: 'Gleicher Platz', noScore: 'Noch keine Punkte', empty: 'Noch niemand hat Punkte.',

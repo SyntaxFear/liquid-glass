@@ -140,6 +140,7 @@ export default function Demo() {
 
 ```tsx
 <GlassLeaderboard
+  items={items}
   labels={{
     me: 'Du', place: (n) => `Platz ${n}`, up: (n) => `${n} gewonnen`, down: (n) => `${n} verloren`,
     same: 'Gleicher Platz', noScore: 'Noch keine Punkte', empty: 'Noch niemand hat Punkte.',

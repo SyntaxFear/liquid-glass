@@ -152,7 +152,7 @@ const placed = (at: number) => Math.round(saturate(at) * 1e4) / 1e4
 
 /** A gradient of CSS taken apart, or `undefined` where the text is none (or a stack of them, or one that repeats). */
 export function parseGradient(text: string | undefined): GlassGradient | undefined {
-  const [, type, body] = (/^\s*(linear|radial|conic)-gradient\((.*)\)\s*$/is.exec(text ?? '') ?? []) as unknown as [string, string | undefined, string]
+  const [, type, body] = (/^\s*(linear|radial|conic)-gradient\(([\s\S]*)\)\s*$/i.exec(text ?? '') ?? []) as unknown as [string, string | undefined, string]
   if (!type || !body) return
   // (`a), b(c`: the first bracket was not closed by the last one.)
   let deep = 0

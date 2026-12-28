@@ -90,6 +90,7 @@ Left open and decided: the comments are the app's, it only says what somebody wa
         type: 'code',
         title: 'app.tsx',
         code: `<GlassCommentThread
+  comments={comments}
   labels={{
     write: 'Kommentar schreiben', send: 'Senden', cancel: 'Abbrechen', save: 'Speichern', reply: 'Antworten',
     like: 'Gefällt mir', to: 'an', replies: (n) => (n === 1 ? '1 Antwort' : \`\${n} Antworten\`),
