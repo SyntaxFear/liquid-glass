@@ -25,7 +25,7 @@
 
 import { useMemo, useRef, type HTMLAttributes, type ReactNode } from 'react'
 
-import { INK, inkOf, LENS, pictureAgain, ReadingGlass, real, RIM, Sheet, useLinger, useMoves, useNumbers, usePlace, useReading, useSame, useSeen, Value, widthOf, type Active, type GlassChartTone, type Spot, type Tracks, type Words } from './glass-chart'
+import { INK, inkOf, LENS, pictureAgain, ReadingGlass, real, RIM, Sheet, useLinger, useMoves, useNumbers, usePercent, usePlace, useReading, useSame, useSeen, Value, widthOf, type Active, type GlassChartTone, type Spot, type Tracks, type Words } from './glass-chart'
 import { barPath } from './glass-chart-scale'
 import { usePageLocale } from './glass-dates'
 import { GlassEmptyState } from './glass-empty-state'
@@ -111,11 +111,7 @@ export function GlassFunnelChart({
   const place = usePlace(room)
   const seen = useSeen(room)
   const { say } = useNumbers(format, locale)
-  const percent = useMemo(() => {
-    const [whole, tenths, tiny] = [{ maximumFractionDigits: 0 }, { maximumFractionDigits: 1 }, { maximumSignificantDigits: 1 }].map((digits) => new Intl.NumberFormat(locale, { style: 'percent', ...digits }))
-    // (What is nearly nothing is not nothing, and what is nearly all is not all.)
-    return (share: number) => (share !== share ? '' : (share > 0 && share < 0.001 ? tiny : share < 0.1 || (share > 0.99 && share < 1) ? tenths : whole).format(share))
-  }, [locale])
+  const percent = usePercent(locale)
 
   const names = useSame(data.map((step) => String(step.label ?? '')))
   const values = useSame(data.map((step) => real(step.value)))
@@ -223,7 +219,7 @@ export function GlassFunnelChart({
                       {name}
                     </span>
                     <span className="ms-auto text-end tabular-nums" style={{ width: layout.numbers }}>
-                      {values[i] === values[i] ? say(values[i]) : '–'}
+                      <bdi>{values[i] === values[i] ? say(values[i]) : '–'}</bdi>
                     </span>
                     {layout.shared > 0 && (
                       <span className={`text-end tabular-nums ${QUIET}`} style={{ width: layout.shared, marginInlineStart: SIDE.share }}>
