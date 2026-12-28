@@ -17,6 +17,7 @@ if (require.main === module) for (const slug of process.argv.slice(2)) {
   let s = read('src/docs/content.ts')
   // (There already: its page and its item are taken out first, and put in as the handoff has them now.)
   const out = (x, needle) => { const i = x.indexOf(needle); if (i < 0) return x; const from = x.lastIndexOf('\n  {\n', i) + 1, to = x.indexOf('\n  },\n', i) + 6; return x.slice(0, from) + x.slice(to) }
+  c.page = c.page.replace(/(\{ name: '[^\n]*?), required: true(?=[, ])/g, '$1') // (The table has no such column.)
   if ((c.page.match(/type: 'props'/g) ?? []).length > 1) throw new Error(`${slug}: one props table a page (one-table.cjs)`)
   s = out(s, `\n    slug: '${slug}',`); { const a = s.indexOf('const ITEMS'), b = s.indexOf('const LIVE_ITEMS'); s = s.slice(0, a) + out(s.slice(a, b), `\n    name: '${slug}',`) + s.slice(b) }
   if (!s.includes(`\n    slug: '${slug}',`) && !s.includes(`{ slug: '${slug}',`)) { const p = after(s, `\n    slug: '${c.after}',`.slice(1), '\n  },\n'); s = s.slice(0, p) + pad(flat(comma(c.page)), 2) + '\n' + s.slice(p) }
