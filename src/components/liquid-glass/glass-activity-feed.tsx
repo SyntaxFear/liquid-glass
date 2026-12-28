@@ -180,6 +180,16 @@ export function GlassActivityFeed({ items, hold = false, groupByDay = true, size
 
   const ago = (time: GlassMoment, own: string) => <GlassAgo time={time} tips={tips} hour={groupByDay} locale={locale} className={`${own} tabular-nums opacity-70 ${s.second}`} />
 
+  // One more told with others, on top or at the end, leaves them as they are, unfolded or not.
+  const [keys] = useState(() => new Map<string, string>())
+  const taken = new Set<string>()
+  const keyOf = (all: GlassActivity[]) => {
+    const key = all.map((item) => keys.get(item.id)).find((one) => one !== undefined && !taken.has(one)) ?? all.map((item) => item.id).find((one) => !taken.has(one)) ?? all[0].id
+    taken.add(key)
+    for (const item of all) keys.set(item.id, key)
+    return key
+  }
+
   const entry = ({ first, all, people }: Told, name: string, last: boolean) => {
     const more = people.length > NAMED + 1 ? people.length - NAMED : 0
     const said: ReactNode[] = (more ? people.slice(0, NAMED) : people).map(({ person }, i) => <Name key={i} person={person} />)
@@ -198,8 +208,7 @@ export function GlassActivityFeed({ items, hold = false, groupByDay = true, size
     const { action, icon, tone, body, time } = first
     const { person } = people[0] ?? {}
     return (
-      // (By its oldest one: another on top of it leaves it as it is, unfolded or not.)
-      <li key={all[all.length - 1].id} className={`${last ? '' : 'pb-5'} ${ready ? 'transition-opacity duration-150 starting:opacity-0' : ''}`}>
+      <li key={keyOf(all)} className={`${last ? '' : 'pb-5'} ${ready ? 'transition-opacity duration-150 starting:opacity-0' : ''}`}>
         <GlassCollapsible>
           <article data-glass-activity={first.id} tabIndex={-1} aria-labelledby={name} className="flex gap-3 outline-none">
             <GlassAvatar
@@ -218,7 +227,13 @@ export function GlassActivityFeed({ items, hold = false, groupByDay = true, size
                     {who} {action}
                   </>
                 )}
-                {time !== undefined && ago(time, 'ms-2 whitespace-nowrap')}
+                {time !== undefined && (
+                  <>
+                    {/* (A wide space and no margin: at the start of a line it is gone.) */}
+                    <span className="[word-spacing:0.25em]"> </span>
+                    {ago(time, 'whitespace-nowrap')}
+                  </>
+                )}
               </p>
               {more > 0 && (
                 <GlassCollapsibleContent className="p-0">
