@@ -32,7 +32,7 @@
 
 import { isComposing } from '@ui-sdk/core'
 import { flushSync } from 'react-dom'
-import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type HTMLAttributes, type KeyboardEvent, type ReactNode, type RefObject } from 'react'
+import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type Dispatch, type HTMLAttributes, type KeyboardEvent, type ReactNode, type RefObject, type SetStateAction } from 'react'
 
 import { GlassAgo, type GlassMoment } from './glass-ago'
 import { GlassAvatar } from './glass-avatar'
@@ -184,13 +184,17 @@ type Thread = Pick<GlassCommentThreadProps, 'onSend' | 'onLike' | 'onEdit' | 'on
   fold: (id: string, folded: boolean) => void
   /** What is open under or in a comment: the field for an answer, or for its new text. */
   open: { id: string; what: 'reply' | 'edit' } | null
-  setOpen: (open: Thread['open']) => void
+  setOpen: Dispatch<SetStateAction<Thread['open']>>
   /** What is written and not sent, by the comment it answers. */
   drafts: RefObject<Map<string, string>>
+  /** Those of them that are on their way, or did not get there: a field may be shut by then, and opened again. */
+  sent: ReadonlyMap<string, Sending>
+  tell: (key: string, now: Sending) => void
   remove: (comment: GlassComment, el: HTMLElement | null) => void
 }
 const Threads = createContext<Thread | null>(null)
 
+type Sending = 'idle' | 'busy' | 'failed'
 type ComposerProps = {
   label: string
   placeholder?: string
@@ -200,15 +204,17 @@ type ComposerProps = {
   send: string
   onSend: (text: string) => unknown
   onText?: (text: string) => void
+  /** What it says is on its way, or did not get there. It is the thread's to know: the field may be gone by then. */
+  state?: Sending
+  onState: (now: Sending) => void
   onCancel?: () => void
   onSent?: () => void
   words: GlassCommentLabels
 }
 
 /** The field one writes in. It waits while what is sent is on its way, and gives nothing away that did not get there. */
-function Composer({ label, placeholder, text: first = '', send, onSend, onText, onCancel, onSent, words }: ComposerProps) {
+function Composer({ label, placeholder, text: first = '', send, onSend, onText, state = 'idle', onState, onCancel, onSent, words }: ComposerProps) {
   const [text, setText] = useState(first)
-  const [state, setState] = useState<'idle' | 'busy' | 'failed'>('idle')
   const box = useRef<HTMLDivElement>(null)
   const area = useRef<HTMLTextAreaElement>(null)
   // One that was asked for has the caret, after what is there.
@@ -230,16 +236,16 @@ function Composer({ label, placeholder, text: first = '', send, onSend, onText, 
     try {
       const answer = onSend(wanted)
       if (answer instanceof Promise) {
-        setState('busy')
+        onState('busy')
         await answer
       }
-      setState('idle')
+      onState('idle')
       write('')
       // (The button is off now, and would lose the focus.)
       if (!onCancel && box.current?.contains(document.activeElement)) area.current?.focus()
       onSent?.()
     } catch {
-      setState('failed')
+      onState('failed')
     }
   }
   const keys = (event: KeyboardEvent) => {
@@ -251,7 +257,8 @@ function Composer({ label, placeholder, text: first = '', send, onSend, onText, 
     if (event.key !== 'Escape' || !onCancel) return
     // (It is this field that is left, not the dialog it stands in.)
     event.preventDefault()
-    onCancel()
+    // (What is on its way cannot be called back.)
+    if (state !== 'busy') onCancel()
   }
   return (
     <div ref={box} onKeyDown={keys}>
@@ -264,18 +271,21 @@ function Composer({ label, placeholder, text: first = '', send, onSend, onText, 
           value={text}
           onValueChange={(next) => {
             write(next)
-            if (state === 'failed') setState('idle')
+            if (state === 'failed') onState('idle')
           }}
           readOnly={state === 'busy'}
         />
-        {onCancel && (
-          <GlassInputGroupButton className="ms-auto" onClick={onCancel}>
-            {words.cancel}
+        {/* (Side by side, or one under the other at the same end.) */}
+        <span className="ms-auto flex flex-wrap justify-end gap-1">
+          {onCancel && (
+            <GlassInputGroupButton disabled={state === 'busy'} onClick={onCancel}>
+              {words.cancel}
+            </GlassInputGroupButton>
+          )}
+          <GlassInputGroupButton className={AT_WORK} disabled={!wanted} aria-busy={state === 'busy' || undefined} onClick={() => void submit()}>
+            <SpinnerOver>{send}</SpinnerOver>
           </GlassInputGroupButton>
-        )}
-        <GlassInputGroupButton className={`${AT_WORK} ${onCancel ? '' : 'ms-auto'}`} disabled={!wanted} aria-busy={state === 'busy' || undefined} onClick={() => void submit()}>
-          <SpinnerOver>{send}</SpinnerOver>
-        </GlassInputGroupButton>
+        </span>
       </GlassInputGroup>
       <p role="alert" className={`px-4 pt-2 text-[13px] leading-5 empty:hidden ${TONE.red.text}`}>
         {state === 'failed' ? words.failed : null}
@@ -308,7 +318,7 @@ function Like({ comment, label, locale, onLike }: { comment: GlassComment; label
 
 function Comment({ comment, depth, last }: { comment: Said; depth: number; last: boolean }) {
   const thread = useContext(Threads)!
-  const { words, open, setOpen, onSend, onEdit, onRemove, menu, maxDepth, drafts } = thread
+  const { words, open, setOpen, onSend, onEdit, onRemove, menu, maxDepth, drafts, sent, tell } = thread
   const id = useId()
   const root = useRef<HTMLElement>(null)
   const reply = useRef<HTMLButtonElement>(null)
@@ -324,12 +334,14 @@ function Comment({ comment, depth, last }: { comment: Said; depth: number; last:
   const extra = removed ? null : menu?.(comment)
   const editing = canEdit && open?.id === comment.id && open.what === 'edit'
   const replying = !removed && open?.id === comment.id && open.what === 'reply'
+  const kept = (key: string) => ({ state: sent.get(key), onState: (now: Sending) => tell(key, now), onText: (next: string) => void drafts.current.set(key, next) })
+  /** It failed while its field was shut: that is said here. */
+  const lost = (sent.get(asReply) === 'failed' && !replying) || (sent.get(asEdit) === 'failed' && !editing)
   /** Puts the field away, and the focus back where it came from. (Not while one is writing somewhere else by now.) */
   const close = (to: RefObject<HTMLButtonElement | null>) => {
     const at = document.activeElement
-    if (at && at !== document.body && !root.current?.contains(at)) return
-    flushSync(() => setOpen(null))
-    to.current?.focus()
+    flushSync(() => setOpen((now) => (now?.id === comment.id ? null : now)))
+    if (!at || at === document.body || !at.isConnected || root.current?.contains(at)) to.current?.focus()
   }
 
   // (At the last step in, the answers to it come after it.)
@@ -402,22 +414,24 @@ function Comment({ comment, depth, last }: { comment: Said; depth: number; last:
               </div>
             )}
             {editing ? (
-              <Composer
-                label={words.edit}
-                text={drafts.current.get(asEdit) ?? text}
-                send={words.save}
-                words={words}
-                onText={(next) => void drafts.current.set(asEdit, next)}
-                onSend={(next) => (next === text ? undefined : onEdit?.(comment, next))}
-                onSent={() => {
-                  drafts.current.delete(asEdit)
-                  close(more)
-                }}
-                onCancel={() => {
-                  drafts.current.delete(asEdit)
-                  close(more)
-                }}
-              />
+              <div className="pt-1">
+                <Composer
+                  label={words.edit}
+                  text={drafts.current.get(asEdit) ?? text}
+                  send={words.save}
+                  words={words}
+                  {...kept(asEdit)}
+                  onSend={(next) => (next === text ? undefined : onEdit?.(comment, next))}
+                  onSent={() => {
+                    drafts.current.delete(asEdit)
+                    close(more)
+                  }}
+                  onCancel={() => {
+                    drafts.current.delete(asEdit)
+                    close(more)
+                  }}
+                />
+              </div>
             ) : (
               <div id={`${id}-body`} dir="auto" className={`text-[15px] leading-[22px] wrap-anywhere ${removed ? (depth ? 'py-px opacity-70' : 'py-[5px] opacity-70') : 'whitespace-pre-line'}`}>
                 {removed ? words.removed : thread.lines && body != null ? <GlassReadMore lines={thread.lines}>{body}</GlassReadMore> : body}
@@ -442,6 +456,11 @@ function Comment({ comment, depth, last }: { comment: Said; depth: number; last:
                 )}
               </div>
             )}
+            {lost && (
+              <p role="alert" className={`pt-1 text-[13px] leading-5 ${TONE.red.text}`}>
+                {words.failed}
+              </p>
+            )}
             {replying && onSend && (
               <div className="pt-2">
                 <Composer
@@ -450,7 +469,7 @@ function Comment({ comment, depth, last }: { comment: Said; depth: number; last:
                   text={drafts.current.get(asReply)}
                   send={words.send}
                   words={words}
-                  onText={(next) => void drafts.current.set(asReply, next)}
+                  {...kept(asReply)}
                   onSend={(next) => onSend(next, comment)}
                   onSent={() => {
                     // (The answer is seen, also where the others were folded away.)
@@ -500,6 +519,8 @@ export function GlassCommentThread({
   labels,
   locale: ownLocale,
   className = '',
+  onFocus,
+  onBlur,
   ...rest
 }: GlassCommentThreadProps) {
   const words = { ...LABELS, ...labels }
@@ -510,12 +531,29 @@ export function GlassCommentThread({
   // (Those that were pressed: each is then the other way from how all begin.)
   const [turned, setTurned] = useState<ReadonlyMap<string, boolean>>(() => new Map())
   const drafts = useRef(new Map<string, string>())
+  const [sent, setSent] = useState<ReadonlyMap<string, Sending>>(() => new Map())
+  const tell = (key: string, now: Sending) => setSent((all) => new Map(all).set(key, now))
   const [ready, setReady] = useState(false)
   useEffect(() => setReady(true), [])
   const everyone = comments.flatMap((one) => [one, ...flat(one)])
   const folded = new Set(everyone.map(({ id }) => id).filter((id) => turned.get(id) ?? !defaultRepliesOpen))
 
-  // Where the focus goes when the comment it was in is deleted: to the one after it, or before.
+  // Somebody else takes away the comment that has the focus: the one after it has it, or the one before.
+  const held = useRef<string | null>(null)
+  const was = useRef<string[]>([])
+  useLayoutEffect(() => {
+    const el = root.current
+    const at = held.current === null ? -1 : was.current.indexOf(held.current)
+    const all = [...(el?.querySelectorAll<HTMLElement>('[data-glass-comment]') ?? [])]
+    if (at >= 0 && document.activeElement === document.body && !everyone.some(({ id, removed }) => id === held.current && !removed)) {
+      const near = [...was.current.slice(at), ...was.current.slice(0, at).reverse()]
+      const found = near.map((id) => all.find(({ dataset }) => dataset.glassComment === id)).find(Boolean)
+      ;(found ?? el?.querySelector('textarea'))?.focus()
+    }
+    was.current = all.map(({ dataset }) => dataset.glassComment ?? '')
+  })
+
+  // Where the focus goes when the comment it was in is deleted from its menu, also a while later.
   const next = useRef<{ gone: string; to: string[] } | null>(null)
   useLayoutEffect(() => {
     const { gone, to } = next.current ?? {}
@@ -531,7 +569,7 @@ export function GlassCommentThread({
   return (
     <Threads.Provider
       value={{
-        ...{ onSend, onLike, onEdit, onRemove, menu, lines, locale, words, maxDepth, tips, ready, folded, open, setOpen, drafts },
+        ...{ onSend, onLike, onEdit, onRemove, menu, lines, locale, words, maxDepth, tips, ready, folded, open, setOpen, drafts, sent, tell },
         fold: (id, away) => setTurned((all) => new Map(all).set(id, away)),
         remove: (comment, el) => {
           const all = [...(root.current?.querySelectorAll<HTMLElement>('[data-glass-comment]') ?? [])]
@@ -541,12 +579,25 @@ export function GlassCommentThread({
         },
       }}
     >
-      <section ref={root} data-slot="comment-thread" className={`not-prose flex min-w-0 flex-col gap-6 ${fills(className)} ${className}`} {...rest}>
+      <section
+        ref={root}
+        data-slot="comment-thread"
+        className={`not-prose flex min-w-0 flex-col gap-6 ${fills(className)} ${className}`}
+        onFocus={(event) => {
+          held.current = event.target.closest<HTMLElement>('[data-glass-comment]')?.dataset.glassComment ?? null
+          onFocus?.(event)
+        }}
+        onBlur={(event) => {
+          held.current = null
+          onBlur?.(event)
+        }}
+        {...rest}
+      >
         {onSend && (
           <div className="flex items-start gap-3">
             {avatar && <span className="shrink-0 pt-1">{avatar}</span>}
             <div className="min-w-0 grow">
-              <Composer label={words.write} placeholder={words.write} send={words.send} onSend={(text) => onSend(text, null)} words={words} />
+              <Composer label={words.write} placeholder={words.write} send={words.send} state={sent.get('new')} onState={(now) => tell('new', now)} onSend={(text) => onSend(text, null)} words={words} />
             </div>
           </div>
         )}
