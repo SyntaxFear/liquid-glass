@@ -570,6 +570,7 @@ const ITEMS: RegistryItem[] = [
     dependencies: ['@ui-sdk/core'],
   },
   { name: 'sankey-chart', title: 'GlassSankeyChart', description: 'Channel: where an amount comes from and where it goes, as bands as wide as what flows in them, read with a pane of clear glass. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('glass-sankey-chart.tsx')], dependencies: ['@ui-sdk/core'] },
+  { name: 'flow-diagram', title: 'GlassFlowDiagram', description: 'Route: steps, the ways between them and the questions where they part, in a drawing that places itself, read with a pane of clear glass. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('glass-flow-diagram.tsx')], dependencies: ['@ui-sdk/core'] },
   { name: 'treemap', title: 'GlassTreemap', description: 'Pack: the parts of a whole as tiles, each as large as it counts, in groups with a colour each, read with the glass of GlassChart. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('glass-treemap.tsx')], dependencies: ['@ui-sdk/core'] },
   { name: 'scatter-plot', title: 'GlassScatterPlot', description: 'Relate: two numbers of many things, a point each, with a colour and a shape for each group, on the scales of GlassChart and read with its round lens. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('glass-scatter-plot.tsx')], dependencies: ['@ui-sdk/core'] },
   { name: 'radar-chart', title: 'GlassRadarChart', description: 'Weigh: several measures of one thing as a shape around a middle, or a few shapes to compare, read with a clear lens that goes along the outline. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('glass-radar-chart.tsx')], dependencies: ['@ui-sdk/core'] },
@@ -6327,6 +6328,81 @@ const months = [
           'On a touch screen a tap reads and stays; a finger that goes up or down scrolls the page.',
           'On a page that is read from right to left it flows that way too.',
           'With reduced motion the drawing fades in and the glass is in each place at once. Without WebGL2 the lens is a plain ring, and the pane beside it a frosted one.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'flow-diagram',
+    group: 'components',
+    title: 'Flow Diagram',
+    name: 'GlassFlowDiagram',
+    description: 'Steps, the ways between them and the questions where they part, in a drawing that places itself. Clear glass lies over the step you read, and its ways turn blue.',
+    verb: 'Route',
+    signature: 'The ways draw themselves from the first step on, and those of the step you read turn blue.',
+    hero: 'glass-flow-diagram-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'How something goes, with questions on the way: a booking, an order, a repair.',
+          'Three to twenty steps, with short names.',
+        ],
+        avoid: [
+          'One step after the other, and no question: use Stepper, or Timeline where they have dates.',
+          'How much goes where: use Sankey Chart.',
+          'Who reports to whom: use Org Chart.',
+        ],
+      },
+      { type: 'install', item: 'flow-diagram' },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassFlowDiagram } from '@/components/liquid-glass/glass-flow-diagram'
+
+<GlassFlowDiagram
+  aria-label="An order"
+  data={[
+    { from: 'Order', to: 'In stock?' },
+    { from: 'In stock?', to: 'Pack', label: 'Yes' },
+    { from: 'In stock?', to: 'Reorder', label: 'No' },
+    { from: 'Reorder', to: 'In stock?' },
+  ]}
+/>`,
+      },
+      {
+        type: 'p',
+        text: 'The steps are found in the ways by their names. Each stands after the last one that leads to it, and a way that leads back goes round the outside. What nothing leads to, and what leads nowhere, has round ends; a step with several named ways has the mark of a question. Needs UI SDK\'s packages (`@ui-sdk/core` and `@ui-sdk/react`).',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-flow-diagram-horizontal', title: 'In the direction of reading' },
+      {
+        type: 'p',
+        text: 'With `orientation="horizontal"` it runs across. Steps get narrower with their place; where they cannot any more it scrolls sideways, and the arrow keys take it along. Icons and colours go in `nodes`.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'data', type: '{ from, to, label? }[]', description: 'The ways. `label` is the answer a way stands for. Several between the same two steps are one line with all their words.' },
+          { name: 'nodes', type: '{ id, label?, description?, icon?, kind?, tone? }[]', description: 'More about the steps: another name to show, words for the pane, an icon, a colour (`neutral`, `blue`, `green`, `orange`, `red`). `kind` is `step`, `end` or `choice` where its ways do not say so. Their order here says which stands first where no other has fewer crossings.' },
+          { name: 'orientation', type: "'vertical' | 'horizontal'", default: "'vertical'", description: 'Which way it runs. Horizontal is the direction of reading.' },
+          { name: 'stepLabel', type: 'string', default: "'Step'", description: 'Over the steps in the table for screen readers. `leadsToLabel` (`Leads to`) and `descriptionLabel` (`Description`) are the other two.' },
+          { name: 'empty', type: 'ReactNode', default: "'Nothing here'", description: 'What is said when there are no steps.' },
+          { name: 'active', type: 'string | null', description: 'The step that is read, by its name (or `id`). `defaultActive` for the first one, `onActiveChange` to know.' },
+          { name: 'className', type: 'string', description: 'On the whole: its width.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'It brings every step with what it leads to as a table for screen readers. Give it an `aria-label`: it names the table and the drawing.',
+          'It is one stop for Tab and is read as a slider: the arrow keys go from step to step, row by row, Home and End to the first and the last, and Escape puts the glass away.',
+          'On a touch screen a tap reads and stays; a finger that goes up or down scrolls the page, and sideways the drawing where it is wider than its place.',
+          'On a page that is read from right to left it is turned round.',
+          'With reduced motion the ways fade in and the glass is on each step at once. Without WebGL2 the lens is a plain ring, and the pane beside it a frosted one.',
         ],
       },
     ],
@@ -19777,6 +19853,7 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'new', page: 'workspace-switcher', text: 'Workspace Switcher: a button that says which workspace is open and grows into the list of all of them.' },
       { kind: 'new', page: 'xy-pad', text: 'XY Pad: two values set in one move, by hand or with the arrow keys. Ranges through zero, steps, formats, and a form name for each.' },
       { kind: 'new', page: 'coupon', text: 'Coupon: something off, for what and until when. Copy its code or take it at once; after its last day it says so.' },
+      { kind: 'new', page: 'flow-diagram', text: 'Flow Diagram: steps, ways and questions in a drawing that places itself, downwards or across.' },
     ],
   },
   {
