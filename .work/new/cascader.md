@@ -18,7 +18,7 @@ One choice that lies in lists in lists. Select has one list; Tree View shows all
 | the search | Select's: a field and a hairline over the lists |
 | a list that is fetched | Combobox's words: Loading, Could not load, Retry |
 
-Left open and decided: the value is the way, since the same name can stand in two lists; a form gets one entry for each step. A press opens, not the pointer resting on a row: it is the same for a finger. Arrow keys only move; right or Enter goes in, left goes out. With `anyLevel` a press chooses, and the chosen one pressed again shuts. Where there is no room in the field, the way there gives way to the last name. The pane goes to its new width in 250 ms and a new list fades in; reduced motion: it is there. Phone: two lists side by side, more scroll sideways to the last. No WebGL2: a frosted field and a frosted pane.
+Left open and decided: the value is the way, since the same name can stand in two lists; a form gets one entry for each step. A press opens, not the pointer resting on a row: it is the same for a finger. Arrow keys only move; right or Enter goes in, left goes out. With `anyLevel` a press chooses, and the chosen one pressed again shuts. Where there is no room in the field, the way there gives way to the last name. The pane goes to its new width in 250 ms and a new list fades in; reduced motion: it is there. Phone: two lists side by side, more scroll sideways to the last, and the side with more to show fades. No WebGL2: a frosted field and a frosted pane.
 ## page
 ```ts
 {
