@@ -28,3 +28,6 @@ Its own scenes 44 of 44, edges and shoot ALL PASS. My own: every size, glass, pl
 
 ## Not seen
 Safari, Firefox, a real phone, a screen reader, smoothness. The first frame I caught of the opening was already the open pane (software drawing), so I judged the motion as Menu's own, which it is by the code.
+
+# Again at 91a37102: 98, no A. Passed from me.
+A long name with `details` in a grid and in a row of 160 px is cut and the button stays 160 px; a short one keeps its own width. No line over children that are not there (read). Scenes ALL PASS. Nothing new.

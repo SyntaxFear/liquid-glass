@@ -15,3 +15,6 @@ Its scenes (87), edges, shoot: ALL PASS, looked at. My own: five quick keys with
 
 ## Not seen
 Safari, Firefox, a real finger, a screen reader, smoothness: so 13 for motion.
+
+# Again at 91a37102: 98, no A. Passed from me.
+The B is repaired: a steady ref is called no more on five renders. Turned with the mouse wheel and Save pressed 60 ms after: what is saved is what it lands on, told once. Scenes ALL PASS. No point of mine open.

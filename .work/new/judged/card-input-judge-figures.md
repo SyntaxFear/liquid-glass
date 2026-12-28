@@ -13,3 +13,8 @@ Its scenes (83), edges, shoot: ALL PASS, looked at. My own, with a parent 80 ms 
 
 ## Not seen
 Safari, Firefox, a phone's own keyboard, the browser's filling in, a screen reader.
+
+# Again at 91a37102: 97, no A. Passed from me.
+The B is repaired: UnionPay of 19 digits whole at sm, md and lg, at each 4 px from 280 to 640. Scenes ALL PASS.
+## B
+1. glass-card-input.tsx:100, `lg` falls to two lines at its own 32rem: 474 px inside, one line from 480 on. (30rem was my own word, not tried then.) `@[30rem]` -> `@[29.5rem]` in all of `lg`: tried, one line at its own width, 19 digits whole from 280 to 640 px, its scenes ALL PASS. A case for `lg` at its own width with it.
