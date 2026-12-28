@@ -166,3 +166,4 @@ Each row: the component, its file under `@/components/liquid-glass/`, and its pa
 | `GlassFollowButton` | `glass-follow-button` | `pressed` / `defaultPressed` / `onPressedChange` (a failed promise takes it back), `label`, `pressedLabel`, `undoLabel`, `aria-label`, `icon`, `iconOnly`, `tone`, `variant`, `size` |
 | `GlassOnboardingChecklist` | `glass-onboarding-checklist` | `steps`, `title`, `doneTitle`, `value`, `onValueChange`, `readOnly`, `open`, `onOpenChange`, `onDismiss`, `variant` (`plain`, `glass`, `bare`) |
 | `GlassShortcutRecorder` | `glass-shortcut-recorder` | `value` / `defaultValue` / `onValueChange` (`mod+k`), `refuse`, `bare`, `size` |
+| `GlassSpotlightCard`, `GlassSpotlightGroup` | `glass-spotlight-card` | `variant`, `reach` |
