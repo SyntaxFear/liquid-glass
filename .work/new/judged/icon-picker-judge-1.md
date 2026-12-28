@@ -1,3 +1,7 @@
+# Icon Picker, judge-1, after its small repairs: still passes, 98
+Commit b0b78466, looked at in b76fdf95. The diff read. A picture is 20 px in the button; `volume 2` finds `volume2`; your own button in a GlassField is "Mark pick me", said once, and a press on the label opens it; alone it keeps its own name. `scenes`, `check`, `consistent`, `hooks` pass.
+
+---
 # Icon Picker, judge-1, first time: 97, passes
 Commit b56ad983. No A.
 
