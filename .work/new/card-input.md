@@ -76,7 +76,7 @@ import { GlassField, GlassFieldError, GlassFieldLabel } from '@/components/liqui
       { type: 'demo', id: 'glass-card-input-form', title: 'In a form, on two lines' },
       {
         type: 'p',
-        text: 'A UnionPay number may have 16 to 19 digits: there the caret goes on at 19, or with Tab. Where it is narrower than about 26rem the date, the code and the brand stand under the number. A part that is left wrong turns red as one goes on; the words come when the form is held back. A form that is held back takes the caret to the part that is wrong, which turns red. With `brands`, any other card is not accepted.',
+        text: 'Give it 240 px or more: in less a number of 16 digits is cut. A UnionPay number may have 16 to 19 digits: there the caret goes on at 19, or with Tab. Where it is narrower than about 26rem the date, the code and the brand stand under the number. A part that is left wrong turns red as one goes on; the words come when the form is held back. A form that is held back takes the caret to the part that is wrong, which turns red. With `brands`, any other card is not accepted.',
       },
       h('API reference'),
       {

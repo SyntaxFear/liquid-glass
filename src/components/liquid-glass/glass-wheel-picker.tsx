@@ -544,6 +544,22 @@ export function GlassWheel<V extends GlassWheelValue = GlassWheelValue>({
     }
   }
 
+  /** A flick and then Save: what it is about to land on is told now, before the press on Save is one. */
+  const hurry = useCallback(() => {
+    const reel = reels.reels.get(key)
+    if (!reel?.commit) return
+    if (reel.motion === 'wheel') reel.target = reels.land(reel, reel.wheelTarget)
+    reels.tell(reel)
+  }, [reels, key])
+  // (Turned with a mouse's wheel it never had the focus, and has none to lose.)
+  useEffect(() => {
+    const press = (event: Event) => {
+      if (!el.current?.contains(event.target as Node)) hurry()
+    }
+    addEventListener('pointerdown', press, true)
+    return () => removeEventListener('pointerdown', press, true)
+  }, [hurry])
+
   // ── What is drawn ─────────────────────────────────────────────────────────
 
   // (Going round, none twice: with five entries that is two on each side.)
@@ -570,11 +586,7 @@ export function GlassWheel<V extends GlassWheelValue = GlassWheelValue>({
       onBlur={(e) => {
         onBlur?.(e)
         delete e.currentTarget.dataset.pressed
-        // (A flick and then Save: what it is about to land on is told now, before the press on Save is one.)
-        const reel = reels.reels.get(key)
-        if (!reel?.commit) return
-        if (reel.motion === 'wheel') reel.target = reels.land(reel, reel.wheelTarget)
-        reels.tell(reel)
+        hurry()
       }}
       onPointerDown={down}
       onPointerMove={move}
