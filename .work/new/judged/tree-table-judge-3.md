@@ -25,3 +25,6 @@ Judged again at `379e0abc` (`new100/w3-lists`); 95 with one A at `b9f636e7`. A: 
 
 ## Not seen
 Safari, Firefox, a real phone, a screen reader.
+
+## Since then
+At `8b0fe23e` the `rtl:rotate-180` is gone. Read; no new picture.
