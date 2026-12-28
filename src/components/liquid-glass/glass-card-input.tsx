@@ -97,7 +97,7 @@ export type GlassCardInputProps = {
 const WIDE = {
   sm: { box: 'w-md', own: '[--glass-own:28rem]', line: '@[25.75rem]:flex-nowrap', first: '@[25.75rem]:basis-0', second: '@[25.75rem]:order-none @[25.75rem]:basis-auto @[25.75rem]:grow-0', rule: '@[25.75rem]:hidden', side: '@[25.75rem]:block', brand: '@[25.75rem]:order-none', expiry: 'w-[4.25rem] flex-none', cvc: '@[25.75rem]:w-11 @[25.75rem]:flex-none', high: 'h-[30px]' },
   md: { box: 'w-md', own: '[--glass-own:28rem]', line: '@[25.75rem]:flex-nowrap', first: '@[25.75rem]:basis-0', second: '@[25.75rem]:order-none @[25.75rem]:basis-auto @[25.75rem]:grow-0', rule: '@[25.75rem]:hidden', side: '@[25.75rem]:block', brand: '@[25.75rem]:order-none', expiry: 'w-17 flex-none sm:w-15', cvc: '@[25.75rem]:w-10 @[25.75rem]:flex-none', high: 'h-[38px]' },
-  lg: { box: 'w-lg', own: '[--glass-own:32rem]', line: '@[30rem]:flex-nowrap', first: '@[30rem]:basis-0', second: '@[30rem]:order-none @[30rem]:basis-auto @[30rem]:grow-0', rule: '@[30rem]:hidden', side: '@[30rem]:block', brand: '@[30rem]:order-none', expiry: 'w-20 flex-none', cvc: '@[30rem]:w-12 @[30rem]:flex-none', high: 'h-[46px]' },
+  lg: { box: 'w-lg', own: '[--glass-own:32rem]', line: '@[29.5rem]:flex-nowrap', first: '@[29.5rem]:basis-0', second: '@[29.5rem]:order-none @[29.5rem]:basis-auto @[29.5rem]:grow-0', rule: '@[29.5rem]:hidden', side: '@[29.5rem]:block', brand: '@[29.5rem]:order-none', expiry: 'w-20 flex-none', cvc: '@[29.5rem]:w-12 @[29.5rem]:flex-none', high: 'h-[46px]' },
 }
 
 /** As it is held: only what can be on a card. */
