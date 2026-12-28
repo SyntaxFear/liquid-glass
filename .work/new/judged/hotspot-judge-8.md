@@ -1,3 +1,6 @@
+# Hotspot, judge-8, second time: 100 at 42e22301, no A
+(95 with one A at c3546b85; that first time follows.) A1 is repaired: on a dark page without WebGL2 the sign is read on cream, yellow and blue, and a colour of the caller's stays. The ring stops when it is opened from outside. The change is read whole. check, consistent, scenes, edges: all pass; shoot at c3546b85.
+
 # Hotspot, judge-8: 95 at c3546b85, one A
 
 | | |
