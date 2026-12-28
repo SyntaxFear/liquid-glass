@@ -1,3 +1,16 @@
+# Cascader, judge-4, second time: 100, nothing open. Passed (commit 80928b89).
+
+20, 20, 15, 15, 10, 15, 5.
+
+- My three B are repaired, seen: no row stands outside the glass while it opens; it stops at its very end (262 of 262); a bar along the lower edge says that more lies beside.
+- New: the side with more to show fades, right in both directions; the search finds "óne" and "VAKE" whatever the accents and capitals; right to left the names stand in their order.
+- Again: the whole job with the keys, a value from outside, a way taken out, the search, fetching that fails and comes, Escape in a Dialog.
+- check, consistent, its scenes: ALL PASS.
+
+Not run by me: edges, hooks, tsc. Not seen: Safari, Firefox, a real phone, a screen reader.
+
+---
+
 # Cascader, judge-4, first time: 96, no A. Passed (commit 8b0fe23e).
 
 | | points |

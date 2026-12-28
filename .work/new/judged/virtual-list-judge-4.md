@@ -1,3 +1,11 @@
+# Virtual List, judge-4, looked at again at 80928b89: still 100, nothing open.
+
+- `rowProps`, the words in the middle of an empty list, Home and End left to a tree: read and seen, in JSON Viewer too.
+- Again: sixty jumps by chance, another width and back, fifty above, half gone, `scrollTo` in every way, End and Home in rows of 40 to 300 px. check, consistent: pass.
+- Its scene test fails now and then on "a press is on the row under it" (3 of 4 runs here). The test is at fault, not the list: it presses while its last turn of the wheel is still to be drawn, so the finger goes down on one row and up on another, which no list calls a press (events written down in 18 runs, the same in all 5 that failed; 60 other presses after the wheel were all right). Repair, `virtual-list.cjs:21`: `await settle(p, 200)` before `p.mouse.down()`.
+
+---
+
 # Virtual List, judge-4, second time: 100, nothing open. Passed (commit b9f636e7).
 
 20, 20, 15, 15, 10, 15, 5.
