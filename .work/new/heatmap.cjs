@@ -38,6 +38,8 @@ module.exports = async ({ open, ok, settle }) => {
   await use({ steps: 1 }); const few = (await steps(p)).length; await use({ steps: 99 }); const lots = (await steps(p)).length; await use({ steps: NaN }); ok('steps of 1, 99 and NaN are kept within reason', few <= 4 && lots <= 11 && (await steps(p)).length > 3, `${few} ${lots}`)
   await use({ min: 100, max: 0 }); ok('min over max is not heard', !(await steps(p)).some((x) => x.bad))
   await use({ min: 0, max: 1000 }); s = await steps(p); ok('a larger scale makes them paler', s.filter((x) => !x.none).every((x) => x.o <= 0.2), JSON.stringify(s))
+  const legend = () => p.evaluate(() => { const l = [...document.querySelectorAll('#mine .justify-end')].at(-1); return [l.querySelectorAll('.size-2\\.5').length, l.innerText.replace(/\s+/g, ' ').trim()].join(' | ') })
+  for (const v of [7, 0]) { await use({ data: [[v, v, v, v], [v, v, v, v]] }); ok(`all ${v}: one swatch and one number`, (await legend()) === `1 | ${v}`, await legend()) }
   await use({ legend: false }); ok('without the legend', !/100/.test(await p.evaluate(() => document.querySelector('#mine').innerText.replace(/\n/g, ' ').split('v')[1] ?? '')))
   ok('id, data, style and class of the user arrive', await p.evaluate(() => { const m = document.querySelector('#mine'); return 'mine' in m.dataset && m.style.marginTop === '7px' && m.offsetWidth <= 448 }))
   ok('a table says it all', await p.evaluate(() => document.querySelectorAll('#mine table tbody tr').length === 3 && /No data/.test(document.querySelector('#mine table').textContent)))
@@ -46,6 +48,8 @@ module.exports = async ({ open, ok, settle }) => {
   const r = await open('heatmap/Driven', { nogl: true, dir: 'rtl' })
   await r.keyboard.press('Tab'); await settle(r, 60); const rb = await r.locator(S).boundingBox(); const l0 = (await lens(r))[0].x; await r.keyboard.press('ArrowLeft'); await settle(r, 700)
   ok('right to left: the first column is on the right and the left arrow goes on', l0 > rb.x + rb.width * 0.75 && (await text(r)).startsWith('a, y') && (await lens(r))[0].x < l0, `${l0} ${await text(r)}`)
+  await r.evaluate(() => window.use({ format: (v) => `${v} guests` })); await settle(r, 80)
+  ok('right to left the legend\'s words keep their order', await r.evaluate(() => { const e = [...document.querySelectorAll('#mine .justify-end > *')].at(-1), at = (n) => { const g = document.createRange(), t = document.createTreeWalker(e, 4).nextNode(); g.setStart(t, n); g.setEnd(t, n + 1); return g.getBoundingClientRect().left }; return at(0) < at(5) }))
   await r.done()
 
   // The parent keeps the cell.
