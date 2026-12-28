@@ -1,3 +1,20 @@
+# Comment Thread, judge-1, second time: 100, passes
+Commit fad3d27f. No A, no B.
+
+At c295ece9 a new one had come with the repair: a change that failed and was given up with Cancel kept its "Could not send" for good. It is repaired in fad3d27f and tried again.
+
+## The old ones, tried again
+- A1: an answer that fails while one writes elsewhere is said by its comment; the field opened again has the text and says so too. On its way it cannot be left with Escape, and opened again it waits: sent once.
+- B1: at 320 px the two buttons stand under each other at the same end. B2: the comment one answers is taken away: the focus is on the next. B3: the page names GlassDialog.
+
+## Tried again and right
+- The difference read. All other cases of the first time, with the same answers; an answer that failed and is shut keeps its text and its message, for it can still be sent.
+- Looked at: on a panel over a colourful ground at 320 px; both demos in light, dark, phone, no WebGL.
+Run: `scenes`, `edges`, `shoot` ALL PASS, `check` PASS, `consistent` CONSISTENT, `hooks` PASS.
+Not seen: Safari, Firefox, a real phone, a screen reader, writing with an input method.
+
+---
+
 # Comment Thread, judge-1, first time: 94
 Commit 5d11932f, with the two small changes of c25b8d61. 1 A.
 
