@@ -5763,7 +5763,10 @@ import { GlassItem, GlassItemAction, GlassItemGroup } from '@/components/liquid-
         type: 'code',
         title: 'app.tsx',
         code: `import { GlassItem } from '@/components/liquid-glass/glass-item'
+import { GlassSoftButton } from '@/components/liquid-glass/glass-soft-button'
 import { createVirtualListController, GlassVirtualList } from '@/components/liquid-glass/glass-virtual-list'
+
+const orders = Array.from({ length: 5000 }, (_, i) => ({ id: i, name: \`Order \${i + 1}\`, number: \`#\${i + 1}\` }))
 
 <GlassVirtualList aria-label="Orders" items={orders} itemKey={(order) => order.id} className="h-96">
   {(order) => <GlassItem title={order.name} meta={order.number} />}
@@ -5772,7 +5775,7 @@ import { createVirtualListController, GlassVirtualList } from '@/components/liqu
 // To a row, by its place:
 const [list] = useState(createVirtualListController)
 
-<GlassVirtualList controller={list} …>…</GlassVirtualList>
+<GlassVirtualList aria-label="Orders" controller={list} items={orders}>{(order) => <GlassItem title={order.name} />}</GlassVirtualList>
 <GlassSoftButton onClick={() => list.scrollTo(4999, { align: 'center' })}>To number 5000</GlassSoftButton>`,
       },
       {
