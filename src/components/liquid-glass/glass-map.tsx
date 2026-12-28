@@ -31,6 +31,7 @@ import { GlassCard } from './glass-card'
 import { usePageLocale } from './glass-dates'
 import { FOCUS_INSIDE, Glyph, QUIET, TRACED, fills, ownHeight, still, useValue } from './glass-parts'
 import { useRoving } from './glass-roving'
+import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 import { GlassSoftButton } from './glass-soft-button'
 
 /** Where a map looks: its middle, and how near. At zoom 0 the world is 256 px wide, and with each step twice as wide: 5 is a country, 11 a city, 16 a street. */
@@ -525,7 +526,7 @@ function createMap({ root, ground, layer, canvas, probe }: Parts, rules: () => R
     rest()
     return false
   }
-  /** Without the engine its frames are the browser's. */
+  /** Without the engine its frames are the browser's. (raf-ok: there is no glass then that would be a frame behind.) */
   const drive = (run: (dt: number) => boolean) => {
     if (engine) return engine.drive(run)
     let last = performance.now()
@@ -595,9 +596,13 @@ function createMap({ root, ground, layer, canvas, probe }: Parts, rules: () => R
     }
     let [top, foot] = [Infinity, -Infinity]
     for (const point of points) [top, foot] = [Math.min(top, point.y), Math.max(foot, point.y)]
-    const room = (side: number) => Math.max(side / 3, side - 2 * FIT.room)
-    const zoom = Math.min(Math.log2(room(size.w) / WORLD / Math.max(wide, 1e-12)), Math.log2(room(size.h) / WORLD / Math.max(foot - top, 1e-12)), Math.max(FIT.zoom, least()))
-    return toView(left + wide / 2, (top + foot) / 2, inZoom(zoom))
+    // (Beside the buttons, and not under them.)
+    const box = root.querySelector('[role=toolbar]')?.getBoundingClientRect()
+    const buttons = box ? box.width : 0
+    const room = (side: number, less = 0) => Math.max(side / 3, side - 2 * FIT.room - less)
+    const zoom = inZoom(Math.min(Math.log2(room(size.w, buttons) / WORLD / Math.max(wide, 1e-12)), Math.log2(room(size.h) / WORLD / Math.max(foot - top, 1e-12)), Math.max(FIT.zoom, least())))
+    const aside = box && box.left > ground.getBoundingClientRect().left + size.w / 2 ? 1 : -1
+    return toView(left + wide / 2 + (aside * buttons) / 2 / scale(zoom), (top + foot) / 2, zoom)
   }
 
   // ── By hand ──
@@ -1092,7 +1097,10 @@ export function GlassMap({
     if (!chosen) return void (begun.current = true)
     // (Open from the start, it is there from the start: the map has no size before its first measure.)
     const at = !begun.current
-    const show = () => live.current?.reveal(chosen, (card.current?.offsetHeight ?? 0) + 12, at)
+    const show = () => {
+      const foot = card.current && ground.current ? ground.current.getBoundingClientRect().bottom - card.current.getBoundingClientRect().top : 0
+      live.current?.reveal(chosen, foot, at)
+    }
     begun.current = true
     // (A view of the parent's own is kept.)
     if (at && value) return
@@ -1103,7 +1111,7 @@ export function GlassMap({
   const close = () => {
     const from = opener.current
     // (The disc it came from may be gone, or be one of several by now: then the map has the focus.)
-    if (card.current?.contains(document.activeElement)) {
+    if (card.current?.parentElement?.contains(document.activeElement)) {
       const pin = [...(pinRow.current?.querySelectorAll<HTMLElement>('[data-mark]') ?? [])].find((el) => el.dataset.mark === (selected ?? from))
       ;(pin ?? stage.current)?.focus({ preventScroll: true })
     }
@@ -1163,8 +1171,6 @@ export function GlassMap({
     <div
       {...rest}
       ref={root}
-      role="group"
-      aria-label={label}
       data-glass-map=""
       data-drawer-no-drag=""
       data-carousel-no-drag=""
@@ -1235,36 +1241,35 @@ export function GlassMap({
             inert={!open}
             className={`col-start-1 row-start-1 flex max-h-full w-full max-w-80 self-end overflow-hidden rounded-3xl transition-opacity duration-150 starting:opacity-0 ${open ? '' : 'opacity-0'}`}
           >
-            <div ref={card} className="flex min-h-0 w-full min-w-0 gap-2 overflow-y-auto overscroll-contain p-4 pr-3 rtl:pr-4 rtl:pl-3">
-              <div className="min-w-0 flex-1">
-                <p dir="auto" className="text-[17px] leading-6 font-semibold wrap-break-word">
-                  {shown.pin ? shown.pin.place.label : words.cluster(count(shown.list.length))}
-                </p>
-                {shown.pin?.place.detail !== undefined && <div className={`mt-0.5 text-sm wrap-break-word ${QUIET}`}>{shown.pin.place.detail}</div>}
-                {!shown.pin && (
-                  <ul className="mt-2 flex flex-wrap gap-1.5">
-                    {shown.list.map((pin) => (
-                      <li key={pin.id} className="max-w-full">
-                        <GlassSoftButton className="max-w-full" onClick={() => select(pin.id)}>
-                          <span dir="auto" className="truncate">
-                            {pin.place.label}
-                          </span>
-                        </GlassSoftButton>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-              <GlassSoftButton size="sm" variant="bare" iconOnly aria-label={words.close} onClick={close} className="sticky! top-0 -mt-0.5">
-                <Glyph name="close" />
-              </GlassSoftButton>
+            <div ref={card} className={`min-h-0 w-full min-w-0 overflow-y-auto overscroll-contain p-4 ${NO_BARS}`}>
+              <p dir="auto" className="me-8 text-[17px] leading-6 font-semibold wrap-break-word">
+                {shown.pin ? shown.pin.place.label : words.cluster(count(shown.list.length))}
+              </p>
+              {shown.pin?.place.detail !== undefined && <div className={`mt-0.5 text-sm wrap-break-word ${QUIET}`}>{shown.pin.place.detail}</div>}
+              {!shown.pin && (
+                <ul className="mt-2 flex flex-wrap gap-1.5">
+                  {shown.list.map((pin) => (
+                    <li key={pin.id} className="max-w-full">
+                      <GlassSoftButton className="max-w-full" onClick={() => select(pin.id)}>
+                        <span dir="auto" className="truncate">
+                          {pin.place.label}
+                        </span>
+                      </GlassSoftButton>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
+            <GlassScrollBar />
+            <GlassSoftButton size="sm" variant="bare" iconOnly aria-label={words.close} onClick={close} className="absolute! end-2.5 top-3.5">
+              <Glyph name="close" />
+            </GlassSoftButton>
           </GlassCard>
         ) : (
           <span className="pointer-events-none! col-start-1 row-start-1" />
         )}
         {(controls && !fixed) || actions ? (
-          <GlassButtonGroup orientation="vertical" aria-label={label} backdrop="[data-glass-map]" className="col-start-2 row-start-1 self-start">
+          <GlassButtonGroup orientation="vertical" aria-label={`${words.zoomIn}, ${words.zoomOut}`} backdrop="[data-glass-map]" className="col-start-2 row-start-1 self-start">
             {controls && !fixed && (
               <GlassButtonGroupItem aria-label={words.zoomIn} aria-disabled={!ends.near || undefined} onClick={speak(() => ends.near && live.current?.zoomBy(1))}>
                 <Glyph name="plus" />
@@ -1308,6 +1313,7 @@ function MarkButton({ mark, live, selected, open, card, name, count, onPress }: 
   const several = mark.pins.length > 1
   const { color, icon } = mark.pins[0].place
   return (
+    // kit-ok: a disc on the ground with a name under it; there may be hundreds, and none of them is glass.
     <button
       ref={button}
       type="button"
@@ -1324,7 +1330,7 @@ function MarkButton({ mark, live, selected, open, card, name, count, onPress }: 
         style={several ? undefined : { backgroundColor: color ?? BLUE }}
         className={`grid place-items-center rounded-full text-[13px] font-semibold text-white ring-2 ring-white transition-[scale] ease-[cubic-bezier(0.2,0.8,0.2,1)] group-focus-visible/mark:outline-2 group-focus-visible/mark:outline-offset-4 group-focus-visible/mark:outline-solid group-focus-visible/mark:outline-[#3291FF] motion-reduce:transition-none [&_svg]:size-4 ${EASED} ${TRACED} ${several ? 'h-8 min-w-8 bg-[#1e6ef4] px-1.5 tabular-nums' : 'size-7'} ${selected ? 'scale-[1.3]' : ''}`}
       >
-        {several ? count : (icon ?? <span className="size-2 rounded-full bg-white" />)}
+        {several ? count : (icon ?? <span className="size-2 rounded-full bg-current" />)}
       </span>
       {!several && (
         <span
