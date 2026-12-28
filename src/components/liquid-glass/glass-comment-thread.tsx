@@ -251,7 +251,6 @@ function Composer({ label, placeholder, text: first = '', send, onSend, onText, 
     if (event.key !== 'Escape' || !onCancel) return
     // (It is this field that is left, not the dialog it stands in.)
     event.preventDefault()
-    event.stopPropagation()
     onCancel()
   }
   return (
