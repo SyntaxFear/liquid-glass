@@ -137,6 +137,7 @@ const TASKS: Record<string, string> = {
   'notification-center': 'Keep what our toasts say in a Notification Center: a bell in the header with the count of unread ones, grouped by where they come from.',
   alert: 'Show on the billing page that the last payment failed, with a button to update the card.',
   banner: 'Announce my new release across the top of the site, with a link, and keep it closed for whoever closes it.',
+  'cookie-consent': 'Ask my visitors once about statistics and maps, remember the answer, and load the map only for those who said yes.',
   'empty-state': 'When there are no projects yet, say so in the empty list, with a button to create the first one.',
   'result-page': 'After checkout show a page that waits for the bank and then says that the trip is booked, with the booking number to copy and a button to my trips.',
   'onboarding-checklist': 'Greet new people on my dashboard with a list of four first steps: make an account, choose a home station, invite friends, plan a trip. Show how many are done, open the next one by itself, and let them put the list away.',

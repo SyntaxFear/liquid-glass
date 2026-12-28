@@ -417,6 +417,13 @@ const ITEMS: RegistryItem[] = [
     entries: [liquid('glass-banner.tsx')],
   },
   {
+    name: 'cookie-consent',
+    title: 'GlassCookieConsent',
+    description: 'Consent: asks once what may be kept in the browser and remembers the answer. Yes and no of the same weight, a switch for each category, and a hook that tells what was allowed. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-cookie-consent.tsx')],
+    dependencies: ['@ui-sdk/core', '@ui-sdk/react'],
+  },
+  {
     name: 'empty-state',
     title: 'GlassEmptyState',
     description: 'Invite: nothing here yet and what to do about it, with a mark on a disc of frosted glass that floats, a few words and a button; a plain one for tables and lists. Needs @ui-sdk/core and @ui-sdk/react.',
@@ -19470,6 +19477,101 @@ import { GlassSoftButton } from '@/components/liquid-glass/glass-soft-button'
     ],
   },
   {
+    slug: 'cookie-consent',
+    group: 'components',
+    title: 'Cookie Consent',
+    name: 'GlassCookieConsent',
+    description: 'Asks once what may be kept in the browser, and remembers the answer: a card at the foot of the window with yes and no of the same weight, and a switch for each category.',
+    verb: 'Consent',
+    signature: 'A card of glass that comes up at the foot of the window, and grows as the categories open.',
+    hero: 'glass-cookie-consent-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'A page that wants to count its visitors, or shows maps, films or adverts of others.',
+          'A first question where no is as good an answer as yes.',
+        ],
+        avoid: [
+          'A page that keeps nothing but what it needs: say so on its privacy page, and ask nobody.',
+          'A question that must be answered before anything else: use Dialog.',
+          'News for everybody: use Banner.',
+        ],
+      },
+      { type: 'install', item: 'cookie-consent' },
+      {
+        type: 'note',
+        text: 'The coming and going, the focus and the ARIA are UI SDK\'s Dialog, so it needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassCookieConsent, useCookieConsent } from '@/components/liquid-glass/glass-cookie-consent'
+
+export function Page() {
+  const { choice, ask } = useCookieConsent()
+  return (
+    <>
+      <GlassCookieConsent
+        policy={<a href="/privacy">Read more</a>}
+        categories={[
+          { id: 'necessary', label: 'Necessary', description: 'Your basket, and that you are signed in.', required: true },
+          { id: 'statistics', label: 'Statistics', description: 'Which pages are read, without your name.' },
+        ]}
+      />
+      {choice?.statistics && <Statistics />}
+      <GlassButton onClick={ask}>Cookies</GlassButton>
+    </>
+  )
+}`,
+      },
+      {
+        type: 'note',
+        text: 'It asks and remembers, and stops nothing by itself. Load what needs a yes only where `choice` says so; until somebody has answered, `choice` is `null`. What the law asks of your page depends on where it is read: have it checked there.',
+      },
+      {
+        type: 'p',
+        text: 'Wherever you write it, it becomes the first thing in the page: Tab from the top comes to it before all that it lies over. Keep a way back to it on every page, in the footer for example: `ask()` brings the card back with what was chosen.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-cookie-consent-map', title: 'Something that waits for a yes' },
+      {
+        type: 'p',
+        text: 'Everybody is asked again after 180 days (`days`), where a category is new, and where you count up `version`; give the hook the same `storageKey` and `version` as the card. An answer in one tab is one in the others. To keep it in a cookie of your own, give `choice` and write what `onConsent` hands you: nothing is stored in the browser then, and what you know on the server is not asked at all.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'categories', type: '{ id, label, description?, required? }[]', description: 'What there is to choose from. One that is `required` is always on. With no other the card has one button.' },
+          { name: 'children', type: 'ReactNode', description: 'What it says, in place of its own two sentences.' },
+          { name: 'policy', type: 'ReactNode', description: 'After that: a link to the page that has it all.' },
+          { name: 'onConsent', type: '(choice: Record<string, boolean>) => void', description: 'Runs with each answer.' },
+          { name: 'choice', type: 'Record<string, boolean> | null', description: 'The answer, where you keep it yourself: `null` is none yet.' },
+          { name: 'storageKey', type: 'string', default: '\'cookie-consent\'', description: 'Under which name the browser remembers it.' },
+          { name: 'version', type: 'number', default: '1', description: 'Count it up, and everybody is asked again.' },
+          { name: 'days', type: 'number', default: '180', description: 'After how many days it asks again.' },
+          { name: 'align', type: '\'start\' | \'center\' | \'end\'', default: '\'start\'', description: 'Where at the foot of the window it stands. On a phone it is as wide as the window.' },
+          { name: 'labels', type: '{ title, accept, reject, choose, save, ok, close }', description: 'Its words, English of themselves.' },
+          { name: 'className', type: 'string', description: 'On the card: its width, 26rem of itself.' },
+          { name: 'useCookieConsent({ storageKey, version })', type: '{ choice, ask, forget }', description: 'What was allowed, `ask()` to bring the card back, and `forget()` to take the answer back.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'The card is a `dialog` with its title. It holds nothing back: the page under it can be read and used, and it takes no focus when it comes by itself. Its title is said aloud then, and it is the first thing that Tab comes to.',
+          'Where it was asked for, the focus goes into it, and back when it closes.',
+          'Choose opens the categories and goes to the first that can be changed. Each is a `switch` with its name and its description.',
+          'Escape and a press beside it are no answer. Where there is one already, Escape or the cross leaves it as it was.',
+          'With reduced motion it fades. Without WebGL2 it is a plain frosted card.',
+        ],
+      },
+    ],
+  },
+  {
     slug: 'date-reel',
     group: 'components',
     title: 'Date Reel',
@@ -20759,6 +20861,7 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'new', page: 'ticket', text: 'Ticket: what lets somebody in, with the code that is read at the door on its stub.' },
       { kind: 'new', page: 'pricing-table', text: 'Pricing Table: plans side by side, with prices that roll from the month to the year and a table that compares them.' },
       { kind: 'new', page: 'json-viewer', text: 'JSON Viewer: data as rows that open, can be found and can be copied one by one.' },
+      { kind: 'new', page: 'cookie-consent', text: 'Cookie Consent: asks once what may be kept, with yes and no of the same weight, and remembers the answer.' },
     ],
   },
   {
