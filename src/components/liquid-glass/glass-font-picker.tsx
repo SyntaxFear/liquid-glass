@@ -76,7 +76,7 @@ export type GlassFontPickerProps = Omit<GlassComboboxProps, 'options' | 'loadOpt
 const NONE: never[] = []
 /** A family that the browser itself gives a meaning to, and must not stand in quotes. */
 const GENERIC = /^(ui-(sans-serif|serif|monospace|rounded)|system-ui|sans-serif|serif|monospace|cursive|fantasy|math)$/
-/** (Until its font is there, or where it never comes, a name is in the page's.) */
+/** (Until its font is there, or where it never comes, a name is in the page's, which is `--font-sans`.) */
 const cssOf = ({ family, css }: GlassFont) => `${css ?? (GENERIC.test(family) ? family : JSON.stringify(family))}, var(--font-sans, system-ui, sans-serif)`
 
 /** A name that begins so, one with a word that does, one that has it inside, and then all of a category. */
@@ -84,9 +84,9 @@ const found: GlassFieldFilter = ({ label = '', keywords = NONE }, typed) => {
   const query = plainName(typed)
   if (!query) return true
   const place = placeOf(plainName(label), query)
-  // (The family and the category, or the heading of the suggested, which finds none.)
+  // (The family and the category, or the heading of the suggested, which finds none. A category from its beginning alone: `serif` is not to find what has none.)
   const [family, category = ''] = keywords
-  return place ? place + 1 : placeOf(plainName(family), query) || placeOf(plainName(category), query) > 1 ? 1 : 0
+  return place ? place + 1 : placeOf(plainName(family), query) || placeOf(plainName(category), query) === 3 ? 1 : 0
 }
 
 /** Runs `seen` with the family of each name that comes in sight, or near it. */
