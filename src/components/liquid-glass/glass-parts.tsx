@@ -909,6 +909,45 @@ export function goesWith(el: Element, box: Element) {
   return loose && !held
 }
 
+/**
+ * For a bar that stays while the page goes by, on what holds its controls. A page keeps room free at its ends for
+ * what is jumped to (`scroll-pt-20`), and to a browser a button that is stuck in that room is one that is out of
+ * sight: at each focus in the bar Chromium moves the page by half a window. So what is in the bar takes that room
+ * back, exactly as much as the page keeps (`useStays` measures it), and one that has gone by is still gone back to.
+ */
+export const STAYS = '**:[scroll-margin-block:calc(-1*var(--glass-stays-top,0px))_calc(-1*var(--glass-stays-bottom,0px))]'
+/** With it, on a box in the bar that scrolls by itself: there what STAYS takes away is given back. */
+export const STAYS_IN = '[scroll-padding-block:var(--glass-stays-top,0px)_var(--glass-stays-bottom,0px)]'
+/** How much room the page, or the box around `root` that scrolls, keeps free at its ends, on `root` as `--glass-stays-top` and `-bottom`: where `root` stays, by itself or by something around it. `there` is whether it is on the page. */
+export function useStays(root: RefObject<HTMLElement | null>, there = true) {
+  useLayoutEffect(() => {
+    const el = root.current
+    if (!el || !there) return
+    const measure = () => {
+      let stays = false
+      let room = ['0px', '0px']
+      for (let at: Element | null = el; at; at = at.parentElement) {
+        const { position, overflowY, scrollPaddingTop, scrollPaddingBottom } = getComputedStyle(at)
+        // (What is `fixed` moves no page.)
+        if (position === 'fixed') break
+        if (position === 'sticky') stays = true
+        // (The page's own is said on `<html>`, whatever `<body>` says of its overflow.)
+        const page = at === document.documentElement
+        if (!page && (at === el || at === document.body || !/auto|scroll/.test(overflowY))) continue
+        const high = page ? innerHeight : at.clientHeight
+        // (`auto`, a length, or a share of the box.)
+        if (stays) room = [scrollPaddingTop, scrollPaddingBottom].map((size) => `${Math.round((parseFloat(size) || 0) * (size.endsWith('%') ? high / 100 : 1))}px`)
+        break
+      }
+      el.style.setProperty('--glass-stays-top', room[0])
+      el.style.setProperty('--glass-stays-bottom', room[1])
+    }
+    measure()
+    window.addEventListener('resize', measure)
+    return () => window.removeEventListener('resize', measure)
+  }, [root, there])
+}
+
 /** A scroll shorter than this (px) says nothing about which way one is going. */
 const SCROLLED = 8
 /** Whether the page, or the box that `root` floats over, is on its way down. `onScroll` is told how far down that page is, each time it scrolls (GlassNavbar). */
