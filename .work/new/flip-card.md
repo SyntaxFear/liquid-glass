@@ -60,7 +60,7 @@ Open, and decided: one pane of glass and not two, with what lies on it changed a
       },
       {
         type: 'p',
-        text: 'Both sides lie in the same box, which is as large as the larger one, so nothing around the card moves. `className` is the card\'s: its size, its room at the edges, its corners. Leave room for the button in the corner: `pe-8` on a title.',
+        text: 'Both sides lie in the same box, which is as large as the larger one, so nothing around the card moves. `className` is the card\'s: its size, its room at the edges, its corners. Leave room for the button in the corner: `pe-8` on a title. A `transform` of yours is lost, for the card writes its own: use `translate`, `rotate` and `scale`, which are left alone.',
       },
       h('Examples'),
       { type: 'demo', id: 'glass-flip-card-actions', title: 'Settings on the back' },
