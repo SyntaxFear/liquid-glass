@@ -1,4 +1,28 @@
-# Analog Clock, judge-5: 97. Passed.
+# Analog Clock, judge-5: 100. Passed.
+Judged afresh at `0b2b4283` (`claude/project-thread-0ce1ia`; its repairs are `758fe879`). A: none. B: none.
+The first time, at `0e3bd4fa`: 97, three B, below.
+
+| | points |
+| --- | --- |
+| the kit's own parts | 20 of 20 |
+| surface and light | 20 of 20 |
+| sizes, spacing, corners, type | 15 of 15 |
+| greys, colours, contrast | 15 of 15 |
+| hover, press, focus | 10 of 10 |
+| opening, closing, moving; reduced motion | 15 of 15 |
+| the demos and the page | 5 of 5 |
+
+## What was open, tried again
+1. The hands fade in: 0, 0.03, 0.18, 0.46, 0.70 … 1 over the first ten frames, apart from their turning: right.
+2. A height of your own holds the name too (`h-24` with a label, in the builder's new case): right.
+3. All hands arrive together when `at` changes by five minutes (the new case): right.
+
+## What else changed, looked at
+- The second hand has the kit's blue of each theme, and of the glass around it: light and dark seen.
+- The builder's own at this commit: scenes and edges ALL PASS; CHECK PASS, HOOKS PASS.
+
+---
+# The first time: 97
 Judged at `0e3bd4fa` (`claude/project-thread-0ce1ia`). A: none. B: 3.
 
 | | points |
