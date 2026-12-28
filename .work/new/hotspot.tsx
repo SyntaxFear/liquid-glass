@@ -89,6 +89,7 @@ export const Kinds = () => (
   <Box>
     <GlassHotspot x={20} y={20} label="Buy" onClick={() => say('buy')} />
     <P x={50} y={20} label="Off" disabled />
+    <P x={20} y={60} label="Red" material="tinted" className="bg-[rgb(1,2,3)]" />
     <P x={80} y={20} label="Held" id="held" data-mine="1" ref={(el) => void (w().held = el?.getAttribute('aria-label'))} mark="A" />
     <GlassHotspot x={50} y={80} label="Closes" cardClassName="w-48" side="top">
       <GlassPopoverTitle>Closes</GlassPopoverTitle>

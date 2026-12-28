@@ -64,8 +64,12 @@ const PULSE = '@keyframes glass-hotspot{0%{scale:.7;opacity:.7}45%,to{scale:1.5;
 const at = (share: number) => `clamp(1.25rem, ${Math.min(100, Math.max(0, share || 0))}%, 100% - 1.25rem)`
 
 export function GlassHotspot({ x, y, label, children, mark, side = 'bottom', align = 'center', pulse = true, cardClassName = '', open, defaultOpen, onOpenChange, controller, className = '', ...rest }: GlassHotspotProps) {
-  const [seen, setSeen] = useState(false)
+  const [seen, setSeen] = useState(!!defaultOpen)
+  // (Opened from outside, it was opened.)
+  if (open && !seen) setSeen(true)
   const opens = children != null && children !== false
+  // (Without WebGL2 a button is 10% white on a dark page. Here it lies on a picture, as bright as that is: it is as dark as a field.)
+  const ground = (rest.material ?? 'clear') === 'clear' && !/(^|[\s:])!?bg-/.test(className) ? 'dark:not-data-glass-ready:bg-neutral-900/70' : ''
   const point = (
     <GlassButton
       size="sm"
@@ -73,21 +77,21 @@ export function GlassHotspot({ x, y, label, children, mark, side = 'bottom', ali
       pull={false}
       aria-label={label}
       // (A finger needs more than it shows.)
-      className={`group/point w-8 px-0! before:absolute before:-inset-[7px] before:rounded-full ${className}`}
+      className={`group/point w-8 px-0! before:absolute before:-inset-[7px] before:rounded-full ${ground} ${className}`}
       {...rest}
     >
       {mark ?? <Glyph name="plus" className={`${TURNS} group-data-[open]/point:rotate-45`} />}
     </GlassButton>
   )
   return (
-    <div data-glass-hotspot="" className="absolute grid size-8 -translate-1/2 place-items-center" style={{ left: at(x), top: at(y) }}>
+    <div data-glass-hotspot="" className="group/spot absolute grid size-8 -translate-1/2 place-items-center" style={{ left: at(x), top: at(y) }}>
       {pulse && !seen && !rest.disabled && (
         <>
           <style href="glass-hotspot" precedence="default">
             {PULSE}
           </style>
           {/* kit-ok: a ring of light over a picture. (Not all of them at once.) */}
-          <span aria-hidden data-glass-skip="" className="pointer-events-none absolute -inset-1.5 rounded-full bg-white opacity-40 ring-1 ring-black/20 motion-safe:animate-[glass-hotspot_3s_ease-out_infinite]" style={{ animationDelay: `${-(((x * 7 + y * 13) % 30) / 10 || 0)}s` }} />
+          <span aria-hidden data-glass-skip="" className="pointer-events-none absolute -inset-1.5 rounded-full bg-white opacity-40 group-has-[button[data-open]]/spot:hidden ring-1 ring-black/20 motion-safe:animate-[glass-hotspot_3s_ease-out_infinite]" style={{ animationDelay: `${-(((x * 7 + y * 13) % 30) / 10 || 0)}s` }} />
         </>
       )}
       {opens ? (
