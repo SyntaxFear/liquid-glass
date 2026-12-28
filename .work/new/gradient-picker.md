@@ -69,12 +69,11 @@ const [cover, setCover] = useState('linear-gradient(90deg, #ff2d55, #6155f5)')
       { type: 'demo', id: 'glass-gradient-picker-panel', title: 'In the page' },
       {
         type: 'p',
-        text: '`GlassGradientPanel` is the pane alone, always open. `onValueChange` runs all the while a drop moves, `onValueCommit` once it is let go.',
+        text: '`GlassGradientPanel` is the pane alone, always open. It takes the same props but `size`, `showValue`, `chooseLabel`, `surface`, `tempo` and the three of `open`. `onValueChange` runs all the while a drop moves, `onValueCommit` once it is let go.',
       },
       h('API reference'),
       {
         type: 'props',
-        title: 'Both',
         rows: [
           { name: 'value', type: 'string', description: 'The gradient, as CSS, when it is yours to keep. A text that is none shows the default.' },
           { name: 'defaultValue', type: 'string', description: 'The gradient at first, and the one a form\'s reset goes back to.' },
@@ -92,12 +91,6 @@ const [cover, setCover] = useState('linear-gradient(90deg, #ff2d55, #6155f5)')
           { name: 'form', type: 'string', description: 'The id of a form elsewhere on the page.' },
           { name: 'typeNames', type: '{ linear, radial, conic }', description: 'What the three kinds are called, in your language.' },
           { name: 'stopLabel, addLabel, removeLabel, angleLabel, typeLabel, presetsLabel', type: 'string', description: 'The accessible names. Color Picker\'s own (`hueLabel`, `areaLabel`…) are taken too.' },
-        ],
-      },
-      {
-        type: 'props',
-        title: 'GlassGradientPicker',
-        rows: [
           { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: '32, 40 or 48 px tall.' },
           { name: 'showValue', type: 'boolean', default: 'true', description: 'Its kind and its angle beside the disc. Without it the button is a disc itself.' },
           { name: 'chooseLabel', type: 'string', default: "'Choose a gradient'", description: 'The accessible name of the button and the pane, where no `aria-label` says it.' },
