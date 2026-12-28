@@ -230,6 +230,8 @@ One line each, and the file with its page: how it is called, every prop, accessi
 - [GlassResizablePanels](components/resizable-panels.md) (divide): A hairline that is easy to take hold of, with a capsule of glass on it that swells under the pointer.
 - [GlassAspectRatio](components/aspect-ratio.md) (frame): The place is there before the picture, and the picture fades in over what waited for it.
 - [GlassCompareSlider](components/compare-slider.md) (reveal): The lens bends both pictures and the line between them as it goes over the place where they meet.
+- [GlassViewer360](components/viewer-360.md) (rotate): The ring is the floor it stands on, and the drop on it is where the front looks.
+- [GlassMagnifier](components/magnifier.md) (magnify): The glass comes down clear and magnifies as it lands.
 - [sweepPage](components/sweep.md) (turn): A wave of colour crosses the screen, and the next page is there behind it.
 
 ## Media and conversation
