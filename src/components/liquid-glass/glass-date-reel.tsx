@@ -34,8 +34,10 @@ import { TimeInput, TimeInputSegment, createTimeInputController } from '@ui-sdk/
 import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore, type ComponentProps, type CSSProperties, type FocusEvent, type KeyboardEvent, type PointerEvent } from 'react'
 
 import { tellForm } from './controls/shared'
-import { rubberBand, stepSpring, type Spring } from './engine'
 import { inFullYear, readDayHours } from './glass-dates'
+import { DATE_REEL, NODES, Reels, makeReel, mod, reelFade, reelIndex, reelValue, wheelPx, type ReelSpec } from './glass-reels'
+
+export { DATE_REEL }
 
 export type GlassDateReelMode = 'datetime' | 'date' | 'time'
 
@@ -78,45 +80,6 @@ export type GlassDateReelProps = {
   className?: string
 }
 
-/**
- * The reels' geometry and motion, in rows (one row = `row` px). Measured on Arc UI's Date reel:
- * do not tune casually.
- *   angle   — a row turns the drum this far (radians: 20°)
- *   radius  — the drum's radius, in rows
- *   depth   — how far the eye is, in radii (the perspective that narrows a row as it turns away)
- *   fade    — a row's opacity is cos(angle)^fade
- *   drag    — px the finger moves for one row (about a row of the drum's arc at the band)
- *   friction — a flick glides on with velocity × e^(−friction·t), and lands on the entry it reaches
- *   spring  — a reel let go or stepped by a key settles on this spring
- *   set     — a value set from outside (the controller, a reset) turns the reels on this softer one
- *   stretch — past its first or last entry a reel follows the finger through rubberBand(d, limit, resistance)
- *   wheel   — px of a wheel's deltaY for one row, followed on a stiffer spring (`wheelSpring`)
- *   stagger — seconds between two reels setting off together (the way in, a value set from outside)
- *   intro   — rows each reel turns on its way in (one more for each reel after the first)
- *   reveal  — the reels' fade on their way in: its length, its curve, and how long after its start the reel turns
- */
-export const DATE_REEL = {
-  row: 36,
-  angle: (20 * Math.PI) / 180,
-  radius: 3.36,
-  depth: 4,
-  fade: 1.5,
-  drag: 42,
-  friction: 3,
-  spring: { omega: 17.5, zeta: 1.04 },
-  set: { omega: 12.75, zeta: 1.04 },
-  stretch: { limit: 3, resistance: 0.5 },
-  wheel: 60,
-  wheelSpring: { omega: 52.5, zeta: 1.18 },
-  stagger: 0.07,
-  intro: 6,
-  reveal: { duration: 0.36, ease: 'cubic-bezier(.22,1,.36,1)', turn: 0.12 },
-}
-
-// Rows drawn on each side of the band: past 4, a row has turned away (its angle passes 90°).
-const SIDE = 5
-const NODES = SIDE * 2 + 1
-
 /** The nearest value `min` and `max` allow, each of which may be a day alone. (A year reel ends with them: past its end it would show another year than the value's.) */
 const within = (at: string, min?: string, max?: string) => {
   const to = (end: string) => (end + at.slice(end.length)).slice(0, at.length)
@@ -128,45 +91,10 @@ const onPageLang = (change: () => void) => {
   watch.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] })
   return () => watch.disconnect()
 }
-/** The fade of a reel on its way in, after the reels before it. */
-const fade = (order: number) => `opacity ${DATE_REEL.reveal.duration}s ${DATE_REEL.reveal.ease} ${order * DATE_REEL.stagger}s`
-const mod = (a: number, n: number) => ((a % n) + n) % n
 const pad2 = (v: number) => String(v).padStart(2, '0')
 const daysIn = (year: number, month: number) => new Date(Date.UTC(year, month, 0)).getUTCDate()
 
 type Type = DateInputSegmentData['type']
-
-/** What a reel shows: its entries (min + i × step, i < count), whether it goes round, and their names. */
-type Spec = { type: Type; min: number; count: number; step: number; cyclic: boolean; label: (value: number) => string }
-
-type Reel = {
-  spec: Spec
-  /** Position in entries (fractional while it turns; a cyclic reel's may leave 0…count, its names go round). */
-  pos: number
-  /** The entry the reel was last sent to (an index), and the value UI SDK holds for it. */
-  target: number
-  value: number | null
-  motion: 'rest' | 'drag' | 'glide' | 'spring' | 'wheel'
-  spring: Spring
-  /** The spring it settles on (DATE_REEL.spring, or DATE_REEL.set for a value set from outside). */
-  pace: { omega: number; zeta: number }
-  /** Glide: the rate the remaining distance falls at (per second). */
-  rate: number
-  /** Seconds before its motion starts (a stagger). */
-  wait: number
-  /** The motion is the user's: commit the entry it lands on. */
-  commit: boolean
-  wheelTarget: number
-  wheelIdle: number
-  drag: { y0: number; pos0: number; samples: { t: number; y: number }[]; moved: number; pointer: number } | null
-  el: HTMLElement | null
-  drum: HTMLElement[]
-  lens: HTMLElement[]
-  shown: string[]
-}
-
-const index = (spec: Spec, value: number) => Math.round((value - spec.min) / spec.step)
-const valueAt = (spec: Spec, i: number) => spec.min + (spec.cyclic ? mod(i, spec.count) : Math.max(0, Math.min(spec.count - 1, i))) * spec.step
 
 /** What a part that is empty stands at, and takes once another is turned: now, minutes and seconds at 0. */
 function partOf(type: Type, now: Date, twelve: boolean) {
@@ -208,162 +136,13 @@ function nowValue(mode: GlassDateReelMode, step: number) {
   return mode === 'time' ? time : mode === 'date' ? date : `${date}T${time}`
 }
 
-/** All the reels of one picker, and the one loop that turns them. */
-class Reels {
-  reels = new Map<Type, Reel>()
-  raf = 0
-  last = 0
-  reduced = false
-  commit: (type: Type, value: number) => void = () => {}
-  /** What a part that is still empty takes: now, within `min` and `max`. */
+/** The reels of a date: a part that is still empty takes now, within `min` and `max`. */
+class DateReels extends Reels<Type> {
   now = () => new Date()
-  /** When a key last went down in a reel: a value that changes just after it is the key's. */
-  keyAt = -Infinity
-
-  wake() {
-    if (this.raf || typeof window === 'undefined') return
-    this.last = performance.now()
-    this.raf = requestAnimationFrame(this.frame)
-  }
-
-  stop() {
-    cancelAnimationFrame(this.raf)
-    this.raf = 0
-  }
-
-  frame = (now: number) => {
-    this.raf = 0
-    const dt = Math.min(0.05, Math.max(0, (now - this.last) / 1000))
-    this.last = now
-    let moving = false
-    for (const reel of this.reels.values()) {
-      if (this.step(reel, dt)) moving = true
-      this.draw(reel)
-    }
-    if (moving) this.wake()
-  }
-
-  /** Sends a reel to an entry on the spring, from where it is and as fast as it goes. */
-  settle(reel: Reel, target: number, { commit = false, wait = 0, pace = DATE_REEL.spring } = {}) {
-    reel.target = target
-    reel.pace = pace
-    reel.commit = commit
-    reel.wait = wait
-    reel.motion = 'spring'
-    reel.spring.x = reel.pos
-    if (this.reduced) reel.wait = 0
-    this.wake()
-  }
-
-  /** The entry a reel would land on from where it is, going `delta` entries on (clamped when it ends). */
-  land(reel: Reel, at: number) {
-    const i = Math.round(at)
-    return reel.spec.cyclic ? i : Math.max(0, Math.min(reel.spec.count - 1, i))
-  }
-
-  step(reel: Reel, dt: number): boolean {
-    if (reel.motion === 'rest' || reel.motion === 'drag') return false
-    if (reel.wait > 0) {
-      reel.wait -= dt
-      return true
-    }
-    if (this.reduced && reel.motion !== 'wheel') {
-      reel.pos = reel.target
-      return this.rest(reel)
-    }
-    if (reel.motion === 'glide') {
-      const left = (reel.target - reel.pos) * Math.exp(-reel.rate * dt)
-      reel.pos = reel.target - left
-      reel.spring.v = reel.rate * left
-      // (Its entry stands in the band: told now, or a Save pressed while the last of the glide runs out would miss it.)
-      if (Math.abs(left) < 0.5) this.tell(reel)
-      if (Math.abs(left) < 0.002) {
-        reel.pos = reel.target
-        return this.rest(reel)
-      }
-      return true
-    }
-    if (reel.motion === 'wheel') {
-      reel.wheelIdle += dt
-      const idle = reel.wheelIdle > 0.15
-      if (idle) reel.wheelTarget = this.land(reel, reel.wheelTarget)
-      const moving = !this.reduced && stepSpring(reel.spring, reel.wheelTarget, DATE_REEL.wheelSpring, dt)
-      reel.pos = this.reduced ? this.land(reel, reel.wheelTarget) : reel.spring.x
-      if (!moving && idle) {
-        reel.target = reel.wheelTarget
-        return this.rest(reel)
-      }
-      return true
-    }
-    const moving = stepSpring(reel.spring, reel.target, reel.pace, dt)
-    reel.pos = reel.spring.x
-    // (As a glide's: told once its entry stands in the band.)
-    if (Math.abs(reel.target - reel.pos) < 0.5) this.tell(reel)
-    return moving || !this.rest(reel)
-  }
-
-  /** The reel has landed: keep its position small, and hand UI SDK the entry if the user turned it there. */
-  rest(reel: Reel) {
-    const { spec } = reel
-    reel.motion = 'rest'
-    reel.spring.v = 0
-    if (spec.cyclic) {
-      const wrapped = mod(reel.target, spec.count)
-      reel.pos += wrapped - reel.target
-      reel.target = wrapped
-    }
-    reel.spring.x = reel.pos
-    this.tell(reel)
-    return false
-  }
-
-  /** Hands UI SDK the entry a reel goes to, if the user turned it there. */
-  tell(reel: Reel) {
-    if (!reel.commit) return
-    reel.commit = false
-    const value = valueAt(reel.spec, reel.target)
-    if (value === reel.value) return
-    reel.value = value
-    this.commit(reel.spec.type, value)
-  }
-
-  /** Lays the reel's rows on the drum: up and down a circle, narrowed by perspective, faded as they turn away. */
-  draw(reel: Reel) {
-    const { row, angle, radius, depth, fade } = DATE_REEL
-    const R = radius * row
-    const D = depth * R
-    const base = Math.round(reel.pos)
-    for (let k = -SIDE; k <= SIDE; k++) {
-      const i = base + k
-      const slot = mod(i, NODES)
-      const off = i - reel.pos
-      const theta = off * angle
-      const inside = reel.spec.cyclic || (i >= 0 && i < reel.spec.count)
-      const text = inside ? reel.spec.label(valueAt(reel.spec, i)) : ''
-      const visible = Math.abs(theta) < Math.PI / 2 - 1e-3
-      const cos = Math.cos(theta)
-      const p = D / (D + R * (1 - cos))
-      const transform = visible ? `translate3d(0px, ${(R * Math.sin(theta)).toFixed(2)}px, 0px) scale(${p.toFixed(4)}, ${(p * cos).toFixed(4)})` : 'scale(0)'
-      const opacity = visible ? Math.pow(cos, fade).toFixed(3) : '0'
-      for (const [nodes, lens] of [
-        [reel.drum, false],
-        [reel.lens, true],
-      ] as const) {
-        const node = nodes[slot]
-        if (!node) continue
-        if (reel.shown[slot + (lens ? NODES : 0)] !== text) {
-          node.textContent = text
-          reel.shown[slot + (lens ? NODES : 0)] = text
-        }
-        node.style.transform = transform
-        node.style.opacity = lens ? (visible ? '1' : '0') : opacity
-      }
-    }
-  }
 }
 
 /** The names of a type's entries in this locale. */
-function specOf(segment: DateInputSegmentData, locale: string | undefined, step: number, years: [number, number]): Spec {
+function specOf(segment: DateInputSegmentData, locale: string | undefined, step: number, years: [number, number]): ReelSpec<Type> {
   const { type } = segment
   if (type === 'month') {
     const fmt = new Intl.DateTimeFormat(locale, { month: 'short', timeZone: 'UTC' })
@@ -407,7 +186,7 @@ export function GlassDateReel({
 }: GlassDateReelProps) {
   const own = useMemo(() => (mode === 'time' ? createTimeInputController() : createDateInputController()), [mode])
   const ctl = controller ?? own
-  const reels = useMemo(() => new Reels(), [])
+  const reels = useMemo(() => new DateReels(), [])
   // Month names and AM/PM in the page's language; English on the server and while hydrating, as UI SDK's segments are.
   // Followed while the picker is on the page, and handed to UI SDK too: it reads the page's language once, when the
   // picker mounts, and its hour cycle (whether there is an AM/PM reel) comes from it.
@@ -467,22 +246,8 @@ export function GlassDateReel({
       (entries) => {
         if (!entries.some((e) => e.isIntersecting)) return
         io.disconnect()
-        let order = 0
-        for (const reel of reels.reels.values()) {
-          const { spec } = reel
-          const to = reel.target
-          let from = to - DATE_REEL.intro - order
-          if (!spec.cyclic && from < 0) from = to + DATE_REEL.intro + order < spec.count ? to + DATE_REEL.intro + order : to === 0 ? Math.min(spec.count - 1, 1) : 0
-          reel.pos = from
-          reel.motion = 'glide'
-          reel.rate = DATE_REEL.friction
-          reel.wait = order * DATE_REEL.stagger + DATE_REEL.reveal.turn
-          reel.commit = false
-          reels.draw(reel)
-          order++
-        }
+        reels.enter()
         setIntro('play')
-        reels.wake()
       },
       { threshold: 0.5 },
     )
@@ -551,7 +316,7 @@ function ReelRow({
   segments: DateInputSegmentData[]
   disabled: boolean
   readOnly: boolean
-  reels: Reels
+  reels: DateReels
   locale: string | undefined
   step: number
   years: [number, number]
@@ -572,7 +337,7 @@ function ReelRow({
       const reel = reels.reels.get(s.type)
       if (!reel || s.value === null) continue
       // A value past a reel that ends (a year typed outside its wheel) holds the reel at its end.
-      const want = reel.spec.cyclic ? index(reel.spec, s.value) : Math.max(0, Math.min(reel.spec.count - 1, index(reel.spec, s.value)))
+      const want = reel.spec.cyclic ? reelIndex(reel.spec, s.value) : Math.max(0, Math.min(reel.spec.count - 1, reelIndex(reel.spec, s.value)))
       const current = reel.spec.cyclic ? mod(reel.target, reel.spec.count) : reel.target
       const same = reel.value === s.value
       reel.value = s.value
@@ -635,7 +400,7 @@ function ReelColumn({
   disabled: boolean
   readOnly: boolean
   order: number
-  reels: Reels
+  reels: DateReels
   locale: string | undefined
   step: number
   years: [number, number]
@@ -658,28 +423,10 @@ function ReelColumn({
   useLayoutEffect(() => {
     let reel = reels.reels.get(segment.type)
     // (An empty one stands at now, which is what it takes once another is turned.)
-    const raw = index(spec, segment.value ?? partOf(segment.type, reels.now(), twelve))
+    const raw = reelIndex(spec, segment.value ?? partOf(segment.type, reels.now(), twelve))
     const at = spec.cyclic ? raw : Math.max(0, Math.min(spec.count - 1, raw))
     if (!reel) {
-      reel = {
-        spec,
-        pos: at,
-        target: at,
-        value: segment.value,
-        motion: 'rest',
-        spring: { x: at, v: 0 },
-        pace: DATE_REEL.spring,
-        rate: DATE_REEL.friction,
-        wait: 0,
-        commit: false,
-        wheelTarget: at,
-        wheelIdle: 0,
-        drag: null,
-        el: null,
-        drum: [],
-        lens: [],
-        shown: [],
-      }
+      reel = makeReel(spec, at, segment.value)
       reels.reels.set(segment.type, reel)
     } else if (reel.spec !== spec) {
       const resting = reel.motion === 'rest'
@@ -703,24 +450,11 @@ function ReelColumn({
       const reel = reels.reels.get(segment.type)
       if (!reel || disabled || readOnly) return
       e.preventDefault()
-      const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * node.clientHeight : e.deltaY
-      if (reel.motion !== 'wheel') {
-        reel.wheelTarget = reel.motion === 'rest' ? reel.target : reel.pos
-        reel.spring.x = reel.pos
-      }
-      reel.motion = 'wheel'
-      reel.commit = true
-      reel.wait = 0
-      reel.wheelIdle = 0
-      reel.wheelTarget += dy / DATE_REEL.wheel
-      if (!spec.cyclic) reel.wheelTarget = Math.max(0, Math.min(spec.count - 1, reel.wheelTarget))
-      reels.wake()
+      reels.roll(reel, wheelPx(e, node.clientHeight))
     }
     node.addEventListener('wheel', onWheel, { passive: false })
     return () => node.removeEventListener('wheel', onWheel)
-  }, [reels, segment.type, disabled, readOnly, spec])
-
-  const rowPx = DATE_REEL.drag
+  }, [reels, segment.type, disabled, readOnly])
 
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
     const reel = reels.reels.get(segment.type)
@@ -736,72 +470,21 @@ function ReelColumn({
     }
     if (readOnly) return
     e.currentTarget.setPointerCapture(e.pointerId)
-    // A reel caught while it turns stops where it is.
-    reel.motion = 'drag'
-    reel.wait = 0
-    reel.drag = { y0: e.clientY, pos0: reel.pos, samples: [{ t: performance.now(), y: e.clientY }], moved: 0, pointer: e.pointerId }
+    reels.grab(reel, e.clientY, e.pointerId)
     e.currentTarget.closest('[data-slot]')?.setAttribute('data-dragging', '')
   }
 
   const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
     const reel = reels.reels.get(segment.type)
-    const drag = reel?.drag
-    if (!reel || !drag || drag.pointer !== e.pointerId) return
-    drag.moved = Math.max(drag.moved, Math.abs(e.clientY - drag.y0))
-    drag.samples.push({ t: performance.now(), y: e.clientY })
-    if (drag.samples.length > 8) drag.samples.shift()
-    // One row per row of arc at the band: the drum's face moves with the finger.
-    const raw = drag.pos0 - (e.clientY - drag.y0) / rowPx
-    const { limit, resistance } = DATE_REEL.stretch
-    const last = reel.spec.count - 1
-    reel.pos = reel.spec.cyclic ? raw : raw < 0 ? -rubberBand(-raw, limit, resistance) : raw > last ? last + rubberBand(raw - last, limit, resistance) : raw
-    reels.draw(reel)
+    if (reel?.drag?.pointer === e.pointerId) reels.pull(reel, e.clientY)
   }
 
   const onPointerUp = (e: PointerEvent<HTMLDivElement>) => {
     const reel = reels.reels.get(segment.type)
-    const drag = reel?.drag
-    if (!reel || !drag || drag.pointer !== e.pointerId) return
-    reel.drag = null
+    if (reel?.drag?.pointer !== e.pointerId) return
     e.currentTarget.closest('[data-slot]')?.removeAttribute('data-dragging')
-    const { spec } = reel
-    // A tap off the band turns the entry that was tapped in.
-    if (drag.moved < 4 && e.type === 'pointerup') {
-      const box = e.currentTarget.getBoundingClientRect()
-      const R = DATE_REEL.radius * DATE_REEL.row
-      const y = Math.max(-1, Math.min(1, (e.clientY - (box.top + box.height / 2)) / R))
-      const rows = Math.asin(y) / DATE_REEL.angle
-      reels.settle(reel, reels.land(reel, reel.pos + rows), { commit: true })
-      return
-    }
-    // The finger's speed over its last moves (60 ms), in entries a second: none if it had stopped.
-    const now = performance.now()
-    const recent = drag.samples.filter((s) => now - s.t < 60)
-    const first = recent[0]
-    const end = recent[recent.length - 1]
-    const span = first && end ? (end.t - first.t) / 1000 : 0
-    const v = span > 0.004 ? -((end.y - first.y) / rowPx) / span : 0
-    reel.spring.v = v
-    const past = !spec.cyclic && (reel.pos < 0 || reel.pos > spec.count - 1)
-    if (!past && Math.abs(v) > 0.5) {
-      // A flick glides on and slows by friction; it lands on the entry it reaches, and the glide is
-      // reshaped a little so that it ends there exactly.
-      const target = reels.land(reel, reel.pos + v / DATE_REEL.friction)
-      const rate = v / (target - reel.pos)
-      if (rate > 1 && rate < 8) {
-        reel.target = target
-        reel.rate = rate
-        reel.motion = 'glide'
-        reel.commit = true
-        reel.wait = 0
-        reels.wake()
-        return
-      }
-      reels.settle(reel, target, { commit: true })
-      reel.spring.v = v
-      return
-    }
-    reels.settle(reel, reels.land(reel, reel.pos), { commit: true })
+    const box = e.currentTarget.getBoundingClientRect()
+    reels.letGo(reel, e.type === 'pointerup' ? e.clientY - (box.top + box.height / 2) : undefined)
   }
 
   // Keys the reel takes over from UI SDK. With a minute step, the arrow keys go from entry to entry
@@ -813,7 +496,7 @@ function ReelColumn({
     if (e.key !== 'Shift' && e.target instanceof HTMLElement) delete e.target.dataset.pressed
     if (e.key === 'Enter') onStep()
     if (readOnly || disabled || segment.value === null) return
-    const at = index(spec, segment.value)
+    const at = reelIndex(spec, segment.value)
     let to: number | null = null
     if (spec.type === 'year') {
       const by = { ArrowUp: 1, ArrowDown: -1, PageUp: 5, PageDown: -5 }[e.key]
@@ -827,7 +510,7 @@ function ReelColumn({
     if (to === null) return
     e.preventDefault()
     e.stopPropagation()
-    ctl.setValue(compose(reelSegments(reels), mode, { [spec.type]: valueAt(spec, to) }, reels.now()))
+    ctl.setValue(compose(reelSegments(reels), mode, { [spec.type]: reelValue(spec, to) }, reels.now()))
   }
   /** Takes a typed minute between two entries to the nearer one. */
   const onStep = () => {
@@ -835,7 +518,7 @@ function ReelColumn({
     const typed = Number(now?.match(/(?:^|T)\d\d:(\d\d)/)?.[1])
     if (spec.type !== 'minute' || readOnly || disabled || !now || !(typed % spec.step)) return
     // (58 is the last entry, not the first of the same hour.)
-    const near = valueAt(spec, Math.min(spec.count - 1, index(spec, typed)))
+    const near = reelValue(spec, Math.min(spec.count - 1, reelIndex(spec, typed)))
     ctl.setValue(now.replace(/((?:^|T)\d\d:)\d\d/, `$1${String(near).padStart(2, '0')}`))
   }
   const onBlur = (e: FocusEvent<HTMLInputElement>) => {
@@ -874,7 +557,7 @@ function ReelColumn({
         aria-hidden
         data-reel-drum=""
         className="pointer-events-none absolute inset-x-2 inset-y-0 z-0 text-neutral-500 in-data-reel-intro:opacity-0 dark:text-neutral-400"
-        style={{ transition: fade(playing ? order : 0) }}
+        style={{ transition: reelFade(playing ? order : 0) }}
       >
         {Array.from({ length: NODES }, (_, i) => (
           <span key={i} data-reel-item="" className={item} style={itemStyle} />
@@ -887,7 +570,7 @@ function ReelColumn({
         data-reel-drum=""
         data-reel-window=""
         className={`pointer-events-none absolute inset-x-2 z-[2] overflow-hidden font-medium ${segment.value === null ? 'text-neutral-500 dark:text-neutral-400' : 'text-neutral-900 dark:text-white'} in-data-reel-intro:opacity-0 in-data-invalid:text-[#FF3B30] dark:in-data-invalid:text-[#FF453A]`}
-        style={{ top: height / 2 - DATE_REEL.row / 2, height: DATE_REEL.row, transition: fade(playing ? order : 0) }}
+        style={{ top: height / 2 - DATE_REEL.row / 2, height: DATE_REEL.row, transition: reelFade(playing ? order : 0) }}
       >
         {Array.from({ length: NODES }, (_, i) => (
           <span key={i} data-reel-item="" className={item} style={{ ...itemStyle, top: DATE_REEL.row / 2 }} />
@@ -911,7 +594,7 @@ function ReelColumn({
 }
 
 /** The segments as the reels last saw them (for composing a value from a key the reel took over). */
-function reelSegments(reels: Reels): DateInputSegmentData[] {
+function reelSegments(reels: DateReels): DateInputSegmentData[] {
   return Array.from(reels.reels.values()).map(
     (r) => ({ type: r.spec.type, value: r.value, editable: true, key: r.spec.type, text: '', min: r.spec.min, max: r.spec.min + (r.spec.count - 1) * r.spec.step, empty: r.value === null, label: '' }) as DateInputSegmentData,
   )
