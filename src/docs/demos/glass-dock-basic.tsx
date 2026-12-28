@@ -1,5 +1,5 @@
 import { HugeiconsIcon } from '@hugeicons/react'
-import { Calendar03Icon, Camera01Icon, Delete02Icon, Mail01Icon, MusicNote03Icon, Note01Icon } from '@hugeicons/core-free-icons'
+import { Calendar03Icon, Delete02Icon, Mail01Icon, MusicNote03Icon, Note01Icon } from '@hugeicons/core-free-icons'
 import { useState } from 'react'
 
 import { GlassDock, GlassDockItem, GlassDockSeparator } from '@/components/liquid-glass/glass-dock'
@@ -40,7 +40,6 @@ export default function Demo() {
         <GlassDockItem label="Calendar" icon={<HugeiconsIcon icon={Calendar03Icon} />} running />
         <GlassDockItem label="Notes" icon={<HugeiconsIcon icon={Note01Icon} />} running={notes} onSelect={start} />
         <GlassDockItem label="Music" icon={<HugeiconsIcon icon={MusicNote03Icon} />} />
-        <GlassDockItem label="Camera" icon={<HugeiconsIcon icon={Camera01Icon} />} />
         <GlassDockSeparator />
         <GlassDockItem label="Bin" icon={<HugeiconsIcon icon={Delete02Icon} />} />
       </GlassDock>
