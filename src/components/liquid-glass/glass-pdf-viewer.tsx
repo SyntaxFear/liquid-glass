@@ -654,7 +654,10 @@ export function GlassPdfViewer<S = string>({
     const to = fit(zoom)
     if (first) {
       fitted.current = doc
-      fitting.current = null
+      // (What was asked of the one before is not asked of this one.)
+      letGo()
+      going.current = missed.current = false
+      sent.current = NaN
       halt()
       live.current.scale = live.current.goal = to
       box.current?.style.setProperty('--glass-pdf-zoom', String(to))

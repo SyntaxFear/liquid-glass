@@ -86,6 +86,13 @@ module.exports = async ({ open, ok, settle }) => {
     await write(7); await p.waitForTimeout(60); await zoom(1.5); at = await end(); ok('a zoom that comes on the way to a sheet leads there too', at[0] === 7 && Math.abs((await top(7)) - 16) < 3, JSON.stringify([at, await top(7)]))
     await reader(p).hover(); await zoom('page'); await p.waitForTimeout(80); await p.mouse.wheel(0, 900); at = await end(); ok('a hand that scrolls meanwhile is not taken back', at[0] > 7 && Math.abs((await top(7)) - 16) > 100, JSON.stringify([at, await top(7)]))
     await p.evaluate(() => window.both(4, 2)); await p.waitForTimeout(80); await p.mouse.wheel(0, 900); at = await end(); ok('nor to a sheet that was asked for with it', Math.abs((await top(4)) - 16) > 300, JSON.stringify([at, await top(4)])); await p.done() }
+  // Another document, while the one before was still on its way.
+  for (const reduced of [false, true]) for (const [way, how] of [['', async () => {}], [', opened in the middle of a way', async () => { await field(p).fill('8'); await field(p).press('Enter'); await p.waitForTimeout(40) }]]) {
+    p = await open('pdf-viewer/NextFile', { ...quick, reduced }); await calm(p); await field(p).fill('6'); await field(p).press('Enter'); await calm(p); await settle(p, 300); await how(); await p.evaluate(() => window.next(1, 'width')); await p.waitForTimeout(400); await calm(p); const name = `${reduced ? 'reduced motion: ' : ''}another document${way}`
+    ok(`${name}: it begins at the page it is given`, (await fact(p, 'page')) === 1 && (await look(p)).top === 0, JSON.stringify([await fact(p, 'page'), await look(p)])); await tool(p, 'Next page').click(); await tool(p, 'Next page').click(); await calm(p); await settle(p, 300); await p.getByRole('button', { name: /Zoom/ }).first().click(); await p.getByRole('menuitemradio', { name: 'Whole page' }).click(); await calm(p); await settle(p, 400)
+    ok(`${name}: and a later zoom stays with what is read there`, (await fact(p, 'page')) === 3 && (await look(p)).first === 3, JSON.stringify([await fact(p, 'page'), await look(p)]))
+    await reader(p).evaluate((b) => b.scrollTo({ top: 0, behavior: 'instant' })); await calm(p); await settle(p, 300); ok(`${name}: and it says what is read`, (await fact(p, 'page')) === 1, await fact(p, 'page')); await p.done()
+  }
   // Through sheets of four sizes, each met for the first time on the way to it.
   for (const width of [844, 390]) {
     p = await open('pdf-viewer/Four', { ...quick, width }); await calm(p); const top = (n) => p.evaluate((n) => Math.round(document.querySelector(`[data-sheet="${n}"]`).getBoundingClientRect().top - document.querySelector('[data-glass-pdf]').getBoundingClientRect().top), n), seen = []
