@@ -19,8 +19,8 @@ const fade = (col: number, row: number) => {
 }
 
 // Press the picture: the rim of glass around it swells into the menu, with who is signed in at its head.
-// It stands where it stands in most apps, at the end above, so the menu lies along its right edge. Behind it
-// is Menu's grid: plain DOM, fainter towards the edge.
+// In the corner of an app it would lie along the button's end (`align`, its default). Behind it is Menu's
+// grid: plain DOM, fainter towards the edge.
 export default function Demo() {
   return (
     <div className="relative isolate flex h-[26rem] w-full max-w-xl items-start justify-center pt-12">
