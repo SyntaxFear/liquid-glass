@@ -224,7 +224,7 @@ export function GlassWorldClock({
           `${day}, ${sameLabel}`
         ) : (
           <>
-            <span aria-hidden>
+            <span aria-hidden dir="auto">
               {day}, <span dir="ltr">{words.away(minutes, false)}</span>
             </span>
             <span className="sr-only fixed!">

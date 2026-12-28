@@ -66,3 +66,13 @@ export const InDialog = () => (
     </GlassDialogContent>
   </GlassDialog>
 )
+/** Beside a mouse: a time of four signs and one of five. */
+export const Narrow = () => (
+  <>
+    {[280, 300, 312, 340, 384].map((width) => (
+      <div key={width} style={{ width }}>
+        <GlassWorldClock aria-label={`${width}`} at="2026-10-16T09:05Z" home="UTC" onRemove={() => {}} cities={of('UTC', 'Europe/London', 'America/New_York', 'Asia/Tokyo', 'Asia/Kolkata')} />
+      </div>
+    ))}
+  </>
+)
