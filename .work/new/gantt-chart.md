@@ -142,5 +142,5 @@ export { GlassGanttChart, type GlassGanttChartProps, type GlassGanttLabels, type
 - React and the server: `edges.cjs`.
 ## results
 CHECK PASS, CONSISTENT, HOOKS PASS, tsc clean but for dialog-lab. scenes, edges and shoot of both demos: ALL PASS, pictures looked at.
-Breaks put in on purpose: MUTS
+Eight breaks put in on purpose, all seen: what is pushed on, what stops it, the grip, the days that stand still, one that is lost, years that are none, a finger that does not rest, the hand from right to left.
 Not tried, for it cannot be here: Safari, Firefox, a real phone, a real screen reader, smoothness on a real screen.
