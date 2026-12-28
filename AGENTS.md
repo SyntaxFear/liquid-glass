@@ -199,6 +199,7 @@ What the components share in looks, so that none of it is drawn twice:
 
 - `glass-keys.tsx` (not a component): `PadKey`, a soft button of 40, 48 or 64 px, and `usePad`, how a pad of them is pressed. A key answers on `pointerup`, each finger by itself, and a click only counts where no finger was: two thumbs overlap, and of two such touches a browser sends no click. Do not turn it into `onClick`. `keepsTap` is there because the last digit may take the pad away. 400 and 60 ms are UI SDK's repeat.
 - `glass-number-keypad.tsx` (tap): one GlassPanel, `write()` is every rule about what may follow what. `latest` is ahead of the render on purpose. What cannot be written is `aria-disabled` and not `disabled`, or the focus would be lost with the last digit. The input in it is what a form reads and where a Field's label and a missing value lead.
+- `glass-page-header.tsx` (head): hand-written, on GlassCard and Typography's heading. All of the header is `sticky` with a `top` under 0 (`--glass-page-header`, measured), so that at last only the bar's height is left, and the bar is `sticky` in it: change the bar's height or its margins and look at the sum in `place`. What is under the name stands still behind the bar then and is hidden by `data-gone`; no browser scrolls to it when it gets the focus, so `goBack` does. The pane is behind the buttons and not around them, and its `data-glass-tone` is copied to them.
 
 ## Rules
 
