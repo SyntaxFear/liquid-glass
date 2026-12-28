@@ -79,25 +79,27 @@ const HOURS = strokes(12, 40)
 const MINUTES = strokes(60, 43.5, (n) => n % 5 === 0)
 const HOURS_SHORT = strokes(12, 43.5)
 
+/** The kit's blue, by the page and by the tone of the glass around it. */
+const BLUE = 'text-[#0088ff] dark:text-[#0091ff] [[data-glass-tone=light]_&]:text-[#0088ff] [[data-glass-tone=dark]_&]:text-[#0091ff]'
 const LAYER = 'pointer-events-none absolute inset-0 size-full'
 
 /** One hand: a layer of its own as large as the face, which the compositor turns while the page is busy. */
-function Hand({ angle, from = 0, to, width, color }: { angle: number; from?: number; to: number; width: number; color?: string }) {
+function Hand({ angle, ticks, from = 0, to, width }: { angle: number; ticks: boolean; from?: number; to: number; width: number }) {
   // The way it turned last, added up: from 59 to 60 it goes on and not all the way back, and to another time the shorter way.
   // (From a small number: a browser keeps no fractions of a degree in one of ten digits.)
-  const at = useRef({ angle: angle % 360, tick: true })
-  const by = ((((angle - at.current.angle) % 360) + 540) % 360) - 180
-  if (by) at.current = { angle: at.current.angle + by, tick: Math.abs(by) < 6.5 }
+  const at = useRef(angle % 360)
+  const by = ((((angle - at.current) % 360) + 540) % 360) - 180
+  at.current += by
   return (
     <svg
       aria-hidden="true"
       viewBox="-50 -50 100 100"
       data-clock-hand=""
       // kit-ok: a clock's hand: it ticks on the kit's spring, and goes to another time as any plain part moves
-      className={`${LAYER} transition-[rotate] starting:opacity-0 motion-reduce:transition-none ${at.current.tick ? 'duration-[600ms]' : 'duration-[250ms]'}`}
-      style={{ rotate: `${round(at.current.angle)}deg`, transitionTimingFunction: at.current.tick ? SPRING : 'cubic-bezier(0.2,0.8,0.2,1)' }}
+      className={`${LAYER} transition-[rotate] motion-reduce:transition-none ${ticks ? 'duration-[600ms]' : 'duration-[250ms]'}`}
+      style={{ rotate: `${round(at.current)}deg`, transitionTimingFunction: ticks ? SPRING : 'cubic-bezier(0.2,0.8,0.2,1)' }}
     >
-      <path d={`M0 ${-from}V${-to}`} stroke={color ?? 'currentColor'} strokeWidth={width} strokeLinecap="round" />
+      <path d={`M0 ${-from}V${-to}`} stroke="currentColor" strokeWidth={width} strokeLinecap="round" />
     </svg>
   )
 }
@@ -110,7 +112,7 @@ export function GlassAnalogClock({
   numerals = size === 'lg',
   variant = 'panel',
   label,
-  color = '#0088ff',
+  color,
   emptyLabel = 'No time',
   locale: ownLocale,
   className = '',
@@ -131,6 +133,10 @@ export function GlassAnalogClock({
   )
   const digits = new Intl.NumberFormat(locale)
   const wall = time ? time.wall / 1000 : 0
+  // Whether it goes on by itself, by no more than a minute, or to another time: all hands do the same, and arrive together.
+  const last = useRef({ wall, ticks: true })
+  if (last.current.wall !== wall) last.current = { wall, ticks: Math.abs(wall - last.current.wall) <= 60 }
+  const { ticks } = last.current
 
   const face = (
     <>
@@ -156,21 +162,24 @@ export function GlassAnalogClock({
         </span>
       )}
       {time && (
-        <>
-          <Hand angle={wall / 120} {...HAND.hour} {...(numerals && { to: SHORT.hour })} />
-          <Hand angle={wall / 10} {...HAND.minute} {...(numerals && { to: SHORT.minute })} />
-          {seconds && <Hand angle={wall * 6} {...HAND.second} color={color} />}
-          <svg aria-hidden="true" viewBox="-50 -50 100 100" className={LAYER}>
-            <circle r={3.4} fill={seconds ? color : 'currentColor'} />
-          </svg>
-        </>
+        // (They fade in as the page wakes and learns the time, apart from their turning.)
+        <span className="absolute inset-0 transition-opacity duration-150 starting:opacity-0">
+          <Hand ticks={ticks} angle={wall / 120} {...HAND.hour} {...(numerals && { to: SHORT.hour })} />
+          <Hand ticks={ticks} angle={wall / 10} {...HAND.minute} {...(numerals && { to: SHORT.minute })} />
+          <span className={seconds ? BLUE : ''} style={seconds ? { color } : undefined}>
+            {seconds && <Hand ticks={ticks} angle={wall * 6} {...HAND.second} />}
+            <svg aria-hidden="true" viewBox="-50 -50 100 100" className={LAYER}>
+              <circle r={3.4} fill="currentColor" />
+            </svg>
+          </span>
+        </span>
       )}
     </>
   )
   const box = `aspect-square shrink-0 rounded-full ${ownWidth(className) ? 'w-full' : `${s.width} max-w-full`}`
   return (
     // (A name of yours wants something to be the name of.)
-    <div ref={joined} role={rest['aria-label'] || rest['aria-labelledby'] ? 'group' : undefined} className={`inline-flex ${noWider(className)} ${noContent(className, s.own)} shrink-0 flex-col items-center gap-2 ${givesWay(className)} ${className}`} {...rest}>
+    <div ref={joined} role={rest['aria-label'] || rest['aria-labelledby'] ? 'group' : undefined} className={`inline-flex min-h-fit ${noWider(className)} ${noContent(className, s.own)} shrink-0 flex-col items-center gap-2 ${givesWay(className)} ${className}`} {...rest}>
       {variant === 'panel' ? <GlassPanel className={box}>{face}</GlassPanel> : <span className={`relative block ${box} ${INK}`}>{face}</span>}
       {label != null && label !== '' && <span className={`max-w-full text-center text-[13px] leading-5 font-medium text-pretty wrap-anywhere ${INK}`}>{label}</span>}
       {time !== null && (time ? <time dateTime={new Date(time.at).toISOString()} className="sr-only fixed!">{time.text}</time> : <span className="sr-only fixed!">{emptyLabel}</span>)}
