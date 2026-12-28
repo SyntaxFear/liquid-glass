@@ -820,6 +820,7 @@ const ITEMS: RegistryItem[] = [
     entries: [liquid('glass-signature-pad.tsx')],
     dependencies: ['@ui-sdk/core'],
   },
+  { name: 'drawing-canvas', title: 'GlassDrawingCanvas', description: 'Draw: a sheet with a pen, a marker and a rubber, also over a picture of yours.', entries: [liquid('glass-drawing-canvas.tsx')], dependencies: ['@ui-sdk/core', '@ui-sdk/react'] },
   {
     name: 'hover-card',
     title: 'GlassHoverCard',
@@ -17132,6 +17133,99 @@ const [signature, setSignature] = useState<GlassSignature | null>(null)
     ],
   },
   {
+    slug: 'drawing-canvas',
+    group: 'components',
+    title: 'Drawing Canvas',
+    name: 'GlassDrawingCanvas',
+    description: 'A sheet of glass to draw on, with a pen, a marker and a rubber. Put a photograph or a plan under the ink, and one can mark a place on it.',
+    verb: 'Draw',
+    signature: 'The rubber cuts a line where it touches it, and leaves the rest.',
+    hero: 'glass-drawing-canvas-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'A sketch that goes with something: a note, an order, a report.',
+          'A mark on a picture: where the scratch is, which door, where it drips.',
+          'Showing a drawing that was made before, at any size (`readOnly`).',
+        ],
+        avoid: [
+          'A name written by hand: use Signature Pad, which has a line to sign on and a way to type.',
+          'Cutting a picture: use Image Cropper.',
+          'Boxes, arrows and text that can be moved afterwards: it has lines only.',
+        ],
+      },
+      { type: 'install', item: 'drawing-canvas' },
+      {
+        type: 'note',
+        text: 'The bar of tools, its menus and the Field around it are UI SDK\'s, so Drawing Canvas needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change. The ink is Signature Pad\'s: no drawing library is used.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassDrawingCanvas, drawingToPng, type GlassDrawing } from '@/components/liquid-glass/glass-drawing-canvas'
+
+// In a form: a PNG in a data URL, under this name.
+<GlassDrawingCanvas name="sketch" aria-label="Sketch" />
+
+// Or yours to keep, and to make into a picture when you need one.
+const [drawing, setDrawing] = useState<GlassDrawing | null>(null)
+
+<GlassDrawingCanvas value={drawing} onValueChange={setDrawing} />
+<button onClick={() => send(drawingToPng(drawing))}>Send</button>`,
+      },
+      {
+        type: 'p',
+        text: 'Draw with a finger, a pen or a mouse. The line is Signature Pad\'s: thick where the hand is slow and thin where it is quick, and a pen that knows its pressure adds that. The marker is broad and even, and what lies under it shows through. Undo takes one step back at a time, also from Clear. ⌘ or Ctrl with Z does the same, and with Shift it goes forward again.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-drawing-canvas-over', title: 'Over a plan, in a form' },
+      {
+        type: 'p',
+        text: 'What stands in it lies under the ink and gives the sheet its height: a photograph, a plan, a map. The ink goes with it when the window changes, and has the same colours on a light page and on a dark one, for the picture is the same too. In a Field it has a label and errors, as every field has. The form gets the ink alone, on nothing: lay it over your picture, both have the same shape. With one colour there is no menu for it.',
+      },
+      { type: 'demo', id: 'glass-drawing-canvas-kept', title: 'Kept, and shown again' },
+      {
+        type: 'p',
+        text: 'The value is plain data: the size of the sheet it was drawn on, and the strokes with their points and colours. A sheet of another size shows all of it, smaller where it has to be. `drawingToSvg` stays sharp at any size and works on a server too, `drawingToPng` is made in the browser. What was drawn in the page\'s ink, `currentColor`, is black in both, unless you give another `ink`.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'value / defaultValue / onValueChange', type: 'GlassDrawing | null', default: 'null', description: 'The drawing: `{ width, height, strokes }`. You are told after each line, each time the rubber is lifted, and after Undo, Redo and Clear. Another drawing from you begins with no steps back.' },
+          { name: 'brush / defaultBrush / onBrushChange', type: '{ tool, color, thickness }', default: 'a pen of 4 px', description: 'What one draws with: `pen`, `marker` or `eraser`, any CSS colour, and how wide the pen is in px. The marker is four times as wide, the rubber five. Give all of it or a part.' },
+          { name: 'colors', type: '(string | { value, label })[]', default: 'ink, red, orange, green, blue', description: 'The colours there are; over something of yours the default is red, orange, green, blue, black and white. A name makes it something a screen reader can say. `currentColor` is the page\'s own ink, dark on a light page and light on a dark one, and black over something of yours.' },
+          { name: 'children', type: 'ReactNode', description: 'What lies under the ink. It is not in the pictures, and cannot be pressed.' },
+          { name: 'toolbar', type: 'boolean', default: 'true', description: 'Whether the tools stand over the sheet. Without them, choose with `brush`.' },
+          { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: 'The tools\' size: 32, 40 or 48 px.' },
+          { name: 'name', type: 'string', description: 'The form gets it under this name, as a PNG in a data URL. By default the name of the Field around it.' },
+          { name: 'form', type: 'string', description: 'The id of a form elsewhere on the page.' },
+          { name: 'required', type: 'boolean', default: 'false', description: 'The form is not sent without a drawing.' },
+          { name: 'disabled', type: 'boolean', default: 'false', description: 'Nothing can be done with it, and it is not sent.' },
+          { name: 'readOnly', type: 'boolean', default: 'false', description: 'It is shown and not changed: no tools.' },
+          { name: 'locale', type: 'string', description: 'The language of its numbers. Without it, the page\'s.' },
+          { name: 'surface', type: '\'hybrid\' | \'liquid\' | \'frosted\'', default: '\'hybrid\'', description: 'Which glass the sheet and the tools are.' },
+          { name: 'labels', type: 'Partial<GlassDrawingCanvasLabels>', description: 'Its own words in your language: `canvas`, `sheet`, `keys`, `hint`, `empty`, `lines`, `down`, `up`, `tools`, `pen`, `marker`, `eraser`, `color`, `thickness`, `fine`, `medium`, `broad`, `undo`, `redo`, `clear`, `more`.' },
+          { name: 'className', type: 'string', description: 'On all of it: its width (as wide as its place), its height with the tools (`h-*`; the sheet alone is 18rem).' },
+          { name: 'drawingToPng', type: '(drawing, { scale, ink, background }?) => string', default: '2, #000000, —', description: 'A PNG in a data URL, as large as the sheet times `scale`; an empty text without a drawing. In the browser only.' },
+          { name: 'drawingToSvg', type: '(drawing, { ink, background }?) => string', default: '#000000, —', description: 'The same as an SVG. On a server too.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'The sheet is one stop for Tab. The arrow keys move the pen by 8 px, with Shift by 40, and a ring shows where it is. Space or Enter puts it down and lifts it, Escape takes the line back.',
+          'A screen reader hears how to do that, whether the pen is down, and how many lines there are.',
+          'The bar of tools is one stop too; its arrow keys go from tool to tool, and the names of the colours and the thicknesses are said.',
+          'What was drawn cannot be read out. Where it matters, ask for a word or two beside it.',
+        ],
+      },
+    ],
+  },
+  {
     slug: 'image-cropper',
     group: 'components',
     title: 'Image Cropper',
@@ -21120,6 +21214,7 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'new', page: 'story-viewer', text: 'Story Viewer: a row of people with rings, and their stories one after another over the whole screen.' },
       { kind: 'new', page: 'gantt-chart', text: 'Gantt Chart: tasks as bars on their days. Take one, and what has to wait for it goes along.' },
       { kind: 'fixed', page: 'chart', text: 'A drawing that changes under glass no longer blinks: the last picture of it stays until the new one is there.' },
+      { kind: 'new', page: 'drawing-canvas', text: 'Drawing Canvas: a sheet with a pen, a marker and a rubber that cuts what it touches. Put a photograph or a plan under the ink to mark a place on it.' },
     ],
   },
   {

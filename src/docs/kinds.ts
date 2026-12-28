@@ -22,7 +22,7 @@ export const KINDS: { id: string; title: string; pages: string[] }[] = [
     title: 'Forms and fields',
     pages: [
       'form', 'field', 'input', 'input-group', 'textarea', 'number-input', 'password-input', 'phone-input', 'masked-input', 'card-input', 'otp-input', 'number-keypad', 'virtual-keyboard', 'calculator', 'shortcut-recorder', 'tags-input', 'editable-text', 'rich-text-editor', 'file-upload',
-      'image-cropper', 'signature-pad',
+      'image-cropper', 'signature-pad', 'drawing-canvas',
     ],
   },
   {
