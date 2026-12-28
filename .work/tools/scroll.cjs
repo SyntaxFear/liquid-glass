@@ -9,7 +9,7 @@ const KEEPS = {
   // (They are drawn: a crop, a wheel of days or of hours, a window by whatever part of it, a signature.)
   'glass-image-cropper-basic': /^slider/,
   'glass-date-reel-basic': /^spinbutton/,
-  'glass-wheel-picker-basic': /^listbox/,
+  'glass-wheel-picker-basic': /^(listbox|option)/, 'glass-duration-picker-basic': /^(listbox|option)/,
   'glass-floating-window-basic': /./,
   'glass-signature-pad-basic': /^img/,
   'glass-carousel-vertical': /./,

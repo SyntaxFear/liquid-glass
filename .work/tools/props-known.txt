@@ -231,3 +231,67 @@ spotlight-card: `reach` of GlassSpotlightGroup: default 240, the code names none
 bento-grid: `rowHeight` of GlassBentoGrid: default 176, the code has ROW
 masonry-grid: `columnWidth` of GlassMasonryGrid: default 220, the code names none
 27 FAILED of 3057
+radial-menu: `icon` of GlassRadialMenu: default a plus, the code names none
+app-switcher: `icon` of GlassAppSwitcher: default nine dots, the code names none
+browser-tabs: `defaultItems` of GlassBrowserTabs: no default told, the code has NONE
+browser-tabs: `closable` of GlassBrowserTab: default true, the code names none
+code-editor: `lang` of GlassCodeEditor: type 'tsx' | 'ts' | 'js' | 'json' | 'css' | 'html' | 'bash' | 'text' | string; not in the code: 'tsx', 'ts', 'js', 'json', 'css', 'html', 'bash', 'text' 
+barcode-scanner: `formats` of GlassBarcodeScanner: default all it knows, the code names none
+barcode-scanner: `detector` of GlassBarcodeScanner: default the browser's, the code names none
+drawing-canvas: `colors` of GlassDrawingCanvas: default ink, red, orange, green, blue, the code names none
+drawing-canvas: `drawingToPng`: GlassDrawingCanvas has no `drawingToPng`
+drawing-canvas: `drawingToSvg`: GlassDrawingCanvas has no `drawingToSvg`
+theme-switcher: `options` of GlassThemeSwitcher: default ['system', 'light', 'dark'], the code names none
+theme-switcher: `labels` of GlassThemeSwitcher: default 'System', 'Light', 'Dark', 'Switch to light', 'Switch to dark', the code names none
+theme-switcher: `target` of GlassThemeSwitcher: default 'html', the code names none
+transfer-list: `countLabel` of GlassTransferList: no default told, the code has (ticked, all) => (ticked ? `${ticked} of ${all}` : String(all))
+transfer-list: `movedLabel` of GlassTransferList: no default told, the code has (count, list) => `${count} moved to ${list}`
+transfer-list: `noMatchLabel` of GlassTransferList: no default told, the code has (filter) => `Nothing matches “${filter}”`
+joystick: `color` of GlassJoystick: default '#3291FF', the code names none
+xy-pad: `x` of GlassXYPad: default 'X', 0 to 100 by 1, the code names none
+xy-pad: `y` of GlassXYPad: default 'Y', 0 to 100 by 1, the code names none
+xy-pad: `color` of GlassXYPad: default '#3291FF', the code names none
+gradient-picker: `types` of GlassGradientPicker: default all three, the code names none
+gradient-picker: GlassGradientPanel: not in the docs: typeNames, typeLabel, angleLabel, stopLabel, addLabel, removeLabel, presetsLabel, disabled, name, readOnly, alpha, areaLabel, hueLabel, alphaLabel, valueLabel, formatLabel, pickLabel, swatchesLabel, swatches
+seat-picker: `defaultValue` of GlassSeatPicker: default [], the code has NONE
+seat-picker: `taken` of GlassSeatPicker: default [], the code has NONE
+seat-picker: `max` of GlassSeatPicker: no default told, the code has Infinity
+hotspot: GlassHotspot: not in the docs: slack, backdrop, tempo
+share-sheet: `errorLabel` of GlassShareSheetTarget: default 'Not sent' / 'Not done', the code has 'Not sent'
+share-sheet: `errorLabel` of GlassShareSheetAction: default 'Not sent' / 'Not done', the code has 'Not done'
+share-sheet: `pendingLabel` of GlassShareSheetTarget: default 'Sending' / 'Working', the code names none
+share-sheet: `pendingLabel` of GlassShareSheetAction: default 'Sending' / 'Working', the code has 'Working'
+share-sheet: GlassShareSheetTrigger: not in the docs: asChild, size, material, iconPosition, tint, pull
+share-sheet: GlassShareSheetContent: not in the docs: optics, grabber, grabberLabel
+quick-look: `dim` of GlassQuickLook: default 0.3, the code names none
+quick-look: `tint` of GlassQuickLook: default 0.85, the code has TINT
+quick-look: `blur` of GlassQuickLook: default 10.25, the code names none
+cookie-consent: `storageKey` of GlassCookieConsent: default 'cookie-consent', the code has KEY
+battery: `value` of GlassBattery: type number | null | undefined; not in the code: undefined 
+battery: `low` of GlassBattery: no default told, the code has max * 0.2
+battery: `format` of GlassBattery: no default told, the code has { style: 'percent', maximumFractionDigits: 0 }
+battery: `color` of GlassBattery: default '#34c759', the code has COLOURS[1]
+storage-meter: `valueLabel` of GlassStorageMeter: no default told, the code has (used, max) => `${used} of ${max}`
+tree-table: `childRows` of GlassTreeTable: no default told, the code has (row) => (row as { children?: readonly Row[] }).children
+sankey-chart: `height` of GlassSankeyChart: default 280, the code names none
+sankey-chart: `locale` of GlassSankeyChart: default <html lang>, the code names none
+org-chart: `locale` of GlassOrgChart: default <html lang>, the code names none
+gantt-chart: `locale` of GlassGanttChart: default <html lang>, the code names none
+word-cloud: `height` of GlassWordCloud: default 280, the code names none
+word-cloud: `locale` of GlassWordCloud: default <html lang>, the code names none
+analog-clock: `numerals` of GlassAnalogClock: no default told, the code has size === 'lg'
+product-card: `format` of GlassProductCard: no default told, the code has SHORT
+shopping-cart: `countLabel` of GlassShoppingCart: no default told, the code has defaultCount
+coupon: `expiresLabel` of GlassCoupon: no default told, the code has (date) => `Until ${date}`
+pricing-table: `format` of GlassPricingTable: no default told, the code has SHORT
+json-viewer: `countLabel` of GlassJsonViewer: default `3 items`, `4 keys`, the code has (count, kind) => `${count} ${kind === 'array' ? (count === 1 ? 'item' : 'items')
+json-viewer: `foundLabel` of GlassJsonViewer: default `2 found`, the code has (count) => `${count} found`
+story-viewer: `stories`: GlassStoryViewer has no `stories`
+story-viewer: `duration` of GlassStoryViewer: default 5, the code has STAYS
+lyrics: `parseLyrics`: GlassLyrics has no `parseLyrics`
+equalizer: `bands` of GlassEqualizer: default six, 60 Hz to 15 kHz, the code has BANDS
+equalizer: `defaultValue` of GlassEqualizer: default all 0, the code names none
+equalizer: `unit` of GlassEqualizer: default 'dB', '' with a format, the code has format ? '' : 'dB'
+equalizer: `color` of GlassEqualizer: default '#3291FF', the code names none
+call-controls: GlassCallControl: not in the docs: disabled, controller, surface, iconPosition, tint, pull, tempo
+call-controls: GlassCallAction: not in the docs: shortcut, icon, surface, tint, pull, slack, backdrop, tempo
