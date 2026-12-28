@@ -252,6 +252,7 @@ One need, one component. They never overlap.
 | Recap | Who did what, by day, with many doing the same told once | `GlassActivityFeed` | `activity-feed` |
 | Outrun | Names ranked by their scores, moving past each other | `GlassLeaderboard` | `leaderboard` |
 | Magnify | a part of a picture, larger, under a lens | `GlassMagnifier` | `magnifier` |
+| Rotate | a thing from every side, from photos all round | `GlassViewer360` | `viewer-360` |
 
 ### When two come close
 

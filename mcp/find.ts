@@ -204,6 +204,7 @@ const ALSO: Record<string, string> = {
   'resizable-panels': 'split view|split pane|resizer|master detail|draggable divider',
   'aspect-ratio': 'image placeholder|16:9|16 by 9|responsive image|cover image|picture',
   'compare-slider': 'before after|before and after|image comparison',
+  'viewer-360': '360 degree viewer|product spin|spin viewer|turntable|3d viewer|rotate product|360 image',
   magnifier: 'magnifying glass|loupe|image zoom|zoom lens|product zoom|hover zoom',
   sweep: 'page transition|view transition|theme transition|full-screen transition',
   'video-player': 'video|movie|youtube|captions|fullscreen video',
