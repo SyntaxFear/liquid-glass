@@ -1,3 +1,31 @@
+# Address Input, judge-1, second time: 100, passes
+Commit 84d0df1c. No A, no B.
+
+| | of | points | |
+| --- | --- | --- | --- |
+| the kit's own parts | 20 | 20 |  |
+| surface and light | 20 | 20 |  |
+| sizes, spacing, corners, type | 15 | 15 |  |
+| greys, colours, contrast | 15 | 15 |  |
+| hover, press, focus (and what the fields do) | 10 | 10 |  |
+| opening, closing, moving | 15 | 15 |  |
+| the demos and the page | 5 | 5 |  |
+
+## A
+None. A1 is repaired: the country emptied and the same one taken again: `Reno`, `NV`, `89501` are still there.
+
+## B
+None. B1 is repaired: Hungary writes the town before the street.
+
+## Tried again and right
+- The difference read: the country, the two rows of countries, and which country a suggestion was found in.
+- Sixty suggestions, ↑ to the last, the arrow, a street emptied, a region by its name, a country with a letter less left so, a reset.
+- Looked at: the three demos in light, dark, phone, no WebGL.
+Run: `scenes`, `edges`, `shoot` ALL PASS, `check` PASS, `consistent` CONSISTENT, `hooks` PASS.
+Not seen: Safari, Firefox, a real phone, a screen reader, a browser that fills it in by itself, writing with an input method.
+
+---
+
 # Address Input, judge-1, first time: 96
 Commit 35f3e843. 1 A.
 
