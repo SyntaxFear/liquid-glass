@@ -80,7 +80,7 @@ Open, and decided: a ticket that is used has no code in the page at all, not a p
         rows: [
           { name: 'title', type: 'ReactNode', description: 'What it is for: the name of the show, "Harbour to Hill".' },
           { name: 'description', type: 'ReactNode', description: 'A quieter line under it: where.' },
-          { name: 'details', type: 'GlassTicketDetail[]', description: 'Short names and values (`label`, `value`): the day, the gate, the seat. One of more than ten letters, a name, has a line of its own; `wide` says it for each.' },
+          { name: 'details', type: 'GlassTicketDetail[]', description: 'Short names and values (`label`, `value`): the day, the gate, the seat. A long one, a name, has a line of its own; `wide` says it for each.' },
           { name: 'code', type: 'string', description: 'The text of its QR code. With neither it nor a `number` there is no stub.' },
           { name: 'number', type: 'string', description: 'Its number, to be read out where a camera fails.' },
           { name: 'status', type: "'valid' | 'used' | 'expired' | 'cancelled'", default: "'valid'", description: 'Whether it still lets somebody in. Else there is no code to scan, and a word says why.' },

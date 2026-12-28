@@ -38,9 +38,12 @@ export type GlassTicketStatus = 'valid' | 'used' | 'expired' | 'cancelled'
 export type GlassTicketDetail = {
   label: ReactNode
   value: ReactNode
-  /** On a line of its own, as a name needs it. Default: a text of more than ten letters. */
+  /** On a line of its own, as a name needs it. Default: a text of more than 14 letters, or with a word of more than 9. */
   wide?: boolean
 }
+
+/** What does not fit in a column of its own (64 to 86 px): a name, and not "Sat, 14 Feb". */
+const LONG = /\S{10}|.{15}/
 
 export type GlassTicketLabels = Record<Exclude<GlassTicketStatus, 'valid'>, string> & {
   /** What a screen reader says for the code. */
@@ -128,14 +131,14 @@ export function GlassTicket({ title, description, details = [], code, number, st
     >
       <div className="flex flex-1 flex-col gap-4 p-4">
         <div className="flex flex-col gap-0.5">
-          <div id={`${id}-title`} dir="auto" className={`w-fit max-w-full text-[20px] leading-6 font-semibold tracking-tight text-pretty wrap-anywhere ${over ? QUIET : ''}`}>
+          <div id={`${id}-title`} dir="auto" className={`w-fit max-w-full [text-align:-webkit-match-parent] [text-align:match-parent] text-[20px] leading-6 font-semibold tracking-tight text-pretty wrap-anywhere ${over ? QUIET : ''}`}>
             {title}
           </div>
-          {description != null && <div dir="auto" className={`w-fit max-w-full text-[13px] leading-[18px] text-pretty wrap-anywhere ${QUIET}`}>{description}</div>}
+          {description != null && <div dir="auto" className={`w-fit max-w-full [text-align:-webkit-match-parent] [text-align:match-parent] text-[13px] leading-[18px] text-pretty wrap-anywhere ${QUIET}`}>{description}</div>}
         </div>
         {details.length > 0 && (
           <dl className="mt-auto grid grid-cols-[repeat(auto-fit,minmax(4rem,1fr))] gap-x-4 gap-y-3">
-            {details.map(({ label, value, wide = typeof value === 'string' && value.length > 10 }, i) => (
+            {details.map(({ label, value, wide = typeof value === 'string' && LONG.test(value) }, i) => (
               <div key={i} className={`min-w-0 ${wide ? 'col-span-full' : ''}`}>
                 <dt className={`text-[12px] leading-4 wrap-anywhere ${QUIET}`}>{label}</dt>
                 <dd className={`text-[15px] leading-5 font-medium tabular-nums wrap-anywhere ${over ? QUIET : ''}`}>
