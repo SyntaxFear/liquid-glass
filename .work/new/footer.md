@@ -88,7 +88,7 @@ Open, and decided: whether a group is open from 42rem on is CSS alone (`UNFOLDED
         type: 'props',
         rows: [
           { name: 'GlassFooter variant', type: "'plain' | 'glass'", default: "'plain'", description: '`plain`: on the page, under a hairline. `glass`: on one GlassPanel, for over a picture.' },
-          { name: 'GlassFooter className', type: 'string', description: 'On the whole of it: its room at the edges, its place, its corners.' },
+          { name: 'GlassFooter className', type: 'string', description: 'On the whole of it: its room at the edges (16 px or more at the sides), its place, its corners.' },
           { name: 'GlassFooterBrand href', type: 'string', default: "'/'", description: 'Where the site\'s name goes.' },
           { name: 'GlassFooterBrand description', type: 'ReactNode', description: 'A line or two under the name.' },
           { name: 'GlassFooterBrand asChild', type: 'boolean', default: 'false', description: 'Puts it on the single child element, a router\'s link.' },
