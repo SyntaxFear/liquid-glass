@@ -157,3 +157,4 @@ Each row: the component, its file under `@/components/liquid-glass/`, and its pa
 | `GlassSignInButtons`, `GlassSignInButton` | `glass-sign-in-buttons` | `onSignIn` (return the promise), `last`, `layout`, `variant` (`glass` on the page), `pending`, `error`, `errorLabel`; `value`, `icon`, `asChild` |
 | `GlassStopwatch` | `glass-stopwatch` | `running` / `onRunningChange(running, ms)`, `laps` / `onLapsChange`, `precision`, `lappable`, `variant` |
 | `GlassTiltCard`, `GlassTiltLayer` | `glass-tilt-card` | `tilt`, `variant`; `depth` |
+| `GlassTimeZonePicker`, `useTimeZoneOptions` | `glass-time-zone-picker` | `value` / `defaultValue` (`local`) / `onValueChange` (IANA names), `date`, `zones`, `suggested`, and all of `GlassCombobox`'s field props |
