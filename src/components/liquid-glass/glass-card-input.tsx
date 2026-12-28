@@ -179,11 +179,12 @@ export function GlassCardInput({
     const el = inputs.current.number
     const wrong = wrongIn(card)
     const text = wrong.number ?? wrong.expiry ?? wrong.cvc ?? ''
+    const same = whose.current === keyOf(card)
+    whose.current = keyOf(card)
     if (!el || why.current === text) return
     // (A GlassField has looked already, as the digit was written: it looks again. And so where the card is the same and the words are others.)
-    const again = !why.current !== !text || whose.current === keyOf(card)
+    const again = !why.current !== !text || same
     why.current = text
-    whose.current = keyOf(card)
     el.setCustomValidity(text)
     if (again) tellForm(el, 'change')
   })
