@@ -108,6 +108,7 @@ const ALSO: Record<string, string> = {
   banner: 'announcement|cookie banner|site-wide message|maintenance notice',
   'empty-state': 'no results|nothing here|zero state|blank slate|empty list',
   'result-page': 'success page|confirmation page|order confirmation|thank you page|payment failed|receipt|status page|outcome',
+  'onboarding-checklist': 'getting started|setup guide|first steps|setup checklist|activation|welcome|to do list|tasks',
   progress: 'progress bar|loading bar|upload progress|percent done',
   'progress-circle': 'progress ring|circular progress|activity rings|radial|donut progress',
   'top-loading-bar': 'nprogress|route change|page loading|navigation loading',

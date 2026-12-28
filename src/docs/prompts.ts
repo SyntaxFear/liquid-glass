@@ -123,6 +123,7 @@ const TASKS: Record<string, string> = {
   banner: 'Announce my new release across the top of the site, with a link, and keep it closed for whoever closes it.',
   'empty-state': 'When there are no projects yet, say so in the empty list, with a button to create the first one.',
   'result-page': 'After checkout show a page that waits for the bank and then says that the trip is booked, with the booking number to copy and a button to my trips.',
+  'onboarding-checklist': 'Greet new people on my dashboard with a list of four first steps: make an account, choose a home station, invite friends, plan a trip. Show how many are done, open the next one by itself, and let them put the list away.',
   progress: 'Show how far my export has come, and that it is running while the length is not known yet.',
   'progress-circle': 'Show today\'s steps against the goal as a ring, with the number in its middle.',
   'top-loading-bar': 'Show a loading line at the top of the page whenever my router goes from one page to the next.',
