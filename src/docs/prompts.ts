@@ -119,6 +119,7 @@ const TASKS: Record<string, string> = {
   popconfirm: 'Ask before a row of my table is deleted, right at its Delete button, and wait until it is gone.',
   dialog: 'Add a dialog to rename a project, with one field, Cancel and Rename, that closes once it is saved.',
   sheet: 'Put the filters of my shop into a sheet that comes from the side, and from below on a phone.',
+  'share-sheet': 'Add a share button to the article page that opens a sheet with people, apps and Copy link.',
   'floating-window': 'Keep my notes in a small window over the page that can be moved, resized and folded away.',
   lightbox: 'Let the pictures of my gallery open large, one after another, with their captions.',
   'quick-look': 'Show the files that came with a message in a grid, and let people look at each one without downloading it.',

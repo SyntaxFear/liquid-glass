@@ -217,6 +217,7 @@ One need, one component. They never overlap.
 | Glance | Looking at a file of any kind without opening it | `GlassQuickLook` | `quick-look` |
 | Channel | where amounts come from and go to | `GlassSankeyChart` | `sankey-chart` |
 | Reserve | seats on a plan of a hall, a train or a plane | `GlassSeatPicker` | `seat-picker` |
+| Hand on | Sharing a page, a file or a picture with people and apps | `GlassShareSheet` | `share-sheet` |
 
 ### When two come close
 

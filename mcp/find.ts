@@ -105,6 +105,7 @@ const ALSO: Record<string, string> = {
   popconfirm: 'are you sure|confirm delete|delete confirmation|inline confirmation',
   dialog: 'modal|alert dialog|lightbox form|modal window|confirm dialog|popup window|overlay',
   sheet: 'drawer|bottom sheet|side panel|slide over|slideover|off-canvas|cart panel|filter panel',
+  'share-sheet': 'share|share menu|share dialog|social share|send to|native share|web share|activity sheet',
   'floating-window': 'draggable window|picture in picture|pip|inspector window|movable panel',
   lightbox: 'zoom a picture|zoom picture|image gallery|photo viewer|zoom image|fullscreen image|enlarge photo',
   'quick-look': 'file preview|preview|file viewer|document preview|attachment preview|space bar preview|pdf preview',
