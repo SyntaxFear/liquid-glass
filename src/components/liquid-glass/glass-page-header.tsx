@@ -30,7 +30,7 @@
 import { cloneElement, useCallback, useEffect, useLayoutEffect, useRef, useState, type AnchorHTMLAttributes, type ComponentProps, type ReactElement, type ReactNode } from 'react'
 
 import { GlassCard, type GlassCardProps } from './glass-card'
-import { EASE, Glyph, INK, QUIET, fills, giveWay, goesWith, onlyChild, softButton } from './glass-parts'
+import { EASE, Glyph, INK, QUIET, fills, giveWay, goesWith, onlyChild, softButton, STAYS, useStays } from './glass-parts'
 import { GlassHeading, type GlassHeadingProps } from './glass-typography'
 
 export type GlassPageHeaderProps = {
@@ -38,7 +38,7 @@ export type GlassPageHeaderProps = {
   title: ReactNode
   /** A line or two under it. */
   description?: ReactNode
-  /** The way back: a GlassPageHeaderBack, or a GlassBreadcrumb. */
+  /** The way back: a GlassPageHeaderBack. */
   back?: ReactNode
   /** What can be done with the page: GlassSoftButtons of `size="lg"`. */
   actions?: ReactNode
@@ -160,6 +160,7 @@ export function GlassPageHeader({ title, description, back, actions, children, l
   const inside = useRef<HTMLDivElement>(null)
   const name = useRef<HTMLDivElement>(null)
   const small = usePassed(root, bar, name, sticky)
+  useStays(root)
   // (The same function from render to render, or a `ref` of yours would be called on each of them.)
   const hold = useCallback(
     (el: HTMLElement | null) => {
@@ -199,8 +200,8 @@ export function GlassPageHeader({ title, description, back, actions, children, l
       {/* (Empty it is in nobody's way.) */}
       <div ref={bar} className={`z-10 h-14 ${sticky ? `sticky ${top || 'top-[max(0.5rem,env(safe-area-inset-top))]'}` : 'relative'} ${empty ? `pointer-events-none! -mb-14` : ''} ${beside ? 'hidden' : ''}`}>
         {sticky && <Pane shown={small} surface={surface} tells={inside} />}
-        <div ref={inside} className={`relative flex h-full items-center gap-3 ${INK}`}>
-          <div className={`flex min-w-0 shrink-0 items-center transition-[translate] ${EASE} group-data-small/page-header:translate-x-2 rtl:group-data-small/page-header:-translate-x-2`}>{back}</div>
+        <div ref={inside} className={`relative flex h-full items-center gap-3 ${INK} ${STAYS}`}>
+          <div className={`flex min-w-0 items-center transition-[translate] ${EASE} group-data-small/page-header:translate-x-2 rtl:group-data-small/page-header:-translate-x-2`}>{back}</div>
           {/* (The name is said once: this one is for the eye.) */}
           <div inert className={`min-w-0 flex-1 truncate px-2 text-center text-[15px] leading-6 font-semibold opacity-0 transition-[opacity,translate] ${EASE} motion-safe:translate-y-1 motion-reduce:[transition:opacity_.15s_ease-out]! group-data-small/page-header:translate-y-0 group-data-small/page-header:opacity-100`}>
             {sticky && title}
