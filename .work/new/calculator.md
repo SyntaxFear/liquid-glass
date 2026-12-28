@@ -87,7 +87,7 @@ Times and divided by go before plus and minus, as on paper and as on a phone, an
           'A group of buttons with one tab stop. The arrow keys go from key to key, Home and End to the first and the last.',
           'With the focus on it a real keyboard writes: digits, `+ - * /`, the point or the comma, `%`, Backspace. Delete clears, F9 changes the sign.',
           'Enter is `=` for somebody who types, and presses the key for somebody who went to it with Tab or the arrows. Space always presses the key.',
-          'Copy takes the number without its thousands, paste reads one with its thousands and its currency, from a page of another language too. What is not clearly a number is not taken.',
+          'Copy takes the number without its thousands, paste reads one with its thousands and its currency, from a page of another language too. What is not clearly a number, such as `5%`, is left out.',
           'A result is read out, the digits on the way to it are not.',
         ],
       },

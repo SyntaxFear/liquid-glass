@@ -83,7 +83,7 @@ useShortcut(keys, openSearch)
           { name: 'name, form, required', type: 'string, string, boolean', description: 'In a form it is a control of its own. A GlassField brings its name, label and errors.' },
           { name: 'disabled', type: 'boolean', default: 'false', description: 'Nothing can be recorded, and nothing is sent.' },
           { name: 'labels', type: '{ press, modifier, cannot, clear }', description: 'Its words: while it listens, to a letter alone, to a key that no shortcut can have, and the name of the cross.' },
-          { name: 'className', type: 'string', description: 'On the glass: its width (18rem by default), its corners.' },
+          { name: 'className', type: 'string', description: 'On the glass: its width (18rem by default; from 12rem five keys can still be read), its corners.' },
           { name: 'ref', type: 'Ref<HTMLButtonElement>', description: 'The button in it, to give it the focus.' },
           { name: '…', type: 'GlassInputGroup props', description: 'Its glass (`material`, `surface`), its `shake`, and every other native prop.' },
         ],
@@ -131,7 +131,7 @@ None.
 - Keyboard: Enter, Space, Escape, Tab, Backspace, Delete; a key held down, and let go of after ⌘; the page's own shortcuts while it listens and afterwards.
 - Open and close: in a dialog, whose Escape waits its turn; taken away while it listens.
 - Where it stands: by machine; 160 px wide with five keys in it, your width and corners.
-- Glass and theme: light, dark, in a card.
+- Glass and theme: light, dark, on a panel.
 - Motion: the shake, none with reduced motion.
 - React and the server: by machine. A server shows the right keys to a Mac by GlassKbd's own way.
 ## results
