@@ -16,3 +16,6 @@ Its scenes (59), edges and shoot: ALL PASS; the demos looked at in light, dark, 
 
 ## Not seen
 Safari, Firefox, a real phone, a screen reader; a locked screen; that anything is heard.
+
+# Again at 3b658106: 100, no A. Passed from me.
+The A is repaired, and read whole. My cases on it: a dead one is passed over by itself; pressed, it stays and says so; Next from it plays on; three dead of four with all repeated goes round and plays the one that lives each time. Its scenes (68) ALL PASS, all dead among them. No point of mine open.
