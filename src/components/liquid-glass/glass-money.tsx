@@ -34,6 +34,26 @@ export function useMoney(currency = 'USD', ownLocale?: string, format?: GlassMon
   }, [locale, currency, how])
 }
 
+/**
+ * Rounds an amount to what can be paid in a currency: whole cents, whole yen. A till rounds each line and adds those,
+ * or the lines that are seen would not come to the total. (By the currency and not by your `format`: one that
+ * shows no cents does not take them off the bill.)
+ */
+export function roundTo(currency = 'USD') {
+  let digits = 2
+  try {
+    digits = new Intl.NumberFormat('en', { style: 'currency', currency }).resolvedOptions().maximumFractionDigits ?? 2
+  } catch {
+    // (No currency that is known: two digits, as `useMoney` writes it.)
+  }
+  // (Through its text and not by a power of ten: 1.005 × 100 is 100.49999999999999.)
+  const shift = (amount: number, by: number) => {
+    const [figures, power = '0'] = String(amount).split('e')
+    return Number(`${figures}e${Number(power) + by}`)
+  }
+  return (amount: number) => Math.sign(amount) * shift(Math.round(shift(Math.abs(amount), digits)), -digits)
+}
+
 type Said = { value: number; text: string }
 /**
  * An amount whose digits roll to a new value (GlassCounter), the way it went. Until it changes it is plain

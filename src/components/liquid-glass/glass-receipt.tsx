@@ -33,7 +33,7 @@ import { useId, useMemo, type CSSProperties, type HTMLAttributes, type ReactNode
 
 import { usePageLocale } from './glass-dates'
 import { GlassDescriptionItem, GlassDescriptionList } from './glass-description-list'
-import { isAmount, useMoney, type GlassMoneyFormat } from './glass-money'
+import { isAmount, roundTo, useMoney, type GlassMoneyFormat } from './glass-money'
 import { INK, placed, QUIET, upTo } from './glass-parts'
 import { GlassQrCode } from './glass-qr-code'
 import { GlassSumAmount, GlassSums, sumOf, type GlassSum } from './glass-sums'
@@ -156,9 +156,10 @@ export function GlassReceipt({
   const lang = usePageLocale(locale)
   const count = useMemo(() => new Intl.NumberFormat(lang).format, [lang])
   const many = ({ quantity = 1 }: GlassReceiptItem) => (isAmount(quantity) ? quantity : 0)
-  const costs = (item: GlassReceiptItem) => (isAmount(item.price) ? sumOf([item.price * many(item)]) : null)
+  const round = useMemo(() => roundTo(currency), [currency])
+  const costs = (item: GlassReceiptItem) => (isAmount(item.price) ? round(sumOf([item.price * many(item)])) : null)
   const things = sumOf(items.map(costs))
-  const total = isAmount(given) ? given : sumOf([things, ...adjustments.map((one) => one.amount)])
+  const total = isAmount(given) ? given : sumOf([things, ...adjustments.map(({ amount }) => (typeof amount === 'number' ? round(amount) : amount))])
   const paper = variant === 'paper'
 
   const inside = (
@@ -197,7 +198,7 @@ export function GlassReceipt({
                     {isAmount(item.price) && many(item) !== 1 && (
                       <div className={`text-[13px] leading-[18px] font-normal tabular-nums ${QUIET}`}>
                         <bdi>
-                          {count(many(item))} × {write(item.price)}
+                          {count(many(item))} × <span className="whitespace-nowrap">{write(item.price)}</span>
                         </bdi>
                       </div>
                     )}
