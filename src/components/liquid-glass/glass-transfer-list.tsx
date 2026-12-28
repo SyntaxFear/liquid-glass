@@ -173,7 +173,9 @@ export function GlassTransferList<V extends string = string>({
     answers(JSON.stringify(next))
     setHeld(next)
     setTicked((all) => all.filter((one) => !going.includes(one)))
-    setSaid(movedLabel(going.length, side === 'from' ? toLabel : fromLabel))
+    // (The same words twice would be no news to a screen reader.)
+    const words = movedLabel(going.length, side === 'from' ? toLabel : fromLabel)
+    setSaid((last) => (last === words ? `${words}\u00a0` : words))
     onValueChange?.(next)
   }
 
@@ -245,7 +247,7 @@ export function GlassTransferList<V extends string = string>({
           <span id={`${own}-name`} className="min-w-0 flex-1 truncate font-medium">
             {label}
           </span>
-          <span className={`shrink-0 text-[13px] tabular-nums ${QUIET}`}>{countLabel(count, all.length)}</span>
+          <span dir="auto" className={`shrink-0 text-[13px] tabular-nums ${QUIET}`}>{countLabel(count, all.length)}</span>
         </div>
         {filterable && (
           <GlassInput
@@ -308,7 +310,7 @@ export function GlassTransferList<V extends string = string>({
         aria-describedby={`${id}-${from === 'from' ? 'to' : 'from'}-name`}
         onClick={() => !none && move(goes(from), from)}
       >
-        <Glyph name={from === 'from' ? 'chevron-right' : 'chevron-left'} className="rtl:rotate-180 @max-[480px]/transfer:rotate-90!" />
+        <Glyph name={from === 'from' ? 'chevron-right' : 'chevron-left'} className="@max-[480px]/transfer:rotate-90 rtl:@max-[480px]/transfer:-rotate-90" />
       </GlassButton>
     )
   }
@@ -319,7 +321,8 @@ export function GlassTransferList<V extends string = string>({
       {/* (A Field of its own: the one around it names the whole, and not the first of what is in it.) */}
       <Field disabled={off} className="flex min-h-0 flex-1 gap-3 @max-[480px]/transfer:flex-col">
         {side('from')}
-        <div className="flex shrink-0 flex-col justify-center gap-2 pt-8 @max-[480px]/transfer:flex-row @max-[480px]/transfer:pt-0">
+        {/* (In the middle of the lists, and not of what stands over them.) */}
+        <div className={`flex shrink-0 flex-col justify-center gap-2 ${filterable ? 'pt-18' : 'pt-8'} @max-[480px]/transfer:flex-row @max-[480px]/transfer:pt-0`}>
           {arrow('from')}
           {arrow('to')}
         </div>

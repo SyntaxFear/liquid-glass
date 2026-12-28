@@ -98,7 +98,7 @@ Left open and decided: both sides keep the order of `options`, so what is sent b
           { name: 'countLabel', type: '(ticked, all) => string', description: 'Beside a list\'s name: `6`, or `2 of 6` while some are ticked.' },
           { name: 'movedLabel', type: '(count, list) => string', description: 'What a screen reader hears once some have gone over: `2 moved to Chosen`.' },
           { name: 'noMatchLabel', type: '(filter) => string', description: 'Where nothing matches the filter.' },
-          { name: 'className', type: 'string', description: 'On the whole: its width (that of its place by default) and its height (`h-96`); the lists are 15rem high by default.' },
+          { name: 'className', type: 'string', description: 'On the whole: its width (that of its place by default) and its height (`h-96`); the lists are 15rem high by default. In a Dialog give it a height: one above the other they are 516 px, more than a low window has.' },
           { name: 'ref', type: 'Ref<HTMLDivElement>', description: 'The whole.' },
           { name: '…', type: 'div props', description: 'Every other native prop goes to the whole: `aria-label`, `id`, `data-*`…' },
         ],
