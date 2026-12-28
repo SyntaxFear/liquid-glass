@@ -30,7 +30,7 @@ import { useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useSt
 
 import { tellForm, useReset } from './controls/shared'
 import { GlassInputGroup, GlassInputGroupInput, GlassInputGroupText, type GlassInputGroupInputProps, type GlassInputGroupProps } from './glass-input-group'
-import { HOLE, charsOf, isWhole, parseMasks, putIn, readMask, takeOut, writeMask, type GlassMaskTokens, type Written } from './glass-mask'
+import { HOLE, charsOf, isWhole, parseMasks, putIn, readKeys, readMask, takeOut, writeMask, type GlassMaskTokens, type Written } from './glass-mask'
 import { useAnswers } from './glass-parts'
 
 export { maskText, type GlassMaskTokens } from './glass-mask'
@@ -106,15 +106,15 @@ export function GlassMaskedInput({
   ...rest
 }: GlassMaskedInputProps) {
   // (By what they say: a list or an object that you write in place is another one on every render.)
-  const says = JSON.stringify([mask, Object.entries(tokens ?? {}).map(([token, takes]) => [token, String(takes)])])
-  const masks = useMemo(() => parseMasks(mask, tokens), [says])
+  const says = JSON.stringify([mask, Object.entries(tokens ?? {}).map(([token, takes]) => [token, String(takes)]), uppercase])
+  const masks = useMemo(() => parseMasks(mask, tokens, uppercase), [says])
 
   // (`null`, as a server says that there is none, is an empty one.)
   const value = given === null ? '' : given
-  const read = (text: string): Held => ({ ...readMask(masks, String(text), !literals, uppercase), ahead: false })
+  const read = (text: string): Held => ({ ...readMask(masks, String(text), !literals, uppercase, true), ahead: false })
   const [own, setOwn] = useState(() => read(value ?? defaultValue))
   // Another mask: the same text in that one. (What has no place in it is only forgotten once somebody writes.)
-  const held = masks.includes(own.mask) ? own : { ...own, ...readMask(masks, own.chars.join(''), true, uppercase) }
+  const held = masks.includes(own.mask) ? own : { ...own, ...readMask(masks, own.chars.join(''), true, uppercase, true) }
   const outOf = (one: Written) => (literals ? writeMask(one).text : one.chars.join(''))
   const latest = useRef(held)
   latest.current = held
@@ -128,6 +128,10 @@ export function GlassMaskedInput({
   const composing = useRef(false)
   /** Where the caret was before the browser wrote what it is about to tell of. */
   const stood = useRef<number | null>(null)
+  /** The keys since the field was empty, while they were all written at its end; else null. */
+  const keys = useRef<string | null>(null)
+  /** The text before the last change, and where the caret was in it. */
+  const prior = useRef({ text: '', caret: 0 })
   useEffect(() => {
     const el = input.current
     const note = () => void (composing.current || (stood.current = el?.selectionStart ?? null))
@@ -136,7 +140,13 @@ export function GlassMaskedInput({
     return () => el?.removeEventListener('beforeinput', note)
   }, [])
   useLayoutEffect(() => {
-    if (input.current && input.current.value !== text && !composing.current) input.current.value = text
+    const el = input.current
+    if (!el || el.value === text || composing.current) return
+    // (The caret stays where it was. In a text that comes back, because your code refused the next one, it is where it was in that.)
+    const caret = text === prior.current.text ? prior.current.caret : el.selectionStart === el.value.length ? text.length : (el.selectionStart ?? 0)
+    keys.current = null
+    el.value = text
+    if (el.ownerDocument.activeElement === el) el.setSelectionRange(caret, caret)
   })
 
   const write = (event: FormEvent<HTMLInputElement>) => {
@@ -150,6 +160,9 @@ export function GlassMaskedInput({
     // What the browser has changed: what stood between `begin` and `end` is `written` now. (With no word of it before, somebody has put in a whole text: a browser that fills in a form, a script.)
     const most = stood.current ?? 0
     stood.current = null
+    prior.current = { text: before, caret: most }
+    let typed = before ? keys.current : ''
+    keys.current = null
     let after = el.value.length - caret
     if (after > before.length || !before.endsWith(el.value.slice(caret))) after = 0
     const end = before.length - after
@@ -165,7 +178,8 @@ export function GlassMaskedInput({
     let at: number
     if (begin === 0 && after === 0 && written.length > 1) {
       // All of it is new: a paste, or the browser fills it in. It may have the mask's own characters in it.
-      next = { ...readMask(masks, written, false, uppercase), ahead: false }
+      const { lost: _, ...whole } = readMask(masks, written, false, uppercase)
+      next = { ...whole, ahead: false }
       at = next.chars.length
     } else {
       const deletes = !written
@@ -177,17 +191,34 @@ export function GlassMaskedInput({
       let one = takeOut(masks, had, from, to)
       at = forward && one.chars[from] === HOLE ? to : from
       let ahead = false
+      if (deletes && typed !== null) typed = after === 0 && to - from === 1 ? typed.replace(/[\p{L}\p{Nd}][^\p{L}\p{Nd}]*$/u, '') : null
       for (const char of charsOf(written, uppercase)) {
-        const put = char === HOLE ? null : putIn(masks, one, at, char)
+        if (at < one.chars.length) typed = null
+        let put = typed === null ? undefined : readKeys(masks, typed + char, uppercase)
+        const placed = put ? null : char === HOLE ? null : putIn(masks, one, at, char)
+        if (typed !== null && !put && !placed && one.chars.length === one.mask.slots.length) put = readKeys(masks, typed + char, uppercase, true)
         if (put) {
+          // (Nothing went in: it is one of the mask's own, and seen.)
+          ahead = put.chars.length <= one.chars.length && (ahead || had.ahead || !put.chars.length || one.mask.fixed[one.chars.length].includes(char))
           one = put
+          at = one.chars.length
+          typed += char
+          continue
+        }
+        if (placed) {
+          one = placed
           at++
           ahead = false
-        } else if (at === one.chars.length && at < one.mask.slots.length && one.mask.fixed[at].toLowerCase().includes(char.toLowerCase())) ahead = true
+          if (typed !== null) typed += char
+        } else if (at === one.chars.length && at < one.mask.slots.length && one.mask.fixed[at].toLowerCase().includes(char.toLowerCase())) {
+          ahead = true
+          if (typed !== null) typed += char
+        }
         // (The mask's own characters are written after all of them have come: they are still there.)
         else ahead ||= had.ahead && from === to && at === one.chars.length && at === from
       }
       next = { ...one, ahead }
+      keys.current = typed
     }
 
     const shown = writeMask(next, next.ahead)
@@ -207,7 +238,8 @@ export function GlassMaskedInput({
   const wrong = held.chars.length > 0 && !isWhole(held) ? incompleteLabel : ''
   useLayoutEffect(() => {
     const el = input.current
-    if (!el || el.validationMessage === wrong) return
+    // (Not by its `validationMessage`: that of a field that is off is empty.)
+    if (!el) return
     const was = el.validity.customError
     el.setCustomValidity(wrong)
     // (A GlassField has looked already, as the character was written: it looks again.)
@@ -223,7 +255,9 @@ export function GlassMaskedInput({
   const hint = placeholder ?? held.mask.open
   // (While an input method writes, its letters are in the field and not in here.)
   const [writes, setWrites] = useState(false)
-  const left = text && !writes && hint.length === held.mask.open.length ? hint.slice(text.length) : ''
+  // (Only where the text begins at the field's start.)
+  const aside = /(^|\s)!?text-(center|right|end)(?!\S)/.test(inputClassName)
+  const left = text && !writes && !aside && hint.length === held.mask.open.length ? hint.slice(text.length) : ''
   return (
     <GlassInputGroup size={size} disabled={disabled} shake={shake} material={material} surface={surface} className={className}>
       {start && <GlassInputGroupText>{start}</GlassInputGroupText>}
@@ -263,9 +297,10 @@ export function GlassMaskedInput({
           className={`h-[1lh]! w-full rtl:text-right ${inputClassName}`}
         />
         {left && (
-          <span aria-hidden className="pointer-events-none absolute inset-0 flex items-center overflow-clip whitespace-pre rtl:hidden">
-            <span className="invisible font-medium">{text}</span>
-            <span className="text-current/50">{left}</span>
+          <span aria-hidden className={`pointer-events-none absolute inset-0 flex items-center overflow-clip whitespace-pre select-none rtl:hidden ${inputClassName}`}>
+            <span className={`invisible ${/(^|\s)!?font-(thin|extralight|light|normal|medium|semibold|bold|extrabold|black)(?!\S)/.test(inputClassName) ? '' : 'font-medium'}`}>{text}</span>
+            {/* (Open places next to each other are not to look like one line.) */}
+            <span className={`font-normal text-current/50 ${placeholder === undefined ? 'tracking-[0.12em]' : ''}`}>{left}</span>
           </span>
         )}
       </span>

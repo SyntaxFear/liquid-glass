@@ -36,12 +36,12 @@ const TOKENS: Record<string, { takes: (char: string) => boolean; example: string
   '*': { takes: (char) => isLetter(char) || isDigit(char), example: 'X' },
 }
 
-function parseMask(text: string, tokens: GlassMaskTokens = {}): Mask {
+function parseMask(text: string, tokens: GlassMaskTokens = {}, uppercase = false): Mask {
   const mask: Mask = { slots: [], fixed: [''], shape: '', open: '', digits: true }
   const all = [...text]
   for (let i = 0; i < all.length; i++) {
     const own = Object.hasOwn(tokens, all[i]) ? tokens[all[i]] : undefined
-    const known = own ? { takes: (char: string) => char.search(own) >= 0, example: all[i] } : Object.hasOwn(TOKENS, all[i]) ? TOKENS[all[i]] : undefined
+    const known = own ? { takes: (char: string) => char.search(own) >= 0 || (uppercase && char.toLowerCase().search(own) >= 0), example: all[i] } : Object.hasOwn(TOKENS, all[i]) ? TOKENS[all[i]] : undefined
     if (known) {
       mask.slots.push(known.takes)
       mask.fixed.push('')
@@ -59,7 +59,7 @@ function parseMask(text: string, tokens: GlassMaskTokens = {}): Mask {
 }
 
 /** One mask, or several. (None at all takes nothing.) */
-export const parseMasks = (mask: string | readonly string[], tokens?: GlassMaskTokens) => (mask.length ? [mask].flat() : ['']).map((one) => parseMask(one, tokens))
+export const parseMasks = (mask: string | readonly string[], tokens?: GlassMaskTokens, uppercase = false) => (mask.length ? [mask].flat() : ['']).map((one) => parseMask(one, tokens, uppercase))
 
 /** A text as single characters: a letter with its accent is one, and digits of other scripts are 0 to 9. */
 export const charsOf = (text: string, uppercase = false) =>
@@ -82,13 +82,17 @@ const maskFor = (masks: Mask[], chars: string[]) => masks.find((mask) => goesIn(
 
 /**
  * A whole text into one mask, and how many letters and digits had no place in it. `fixed` is how the mask's own
- * letters and digits in it are known: written out with their signs (`+1 (`), by themselves, or not at all.
+ * letters and digits in it are known: written out with their signs (`+1 (`), by themselves, or not at all. Only a
+ * text that was in a field before has `holes`; in another one a `_` is a sign like a dash. `begun`: what the mask begins with is off already.
  */
-function readInto(mask: Mask, text: string[], fixed: 'exact' | 'loose' | 'none') {
+function readInto(mask: Mask, text: string[], fixed: 'exact' | 'loose' | 'none', { holes = false, begun = false } = {}) {
   const chars: string[] = []
   let lost = 0
   let i = 0
+  /** So many `_` that come next are the mask's own. */
+  let signs = 0
   const own = (at: number) => {
+    signs = fixed === 'none' ? 0 : mask.fixed[at].split(HOLE).length - 1
     const wanted = [...mask.fixed[at]].filter((char) => (fixed === 'exact' ? /\S/.test(char) : COUNTS.test(char)))
     if (fixed === 'none' || !wanted.some((char) => COUNTS.test(char))) return
     let to = i
@@ -98,12 +102,14 @@ function readInto(mask: Mask, text: string[], fixed: 'exact' | 'loose' | 'none')
       to++
     }
     i = to
+    signs = 0
   }
-  own(0)
+  if (!begun) own(0)
   for (; i < text.length; ) {
     const char = text[i++]
     const at = chars.length
-    if (at < mask.slots.length && (mask.slots[at](char) || char === HOLE)) {
+    if (char === HOLE && signs) signs--
+    else if (at < mask.slots.length && (char === HOLE ? holes : mask.slots[at](char))) {
       chars.push(char)
       own(at + 1)
     } else if (COUNTS.test(char)) lost++
@@ -111,16 +117,50 @@ function readInto(mask: Mask, text: string[], fixed: 'exact' | 'loose' | 'none')
   return { chars: trim(chars), lost }
 }
 
-/** A whole text, a value of yours or one that was pasted, into the mask it fits best: the first of those that lose the least of it. `plain`: without the mask's own characters, unless it only fits with them. */
-export function readMask(masks: Mask[], text: string, plain: boolean, uppercase = false): Written {
+/** A whole text, a value of yours or one that was pasted, into the mask it fits best: the first of those that lose the least of it. `plain`: without the mask's own characters, unless it only fits with them. `lost`: so many letters and digits found no place. */
+export function readMask(masks: Mask[], text: string, plain: boolean, uppercase = false, holes = false): Written & { lost: number } {
   const all = charsOf(text, uppercase)
   let best: (Written & { lost: number }) | undefined
   for (const fixed of plain ? (['none', 'exact', 'loose'] as const) : (['exact', 'none', 'loose'] as const))
     for (const mask of masks) {
-      const { chars, lost } = readInto(mask, all, fixed)
+      const { chars, lost } = readInto(mask, all, fixed, { holes })
       if (!best || lost < best.lost) best = { mask, chars, lost }
     }
-  return { mask: best!.mask, chars: best!.chars }
+  return best!
+}
+
+/** How many of these characters are what the mask begins with, all of it: `SN-`, `20`. Where a sign says so earlier, that will do: `+1` of `+1 (`. */
+function frontOf(mask: Mask, text: string[]) {
+  const front = [...mask.fixed[0]].filter((char) => /\S/.test(char))
+  const last = front.map((char) => COUNTS.test(char)).lastIndexOf(true)
+  if (last < 0) return 0
+  const wanted = front.slice(0, last + 1).every((char) => COUNTS.test(char)) ? front : front.slice(0, last + 1)
+  let i = 0
+  for (const char of wanted) {
+    while (i < text.length && /\s/.test(text[i])) i++
+    if (i >= text.length || !same(text[i++], char)) return 0
+  }
+  return i
+}
+
+/**
+ * What was typed since the field was empty, key by key: whoever types what the mask begins with means that, and not the
+ * first places. Undefined where the keys are to be taken one by one: they do not begin with it, or some would be lost.
+ * `full`: there is no place left for the last of them, so any of the mask's own may have been typed.
+ */
+export function readKeys(masks: Mask[], keys: string, uppercase = false, full = false): Written | undefined {
+  const all = charsOf(keys, uppercase)
+  for (const mask of masks) {
+    const from = frontOf(mask, all)
+    if (!from) continue
+    for (const fixed of ['exact', 'none', 'loose'] as const) {
+      const { chars, lost } = readInto(mask, all.slice(from), fixed, { begun: true })
+      if (!lost) return { mask, chars }
+    }
+  }
+  if (!full) return undefined
+  const { mask, chars, lost } = readMask(masks, keys, false, uppercase)
+  return lost ? undefined : { mask, chars }
 }
 
 export const isWhole = ({ mask, chars }: Written) => chars.length === mask.slots.length && !chars.includes(HOLE)
@@ -164,4 +204,4 @@ export function putIn(masks: Mask[], { mask, chars }: Written, at: number, char:
 
 /** A kept value written out for reading, in a table or a letter: `maskText('@@-###', 'ab123', { uppercase: true })` is `AB-123`. */
 export const maskText = (mask: string | readonly string[], value: string, { tokens, uppercase }: { tokens?: GlassMaskTokens; uppercase?: boolean } = {}) =>
-  writeMask(readMask(parseMasks(mask, tokens), value, true, uppercase)).text
+  writeMask(readMask(parseMasks(mask, tokens, uppercase), value, true, uppercase, true)).text
