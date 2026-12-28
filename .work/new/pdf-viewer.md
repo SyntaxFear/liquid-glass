@@ -187,4 +187,5 @@ CHECK PASS, CONSISTENT, HOOKS PASS, tsc clean but for dialog-lab. scenes: ALL PA
 Tried on the built site too, joined with `join.cjs` in a tree of its own: `pnpm build` ends OK; the page fetches pdf.js (136 kB gzipped), its worker (378 kB) and the document from the site itself, and another page (Gauge) fetches none of the three.
 Fourteen breaks put in on purpose: nine made a line fail at once; for the other five the tests were made stricter (words as wide as the paper's, accents in the middle, sheets far away let go of, nothing told of the sheets on the way, the focus after a wrong password).
 Its search reads the document from the first sheet on: in one of a thousand the matches come in as they are found.
-Not tried, for it cannot be here: Safari, Firefox, a real phone, a trackpad, a real screen reader, a document of many hundred megabytes, Chinese, Japanese and Korean without their fonts, a really locked file (the password was tried with a stand-in that answers as pdf.js does).
+Not tried, for it cannot be here: Safari, Firefox, a real phone, a trackpad, a real screen reader, a document of many hundred megabytes, Chinese, Japanese and Korean without their fonts.
+The password was tried with a stand-in in `pdf-viewer.cjs`, and once by hand with a really locked copy of the guide: asked for, refused, opened.
