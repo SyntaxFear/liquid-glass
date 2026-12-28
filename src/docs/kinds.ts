@@ -54,7 +54,7 @@ export const KINDS: { id: string; title: string; pages: string[] }[] = [
     id: 'content',
     title: 'Content and layout',
     pages: [
-      'card', 'weather-card', 'product-card', 'shopping-cart', 'coupon', 'receipt', 'ticket', 'pricing-table', 'flip-card', 'tilt-card', 'spotlight-card', 'bento-grid', 'masonry-grid', 'card-stack', 'avatar', 'avatar-group', 'chip', 'kbd', 'separator', 'typography', 'code-block', 'json-viewer', 'qr-code', 'marquee', 'accordion', 'collapsible', 'scroll-area', 'resizable-panels', 'aspect-ratio',
+      'card', 'weather-card', 'testimonial', 'product-card', 'shopping-cart', 'coupon', 'receipt', 'ticket', 'pricing-table', 'flip-card', 'tilt-card', 'spotlight-card', 'bento-grid', 'masonry-grid', 'card-stack', 'avatar', 'avatar-group', 'chip', 'kbd', 'separator', 'typography', 'code-block', 'json-viewer', 'qr-code', 'marquee', 'accordion', 'collapsible', 'scroll-area', 'resizable-panels', 'aspect-ratio',
       'compare-slider', 'sweep',
     ],
   },
