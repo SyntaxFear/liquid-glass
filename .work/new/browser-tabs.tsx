@@ -67,3 +67,9 @@ export function Going() {
   return on ? <Basic /> : null
 }
 export const InForm = () => <form onSubmit={(event) => { event.preventDefault(); say('sent') }}><GlassBrowserTabs aria-label="Pages" defaultItems={FOUR} onAdd={() => {}} /></form>
+/** The items are yours, and what is seen is the row's own. */
+export function Half() {
+  const [items, setItems] = useState<GlassBrowserTab[]>([])
+  useEffect(() => { w.put = setItems })
+  return <div className="w-full min-w-0"><GlassBrowserTabs aria-label="Pages" items={items} onItemsChange={setItems} onValueChange={(v) => say(`value ${v}`)} onAdd={() => setItems((all) => [...all, { value: `n${all.length}`, label: `New ${all.length}` }])} /></div>
+}

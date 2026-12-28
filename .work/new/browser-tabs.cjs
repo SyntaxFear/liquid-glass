@@ -177,9 +177,47 @@ module.exports = async ({ open, ok, settle }) => {
     ok('taken away in the middle of a drag: nothing is left', (await g.evaluate(() => document.querySelectorAll('[popover],[role=tab]').length)) === 0)
     await g.done()
   }
+  const judged = async () => {
+    // Judge 7, first time.
+    const p = await open('browser-tabs/Held', { ...quiet, width: 840 })
+    const places = () => p.evaluate(() => new Promise((done) => { const out = [], t0 = performance.now(); const go = () => { out.push(Math.round(document.querySelector('[role=tablist] [data-glass-highlight]').getBoundingClientRect().left)); performance.now() - t0 < 1500 ? requestAnimationFrame(go) : done(out) }; go() }))
+    let seen = places(); await p.getByRole('tab', { name: 'Map' }).click(); seen = await seen
+    ok('the ground of the chosen one slides', new Set(seen).size > 4 && Math.abs(seen.at(-1) - (await look(p))[3].x) < 1, seen.join(' '))
+    seen = places(); await p.evaluate(() => window.choose('notes')); seen = await seen; ok('also when you choose', new Set(seen).size > 4 && Math.abs(seen.at(-1) - (await look(p))[0].x) < 1, seen.join(' '))
+    const fits = () => p.evaluate(() => { const l = document.querySelector('[role=tablist]'), add = document.querySelector('[data-glass-tabs-add]'), last = l.lastElementChild; return [l.scrollWidth <= l.clientWidth + 1, Math.round(add.getBoundingClientRect().left - last.getBoundingClientRect().right)] })
+    await p.evaluate(() => window.put((all) => [...all, { value: 'x', label: 'Extra' }])); await settle(p, 500); const [, was] = await fits(); const wide = (await look(p))[1].w
+    await p.evaluate(() => window.put((all) => all.map((t) => (t.value === 'budget' ? { ...t, pinned: true } : t)))); await until(p, async () => (await look(p))[2].w > wide + 5); await settle(p, 300); let now = await fits()
+    ok('pinned from outside: the others share what is left', now[0] && Math.abs(now[1] - was) < 3 && (await look(p))[2].w > wide + 5, `${was} ${now} ${wide} ${(await look(p))[2].w}`)
+    await p.evaluate(() => window.put((all) => all.map((t) => ({ ...t, pinned: false })))); await until(p, async () => (await fits())[0]); now = await fits(); ok('and let go: all are in sight', now[0] && Math.abs(now[1] - was) < 3, now.join()); await p.done()
+    const q = await open('browser-tabs/Basic', { ...quiet, width: 700 }); await q.evaluate(() => { document.documentElement.style.fontSize = '32px'; window.dispatchEvent(new Event('resize')) }); await settle(q, 300); await q.setViewportSize({ width: 690, height: 700 }); await until(q, () => q.evaluate(() => [...document.querySelectorAll('[role=tab] .truncate')].every((e) => e.clientWidth > 40)))
+    ok('letters twice as large: names have room', await q.evaluate(() => [...document.querySelectorAll('[role=tab] .truncate')].every((e) => e.clientWidth > 40)), await q.evaluate(() => [...document.querySelectorAll('[role=tab] .truncate')].map((e) => e.clientWidth).join())); await q.done()
+    const r = await open('browser-tabs/Basic', quiet); for (let i = 0; i < 4; i++) { await r.getByRole('button', { name: /^Close / }).focus(); await r.keyboard.press('Enter'); await settle(r, 80) }
+    ok('the unseen button takes the last one away: the focus is on the plus', (await focus(r)) === 'New tab', await focus(r)); await r.done()
+    const t = await open('browser-tabs/Basic', { ...quiet, touch: true, width: 390 }); const room = await cross(t, 'notes').evaluate((b) => { const c = b.getBoundingClientRect(), s = getComputedStyle(b, '::before'); return c.width - parseFloat(s.left) - parseFloat(s.right) }); ok('under a finger the cross answers 36 px', room >= 35, room); await t.done()
+  }
+  const judged8 = async () => {
+    // Judge 8, first time.
+    const p = await open('browser-tabs/Half', quiet); const put = async (all) => { await p.evaluate((v) => window.put(v.map((x) => ({ value: x, label: x }))), all); await settle(p, 200) }
+    await put(['a', 'b', 'c', 'd']); ok('tabs that come late: the first is seen, and told once', (await on(p)) === 'a' && (await said(p)) === 'value a', `${await on(p)} ${await said(p)}`)
+    await p.getByRole('tab', { name: 'c' }).click(); await put(['a', 'b', 'd']); ok('taken away from outside: the one in its place', (await on(p)) === 'd', await on(p))
+    await p.locator('[data-glass-tabs-add]').click(); await settle(p, 200); ok('a new one is seen', (await on(p)) === 'n3', await on(p))
+    await p.keyboard.press('Shift+Tab'); for (let i = 0; i < 4; i++) { await p.keyboard.press('Delete'); await settle(p, 80) } ok('all closed', (await order(p)) === '' && (await on(p)) === '')
+    await p.keyboard.press('Enter'); await settle(p, 200); ok('and a new one after that is seen', (await on(p)) === 'n0' && (await said(p)).endsWith('value null|value n0'), await said(p)); await p.done()
+    for (const dir of ['ltr', 'rtl']) {
+      const q = await open('browser-tabs/Many', { ...quiet, width: 700, dir }); const at = () => q.evaluate(() => Math.abs(document.querySelector('[role=tablist]').scrollLeft)); const was = await at()
+      const b = await q.locator('[role=tablist]').boundingBox(); await q.mouse.move(b.x + 100, b.y + 10); await q.mouse.wheel(0, 300); await settle(q, 300); const then = await at()
+      ok(`${dir}: the wheel goes along the tabs`, then > was + 200, `${was} ${then}`); await q.mouse.wheel(0, -9000); await settle(q, 300); ok(`${dir}: and back`, (await at()) < 2, await at())
+      ok(`${dir}: at its end the page has it again`, await q.evaluate(() => { const e = new WheelEvent('wheel', { deltaY: -50, bubbles: true, cancelable: true }); document.querySelector('[role=tablist]').dispatchEvent(e); return !e.defaultPrevented })); await q.done()
+    }
+    const t = await open('browser-tabs/Basic', quiet); ok('the cross answers 24 px', (await cross(t, 'notes').evaluate((b) => { const s = getComputedStyle(b, '::before'); return b.getBoundingClientRect().width - parseFloat(s.left) - parseFloat(s.right) })) >= 23.9)
+    await t.setViewportSize({ width: 500, height: 500 }); await settle(t, 200); await t.keyboard.press('Tab'); await t.keyboard.press('End'); await settle(t, 1200); ok('a cut name is whole in the tooltip under the keys', (await t.getByRole('tooltip').allInnerTexts()).join().includes('Map of'), (await t.getByRole('tooltip').allInnerTexts()).join()); await t.done()
+  }
 
   await Promise.all([mouse(), widths()])
   await Promise.all([keys(), drag()])
   await Promise.all([pinned(), yours(), asked()])
   await Promise.all([finger(), rest()])
+  // (By itself: beside others a page may get no frames, and what eases stands still.)
+  await judged()
+  await judged8()
 }
