@@ -147,8 +147,10 @@ export function GlassWorkspaceSwitcher({
   const [going, setGoing] = useState<string | null>(null)
   const turn = useRef(0)
   const settled = useRef<string | null>(null)
-  // (Where nobody says which, it is the first of them, also when they come later.)
-  const shown = going ?? value ?? (given === undefined && defaultValue === undefined ? (workspaces[0]?.value ?? null) : null)
+  // (Where nobody says which, it is the first of them, also when they come later; and stays that one when another is put before it.)
+  const [first, setFirst] = useState<string | null>(null)
+  if (first === null && workspaces.length > 0) setFirst(workspaces[0].value)
+  const shown = going ?? value ?? (given === undefined && defaultValue === undefined ? first : null)
   const choose = async (next: string) => {
     if (next === shown) return
     const mine = ++turn.current

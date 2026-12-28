@@ -64,5 +64,6 @@ export function Going() {
 export function Late() {
   const [all, put] = useState<GlassWorkspace[]>([])
   w.come = () => put(FOUR)
+  w.front = () => put((was) => [{ value: 'new', name: 'New' }, ...was])
   return <Said workspaces={all} />
 }
