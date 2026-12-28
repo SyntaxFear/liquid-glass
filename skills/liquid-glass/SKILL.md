@@ -254,6 +254,7 @@ One need, one component. They never overlap.
 | Magnify | a part of a picture, larger, under a lens | `GlassMagnifier` | `magnifier` |
 | Rotate | a thing from every side, from photos all round | `GlassViewer360` | `viewer-360` |
 | Roam | places, ways and areas on a map | `GlassMap` | `map` |
+| Leaf | a PDF to read on the page | `GlassPdfViewer` | `pdf-viewer` |
 
 ### When two come close
 
