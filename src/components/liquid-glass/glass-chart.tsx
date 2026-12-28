@@ -1010,8 +1010,8 @@ export function layOut({ keys, values, names, places, turns }: Rows, { mark, ban
 }
 
 type AxisLayout = Pick<ReturnType<typeof layOut>, 'width' | 'rtl' | 'top' | 'bottom' | 'start' | 'lines' | 'labels' | 'column' | 'y'>
-/** The lines of the scale with their numbers, and the names under them. */
-export const Axis = ({ of, layout, horizontal = false }: { of: RefObject<HTMLDivElement | null>; layout: AxisLayout; horizontal?: boolean }) => (
+/** The lines of the scale with their numbers, and the names under them. (`upright`: lines that way too, where the names are a scale as well: what it says, and where.) */
+export const Axis = ({ of, layout, horizontal = false, upright = [] }: { of: RefObject<HTMLDivElement | null>; layout: AxisLayout; horizontal?: boolean; upright?: { value: number; at: number }[] }) => (
   <div ref={of} aria-hidden className="absolute inset-0 text-xs leading-4 whitespace-nowrap tabular-nums">
     {layout.lines.map(({ value, text }) => {
       const at = Math.round(layout.y(value))
@@ -1034,6 +1034,9 @@ export const Axis = ({ of, layout, horizontal = false }: { of: RefObject<HTMLDiv
         </Fragment>
       )
     })}
+    {upright.map(({ value, at }) => (
+      <span key={`x ${value}`} className={`absolute w-px ${value === 0 && upright.some((one) => one.value < 0) ? 'bg-current/30' : LINE}`} style={{ left: Math.round(at), top: layout.top, height: layout.bottom - layout.top }} />
+    ))}
     {layout.labels.map(({ i, text, at }) =>
       horizontal ? (
         <span key={i} className="absolute start-0 -translate-y-1/2 truncate" style={{ top: at, width: layout.start - 12 }}>
