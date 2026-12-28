@@ -118,7 +118,7 @@ module.exports = async ({ open, ok, settle }) => {
   await p.done()
 
   // ── A page that leaves, StrictMode, a dialog ──
-  p = await open(at('InDialog'), { nogl: true }); await camera(p); await p.getByRole('button', { name: 'Open' }).click(); ok('in a dialog it is on from the start', await shows(p, 'on')); await p.keyboard.press('Escape'); ok('closed, the camera is off', await until(p, async () => (await count(p, 'stopped')) === 1))
+  p = await open(at('InDialog'), { nogl: true }); await camera(p); await p.getByRole('button', { name: 'Open' }).click(); ok('in a dialog it is on from the start, and asked for once', (await shows(p, 'on')) && (await count(p, 'asks')) === 1); await p.keyboard.press('Escape'); ok('closed, the camera is off', await until(p, async () => (await count(p, 'stopped')) === 1))
   await p.getByRole('button', { name: 'Open' }).click(); await shows(p, 'on'); await p.evaluate(() => { window.codes = [['in', 280, 200, 80, 80]] }); ok('a code closes it', (await until(p, async () => !(await w(p, 'open')))) && (await count(p, 'codes_read')) === 1 && (await until(p, async () => (await count(p, 'stopped')) === 2)))
   await p.done()
 }

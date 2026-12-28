@@ -1,4 +1,4 @@
-import { StrictMode, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 
 import { GlassBarcodeScanner, type GlassBarcodeDetector, type GlassBarcodeScannerProps } from '@/components/liquid-glass/glass-barcode-scanner'
 import { GlassButton } from '@/components/liquid-glass/glass-button'
@@ -73,11 +73,6 @@ export const InForm = () => {
     </form>
   )
 }
-export const Strict = () => (
-  <StrictMode>
-    <GlassBarcodeScanner {...told} defaultActive detector={reader} className="w-96" />
-  </StrictMode>
-)
 export const InDialog = () => {
   const [open, set] = useState(false)
   w().open = open
