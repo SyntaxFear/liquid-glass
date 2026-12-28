@@ -11,3 +11,6 @@ Its own scenes, consistent; demos in light, dark, phone, no WebGL2 (ALL PASS, lo
 
 ## Not seen
 Safari, Firefox, a real phone, a screen reader, smoothness.
+
+## Again, at 72fcddf4: 100, no A
+The demo hands the focus on, as proposed.
