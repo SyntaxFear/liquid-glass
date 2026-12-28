@@ -120,6 +120,7 @@ const TASKS: Record<string, string> = {
   sheet: 'Put the filters of my shop into a sheet that comes from the side, and from below on a phone.',
   'floating-window': 'Keep my notes in a small window over the page that can be moved, resized and folded away.',
   lightbox: 'Let the pictures of my gallery open large, one after another, with their captions.',
+  'lock-screen': 'Put the page away behind the time when I press Lock, and let me slide it open again with a four digit code.',
   tour: 'Show new people round my dashboard in four steps, once, with a way to skip it and to see it again.',
   // News and waiting
   toast: 'Show a toast when a note is archived, with Undo, and one when saving fails.',

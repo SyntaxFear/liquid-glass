@@ -92,6 +92,7 @@ export { GlassEqualizer, type GlassEqualizerBand, type GlassEqualizerProps } fro
 export { GlassFlipClock, type GlassFlipClockProps, type GlassFlipClockSize } from './glass-flip-clock'
 export { formatGradient, GlassGradientPanel, GlassGradientPicker, parseGradient, type GlassGradient, type GlassGradientPanelProps, type GlassGradientPickerProps, type GlassGradientPreset, type GlassGradientStop, type GlassGradientType } from './glass-gradient-picker'
 export { GlassJoystick, type GlassJoystickProps, type GlassJoystickSize, type GlassJoystickValue } from './glass-joystick'
+export { GlassLockScreen, type GlassLockScreenLabels, type GlassLockScreenProps } from './glass-lock-screen'
 // GlassCounter is a number whose digits roll to their new value on drums (the value beside a RangeSlider's label); not glass.
 export { GlassCounter, REEL, type GlassCounterProps } from './glass-counter'
 // Which glass everything is made of: the kit's own `liquid`, the milky `frosted` or `hybrid`, per component or for all inside a provider.

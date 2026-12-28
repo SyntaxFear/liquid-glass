@@ -38,7 +38,7 @@ export const KINDS: { id: string; title: string; pages: string[] }[] = [
   {
     id: 'overlays',
     title: 'What opens',
-    pages: ['dropdown-menu', 'menu', 'language-switcher', 'context-menu', 'menubar', 'popover', 'dynamic-island', 'control-center', 'tooltip', 'hover-card', 'popconfirm', 'dialog', 'sheet', 'floating-window', 'lightbox', 'tour'],
+    pages: ['dropdown-menu', 'menu', 'language-switcher', 'context-menu', 'menubar', 'popover', 'dynamic-island', 'control-center', 'tooltip', 'hover-card', 'popconfirm', 'dialog', 'sheet', 'floating-window', 'lightbox', 'lock-screen', 'tour'],
   },
   {
     id: 'news',

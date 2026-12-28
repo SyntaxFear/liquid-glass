@@ -799,6 +799,13 @@ const ITEMS: RegistryItem[] = [
     dependencies: ['@ui-sdk/core'],
   },
   {
+    name: 'lock-screen',
+    title: 'GlassLockScreen',
+    description: 'Unlock: a page put away behind the time and the date until somebody slides it open, with a code if you ask for one. A look and a gesture, no protection by itself. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-lock-screen.tsx')],
+    dependencies: ['@ui-sdk/core', '@ui-sdk/react'],
+  },
+  {
     name: 'floating-window',
     title: 'GlassFloatingWindow',
     description: 'Hover: a small window that stays over the page while it is in use; dragged by its title bar and thrown, to the nearest corner with snap, sized by its edges, folded into a pill, the one in use in front, its place remembered; on a phone it stands at the foot. Needs @ui-sdk/core and @ui-sdk/react.',
@@ -15180,6 +15187,92 @@ async function remove() {
     ],
   },
   {
+    slug: 'lock-screen',
+    group: 'components',
+    title: 'Lock Screen',
+    name: 'GlassLockScreen',
+    description: 'Puts a page away behind the time and the date, until somebody slides it open. With a code after the slide, if you ask for one.',
+    verb: 'Unlock',
+    signature: 'The time in large over a picture, and a slide that opens what lies behind.',
+    hero: 'glass-lock-screen-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'A page left open on a desk, a wall or a counter, put away after a while.',
+          'Showing a phone and its app on a page of yours.',
+          'A pause between two people at one device, with what has come in meanwhile.',
+        ],
+        avoid: [
+          'Keeping something secret: it only covers the page. Sign the visitor out, and ask for a password on your server.',
+          'Signing in: use a form with Input and OTP Input.',
+          'Confirming one weighty act: use Slide to Confirm.',
+        ],
+      },
+      { type: 'install', item: 'lock-screen' },
+      {
+        type: 'note',
+        text: 'It is a look and a gesture, and no protection by itself. What it covers is still in the page, and whoever opens the browser\'s tools can read it, take the cover away, or load the page again. Where that matters, sign the visitor out on your server and take what is private off the page as you lock it.',
+      },
+      {
+        type: 'note',
+        text: 'Its top layer, the inert page and the focus are UI SDK\'s Dialog, so it needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassLockScreen } from '@/components/liquid-glass/glass-lock-screen'
+
+const [locked, setLocked] = useState(false)
+
+<GlassLockScreen locked={locked} onLockedChange={setLocked} wallpaper="/bay.jpg">
+  <GlassItemGroup>
+    <GlassItem title="Ana Beridze" description="The jeep leaves at six" meta="2 min" />
+  </GlassItemGroup>
+</GlassLockScreen>`,
+      },
+      { type: 'p', text: 'Put it anywhere in your page: it covers the whole window. You lock it, with a button or after a time of your own. The children stand over the slide and say what has come in meanwhile.' },
+      h('With a code'),
+      { type: 'demo', id: 'glass-lock-screen-code' },
+      { type: 'p', text: '`check` is given the code after the slide and says whether it is right: `true`, or a Promise of it. Anything else shakes the cells, also a check that fails, and one tries again. Ask your server, count the tries there, and never write the code itself into the page. Escape or Cancel goes back to the time.' },
+      h('In a box'),
+      { type: 'p', text: 'With `inline` it fills the positioned box around it (`relative`, with a height) and takes its corners. What else is in that box cannot be reached until it is open; the rest of the page can.' },
+      h('What lies behind'),
+      { type: 'p', text: '`wallpaper` is the address of a picture, or an element that fills the place, a film for example. Its words are white, so the picture is darkened: `dim` says how much. Without a wallpaper it is the page itself, dark and far out of focus.' },
+      h('Props'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'locked / defaultLocked', type: 'boolean', default: '– / true', description: 'Whether it is locked: yours to keep, or left to it, locked at first.' },
+          { name: 'onLockedChange', type: '(locked: boolean) => void', description: 'Runs with `false` as it is opened. Keep `locked` as it is, and the slide goes back.' },
+          { name: 'check', type: '(code: string) => boolean | PromiseLike<boolean>', description: 'Asks for a code after the slide and says whether it is right.' },
+          { name: 'codeLength', type: 'number', default: '4', description: 'How many digits it has, 4 to 8.' },
+          { name: 'wallpaper', type: 'ReactNode', description: 'The address of a picture, or an element that fills the place. Default: the page itself, out of focus.' },
+          { name: 'dim', type: 'number', default: '0.5', description: 'How dark the wallpaper goes, 0 to 1. One that is nearly white needs 0.6.' },
+          { name: 'inline', type: 'boolean', default: 'false', description: 'In the positioned box around it, and not over the whole window.' },
+          { name: 'children', type: 'ReactNode', description: 'Over the slide: what has come in. Where there is much of it, it scrolls.' },
+          { name: 'start / end', type: 'ReactNode', description: 'A round button on either side of the slide; in a narrow place, over it. A GlassButton of size `lg` with `w-12 px-0!`.' },
+          { name: 'time', type: 'Date', description: 'Another time than now.' },
+          { name: 'timeZone', type: 'string', description: 'Where it is that time, such as `Asia/Tbilisi`. Default: the visitor\'s own.' },
+          { name: 'hour12', type: 'boolean', description: '12 hours or 24. Default: as the language has it.' },
+          { name: 'locale', type: 'string', description: 'The language of the time and the date. Default: the page\'s.' },
+          { name: 'labels', type: 'Partial<GlassLockScreenLabels>', description: 'Its words: `locked`, `slide`, `code`, `checking`, `wrong`, `cancel`.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'A `dialog` called Locked, with the page behind it inert. As it opens, the focus goes back to where it was. With `inline` it takes the focus only from what it covers, and gives it back.',
+          'The slide is a `slider`: End opens it, and so do Space or Enter, held. Escape does not.',
+          'The code is a field of digits, which are not shown. That it is being checked, or was not right, is said aloud.',
+          'With reduced motion it fades. Without WebGL2 its glass is plain and frosted.',
+        ],
+      },
+    ],
+  },
+  {
     slug: 'compare-slider',
     group: 'components',
     title: 'Compare Slider',
@@ -18346,6 +18439,7 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'new', page: 'flip-clock', text: 'Flip Clock: what time it is in large digits that fall over, here or anywhere, now or at a moment of yours.' },
       { kind: 'new', page: 'gradient-picker', text: 'Gradient Picker: colours on a bar, an angle, three kinds. The value is CSS, going in and coming out. `GlassGradientPanel` is the same, always open.' },
       { kind: 'new', page: 'joystick', text: 'Joystick: a stick that is pushed in any direction, by hand or with the arrow keys, and springs back. `onHold` moves things for as long as it is held.' },
+      { kind: 'new', page: 'lock-screen', text: 'Lock Screen: a page put away behind the time, slid open again, with a code if you ask for one.' },
     ],
   },
   {

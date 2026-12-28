@@ -179,3 +179,4 @@ Each row: the component, its file under `@/components/liquid-glass/`, and its pa
 | `GlassFlipClock` | `glass-flip-clock` | `at`, `timeZone`, `seconds`, `hour12`, `size`, `label` |
 | `GlassGradientPicker`, `GlassGradientPanel`, `parseGradient`, `formatGradient` | `glass-gradient-picker` | `value`, `onValueChange`, `onValueCommit`, `presets`, `types`, `maxStops`, `alpha`, `size`, `showValue` |
 | `GlassJoystick` | `glass-joystick` | `onValueChange`, `onHold`, `axis`, `directions`, `deadZone`, `size`, `label` |
+| `GlassLockScreen` | `glass-lock-screen` | `locked`, `onLockedChange`, `wallpaper`, `check`, `inline`, `children` |
