@@ -72,13 +72,13 @@ export type GlassChartPlot = {
   y: (value: number) => number
 }
 
-type Words = {
+export type Words = {
   /** How numbers are written: the options of Intl.NumberFormat (`{ style: 'currency', currency: 'EUR' }`), or a function. The numbers of the scale are shortened by themselves (`€12K`). */
   format?: Intl.NumberFormatOptions | ((value: number) => string)
   /** The language of numbers and dates, as `en-GB`. Default: the page's (`<html lang>`). */
   locale?: string
 }
-type Active = {
+export type Active = {
   /** The row that is being read, by its place in `data`, or null for none (yours to keep, with `onActiveChange`): two charts can be read together. */
   active?: number | null
   /** The row that is being read at first. Default null. */
@@ -199,11 +199,11 @@ const INKS: Record<GlassChartTone, string> = {
 const SIX: GlassChartTone[] = ['blue', 'orange', 'teal', 'purple', 'pink', 'gold']
 /** Lines beside each other have a dash each, in the same order. (Their ends are round, which adds 2 px to every stroke.) */
 const DASHES = [undefined, '7 6', '0 5', '14 6', '10 6 0 6', '3 5']
-const INK = 'var(--glass-chart-ink)'
+export const INK = 'var(--glass-chart-ink)'
 
-type Ink = { className: string; style?: CSSProperties }
+export type Ink = { className: string; style?: CSSProperties }
 /** The colour of the one at `i`: yours, or the next of the six. From the seventh on it is grey: a colour that comes round again would say that two are one. */
-const inkOf = ({ tone, color }: { tone?: GlassChartTone; color?: string }, i: number): Ink => ({
+export const inkOf = ({ tone, color }: { tone?: GlassChartTone; color?: string }, i: number): Ink => ({
   className: INKS[tone ?? SIX[i] ?? 'neutral'],
   style: color ? ({ '--glass-chart-ink': color } as CSSProperties) : undefined,
 })
@@ -215,14 +215,14 @@ const ROOM = { top: 8, end: 14, names: 24 }
 /** A bar is no thicker than this, and stands 2 px from the next, beside it or on top of it. */
 const BAR = { most: 32, gap: 2, corner: 6, fill: 0.66 }
 /** The lens on a line, the pane over several, and how far a pane reaches past a group of bars: beside it, over the scale and under its foot. */
-const LENS = { round: 56, slim: 32, beside: 12, over: 10, under: 6 }
+export const LENS = { round: 56, slim: 32, beside: 12, over: 10, under: 6 }
 /**
  * On a line the lens is the kit's `clear` glass, which bends most of what is in it. A bar or a part of a
  * ring would be there twice, and a dash be a line, so a pane bends at a narrow rim only and shows the
  * rest as it is; on a ring it shows that a fifth larger.
  */
 const RIM: GlassOptics = { bendMode: 'bezel', bendDepth: 0.22, refraction: 0.8, rimShine: 0.8, dispersion: 0.4, light: 0.35, fresnel: 0.4, inner: 0, shadow: 0.6 }
-const LOUPE: GlassOptics = { ...RIM, bendDepth: 0.35, refraction: 1, zoom: 1.2 }
+export const LOUPE: GlassOptics = { ...RIM, bendDepth: 0.35, refraction: 1, zoom: 1.2 }
 /** (There are no words on it, so it need not answer what is behind it.) */
 const PLAIN = { adaptive: false }
 /** Between the lens and the pane with the values, and as far as that may reach past the chart. */
@@ -236,7 +236,7 @@ const VALUES = { omega: 16, zeta: 0.82 }
 /** A line is drawn from its first point to its last. */
 const DRAW = { duration: 600, easing: 'cubic-bezier(0.2,0.8,0.2,1)' }
 
-const real = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : NaN)
+export const real = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : NaN)
 
 /** Whether two lists, or two records of lists, say the same. */
 const same = (a: unknown, b: unknown): boolean => {
@@ -246,7 +246,7 @@ const same = (a: unknown, b: unknown): boolean => {
   return same(Object.entries(a), Object.entries(b))
 }
 /** The last one, while the new one says the same: a list written in place is a new one on every render. */
-function useSame<T>(value: T): T {
+export function useSame<T>(value: T): T {
   const last = useRef(value)
   if (!same(last.current, value)) last.current = value
   return last.current
@@ -254,7 +254,7 @@ function useSame<T>(value: T): T {
 
 /** How wide the drawing's place is, the way its text runs, its font and whether that has come; null on the server and while hydrating. */
 type Place = { width: number; rtl: boolean; font: string; come: boolean }
-function usePlace(ref: RefObject<HTMLElement | null>) {
+export function usePlace(ref: RefObject<HTMLElement | null>) {
   const [place, setPlace] = useState<Place | null>(null)
   useLayoutEffect(() => {
     const el = ref.current
@@ -277,7 +277,7 @@ function usePlace(ref: RefObject<HTMLElement | null>) {
 
 let pen: CanvasRenderingContext2D | null = null
 /** How wide a label of 12 px is. (`even`: with figures that are all as wide as a 0, `tabular-nums`, which a canvas does not know. The Arabic ones are nearly as wide as their 3; as they stand the 0 is a dot.) */
-function widthOf(text: string, font: string, even = true) {
+export function widthOf(text: string, font: string, even = true) {
   pen ??= document.createElement('canvas').getContext('2d')
   if (!pen) return text.length * 7
   pen.font = `12px ${font}`
@@ -285,7 +285,7 @@ function widthOf(text: string, font: string, even = true) {
 }
 
 /** Whether a quarter of it has been on screen. */
-function useSeen(ref: RefObject<HTMLElement | null>) {
+export function useSeen(ref: RefObject<HTMLElement | null>) {
   const [seen, setSeen] = useState(false)
   useEffect(() => {
     const el = ref.current
@@ -422,7 +422,7 @@ type Reading = {
  * until the next touch elsewhere, and a finger that scrolls the page reads nothing), or the keys of a
  * slider. `stops` are the rows that hold a value, `find` the row at a point of the drawing.
  */
-function useReading(root: RefObject<HTMLElement | null>, { active: given, defaultActive = null, onActiveChange }: Active, stops: number[], down: boolean, find: (x: number, y: number) => number | null, says: (index: number) => string): Reading {
+export function useReading(root: RefObject<HTMLElement | null>, { active: given, defaultActive = null, onActiveChange }: Active, stops: number[], down: boolean, find: (x: number, y: number) => number | null, says: (index: number) => string): Reading {
   const [value, setValue] = useValue(given, defaultActive, onActiveChange)
   const active = value !== null && stops.includes(value) ? value : null
   const area = useRef<HTMLDivElement>(null)
@@ -534,16 +534,17 @@ function useReading(root: RefObject<HTMLElement | null>, { active: given, defaul
   }
 }
 
-type Spot = { x: number; y: number; dots?: number[] }
+export type Spot = { x: number; y: number; dots?: number[] }
 
 /**
  * The reading glass: a clear lens at `where(at)`, and beside it the values on the glass of every small
  * surface that opens (Tooltip's). `at` is a place along a line or a ring, so the lens goes along that
  * and never across. Its glass keeps a picture of the page with room around it, and reads from that.
  */
-function ReadingGlass({
+export function ReadingGlass({
   open,
   at,
+  across = 0,
   where,
   width,
   height,
@@ -553,6 +554,7 @@ function ReadingGlass({
   rtl = false,
   ring = false,
   dots = [],
+  mark,
   optics,
   keyed,
   follow,
@@ -560,7 +562,9 @@ function ReadingGlass({
 }: {
   open: boolean
   at: number
-  where: (at: number) => Spot
+  /** Where places lie side by side and under each other (a grid): the second number, which goes on its own spring. */
+  across?: number
+  where: (at: number, across: number) => Spot
   width: number
   height: number
   corners: string
@@ -573,6 +577,8 @@ function ReadingGlass({
   ring?: boolean
   /** The colours of the points in it. */
   dots?: Ink[]
+  /** Stands in the middle of the lens, on the glass. */
+  mark?: ReactNode
   /** The rim of its own that it has; without it, it is the kit's `clear` glass. */
   optics?: GlassOptics
   keyed: RefObject<boolean>
@@ -582,9 +588,9 @@ function ReadingGlass({
 }) {
   const lens = useRef<HTMLDivElement>(null)
   const card = useRef<HTMLDivElement>(null)
-  const own = useRef({ at: null as Spring | null, x: { x: 0, v: 0 }, y: { x: 0, v: 0 }, side: rtl ? -1 : 1, spare: 0, release: null as (() => void) | null })
-  const latest = useRef({ at, where, width, height, room, lying, rtl })
-  latest.current = { at, where, width, height, room, lying, rtl }
+  const own = useRef({ at: null as Spring | null, across: { x: across, v: 0 }, x: { x: 0, v: 0 }, y: { x: 0, v: 0 }, side: rtl ? -1 : 1, spare: 0, release: null as (() => void) | null })
+  const latest = useRef({ at, across, where, width, height, room, lying, rtl })
+  latest.current = { at, across, where, width, height, room, lying, rtl }
 
   // How far its glass may be drawn past the chart: what reaches past the window would let a phone drag the page sideways.
   const wrap = useRef<HTMLDivElement>(null)
@@ -601,8 +607,8 @@ function ReadingGlass({
     const me = own.current
     /** Where the pane with the values goes: beside the lens, on the side it was on while there is room; level with a round lens, and at the top beside a tall one. */
     const beside = () => {
-      const { at, where, width, height, room, lying, rtl } = latest.current
-      const { x, y } = where(at)
+      const { at, across, where, width, height, room, lying, rtl } = latest.current
+      const { x, y } = where(at, across)
       const w = card.current?.offsetWidth ?? 0
       const h = card.current?.offsetHeight ?? 0
       if (lying) {
@@ -618,7 +624,7 @@ function ReadingGlass({
     }
     const put = () => {
       const { at, where, width, height } = latest.current
-      const spot = where(me.at?.x ?? at)
+      const spot = where(me.at?.x ?? at, me.across.x)
       if (lens.current) {
         lens.current.style.transform = `translate3d(${(spot.x - width / 2).toFixed(2)}px,${(spot.y - height / 2).toFixed(2)}px,0)`
         lens.current.querySelectorAll<HTMLElement>('[data-dot]').forEach((dot, i) => {
@@ -638,14 +644,14 @@ function ReadingGlass({
     if (first || !engine || still()) {
       me.release?.()
       me.release = null
-      Object.assign(me, { at: { x: at, v: 0 }, x: { x: aim.x, v: 0 }, y: { x: aim.y, v: 0 } })
+      Object.assign(me, { at: { x: at, v: 0 }, across: { x: across, v: 0 }, x: { x: aim.x, v: 0 }, y: { x: aim.y, v: 0 } })
     } else {
       me.release ??= engine.drive((dt) => {
         if (!me.release || !me.at) return false
         const spring = keyed.current ? SPRINGS.slide : SPRINGS.drag
         const to = beside()
         const each = Math.min(dt, 1 / 30)
-        const moving = [stepSpring(me.at, latest.current.at, spring, each), stepSpring(me.x, to.x, spring, each), stepSpring(me.y, to.y, spring, each)].some(Boolean)
+        const moving = [stepSpring(me.at, latest.current.at, spring, each), stepSpring(me.across, latest.current.across, spring, each), stepSpring(me.x, to.x, spring, each), stepSpring(me.y, to.y, spring, each)].some(Boolean)
         put()
         if (!moving) me.release = null
         return moving
@@ -660,7 +666,7 @@ function ReadingGlass({
       put()
     }
     put()
-  }, [at, width, height, room.width, room.height, lying, rtl, ring, keyed, follow])
+  }, [at, across, width, height, room.width, room.height, lying, rtl, ring, keyed, follow])
 
   useEffect(() => {
     const me = own.current
@@ -674,7 +680,7 @@ function ReadingGlass({
   const leaves = open ? undefined : ''
   // (Half of the chart is what the pane has beside a lens in the middle, and so everywhere, for it is not to change its width under the pointer. On a phone that cuts names: there it takes what the wider side has.)
   const half = (room.width - width) / 2
-  const most = Math.max(half, Math.min(PANE, half + Math.abs(where(at).x - room.width / 2)))
+  const most = Math.max(half, Math.min(PANE, half + Math.abs(where(at, across).x - room.width / 2)))
   return (
     <div ref={wrap} aria-hidden data-glass-skip="" className="pointer-events-none absolute inset-0 z-1 -mx-(--glass-chart-reach) overflow-x-clip px-(--glass-chart-reach) select-none">
       <div className="relative h-full">
@@ -694,6 +700,7 @@ function ReadingGlass({
                 className={`absolute top-1/2 left-1/2 -mt-[5px] -ml-[5px] size-2.5 rounded-full border-2 border-white bg-(--glass-chart-ink) dark:border-[#1c1d20] ${ink.className}`}
               />
             ))}
+            {mark}
           </div>
         </div>
         {children && (
@@ -714,7 +721,7 @@ function ReadingGlass({
 }
 
 /** The row that is read, and for the 150 ms in which the glass goes the last one that was. */
-function useLinger(active: number | null) {
+export function useLinger(active: number | null) {
   const [last, setLast] = useState(active)
   if (active !== null && active !== last) setLast(active)
   useEffect(() => {
@@ -736,7 +743,7 @@ const Sample = ({ ink, dash, line }: { ink: Ink; dash?: string; line: boolean })
   )
 
 /** One value on the pane: a number alone, or after whose it is. */
-const Value = ({ name, sample, value, text, least }: { name?: string; sample?: ReactNode; value: number; text: string; least: number }) => (
+export const Value = ({ name, sample, value, text, least }: { name?: string; sample?: ReactNode; value: number; text: string; least: number }) => (
   <p className="flex items-center">
     {name && (
       <>
@@ -753,7 +760,7 @@ const Value = ({ name, sample, value, text, least }: { name?: string; sample?: R
 )
 
 /** The same numbers as a table, for whoever does not see the drawing. */
-const Sheet = memo(function Sheet({ caption, corner, heads, names, cells }: { caption?: string; corner?: string; heads?: string[]; names: string[]; cells: string[][] }) {
+export const Sheet = memo(function Sheet({ caption, corner, heads, names, cells }: { caption?: string; corner?: string; heads?: string[]; names: string[]; cells: string[][] }) {
   return (
     <div data-glass-skip="" className="sr-only">
       <table>
@@ -786,7 +793,7 @@ const Sheet = memo(function Sheet({ caption, corner, heads, names, cells }: { ca
 })
 
 /** Writes a value: your way, or by the language, with the digits it needs where it is tiny and as a power of ten where it is huge. */
-function useNumbers(format: Words['format'], locale: string) {
+export function useNumbers(format: Words['format'], locale: string) {
   const given = typeof format === 'function' ? format : JSON.stringify(format)
   return useMemo(() => {
     if (typeof given === 'function') return { say: given, options: null }
@@ -808,7 +815,7 @@ function useNumbers(format: Words['format'], locale: string) {
  * until the SVG's own colour or size changes (dom-snapshot.ts), so its colour, which none of the marks
  * wears, turns by a tenth of a per cent; and what makes glass look again at the box it is in is a scroll.
  */
-function pictureAgain(svg: SVGSVGElement | null) {
+export function pictureAgain(svg: SVGSVGElement | null) {
   if (!svg) return
   svg.style.color = svg.style.color ? '' : 'color-mix(in srgb, currentColor 99.9%, transparent)'
   svg.parentElement?.dispatchEvent(new Event('scroll'))
