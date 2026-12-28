@@ -23,6 +23,13 @@ module.exports = async ({ open, ok, settle }) => {
   // (Three pages at a time.)
   const parts = [
     async (p, b, s, n) => {
+      p = await open('wheel-picker/Own', { nogl: true }); b = await p.locator('[data-wheels]').boundingBox()
+      await p.mouse.move(b.x + 12, b.y + b.height / 2); await p.mouse.down(); await p.mouse.move(b.x + 12, b.y + b.height / 2 - 42, { steps: 8 }); await settle(p, 90); await p.mouse.up(); await settle(p, 900)
+      ok('wider than its words: it turns wherever the band is touched', all(await now(p), 'Small'), JSON.stringify(await now(p))); await p.done()
+      p = await open('wheel-picker/Three', { nogl: true }); s = await p.evaluate(() => [...document.querySelectorAll('[data-wheel-window] > span')].filter((r) => r.textContent && +r.style.opacity).some((r) => r.scrollWidth > r.clientWidth)); ok('three with little room: the units give way, not the numbers', !s && await p.evaluate(() => document.querySelector('[data-wheels]').offsetWidth <= 264)); await p.done()
+      p = await open('wheel-picker/Stretched', { nogl: true }); ok('in a column it is as wide as its words', (await p.locator('[data-wheels]').boundingBox()).width < 200); await p.done()
+    },
+    async (p, b, s, n) => {
       p = await open('wheel-picker/Basic', { nogl: true })
       await settle(p, 1500)
       ok('starts at its value', all(await now(p), 'Medium'), JSON.stringify(await now(p)))
@@ -195,4 +202,7 @@ module.exports = async ({ open, ok, settle }) => {
     },
   ]
   await Promise.all([0, 1, 2].map(async () => { for (let part; (part = parts.shift()); ) await part() }))
+  // With glass, so slow to draw: alone, after the rest
+  let p, s
+  for (const theme of ['light', 'dark']) { p = await open('wheel-picker/Wrong', { theme }); await p.getByText('Save').click(); await settle(p, 900); s = await p.evaluate(() => [getComputedStyle(document.querySelector('[data-wheel-window]')).color, document.querySelector('[data-glass-tone]')?.dataset.glassTone]); ok(`wrong on a ${theme} panel: red`, s[0] === (theme === 'light' ? 'rgb(255, 59, 48)' : 'rgb(255, 69, 58)') && s[1] === theme, JSON.stringify(s)); await p.done() }
 }

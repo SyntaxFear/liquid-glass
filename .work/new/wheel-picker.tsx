@@ -2,6 +2,7 @@ import { useState } from 'react'
 
 import { GlassDialog, GlassDialogContent, GlassDialogTitle } from '@/components/liquid-glass/glass-dialog'
 import { GlassField, GlassFieldError, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
+import { GlassPanel } from '@/components/liquid-glass/glass-panel'
 import { GlassWheel, GlassWheelPicker } from '@/components/liquid-glass/glass-wheel-picker'
 
 const w = (typeof window === 'undefined' ? {} : window) as any
@@ -106,3 +107,20 @@ export const InDialog = () => (
     </GlassDialogContent>
   </GlassDialog>
 )
+/** Wrong on a panel, light or dark; three wheels with little room; and in a column, which would stretch it. */
+export const Wrong = () => (
+  <form onSubmit={(e) => e.preventDefault()}>
+    <GlassPanel className="w-72 p-5">
+      <GlassField name="size"><GlassFieldLabel>Size</GlassFieldLabel><GlassWheelPicker options={sizes} defaultValue={null} required intro={false} className="w-full" /><GlassFieldError match="valueMissing">Choose a size.</GlassFieldError></GlassField>
+      <button>Save</button>
+    </GlassPanel>
+  </form>
+)
+export const Three = () => (
+  <div className="w-66">
+    <GlassWheelPicker aria-label="Time" intro={false}>
+      {['hours', 'minutes', 'seconds'].map((unit) => <GlassWheel key={unit} aria-label={unit} unit={unit} options={numbers(60)} defaultValue={11} />)}
+    </GlassWheelPicker>
+  </div>
+)
+export const Stretched = () => <div className="flex w-96 flex-col"><GlassWheelPicker aria-label="Size" intro={false} options={sizes} /></div>
