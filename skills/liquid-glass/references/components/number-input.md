@@ -131,6 +131,7 @@ export default function Demo() {
 | `wheel` | `boolean` | `true` | The wheel steps it, only while the field has the focus. |
 | `layout` | `'split' \| 'stacked'` | `'split'` | Minus and plus at the two ends, or two chevrons at the end. |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | 32, 40 or 48 px tall, as Input. |
+| `variant` | `'glass' \| 'soft'` | `'glass'` | `soft` is a quiet fill with no glass of its own, for inside something that is glass or a panel already. |
 | `decrementLabel` | `string` | `'Decrease'` | The minus's accessible name. Write it in the page's language. |
 | `incrementLabel` | `string` | `'Increase'` | The plus's accessible name. |
 | `name / form` | `string` | — | Submits the number as it is, `1234.5`, never as it is written. |

@@ -66,7 +66,7 @@ export type GlassColorFormat = 'hex' | 'rgb' | 'hsl'
 /** A colour of yours: any CSS colour, and its name for a screen reader (by default a few English words that describe it). */
 export type GlassColorSwatch = string | { value: string; label: string }
 
-type Shared = {
+export type Shared = {
   /** The colour, in any CSS form, when it is yours to keep. */
   value?: string
   /** The colour at first, when the picker keeps it itself, and the one a form's reset goes back to. Default `#0088ff`. */
@@ -151,7 +151,7 @@ function write(color: Color, format: GlassColorFormat) {
 const read = (text: string, format: GlassColorFormat) => parseColor(text) ?? parseColor(`#${text.trim()}`) ?? parseColor(`${format === 'hsl' ? 'hsl' : 'rgb'}(${text})`)
 
 // gradient-ok: the area and the tracks are the colours one chooses from, and the squares under a clear colour are how it is seen to be clear.
-const SQUARES = 'repeating-conic-gradient(#8e8e93 0 25%, #fff 0 50%) 50% / 8px 8px'
+export const SQUARES = 'repeating-conic-gradient(#8e8e93 0 25%, #fff 0 50%) 50% / 8px 8px'
 const flat = (color: string) => `linear-gradient(${color}, ${color}), ${SQUARES}`
 
 /** A disc of a colour. The hairline keeps a white one in sight. */
@@ -167,10 +167,10 @@ function Disc({ color, className }: { color: string; className: string }) {
  * is always on the colour it says and the drop at rest never leaves the well; `room` is the canvas around the
  * well, for a held drop and its shadow.
  */
-const DROP = { rest: 26, held: 44, zoom: 1.2, end: 13, room: 30 }
+export const DROP = { rest: 26, held: 44, zoom: 1.2, end: 13, room: 30 }
 /** The slider's lens is 120 units tall, and this drop is that lens. Nothing shades it: it shows a colour somebody is choosing. */
-const UNITS = 120
-const OPTICS = { ...sliderOptics, topReflection: 0, innerShading: 0.04, blurCenter: 0 }
+export const UNITS = 120
+export const OPTICS = { ...sliderOptics, topReflection: 0, innerShading: 0.04, blurCenter: 0 }
 /** How fast it follows the pointer: RangeSlider's. */
 const FOLLOW = 30
 
@@ -409,7 +409,7 @@ const TURN = ['[--glass-i:0] in-data-[side=top]:[--glass-i:3]', '[--glass-i:1] i
 
 type MixerProps = Required<Pick<Shared, 'alpha' | 'format' | 'areaLabel' | 'hueLabel' | 'alphaLabel' | 'valueLabel' | 'formatLabel' | 'pickLabel' | 'swatchesLabel'>> & Pick<Shared, 'swatches'> & { state: ColorPickerState; onTake: (color: Color) => void }
 
-function Mixer({ state, onTake, alpha, format, swatches, areaLabel, hueLabel, alphaLabel, valueLabel, formatLabel, pickLabel, swatchesLabel, className = '' }: MixerProps & { className?: string }) {
+export function Mixer({ state, onTake, alpha, format, swatches, areaLabel, hueLabel, alphaLabel, valueLabel, formatLabel, pickLabel, swatchesLabel, className = '' }: MixerProps & { className?: string }) {
   const pipette = usePipette()
   const locked = state.disabled || state.readOnly
   // (The drops stand where UI SDK has them, which knows more than the value does: the hue of a grey. A parent that refuses the change has its own colour shown.)
@@ -461,7 +461,7 @@ function Mixer({ state, onTake, alpha, format, swatches, areaLabel, hueLabel, al
 }
 
 /** What the button and the pane have in common: the value, and what UI SDK's root is given. */
-function useMixer({ value: given, defaultValue, onValueChange, onValueCommit, alpha = true, swatches, format = 'hex', disabled, readOnly, name, form, areaLabel = 'Saturation and brightness', hueLabel = 'Hue', alphaLabel = 'Opacity', valueLabel = 'Color', formatLabel = 'Format', pickLabel = 'Pick from the screen', swatchesLabel = 'Swatches', ...rest }: Shared) {
+export function useMixer({ value: given, defaultValue, onValueChange, onValueCommit, alpha = true, swatches, format = 'hex', disabled, readOnly, name, form, areaLabel = 'Saturation and brightness', hueLabel = 'Hue', alphaLabel = 'Opacity', valueLabel = 'Color', formatLabel = 'Format', pickLabel = 'Pick from the screen', swatchesLabel = 'Swatches', ...rest }: Shared) {
   const [controller] = useState(createColorPickerController)
   const [own, setOwn] = useValue(given, hexOf(defaultValue, alpha), onValueChange)
   const value = hexOf(own, alpha)

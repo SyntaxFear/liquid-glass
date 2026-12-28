@@ -201,6 +201,58 @@ One need, one component. They never overlap.
 | Spotlight Card | a few feature cards with one light under the pointer | `GlassSpotlightCard` in a `GlassSpotlightGroup` | `spotlight-card` |
 | Bento Grid | a few different things, the main one larger | `GlassBentoGrid`, `GlassBentoTile` | `bento-grid` |
 | Masonry Grid | things of one width and any height | `GlassMasonryGrid` | `masonry-grid` |
+| Go round | What time it is, on a face with hands | `GlassAnalogClock` | `analog-clock` |
+| Visit | from one app of a suite to another | `GlassAppSwitcher` | `app-switcher` |
+| Charge | how much charge a device has left | `GlassBattery` | `battery` |
+| Line up | pages or files people open and close as they work | `GlassBrowserTabs` | `browser-tabs` |
+| Talk | The buttons of a voice or video call | `GlassCallControls` | `call-controls` |
+| Celebrate | something rare that went well | `GlassConfetti` | `confetti` |
+| Tune | several levels read together, as bass to treble | `GlassEqualizer` | `equalizer` |
+| Fall | What time it is, in large digits that fall over | `GlassFlipClock` | `flip-clock` |
+| Blend | a gradient made by hand, as CSS | `GlassGradientPicker`, `GlassGradientPanel` | `gradient-picker` |
+| Steer | a push in any direction for as long as it is held | `GlassJoystick` | `joystick` |
+| Unlock | A page put away behind the time, slid open again (a look, no protection) | `GlassLockScreen` | `lock-screen` |
+| Queue | Songs or recordings one after another | `GlassPlaylist` | `playlist` |
+| Sell | a thing for sale, with its price and Add to cart | `GlassProductCard` | `product-card` |
+| Glance | Looking at a file of any kind without opening it | `GlassQuickLook` | `quick-look` |
+| Channel | where amounts come from and go to | `GlassSankeyChart` | `sankey-chart` |
+| Reserve | seats on a plan of a hall, a train or a plane | `GlassSeatPicker` | `seat-picker` |
+| Hand on | Sharing a page, a file or a picture with people and apps | `GlassShareSheet` | `share-sheet` |
+| Check out | what is bought, how many, and the total | `GlassShoppingCart` | `shopping-cart` |
+| Store | what takes the room there is, and how much is left | `GlassStorageMeter` | `storage-meter` |
+| Allocate | Take a good number from many, and see what was taken by itself | `GlassTransferList` | `transfer-list` |
+| Nest | Rows that hold rows, with figures in columns | `GlassTreeTable` | `tree-table` |
+| Skim | A list of thousands, or one that goes on | `GlassVirtualList` | `virtual-list` |
+| Switch | from one workspace, team or project to another | `GlassWorkspaceSwitcher` | `workspace-switcher` |
+| Place | two values set in one move | `GlassXYPad` | `xy-pad` |
+| Redeem | a discount, its code and its last day | `GlassCoupon` | `coupon` |
+| Route | steps with questions, and the ways between them | `GlassFlowDiagram` | `flow-diagram` |
+| Sing along | Words that follow a song, a talk or a film | `GlassLyrics` | `lyrics` |
+| Report | who leads whom | `GlassOrgChart` | `org-chart` |
+| Print | what was paid, thing by thing | `GlassReceipt` | `receipt` |
+| Pinpoint | Points on a picture that say more when pressed | `GlassHotspot` | `hotspot` |
+| Descend | One choice that lies in lists in lists: a place, a category, a folder | `GlassCascader` | `cascader` |
+| Forecast | the weather of one place | `GlassWeatherCard` | `weather-card` |
+| Fan out | a few actions by direction, on a canvas or a map | `GlassRadialMenu` | `radial-menu` |
+| Admit | a ticket with the code for the door | `GlassTicket` | `ticket` |
+| Price | plans side by side with their prices | `GlassPricingTable` | `pricing-table` |
+| Inspect | Raw data to look through: a server's answer, a log | `GlassJsonViewer` | `json-viewer` |
+| Consent | Asks once what may be kept, and remembers | `GlassCookieConsent` + `useCookieConsent` | `cookie-consent` |
+| Dim | between light, dark and the system's theme | `GlassThemeSwitcher` | `theme-switcher` |
+| Flick | Pictures of people that go on by themselves | `GlassStoryViewer` | `story-viewer` |
+| Schedule | tasks on their days, and what waits for what | `GlassGanttChart` | `gantt-chart` |
+| Draw | A sketch, or marks on a picture | `GlassDrawingCanvas` | `drawing-canvas` |
+| Code | A setting, a query or a style, written in the page | `GlassCodeEditor` | `code-editor` |
+| Capture | A code that is printed on something | `GlassBarcodeScanner` | `barcode-scanner` |
+| Vouch | words of a customer | `GlassTestimonial` | `testimonial` |
+| Vote | one question to many people | `GlassPoll` | `poll` |
+| Echo | which words are said most | `GlassWordCloud` | `word-cloud` |
+| Locate | A postal address whose fields follow the country, with suggestions under the street | `GlassAddressInput` | `address-input` |
+| Discuss | Comments with answers to each other, written, liked, changed and deleted in place | `GlassCommentThread` | `comment-thread` |
+| Recap | Who did what, by day, with many doing the same told once | `GlassActivityFeed` | `activity-feed` |
+| Outrun | Names ranked by their scores, moving past each other | `GlassLeaderboard` | `leaderboard` |
+| Magnify | a part of a picture, larger, under a lens | `GlassMagnifier` | `magnifier` |
+| Rotate | a thing from every side, from photos all round | `GlassViewer360` | `viewer-360` |
 
 ### When two come close
 

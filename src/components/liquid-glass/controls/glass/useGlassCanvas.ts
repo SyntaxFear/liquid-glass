@@ -40,9 +40,11 @@ export function useGlassCanvas(spec: GlassViewSpec) {
     // The renderer loads lazily: it is the control's own chunk, fetched when one is on the page.
     import('./runtime')
       .then(({ getGlassRuntime }) => getGlassRuntime())
-      .then((runtime) => runtime.createView(canvas, () => specRef.current, (gone) => !disposed && setFailed(gone)))
+      // (Gone by now: no view is made. StrictMode comes twice with the same canvas, and the first of the two may
+      // get here last: to make its view would wipe what the second has drawn.)
+      .then((runtime) => (disposed ? null : runtime.createView(canvas, () => specRef.current, (gone) => !disposed && setFailed(gone))))
       .then((view) => {
-        if (disposed) view.dispose()
+        if (disposed) view?.dispose()
         else handle.current = view
       })
       .catch((error) => {

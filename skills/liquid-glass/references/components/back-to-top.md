@@ -62,10 +62,10 @@ export default function Demo() {
 npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/back-to-top.json
 ```
 
-The code on this page also uses Dropdown Menu:
+The code on this page also uses Seat Picker:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/dropdown-menu.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/seat-picker.json
 ```
 
 > It is Button inside, which is built on UI SDK, so it needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.

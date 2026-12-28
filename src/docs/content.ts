@@ -123,6 +123,7 @@ const ITEMS: RegistryItem[] = [
   },
   { name: 'sign-in-buttons', title: 'GlassSignInButtons', description: 'Sign-in Buttons: the ways to sign in, one press at a time, with what went wrong under them.', entries: [liquid('glass-sign-in-buttons.tsx')], dependencies: ['@ui-sdk/core'] },
   { name: 'tabs', title: 'GlassTabs', description: 'Travel: a segmented control whose selection travels as a lens (GlassLens included). Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('glass-tabs.tsx'), liquid('glass-counter.tsx')], dependencies: ['@ui-sdk/core'] },
+  { name: 'browser-tabs', title: 'GlassBrowserTabs', description: 'Line up: the pages or files that are open, in one bar; close them, drag them to another place, open a new one. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('glass-browser-tabs.tsx')], dependencies: ['@ui-sdk/core'] },
   {
     name: 'tab-bar',
     title: 'GlassTabBar',
@@ -152,6 +153,14 @@ const ITEMS: RegistryItem[] = [
     description: 'Hold: a glass card, frosted or clear, that holds your content and adapts to what is behind it, and GlassPanel, the quiet glass a table, a list or a whole part of a page rests on.',
     entries: [liquid('glass-card.tsx'), liquid('glass-panel.tsx')],
   },
+  { name: 'weather-card', title: 'GlassWeatherCard', description: 'Forecast: the weather of one place on a card, how it is now, the hours that follow side by side, and the days with how cold and how warm they get.', entries: [liquid('glass-weather-card.tsx')], dependencies: ['@ui-sdk/core'] },
+  { name: 'testimonial', title: 'GlassTestimonial', description: 'Vouch: what somebody says about it, in the quotation marks of the page\'s language, with their picture, their name and the stars they gave.', entries: [liquid('glass-testimonial.tsx')], dependencies: ['@ui-sdk/core'] },
+  { name: 'product-card', title: 'GlassProductCard', description: 'Sell: a thing that is for sale, with its picture, its price and a button that puts it in the cart and says so.', entries: [liquid('glass-product-card.tsx')], dependencies: ['@ui-sdk/core'] },
+  { name: 'shopping-cart', title: 'GlassShoppingCart', description: 'Check out: what somebody is about to buy, how many of each, and what it comes to; the sums roll and a row that is taken out folds.', entries: [liquid('glass-shopping-cart.tsx')], dependencies: ['@ui-sdk/core'] },
+  { name: 'coupon', title: 'GlassCoupon', description: 'Redeem: something off, with a code that is copied or taken at once and a last day after which it says that it has expired.', entries: [liquid('glass-coupon.tsx')], dependencies: ['@ui-sdk/core'] },
+  { name: 'receipt', title: 'GlassReceipt', description: 'Print: what was paid, thing by thing, with the sums and how; a sheet that slides out of its slot once, torn off below.', entries: [liquid('glass-receipt.tsx')], dependencies: ['@ui-sdk/core'] },
+  { name: 'ticket', title: 'GlassTicket', description: 'Admit: what lets somebody in, its details and a stub with the code that is read at the door; once it is used, nothing is left to scan.', entries: [liquid('glass-ticket.tsx')], dependencies: ['@ui-sdk/core'] },
+  { name: 'pricing-table', title: 'GlassPricingTable', description: 'Price: plans side by side with a price by the month or the year, a button that waits for its answer, and a table that compares them.', entries: [liquid('glass-pricing-table.tsx')], dependencies: ['@ui-sdk/core'] },
   { name: 'flip-card', title: 'GlassFlipCard', description: 'Flip Card: a card with two sides that turns over in its place, by a press, a button or the keys.', entries: [liquid('glass-flip-card.tsx')] },
   { name: 'tilt-card', title: 'GlassTiltCard', description: 'Tilt Card: a card that leans under the pointer, with layers that float above it.', entries: [liquid('glass-tilt-card.tsx')] },
   { name: 'spotlight-card', title: 'GlassSpotlightCard', description: 'Spotlight Card: a card, or a group of them, with a soft light where the pointer is.', entries: [liquid('glass-spotlight-card.tsx')] },
@@ -168,6 +177,7 @@ const ITEMS: RegistryItem[] = [
   // The controls below are drawn by their own renderer (controls/glass), plain WebGL2 like the engine; their behaviour is UI SDK's.
   { name: 'slider', title: 'RangeSlider', description: 'Slide: a range slider whose glass thumb opens into a wide lens while held. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('controls/RangeSlider.tsx')], dependencies: ['@ui-sdk/core'] },
   { name: 'switch', title: 'Switch', description: 'Flip: an on/off switch whose knob swells into a clear lens as it crosses the track. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('controls/Switch.tsx')], dependencies: ['@ui-sdk/core'] },
+  { name: 'theme-switcher', title: 'GlassThemeSwitcher', description: 'Dim: light, dark or as the system has it, as three signs or one button. Turns the page, remembers it, and has the script that keeps a page from flashing. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('glass-theme-switcher.tsx')], dependencies: ['@ui-sdk/core'] },
   { name: 'checkbox', title: 'Checkbox', description: 'Tick: a checkbox under a cap of clear glass. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('controls/Checkbox.tsx')], dependencies: ['@ui-sdk/core'] },
   { name: 'radio-group', title: 'RadioGroup', description: 'Choose: one answer out of a few, each a round well under Checkbox\'s cap of clear glass. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('controls/RadioGroup.tsx')], dependencies: ['@ui-sdk/core'] },
   { name: 'progress', title: 'Progress', description: 'Fill: a progress bar inside a clear glass tube, whose fill springs to each new value; without a value a stretch of colour runs through it. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('controls/Progress.tsx')], dependencies: ['@ui-sdk/core'] },
@@ -237,6 +247,7 @@ const ITEMS: RegistryItem[] = [
     entries: [liquid('glass-textarea.tsx')],
     dependencies: ['@ui-sdk/core'],
   },
+  { name: 'code-editor', title: 'GlassCodeEditor', description: 'Code: a field that colours what is typed, keeps the indent, and marks the lines with something wrong.', entries: [liquid('glass-code-editor.tsx')], dependencies: ['@ui-sdk/core', '@ui-sdk/react'] },
   {
     name: 'dialog',
     title: 'GlassDialog',
@@ -252,6 +263,13 @@ const ITEMS: RegistryItem[] = [
     dependencies: ['@ui-sdk/core'],
   },
   {
+    name: 'share-sheet',
+    title: 'GlassShareSheet',
+    description: 'Hand on: a sheet that shares something, with people and apps in rows one draws sideways, Copy link, and the device\'s own share sheet. Waits for a Promise and says when it failed. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-share-sheet.tsx')],
+    dependencies: ['@ui-sdk/core', '@ui-sdk/react'],
+  },
+  {
     name: 'accordion',
     title: 'GlassAccordion',
     description: 'Expand: a list of glass pills that each expand into a card while the others make room, with up, down and close buttons; or, as tiles, a block that parts to let one open. Needs @ui-sdk/core and @ui-sdk/react.',
@@ -265,6 +283,7 @@ const ITEMS: RegistryItem[] = [
     entries: [liquid('glass-toast.tsx')],
     dependencies: ['@ui-sdk/core'],
   },
+  { name: 'confetti', title: 'GlassConfetti', description: 'Celebrate: a handful of bright paper thrown out of whatever went well, over everything and in nobody\'s way.', entries: [liquid('glass-confetti.tsx')] },
   { name: 'notification-center', title: 'GlassNotificationCenter', description: 'Remember: what toasts said, kept in groups that fold, on the page or behind a bell with a count of what is unread. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('glass-notification-center.tsx')], dependencies: ['@ui-sdk/core'] },
   {
     name: 'date-reel',
@@ -401,6 +420,13 @@ const ITEMS: RegistryItem[] = [
     entries: [liquid('glass-banner.tsx')],
   },
   {
+    name: 'cookie-consent',
+    title: 'GlassCookieConsent',
+    description: 'Consent: asks once what may be kept in the browser and remembers the answer. Yes and no of the same weight, a switch for each category, and a hook that tells what was allowed. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-cookie-consent.tsx')],
+    dependencies: ['@ui-sdk/core', '@ui-sdk/react'],
+  },
+  {
     name: 'empty-state',
     title: 'GlassEmptyState',
     description: 'Invite: nothing here yet and what to do about it, with a mark on a disc of frosted glass that floats, a few words and a button; a plain one for tables and lists. Needs @ui-sdk/core and @ui-sdk/react.',
@@ -436,6 +462,20 @@ const ITEMS: RegistryItem[] = [
     description: 'List: a list of choices that is always in view, one or several, whose flat highlight slides to the row you choose; on a glass panel, or a pane that floats over a map (GlassCard included). Needs @ui-sdk/core and @ui-sdk/react.',
     entries: [liquid('glass-listbox.tsx')],
     dependencies: ['@ui-sdk/core'],
+  },
+  {
+    name: 'transfer-list',
+    title: 'GlassTransferList',
+    description: 'Allocate: two lists side by side, what there is and what has been taken from it, with arrows between them, a filter over each and one form entry for each that was taken. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-transfer-list.tsx')],
+    dependencies: ['@ui-sdk/core', '@ui-sdk/react'],
+  },
+  {
+    name: 'cascader',
+    title: 'GlassCascader',
+    description: 'Descend: one choice out of lists in lists, a country, its region, its city, each list beside the last, with a search, lists that are fetched and one form entry for each step. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-cascader.tsx')],
+    dependencies: ['@ui-sdk/core', '@ui-sdk/react'],
   },
   {
     name: 'wheel-picker',
@@ -493,12 +533,21 @@ const ITEMS: RegistryItem[] = [
     dependencies: ['@ui-sdk/core'],
   },
   {
+    name: 'tree-table',
+    title: 'GlassTreeTable',
+    description: 'Nest: a table whose rows hold rows, with their figures in columns, boxes that stand for all that is in a row, and rows fetched as one opens, on one pane of glass.',
+    entries: [liquid('glass-tree-table.tsx')],
+    dependencies: [],
+  },
+  {
     name: 'color-picker',
     title: 'GlassColorPicker',
     description: 'Mix: a colour chosen by hand, in a pane that swells out of a button (GlassColorPicker) or stands in the page (GlassColorPanel): an area, a hue and an opacity track with drops of clear glass for thumbs, a field in hex, rgb or hsl, the browser\'s pipette and swatches of your own. Needs @ui-sdk/core and @ui-sdk/react.',
     entries: [liquid('glass-color-picker.tsx')],
     dependencies: ['@ui-sdk/core'],
   },
+  { name: 'gradient-picker', title: 'GlassGradientPicker', description: 'Blend: a gradient put together by hand in a pane that swells out of its button, with the colours on a bar and Color Picker\'s mixer for each.', entries: [liquid('glass-gradient-picker.tsx')], dependencies: ['@ui-sdk/core'] },
+  { name: 'seat-picker', title: 'GlassSeatPicker', description: 'Reserve: the seats of a hall, a train or a plane on a plan, to press the ones you want.', entries: [liquid('glass-seat-picker.tsx')], dependencies: ['@ui-sdk/core'] },
   {
     name: 'font-picker',
     title: 'GlassFontPicker',
@@ -513,6 +562,7 @@ const ITEMS: RegistryItem[] = [
     entries: [liquid('glass-rating.tsx')],
     dependencies: ['@ui-sdk/core'],
   },
+  { name: 'poll', title: 'GlassPoll', description: 'Vote: one question to many people, where each answer fills up to its share of the votes.', entries: [liquid('glass-poll.tsx')], dependencies: ['@ui-sdk/core'] },
   {
     name: 'tree-view',
     title: 'GlassTreeView',
@@ -527,6 +577,7 @@ const ITEMS: RegistryItem[] = [
     entries: [liquid('glass-file-upload.tsx')],
     dependencies: ['@ui-sdk/core'],
   },
+  { name: 'barcode-scanner', title: 'GlassBarcodeScanner', description: 'Capture: a camera that reads QR codes and barcodes, with a field to type them.', entries: [liquid('glass-barcode-scanner.tsx')], dependencies: ['@ui-sdk/core', '@ui-sdk/react'] },
   {
     name: 'image-cropper',
     title: 'GlassImageCropper',
@@ -541,6 +592,11 @@ const ITEMS: RegistryItem[] = [
     entries: [liquid('glass-chart.tsx')],
     dependencies: ['@ui-sdk/core'],
   },
+  { name: 'sankey-chart', title: 'GlassSankeyChart', description: 'Channel: where an amount comes from and where it goes, as bands as wide as what flows in them, read with a pane of clear glass. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('glass-sankey-chart.tsx')], dependencies: ['@ui-sdk/core'] },
+  { name: 'flow-diagram', title: 'GlassFlowDiagram', description: 'Route: steps, the ways between them and the questions where they part, in a drawing that places itself, read with a pane of clear glass. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('glass-flow-diagram.tsx')], dependencies: ['@ui-sdk/core'] },
+  { name: 'org-chart', title: 'GlassOrgChart', description: 'Report: people on small plates, each under the one they report to, with teams that fold in. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('glass-org-chart.tsx')], dependencies: ['@ui-sdk/core'] },
+  { name: 'gantt-chart', title: 'GlassGanttChart', description: 'Schedule: tasks as bars on their days, with what waits for them, to be read and moved. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('glass-gantt-chart.tsx')], dependencies: ['@ui-sdk/core'] },
+  { name: 'word-cloud', title: 'GlassWordCloud', description: 'Echo: words, each as large as it is often said, read with clear glass. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('glass-word-cloud.tsx')], dependencies: ['@ui-sdk/core'] },
   { name: 'treemap', title: 'GlassTreemap', description: 'Pack: the parts of a whole as tiles, each as large as it counts, in groups with a colour each, read with the glass of GlassChart. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('glass-treemap.tsx')], dependencies: ['@ui-sdk/core'] },
   { name: 'scatter-plot', title: 'GlassScatterPlot', description: 'Relate: two numbers of many things, a point each, with a colour and a shape for each group, on the scales of GlassChart and read with its round lens. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('glass-scatter-plot.tsx')], dependencies: ['@ui-sdk/core'] },
   { name: 'radar-chart', title: 'GlassRadarChart', description: 'Weigh: several measures of one thing as a shape around a middle, or a few shapes to compare, read with a clear lens that goes along the outline. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('glass-radar-chart.tsx')], dependencies: ['@ui-sdk/core'] },
@@ -622,6 +678,7 @@ const ITEMS: RegistryItem[] = [
     entries: [liquid('glass-floating-action-button.tsx')],
     dependencies: ['@ui-sdk/core'],
   },
+  { name: 'radial-menu', title: 'GlassRadialMenu', description: 'Fan out: a round button whose actions bud off it on all sides, chosen with a press or by pulling towards one. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('glass-radial-menu.tsx')], dependencies: ['@ui-sdk/core'] },
   {
     name: 'back-to-top',
     title: 'GlassBackToTop',
@@ -677,6 +734,13 @@ const ITEMS: RegistryItem[] = [
     description: 'Call: a telephone number from any country in Input\'s glass: a button with the flag and the code opens a list to search in, the number is grouped as it is written there, a pasted +… brings its country, and the form gets +995555123456. It checks the length, not whether the number exists (GlassFieldList, GlassInputGroup and a table of countries included). Needs @ui-sdk/core and @ui-sdk/react.',
     entries: [liquid('glass-phone-input.tsx')],
     dependencies: ['@ui-sdk/core'],
+  },
+  {
+    name: 'address-input',
+    title: 'GlassAddressInput',
+    description: 'Locate: a postal address in the fields, the order and the words its country has. The street finds whole addresses as it is typed (yours: it asks no service), and one that is chosen fills in the rest. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-address-input.tsx')],
+    dependencies: ['@ui-sdk/core', '@ui-sdk/react'],
   },
   {
     name: 'masked-input',
@@ -745,6 +809,8 @@ const ITEMS: RegistryItem[] = [
     entries: [liquid('glass-knob.tsx')],
     dependencies: ['@ui-sdk/core'],
   },
+  { name: 'joystick', title: 'GlassJoystick', description: 'Steer: a stick that is pushed in any direction and springs back when it is let go, clear glass while it is held, with a ring that takes colour on the side it leans to.', entries: [liquid('glass-joystick.tsx')], dependencies: ['@ui-sdk/core'] },
+  { name: 'xy-pad', title: 'GlassXYPad', description: 'Place: a field that sets two values in one move, one across and one up, with a drop that turns to clear glass while it is held.', entries: [liquid('glass-xy-pad.tsx')], dependencies: ['@ui-sdk/core'] },
   {
     name: 'filters',
     title: 'GlassFilters',
@@ -766,12 +832,20 @@ const ITEMS: RegistryItem[] = [
     entries: [liquid('glass-signature-pad.tsx')],
     dependencies: ['@ui-sdk/core'],
   },
+  { name: 'drawing-canvas', title: 'GlassDrawingCanvas', description: 'Draw: a sheet with a pen, a marker and a rubber, also over a picture of yours.', entries: [liquid('glass-drawing-canvas.tsx')], dependencies: ['@ui-sdk/core', '@ui-sdk/react'] },
   {
     name: 'hover-card',
     title: 'GlassHoverCard',
     description: 'Peek: a card of glass that grows out of a link the pointer rests on, stays while the pointer is on it, and travels to the next link instead of opening again. Needs @ui-sdk/core and @ui-sdk/react.',
     entries: [liquid('glass-hover-card.tsx')],
     dependencies: ['@ui-sdk/core'],
+  },
+  {
+    name: 'hotspot',
+    title: 'GlassHotspot',
+    description: 'Pinpoint: points on a picture that say more. A small button of glass on each thing, a card beside it when it is pressed, placed in per cent. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-hotspot.tsx')],
+    dependencies: ['@ui-sdk/core', '@ui-sdk/react'],
   },
   {
     name: 'popconfirm',
@@ -795,6 +869,20 @@ const ITEMS: RegistryItem[] = [
     dependencies: ['@ui-sdk/core'],
   },
   {
+    name: 'lock-screen',
+    title: 'GlassLockScreen',
+    description: 'Unlock: a page put away behind the time and the date until somebody slides it open, with a code if you ask for one. A look and a gesture, no protection by itself. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-lock-screen.tsx')],
+    dependencies: ['@ui-sdk/core', '@ui-sdk/react'],
+  },
+  {
+    name: 'quick-look',
+    title: 'GlassQuickLook',
+    description: 'Glance: a look at a file without opening it. Pictures, video, sound, PDF, text and code on a pane over the page, with the arrow keys to the next one. Takes Files of the browser\'s as they are. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-quick-look.tsx')],
+    dependencies: ['@ui-sdk/core', '@ui-sdk/react'],
+  },
+  {
     name: 'floating-window',
     title: 'GlassFloatingWindow',
     description: 'Hover: a small window that stays over the page while it is in use; dragged by its title bar and thrown, to the nearest corner with snap, sized by its edges, folded into a pill, the one in use in front, its place remembered; on a phone it stands at the foot. Needs @ui-sdk/core and @ui-sdk/react.',
@@ -808,6 +896,8 @@ const ITEMS: RegistryItem[] = [
     entries: [liquid('glass-compare-slider.tsx')],
     dependencies: ['@ui-sdk/core'],
   },
+  { name: 'viewer-360', title: 'GlassViewer360', description: 'Rotate: a thing seen from every side, from photos taken all round it, turned by hand, by its ring or by itself.', entries: [liquid('glass-viewer-360.tsx')], dependencies: ['@ui-sdk/core'] },
+  { name: 'magnifier', title: 'GlassMagnifier', description: 'Magnify: a round lens of clear glass over a picture or small print, that shows what is under it larger.', entries: [liquid('glass-magnifier.tsx')] },
   {
     name: 'navbar',
     title: 'GlassNavbar',
@@ -838,6 +928,8 @@ const ITEMS: RegistryItem[] = [
     entries: [liquid('glass-navigation-menu.tsx')],
     dependencies: ['@ui-sdk/core'],
   },
+  { name: 'app-switcher', title: 'GlassAppSwitcher', description: 'Visit: a button of nine dots that opens into a grid of your apps, the open one marked. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('glass-app-switcher.tsx')], dependencies: ['@ui-sdk/core'] },
+  { name: 'workspace-switcher', title: 'GlassWorkspaceSwitcher', description: 'Switch: a button that says which workspace is open and grows into the list of all of them, with a turning mark while the next one loads. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('glass-workspace-switcher.tsx')], dependencies: ['@ui-sdk/core'] },
   {
     name: 'toolbar',
     title: 'GlassToolbar',
@@ -867,6 +959,8 @@ const ITEMS: RegistryItem[] = [
     entries: [liquid('glass-progress-circle.tsx')],
     dependencies: ['@ui-sdk/core'],
   },
+  { name: 'battery', title: 'GlassBattery', description: 'Charge: how much is left, as a battery that fills in a tube of clear glass, red when it is low and with a bolt while it charges.', entries: [liquid('glass-battery.tsx')], dependencies: ['@ui-sdk/core'] },
+  { name: 'storage-meter', title: 'GlassStorageMeter', description: 'Store: what a disk is full of, one bar in a tube of clear glass with a piece for each thing on it, their names and sizes, and the room that is left.', entries: [liquid('glass-storage-meter.tsx')], dependencies: ['@ui-sdk/core'] },
   {
     name: 'top-loading-bar',
     title: 'GlassTopLoadingBar',
@@ -885,6 +979,13 @@ const ITEMS: RegistryItem[] = [
     description: 'Measure: one figure that matters, with its digits rolling to a new value, an arrow and a tone for its change (fewer can be good), a note, an icon and a sparkline; and a group of them, one to four across by the room it has, plain or on one glass card. Needs @ui-sdk/core and @ui-sdk/react.',
     entries: [liquid('glass-stat.tsx')],
     dependencies: ['@ui-sdk/core'],
+  },
+  {
+    name: 'leaderboard',
+    title: 'GlassLeaderboard',
+    description: 'Outrun: names in the order of their scores, which it puts them in itself, the first three on steps if you like. A new score rolls in and whoever is ahead moves past the others. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-leaderboard.tsx')],
+    dependencies: ['@ui-sdk/core', '@ui-sdk/react'],
   },
   { name: 'gauge', title: 'GlassGauge', description: 'Gauge: a reading on a scale, three quarters of a ring that fill in a tube of clear glass, with zones, a target and the value in the middle.', entries: [liquid('glass-gauge.tsx')], dependencies: ['@ui-sdk/core'] },
   {
@@ -907,6 +1008,20 @@ const ITEMS: RegistryItem[] = [
     description: 'Tell: what time it is in several places at once, with the day there and how far each is from here, now or at a moment of yours, on rows whose digits roll. Needs @ui-sdk/core and @ui-sdk/react.',
     entries: [liquid('glass-world-clock.tsx')],
     dependencies: ['@ui-sdk/core', '@ui-sdk/react'],
+  },
+  {
+    name: 'analog-clock',
+    title: 'GlassAnalogClock',
+    description: 'Go round: what time it is on a glass face with hands, here or in any time zone, now or at a moment of yours; the second hand ticks and every hand takes the shorter way. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-analog-clock.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
+  {
+    name: 'flip-clock',
+    title: 'GlassFlipClock',
+    description: 'Fall: what time it is in large digits on plates whose upper half falls over and brings the new number down, here or in any time zone, now or at a moment of yours. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-flip-clock.tsx')],
+    dependencies: ['@ui-sdk/core'],
   },
   {
     name: 'collapsible',
@@ -944,11 +1059,32 @@ const ITEMS: RegistryItem[] = [
     dependencies: ['@ui-sdk/core'],
   },
   {
+    name: 'virtual-list',
+    title: 'GlassVirtualList',
+    description: 'Skim: a list of thousands of which only the rows in sight are in the page, each as high as it is, with more loaded as the end comes near, on one pane of glass. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-virtual-list.tsx')],
+    dependencies: ['@ui-sdk/core', '@ui-sdk/react'],
+  },
+  {
     name: 'timeline',
     title: 'GlassTimeline',
     description: 'Recount: events in order along a hairline with dots, icons or avatars, their times in words that keep up, a line drawn to the active one as it comes into view; down a column, on both sides of it, in a row that scrolls, or by day; a button that loads more. Needs @ui-sdk/core and @ui-sdk/react.',
     entries: [liquid('glass-timeline.tsx')],
     dependencies: ['@ui-sdk/core'],
+  },
+  {
+    name: 'activity-feed',
+    title: 'GlassActivityFeed',
+    description: 'Recap: who did what, newest first, under the days it was on. The same thing done by many is told once, with the others behind a number, and what arrives can wait behind a button. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-activity-feed.tsx')],
+    dependencies: ['@ui-sdk/core', '@ui-sdk/react'],
+  },
+  {
+    name: 'comment-thread',
+    title: 'GlassCommentThread',
+    description: 'Discuss: comments and the answers to them, each on a line from the one it answers, with the fields to write, answer and change, likes, folding and a menu. The comments stay yours. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-comment-thread.tsx')],
+    dependencies: ['@ui-sdk/core', '@ui-sdk/react'],
   },
   {
     name: 'description-list',
@@ -969,6 +1105,13 @@ const ITEMS: RegistryItem[] = [
     description: 'Quote: code on a glass panel, coloured by a small reader of the kit\'s own (ts, tsx, js, json, css, html, bash, diff) or by yours, with a title or tabs, line numbers, marked lines, changes, commands whose prompt is not copied, a fold, a button that copies, and GlassInlineCode (GlassTabs and GlassCopyButton included). Needs @ui-sdk/core and @ui-sdk/react.',
     entries: [liquid('glass-code-block.tsx')],
     dependencies: ['@ui-sdk/core'],
+  },
+  {
+    name: 'json-viewer',
+    title: 'GlassJsonViewer',
+    description: 'Inspect: data as rows that open, each with its own copy button, a search through names and values, and a hundred thousand rows as quick as ten, on one pane of glass.',
+    entries: [liquid('glass-json-viewer.tsx')],
+    dependencies: [],
   },
   {
     name: 'event-calendar',
@@ -999,6 +1142,13 @@ const ITEMS: RegistryItem[] = [
     dependencies: ['@ui-sdk/core'],
   },
   {
+    name: 'story-viewer',
+    title: 'GlassStoryViewer',
+    description: 'Flick: stories. A row of avatars with a ring of what is new, and a viewer over the whole screen: pictures and films one after another, with lines for the time, taps, a hold, sweeps, replies and keys. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-story-viewer.tsx')],
+    dependencies: ['@ui-sdk/core', '@ui-sdk/react'],
+  },
+  {
     name: 'audio-player',
     title: 'GlassAudioPlayer',
     description: 'Listen: a voice note or a song, with a button and the sound drawn as bars, read from the file or given; a drop moves along them and swells into a lens while it is dragged. One row or a card with a cover; one is heard at a time. Needs @ui-sdk/core and @ui-sdk/react.',
@@ -1006,11 +1156,33 @@ const ITEMS: RegistryItem[] = [
     dependencies: ['@ui-sdk/core'],
   },
   {
+    name: 'playlist',
+    title: 'GlassPlaylist',
+    description: 'Queue: songs one after another, with the player of the one that is on and the list of them all, shuffle, repeat and what can be done with a song. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-playlist.tsx')],
+    dependencies: ['@ui-sdk/core', '@ui-sdk/react'],
+  },
+  {
+    name: 'lyrics',
+    title: 'GlassLyrics',
+    description: 'Sing along: the words of a song or a talk, line by line with the music. The line that is heard is lit and stays in sight, and a press goes there. Reads .lrc files. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-lyrics.tsx')],
+    dependencies: ['@ui-sdk/core', '@ui-sdk/react'],
+  },
+  { name: 'equalizer', title: 'GlassEqualizer', description: 'Tune: one upright slider for each band of a sound, with the curve they make and a drop that turns to clear glass while it is held.', entries: [liquid('glass-equalizer.tsx')], dependencies: ['@ui-sdk/core'] },
+  {
     name: 'voice-input',
     title: 'GlassVoiceInput',
     description: 'Speak: a round glass button that swells into a pill while it records, with a live level, the time, a cross and send; pressed, or held and slid away to cancel. Gives a Blob and, where the browser hears them, the words. Needs @ui-sdk/core and @ui-sdk/react.',
     entries: [liquid('glass-voice-input.tsx')],
     dependencies: ['@ui-sdk/core'],
+  },
+  {
+    name: 'call-controls',
+    title: 'GlassCallControls',
+    description: 'Talk: the buttons of a video or voice call as round discs of glass, with microphone, camera, screen, hand, answer, decline and leave, a ring for the voice and the time of the call. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-call-controls.tsx')],
+    dependencies: ['@ui-sdk/core', '@ui-sdk/react'],
   },
   {
     name: 'message',
@@ -2071,6 +2243,87 @@ const [view, setView] = useState('week')
     ],
   },
   {
+    slug: 'browser-tabs',
+    group: 'components',
+    title: 'Browser Tabs',
+    name: 'GlassBrowserTabs',
+    description: 'The pages or files that are open, side by side in one bar. Each can be closed or dragged to another place, and a new one opens at the end.',
+    verb: 'Line up',
+    signature: 'The tabs share the bar, make room for a new one, and one in your hand is a piece of glass of its own.',
+    hero: 'glass-browser-tabs-basic',
+    blocks: [
+      { type: 'when', use: ['Pages, files, chats or queries that people open and close as they work', 'An editor, a browser, a terminal or a workspace with several things at once'], avoid: ['A fixed set of two to five views: GlassTabs', 'The main sections of an app: GlassTabBar or GlassSidebar'] },
+      { type: 'install', item: 'browser-tabs' },
+      { type: 'note', text: 'The behaviour (one tab stop, the arrow keys, Home and End, tabs tied to their panels) comes from UI SDK\'s Tabs, so Browser Tabs needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.' },
+      h('Usage'),
+      { type: 'code', title: 'app.tsx', code: `import { GlassBrowserTabs, GlassBrowserTabsPanel, type GlassBrowserTab } from '@/components/liquid-glass/glass-browser-tabs'
+
+const [tabs, setTabs] = useState<GlassBrowserTab[]>([
+  { value: 'trip', label: 'Trip to Lisbon' },
+  { value: 'map', label: 'Map' },
+])
+const [tab, setTab] = useState<string | null>('trip')
+
+<GlassBrowserTabs
+  aria-label="Open pages"
+  items={tabs}
+  onItemsChange={setTabs}
+  value={tab}
+  onValueChange={setTab}
+  onAdd={() => {
+    const value = crypto.randomUUID()
+    setTabs((all) => [...all, { value, label: 'Untitled' }])
+    setTab(value)
+  }}
+>
+  {tabs.map((page) => (
+    <GlassBrowserTabsPanel key={page.value} value={page.value}>{page.label}</GlassBrowserTabsPanel>
+  ))}
+</GlassBrowserTabs>` },
+      h('Behaviour'),
+      { type: 'p', text: 'The tabs share the bar: the more there are the narrower each is, until its name could no longer be read. From there on the row scrolls sideways, with the wheel of a mouse too. A name that is cut is whole in a tooltip.' },
+      { type: 'p', text: 'When the tab that is seen is closed, the one that took its place is seen, or the one before it at the end of the row. Closed with the mouse, the others keep their width until the pointer has left the bar, so the next cross lies where the last one was. The middle mouse button closes too. With a finger only the tab that is seen has a cross.' },
+      { type: 'p', text: '`onClose` runs before a tab goes. Return `false`, or a promise of it, to keep the tab: ask there about words that are not saved.' },
+      { type: 'p', text: 'Without a `value` of yours the row sees to it that one tab is seen as long as there are any: the first of those that come late, and the one in its place when the one that was seen is taken away.' },
+      h('Examples'),
+      { type: 'demo', id: 'glass-browser-tabs-files', title: 'Pinned, unsaved, and asked before it closes' },
+      { type: 'p', text: 'A `pinned` tab stands first and shows its icon alone. `unsaved` puts a dot after the name, and `loading` a turning mark in place of the icon.' },
+      h('API reference'),
+      { type: 'props', rows: [
+        { name: 'items', type: 'GlassBrowserTab[]', description: 'The tabs in order, when they are yours to keep.' },
+        { name: 'defaultItems', type: 'GlassBrowserTab[]', description: 'The tabs at first, when the row keeps them itself.' },
+        { name: 'onItemsChange', type: '(items: GlassBrowserTab[]) => void', description: 'Runs with the tabs that are left once one was closed, and in their new order once one was moved.' },
+        { name: 'value', type: 'string | null', description: 'The tab that is seen, `null` for none.' },
+        { name: 'defaultValue', type: 'string | null', description: 'The tab that is seen at first. Default: the first one.' },
+        { name: 'onValueChange', type: '(value: string | null) => void', description: 'Runs with the tab that is seen now, also when the last one was closed. `null` once none is left.' },
+        { name: 'onAdd', type: '() => void', description: 'Puts a plus at the end of the row, and runs when it is pressed: put your new tab into `items`. Without a `value` of yours it is then the one that is seen.' },
+        { name: 'onClose', type: '(item: GlassBrowserTab) => unknown', description: 'Runs before a tab closes. `false`, or a promise of it, keeps it.' },
+        { name: 'sortable', type: 'boolean', default: 'true', description: 'Tabs can be moved, by hand and with Shift and the arrow keys.' },
+        { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: 'The bar is 32, 40 or 48 px tall.' },
+        { name: 'variant', type: "'glass' | 'plain'", default: "'glass'", description: '`plain` is a quiet ground without glass, for a panel or a window that is glass already.' },
+        { name: 'surface', type: "'hybrid' | 'liquid' | 'frosted'", default: "'hybrid'", description: 'What the glass is made of. Default: the nearest GlassSurfaceProvider\'s.' },
+        { name: 'tempo', type: "'default' | 'quick'", default: "'default'", description: 'How fast its glass moves.' },
+        { name: 'aria-label', type: 'string', description: 'What the row is, for a screen reader ("Open files").' },
+        { name: 'labels', type: 'Partial<GlassBrowserTabsLabels>', description: 'The words it brings itself: `add`, `close`, `unsaved`, `loading`, `closed` and `moved`.' },
+        { name: 'announce', type: 'Partial<GlassSortableAnnounce>', description: 'What a screen reader is told while a tab is in the hand, as GlassSortableList\'s.' },
+        { name: 'children', type: 'ReactNode', description: 'The panels. They stand after the bar in the page, with no box around both.' },
+        { name: 'className', type: 'string', description: 'On the bar: its width. It is as wide as its place by default. Other attributes go to the same element.' },
+        { name: 'GlassBrowserTab value', type: 'string', description: 'Its own in the row.' },
+        { name: 'GlassBrowserTab label', type: 'string', description: 'Its name.' },
+        { name: 'GlassBrowserTab icon', type: 'ReactNode', description: 'Before the name: the sign of a page, the icon of a file.' },
+        { name: 'GlassBrowserTab pinned', type: 'boolean', default: 'false', description: 'It stands first, shows its icon alone (without one the first letter of its name) and has no cross.' },
+        { name: 'GlassBrowserTab unsaved', type: 'boolean', default: 'false', description: 'A dot after its name, read out as "unsaved".' },
+        { name: 'GlassBrowserTab loading', type: 'boolean', default: 'false', description: 'A turning mark in place of the icon.' },
+        { name: 'GlassBrowserTab closable', type: 'boolean', default: 'true', description: 'Whether it can be closed. A pinned one cannot, unless you say so.' },
+        { name: 'GlassBrowserTabsPanel value', type: 'string', description: 'The tab it belongs to.' },
+        { name: 'GlassBrowserTabsPanel keepMounted', type: 'boolean', default: 'false', description: 'It stays in the page, unseen, while another tab is seen, and keeps what was done in it.' },
+        { name: 'GlassBrowserTabsPanel className', type: 'string', description: 'Your own classes. Other attributes go to the same element.' },
+      ] },
+      h('Accessibility'),
+      { type: 'list', items: ['The row is one tab stop: arrow keys, Home and End go along it and show the tab, turned round in right-to-left pages.', 'Delete or Backspace closes the tab with the focus, and the focus goes to the one that took its place, or to the plus once none is left.', 'Shift and an arrow key move the tab, and its new place is read out.', 'The crosses are for the pointer alone. A screen reader finds one button after the row that closes the tab that is seen.', 'With reduced motion nothing slides.'] },
+    ],
+  },
+  {
     slug: 'tab-bar',
     group: 'components',
     title: 'Tab Bar',
@@ -2808,6 +3061,135 @@ import { GlassUserMenu } from '@/components/liquid-glass/glass-user-menu'
           'With reduced motion nothing travels or slides; without WebGL2 it is a plain frosted bar and panels.',
         ],
       },
+    ],
+  },
+  {
+    slug: 'app-switcher',
+    group: 'components',
+    title: 'App Switcher',
+    name: 'GlassAppSwitcher',
+    description: 'The way from one of your apps to another: a button of nine dots, which opens into a grid of their icons and names.',
+    verb: 'Visit',
+    signature: 'The round button swells into a grid of apps, and the one that is open is marked.',
+    hero: 'glass-app-switcher-basic',
+    blocks: [
+      { type: 'when', use: ['Several apps of one company or suite: mail, calendar, documents', 'Each is known by its icon and leads to a place of its own'], avoid: ['The sections of one app or site: GlassNavbar, GlassNavigationMenu or GlassSidebar', 'Apps that should always be in sight: GlassDock', 'More than about twenty: GlassCommand, which finds them by name'] },
+      { type: 'install', item: 'app-switcher' },
+      { type: 'note', text: 'The behaviour (the top layer, its place, Escape, the outside press, the focus) comes from UI SDK\'s Popover, so App Switcher needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.' },
+      h('Usage'),
+      { type: 'code', title: 'app.tsx', code: `import { GlassAppSwitcher } from '@/components/liquid-glass/glass-app-switcher'
+
+<GlassAppSwitcher
+  value="mail"
+  apps={[
+    { value: 'mail', label: 'Mail', icon: <MailIcon />, color: '#1e6ef4', href: 'https://mail.example.com' },
+    { value: 'docs', label: 'Docs', icon: <img src="/docs.png" alt="" />, href: 'https://docs.example.com' },
+  ]}
+/>` },
+      h('Behaviour'),
+      { type: 'p', text: 'An app with an `href` is a real link: it can be opened in another tab, and the pane stays open then. Without one, `onValueChange` says which was chosen. Pressing the app that is open only closes the pane.' },
+      { type: 'p', text: 'An icon stands on a tile, in white if you give it a `color`. An `<img alt="">` fills the tile. Without an icon the app has the first letter of its name.' },
+      { type: 'p', text: 'Three apps stand side by side, or as many as `columns` says; in a narrow window there are fewer. When there are more than the window has room for, the pane scrolls and opens at the app that is open.' },
+      h('Examples'),
+      { type: 'demo', id: 'glass-app-switcher-navbar', title: 'In a bar that is glass already' },
+      { type: 'p', text: 'There the button is `variant="plain"`, since glass never lies on glass. What you put inside stands under the grid.' },
+      h('API reference'),
+      { type: 'props', rows: [
+        { name: 'apps', type: 'readonly GlassApp[]', description: 'The apps, in order.' },
+        { name: 'value', type: 'string | null', description: 'The app that is open. Yours to keep, with `onValueChange`.' },
+        { name: 'defaultValue', type: 'string | null', default: 'null', description: 'The app that is open at first.' },
+        { name: 'onValueChange', type: '(value: string) => void', description: 'Runs with the app that was chosen, unless it is the one that is open.' },
+        { name: 'columns', type: 'number', default: '3', description: 'How many stand side by side, where there is room.' },
+        { name: 'children', type: 'ReactNode', description: 'What stands under the grid: a link to all of them.' },
+        { name: 'empty', type: 'ReactNode', default: "'No apps'", description: 'Said in place of the grid while there are none.' },
+        { name: 'label', type: 'string', default: "'Apps'", description: 'The button and its pane, for a screen reader.' },
+        { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: 'The button: 32, 40 or 48 px.' },
+        { name: 'variant', type: "'glass' | 'plain'", default: "'glass'", description: '`plain`: no glass of its own, for a bar or a panel that is glass already, such as GlassNavbar.' },
+        { name: 'icon', type: 'ReactNode', default: 'nine dots', description: 'An icon of yours in their place.' },
+        { name: 'align', type: "'start' | 'center' | 'end'", default: "'start'", description: 'Which edge of the button the pane is in line with.' },
+        { name: 'open', type: 'boolean', description: 'Whether it is open, when that is yours to keep. `defaultOpen` opens it at first.' },
+        { name: 'onOpenChange', type: '(open: boolean, details) => void', description: 'Runs when it opens or closes.' },
+        { name: 'surface', type: "'hybrid' | 'liquid' | 'frosted'", default: "'hybrid'", description: 'What the glass is made of. Default: the nearest GlassSurfaceProvider\'s.' },
+        { name: 'tempo', type: "'default' | 'quick'", default: "'default'", description: 'How fast it opens and closes.' },
+        { name: 'className', type: 'string', description: 'On the button. Other attributes go to the same element.' },
+        { name: 'GlassApp value', type: 'string', description: 'Its own among them.' },
+        { name: 'GlassApp label', type: 'string', description: 'Its name, under the icon, in two lines at most.' },
+        { name: 'GlassApp icon', type: 'ReactNode', description: 'Its sign on the tile, or an `<img alt="">` that fills it.' },
+        { name: 'GlassApp color', type: 'string', description: 'Any CSS colour for the tile. The icon on it is white.' },
+        { name: 'GlassApp href', type: 'string', description: 'Where it is.' },
+        { name: 'GlassApp target', type: 'string', description: 'As a link\'s: `_blank` for a tab of its own. It then is not the one that is open here.' },
+        { name: 'GlassApp disabled', type: 'boolean', default: 'false', description: 'It cannot be chosen, and can still be reached with the arrow keys.' },
+      ] },
+      h('Accessibility'),
+      { type: 'list', items: ['The pane is a dialog with the button\'s name, and the apps are a list of links in it.', 'As it opens the focus is on the app that is open, which is read as the current one, or else on the first. It goes back to the button.', 'The grid is one tab stop: the arrow keys go in all four directions, Home and End to its ends, turned round in right-to-left pages.', 'With reduced motion the pane fades.'] },
+    ],
+  },
+  {
+    slug: 'workspace-switcher',
+    group: 'components',
+    title: 'Workspace Switcher',
+    name: 'GlassWorkspaceSwitcher',
+    description: 'The team, the company or the project one is in, on a button that opens into the list of all of them.',
+    verb: 'Switch',
+    signature: 'The button grows into the list, and while the next workspace is on its way a mark turns on it.',
+    hero: 'glass-workspace-switcher-basic',
+    blocks: [
+      { type: 'when', use: ['One person has several workspaces, teams or projects', 'Everything on the page belongs to the one that is open'], avoid: ['Going to another app: GlassAppSwitcher', 'Who is signed in: GlassUserMenu', 'A value in a form: GlassSelect', 'Hundreds of them: GlassCommand, which finds one by its name'] },
+      { type: 'install', item: 'workspace-switcher' },
+      { type: 'note', text: 'The behaviour (the top layer, the arrow keys, the letters typed, Escape, the focus, ARIA) comes from UI SDK\'s Menu, so Workspace Switcher needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.' },
+      h('Usage'),
+      { type: 'code', title: 'app.tsx', code: `import { GlassWorkspaceSwitcher } from '@/components/liquid-glass/glass-workspace-switcher'
+
+<GlassWorkspaceSwitcher
+  workspaces={[
+    { value: 'harbour', name: 'Harbour', detail: '24 members', src: '/harbour.png' },
+    { value: 'home', name: 'Personal', detail: 'Just you' },
+  ]}
+  value={workspace}
+  onValueChange={setWorkspace}
+  onAdd={() => setCreating(true)}
+/>` },
+      h('Behaviour'),
+      { type: 'p', text: 'The button says which one is open. Without `value` and `defaultValue` that is the first of them. When the open one is taken out of the list, or `value` is `null`, the button asks for a choice.' },
+      { type: 'p', text: 'Return a promise from `onValueChange` where the change takes a moment: the button names the new one at once and has a turning mark until the promise settles. If it fails, the one before is back. With a `value` of yours, change it once the promise has come through, or there is nothing to go back to. Say why it failed with a Toast.' },
+      { type: 'p', text: '`onAdd` puts an item for a new workspace under the list. Whatever you put inside comes after it: GlassMenuItem, GlassMenuSeparator, any part of Menu\'s.' },
+      { type: 'p', text: '`compact` shows the logo alone. In a bar or a panel that is glass already, use `variant="plain"`, since glass never lies on glass.' },
+      h('Examples'),
+      { type: 'demo', id: 'glass-workspace-switcher-sidebar', title: 'At the head of a sidebar' },
+      { type: 'p', text: '`trigger` puts the list on a control of yours, here a row of GlassSidebar. What that row says is yours to write, also that the next one is on its way: the mark turns on the switcher\'s own button alone. When the sidebar folds, its logo is still the button.' },
+      h('API reference'),
+      { type: 'props', rows: [
+        { name: 'workspaces', type: 'readonly GlassWorkspace[]', description: 'All of them, in order.' },
+        { name: 'value', type: 'string | null', description: 'The one that is open. Yours to keep, with `onValueChange`.' },
+        { name: 'defaultValue', type: 'string | null', description: 'The one that is open at first. Without one: the first of them.' },
+        { name: 'onValueChange', type: '(value: string) => unknown', description: 'Runs with the one that was chosen, unless it is the one that is open. It may return a promise.' },
+        { name: 'onAdd', type: '() => void', description: 'Puts an item for a new one under the list, and runs when it is chosen.' },
+        { name: 'addLabel', type: 'ReactNode', default: "'New workspace'", description: 'What that item says.' },
+        { name: 'children', type: 'ReactNode', description: 'More items under the list.' },
+        { name: 'heading', type: 'ReactNode', default: "'Workspaces'", description: 'The quiet heading over the list. `null` for none.' },
+        { name: 'label', type: 'string', default: "'Workspace'", description: 'The button for a screen reader, before the name.' },
+        { name: 'placeholder', type: 'string', default: "'Choose a workspace'", description: 'What the button says while none is open.' },
+        { name: 'compact', type: 'boolean', default: 'false', description: 'The logo alone.' },
+        { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: 'The button: 32, 40 or 48 px.' },
+        { name: 'variant', type: "'glass' | 'plain'", default: "'glass'", description: '`plain`: no glass of its own, for a bar or a panel that is glass already.' },
+        { name: 'trigger', type: 'ReactElement', description: 'A control of yours in place of the button.' },
+        { name: 'side', type: "'top' | 'right' | 'bottom' | 'left' | 'start' | 'end'", default: "'bottom'", description: 'Where the list opens.' },
+        { name: 'align', type: "'start' | 'center' | 'end'", default: "'start'", description: 'Which edge of the button it is in line with.' },
+        { name: 'open', type: 'boolean', description: 'Whether it is open, when that is yours to keep. `defaultOpen` opens it at first.' },
+        { name: 'onOpenChange', type: '(open: boolean, details) => void', description: 'Runs when it opens or closes.' },
+        { name: 'disabled', type: 'boolean', default: 'false', description: 'It cannot be opened.' },
+        { name: 'surface', type: "'hybrid' | 'liquid' | 'frosted'", default: "'hybrid'", description: 'What the glass is made of. Default: the nearest GlassSurfaceProvider\'s.' },
+        { name: 'tempo', type: "'default' | 'quick'", default: "'default'", description: 'How fast it opens and closes.' },
+        { name: 'className', type: 'string', description: 'On the button. Other attributes go to the same element.' },
+        { name: 'GlassWorkspace value', type: 'string', description: 'Its own among them.' },
+        { name: 'GlassWorkspace name', type: 'string', description: 'Its name, cut in one line.' },
+        { name: 'GlassWorkspace detail', type: 'string', description: 'A word about it under the name, in the list.' },
+        { name: 'GlassWorkspace src', type: 'string', description: 'Its logo. Without one: the first letter of its name.' },
+        { name: 'GlassWorkspace color', type: 'string', description: 'The colour behind that letter, any that carries white. Without one it is chosen by the name.' },
+        { name: 'GlassWorkspace disabled', type: 'boolean', default: 'false', description: 'It cannot be chosen.' },
+      ] },
+      h('Accessibility'),
+      { type: 'list', items: ['The button is read as "Workspace: Harbour", and as busy while the next one is on its way.', 'The list is a menu of radio items: the open one is read as checked. Arrow keys, Home, End and the first letters of a name move in it.', 'Enter or Space chooses and closes, Escape closes. The focus goes back to the button.', 'With reduced motion the list fades.'] },
     ],
   },
   {
@@ -3939,6 +4321,749 @@ import { GlassScrollArea } from '@/components/liquid-glass/glass-scroll-area'
     ],
   },
   {
+    slug: 'weather-card',
+    group: 'components',
+    title: 'Weather Card',
+    name: 'GlassWeatherCard',
+    description: 'The weather of one place on a card: how it is now, the hours that follow side by side, and the days with how cold and how warm they get.',
+    verb: 'Forecast',
+    signature: 'Choose another place and the number rolls to the one of there.',
+    hero: 'glass-weather-card-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'The weather beside a trip, an event or a place on a map.',
+          'A widget on a dashboard or a home screen.',
+          'Only how it is now, over a picture of the place.',
+        ],
+        avoid: [
+          'How something went over time: use Chart.',
+          'A single figure that is no weather: use Stat.',
+          'A warning of a storm: use Alert or Banner, which say it out loud.',
+        ],
+      },
+      { type: 'install', item: 'weather-card' },
+      {
+        type: 'note',
+        text: 'The hours scroll by UI SDK\'s Scroll Area, so Weather Card needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassWeatherCard } from '@/components/liquid-glass/glass-weather-card'
+
+<GlassWeatherCard
+  place="Lisbon"
+  temperature={16}
+  condition="cloudy"
+  high={19}
+  low={12}
+  hours={[{ time: '2026-10-16T15:00', temperature: 17, condition: 'rain', rain: 0.4 }]}
+  days={[{ date: '2026-10-17', condition: 'clear', high: 21, low: 13 }]}
+/>`,
+      },
+      {
+        type: 'p',
+        text: 'It asks no weather service: give it what yours sends. A `time` and a `date` are what the clocks and the calendar of that place say, so no time zone moves them. Words of yours, such as "Now" and "Today", stand as they are.',
+      },
+      {
+        type: 'p',
+        text: 'A `condition` is one of `clear`, `partly-cloudy`, `cloudy`, `fog`, `drizzle`, `rain`, `snow`, `storm` and `wind`. The numbers are written as they come: `unit` says what they are in and changes none.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-weather-card-glass', title: 'Over a picture' },
+      {
+        type: 'p',
+        text: 'Leave out `hours` and `days` and it is a small card with the weather of now. `variant="glass"` lays it on a pane over what is behind it.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'place', type: 'ReactNode', description: 'Where it is. It names the card.' },
+          { name: 'temperature', type: 'number | null', description: 'How warm it is now; `null` while that is not known.' },
+          { name: 'condition', type: 'GlassWeather', description: 'What the sky does, one of nine words.' },
+          { name: 'night', type: 'boolean', description: 'A moon in place of the sun.' },
+          { name: 'high', type: 'number | null', description: 'The warmest of the day.' },
+          { name: 'low', type: 'number | null', description: 'The coldest of the day.' },
+          { name: 'hours', type: '{ time, temperature, condition, night?, rain? }[]', description: 'The hours that follow. `rain` is a share: 0.4 for 40%.' },
+          { name: 'days', type: '{ date, condition, high, low, rain? }[]', description: 'The days that follow.' },
+          { name: 'note', type: 'ReactNode', description: 'A line at the foot: when it was looked up, and by whom.' },
+          { name: 'unit', type: "'celsius' | 'fahrenheit'", default: "'celsius'", description: 'What your numbers are in, for a screen reader.' },
+          { name: 'hour12', type: 'boolean', description: 'By twelve or by twenty-four. By default as the language has it.' },
+          { name: 'conditionLabels', type: 'Partial<Record<GlassWeather, string>>', description: 'Words of yours for what the sky does.' },
+          { name: 'highLabel', type: 'string', default: "'High'", description: 'What a screen reader says before the warmest.' },
+          { name: 'lowLabel', type: 'string', default: "'Low'", description: 'The same before the coldest.' },
+          { name: 'rainLabel', type: 'string', default: "'Chance of rain'", description: 'The same before how likely rain is.' },
+          { name: 'hoursLabel', type: 'string', default: "'Hour by hour'", description: 'What it calls the hours.' },
+          { name: 'daysLabel', type: 'string', default: "'Day by day'", description: 'What it calls the days.' },
+          { name: 'emptyLabel', type: 'string', default: "'No data'", description: 'What it says where a number is missing.' },
+          { name: 'locale', type: 'string', description: 'The language of the numbers, hours and days. By default the page\'s.' },
+          { name: 'variant', type: "'plain' | 'glass'", default: "'plain'", description: 'On a panel, or a pane of glass over a picture.' },
+          { name: 'className', type: 'string', description: 'On the whole of it: its width, by default that of its place up to 20rem, and never under 11rem.' },
+          { name: '…', type: 'div props', description: 'Every other native prop goes to the root: `id`, `data-*`…' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'The card is a group with the name of the place. The hours and the days are lists.',
+          'Every sky and every arrow is also said in words, and the degrees are said with their unit.',
+          'Hours that do not fit can be reached with Tab and scrolled with the arrow keys.',
+          'New weather is not announced by itself.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'testimonial',
+    group: 'components',
+    title: 'Testimonial',
+    name: 'GlassTestimonial',
+    description: 'What somebody says about it, in the quotation marks of the page\'s language, with their picture, their name and the stars they gave.',
+    verb: 'Vouch',
+    signature: 'Side by side the cards are as tall as the tallest, and the names stand in one line at the foot.',
+    hero: 'glass-testimonial-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'Words of a customer on a landing page, a price page or a page about a product.',
+          'A wall of them, or a row that runs by in a Marquee.',
+          'One that matters most, large and over a picture.',
+        ],
+        avoid: [
+          'A quotation inside an article: use Typography\'s Blockquote.',
+          'Asking for a verdict: use Rating.',
+          'A conversation: use Message.',
+        ],
+      },
+      { type: 'install', item: 'testimonial' },
+      {
+        type: 'note',
+        text: 'The picture and the stars stand on UI SDK\'s Avatar and Rating, so Testimonial needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassTestimonial } from '@/components/liquid-glass/glass-testimonial'
+
+<GlassTestimonial name="Ana Beridze" description="Bakery owner, Tbilisi" src="/people/ana.jpg" rating={5}>
+  The oven went at six in the morning. We were open again by noon.
+</GlassTestimonial>`,
+      },
+      {
+        type: 'p',
+        text: 'Leave the quotation marks out of your text: it has those of the page\'s language. Without a picture there are initials on a colour. In a grid each card fills its cell.',
+      },
+      {
+        type: 'p',
+        text: 'Many of them, or ones that move in a Marquee, take `variant="plate"`: it looks the same and draws no glass. With `lines` a long one is cut and has a button for the rest.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-testimonial-glass', title: 'Large, over a picture' },
+      {
+        type: 'p',
+        text: 'Show only real words of real people, with their leave. `href` is the page they said it on: the name becomes a link to it.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'children', type: 'ReactNode', description: 'What is said: one paragraph, without quotation marks.' },
+          { name: 'name', type: 'string', description: 'Who says it.' },
+          { name: 'description', type: 'ReactNode', description: 'What they do, and where.' },
+          { name: 'src', type: 'string', description: 'Their picture. Without one, their initials.' },
+          { name: 'avatar', type: 'ReactNode', description: 'In place of the picture; `null` for none.' },
+          { name: 'href', type: 'string', description: 'Where they said it: the name becomes a link.' },
+          { name: 'rating', type: 'number | null', description: 'How many stars of five they gave.' },
+          { name: 'ratingLabel', type: '(value, max) => string', description: 'What a screen reader says for them. By default "4 of 5 stars".' },
+          { name: 'trailing', type: 'ReactNode', description: 'At the end of the line with the name, or under it where both have no room: a date, the mark of their firm.' },
+          { name: 'lines', type: 'number', description: 'Cut after so many lines, with a button for the rest.' },
+          { name: 'moreLabel', type: 'string', default: "'Read more'", description: 'What that button says.' },
+          { name: 'lessLabel', type: 'string', default: "'Show less'", description: 'What it says once all of it shows.' },
+          { name: 'size', type: "'md' | 'lg'", default: "'md'", description: 'The words at 15 or 20 px.' },
+          { name: 'variant', type: "'plain' | 'plate' | 'glass'", default: "'plain'", description: 'On a panel, on a plate that draws no glass, or on a pane over a picture.' },
+          { name: 'marks', type: 'boolean', default: 'true', description: 'The quotation marks.' },
+          { name: 'className', type: 'string', description: 'On the whole of it: its width, by default all of its place.' },
+          { name: '…', type: 'div props', description: 'Every other native prop goes to the root: `id`, `data-*`…' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'It is a `figure`: a `blockquote`, and a caption that says whose words they are.',
+          'The name is said once, and the picture beside it is passed over.',
+          'The stars are one image with its words, "4 of 5 stars".',
+          'A text that is cut is still read whole.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'product-card',
+    group: 'components',
+    title: 'Product Card',
+    name: 'GlassProductCard',
+    description: 'A thing that is for sale: its picture, its price, and a button that puts it in the cart and says so.',
+    verb: 'Sell',
+    signature: 'The button says Added; a new price rolls in.',
+    hero: 'glass-product-card-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: ['The things of a shop, side by side, each with a page of its own.', 'One thing that is offered beside an article, or over a picture.'],
+        avoid: ['What is in the cart already: use Shopping Cart.', 'One of a few that is chosen in a form: use Choice Card.', 'A list read line by line: use Item.', 'Plans that are compared: use Pricing Table.'],
+      },
+      { type: 'install', item: 'product-card' },
+      {
+        type: 'note',
+        text: 'The stars and the language of the page come from UI SDK, so Product Card needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassProductCard } from '@/components/liquid-glass/glass-product-card'
+import { GlassImage } from '@/components/liquid-glass/glass-aspect-ratio'
+
+<GlassProductCard
+  title="Enamel mug"
+  description="Sea blue"
+  href="/shop/enamel-mug"
+  media={<GlassImage src="/mug.jpg" alt="" />}
+  price={24}
+  originalPrice={32}
+  currency="EUR"
+  onAdd={() => addToCart('mug')}
+/>`,
+      },
+      {
+        type: 'p',
+        text: 'Return a Promise from `onAdd` and the button waits for it: a spinner if it takes longer than a moment, then a check, or a word that it failed. A Promise that fails is still yours to catch. It asks once however often it is pressed. Shown another product or price, it is as at first. A router\'s link goes into the title: `title={<Link to="/mug">Enamel mug</Link>}`. All of the card is pressed for it, and what you put in `children`, `actions` and `mediaAction` is pressed by itself.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-product-card-options', title: 'A choice that changes the price' },
+      {
+        type: 'p',
+        text: 'What belongs to the thing goes in `children`. When the price changes, its digits roll to the new one.',
+      },
+      { type: 'demo', id: 'glass-product-card-grid', title: 'A row of them' },
+      {
+        type: 'p',
+        text: 'Give the cards one row of a grid: all are as tall as the tallest, and their buttons stand in one line, their prices too where an old one fits beside the new one. `soldOut` says it on the picture and turns the button off.',
+      },
+      { type: 'demo', id: 'glass-product-card-glass', title: 'Over a picture' },
+      {
+        type: 'p',
+        text: '`variant="glass"` is a card of glass, for one or two over a picture. A grid keeps the plain ones.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'title', type: 'ReactNode', description: 'What it is called, and the name of the card. Give it a heading where it is one. A link in it is pressed by all of the card.' },
+          { name: 'description', type: 'ReactNode', description: 'A quieter line under the name.' },
+          { name: 'media', type: 'ReactNode', description: 'Its picture: a `GlassImage`, or any one element, which fills the frame.' },
+          { name: 'ratio', type: 'number | string', default: '1', description: 'The shape of the frame: the width for each 1 of height, or `"4 / 5"`.' },
+          { name: 'price', type: 'number | null', description: 'What it costs, in whole units of the currency (24.5). `null` is not known yet, a dash.' },
+          { name: 'originalPrice', type: 'number | null', description: 'What it cost before, struck through. Shown only where it is more than `price`.' },
+          { name: 'currency', type: 'string', default: "'USD'", description: 'The currency, by its code of three letters.' },
+          { name: 'format', type: 'Intl.NumberFormatOptions', description: 'How the price is written. By default a whole number has nothing behind it: $24, and $24.50.' },
+          { name: 'rating', type: 'number | null', description: 'How good people find it, out of 5.' },
+          { name: 'ratingCount', type: 'number', description: 'How many of them there are, beside the figure. Left out, only the stars are there.' },
+          { name: 'badge', type: 'ReactNode', description: 'A word on the picture: "New", "−25%".' },
+          { name: 'mediaAction', type: 'ReactNode', description: 'On the other corner of the picture: a `GlassToggle` that keeps it for later.' },
+          { name: 'children', type: 'ReactNode', description: 'Under the words: the colours it comes in, a line about delivery.' },
+          { name: 'onAdd', type: '(event) => unknown', description: 'Runs when it is put in the cart. Return a Promise and the button waits for it. Without it there is no button.' },
+          { name: 'soldOut', type: 'boolean', default: 'false', description: 'There is none left: the picture says it, and the button is off.' },
+          { name: 'actions', type: 'ReactNode', description: 'A button of yours in place of that one.' },
+          { name: 'href', type: 'string', description: 'Where the card leads. With `target` and `rel`.' },
+          { name: 'variant', type: "'plain' | 'glass'", default: "'plain'", description: '`plain` is a plate, for many. `glass` is a card of glass, for one over a picture.' },
+          { name: 'addLabel', type: 'string', default: "'Add to cart'", description: 'What the button says.' },
+          { name: 'pendingLabel', type: 'string', default: "'Adding'", description: 'What it says while a Promise runs.' },
+          { name: 'successLabel', type: 'string', default: "'Added'", description: 'What it says once it is in the cart.' },
+          { name: 'errorLabel', type: 'string', default: "'Not added'", description: 'What it says when that failed.' },
+          { name: 'soldOutLabel', type: 'string', default: "'Sold out'", description: 'What stands on the picture when there is none left.' },
+          { name: 'originalPriceLabel', type: 'string', default: "'Was'", description: 'What a screen reader says before the old price.' },
+          { name: 'emptyLabel', type: 'string', default: "'No price yet'", description: 'What it says where the price is not known.' },
+          { name: 'locale', type: 'string', description: 'The language of the numbers. By default the page\'s (`<html lang>`).' },
+          { name: 'className', type: 'string', description: 'On the card: its width (that of its place by default), its corners.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'An article with the name of the thing. The button is named after it too: "Add to cart Enamel mug".',
+          'Tab goes to what is pressed on the picture, to the name, with the ring round the whole card, to what is pressed under it, and to the button.',
+          'Adding, Added and Not added are announced once. The focus stays on the button.',
+          'A button that is off keeps the focus and says that it is off (`aria-disabled`).',
+          'The old price is said as "Was $32", not only struck through.',
+          'With reduced motion the new price is simply there.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'shopping-cart',
+    group: 'components',
+    title: 'Shopping Cart',
+    name: 'GlassShoppingCart',
+    description: 'What somebody is about to buy: the things, how many of each, and what it comes to.',
+    verb: 'Check out',
+    signature: 'Change a number and the sums roll; take one out and its row folds.',
+    hero: 'glass-shopping-cart-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: ['The cart of a shop, on its page or in a sheet beside it.', 'The summary of an order beside a payment form, only read.'],
+        avoid: ['Something that is offered, not chosen yet: use Product Card.', 'The bill after it is paid: use Receipt.', 'Rows that are sorted and compared: use Data Table.'],
+      },
+      { type: 'install', item: 'shopping-cart' },
+      {
+        type: 'note',
+        text: 'The number of each thing is UI SDK\'s, so Shopping Cart needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassShoppingCart } from '@/components/liquid-glass/glass-shopping-cart'
+
+const [items, setItems] = useState([
+  { id: 'mug', title: 'Enamel mug', price: 24, quantity: 2 },
+  { id: 'lamp', title: 'Reading lamp', price: 89.5, quantity: 1, max: 3 },
+])
+
+<GlassShoppingCart
+  items={items}
+  onQuantityChange={(id, quantity) => setItems((all) => all.map((item) => (item.id === id ? { ...item, quantity } : item)))}
+  onRemove={(id) => setItems((all) => all.filter((item) => item.id !== id))}
+  adjustments={[{ label: 'Delivery', amount: 4.5 }]}
+  onCheckout={() => pay(items)}
+/>`,
+      },
+      {
+        type: 'p',
+        text: 'The cart does the sums and keeps nothing: the list is yours, and what is pressed is told to you. Return a Promise from `onRemove` or `onCheckout` where a server has to answer. The bin and the button wait for it and ask only once, and while the button waits nothing in the list can be changed; one that fails is still yours to catch. The total is never below nought. A row folds when your list is without it, and the focus goes on to the next.',
+      },
+      {
+        type: 'p',
+        text: 'An item has an `id`, a `title` and a `price`, and if you like a `description`, `media`, `originalPrice`, `quantity`, `min`, `max`, `href` and `soldOut`. What is sold out stays in the list, says so and counts as nothing.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-shopping-cart-sheet', title: 'Beside the page' },
+      {
+        type: 'p',
+        text: 'In a sheet it is `variant="bare"`, since the sheet is the glass already, and `title={null}`, since the sheet has the title.',
+      },
+      { type: 'demo', id: 'glass-shopping-cart-code', title: 'With a code' },
+      {
+        type: 'p',
+        text: 'What you put in it stands between the sums and the button. Each of the `adjustments` is a line before the total: an amount, one below nought for what goes off, or a word such as "Free".',
+      },
+      { type: 'demo', id: 'glass-shopping-cart-summary', title: 'Only read' },
+      {
+        type: 'p',
+        text: 'Without `onQuantityChange` and `onRemove` there is nothing to press: the summary beside a payment form. Give it a height (`className="max-h-120"`) and the things scroll while the total stays.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'items', type: 'GlassShoppingCartItem[]', description: 'What is in it, in order: `id`, `title`, `price`, and `description`, `media`, `originalPrice`, `quantity`, `min`, `max`, `href`, `soldOut`. The plus button ends at `max`; a `quantity` already past it is shown and counted as it is, and is yours to lower.' },
+          { name: 'onQuantityChange', type: '(id: string, quantity: number) => void', description: 'Runs with the new number of one of them. Without it the numbers are only read.' },
+          { name: 'onRemove', type: '(id: string) => unknown', description: 'Runs when one is taken out. Return a Promise where a server has to answer. Without it nothing can be taken out.' },
+          { name: 'adjustments', type: 'GlassShoppingCartAdjustment[]', description: 'Lines between the things and the total: `label`, `amount` (below nought for what goes off, a word, or `null` while it is not known) and `id` where two have the same words.' },
+          { name: 'title', type: 'ReactNode', default: "'Cart'", description: 'Over it, and its name. `null` for none, with an `aria-label` in its place.' },
+          { name: 'countLabel', type: '(count: number) => string', description: 'How many things there are, beside the title. "3 items" by default.' },
+          { name: 'children', type: 'ReactNode', description: 'Between the sums and the button: a field for a code, a line about delivery.' },
+          { name: 'onCheckout', type: '(event) => unknown', description: 'Runs when it is to be paid. Return a Promise and the button waits for it. Without it there is no button.' },
+          { name: 'actions', type: 'ReactNode', description: 'A button of yours in place of that one: a link to the next page.' },
+          { name: 'empty', type: 'ReactNode', description: 'What stands there when it is empty. By default a small empty state that says so.' },
+          { name: 'currency', type: 'string', default: "'USD'", description: 'The currency, by its code of three letters.' },
+          { name: 'format', type: 'Intl.NumberFormatOptions', description: 'How the amounts are written.' },
+          { name: 'variant', type: "'panel' | 'bare'", default: "'panel'", description: '`panel` has a pane of its own. `bare` has nothing under it, for a sheet or a card.' },
+          { name: 'labels', type: 'Partial<GlassShoppingCartLabels>', description: 'Its words, for another language: `subtotal`, `total`, `checkout`, `pending`, `success`, `error`, `remove`, `quantity`, `soldOut`, `originalPrice`, `noAmount`, `empty`.' },
+          { name: 'locale', type: 'string', description: 'The language of the numbers. By default the page\'s (`<html lang>`).' },
+          { name: 'className', type: 'string', description: 'On the whole: its width (that of its place by default), a height the things scroll in.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'A region with the name of the title, and a list in it. Each number and each bin is named after its thing: "Quantity Enamel mug", "Remove Enamel mug".',
+          'In the number the arrow keys go by one. At the least and the most it stops with a small nudge.',
+          'When a thing is taken out the focus goes to the bin of the next one, and from the last one to the cart, which then says that it is empty.',
+          'The new total is announced once, when it has come to rest.',
+          'A finger can draw a row aside; the bin does the same for everyone.',
+          'With reduced motion the figures are simply there and rows go without folding.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'coupon',
+    group: 'components',
+    title: 'Coupon',
+    name: 'GlassCoupon',
+    description: 'Something off: how much, for what and until when, with a code to copy or to take at once.',
+    verb: 'Redeem',
+    signature: 'Copy the code, or take it: the button waits, says Applied and stays so.',
+    hero: 'glass-coupon-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: ['A code for a discount, in a cart, an account or a letter to a customer.', 'An offer with a last day, which says by itself when it is over.'],
+        avoid: ['The thing that is sold: use Product Card.', 'News for everybody at the top of the page: use Banner.', 'What is shown at a door: use Ticket.'],
+      },
+      { type: 'install', item: 'coupon' },
+      {
+        type: 'note',
+        text: 'The copy button is UI SDK\'s, so Coupon needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassCoupon } from '@/components/liquid-glass/glass-coupon'
+
+<GlassCoupon
+  offer="20% off"
+  title="Your first order"
+  description="On everything but gift cards"
+  code="HELLO20"
+  expires="2027-01-31"
+  onApply={(code) => cart.apply(code)}
+/>`,
+      },
+      {
+        type: 'p',
+        text: 'Return a Promise from `onApply` and the button waits for it. Answer `false`, or let it fail, and it says that the code is not valid and can be pressed again. Once it is taken it stays so; to keep that yourself, give `applied` and listen to `onAppliedChange`.',
+      },
+      {
+        type: 'p',
+        text: 'The last day still counts, by the clock of whoever looks at it. After it the coupon says that it has expired and can no longer be taken. Your server has the last word, of course.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-coupon-glass', title: 'Over a picture' },
+      {
+        type: 'p',
+        text: 'With `variant="glass"` it is a card of glass, and the picture is seen in its notches. Without a `code` and without `onApply` it is only read. Where it is narrower than 400 px, what one gets stands over the rest.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'offer', type: 'ReactNode', description: 'What one gets, in a few large words: "20% off", "Free delivery".' },
+          { name: 'title', type: 'ReactNode', description: 'What it is for: the name of the coupon.' },
+          { name: 'description', type: 'ReactNode', description: 'A quieter line: what it does not go for.' },
+          { name: 'code', type: 'string', description: 'The code, with a button that copies it.' },
+          { name: 'expires', type: 'string | null', description: 'Its last day, as `2027-01-31`. After it the coupon has expired.' },
+          { name: 'onApply', type: '(code: string) => unknown', description: 'Runs when it is to be taken. Return a Promise and the button waits; `false` or a failure means that it was not. Without it there is no button.' },
+          { name: 'applied / defaultApplied', type: 'boolean', default: 'false', description: 'Whether it is taken: yours to keep, or only at first.' },
+          { name: 'onAppliedChange', type: '(applied: boolean) => void', description: 'Runs when it has been taken.' },
+          { name: 'variant', type: "'plain' | 'glass'", default: "'plain'", description: '`plain` is a plate, for many. `glass` is a card of glass, for one over a picture.' },
+          { name: 'applyLabel', type: 'string', default: "'Apply'", description: 'What the button says.' },
+          { name: 'pendingLabel / successLabel / errorLabel', type: 'string', default: "'Checking' / 'Applied' / 'Not valid'", description: 'What it says while a Promise runs, once the coupon is taken, and when it was not.' },
+          { name: 'expiredLabel', type: 'string', default: "'Expired'", description: 'In place of the date, and on the button, after the last day.' },
+          { name: 'expiresLabel', type: '(date: string) => string', description: 'The words of the last day. "Until January 31" by default, with the year where it is another.' },
+          { name: 'copyLabel / copiedLabel', type: 'string', default: "'Copy' / 'Copied'", description: 'The name of the button that copies the code, and what is said once it is copied.' },
+          { name: 'locale', type: 'string', description: 'The language of the date. By default the page\'s (`<html lang>`).' },
+          { name: 'className', type: 'string', description: 'On the coupon: its width (that of its place by default), its corners.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'A group named after the offer and the title: "20% off Your first order". The button is named after the title too: "Apply Your first order".',
+          'While it waits, once it is taken and when it was not, the word is announced, and the focus stays on the button.',
+          'What has expired says so in words, not only by its colour.',
+          'The stitches and the notches are only seen.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'receipt',
+    group: 'components',
+    title: 'Receipt',
+    name: 'GlassReceipt',
+    description: 'What was paid: the shop, each thing, the sums, and how.',
+    verb: 'Print',
+    signature: 'A sheet that slides out of its slot once, torn off below.',
+    hero: 'glass-receipt-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: ['After an order is paid, or in the list of past orders.', 'The bill of a table, a ride or a repair.'],
+        avoid: ['What is not paid yet and can be changed: use Shopping Cart.', 'Names and values without sums: use Description List.', 'Many rows that are compared: use Table.'],
+      },
+      { type: 'install', item: 'receipt' },
+      {
+        type: 'note',
+        text: 'The copy button is UI SDK\'s, so Receipt needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassReceipt } from '@/components/liquid-glass/glass-receipt'
+
+<GlassReceipt
+  title="North & Pine"
+  details={[{ label: 'Order', value: 'NP-20417', copy: true }]}
+  items={[
+    { id: 'mug', title: 'Enamel mug', price: 24, quantity: 2 },
+    { id: 'lamp', title: 'Reading lamp', price: 89.5 },
+  ]}
+  adjustments={[{ label: 'Delivery', amount: 4.5 }]}
+  payments={[{ label: 'Visa ending 4242', amount: 142 }]}
+  code="https://northandpine.example/r/20417"
+>
+  Thank you.
+</GlassReceipt>`,
+      },
+      {
+        type: 'p',
+        text: 'It does the sums. Give a `total` where your till has said what was paid: that one is then shown as it is. The amounts of `adjustments` and `payments` are numbers, below nought for what goes off, or a word such as "Free".',
+      },
+      {
+        type: 'p',
+        text: 'Dates are yours to write, in `details`: a receipt has the time of the shop and not of whoever reads it.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-receipt-dialog', title: 'In a dialog' },
+      {
+        type: 'p',
+        text: 'In a dialog, on a card or a panel it is `variant="bare"`, with no paper of its own. In a list of many, `prints={false}` has them all there at once.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'title', type: 'ReactNode', description: 'Whose it is: the name of the shop, or its logo.' },
+          { name: 'description', type: 'ReactNode', description: 'Quieter lines under it: where the shop is.' },
+          { name: 'details', type: 'GlassReceiptDetail[]', description: 'What tells this one from another: `label`, `value`, and `copy` for a button that copies it.' },
+          { name: 'items', type: 'GlassReceiptItem[]', description: 'What was bought, in order: `id`, `title`, `price`, and `description` and `quantity`.' },
+          { name: 'adjustments', type: 'GlassReceiptAmount[]', description: 'Lines between the things and the total: `label` and `amount` (below nought for what goes off, a word, or `null` while it is not known).' },
+          { name: 'total', type: 'number', description: 'What it came to, where your till has said so. By default the sum of it all.' },
+          { name: 'payments', type: 'GlassReceiptAmount[]', description: 'Lines under the total: how it was paid, and what was given back.' },
+          { name: 'code', type: 'string', description: 'A text for a QR code at the foot: a link to this receipt.' },
+          { name: 'children', type: 'ReactNode', description: 'Under all of it: a word of thanks, how to bring something back.' },
+          { name: 'currency', type: 'string', default: "'USD'", description: 'The currency, by its code of three letters.' },
+          { name: 'format', type: 'Intl.NumberFormatOptions', description: 'How the amounts are written.' },
+          { name: 'variant', type: "'paper' | 'bare'", default: "'paper'", description: '`paper` is a sheet of its own, torn off below. `bare` has nothing under it, for a dialog, a card or a panel.' },
+          { name: 'prints', type: 'boolean', default: 'true', description: 'Whether a sheet slides out of its slot as it is first shown.' },
+          { name: 'labels', type: 'Partial<GlassReceiptLabels>', description: 'Its words, for another language: `subtotal`, `total`, `item`, `amount`, `noAmount`, `copy`, `code`.' },
+          { name: 'locale', type: 'string', description: 'The language of the numbers. By default the page\'s (`<html lang>`).' },
+          { name: 'className', type: 'string', description: 'On the whole: its width (20rem by default, never wider than its place).' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'An article with the name of the shop, and in it a table of the things: each amount is read with its thing.',
+          'The sums and the payments are lists of names and values.',
+          'An amount that is not known is a dash, read as "No amount".',
+          'With reduced motion it fades in where it stands.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'ticket',
+    group: 'components',
+    title: 'Ticket',
+    name: 'GlassTicket',
+    description: 'What lets somebody in: a show, a train, a match, with the code that is read at the door.',
+    verb: 'Admit',
+    signature: 'A stub with its code, large on a phone; once it is used, nothing is left to scan.',
+    hero: 'glass-ticket-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: ['A ticket or a boarding pass that is shown on a phone.', 'A booking with a number that is read out at a desk.'],
+        avoid: ['A code for a discount: use Coupon.', 'What was paid for it: use Receipt.', 'A link for a camera and nothing else: use QR Code.'],
+      },
+      { type: 'install', item: 'ticket' },
+      {
+        type: 'note',
+        text: 'Parts of the kit that it stands on are UI SDK\'s, so Ticket needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassTicket } from '@/components/liquid-glass/glass-ticket'
+
+<GlassTicket
+  title="Night of the Tides"
+  description="Harbour Hall, main floor"
+  details={[
+    { label: 'Date', value: '14 Feb' },
+    { label: 'Doors', value: '19:30' },
+    { label: 'Seat', value: 'C 12' },
+  ]}
+  code="https://harbourhall.example/t/48213"
+  number="NT-48213"
+/>`,
+      },
+      {
+        type: 'p',
+        text: 'The code is dark on light on every page, and larger where it stands under the rest: on a phone at a door. Give a `number` too, to be read out where a camera fails. Keep the text of the code short: the shorter it is, the larger its squares.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-ticket-status', title: 'Once it is used' },
+      {
+        type: 'p',
+        text: 'With `status` it is `used`, `expired` or `cancelled`: the code is gone from the page and a word says why. That is what is seen; whether a ticket still counts is for your server to say when it is read.',
+      },
+      { type: 'demo', id: 'glass-ticket-glass', title: 'Over a picture' },
+      {
+        type: 'p',
+        text: 'With `variant="glass"` it is a card of glass, and the picture is seen in its notches. Buttons in it are soft ones, since it is glass already.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'title', type: 'ReactNode', description: 'What it is for: the name of the show, "Harbour to Hill".' },
+          { name: 'description', type: 'ReactNode', description: 'A quieter line under it: where.' },
+          { name: 'details', type: 'GlassTicketDetail[]', description: 'Short names and values (`label`, `value`): the day, the gate, the seat. A long one, a name, has a line of its own; `wide` says it for each.' },
+          { name: 'code', type: 'string', description: 'The text of its QR code. With neither it nor a `number` there is no stub.' },
+          { name: 'number', type: 'string', description: 'Its number, to be read out where a camera fails.' },
+          { name: 'status', type: "'valid' | 'used' | 'expired' | 'cancelled'", default: "'valid'", description: 'Whether it still lets somebody in. Else there is no code to scan, and a word says why.' },
+          { name: 'children', type: 'ReactNode', description: 'Under the details: buttons of yours, a line about the way in.' },
+          { name: 'variant', type: "'plain' | 'glass'", default: "'plain'", description: '`plain` is a plate, for many. `glass` is a card of glass, for one over a picture.' },
+          { name: 'labels', type: 'Partial<GlassTicketLabels>', description: 'Its words, for another language: `used`, `expired`, `cancelled`, `code`, `number`.' },
+          { name: 'className', type: 'string', description: 'On the ticket: its width (that of its place by default), its corners.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'An article with the name of the title, a list of names and values, the code as a picture with a name, and the number as text.',
+          'A status that changes while it is on the screen is announced; the word stands over the code for everyone.',
+          'The stitches and the notches are only seen.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'pricing-table',
+    group: 'components',
+    title: 'Pricing Table',
+    name: 'GlassPricingTable',
+    description: 'What a thing costs in its two or three sizes, side by side, by the month or by the year.',
+    verb: 'Price',
+    signature: 'The prices roll to another period, and one button at a time is asked.',
+    hero: 'glass-pricing-table-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: ['The plans of an app, a club or a paper, with a button to take one.', 'Changing the plan somebody has.'],
+        avoid: ['One of several in a form that is sent later: use Choice Card.', 'A thing in a shop: use Product Card.', 'Figures in rows and columns: use Table.'],
+      },
+      { type: 'install', item: 'pricing-table' },
+      {
+        type: 'note',
+        text: 'The switch is UI SDK\'s, so Pricing Table needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassPricingTable } from '@/components/liquid-glass/glass-pricing-table'
+
+<GlassPricingTable
+  periods={[
+    { value: 'month', label: 'Monthly', unit: 'a month' },
+    { value: 'year', label: 'Yearly −20%', unit: 'a month, paid yearly' },
+  ]}
+  plans={[
+    { value: 'solo', title: 'Solo', price: 0, unit: 'for good', features: ['1 seat'] },
+    { value: 'team', title: 'Team', price: { month: 15, year: 12 }, highlighted: true, features: ['10 seats', 'Shared pages'] },
+  ]}
+  onChoose={(plan, period) => startCheckout(plan, period)}
+/>`,
+      },
+      {
+        type: 'p',
+        text: 'Return a Promise from `onChoose` and the button waits for it: it says so, then that it is done, or that it did not work where the Promise fails or gives `false`. Until then no other plan can be taken, and the period stays.',
+      },
+      {
+        type: 'p',
+        text: 'A price is one number, or one for each period by its `value`. It does no sums: write what is to be read, and what it is for in `unit`. With `price: null` a `priceLabel` of yours stands there, "Let\'s talk", and with an `href` the button is a link.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-pricing-table-compare', title: 'Line by line' },
+      {
+        type: 'p',
+        text: 'With `compare` there is a table under the plans: words or numbers, `true` for a check and `false` for a dash. A line without `values` is a heading. The first column stays where the table scrolls sideways. `currentPlan` is the one somebody has.',
+      },
+      { type: 'demo', id: 'glass-pricing-table-glass', title: 'Over a picture' },
+      {
+        type: 'p',
+        text: 'With `variant="glass"` each plan is a card of glass. Leave it plain on a page: glass shows what lies behind it, and there it has nothing to show.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'plans', type: 'GlassPricingPlan[]', description: 'The plans, in their order. What each takes is under `GlassPricingPlan` below.' },
+          { name: 'periods', type: 'GlassPricingPeriod[]', description: 'How it can be paid: `value`, `label` and the `unit` under each price. With two or more there is a switch.' },
+          { name: 'period', type: 'string', description: 'The period that is shown (controlled).' },
+          { name: 'defaultPeriod', type: 'string', description: 'The one at first. Default: the first.' },
+          { name: 'onPeriodChange', type: '(period: string) => void', description: 'Runs when another is chosen.' },
+          { name: 'onChoose', type: '(plan: string, period: string | undefined) => unknown', description: 'Runs when a plan is taken. Return a Promise and the button waits for it. Without it only a plan with an `href` has a button.' },
+          { name: 'currentPlan', type: 'string', description: 'The plan somebody has: its button says so and cannot be pressed.' },
+          { name: 'currentPeriod', type: 'string', description: 'The period they pay it by: the same plan can then be taken for another.' },
+          { name: 'compare', type: 'GlassPricingRow[]', description: 'What the plans have, line by line (`label`, and `values` by plan), in a table under them.' },
+          { name: 'currency', type: 'string', default: "'USD'", description: 'The currency, by its code of three letters.' },
+          { name: 'format', type: 'Intl.NumberFormatOptions', description: 'How a price is written. By default a whole number has nothing behind it.' },
+          { name: 'locale', type: 'string', description: 'The language of the numbers. Default: the page\'s.' },
+          { name: 'variant', type: "'plain' | 'glass'", default: "'plain'", description: '`plain` is plates. `glass` is cards of glass, over a picture.' },
+          { name: 'labels', type: 'Partial<GlassPricingLabels>', description: 'Its words, for another language: `choose`, `pending`, `success`, `error`, `current`, `period`, `compare`, `feature`, `included`, `notIncluded`, `originalPrice`, `empty`.' },
+          { name: 'className', type: 'string', description: 'On all of it: its width (that of its place by default).' },
+          { name: 'GlassPricingPlan value', type: 'string', description: 'What `onChoose` is told.' },
+          { name: 'GlassPricingPlan title', type: 'ReactNode', description: 'What it is called.' },
+          { name: 'GlassPricingPlan description', type: 'ReactNode', description: 'A quieter line under it: who it is for.' },
+          { name: 'GlassPricingPlan price', type: 'number | null | Record<string, number | null>', description: 'What it costs, in whole units of the currency, or one for each period. `null`: `priceLabel` stands there.' },
+          { name: 'GlassPricingPlan originalPrice', type: 'number | null | Record<string, number | null>', description: 'What it cost before, struck through. Shown only where it is more.' },
+          { name: 'GlassPricingPlan priceLabel', type: 'ReactNode', description: 'What stands there without a number.' },
+          { name: 'GlassPricingPlan unit', type: 'ReactNode', description: 'Under its price, in place of the period\'s.' },
+          { name: 'GlassPricingPlan features', type: '(string | GlassPricingFeature)[]', description: 'What is in it: words, or `{ label, included: false }` for what is not.' },
+          { name: 'GlassPricingPlan featuresTitle', type: 'ReactNode', description: 'A line over those: "Everything in Solo, and".' },
+          { name: 'GlassPricingPlan badge', type: 'ReactNode', description: 'A short word beside its name.' },
+          { name: 'GlassPricingPlan highlighted', type: 'boolean', default: 'false', description: 'The one that is meant: a blue edge, and the one blue button. With none, all buttons are blue.' },
+          { name: 'GlassPricingPlan actionLabel', type: 'string', description: 'What its button says.' },
+          { name: 'GlassPricingPlan href', type: 'string | Record<string, string>', description: 'Its button is a link there, and `onChoose` is not asked.' },
+          { name: 'GlassPricingPlan disabled', type: 'boolean', default: 'false', description: 'It cannot be taken now.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'A list of articles, each with the name of its plan. Its button is read with that name: "Choose Team".',
+          'The switch is one stop for Tab; the arrow keys change the period. The button keeps the focus while it waits, and what came of it is announced.',
+          'What a plan does not have is said as "Not included", and the table reads its checks and dashes as words.',
+        ],
+      },
+    ],
+  },
+  {
     slug: 'flip-card',
     group: 'components',
     title: 'Flip Card',
@@ -4586,6 +5711,7 @@ import { GlassItem, GlassItemAction, GlassItemGroup } from '@/components/liquid-
           { name: 'selected', type: 'boolean', description: 'It is the one chosen: a soft fill, and a screen reader says so of a link or a button.' },
           { name: 'disabled', type: 'boolean', default: 'false', description: 'It cannot be pressed or drawn aside, and its words dim. What is in `actions` is yours to disable.' },
           { name: 'swipeActions', type: '{ label, icon, onSelect, tone?, removes?, disabled? }[]', description: 'What one does with it. `tone` is a kit colour (`red` is red in the menu too, and last there, under a line); `removes` takes the row away first under a finger, by default when it is red. `onSelect` may return a Promise.' },
+          { name: 'menu', type: 'boolean', default: 'true', description: 'Whether there is that menu. Turn it off where the row has buttons of its own that do the same (`useGlassItemAction`).' },
           { name: 'moreLabel', type: 'string', default: '\'More\'', description: 'What a screen reader says for the menu\'s button, before the title.' },
           { name: 'className', type: 'string', description: 'On the row: its room (`px-*`), its ground (`bg-*`), its corners.' },
           { name: 'GlassItemGroup variant', type: '\'panel\' | \'bare\'', default: '\'panel\'', description: 'On a GlassPanel of its own, or with nothing under it, for a card or a panel of yours.' },
@@ -4603,6 +5729,101 @@ import { GlassItem, GlassItemAction, GlassItemGroup } from '@/components/liquid-
           'Nothing is only under a swipe: the menu has it all. On a touch screen its button is out of sight, and there for a screen reader and a keyboard.',
           'When a row goes with the focus in it, the row that takes its place has it. Escape, or a press anywhere else, closes a row that was drawn aside.',
           'With reduced motion the row follows the finger and is then simply where it goes; without WebGL2 the panel and the menu are plain frosted ones.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'virtual-list',
+    group: 'components',
+    title: 'Virtual List',
+    name: 'GlassVirtualList',
+    description: 'A list of thousands, as quick as one of ten: only the rows that are seen are in the page. Rows of any height, more loaded as the end comes near.',
+    verb: 'Skim',
+    signature: 'A hundred thousand rows, and a dozen of them in the page.',
+    hero: 'glass-virtual-list-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'A list of thousands: people, files, messages, a log.',
+          'One that goes on: more is loaded as the end comes near.',
+        ],
+        avoid: [
+          'Some hundreds of rows: use Item\'s group, which the browser can search and print.',
+          'Columns to sort and to turn the pages of: use Data Table.',
+          'Choosing one of them: use Listbox.',
+        ],
+      },
+      { type: 'install', item: 'virtual-list' },
+      {
+        type: 'note',
+        text: 'The scrolling comes from UI SDK, so Virtual List needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassItem } from '@/components/liquid-glass/glass-item'
+import { GlassSoftButton } from '@/components/liquid-glass/glass-soft-button'
+import { createVirtualListController, GlassVirtualList } from '@/components/liquid-glass/glass-virtual-list'
+
+const orders = Array.from({ length: 5000 }, (_, i) => ({ id: i, name: \`Order \${i + 1}\`, number: \`#\${i + 1}\` }))
+
+<GlassVirtualList aria-label="Orders" items={orders} itemKey={(order) => order.id} className="h-96">
+  {(order) => <GlassItem title={order.name} meta={order.number} />}
+</GlassVirtualList>
+
+// To a row, by its place:
+const [list] = useState(createVirtualListController)
+
+<GlassVirtualList aria-label="Orders" controller={list} items={orders}>{(order) => <GlassItem title={order.name} />}</GlassVirtualList>
+<GlassSoftButton onClick={() => list.scrollTo(4999, { align: 'center' })}>To number 5000</GlassSoftButton>`,
+      },
+      {
+        type: 'p',
+        text: 'A row may be as high as it likes, and may grow. Each is measured once it is in the page; until then it counts as `estimatedSize`, so that the bar is about right from the start. What one is looking at stays where it is while rows above it find their height, come or go.',
+      },
+      {
+        type: 'p',
+        text: 'A row that is scrolled away is taken out of the page, and what it kept to itself is gone with it. Keep what was typed, opened or chosen beside your items. The browser\'s own search, a print and "select all" find only the rows that are in the page.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-virtual-list-more', title: 'More as one goes on' },
+      {
+        type: 'p',
+        text: 'Return a promise from `onReachEnd` and a spinner turns until it settles; meanwhile it is not asked again. Leave the prop out once there are no more. If the promise fails, it is asked again when one has gone away from the end and come back.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'items', type: 'T[]', description: 'All of them, in order. A million is fine.' },
+          { name: 'children', type: '(item: T, index: number) => ReactNode', description: 'Draws a row. It is called only for those that are in the page.' },
+          { name: 'rowProps', type: '(item, index) => li props', description: 'Native props for the `<li>` a row stands in: a `role` where the list has one of yours, a `data-*`.' },
+          { name: 'itemKey', type: '(item: T, index: number) => string | number', description: 'What an item is known by, one of its own. By default its place, which is right for a list that only grows at its end.' },
+          { name: 'estimatedSize', type: 'number', default: '48', description: 'About how high a row is, in px, until it has been drawn.' },
+          { name: 'onReachEnd', type: '() => void | Promise<unknown>', description: 'Runs when the end comes near, to load more. With a promise a spinner turns until it settles.' },
+          { name: 'controller', type: 'GlassVirtualListController', description: 'From `createVirtualListController()`. `scrollTo(index, { align })` brings a row into sight: `nearest` (default), `start`, `center` or `end`.' },
+          { name: 'variant', type: '\'panel\' | \'bare\'', default: '\'panel\'', description: '`bare` has nothing under it, for a card or a panel of your own.' },
+          { name: 'edges', type: '\'fade\' | \'blur\' | \'line\' | \'none\'', default: '\'fade\'', description: 'How a side with more to show looks, as in Scroll Area.' },
+          { name: 'empty', type: 'ReactNode', default: '\'Nothing here\'', description: 'Shown while there are none: words, or an element of yours.' },
+          { name: 'loadingLabel', type: 'string', default: '\'Loading more\'', description: 'What a screen reader hears while more is on its way.' },
+          { name: 'className', type: 'string', description: 'On the pane: its size (`h-96`; by default as high as its rows, up to 24rem), its corners.' },
+          { name: 'contentClassName', type: 'string', description: 'On what is scrolled: its room, 6 px round the rows by default.' },
+          { name: 'ref', type: 'Ref<HTMLUListElement>', description: 'The list itself.' },
+          { name: '…', type: 'ul props', description: 'Every other native prop goes to the list: `aria-label`, `id`, `data-*`…' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'It is a list, and each row says which of how many it is, also those that are not in the page. While there may be more it says that the number is not known.',
+          'The row with the focus stays in the page wherever one scrolls to, and Tab goes on from it.',
+          'If that row is taken out of `items`, the one in its place has the focus.',
+          'Where no row has anything to press, the list itself takes the focus, for the arrow keys.',
+          'Without WebGL2 the pane is a frosted one.',
         ],
       },
     ],
@@ -4711,6 +5932,219 @@ import { GlassItem, GlassItemAction, GlassItemGroup } from '@/components/liquid-
           'The active event is announced as the current step. Say in words what else a colour or an icon says.',
           'When the button for more goes, the first event it brought has the focus.',
           'With reduced motion the line is simply there. It needs no WebGL2.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'activity-feed',
+    group: 'components',
+    title: 'Activity Feed',
+    name: 'GlassActivityFeed',
+    description: 'Who did what, the newest first, under the days it was on. The same thing done by many is told once, and what arrives while one reads can wait behind a button.',
+    verb: 'Recap',
+    signature: 'Five people like one plan: one line, with the others behind a number.',
+    hero: 'glass-activity-feed-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'What people do in a project, a team or a shared folder.',
+          'Things keep arriving while somebody reads.',
+        ],
+        avoid: [
+          'The steps of one thing, an order or a plan: use Timeline.',
+          'People who answer each other: use Comment Thread.',
+          'Rows that are sorted and compared: use Data Table.',
+        ],
+      },
+      { type: 'install', item: 'activity-feed' },
+      {
+        type: 'note',
+        text: 'The unfolding and the tooltip come from UI SDK, so Activity Feed needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassActivityFeed } from '@/components/liquid-glass/glass-activity-feed'
+
+<GlassActivityFeed
+  aria-label="Activity"
+  items={[
+    {
+      id: '2',
+      people: [{ name: 'Yuki Ono', src: '/people/yuki.jpg', href: '/people/yuki' }],
+      action: <>moved <a href="/boats">Boat list</a> to Done</>,
+      time: '2026-12-24T08:02',
+    },
+    { id: '1', people: [{ name: 'Ana Beridze' }], action: 'liked Harbour plan', group: 'like harbour', time: '2026-12-24T07:40' },
+  ]}
+/>`,
+      },
+      {
+        type: 'p',
+        text: 'Give the entries with the newest first. `time` is an ISO string, milliseconds or a Date. Days and hours are said in the language of the page, and the whole date is in a tooltip.',
+      },
+      {
+        type: 'p',
+        text: 'Entries next to each other with the same `group` are told as one, in the words of the newest, with everybody who did it. Up to three are named; of more, two are, and the others are a number that unfolds them all.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-activity-feed-hold', title: 'What is new waits' },
+      {
+        type: 'p',
+        text: 'With `hold` what arrives on top does not push away what one is reading. A button says how many there are, stays in sight while the page scrolls, and brings them. Older ones that `onLoadMore` adds at the end are simply there. `groupByDay={false}` leaves out the days, and each entry says how long ago it was.',
+      },
+      h('Languages'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `<GlassActivityFeed
+  labels={{ fresh: (n) => \`\${n} neu\`, others: (n) => \`\${n} weitere\`, unread: 'Neu', empty: 'Noch nichts passiert.', loadMore: 'Mehr laden' }}
+  items={items.map((item) => ({ ...item, action: ({ who, count }) => <>{who} haben {count} Fotos hinzugefügt</> }))}
+/>`,
+      },
+      {
+        type: 'p',
+        text: 'Where a sentence does not begin with the names, `action` is a function: it gets them as `who`, joined as the language does it, and in how many entries it was done as `count`.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'items', type: 'GlassActivityEntry[]', description: 'The entries, newest first. Of each: `id`, `people` (`name`, `src`, `href`) and `action`; `time`, `icon` and its `tone`, `body` (more, under the sentence), `unread` (a blue dot), `group`.' },
+          { name: 'hold', type: 'boolean', default: 'false', description: 'What arrives on top waits behind a button that counts it.' },
+          { name: 'groupByDay', type: 'boolean', default: 'true', description: 'The entries stand under their days, and say the hour.' },
+          { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: 'Text of 13, 15 or 17 px beside pictures of 24, 32 or 40.' },
+          { name: 'onLoadMore', type: '() => unknown', description: 'Puts a button under the entries that asks for more. A Promise is waited for. Leave it out when there is no more.' },
+          { name: 'labels', type: 'Partial<GlassActivityLabels>', description: 'The words it brings itself: `fresh`, `others`, `unread`, `empty`, `loadMore`.' },
+          { name: 'locale', type: 'string', description: 'The language of the times and of the names\' list. Default the page\'s (`<html lang>`).' },
+          { name: 'className', type: 'string', description: 'Its width and margins. By default it is as wide as what it stands in.' },
+          { name: '…', type: 'section props', description: 'Every other native prop goes to the `<section>`: `aria-label`, `id`…' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'A list for each day, named by it; each entry is an `<article>` named by its sentence.',
+          'That something new waits is announced. Pressing the button takes the focus to the newest entry.',
+          'The number of others is a button that says whether they are unfolded.',
+          'An unread entry says New, not only by its dot.',
+          'With reduced motion the others are there and gone at once; without WebGL2 the button is a plain frosted one.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'comment-thread',
+    group: 'components',
+    title: 'Comment Thread',
+    name: 'GlassCommentThread',
+    description: 'Comments and the answers to them, each on a line from the one it answers. Writing, answering, liking, changing and deleting are built in.',
+    verb: 'Discuss',
+    signature: 'An answer is written where it will stand, on the line from the one it answers.',
+    hero: 'glass-comment-thread-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'What people say under an article, a photo, a file or a task.',
+          'People answer each other, and it should be seen who answers whom.',
+        ],
+        avoid: [
+          'A chat, where the newest is what counts: use Message in a Message Scroller.',
+          'What happened, with no one to answer: use Timeline.',
+        ],
+      },
+      { type: 'install', item: 'comment-thread' },
+      {
+        type: 'note',
+        text: 'The menu and the tooltip come from UI SDK, so Comment Thread needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassCommentThread, toCommentTree } from '@/components/liquid-glass/glass-comment-thread'
+
+<GlassCommentThread
+  aria-label="Comments"
+  comments={toCommentTree(comments)} // [{ id, parentId, author, time, body, mine }]
+  onSend={async (body, to) => {
+    const saved = await save({ body, parentId: to?.id })
+    setComments((all) => [...all, saved])
+  }}
+  onLike={(comment, liked) => like(comment.id, liked)}
+  onEdit={(comment, body) => change(comment.id, body)}
+  onRemove={(comment) => remove(comment.id)}
+/>`,
+      },
+      {
+        type: 'p',
+        text: 'The comments are yours: it runs a function, and shows what is in `comments` afterwards. Each may have `replies`, the answers to it. `toCommentTree` makes that out of a plain list in which each has the `parentId` of the one it answers.',
+      },
+      {
+        type: 'p',
+        text: 'Return a Promise from `onSend` or `onEdit` and the field waits for it. If it fails, the text stays in the field and it says so, also when the field was shut meanwhile. An answer that was begun is still there when its field is opened again.',
+      },
+      {
+        type: 'p',
+        text: 'Edit and Delete are in the menu of those that are `mine`, for as long as you give `onEdit` and `onRemove`. Only a `body` that is text can be changed. `menu` adds your own GlassMenuItems to the menu of any comment. Delete runs at once: ask first with `createConfirm()` of GlassDialog if it cannot be undone.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-comment-thread-flat', title: 'Only to read, on a card' },
+      {
+        type: 'p',
+        text: 'Without `onSend` there is no field, and without `onLike` the likes are only read. `maxDepth={0}` is one flat list, in which an answer says to whom it is. `lines` cuts a long text, with a button for the rest. One that is `removed` keeps its place, so that its answers do. `onLoadMore` puts a button under the comments; leave it out when there are no more.',
+      },
+      h('Languages'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `<GlassCommentThread
+  comments={comments}
+  labels={{
+    write: 'Kommentar schreiben', send: 'Senden', cancel: 'Abbrechen', save: 'Speichern', reply: 'Antworten',
+    like: 'Gefällt mir', to: 'an', replies: (n) => (n === 1 ? '1 Antwort' : \`\${n} Antworten\`),
+  }}
+/>`,
+      },
+      {
+        type: 'p',
+        text: 'The times come in the page\'s language by themselves. The other words are `more`, `edit`, `remove`, `edited`, `removed`, `failed`, `empty` and `loadMore`. Those you leave out stay English.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'comments', type: 'GlassComment[]', description: 'The comments, in the order they stand in. Of each: `id` and `author`; `time`, `body`, `replies`; `avatar`, `href` (the name is a link), `badge` (a word after the name); `likes`, `liked`; `mine`, `edited`, `removed`.' },
+          { name: 'onSend', type: '(text: string, to: GlassComment | null) => unknown', description: 'Runs with what was written and the comment it answers. A Promise is waited for. Without it there is no field and no Reply.' },
+          { name: 'onLike', type: '(comment, liked: boolean) => void', description: 'Runs when one is liked, or not any more. Without it `likes` are only read.' },
+          { name: 'onEdit', type: '(comment, text: string) => unknown', description: 'Runs with the new text of one of yours. A Promise is waited for.' },
+          { name: 'onRemove', type: '(comment) => void', description: 'Runs when Delete is chosen on one of yours.' },
+          { name: 'menu', type: '(comment) => ReactNode', description: 'More for a comment\'s menu: GlassMenuItems.' },
+          { name: 'avatar', type: 'ReactNode', description: 'Your picture beside the first field: a GlassAvatar with `aria-hidden`.' },
+          { name: 'maxDepth', type: 'number', default: '2', description: 'How many steps in an answer may stand. Deeper ones say to whom they are.' },
+          { name: 'defaultRepliesOpen', type: 'boolean', default: 'true', description: 'Whether the answers show at first.' },
+          { name: 'lines', type: 'number', description: 'Cuts a text after so many lines.' },
+          { name: 'onLoadMore', type: '() => unknown', description: 'Puts a button under the comments that asks for more. A Promise is waited for.' },
+          { name: 'labels', type: 'Partial<GlassCommentLabels>', description: 'The words it brings itself.' },
+          { name: 'locale', type: 'string', description: 'The language of the times and the numbers. Default the page\'s (`<html lang>`).' },
+          { name: 'className', type: 'string', description: 'Its width and margins. By default it is as wide as what it stands in.' },
+          { name: '…', type: 'section props', description: 'Every other native prop goes to the `<section>`: `aria-label`, `id`…' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'The comments are a list, the answers a list in it, and each is an `<article>` with its author\'s name.',
+          'In a field Enter is a new line; ⌘ Enter or Ctrl Enter sends. Escape shuts the field of an answer and leaves the dialog around it alone.',
+          'The focus goes into a field that opens, back to its button when it shuts, and to the next comment when one is deleted.',
+          'That something could not be sent is announced.',
+          'With reduced motion the answers are there and gone at once; without WebGL2 the fields and the menu are plain frosted ones.',
         ],
       },
     ],
@@ -5010,6 +6444,90 @@ import { GlassItem, GlassItemAction, GlassItemGroup } from '@/components/liquid-
     ],
   },
   {
+    slug: 'json-viewer',
+    group: 'components',
+    title: 'JSON Viewer',
+    name: 'GlassJsonViewer',
+    description: 'Data to look through: the answer of a server, a log, a settings file. Each value is a row that opens, can be found and can be copied by itself.',
+    verb: 'Inspect',
+    signature: 'Open what you need, copy what you point at.',
+    hero: 'glass-json-viewer-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'The answer of a server, an event in a log, a file of settings, for people who work with them.',
+          'Data too long to read as a text: a hundred thousand rows are as quick as ten.',
+        ],
+        avoid: [
+          'Code, or a short piece of JSON to be copied whole: use Code Block.',
+          'Facts for everybody: use Description List or Table, with names in plain words.',
+          'Folders, or a menu of pages: use Tree View.',
+          'To change the data: use a form.',
+        ],
+      },
+      { type: 'install', item: 'json-viewer' },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassJsonViewer } from '@/components/liquid-glass/glass-json-viewer'
+
+<GlassJsonViewer
+  title="order.json"
+  data={{ id: 4120, status: 'paid', items: [{ sku: 'LAMP-02', price: 48.5 }] }}
+/>`,
+      },
+      {
+        type: 'p',
+        text: '`data` is a value, not a text: call `JSON.parse` first. It may hold what JSON does not know, such as a Date, a Map, a Set, a bigint or `undefined`. What holds itself is said and not followed. Keep the same `data` between renders: a new object is read again.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-json-viewer-log', title: 'Twenty thousand events, with a search' },
+      {
+        type: 'p',
+        text: 'With `search` a field stands over the rows. It looks through names and values, in what is shut too, and leaves what matches and the way to it. Empty it, or press Escape, and all is open as it was.',
+      },
+      {
+        type: 'p',
+        text: 'A row is known by the way to it, as a JSON Pointer: `/items/0/sku`. In a name, `/` is written `~1` and `~` is written `~0`. That is what `expanded` and `defaultExpanded` take.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'data', type: 'unknown', description: 'What is shown: any value.' },
+          { name: 'title', type: 'ReactNode', description: 'Over it: a file\'s name, an address. It is its accessible name too.' },
+          { name: 'expanded', type: 'string[]', description: 'The rows that are open, when they are yours to keep.' },
+          { name: 'defaultExpanded', type: 'number | string[]', default: '1', description: 'What is open at first: so many levels, or the rows by their pointers. `Infinity`: everything.' },
+          { name: 'onExpandedChange', type: '(expanded: string[]) => void', description: 'Runs with the rows that are open. What is opened and shut while something is searched is not told.' },
+          { name: 'search', type: 'string', description: 'A field over the rows that finds a name or a value. This is its placeholder and its name.' },
+          { name: 'copy', type: 'boolean', default: 'true', description: 'A button that copies all of it, beside the title or the search, and one at the end of the row the pointer is on.' },
+          { name: 'size', type: '\'sm\' | \'md\' | \'lg\'', default: '\'md\'', description: 'Rows of 28, 32 or 40 px, letters of 12, 13 or 14.' },
+          { name: 'variant', type: '\'panel\' | \'bare\'', default: '\'panel\'', description: '`bare` has nothing under it, for a card or a panel of your own.' },
+          { name: 'countLabel', type: '(count, kind) => string', default: '`3 items`, `4 keys`', description: 'What stands beside a row that holds others. `kind` is `array` or `object`.' },
+          { name: 'foundLabel', type: '(count: number) => string', default: '`2 found`', description: 'Beside the search: how many rows match.' },
+          { name: 'noMatchLabel', type: 'ReactNode', default: '\'No results\'', description: 'Shown when nothing matches.' },
+          { name: 'circularLabel', type: 'string', default: '\'Circular\'', description: 'What stands for a value that holds itself.' },
+          { name: 'copyLabel / copyRowLabel', type: 'string', default: '\'Copy all\' / \'Copy\'', description: 'The names of the two buttons.' },
+          { name: 'className', type: 'string', description: 'On the pane: its width, its height (`h-80`) in place of up to 24rem, its corners.' },
+          { name: '…', type: 'div props', description: 'Every other native prop goes to the pane; `aria-label` names the rows.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'It is a `tree`: each row says its level, its place among its own, and whether it is open. Give it a `title` or an `aria-label`.',
+          'It is one stop of the Tab key. Up and down go from row to row, right opens and goes in, left shuts and goes out, Home and End go to the ends, `*` opens all beside a row, letters go to a name.',
+          'Enter and Space open and shut. Ctrl or ⌘ and C copies the row one is on; words that are marked are copied as ever.',
+          'In the search, down goes to the rows and Escape empties it. How many match is read out.',
+          'With reduced motion rows are at their places at once. Without WebGL2 the pane is a frosted one.',
+        ],
+      },
+    ],
+  },
+  {
     slug: 'tree-view',
     group: 'components',
     title: 'Tree View',
@@ -5262,6 +6780,96 @@ const columns: GlassDataTableColumn<Order>[] = [
     ],
   },
   {
+    slug: 'tree-table',
+    group: 'components',
+    title: 'Tree Table',
+    name: 'GlassTreeTable',
+    description: 'A table whose rows hold rows: a budget and what it is made of, folders and their sizes. A press opens a row, and the figures keep their columns.',
+    verb: 'Nest',
+    signature: 'Rows in rows, and every figure still in its column.',
+    hero: 'glass-tree-table-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'Totals and what they are made of: a budget, hours, stock.',
+          'Folders or parts with a size, a date, a state beside each.',
+        ],
+        avoid: [
+          'Names alone: use Tree View, where they can be moved and renamed too.',
+          'Rows that are all alike, to sort and to filter: use Data Table.',
+          'A few rows that open on a text: use Accordion.',
+          'More than a few hundred rows open at once: let them come with `loadChildren`, or use the pages of Data Table.',
+        ],
+      },
+      { type: 'install', item: 'tree-table' },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassTreeTable, type GlassTreeTableColumn } from '@/components/liquid-glass/glass-tree-table'
+
+const columns: GlassTreeTableColumn<Post>[] = [
+  { accessor: 'name', header: 'Name' },
+  { accessor: 'spent', header: 'Spent', align: 'end', cell: (post) => money(post.spent) },
+]
+
+<GlassTreeTable
+  aria-label="Budget"
+  columns={columns}
+  data={[{ id: 'travel', name: 'Travel', spent: 1080, children: [{ id: 'trains', name: 'Trains', spent: 284 }] }]}
+  defaultExpanded={['travel']}
+/>`,
+      },
+      {
+        type: 'p',
+        text: 'What is in a row is its `children`; yours are called something else: say so with `childRows`. A row is known by its `id`, or by what `rowId` gives. The first column holds the names and has the room that the others leave; give the others a `width`, and they stay as wide when longer figures come out.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-tree-table-files', title: 'Files that are fetched, and boxes to tick' },
+      {
+        type: 'p',
+        text: 'With `loadChildren` an empty list is asked for the first time it opens. With `selectable` a row that holds others stands for all of them: `selected` lists the ticked rows that hold no others.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'columns', type: 'GlassTreeTableColumn<Row>[]', description: '`accessor` and `header`, and if you like `cell`, `align`, `width` (at least, in px) and `id`. The first holds the names. Keep the array the same between renders.' },
+          { name: 'data', type: 'Row[]', description: 'The rows, each with what is in it.' },
+          { name: 'childRows', type: '(row) => Row[] | undefined', description: 'What is in a row. A list makes it one that opens. By default its `children`.' },
+          { name: 'rowId', type: '(row) => string', description: 'What tells a row from all the others. By default its `id`, else its place.' },
+          { name: 'icon', type: '(row, open) => ReactNode', description: 'An icon before the name.' },
+          { name: 'expanded / defaultExpanded', type: 'string[]', description: 'The rows that are open.' },
+          { name: 'onExpandedChange', type: '(expanded: string[]) => void', description: 'Runs with the rows that are open.' },
+          { name: 'loadChildren', type: '(row, { signal }) => Promise<Row[] | void>', description: 'Fetches what is in an empty row, the first time it opens. If it fails the row shuts, and the next press tries again.' },
+          { name: 'selectable', type: 'boolean', default: 'false', description: 'A box to tick before each row, and one in the header for all.' },
+          { name: 'selected / defaultSelected', type: 'string[]', description: 'The ticked rows that hold no others.' },
+          { name: 'onSelectedChange', type: '(selected: string[]) => void', description: 'Runs with them.' },
+          { name: 'density', type: '\'compact\' | \'default\' | \'relaxed\'', default: '\'default\'', description: 'Rows of 36, 44 or 52 px.' },
+          { name: 'stickyHeader / stickyColumn', type: 'boolean', default: 'false', description: 'The header, or the names, stay while the rest goes by under them. For the header give it a height.' },
+          { name: 'variant', type: '\'panel\' | \'bare\'', default: '\'panel\'', description: '`bare` has nothing under it, for a card or a panel of your own.' },
+          { name: 'empty', type: 'ReactNode', default: '\'Nothing here\'', description: 'In an open row with nothing in it, and in a table with no rows.' },
+          { name: 'selectLabel / selectAllLabel', type: 'string', default: '\'Select\' / \'Select all\'', description: 'The accessible names of the boxes.' },
+          { name: 'loadingLabel / errorLabel', type: 'string', default: '\'Loading\' / \'Not loaded\'', description: 'What is read out while a row\'s own are fetched, and what stands beside one where that failed.' },
+          { name: 'className', type: 'string', description: 'On the whole: its width (that of its place by default) and its height, in which the rows scroll.' },
+          { name: '…', type: 'table props', description: 'Every other native prop goes to the table: `aria-label`, `id`, `data-*`…' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'It is a tree of rows (`treegrid`): each says its level, its place among its own, and whether it is open.',
+          'It is one stop of the Tab key. Up and down go from row to row, right opens and goes in, left goes out and shuts, Home and End go to the ends, letters to a name. Right to left the two change places.',
+          'Enter opens and shuts, and so does Space; with `selectable`, Space ticks.',
+          'Shut a row with the focus in it, or take that row away, and the one around it has the focus.',
+          'With reduced motion rows are at their places at once. Without WebGL2 the pane is a frosted one.',
+        ],
+      },
+    ],
+  },
+  {
     slug: 'filters',
     group: 'components',
     title: 'Filters',
@@ -5483,6 +7091,387 @@ const months = [
           'The six colours are told apart with the common kinds of colour blindness, in light and dark, and never stand alone. What you draw in `children` is only for the eye: say it in words too.',
           'A sparkline without an `aria-label` is not read out: the number beside it says it.',
           'With reduced motion the marks fade in and the lens is at each point at once. Without WebGL2 the lens is a plain ring, and the pane beside it a frosted one.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'sankey-chart',
+    group: 'components',
+    title: 'Sankey Chart',
+    name: 'GlassSankeyChart',
+    description: 'Where an amount comes from and where it goes: bands as wide as what flows in them. A pane of clear glass lies over a bar or a band and says how much it is.',
+    verb: 'Channel',
+    signature: 'Bands run from column to column, and the ones that belong to what you read grow stronger.',
+    hero: 'glass-sankey-chart-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'An amount that splits and comes together: money, energy, guests.',
+          'Two to five steps, with a handful of things in each.',
+        ],
+        avoid: [
+          'One amount that only gets less from step to step: use Funnel Chart.',
+          'The parts of one whole: use the ring of Chart.',
+          'Steps and decisions without amounts: use Flow Diagram.',
+        ],
+      },
+      { type: 'install', item: 'sankey-chart' },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassSankeyChart } from '@/components/liquid-glass/glass-sankey-chart'
+
+<GlassSankeyChart
+  aria-label="A month's money"
+  data={[
+    { from: 'Salary', to: 'Budget', value: 3200 },
+    { from: 'Budget', to: 'Rent', value: 1400 },
+    { from: 'Budget', to: 'Food', value: 620 },
+  ]}
+/>`,
+      },
+      {
+        type: 'p',
+        text: 'The things are found in the flows by their names. Each stands in the column after the last one that leads to it, and those that lead nowhere stand at the end. A flow that leads back to where it came from cannot be drawn this way: it is left out of the drawing, and is in the table for screen readers. Needs UI SDK\'s packages (`@ui-sdk/core` and `@ui-sdk/react`).',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-sankey-chart-colors', title: 'Colours, and new numbers' },
+      {
+        type: 'p',
+        text: 'Say a `tone` in `nodes` and all that flows out of that thing has it; a flow can have one of its own. With new numbers everything goes to its new size on a spring, and nothing changes its order.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'data', type: '{ from, to, value, tone?, color? }[]', description: 'The flows. `value` may be `null`. Two between the same things are two bands.' },
+          { name: 'nodes', type: '{ id, label?, tone?, color? }[]', description: 'More about the things: a name to show in place of the one in `data`, a colour. Their order here says which stands first where no other has fewer crossings.' },
+          { name: 'tone', type: 'GlassChartTone', default: "'blue'", description: 'The colour of whatever has none of its own, one of Chart\'s nine. `color` is one of your own.' },
+          { name: 'height', type: 'number', default: '280', description: 'How tall it is, in px. The width is that of its place.' },
+          { name: 'amounts', type: 'boolean', default: 'true', description: 'The amounts beside the names. In a narrow place they are only on the pane.' },
+          { name: 'inLabel', type: 'string', default: "'In'", description: 'What comes into a thing, on the pane, where that is not what goes out of it. `outLabel` (`Out`) is the other.' },
+          { name: 'ofSourceLabel', type: 'string', default: "'Share'", description: 'What a flow\'s share of all that leaves the same thing is called.' },
+          { name: 'fromLabel', type: 'string', default: "'From'", description: 'What a flow comes from, for screen readers. `toLabel` (`To`) is where it goes, and `valueLabel` (`Value`) stands over the amounts in the table.' },
+          { name: 'format', type: 'NumberFormatOptions | (value) => string', description: 'How the numbers are written. Shares are always per cent.' },
+          { name: 'locale', type: 'string', default: '<html lang>', description: 'The language of the numbers.' },
+          { name: 'empty', type: 'ReactNode', default: "'Nothing here'", description: 'What is said when no flow has an amount.' },
+          { name: 'active', type: 'string | number | null', description: 'What is read: a thing by its name (or `id`), a flow by its place in `data`. `defaultActive` for the first one, `onActiveChange` to know.' },
+          { name: 'className', type: 'string', description: 'On the whole: its width.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'It brings every flow with its amount and its share as a table for screen readers. Give it an `aria-label`: it names the table and the chart.',
+          'It is one stop for Tab and is read as a slider: the arrow keys go from a thing to each flow out of it and on to the next thing, Home and End to the first and the last, and Escape puts the glass away.',
+          'On a touch screen a tap reads and stays; a finger that goes up or down scrolls the page.',
+          'On a page that is read from right to left it flows that way too.',
+          'With reduced motion the drawing fades in and the glass is in each place at once. Without WebGL2 the lens is a plain ring, and the pane beside it a frosted one.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'flow-diagram',
+    group: 'components',
+    title: 'Flow Diagram',
+    name: 'GlassFlowDiagram',
+    description: 'Steps, the ways between them and the questions where they part, in a drawing that places itself. Clear glass lies over the step you read, and its ways turn blue.',
+    verb: 'Route',
+    signature: 'The ways draw themselves from the first step on, and those of the step you read turn blue.',
+    hero: 'glass-flow-diagram-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'How something goes, with questions on the way: a booking, an order, a repair.',
+          'Three to twenty steps, with short names.',
+        ],
+        avoid: [
+          'One step after the other, and no question: use Stepper, or Timeline where they have dates.',
+          'How much goes where: use Sankey Chart.',
+          'Who reports to whom: use Org Chart.',
+        ],
+      },
+      { type: 'install', item: 'flow-diagram' },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassFlowDiagram } from '@/components/liquid-glass/glass-flow-diagram'
+
+<GlassFlowDiagram
+  aria-label="An order"
+  data={[
+    { from: 'Order', to: 'In stock?' },
+    { from: 'In stock?', to: 'Pack', label: 'Yes' },
+    { from: 'In stock?', to: 'Reorder', label: 'No' },
+    { from: 'Reorder', to: 'In stock?' },
+  ]}
+/>`,
+      },
+      {
+        type: 'p',
+        text: 'The steps are found in the ways by their names. Each stands after the last one that leads to it, and a way that leads back goes round the outside. What nothing leads to, and what leads nowhere, has round ends; a step with several named ways has the mark of a question. Needs UI SDK\'s packages (`@ui-sdk/core` and `@ui-sdk/react`).',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-flow-diagram-horizontal', title: 'In the direction of reading' },
+      {
+        type: 'p',
+        text: 'With `orientation="horizontal"` it runs across. Steps get narrower with their place; where they cannot any more it scrolls sideways, and the arrow keys take it along. Icons and colours go in `nodes`.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'data', type: '{ from, to, label? }[]', description: 'The ways. `label` is the answer a way stands for. Several between the same two steps are one line with all their words.' },
+          { name: 'nodes', type: '{ id, label?, description?, icon?, kind?, tone? }[]', description: 'More about the steps: another name to show, words for the pane, an icon, a colour (`neutral`, `blue`, `green`, `orange`, `red`). `kind` is `step`, `end` or `choice` where its ways do not say so. Their order here says which stands first where no other has fewer crossings.' },
+          { name: 'orientation', type: "'vertical' | 'horizontal'", default: "'vertical'", description: 'Which way it runs. Horizontal is the direction of reading.' },
+          { name: 'stepLabel', type: 'string', default: "'Step'", description: 'Over the steps in the table for screen readers. `leadsToLabel` (`Leads to`) and `descriptionLabel` (`Description`) are the other two.' },
+          { name: 'empty', type: 'ReactNode', default: "'Nothing here'", description: 'What is said when there are no steps.' },
+          { name: 'active', type: 'string | null', description: 'The step that is read, by its name (or `id`). `defaultActive` for the first one, `onActiveChange` to know.' },
+          { name: 'className', type: 'string', description: 'On the whole: its width.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'It brings every step with what it leads to as a table for screen readers. Give it an `aria-label`: it names the table and the drawing.',
+          'It is one stop for Tab and is read as a slider: the arrow keys go from step to step, row by row, Home and End to the first and the last, and Escape puts the glass away.',
+          'On a touch screen a tap reads and stays; a finger that goes up or down scrolls the page, and sideways the drawing where it is wider than its place.',
+          'On a page that is read from right to left it is turned round.',
+          'With reduced motion the ways fade in and the glass is on each step at once. Without WebGL2 the lens is a plain ring, and the pane beside it a frosted one.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'org-chart',
+    group: 'components',
+    title: 'Org Chart',
+    name: 'GlassOrgChart',
+    description: 'Who works with whom: people on small plates, each under the one they report to. Clear glass lies over the one you choose, and the line up to the top turns blue.',
+    verb: 'Report',
+    signature: 'Fold a team in, and its people go up under the one who leads them; everybody else closes ranks.',
+    hero: 'glass-org-chart-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'A house, a firm, a club: who leads whom.',
+          'Up to a hundred people or so, with teams folded in at first where there are more.',
+        ],
+        avoid: [
+          'Files, chapters, things inside things: use Tree View.',
+          'Steps and questions: use Flow Diagram.',
+          'People with several bosses: this is a tree, and each has one place in it.',
+        ],
+      },
+      { type: 'install', item: 'org-chart' },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassOrgChart } from '@/components/liquid-glass/glass-org-chart'
+
+<GlassOrgChart
+  aria-label="The house"
+  items={[{ value: 'ana', label: 'Ana Beridze', description: 'Owner', children: [
+    { value: 'mateo', label: 'Mateo Silva', description: 'Kitchen' },
+    { value: 'lena', label: 'Lena Vogt', description: 'Garden' },
+  ] }]}
+/>`,
+      },
+      {
+        type: 'p',
+        text: 'It fits its place: as many levels stand side by side as there is width for, and the rest under each other. On a phone all of it is an outline, and nothing scrolls sideways. Keys and roles come from UI SDK\'s Tree. Needs UI SDK\'s packages (`@ui-sdk/core` and `@ui-sdk/react`).',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-org-chart-folded', title: 'Teams folded in' },
+      {
+        type: 'p',
+        text: 'The disc under a plate folds in who stands below it, and says how many they are. `defaultExpanded` says who is open at first, `expanded` keeps it outside. With an `icon` an item is a team, or a post that is free.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'items', type: 'GlassOrgItem[]', description: 'The people: `value` (their own in the whole chart), `label`, `description`, `src` for a picture, `icon` for what is no person, `children` who report to them, `disabled`.' },
+          { name: 'value', type: 'string | null', description: 'Who is chosen. `defaultValue` for the first one, `onValueChange` to know.' },
+          { name: 'expanded', type: 'string[]', description: 'Whose people are in sight. `defaultExpanded` at first (everybody\'s by default), `onExpandedChange` to know.' },
+          { name: 'disabled', type: 'boolean', default: 'false', description: 'Nobody can be chosen, and no team folded.' },
+          { name: 'empty', type: 'ReactNode', default: "'Nobody here'", description: 'What is said when there is nobody.' },
+          { name: 'locale', type: 'string', default: '<html lang>', description: 'The language of the numbers on the discs.' },
+          { name: 'className', type: 'string', description: 'On the whole: its width.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'It is a tree for screen readers: each person with their level, their place among their own, and whether their team is open. Give it an `aria-label`.',
+          'It is one stop for Tab. The up and down arrow keys go from one to the next in sight, right opens a team and goes into it, left folds it in and goes up, and a letter goes to a name.',
+          'On a page that is read from right to left it is turned round, with the left and right keys.',
+          'With reduced motion nobody travels: who comes into sight fades in where they stand. Without WebGL2 the glass is a plain ring.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'gantt-chart',
+    group: 'components',
+    title: 'Gantt Chart',
+    name: 'GlassGanttChart',
+    description: 'A plan: each task is a bar on the days it takes, with what has to wait for it hanging on it. Clear glass lies over the bar you read, and takes it to other days.',
+    verb: 'Schedule',
+    signature: 'Take a bar to later days, and all that waits for it is pushed on, one after the other.',
+    hero: 'glass-gantt-chart-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'A house, a launch, a move: what is done when, and what waits for what.',
+          'A year at a glance, only to be read.',
+        ],
+        avoid: [
+          'Appointments with their hours: use Event Calendar.',
+          'What has happened, one after the other: use Timeline.',
+          'Steps and questions without days: use Flow Diagram.',
+        ],
+      },
+      { type: 'install', item: 'gantt-chart' },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { useState } from 'react'
+import { GlassGanttChart } from '@/components/liquid-glass/glass-gantt-chart'
+
+export function Plan() {
+  const [tasks, setTasks] = useState([
+    { value: 'roof', label: 'Roof', start: '2026-10-12', end: '2026-10-16', progress: 60 },
+    { value: 'walls', label: 'Walls', start: '2026-10-19', end: '2026-10-23', after: 'roof' },
+  ])
+  return <GlassGanttChart aria-label="The house" tasks={tasks} onTasksChange={setTasks} />
+}`,
+      },
+      {
+        type: 'p',
+        text: '`start` and `end` are days as you read them off the wall, and `end` is the last one. It fits its place: days, weeks, months or years stand over it, whichever there is room for. In a narrow place the names stand over their bars. Needs UI SDK\'s packages (`@ui-sdk/core` and `@ui-sdk/react`).',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-gantt-chart-year', title: 'A year, only to be read' },
+      {
+        type: 'p',
+        text: 'Without `onTasksChange` and `onTaskChange` your `tasks` are only read. A `milestone` is a day to reach. Where one task says its `progress`, every bar shows what is done and what is not.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'tasks', type: 'GlassGanttTask[]', description: 'From top to bottom: `value` (its own), `label`, `start`, `end` (the last day; the same day by default), `progress` from 0 to 100, `after` (the `value` it waits for, or several), `milestone`, `tone`, `description`, `locked`. With a time, `"2026-10-12T09:00"`, a task takes a part of a day.' },
+          { name: 'defaultTasks', type: 'GlassGanttTask[]', description: 'The tasks at first, when the chart keeps them itself.' },
+          { name: 'onTasksChange', type: '(tasks: GlassGanttTask[]) => void', description: 'Runs with all the tasks after one was moved or made longer. With it the bars can be taken.' },
+          { name: 'onTaskChange', type: '(task: GlassGanttTask, was: GlassGanttTask) => void', description: 'Runs with each task that is somewhere else now, also those that were pushed on: for your server.' },
+          { name: 'readOnly', type: 'boolean', default: 'false', description: 'Nothing can be moved.' },
+          { name: 'tone', type: 'GlassChartTone', default: "'blue'", description: 'The colour of the bars; a task may have its own.' },
+          { name: 'color', type: 'string', description: 'A colour of your own in place of `tone`.' },
+          { name: 'now', type: 'string', default: 'today', description: 'The day, or the time, the red line stands at.' },
+          { name: 'active', type: 'string | null', description: 'The task that is read. `defaultActive` for the first one, `onActiveChange` to know.' },
+          { name: 'labels', type: 'Partial<GlassGanttLabels>', description: 'The chart\'s own words in your language.' },
+          { name: 'locale', type: 'string', default: '<html lang>', description: 'The language of the days.' },
+          { name: 'empty', type: 'ReactNode', default: "'Nothing planned'", description: 'What is said when there are no tasks.' },
+          { name: 'className', type: 'string', description: 'On the whole: its width.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'It is one stop for Tab. The up and down arrow keys go from task to task, Home and End to the first and the last. Give it an `aria-label`.',
+          'Space lifts a task, the left and right arrow keys move it by a day, with Shift its end; Space lets it go and Escape puts it back. All of it is said to a screen reader, which has the plan as a table too.',
+          'A finger that rests on a bar takes it; one that goes on scrolls the page.',
+          'On a page that is read from right to left the days run to the left.',
+          'With reduced motion everything is where it goes at once. Without WebGL2 the glass is a plain ring.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'word-cloud',
+    group: 'components',
+    title: 'Word Cloud',
+    name: 'GlassWordCloud',
+    description: 'Words, each as large as it is often said, close around the largest. Clear glass lies over the one you read.',
+    verb: 'Echo',
+    signature: 'Give it other words, and those that stay go to their new places and sizes, with the glass on them.',
+    hero: 'glass-word-cloud-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'What many people wrote in their own words: answers, reviews, a guest book.',
+          'A first look at a text: which words come again.',
+        ],
+        avoid: [
+          'Numbers to compare: use Bar Chart.',
+          'Words to press, to filter by them: use Chip or Filters.',
+        ],
+      },
+      { type: 'install', item: 'word-cloud' },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassWordCloud } from '@/components/liquid-glass/glass-word-cloud'
+
+<GlassWordCloud
+  aria-label="What guests wrote"
+  data={[
+    { label: 'quiet', value: 64 },
+    { label: 'breakfast', value: 41, tone: 'orange' },
+    { label: 'garden', value: 27, tone: 'green' },
+  ]}
+/>`,
+      },
+      {
+        type: 'p',
+        text: 'Count the words yourself, and leave out the small ones ("and", "the"). A word that was said four times as often is twice as tall. Where there are more words than have room, those that count least are only in the table a screen reader has. Needs UI SDK\'s packages (`@ui-sdk/core` and `@ui-sdk/react`).',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-word-cloud-seasons', title: 'Other words' },
+      {
+        type: 'p',
+        text: 'With other `data` a word with the same `label` is the same word: it goes to where it stands now. What is new fades in.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'data', type: 'GlassWord[]', description: 'The words, in any order: `label`, `value` (how often), and a `tone` for a kind of word. What is nothing, or less, is not drawn.' },
+          { name: 'height', type: 'number', default: '280', description: 'How tall it is, in px. The words are as large as this and the width let them be.' },
+          { name: 'format', type: 'Intl.NumberFormatOptions | (value: number) => string', description: 'How the numbers are written.' },
+          { name: 'locale', type: 'string', default: '<html lang>', description: 'The language of the numbers.' },
+          { name: 'active', type: 'number | null', description: 'The word that is read, by its place in `data`. `defaultActive` for the first one, `onActiveChange` to know.' },
+          { name: 'wordLabel', type: 'string', default: "'Word'", description: 'Over the words, in the table a screen reader has.' },
+          { name: 'valueLabel', type: 'string', default: "'Value'", description: 'Over the numbers there.' },
+          { name: 'empty', type: 'ReactNode', default: "'Nothing here'", description: 'What is said when there are no words.' },
+          { name: 'className', type: 'string', description: 'On the whole: its width.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'It is one stop for Tab. The arrow keys go from the word that counts most to the least, Home and End to the first and the last, and each is read out with its number. Give it an `aria-label`.',
+          'A table of all the words is there for screen readers, also of those that had no room.',
+          'No word is smaller than 12 px, and all of them lie level.',
+          'With reduced motion the words are at their new places at once. Without WebGL2 the glass is a plain ring.',
         ],
       },
     ],
@@ -6102,6 +8091,103 @@ import { GlassStat, GlassStatGroup } from '@/components/liquid-glass/glass-stat'
     ],
   },
   {
+    slug: 'leaderboard',
+    group: 'components',
+    title: 'Leaderboard',
+    name: 'GlassLeaderboard',
+    description: 'Names in the order of their scores, with the first three on steps if you like. When a score changes, the number rolls and whoever is ahead now moves past the others.',
+    verb: 'Outrun',
+    signature: 'Give it another score, and the rows change places before your eyes.',
+    hero: 'glass-leaderboard-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'Points in a game, a course or a team, and who is ahead.',
+          'Times and strokes, where the least is best.',
+        ],
+        avoid: [
+          'Many columns that one sorts and filters: use Data Table.',
+          'One figure and how it has changed: use Stat.',
+          'A list one puts in order by hand: use Sortable List.',
+        ],
+      },
+      { type: 'install', item: 'leaderboard' },
+      {
+        type: 'note',
+        text: 'Its rows are GlassItem\'s, whose menu comes from UI SDK, so Leaderboard needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassLeaderboard } from '@/components/liquid-glass/glass-leaderboard'
+
+<GlassLeaderboard
+  aria-label="This week"
+  podium
+  max={5}
+  items={[
+    { id: 'ana', name: 'Ana Beridze', src: '/people/ana.jpg', score: 980, change: 2 },
+    { id: 'mina', name: 'Mina Sato', score: 402, me: true },
+  ]}
+/>`,
+      },
+      {
+        type: 'p',
+        text: 'Give everybody in any order: it sorts them by `score`. The same score is the same place, and the next place is left out: 1, 2, 2, 4. Who has no score yet (`null`) stands last, without a place.',
+      },
+      {
+        type: 'p',
+        text: 'With `max` only the first ones are there. Who is `me` stands under them all the same, with the place they have among everybody. `change` is how many places somebody has won or lost since a time you choose.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-leaderboard-times', title: 'The shortest time is first' },
+      {
+        type: 'p',
+        text: '`goodWhen="down"` puts the lowest first. `format` writes the score: the options of Intl.NumberFormat, or a function of yours. On a step there is room for nine digits on a phone; for more, `format={{ notation: \'compact\' }}` writes 1.2B. `variant="bare"` has no pane, for a GlassCard.',
+      },
+      h('Languages'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `<GlassLeaderboard
+  items={items}
+  labels={{
+    me: 'Du', place: (n) => \`Platz \${n}\`, up: (n) => \`\${n} gewonnen\`, down: (n) => \`\${n} verloren\`,
+    same: 'Gleicher Platz', noScore: 'Noch keine Punkte', empty: 'Noch niemand hat Punkte.',
+  }}
+/>`,
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'items', type: 'GlassLeaderboardEntry[]', description: 'Everybody. Of each: `id`, `name` and `score` (a number or `null`); `src`, `description`, `change`, `me`; `href` or `onSelect`, and the row can be pressed.' },
+          { name: 'podium', type: 'boolean', default: 'false', description: 'The first three stand on steps over the list.' },
+          { name: 'max', type: 'number', description: 'Only so many of the first ones, and `me`. Default everybody.' },
+          { name: 'goodWhen', type: "'up' | 'down'", default: "'up'", description: 'Which way is ahead: `down` for times and strokes.' },
+          { name: 'format', type: 'Intl.NumberFormatOptions | (score) => string', description: 'How a score is written.' },
+          { name: 'variant', type: "'panel' | 'bare'", default: "'panel'", description: 'On a GlassPanel of its own, or with nothing under it.' },
+          { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: 'Rows of 40, 48 or 56 px.' },
+          { name: 'labels', type: 'Partial<GlassLeaderboardLabels>', description: 'The words it brings itself.' },
+          { name: 'locale', type: 'string', description: 'The language of the numbers. Default the page\'s (`<html lang>`).' },
+          { name: 'className', type: 'string', description: 'Its width and margins. By default it is as wide as what it stands in.' },
+          { name: '…', type: 'section props', description: 'Every other native prop goes to the `<section>`: `aria-label`, `id`…' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'A list in the order of the places; each says its place, won and lost places are said in words, and so is a score that is not there.',
+          'The focus goes along with whoever has it, also onto a step.',
+          'With reduced motion nobody travels: who has another place fades in there. Without WebGL2 the panel is a plain frosted one.',
+        ],
+      },
+    ],
+  },
+  {
     slug: 'gauge',
     group: 'components',
     title: 'Gauge',
@@ -6449,6 +8535,168 @@ import { GlassStat, GlassStatGroup } from '@/components/liquid-glass/glass-stat'
           'It does not speak up when a minute has gone by.',
           'The sun and the moon only repeat what the hour says, so a screen reader passes over them.',
           'With reduced motion the digits do not roll. Without WebGL2 the pane is a frosted one.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'analog-clock',
+    group: 'components',
+    title: 'Analog Clock',
+    name: 'GlassAnalogClock',
+    description: 'What time it is, on a face with hands: here or anywhere, now or at a moment of yours.',
+    verb: 'Go round',
+    signature: 'Every hand takes the shorter way to its time, and the second hand ticks.',
+    hero: 'glass-analog-clock-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'A widget, a desk or a welcome screen that shows the time.',
+          'Two or three places side by side, each with its name.',
+          'Showing a moment of yours (`at`): when a call starts.',
+        ],
+        avoid: [
+          'More places than fit in a row: use World Clock.',
+          'Read from afar, or to the second: use Flip Clock.',
+          'Choosing a time: use Time Picker.',
+          'Measuring one: use Stopwatch.',
+        ],
+      },
+      { type: 'install', item: 'analog-clock' },
+      {
+        type: 'note',
+        text: 'The page\'s language comes from UI SDK\'s dates, so Analog Clock needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassAnalogClock } from '@/components/liquid-glass/glass-analog-clock'
+
+<GlassAnalogClock seconds aria-label="Local time" />
+
+// Somewhere else, with its name under it:
+<GlassAnalogClock label="Tokyo" timeZone="Asia/Tokyo" size="md" />
+
+// A moment of yours, in a width of yours:
+<GlassAnalogClock at="2026-10-16T09:00Z" className="w-52" />`,
+      },
+      {
+        type: 'p',
+        text: 'The server does not know what time it is where the visitor sits, so a page made there has the face without its hands until it is awake. With `at` and `timeZone` they are there from the start.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-analog-clock-places', title: 'Three places at one moment' },
+      {
+        type: 'p',
+        text: 'On a card of your own a clock is `bare`: the card is the glass.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'at', type: 'Date | number | string', description: 'The moment it shows. By default now, and it goes on. Give a string its zone: `2026-10-16T09:00Z`.' },
+          { name: 'timeZone', type: 'string', description: 'Where the clock hangs: an IANA name, `Asia/Tokyo`. By default the visitor\'s own time zone.' },
+          { name: 'seconds', type: 'boolean', default: 'false', description: 'Whether it has a second hand.' },
+          { name: 'numerals', type: 'boolean', description: 'The hours as numbers, in the language\'s digits. By default at `lg` only.' },
+          { name: 'size', type: '\'sm\' | \'md\' | \'lg\'', default: '\'lg\'', description: '68, 96 or 132 px across. A width in `className` wins.' },
+          { name: 'variant', type: '\'panel\' | \'bare\'', default: '\'panel\'', description: '`bare` has nothing under the hands, for a card or a panel of your own.' },
+          { name: 'label', type: 'ReactNode', description: 'Its name, under it: a city, a person.' },
+          { name: 'color', type: 'string', description: 'The second hand, in any CSS colour. By default the kit\'s blue.' },
+          { name: 'emptyLabel', type: 'string', default: '\'No time\'', description: 'What a screen reader hears where `at` is no moment or the browser does not know the zone. The face then has a dash.' },
+          { name: 'locale', type: 'string', description: 'The language of the numbers and of the time that is read out. By default the page\'s.' },
+          { name: 'className', type: 'string', description: 'On the whole: its width, with which all of it grows, and its place.' },
+          { name: '…', type: 'div props', description: 'Every other native prop goes to the root: `aria-label`, `id`, `data-*`…' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'The time is there in words, in the page\'s language. The hands and the marks are passed over.',
+          'It does not speak up when time goes by.',
+          'With reduced motion the hands are simply where they belong. Without WebGL2 the face is a frosted one.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'flip-clock',
+    group: 'components',
+    title: 'Flip Clock',
+    name: 'GlassFlipClock',
+    description: 'What time it is, in large digits that fall over: here or anywhere, now or at a moment of yours.',
+    verb: 'Fall',
+    signature: 'The upper half falls over the middle and brings the new number down.',
+    hero: 'glass-flip-clock-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'A screen on a wall, a stand or a desk that is read from afar.',
+          'A lock or a welcome screen, over a picture.',
+          'The time to the second (`seconds`).',
+        ],
+        avoid: [
+          'The time until something: use Number Ticker with `until`.',
+          'A face with hands: use Analog Clock.',
+          'Several places in a list: use World Clock.',
+          'Measuring a time: use Stopwatch.',
+        ],
+      },
+      { type: 'install', item: 'flip-clock' },
+      {
+        type: 'note',
+        text: 'The page\'s language comes from UI SDK\'s dates, so Flip Clock needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassFlipClock } from '@/components/liquid-glass/glass-flip-clock'
+
+<GlassFlipClock seconds aria-label="Local time" />
+
+// Somewhere else, in twenty-four hours, with its name under it:
+<GlassFlipClock label="Tokyo" timeZone="Asia/Tokyo" hour12={false} />
+
+// As wide as its place, and as large as that makes it:
+<GlassFlipClock className="w-full" />`,
+      },
+      {
+        type: 'p',
+        text: 'The server does not know what time it is where the visitor sits, so a page made there has the plates without their numbers until it is awake. With `at` and `timeZone` they are there from the start.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-flip-clock-wall', title: 'Over a picture' },
+      {
+        type: 'p',
+        text: 'The plates are clear by half. Over a picture put the clock on a GlassCard, and it takes the light or dark tone of that.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'at', type: 'Date | number | string', description: 'The moment it shows. By default now, and it goes on. Give a string its zone: `2026-10-16T09:00Z`.' },
+          { name: 'timeZone', type: 'string', description: 'Where the clock stands: an IANA name, `Asia/Tokyo`. By default the visitor\'s own time zone.' },
+          { name: 'seconds', type: 'boolean', default: 'false', description: 'Whether it has a plate for the seconds.' },
+          { name: 'hour12', type: 'boolean', description: 'Twelve hours twice, or twenty-four. By default as the language has it.' },
+          { name: 'size', type: '\'sm\' | \'md\' | \'lg\'', default: '\'md\'', description: 'Plates of 56, 80 or 120 px. A width in `className` wins.' },
+          { name: 'label', type: 'ReactNode', description: 'Its name, under it: a city, a person.' },
+          { name: 'emptyLabel', type: 'string', default: '\'No time\'', description: 'What a screen reader hears where `at` is no moment or the browser does not know the zone. The plates then have a dash.' },
+          { name: 'locale', type: 'string', description: 'The language of the digits and of the half of the day. By default the page\'s.' },
+          { name: 'className', type: 'string', description: 'On the whole: its width, with which all of it grows, and its place.' },
+          { name: '…', type: 'div props', description: 'Every other native prop goes to the root: `aria-label`, `id`, `data-*`…' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'The time is there in words, in the page\'s language. The plates are passed over.',
+          'It does not speak up when time goes by.',
+          'With reduced motion nothing falls: the new number is simply there.',
         ],
       },
     ],
@@ -7053,6 +9301,95 @@ import { GlassScrollArea } from '@/components/liquid-glass/glass-scroll-area'
     ],
   },
   {
+    slug: 'story-viewer',
+    group: 'components',
+    title: 'Story Viewer',
+    name: 'GlassStoryViewer',
+    description: 'Stories: a row of people with a ring round each, and what they show, one picture after another over the whole screen, each for a few seconds.',
+    verb: 'Flick',
+    signature: 'Press somebody in the row: their story grows out of their picture, and the lines at the top fill as time goes by.',
+    hero: 'glass-story-viewer-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'What people or shops show for a day: pictures and short films.',
+          'What is new in an app, a few pictures long.',
+          'A tour of a place, one picture after another.',
+        ],
+        avoid: [
+          'Pictures to be looked at closely: use Lightbox, which zooms and does not hurry.',
+          'A few pictures in the page itself: use Carousel.',
+          'Steps that must be read: use Tour. A story goes on by itself.',
+        ],
+      },
+      { type: 'install', item: 'story-viewer' },
+      {
+        type: 'note',
+        text: 'It is built on UI SDK, so it needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'stories.tsx',
+        code: `import { GlassStoryViewer } from '@/components/liquid-glass/glass-story-viewer'
+
+<GlassStoryViewer
+  people={[
+    {
+      id: 'ana',
+      name: 'Ana',
+      src: '/people/ana.jpg',
+      stories: [
+        { id: '1', src: '/bay.jpg', alt: 'A boat in a bay', caption: 'Batumi, in the evening', when: '2h' },
+        { id: '2', src: '/still.jpg', video: '/walk.mp4', alt: 'A walk by the sea' },
+      ],
+    },
+  ]}
+  onSeen={(story, person) => save(person.id, story.id)}
+/>`,
+      },
+      {
+        type: 'p',
+        text: 'A press on the picture goes on, one on its first third goes back. Held, it waits. A sweep to the side is the next person, a pull down closes it. The ring turns grey, piece by piece, as stories are seen: give `seen` to those that were seen on another day.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-story-viewer-reply', title: 'A reply, from a button of your own' },
+      {
+        type: 'p',
+        text: '`actions` stand at the foot of the picture, and while somebody writes there the story waits; a press on the picture then only ends the writing. For the next person they are new: what was written to one is not sent to another. With `row={false}` nothing is on the page: open it with `open`, and say whose stories with `person`.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'people', type: 'GlassStoryPerson[]', description: '`{ id, name, src, stories }`, in the order of the row. `src` is their picture. Somebody without stories is left out.' },
+          { name: 'stories', type: 'GlassStory[]', description: 'Of each of the `people`: `{ id, src, alt, video, duration, caption, when, seen }`, oldest first. With `video`, `src` is its still, and it stays as long as the film is.' },
+          { name: 'row', type: 'boolean', default: 'true', description: 'The row of people on the page.' },
+          { name: 'open / defaultOpen', type: 'boolean', default: 'false', description: 'Whether it is open.' },
+          { name: 'onOpenChange', type: '(open, details) => void', description: '`details.reason` says why: `swipe`, `escape-key`, or `action` after the last story. `details.cancel()` stops it.' },
+          { name: 'person / defaultPerson', type: 'string', description: 'Whose stories, by `id`. Default: the first in the row.' },
+          { name: 'onPersonChange', type: '(id) => void', description: "Runs when somebody else's come." },
+          { name: 'onSeen', type: '(story, person) => void', description: 'Runs once for each story, when it is shown.' },
+          { name: 'duration', type: 'number', default: '5', description: 'How long a picture stays, in seconds. `Infinity`: until one goes on.' },
+          { name: 'actions', type: 'ReactNode | ((person, story) => ReactNode)', description: 'At the foot of the picture: a field, a button.' },
+          { name: 'labels', type: 'GlassStoryViewerLabels', description: 'The words of its buttons and what a screen reader says, in the language of the page.' },
+          { name: 'className', type: 'string', description: 'On the row: its width, its place.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'The row is one tab stop with arrow keys. Each person says how many of theirs are new.',
+          '`←` and `→` go back and on, `Home` and `End` to the first and the last, `Page Up` and `Page Down` to another person. `Space` waits, `Escape` closes.',
+          'Which story it is, and its `alt`, are read out as it changes. There is always a button to pause.',
+          'With reduced motion a story stays until you go on or press Play, and it fades in place of growing.',
+        ],
+      },
+    ],
+  },
+  {
     slug: 'audio-player',
     group: 'components',
     title: 'Audio Player',
@@ -7146,6 +9483,279 @@ import { GlassScrollArea } from '@/components/liquid-glass/glass-scroll-area'
     ],
   },
   {
+    slug: 'playlist',
+    group: 'components',
+    title: 'Playlist',
+    name: 'GlassPlaylist',
+    description: 'Songs one after another: the player of the one that is on, and under it the list of them all. With shuffle, repeat, and what you like to do with a song.',
+    verb: 'Queue',
+    signature: 'Press a song in the list: the ground slides to it, and the player above is that song’s.',
+    hero: 'glass-playlist-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'An album, a mix, the parts of a talk: what is heard one after another.',
+          'A queue people change while they listen.',
+          'A course or a podcast with its parts under the player.',
+        ],
+        avoid: [
+          'One recording: use Audio Player.',
+          'Voice notes in a chat: use Audio Player in its compact form, one in each message.',
+          'Films: use Video Player.',
+        ],
+      },
+      { type: 'install', item: 'playlist' },
+      {
+        type: 'note',
+        text: 'The player and the menus inside are built on UI SDK, so it needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'album.tsx',
+        code: `import { GlassPlaylist } from '@/components/liquid-glass/glass-playlist'
+
+const tracks = [
+  { id: 'tram', title: 'Night Tram', artist: 'Loma & Co', src: '/tram.mp3', cover: <img src="/tram.jpg" alt="" />, duration: 214 },
+  { id: 'rain', title: 'Rain on Rustaveli', artist: 'Loma & Co', src: '/rain.mp3', duration: 187 },
+]
+
+<GlassPlaylist tracks={tracks} title="Harbour Evenings" />`,
+      },
+      {
+        type: 'p',
+        text: 'It keeps which song is on by itself. With `value` and `onValueChange` that is yours, and a song begins once you have agreed. `ref` is the `<audio>` element.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-playlist-queue', title: 'A queue one can change' },
+      {
+        type: 'p',
+        text: 'A song whose file does not come when its turn does is passed over. One that is pressed stays, and says that it cannot be played.',
+      },
+      {
+        type: 'p',
+        text: '`trackActions` says what can be done with a song. The song that is on plays to its end, also when it is taken off the list; then comes the one that stands in its place.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'tracks', type: 'GlassPlaylistTrack[]', description: 'The songs, in order: `id`, `title`, `src`, and if you like `artist`, `cover`, `duration`, `peaks` and `disabled`.' },
+          { name: 'value', type: 'string | null', description: 'The `id` of the song that is on, when that is yours to keep. `null` for none yet.' },
+          { name: 'defaultValue', type: 'string | null', default: 'null', description: 'The song that is on at first. With none the first one stands ready.' },
+          { name: 'onValueChange', type: '(id: string) => void', description: 'Runs with the song that comes on.' },
+          { name: 'shuffle / defaultShuffle', type: 'boolean', default: 'false', description: 'Any order: each song once before one comes twice.' },
+          { name: 'onShuffleChange', type: '(shuffle: boolean) => void', description: 'Runs when that is turned on or off.' },
+          { name: 'repeat / defaultRepeat', type: "'off' | 'all' | 'one'", default: "'off'", description: 'What comes after the end.' },
+          { name: 'onRepeatChange', type: '(repeat) => void', description: 'Runs when that changes.' },
+          { name: 'title', type: 'ReactNode', default: "'Songs'", description: 'Over the list, and its name.' },
+          { name: 'trackActions', type: '(track) => GlassItemSwipeAction[]', description: "What one can do with a song: a menu at the row's end, buttons under a swipe on a phone." },
+          { name: 'moreLabel', type: 'string', default: "'More'", description: "What a screen reader says for that menu's button, before the song." },
+          { name: 'speeds', type: 'number[]', default: '[]', description: 'What the button of the speed goes round. Without any there is no such button.' },
+          { name: 'tone', type: "'blue' | 'green' | 'orange' | 'red' | 'neutral'", default: "'blue'", description: 'Colour of what has been played, and of the buttons.' },
+          { name: 'labels', type: 'Partial<GlassPlaylistLabels>', description: 'Its words: those of Audio Player, and `shuffle`, `repeat`, `repeatOne`, `empty`, `untitled`.' },
+          { name: 'locale', type: 'string', description: "The language the times are written in. Default: the page's." },
+          { name: 'ref', type: 'Ref<HTMLAudioElement>', description: 'The `<audio>` itself.' },
+          { name: 'className', type: 'string', description: 'On the panel: its width, its corners, or a height, in which the list scrolls.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'Each song is a button with its title as its name; the one that is on is pressed. Enter and Space play it and stop it.',
+          'The bars are a slider: the arrow keys go a second on or back, and k plays and stops, as in Audio Player.',
+          'Shuffle and Repeat say whether they are on, and Repeat when it is one song.',
+          'The list follows the song by itself, but not while your focus is in it.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'lyrics',
+    group: 'components',
+    title: 'Lyrics',
+    name: 'GlassLyrics',
+    description: 'The words of a song, line by line with the music. The line that is sung is lit and stays in sight, and a press on a line takes the music there.',
+    verb: 'Sing along',
+    signature: 'Play the song: line after line lights up and the words go by. Press a later line, and the music is there.',
+    hero: 'glass-lyrics-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'Lyrics beside a player.',
+          'The transcript of a talk, a podcast or a film, to follow and to find a place in.',
+          'A song in another language, with what it means under each line.',
+        ],
+        avoid: [
+          'Subtitles over a film: use Video Player and its tracks.',
+          'Steps with their times that are not heard: use Timeline.',
+          'A long text to read: plain paragraphs, in a Scroll Area if need be.',
+        ],
+      },
+      { type: 'install', item: 'lyrics' },
+      {
+        type: 'note',
+        text: 'It scrolls in Scroll Area, which is built on UI SDK, so it needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'song.tsx',
+        code: `import { GlassAudioPlayer } from '@/components/liquid-glass/glass-audio-player'
+import { GlassLyrics } from '@/components/liquid-glass/glass-lyrics'
+
+const audio = useRef<HTMLAudioElement>(null)
+
+<GlassAudioPlayer ref={audio} variant="card" src="/tram.mp3" title="Night Tram" />
+<GlassLyrics
+  media={audio}
+  lines={[
+    { time: 0.5, text: 'The last tram leaves at two' },
+    { time: 4.2, text: 'With nobody but you' },
+  ]}
+/>`,
+      },
+      {
+        type: 'p',
+        text: '`media` is the `ref` of what is heard: Audio Player, Playlist, Video Player, or an `<audio>` or `<video>` of yours. For any other clock give `value`, in seconds, and hear a press with `onValueChange`.',
+      },
+      {
+        type: 'code',
+        title: 'From an .lrc file',
+        code: `import { GlassLyrics, parseLyrics } from '@/components/liquid-glass/glass-lyrics'
+
+<GlassLyrics media={audio} lines={parseLyrics(text)} />`,
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-lyrics-translation', title: 'From a file, with a translation' },
+      {
+        type: 'p',
+        text: 'A line without words is a stretch of music: three dots that light up one by one. Lines without any `time` are a text to read, all of it lit.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'lines', type: 'GlassLyricsLine[]', description: 'The lines, in order: `text`, `time` in seconds, and a `translation` if you like.' },
+          { name: 'media', type: 'RefObject<HTMLMediaElement | null>', description: 'What is heard. It may come to the page later than the words.' },
+          { name: 'value', type: 'number', description: 'Where the music is, in seconds, when there is no `media`.' },
+          { name: 'onValueChange', type: '(time: number) => void', description: 'Runs with the time of a line that is pressed. With neither this nor `media` the lines are only read.' },
+          { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: 'Lines of 15, 20 or 28 px.' },
+          { name: 'variant', type: "'panel' | 'bare'", default: "'panel'", description: 'On a pane of glass, or with nothing under it.' },
+          { name: 'label', type: 'string', default: "'Lyrics'", description: 'What a screen reader calls it.' },
+          { name: 'pauseLabel', type: 'string', default: "'Music'", description: 'What it says for a line without words.' },
+          { name: 'className', type: 'string', description: 'On the whole of it: its width and its height, `h-80` by default.' },
+          { name: 'parseLyrics', type: '(text: string) => GlassLyricsLine[]', description: 'The lines of an .lrc file, in the order of their times.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'The lines are one tab stop, at the one that is sung. The arrow keys, Home and End go along them, and Enter goes there.',
+          'The line that is sung is the current one to a screen reader. It is not read aloud by itself: the song is.',
+          'Scrolled by hand or with the keys it stays where it is for four seconds, and goes on with the music then.',
+          'With reduced motion the lines jump into place and are only lit.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'equalizer',
+    group: 'components',
+    title: 'Equalizer',
+    name: 'GlassEqualizer',
+    description: 'How loud each part of a sound is: one upright slider for each band, and the curve they make together.',
+    verb: 'Tune',
+    signature: 'One curve runs through all the drops, and the one you hold turns to clear glass over it.',
+    hero: 'glass-equalizer-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'Bass, middle and treble in a player or in its settings.',
+          'Several levels that are read together: a small mixer, weights, shares.',
+          'When the shape of all the values says more than each of them.',
+        ],
+        avoid: [
+          'One value: use Slider or Knob.',
+          'Two values that belong to one move: use XY Pad.',
+          'Numbers nobody changes: use Bar Chart.',
+        ],
+      },
+      { type: 'install', item: 'equalizer' },
+      {
+        type: 'note',
+        text: 'Equalizer only sets numbers: it makes no sound and listens to none. It is drawn by the renderer of Slider, Switch and Checkbox, in plain WebGL2. Its inputs come from UI SDK\'s Slider, so it needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassEqualizer } from '@/components/liquid-glass/glass-equalizer'
+
+<GlassEqualizer
+  aria-label="Equalizer"
+  onValueChange={(gains) => gains.forEach((gain, i) => (filters[i].gain.value = gain))}
+/>`,
+      },
+      {
+        type: 'p',
+        text: 'The value is a list of numbers, one for each band, in the same order. In the browser each goes to the `gain` of a `BiquadFilterNode` of yours. `onValueChange` runs all the while a drop moves, `onValueCommit` once it is let go.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-equalizer-presets', title: 'Presets' },
+      {
+        type: 'p',
+        text: 'A preset is a list of numbers, so any select can choose one. `bands` gives the names, and `detail` says what a screen reader adds to them.',
+      },
+      { type: 'demo', id: 'glass-equalizer-three', title: 'A small mixer' },
+      {
+        type: 'p',
+        text: '`min`, `max`, `step` and `format` make it a set of levels. Where 0 is the least the bands are filled from the bottom. `curve={false}` leaves the curve out.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'bands', type: '(string | { label, detail })[]', default: 'six, 60 Hz to 15 kHz', description: 'The bands from left to right: what stands under each.' },
+          { name: 'value', type: 'number[]', description: 'One number for each band, when they are yours to keep. One that is missing is 0.' },
+          { name: 'defaultValue', type: 'number[]', default: 'all 0', description: 'The numbers at first, and what a double press and a form\'s reset go back to.' },
+          { name: 'onValueChange', type: '(value: number[]) => void', description: 'Called with all of them, all the while a drop moves.' },
+          { name: 'onValueCommit', type: '(value: number[]) => void', description: 'Called once the drop is let go or a key comes up: for saving.' },
+          { name: 'min, max', type: 'number', default: '-12, 12', description: 'The least and the most a band can have.' },
+          { name: 'step', type: 'number', default: '1', description: 'From one value to the next.' },
+          { name: 'showValue', type: 'boolean', default: 'true', description: 'The values over the bands and the names under them. Where there is no room for all, every second or third one stands, and always the value of the band you hold.' },
+          { name: 'curve', type: 'boolean', default: 'true', description: 'The curve through the bands.' },
+          { name: 'format', type: 'Intl.NumberFormatOptions | (value: number) => string', description: 'How a value is written. By default with its sign: `+3`.' },
+          { name: 'unit', type: 'string', default: "'dB', '' with a format", description: 'Said by a screen reader after each value.' },
+          { name: 'color', type: 'string', default: "'#3291FF'", description: 'The bands and the curve: a hex, `rgb()` or named colour, not a CSS variable.' },
+          { name: 'locale', type: 'string', description: 'The language of the figures. By default the page\'s.' },
+          { name: 'name', type: 'string', description: 'Sends each value with a form under this name, in the order of the bands.' },
+          { name: 'form', type: 'string', description: 'The id of a form elsewhere on the page.' },
+          { name: 'disabled', type: 'boolean', default: 'false', description: 'It cannot be moved, and is dimmed. A disabled Field or fieldset does the same.' },
+          { name: 'readOnly', type: 'boolean', default: 'false', description: 'It can be read and focused, and not moved.' },
+          { name: 'className', type: 'string', description: 'On the whole of it: its width (20rem by default), its height and its place.' },
+          { name: '…', type: 'div props', description: 'Every other native prop goes to the whole of it: `id`, `ref`, `title`, `data-*`…' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'Tab stops once. ← and → go from band to band, ↑ and ↓ change it. With Shift, and with Page Up and Page Down, a tenth of the way at once; Home and End to the least and the most.',
+          'For a screen reader it is a group of sliders, each with its band\'s name: “60 Hz, +5 dB”.',
+          'Escape while a drop is held puts it back, and closes nothing around it.',
+          'Name the whole with an `aria-label` or a GlassField. On a touch screen the page does not scroll under a finger that moves a drop.',
+          'With reduced motion the drop follows at once. Without WebGL2 the drops are plain white discs on the same bands.',
+        ],
+      },
+    ],
+  },
+  {
     slug: 'voice-input',
     group: 'components',
     title: 'Voice Input',
@@ -7229,6 +9839,94 @@ import { GlassScrollArea } from '@/components/liquid-glass/glass-scroll-area'
           'A screen reader is told that it is recording, and why it cannot. The bars are for the eye only; the time is there as text.',
           'Holding and sliding are never the only way: a tap, a key and the two buttons do all of it.',
           'With reduced motion it is open at once, and the level is shown by how many of the bars are lit. Without WebGL2 it is a frosted pill.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'call-controls',
+    group: 'components',
+    title: 'Call Controls',
+    name: 'GlassCallControls',
+    description: 'The buttons of a call: microphone, camera, screen, and the red one that ends it. Round discs of glass over the picture, with the time of the call above them.',
+    verb: 'Talk',
+    signature: 'Press the microphone: red glass floods the disc and a line goes through the icon. While you speak a green ring stands round it.',
+    hero: 'glass-call-controls-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'A video or voice call, over the picture of who is there.',
+          'A call that comes in: Answer and Decline.',
+          'A room to listen in, a live lesson, a recording with people in it.',
+        ],
+        avoid: [
+          'Recording a voice note: use Voice Input.',
+          'Playing a film or a song: use Video Player or Audio Player.',
+          'The tools of an editor: use Toolbar, which folds.',
+        ],
+      },
+      { type: 'install', item: 'call-controls' },
+      {
+        type: 'note',
+        text: 'Its buttons and tooltips are built on UI SDK, so it needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'call.tsx',
+        code: `import { GlassCallAction, GlassCallControl, GlassCallControls } from '@/components/liquid-glass/glass-call-controls'
+
+<GlassCallControls startedAt={call.startedAt} className="absolute inset-x-0 bottom-6">
+  <GlassCallControl kind="microphone" pressed={muted} onPressedChange={setMuted} />
+  <GlassCallControl kind="camera" pressed={hidden} onPressedChange={setHidden} />
+  <GlassCallControl kind="screen" pressed={shares} onPressedChange={setShares} />
+  <GlassCallAction kind="leave" onAction={hangUp} />
+</GlassCallControls>`,
+      },
+      {
+        type: 'p',
+        text: 'It draws the buttons and tells you of a press. The call, the microphone and the camera are yours: nothing here listens or looks. `level` takes how loud the voice is, from 0 to 1, as your call measures it.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-call-controls-incoming', title: 'A call that comes in' },
+      {
+        type: 'p',
+        text: 'Return a Promise from `onAction` and the button waits until it settles. `status` puts words where the time is, and `showLabels` writes the names under the discs.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'children', type: 'ReactNode', description: 'GlassCallControls and GlassCallActions, in order.' },
+          { name: 'startedAt', type: 'Date | number | null', description: 'When the call began: over the buttons stands how long it has been.' },
+          { name: 'status', type: 'ReactNode', description: 'Words in place of that time.' },
+          { name: 'size', type: "'md' | 'lg' | 'xl'", default: "'lg'", description: 'Discs of 40, 48 or 64 px.' },
+          { name: 'showLabels', type: 'boolean', default: 'false', description: 'The names stand under the discs, not in a tooltip.' },
+          { name: 'locale', type: 'string', description: "The language the time is written in. Default: the page's." },
+          { name: 'className', type: 'string', description: 'On the whole of it: its place, its width.' },
+          { name: 'GlassCallControl kind', type: "'microphone' | 'camera' | 'speaker' | 'screen' | 'hand' | 'captions'", description: 'What it turns on and off: it brings the icon, the name and the colour.' },
+          { name: 'GlassCallControl label', type: 'string', description: 'Its name. Default: that of the `kind`, in English.' },
+          { name: 'GlassCallControl icon / pressedIcon', type: 'ReactNode', description: 'Icons of your own.' },
+          { name: 'GlassCallControl pressed', type: 'boolean', default: 'false', description: 'Whether it is pressed (muted, stopped, shared), when that is yours to keep; else `defaultPressed`.' },
+          { name: 'GlassCallControl onPressedChange', type: '(pressed, details) => void', description: 'Runs with the new state.' },
+          { name: 'GlassCallControl level', type: 'number', description: 'How loud the voice is, 0 to 1: a ring round the disc.' },
+          { name: 'GlassCallControl shortcut', type: 'string', description: 'The keys that do the same (`mod+d`), written in the tooltip. Bind them yourself.' },
+          { name: 'GlassCallControl tone', type: "'red' | 'blue' | 'green' | 'orange' | 'neutral'", description: 'The colour while it is pressed.' },
+          { name: 'GlassCallAction kind', type: "'leave' | 'decline' | 'answer'", default: "'leave'", description: 'Red, red or green.' },
+          { name: 'GlassCallAction label', type: 'string', description: 'Its name. Default: `Leave`, `Decline` or `Answer`.' },
+          { name: 'GlassCallAction onAction', type: '() => unknown', description: 'Runs when it is pressed. Return a Promise and it waits until that settles.' },
+          { name: 'GlassCallAction onActionError', type: '(error) => void', description: 'Runs when that fails: it can be pressed again.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'The row is a toolbar: one tab stop, the arrow keys, Home and End.',
+          'Each button has a name that stays the same, and says whether it is pressed. The line through the icon says it too, besides the colour.',
+          '`status` is read out when it changes. The time is not.',
+          'With reduced motion the ring of the voice gets brighter and does not grow.',
         ],
       },
     ],
@@ -7481,6 +10179,181 @@ const [gain, setGain] = useState(40)
     ],
   },
   {
+    slug: 'joystick',
+    group: 'components',
+    title: 'Joystick',
+    name: 'GlassJoystick',
+    description: 'A stick that is pushed in any direction and springs back when it is let go. Held, it turns from white to clear glass, and the ring takes colour on the side it leans to.',
+    verb: 'Steer',
+    signature: 'The rim of the held stick gathers the colour of the ring, and let go it swings back through the middle.',
+    hero: 'glass-joystick-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'Something that moves for as long as it is held: a camera, a crane, a figure in a game.',
+          'Speed and direction in one move, under a thumb.',
+          'Two hands at once: two sticks work side by side on a touch screen.',
+        ],
+        avoid: [
+          'Two values that stay where they are put: use XY Pad.',
+          'One value that stays: use Slider or Knob.',
+          'A single step to one side: use a Button Group with arrows.',
+        ],
+      },
+      { type: 'install', item: 'joystick' },
+      {
+        type: 'note',
+        text: 'Joystick is drawn by the renderer of Slider, Switch and Checkbox, in plain WebGL2. Its label comes from UI SDK\'s Field, so it needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassJoystick } from '@/components/liquid-glass/glass-joystick'
+
+<GlassJoystick
+  label="Camera"
+  onHold={({ x, y }, seconds) => camera.move(x * 200 * seconds, y * 200 * seconds)}
+/>`,
+      },
+      {
+        type: 'p',
+        text: '`x` and `y` go from −1 to 1. Right and up are more, and a slant is never longer than 1. `onHold` runs on every frame while the stick is out of the middle, with the seconds since the last one: multiply by them and the speed is the same on every screen. `onValueChange` runs only when the stick moves, and with 0 and 0 as it is let go.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-joystick-two', title: 'Two thumbs' },
+      {
+        type: 'p',
+        text: 'Each stick has a finger of its own. With `axis="y"` one goes up and down alone, with `axis="x"` left and right.',
+      },
+      { type: 'demo', id: 'glass-joystick-directions', title: 'Four directions' },
+      {
+        type: 'p',
+        text: '`directions` lets it lean only 4 or 8 ways. `deadZone` is how far out it still counts as the middle; from its edge on the value begins at 0, so nothing starts with a jump.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'onValueChange', type: '(value: { x, y }) => void', description: 'Called when the stick leans another way or further, and with `{ x: 0, y: 0 }` as it is let go.' },
+          { name: 'onHold', type: '(value: { x, y }, seconds: number) => void', description: 'Called on every frame while it is out of the middle, with the seconds since the last one.' },
+          { name: 'axis', type: "'both' | 'x' | 'y'", default: "'both'", description: 'Which ways it goes.' },
+          { name: 'directions', type: '4 | 8', description: 'It leans only that many ways. By default any.' },
+          { name: 'deadZone', type: 'number', default: '0.1', description: 'How far out, from 0 to 1, it still counts as the middle.' },
+          { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: '96, 132 or 176 px across, with a stick of 40, 56 or 80.' },
+          { name: 'label', type: 'ReactNode', description: 'Its name, under it. Without one, name it with an `aria-label` or a GlassField.' },
+          { name: 'format', type: '(value: { x, y }) => string', description: 'How a screen reader says where it is. By default both as a percentage.' },
+          { name: 'locale', type: 'string', description: 'The language of those figures. By default the page\'s.' },
+          { name: 'color', type: 'string', default: "'#3291FF'", description: 'The ring where it leans: a hex, `rgb()` or named colour, not a CSS variable.' },
+          { name: 'disabled', type: 'boolean', default: 'false', description: 'It cannot be pushed, and is dimmed. A disabled Field or fieldset does the same. Turned off while it is held, it lets go.' },
+          { name: 'className', type: 'string', description: 'On the whole of it: its place.' },
+          { name: '…', type: 'div props', description: 'Every other native prop goes to the whole of it: `id`, `ref`, `title`, `data-*`…' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'With the keyboard an arrow key pushes it all the way for as long as it is held, two arrows push it at a slant, and Shift makes it half the way. Escape lets go, and closes nothing around it.',
+          'It lets go by itself when the focus or the window is left, when it is turned off and when it is taken away: nothing runs on that nobody holds.',
+          'It is a slider for a screen reader, whose value is how far out it is and whose words say where to. A push needs a held key or finger, so give whatever it steers buttons as well where someone has to be able to do it without.',
+          'On a touch screen the page does not scroll under a finger that pushes it.',
+          'With reduced motion it follows at once and is back at once. Without WebGL2 it is a plain white disc in the same ring.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'xy-pad',
+    group: 'components',
+    title: 'XY Pad',
+    name: 'GlassXYPad',
+    description: 'A field that sets two values in one move: one across, one up. Press anywhere and the drop comes there; held, it turns to clear glass over the two lines.',
+    verb: 'Place',
+    signature: 'The held drop bends the two coloured lines that meet in its middle.',
+    hero: 'glass-xy-pad-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'Two values that belong together: cutoff and resonance, balance and fade, the place of a light.',
+          'Finding a good pair by feel, with one finger.',
+          'A place on a surface, as two numbers.',
+        ],
+        avoid: [
+          'A push that is over when it is let go: use Joystick.',
+          'One value: use Slider or Knob.',
+          'Saturation and lightness: use Color Picker.',
+        ],
+      },
+      { type: 'install', item: 'xy-pad' },
+      {
+        type: 'note',
+        text: 'XY Pad is drawn by the renderer of Slider, Switch and Checkbox, in plain WebGL2. Its two inputs come from UI SDK\'s Slider, so it needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassXYPad } from '@/components/liquid-glass/glass-xy-pad'
+
+<GlassXYPad
+  aria-label="Filter"
+  x={{ label: 'Cutoff' }}
+  y={{ label: 'Resonance' }}
+  onValueChange={({ x, y }) => filter.set(x, y)}
+/>`,
+      },
+      {
+        type: 'p',
+        text: '`x` and `y` describe the two axes: `label`, `min`, `max`, `step`, `format`, and `name` for a form. Right and up are more. `onValueChange` runs all the while the drop moves, `onValueCommit` once it is let go.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-xy-pad-zero', title: 'Through zero' },
+      {
+        type: 'p',
+        text: 'Where a range goes through zero, its line begins there. `format` says a value in words, over the field and to a screen reader.',
+      },
+      { type: 'demo', id: 'glass-xy-pad-shadow', title: 'Without figures' },
+      {
+        type: 'p',
+        text: '`showValue={false}` leaves the names and figures out. With a height of its own, such as `h-40`, the field takes that height.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'value', type: '{ x: number; y: number }', description: 'The two values, when they are yours to keep.' },
+          { name: 'defaultValue', type: '{ x: number; y: number }', description: 'The values at first, and what a double press and a form\'s reset go back to. By default the middle of each.' },
+          { name: 'onValueChange', type: '(value: { x, y }) => void', description: 'Called all the while the drop moves.' },
+          { name: 'onValueCommit', type: '(value: { x, y }) => void', description: 'Called once the drop is let go or a key comes up: for saving.' },
+          { name: 'x', type: '{ label, min, max, step, format, name }', default: "'X', 0 to 100 by 1", description: 'What goes across. `format` takes `Intl.NumberFormat` options or a function of the value; `name` sends the value with a form.' },
+          { name: 'y', type: '{ label, min, max, step, format, name }', default: "'Y', 0 to 100 by 1", description: 'What goes up, the same.' },
+          { name: 'showValue', type: 'boolean', default: 'true', description: 'The names and values over the field.' },
+          { name: 'color', type: 'string', default: "'#3291FF'", description: 'The two lines: a hex, `rgb()` or named colour, not a CSS variable.' },
+          { name: 'locale', type: 'string', description: 'The language of the figures. By default the page\'s.' },
+          { name: 'disabled', type: 'boolean', default: 'false', description: 'It cannot be moved, and is dimmed. A disabled Field or fieldset does the same.' },
+          { name: 'readOnly', type: 'boolean', default: 'false', description: 'It can be read and focused, and not moved.' },
+          { name: 'form', type: 'string', description: 'The id of a form elsewhere on the page.' },
+          { name: 'className', type: 'string', description: 'On the whole of it: its width (18rem by default), its height (two thirds of that) and its place.' },
+          { name: '…', type: 'div props', description: 'Every other native prop goes to the whole of it: `id`, `ref`, `title`, `data-*`…' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'With the keyboard ← and → change the value across, ↑ and ↓ the one up. With Shift they go a tenth of the way at once, as Page Up and Page Down do upwards, Home and End go to the two ends across.',
+          'For a screen reader it is a group of two sliders, each with its own name. The one that changes has the focus, so that its new value is said. Tab stops once.',
+          'Escape while the drop is held puts both values back, and closes nothing around it.',
+          'Name the whole with an `aria-label` or a GlassField. On a touch screen the page does not scroll under a finger that moves the drop.',
+          'With reduced motion the drop follows at once. Without WebGL2 it is a plain white disc on the same field.',
+        ],
+      },
+    ],
+  },
+  {
     slug: 'color-picker',
     group: 'components',
     title: 'Color Picker',
@@ -7573,6 +10446,195 @@ const [color, setColor] = useState('#1e6ef4')
           'Escape shuts the pane and the focus returns to the button, whose name says the colour.',
           'The pipette is there only where the browser has one (Chrome and Edge on a computer). A colour is never the only sign of something: write its name beside what it marks.',
           'With reduced motion the drops are where they belong at once. Without WebGL2 they are plain rings and the pane is frosted.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'gradient-picker',
+    group: 'components',
+    title: 'Gradient Picker',
+    name: 'GlassGradientPicker',
+    description: 'A gradient put together by hand: its colours on a bar, its angle and its kind, and Color Picker\'s own pane for the colour that is picked.',
+    verb: 'Blend',
+    signature: 'A drop of clear glass moves along the gradient and shows the colour under it larger.',
+    hero: 'glass-gradient-picker-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'The background of a cover, a card, a poster or a slide.',
+          'Colours of a theme that run into each other.',
+          'A value that goes straight into CSS.',
+        ],
+        avoid: [
+          'One colour: use Color Picker.',
+          'A choice from a few ready ones: use Radio Cards.',
+        ],
+      },
+      { type: 'install', item: 'gradient-picker' },
+      {
+        type: 'note',
+        text: 'The pane and its colours come from UI SDK, so Gradient Picker needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassGradientPicker } from '@/components/liquid-glass/glass-gradient-picker'
+
+const [cover, setCover] = useState('linear-gradient(90deg, #ff2d55, #6155f5)')
+
+<GlassGradientPicker aria-label="Cover" value={cover} onValueChange={setCover} />
+<div style={{ background: cover }} />`,
+      },
+      {
+        type: 'p',
+        text: 'The value is a CSS gradient. Going in it may have sides, turns and names of colours, with places in percent, as angles or none, from 0 to 100 %; coming out it has hex colours and a percentage for each. `parseGradient` takes one apart into its kind, its angle and its stops, and `formatGradient` writes it again. What cannot be read, such as a place in px or `currentColor`, is shown as the default, and `parseGradient` gives `undefined` for it.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-gradient-picker-panel', title: 'In the page' },
+      {
+        type: 'p',
+        text: '`GlassGradientPanel` is the pane alone, always open. It takes the same props but `size`, `showValue`, `chooseLabel`, `surface`, `tempo` and the three of `open`. `onValueChange` runs all the while a drop moves, `onValueCommit` once it is let go.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'value', type: 'string', description: 'The gradient, as CSS, when it is yours to keep. A text that is none shows the default.' },
+          { name: 'defaultValue', type: 'string', description: 'The gradient at first, and the one a form\'s reset goes back to.' },
+          { name: 'onValueChange', type: '(value: string) => void', description: 'Called all the while it changes.' },
+          { name: 'onValueCommit', type: '(value: string) => void', description: 'Called once a drop is let go, a key comes up or a button is pressed: for saving.' },
+          { name: 'types', type: "('linear' | 'radial' | 'conic')[]", default: 'all three', description: 'Which kinds there are to choose from. With one the button for it goes.' },
+          { name: 'maxStops', type: 'number', default: '8', description: 'So many colours at most. There are always two.' },
+          { name: 'presets', type: '(string | { value, label })[]', description: 'Gradients of yours, under the pane: a press takes one.' },
+          { name: 'alpha', type: 'boolean', default: 'true', description: 'Whether a colour can be less than opaque.' },
+          { name: 'swatches', type: 'GlassColorSwatch[]', description: 'Colours of yours, as Color Picker takes them.' },
+          { name: 'format', type: "'hex' | 'rgb' | 'hsl'", default: "'hex'", description: 'How the field writes a colour at first.' },
+          { name: 'disabled', type: 'boolean', default: 'false', description: 'It cannot be used, and is dimmed. A disabled Field or fieldset does the same.' },
+          { name: 'readOnly', type: 'boolean', default: 'false', description: 'Each colour can be picked and read, and none changed.' },
+          { name: 'name', type: 'string', description: 'The form gets the gradient under this name. By default the name of the Field around it.' },
+          { name: 'form', type: 'string', description: 'The id of a form elsewhere on the page.' },
+          { name: 'typeNames', type: '{ linear, radial, conic }', description: 'What the three kinds are called, in your language.' },
+          { name: 'stopLabel, addLabel, removeLabel, angleLabel, typeLabel, presetsLabel', type: 'string', description: 'The accessible names of the gradient\'s own parts.' },
+          { name: 'areaLabel, valueLabel, hueLabel, alphaLabel, formatLabel, pickLabel, swatchesLabel', type: 'string', description: 'The accessible names of the mixer\'s parts, as Color Picker takes them.' },
+          { name: 'GlassGradientPanel', type: 'the props above', description: 'The pane alone takes `value`, `defaultValue`, `types`, `maxStops`, `presets`, every label and the rest above, and `className`. What follows is the button\'s.' },
+          { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: '32, 40 or 48 px tall.' },
+          { name: 'showValue', type: 'boolean', default: 'true', description: 'Its kind and its angle beside the disc. Without it the button is a disc itself.' },
+          { name: 'chooseLabel', type: 'string', default: "'Choose a gradient'", description: 'The accessible name of the button and the pane, where no `aria-label` says it.' },
+          { name: 'open, defaultOpen, onOpenChange', type: 'boolean, boolean, (open) => void', description: 'Whether the pane is open.' },
+          { name: 'surface', type: "'hybrid' | 'liquid' | 'frosted'", description: 'Which glass the button is made of.' },
+          { name: 'tempo', type: "'default' | 'quick'", description: 'How fast it opens.' },
+          { name: 'className', type: 'string', description: 'On the button: its width, its corners and its place. On the panel: its width (18rem by default) and its corners.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'Each colour on the bar is a slider and a stop for Tab. Enter or Space picks it for the mixer below; going past picks nothing. The arrow keys move it by a hundredth, with Shift by a tenth, Home and End to the ends. It says its place and its colour. Delete takes it away; the next one has the focus then.',
+          'The two buttons add and take away a colour too, so no drag is needed.',
+          'In the angle ↑ and ↓ turn by a degree, with Shift to the next 15. The first Enter takes what was written and does not send the form.',
+          'Escape while a drop is held puts the gradient back and leaves the pane open. The next one shuts it, and the focus goes back to the button.',
+          'On a touch screen the page does not scroll under a finger on the bar.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'seat-picker',
+    group: 'components',
+    title: 'Seat Picker',
+    name: 'GlassSeatPicker',
+    description: 'The seats of a hall, a train or a plane, seen from above. Press the ones you want, and press again to give them back.',
+    verb: 'Reserve',
+    signature: 'The plan is the control: rows, aisles and passages stand where they are in the place.',
+    hero: 'glass-seat-picker-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'Seats in a cinema, a theatre, a stadium block, a train or a plane.',
+          'Tables, desks, lockers or parking places on a plan.',
+          'When it matters what is next to what.',
+        ],
+        avoid: [
+          'A choice whose place says nothing: use Choice Cards or Checkbox.',
+          'A day or an hour: use Calendar or Time Picker.',
+          'Thousands of seats at once: let people pick a block first.',
+        ],
+      },
+      { type: 'install', item: 'seat-picker' },
+      {
+        type: 'note',
+        text: 'Seat Picker draws no glass of its own, so it can lie on a card or a panel, with hundreds of seats. The kit owns its behaviour. The Field around it comes from UI SDK, so it needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassSeatPicker } from '@/components/liquid-glass/glass-seat-picker'
+
+<GlassSeatPicker
+  aria-label="Seats"
+  rows={[
+    { label: 'A', seats: ['A1', 'A2', null, 'A3', 'A4'] },
+    { label: 'B', seats: ['B1', 'B2', null, 'B3', 'B4'] },
+  ]}
+  taken={['A3']}
+  max={4}
+  onValueChange={setSeats}
+/>`,
+      },
+      {
+        type: 'p',
+        text: 'A row is a list of seats from left to right, `null` where there is none. A seat is its id, or `{ id, label, tier, icon, detail }`. The value is the list of ids, in the order they were picked.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-seat-picker-tiers', title: 'Tiers and prices' },
+      {
+        type: 'p',
+        text: '`tiers` gives kinds of seats a name, a price and a colour, which the legend shows and a screen reader says. `gap` on a row leaves room for a passage before it.',
+      },
+      { type: 'demo', id: 'glass-seat-picker-plane', title: 'One seat' },
+      {
+        type: 'p',
+        text: 'With `max={1}` another seat takes the place of the picked one. `size="lg"` gives a thumb more room.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'rows', type: '{ label, seats, gap }[]', description: 'The seats, row by row, the first one next to the stage. A seat is an id, `{ id, label, tier, icon, detail }`, or `null` for none.' },
+          { name: 'value', type: 'string[]', description: 'The ids of the picked seats, when they are yours to keep.' },
+          { name: 'defaultValue', type: 'string[]', default: '[]', description: 'The picked seats at first, and those a form\'s reset goes back to.' },
+          { name: 'onValueChange', type: '(value: string[]) => void', description: 'Called with every picked seat, in the order they were picked.' },
+          { name: 'taken', type: 'string[]', default: '[]', description: 'Seats somebody else has. A picked one that comes to be taken is let go.' },
+          { name: 'max', type: 'number', description: 'The most that can be picked. With 1 another takes its place; with more, one too many gives a small shake.' },
+          { name: 'tiers', type: '{ id, label, price, tone }[]', description: 'Kinds of seats. `tone` is `neutral`, `green`, `orange`, `red` or `blue`.' },
+          { name: 'stage', type: 'string | false', default: "'Stage'", description: 'What everybody looks at, over the first row. `false` leaves it out.' },
+          { name: 'legend', type: 'boolean', default: 'true', description: 'What the colours mean, under the plan.' },
+          { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: 'Seats of 26, 32 or 40 pixels.' },
+          { name: 'name', type: 'string', description: 'Sends each picked seat with a form under this name.' },
+          { name: 'form', type: 'string', description: 'The id of a form elsewhere on the page.' },
+          { name: 'disabled', type: 'boolean', default: 'false', description: 'Nothing can be picked, and it is dimmed. A disabled Field or fieldset does the same.' },
+          { name: 'readOnly', type: 'boolean', default: 'false', description: 'It can be read and gone through, and not changed: for a ticket.' },
+          { name: 'freeLabel, takenLabel, pickedLabel', type: 'string', default: "'Free', 'Taken', 'Yours'", description: 'The words of the legend, for another language.' },
+          { name: 'maxLabel, goneLabel', type: 'string', default: "'You cannot pick more seats', 'is no longer free'", description: 'What a screen reader hears when there is one too many, and, after the name of the seat, when a picked one is taken.' },
+          { name: 'className', type: 'string', description: 'On the whole of it: its width and place. Wider than its room the plan scrolls sideways.' },
+          { name: '…', type: 'div props', description: 'Every other native prop goes to the whole of it: `id`, `ref`, `style`, `data-*`…' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'Tab stops once: first at a seat that is picked, or else at a free one. The arrow keys go in all four directions, past aisles and taken seats; Home and End to the ends of a row, with Ctrl to the first and the last seat. Space or Enter picks.',
+          'Each seat is a checkbox with its row, its number, its tier, its price and whether it is taken: “B 4, Balcony $32”.',
+          'A seat too many, and a picked seat that somebody else got, are said by themselves.',
+          'Name the whole with an `aria-label` or a GlassField. A taken seat has a cross as well as another colour.',
+          'The plan stays as the place is where the text runs from right to left. With reduced motion nothing shakes.',
         ],
       },
     ],
@@ -7764,6 +10826,100 @@ const [stars, setStars] = useState<number | null>(null)
     ],
   },
   {
+    slug: 'poll',
+    group: 'components',
+    title: 'Poll',
+    name: 'GlassPoll',
+    description: 'One question to many people: choose an answer, and each fills up to its share of the votes.',
+    verb: 'Vote',
+    signature: 'With the vote the bars grow out from the start and the percentages count up, and no word moves.',
+    hero: 'glass-poll-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'A question to a team, a class or the readers of a page, where all may see how it stands.',
+          'Finding a day that suits most: several answers, with `multiple`.',
+          'Showing how a vote ended.',
+        ],
+        avoid: [
+          'A choice whose shares nobody needs: use Radio Group or Choice Card.',
+          'Several questions, one after another: use Questionnaire.',
+          'A score in stars: use Rating.',
+        ],
+      },
+      { type: 'install', item: 'poll' },
+      {
+        type: 'note',
+        text: 'The answers stand on UI SDK\'s Radio Group and Checkbox Group, so Poll needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassPoll } from '@/components/liquid-glass/glass-poll'
+
+<GlassPoll
+  question="Where shall we meet?"
+  options={[
+    { value: 'lake', label: 'At the lake', votes: 20 },
+    { value: 'park', label: 'In the park', votes: 13 },
+  ]}
+  onValueChange={(value) => sendVote(value)}
+/>`,
+      },
+      {
+        type: 'p',
+        text: '`votes` are those of the others. The visitor\'s own is added here, so leave it out of the numbers you send. The shares show once they have voted; `results="always"` shows them before, and `results="ended"` only when it is over.',
+      },
+      {
+        type: 'p',
+        text: 'With `value` the vote is yours to keep: one your server refuses is not shown.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-poll-multiple', title: 'Several answers, and one that has ended' },
+      {
+        type: 'p',
+        text: 'With `multiple` one person has several votes. Say how many people have voted with `voters`, and the shares are of them: 15 of 19 can come on Wednesday.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'question', type: 'ReactNode', description: 'What is asked.' },
+          { name: 'options', type: 'GlassPollOption[]', description: 'The answers: `{ value, label, votes, icon?, disabled? }`, with the votes of the others.' },
+          { name: 'multiple', type: 'boolean', default: 'false', description: 'Several can be chosen: the value is then an array.' },
+          { name: 'value', type: 'string | null | string[]', description: 'What the visitor has chosen, when it is yours to keep.' },
+          { name: 'defaultValue', type: 'string | null | string[]', description: 'What they had chosen before, when the poll keeps it itself.' },
+          { name: 'onValueChange', type: '(value) => void', description: 'Runs with each vote.' },
+          { name: 'results', type: "'voted' | 'always' | 'ended'", default: "'voted'", description: 'When the shares show.' },
+          { name: 'ended', type: 'boolean', default: 'false', description: 'It is over: the shares show and nothing can be chosen.' },
+          { name: 'voters', type: 'number', description: 'With `multiple`: how many others have voted. The shares are then of the people.' },
+          { name: 'note', type: 'ReactNode', description: 'After the number of votes: "2 days left".' },
+          { name: 'votesLabel', type: '(votes) => string', description: 'How the number of votes is written. By default "33 votes", with `voters` "33 people".' },
+          { name: 'ownLabel', type: 'string', default: "'Your vote'", description: 'What a screen reader hears after the own answer once it has ended.' },
+          { name: 'resultsLabel', type: 'string', default: "'Results'", description: 'What it hears before the shares as they come.' },
+          { name: 'disabled', type: 'boolean', default: 'false', description: 'Nothing can be chosen, and it is pale.' },
+          { name: 'required', type: 'boolean', default: 'false', description: 'The form around it is not sent without a vote.' },
+          { name: 'name', type: 'string', description: 'The vote is sent with the form under this name.' },
+          { name: 'locale', type: 'string', description: 'The language of the numbers. By default that of the page.' },
+          { name: 'className', type: 'string', description: 'On the whole of it: its width, by default all of its place.' },
+          { name: '…', type: 'div props', description: 'Every other native prop goes to the root: `id`, `data-*`…' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'The answers are a radio group, or with `multiple` a group of checkboxes, named by the question.',
+          'The arrow keys go from answer to answer and do not vote. Space does.',
+          'As the shares come they are read out once, and each answer has its own in its description.',
+          'The own answer is marked by its well, or by a tick once it has ended, and not by colour alone.',
+        ],
+      },
+    ],
+  },
+  {
     slug: 'switch',
     group: 'components',
     title: 'Switch',
@@ -7831,6 +10987,82 @@ const [on, setOn] = useState(false)
           'Without WebGL2 it is a plain track with a white knob.',
         ],
       },
+    ],
+  },
+  {
+    slug: 'theme-switcher',
+    group: 'components',
+    title: 'Theme Switcher',
+    name: 'GlassThemeSwitcher',
+    description: 'Light, dark, or as the system has it. It turns the page, remembers what was chosen, and follows the system while the page is open.',
+    verb: 'Dim',
+    signature: 'Three signs under one lens, or a single button whose sun turns into a moon.',
+    hero: 'glass-theme-switcher-basic',
+    blocks: [
+      { type: 'when', use: ['A page or an app that has a light and a dark look', 'A row in the settings', 'One small button in the bar at the top (`compact`)'], avoid: ['Views of the same page: GlassTabs', 'Modes of a tool: GlassToggleGroup', 'Any other setting that is on or off: Switch', 'A choice of many colours: GlassColorPicker'] },
+      { type: 'install', item: 'theme-switcher' },
+      { type: 'note', text: 'The arrow keys and ARIA come from UI SDK, so Theme Switcher needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.' },
+      h('Usage'),
+      { type: 'code', title: 'app.tsx', code: `import { GlassThemeSwitcher } from '@/components/liquid-glass/glass-theme-switcher'
+
+<GlassThemeSwitcher />` },
+      { type: 'p', text: 'It writes `data-theme` and the class `dark` or `light` on `<html>`. Tell Tailwind once to go by that, and not by the system:' },
+      { type: 'code', title: 'styles.css', code: `@import 'tailwindcss';
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));` },
+      { type: 'p', text: 'And put its script in the `<head>`, so that the page has its theme before the first paint and never flashes. The server cannot know the theme, which is what `suppressHydrationWarning` is for.' },
+      { type: 'code', title: 'layout.tsx', code: `import { GlassThemeScript } from '@/components/liquid-glass/glass-theme-switcher'
+
+<html lang="en" suppressHydrationWarning>
+  <head>
+    <GlassThemeScript />
+  </head>
+  <body>{children}</body>
+</html>` },
+      h('Behaviour'),
+      { type: 'p', text: 'What was chosen is kept in this browser under `storageKey`, and the other tabs of the page turn with it. `system` follows the system while the page is open. Several switchers on one page always say the same.' },
+      { type: 'p', text: '`compact` is one button: a press goes to the other theme. Where that is what the system has anyway, it follows the system again, so nobody is stuck in a choice they only tried.' },
+      { type: 'p', text: 'The colours turn at once, without a smear of everything that has a transition. For a way over of your own give `turn` a function and call `change` in it, once, when the page is to be the new one:' },
+      { type: 'code', title: 'swept.tsx', code: `import { sweepFrom, sweepPage } from '@/components/liquid-glass/glass-sweep'
+import { GlassThemeSwitcher } from '@/components/liquid-glass/glass-theme-switcher'
+
+<GlassThemeSwitcher
+  compact
+  turn={(change, control) => {
+    const played = sweepPage({ ...sweepFrom(control, 'center'), work: Promise.resolve(), change })
+    if (!played) change()
+  }}
+/>` },
+      h('Examples'),
+      { type: 'demo', id: 'glass-theme-switcher-settings', title: 'In a list of settings' },
+      { type: 'p', text: 'With a `value` it writes nothing and keeps nothing: it only tells. That is the way with a library that has the theme already, such as next-themes. While the library does not know it yet, none of the three is marked.' },
+      { type: 'code', title: 'next-themes.tsx', code: `const { theme, setTheme } = useTheme()
+
+<GlassThemeSwitcher value={theme} onValueChange={setTheme} />` },
+      { type: 'p', text: '`target` themes a part of the page. A part can be dark in a light page; a light part in a dark page needs a `dark:` that stops at it, which the line above does not.' },
+      h('API reference'),
+      { type: 'props', rows: [
+        { name: 'value', type: "'system' | 'light' | 'dark' | null", description: 'What is chosen, when that is yours to keep, with `onValueChange`. It then writes nothing on the page. `undefined` or `null`: none is marked.' },
+        { name: 'defaultValue', type: "'system' | 'light' | 'dark'", default: "'system'", description: 'What is chosen at first, where this browser remembers nothing.' },
+        { name: 'onValueChange', type: '(value: GlassTheme) => void', description: 'Runs with what was chosen.' },
+        { name: 'options', type: 'readonly GlassTheme[]', default: "['system', 'light', 'dark']", description: 'What can be chosen, in order.' },
+        { name: 'compact', type: 'boolean', default: 'false', description: 'One round button that goes to the other theme.' },
+        { name: 'showLabel', type: 'boolean', default: 'false', description: 'The words beside the signs. Not with `compact`.' },
+        { name: 'labels', type: '{ system?, light?, dark?, toLight?, toDark? }', default: "'System', 'Light', 'Dark', 'Switch to light', 'Switch to dark'", description: 'Its words. The last two are what the button of `compact` does.' },
+        { name: 'label', type: 'string', default: "'Theme'", description: 'The three together, for a screen reader.' },
+        { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: 'The three are 36, 40 or 48 px tall, the one button is 32, 40 or 48 px.' },
+        { name: 'variant', type: "'glass' | 'plain'", default: "'glass'", description: '`plain`: no glass of its own, for a bar or a panel that is glass already.' },
+        { name: 'storageKey', type: 'string | null', default: "'theme'", description: 'The name it is remembered by in this browser. `null`: not at all.' },
+        { name: 'target', type: 'string', default: "'html'", description: 'CSS selector of what is themed.' },
+        { name: 'turn', type: '(change: () => void, control: Element) => void', description: 'Your own way from one theme to the other. `control` is what was pressed.' },
+        { name: 'disabled', type: 'boolean', default: 'false', description: 'It cannot be changed.' },
+        { name: 'surface', type: "'hybrid' | 'liquid' | 'frosted'", default: "'hybrid'", description: 'What the glass is made of. Default: the nearest GlassSurfaceProvider\'s.' },
+        { name: 'className', type: 'string', description: 'On its element, as `id` and `ref`.' },
+        { name: 'GlassThemeScript storageKey', type: 'string', default: "'theme'", description: 'The same as the switcher\'s.' },
+        { name: 'GlassThemeScript defaultValue', type: "'system' | 'light' | 'dark'", default: "'system'", description: 'The same as the switcher\'s.' },
+        { name: 'GlassThemeScript nonce', type: 'string', description: 'For a page whose content security policy asks for one.' },
+      ] },
+      h('Accessibility'),
+      { type: 'list', items: ['The three are a radio group with a name: one tab stop, and the arrow keys choose.', 'The signs have their words for a screen reader. The button of `compact` says what a press does: "Switch to dark".', '`color-scheme` is written with the theme, so scroll bars and the browser\'s own fields go along.', 'With reduced motion the sun fades into the moon.'] },
     ],
   },
   {
@@ -8440,6 +11672,176 @@ import { GlassInput } from '@/components/liquid-glass/glass-input'
           'A `progressbar` named by its label, that says its value as `format` writes it; indeterminate, it says it has none. `rings` are a group with one for each.',
           'Colour alone does not tell rings apart: write beside them what each is.',
           'With reduced motion it takes its value at once, and the running stretch stands still at the bottom (the small ones breathe in opacity). Without WebGL2 it is the plain ring at every size.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'battery',
+    group: 'components',
+    title: 'Battery',
+    name: 'GlassBattery',
+    description: 'How much charge is left, as the battery everybody knows: green, red when it is low, and with a bolt while it charges.',
+    verb: 'Charge',
+    signature: 'The charge runs to its new value on a spring, and the bolt springs onto it.',
+    hero: 'glass-battery-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'The charge of a phone, a pair of earphones, a sensor or a car.',
+          'A row of devices, each with what is left in it.',
+          'A status bar of your own, at 25 px.',
+        ],
+        avoid: [
+          'Any other reading on a scale: use Gauge.',
+          'Work that gets done: use Progress Circle.',
+          'What a disk is full of: use Storage Meter.',
+        ],
+      },
+      { type: 'install', item: 'battery' },
+      {
+        type: 'note',
+        text: 'What a screen reader hears comes from UI SDK\'s Meter, so Battery needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassBattery } from '@/components/liquid-glass/glass-battery'
+
+<GlassBattery value={80} aria-label="Phone, battery" />
+
+<GlassBattery size="lg" value={64} charging label="Phone" />
+
+// What the browser says goes up to 1:
+<GlassBattery value={battery.level} max={1} charging={battery.charging} label="This laptop" />`,
+      },
+      {
+        type: 'p',
+        text: 'From `low` down, a fifth of `max` unless you say otherwise, it is red, and a screen reader hears "Low". While it charges it is never red.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-battery-devices', title: 'At the end of a row' },
+      {
+        type: 'p',
+        text: 'The two smaller sizes are plain drawings with no glass of their own, so a list may have hundreds. `value={null}` is no reading: a dash, and `emptyLabel` for a screen reader.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'value', type: 'number | null | undefined', description: 'The charge that is left, from 0 to `max`. `null` is no reading: a dash.' },
+          { name: 'max', type: 'number', default: '100', description: 'The value when it is full.' },
+          { name: 'charging', type: 'boolean', default: 'false', description: 'Whether it is being charged: a bolt stands on it, and it is not red however little there is.' },
+          { name: 'low', type: 'number', description: 'From this value down it is red. By default a fifth of `max`; 0 is never.' },
+          { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'sm'", description: '25, 44 or 120 px long.' },
+          { name: 'label', type: 'ReactNode', description: 'Its name: beside it, and under it at `lg`. Without one, give it an `aria-label`.' },
+          { name: 'showValue', type: 'boolean', default: 'true', description: 'The charge in figures, on drums that roll to it (GlassCounter).' },
+          { name: 'format', type: 'NumberFormatOptions | (value) => string', description: 'How it is written, to the eye and for a screen reader. By default as a percentage.' },
+          { name: 'locale', type: 'string', description: 'The language of the figure. By default the page\'s.' },
+          { name: 'chargingLabel / lowLabel / emptyLabel', type: 'string', default: "'Charging' / 'Low' / 'No data'", description: 'What a screen reader hears while it charges, when there is little, and when there is no value.' },
+          { name: 'color', type: 'string', default: "'#34c759'", description: 'The charge while it is not low: a hex, `rgb()` or named colour, not a CSS variable.' },
+          { name: 'tube', type: 'boolean', default: 'true', description: 'The glass tube at `lg`; `false` leaves the plain battery.' },
+          { name: 'className', type: 'string', description: 'On the whole of it: its place. `flex-row-reverse` puts the figure first.' },
+          { name: '…', type: 'div props', description: 'Every other native prop goes to the root: `aria-label`, `id`, `data-*`…' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'It is a `meter` with its name and one sentence for its value: "64%, Charging", "12%, Low".',
+          'The drawing and the figure are hidden from a screen reader, so nothing is said twice. A change is not announced by itself: where one matters, say it in a Toast.',
+          'Red is never alone: the figure and the length say it too.',
+          'With reduced motion the charge, the figure and the bolt are there at once.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'storage-meter',
+    group: 'components',
+    title: 'Storage Meter',
+    name: 'GlassStorageMeter',
+    description: 'What a disk is full of: one bar in a tube of clear glass with a piece for each thing on it, their names and sizes, and the room that is left.',
+    verb: 'Store',
+    signature: 'Take one away and its piece runs together, while the others close up after it.',
+    hero: 'glass-storage-meter-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'The room on a disk, a phone or an account, and what takes it.',
+          'Anything there is so much of: seats in a plan, minutes in a month.',
+          'Showing what could be deleted, and how much that would give back.',
+        ],
+        avoid: [
+          'Parts of a whole that has no limit: use Donut Chart.',
+          'One reading on a scale: use Gauge, or Battery.',
+          'Work that gets done: use Progress.',
+        ],
+      },
+      { type: 'install', item: 'storage-meter' },
+      {
+        type: 'note',
+        text: 'What a screen reader hears comes from UI SDK\'s Meter, so Storage Meter needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassStorageMeter } from '@/components/liquid-glass/glass-storage-meter'
+
+<GlassStorageMeter
+  label="iPhone"
+  max={128e9}
+  data={[
+    { label: 'Photos', value: 41.2e9 },
+    { label: 'Apps', value: 22.8e9 },
+    { label: 'Music', value: 6.1e9 },
+  ]}
+/>`,
+      },
+      {
+        type: 'p',
+        text: 'Values are bytes. The colours are Chart\'s six, in the order of `data`: put the largest first. Whatever comes after the sixth is put together as "Other", because a colour that came round again would say that two are one. A piece keeps its colour while others go and come. Give an item a `tone` or a `color` and it has that one for good, and always stands for itself.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-storage-meter-seats', title: 'Seats, not bytes' },
+      {
+        type: 'p',
+        text: 'However small it is beside the rest, what is there can be seen. More than there is room for fills the bar, and is written as it is. With `tube={false}` the bar has no glass of its own: take that for a list of disks.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'data', type: '{ label, value, tone?, color? }[]', description: 'What it is full of, from the start of the bar on.' },
+          { name: 'max', type: 'number', description: 'How much there is room for.' },
+          { name: 'label', type: 'ReactNode', description: 'Its name, over the start of the bar. Without one, give it an `aria-label`.' },
+          { name: 'format', type: '(value: number) => string', description: 'How sizes are written. By default as bytes: 41 GB.' },
+          { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: 'The bar 6, 10 or 16 px thick.' },
+          { name: 'showValue', type: 'boolean', default: 'true', description: 'How full it is, over the end of the bar.' },
+          { name: 'valueLabel', type: '(used, max) => string', description: 'How that is put, of the two sizes as they are written. By default "41 GB of 128 GB".' },
+          { name: 'legend', type: 'boolean', default: 'true', description: 'The names and sizes under the bar.' },
+          { name: 'freeLabel', type: 'string | null', default: "'Free'", description: 'What the room that is left is called there; `null` leaves it out.' },
+          { name: 'restLabel', type: 'string', default: "'Other'", description: 'What is put together after the sixth is called.' },
+          { name: 'emptyLabel', type: 'string', default: "'No data'", description: 'What stands there when `max` is no size.' },
+          { name: 'locale', type: 'string', description: 'The language of the sizes. By default the page\'s.' },
+          { name: 'tube', type: 'boolean', default: 'true', description: 'The glass tube; `false` leaves the plain bar.' },
+          { name: 'className', type: 'string', description: 'On the whole of it: its width, by default that of its place up to 28rem.' },
+          { name: '…', type: 'div props', description: 'Every other native prop goes to the root: `id`, `data-*`…' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'The bar is a `meter` with its name and one sentence for its value: "70 GB of 128 GB". The names and sizes under it are a list.',
+          'No colour stands alone: the pieces lie in the order of the names. Without the legend, say what is in it somewhere else.',
+          'A change is not announced by itself.',
+          'With reduced motion the pieces are at once as long as they are.',
         ],
       },
     ],
@@ -9338,6 +12740,191 @@ const [folder, setFolder] = useState<string | null>('inbox')
           'One tab stop. Arrow keys, Home, End, Page Up and Page Down move, typing goes to the option that begins so, and disabled ones are skipped. With `multiple`, Shift with an arrow key reaches on and ⌘A or Ctrl+A takes all.',
           'What `trailing` holds is only read: put nothing to press in a row.',
           'With reduced motion the highlight does not travel. Without WebGL2 the glass is a plain frosted panel.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'transfer-list',
+    group: 'components',
+    title: 'Transfer List',
+    name: 'GlassTransferList',
+    description: 'Two lists side by side: what there is, and what has been taken from it. Tick some, press the arrow, and they go over.',
+    verb: 'Allocate',
+    signature: 'What is taken leaves one list and stands in the other.',
+    hero: 'glass-transfer-list-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'Taking a good number from many, where what was taken should be seen by itself: people for a team, columns for a report.',
+          'Rights, features or channels that somebody has or has not.',
+        ],
+        avoid: [
+          'A few of a few: use Checkbox, or Listbox with `multiple`.',
+          'Little room: use Multi Select.',
+          'Putting things in an order: use Sortable List.',
+        ],
+      },
+      { type: 'install', item: 'transfer-list' },
+      {
+        type: 'note',
+        text: 'The lists come from UI SDK, so Transfer List needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassTransferList } from '@/components/liquid-glass/glass-transfer-list'
+
+<GlassTransferList
+  aria-label="Columns of the report"
+  options={[
+    { value: 'name', label: 'Name' },
+    { value: 'city', label: 'City' },
+    { value: 'total', label: 'Total' },
+  ]}
+  value={columns}
+  onValueChange={setColumns}
+/>`,
+      },
+      {
+        type: 'p',
+        text: '`value` is what is in the second list, in the order of `options`: that is the order on both sides, so what is sent back stands where it stood. An option with `disabled` stays on its side.',
+      },
+      {
+        type: 'p',
+        text: 'A press ticks a row, and the arrow takes all that are ticked over. A double press sends one alone. The box over a list ticks all that it shows.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-transfer-list-team', title: 'In a form, with a filter' },
+      {
+        type: 'p',
+        text: 'With `filterable` each list has a field over it. What it hides stays ticked, and goes along. In a Field the whole has its label, its name and its message; a form gets one entry for each that was taken.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'options', type: 'GlassListboxOption[]', description: 'All there is, as in Listbox: `value`, `label`, and if you like `description`, `icon`, `trailing`, `group`, `disabled`.' },
+          { name: 'value / defaultValue', type: 'string[]', description: 'What is in the second list.' },
+          { name: 'onValueChange', type: '(value: string[]) => void', description: 'Runs with what is in it now.' },
+          { name: 'fromLabel / toLabel', type: 'string', default: '\'Available\' / \'Chosen\'', description: 'The names of the two lists.' },
+          { name: 'filterable', type: 'boolean', default: 'false', description: 'A field over each list: only what has every word in it is shown.' },
+          { name: 'size', type: '\'sm\' | \'md\' | \'lg\'', default: '\'md\'', description: 'Rows of 32, 40 or 48 px.' },
+          { name: 'name / form / required', type: 'string / string / boolean', description: 'For a form, as on any field. By default the name of the Field around it.' },
+          { name: 'disabled / readOnly', type: 'boolean', default: 'false', description: 'Turned off, or only to be read.' },
+          { name: 'empty', type: 'ReactNode', default: '\'Nothing here\'', description: 'Shown in a list with nothing in it.' },
+          { name: 'addLabel / removeLabel', type: 'string', default: '\'Add\' / \'Remove\'', description: 'The accessible names of the arrows.' },
+          { name: 'filterLabel / clearFilterLabel / selectAllLabel', type: 'string', default: '\'Filter\' / \'Clear the filter\' / \'Select all\'', description: 'The words of the fields and of the boxes.' },
+          { name: 'countLabel', type: '(ticked, all) => string', description: 'Beside a list\'s name: `6`, or `2 of 6` while some are ticked.' },
+          { name: 'movedLabel', type: '(count, list) => string', description: 'What a screen reader hears once some have gone over: `2 moved to Chosen`.' },
+          { name: 'noMatchLabel', type: '(filter) => string', description: 'Where nothing matches the filter.' },
+          { name: 'className', type: 'string', description: 'On the whole: its width (that of its place by default) and its height (`h-96`); the lists are 15rem high by default. In a Dialog give it a height: one above the other they are 516 px, more than a low window has.' },
+          { name: 'ref', type: 'Ref<HTMLDivElement>', description: 'The whole.' },
+          { name: '…', type: 'div props', description: 'Every other native prop goes to the whole: `aria-label`, `id`, `data-*`…' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'It is a group with its name, and in it two lists with theirs. Name it with `aria-label`, or by a Field.',
+          'In a list the arrow keys move and Space ticks; Tab goes on to the arrows. The arrow that was pressed keeps the focus.',
+          'What has gone over is said once: 2 moved to Chosen.',
+          'Send a form that asks for one at least with none, and the focus goes to the first list.',
+          'With reduced motion rows are at their places at once. Without WebGL2 the panes and the arrows are frosted ones.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'cascader',
+    group: 'components',
+    title: 'Cascader',
+    name: 'GlassCascader',
+    description: 'One choice out of lists in lists: a country, then its region, then its city. Each press opens the next list beside the last.',
+    verb: 'Descend',
+    signature: 'Each list opens the next one beside it, and the pane grows with them.',
+    hero: 'glass-cascader-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'Choices that lie in one another, two to four deep: a place, a category, a folder.',
+          'A form that would ask for a country, a region and a city one after the other.',
+        ],
+        avoid: [
+          'One list: use Select, or Combobox where it is long.',
+          'Something to look through and work in, always in view: use Tree View.',
+          'Commands: use Dropdown Menu, with its submenus.',
+        ],
+      },
+      { type: 'install', item: 'cascader' },
+      {
+        type: 'note',
+        text: 'What opens and the lists come from UI SDK, so Cascader needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassCascader } from '@/components/liquid-glass/glass-cascader'
+
+const places = [
+  { value: 'europe', label: 'Europe', children: [
+    { value: 'portugal', label: 'Portugal', children: [
+      { value: 'lisbon', label: 'Lisbon' },
+      { value: 'porto', label: 'Porto' },
+    ] },
+  ] },
+]
+
+<GlassCascader aria-label="Place" options={places} value={place} onValueChange={setPlace} />`,
+      },
+      {
+        type: 'p',
+        text: '`value` is the way to the choice from the first list on, `[\'europe\', \'portugal\', \'lisbon\']`, or `null`. `onValueChange` also gets the options on the way, for their names. A form gets one entry for each step: `data.getAll(\'place\')`.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-cascader-folders', title: 'Every step, fetched as it opens' },
+      {
+        type: 'p',
+        text: 'With `anyLevel` every option can be chosen, not only the last. An option whose `children` are an empty list is asked for with `loadChildren` as it is opened; if that fails the list says so and has a button to try again. `search` finds a choice by any words of its way, among the options that are here.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'options', type: 'GlassCascaderOption[]', description: 'The first list: `value`, `label`, and if you like `icon`, `disabled` and `children`, the options in it.' },
+          { name: 'value / defaultValue', type: 'string[] | null', description: 'The way to what is chosen.' },
+          { name: 'onValueChange', type: '(value, options) => void', description: 'Runs with the new way and the options on it; `null` when it is cleared.' },
+          { name: 'anyLevel', type: 'boolean', default: 'false', description: 'Every step can be chosen, and the lists stay open as you go.' },
+          { name: 'loadChildren', type: '(option, { signal }) => Promise<GlassCascaderOption[] | void>', description: 'Fetches what is in an option whose `children` are an empty list, once, as it is opened. Left meanwhile, `signal` aborts it.' },
+          { name: 'search', type: 'string', description: 'A field over the lists: this is its placeholder and its name.' },
+          { name: 'placeholder', type: 'string', default: '\'Choose\'', description: 'What the field says while nothing is chosen.' },
+          { name: 'size', type: '\'sm\' | \'md\' | \'lg\'', default: '\'md\'', description: 'A field of 32, 40 or 48 px.' },
+          { name: 'name / form / required', type: 'string / string / boolean', description: 'For a form, as on any field. By default the name of the Field around it.' },
+          { name: 'disabled / readOnly', type: 'boolean', default: 'false', description: 'Turned off, or only to be read.' },
+          { name: 'clearable / clearLabel', type: 'boolean / string', default: 'true / \'Clear\'', description: 'The cross at the field\'s end, and its accessible name.' },
+          { name: 'empty / noMatchLabel', type: 'ReactNode', default: '\'Nothing here\' / \'No results\'', description: 'In a list with nothing in it, and where the search finds nothing.' },
+          { name: 'loadingLabel / errorLabel / retryLabel', type: 'string', default: '\'Loading\' / \'Could not load\' / \'Retry\'', description: 'The words of a list that is fetched.' },
+          { name: 'open / defaultOpen / onOpenChange', type: 'boolean / boolean / (open: boolean) => void', description: 'Whether the lists are open.' },
+          { name: 'surface / tempo', type: 'GlassSurface / GlassTempo', description: 'The glass of the field, and how fast it opens, as on Select.' },
+          { name: 'className', type: 'string', description: 'Its width (`w-full`; 18rem by default) and its place.' },
+          { name: 'ref', type: 'Ref<HTMLDivElement>', description: 'The whole.' },
+          { name: '…', type: 'div props', description: '`id` and the `aria-*` names go to the button in the field, every other native prop to the whole.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'The field is a button that says its label and the whole way. What opens is a dialog with a named list for each step.',
+          'In a list the arrow keys, Home, End and a letter move. The arrow to the end or Enter goes into the next list, the other arrow back out; right to left they are turned round.',
+          'It opens with the focus on what is chosen, or in the search. Escape shuts it and leaves the choice as it was.',
+          'While a list is fetched the focus waits on its row, and goes in once it is there.',
+          'With reduced motion the lists are simply there. Without WebGL2 field and pane are frosted.',
         ],
       },
     ],
@@ -10516,6 +14103,65 @@ const [align, setAlign] = useState<string | null>('left')
           'With reduced motion, and without WebGL2, the actions fade in where they stand.',
         ],
       },
+    ],
+  },
+  {
+    slug: 'radial-menu',
+    group: 'components',
+    title: 'Radial Menu',
+    name: 'GlassRadialMenu',
+    description: 'A round button whose actions come out around it. Press and choose, or pull towards one and let go.',
+    verb: 'Fan out',
+    signature: 'The actions bud off the button on all sides, and the one you pull towards swells and says its name.',
+    hero: 'glass-radial-menu-basic',
+    blocks: [
+      { type: 'when', use: ['Three to eight actions that are used again and again, each known by its icon', 'A canvas, a map or a picture, where the hand should not travel far'], avoid: ['The one main action of a screen, with others in words: GlassFloatingActionButton', 'More than about eight, or names that no icon tells: GlassMenu', 'A choice that should stay in sight: GlassToggleGroup'] },
+      { type: 'install', item: 'radial-menu' },
+      { type: 'note', text: 'The button comes from GlassButton, which stands on UI SDK\'s, so Radial Menu needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change. The menu itself is written here, UI SDK has no such part.' },
+      h('Usage'),
+      { type: 'code', title: 'app.tsx', code: `import { GlassRadialMenu } from '@/components/liquid-glass/glass-radial-menu'
+
+<GlassRadialMenu
+  label="Add"
+  items={[
+    { label: 'Photo', icon: <CameraIcon />, onSelect: addPhoto },
+    { label: 'Note', icon: <NoteIcon />, onSelect: addNote },
+    { label: 'Place', icon: <PinIcon />, onSelect: addPlace },
+  ]}
+/>` },
+      h('Behaviour'),
+      { type: 'p', text: 'A press lets the actions out and a second press chooses one. Or all in one move: press, pull towards one, let go. Only the direction counts, not how far. Pull back to the button and let go, and nothing is chosen. Held without a pull, the button lets them out too.' },
+      { type: 'p', text: 'Keep the order the same: it is what the hand learns. They stand clockwise from the top, and in a right-to-left page the other way round.' },
+      { type: 'p', text: 'The ring makes do with the room there is, up to the edges of the window and of any box that cuts it: at an edge it is half a ring, in a corner a quarter. With more actions it grows wider, and then a second ring goes round it. `spread` keeps it to one side where something beside it should stay in sight.' },
+      { type: 'p', text: 'It lies over what is beside it, so give it some room: another glass button that it covers melts into it. Where a small box cuts more actions than it can hold, let the box show what stands out of it (`overflow-visible`), or take a GlassMenu. Scrolled along with the page they stay out until the button is out of sight.' },
+      h('Examples'),
+      { type: 'demo', id: 'glass-radial-menu-corner', title: 'In the corner of a canvas' },
+      { type: 'p', text: 'Give the button the icon of the tool that is in use, and say its name in `label`.' },
+      h('API reference'),
+      { type: 'props', rows: [
+        { name: 'label', type: 'string', description: 'What the button is for: its name, and that of the menu.' },
+        { name: 'items', type: 'readonly GlassRadialMenuItem[]', description: 'The actions, clockwise from the top.' },
+        { name: 'GlassRadialMenuItem label', type: 'string', description: 'Its name: read out, and shown beside it while it is pointed at.' },
+        { name: 'GlassRadialMenuItem icon', type: 'ReactNode', description: 'Its icon.' },
+        { name: 'GlassRadialMenuItem onSelect', type: '() => void', description: 'Runs when it is chosen. The actions go back in.' },
+        { name: 'GlassRadialMenuItem disabled', type: 'boolean', default: 'false', description: 'It cannot be chosen, and can still be reached with the arrow keys.' },
+        { name: 'icon', type: 'ReactNode', default: 'a plus', description: 'The button\'s icon. It turns into a cross while the actions are out.' },
+        { name: 'spread', type: "'around' | 'top' | 'bottom' | 'start' | 'end'", default: "'around'", description: 'All round, or half round on one side. Less where there is no room.' },
+        { name: 'radius', type: 'number', description: 'From the button\'s middle to an action\'s, in px. Without one: as near as they fit.' },
+        { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'lg'", description: 'The button and its actions: 32, 40 or 48 px. Keep `lg` for a finger.' },
+        { name: 'open', type: 'boolean', description: 'Whether the actions are out. Yours to keep, with `onOpenChange`.' },
+        { name: 'defaultOpen', type: 'boolean', default: 'false', description: 'Whether they are out at first.' },
+        { name: 'onOpenChange', type: '(open: boolean) => void', description: 'Runs as they come out and go back in.' },
+        { name: 'disabled', type: 'boolean', default: 'false', description: 'It cannot be pressed.' },
+        { name: 'material', type: "'clear' | 'tinted'", default: "'clear'", description: '`tinted` with a `bg-*` class in `buttonClassName` colours the button and its actions.' },
+        { name: 'surface', type: "'hybrid' | 'liquid' | 'frosted'", default: "'hybrid'", description: 'What the glass is made of. Default: the nearest GlassSurfaceProvider\'s.' },
+        { name: 'tint', type: 'number', description: 'How much tint covers what is behind clear glass (0 to 1).' },
+        { name: 'tempo', type: "'default' | 'quick'", default: "'default'", description: 'How fast an icon of yours gives way to the cross.' },
+        { name: 'className', type: 'string', description: 'On its place: `absolute right-4 bottom-4`.' },
+        { name: 'buttonClassName', type: 'string', description: 'On the glass of the button and of its actions. Other attributes and `ref` go to the button.' },
+      ] },
+      h('Accessibility'),
+      { type: 'list', items: ['A menu button. Enter, Space or the down arrow opens it at the first action, the up arrow at the last.', 'The arrow keys go round the ring, Home and End to its ends, a letter to the action that begins with it. Enter chooses, Escape and Tab close.', 'Nothing needs a pull: every action can be reached with a press or a key.', 'With reduced motion the actions fade in where they stand.'] },
     ],
   },
   {
@@ -11740,6 +15386,90 @@ import { GlassTooltip, GlassTooltipContent, GlassTooltipShortcut, GlassTooltipTr
     ],
   },
   {
+    slug: 'hotspot',
+    group: 'components',
+    title: 'Hotspot',
+    name: 'GlassHotspot',
+    description: 'A point on a picture that says more: a small button of glass right on the thing it is about, and a card beside it when it is pressed.',
+    verb: 'Pinpoint',
+    signature: 'A small bead of glass on the picture, a ring going out from it, and a card at its side.',
+    hero: 'glass-hotspot-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'The parts of a product, a room or a machine, right where they are.',
+          'A plan or a drawing with a few places worth a word.',
+          'A picture with things in it that can be bought.',
+        ],
+        avoid: [
+          'Leading somebody through a page step by step: use Tour.',
+          'A look at what is behind a link: use Hover Card.',
+          'More than a dozen points on a small picture: use a list beside it, or two pictures.',
+        ],
+      },
+      { type: 'install', item: 'hotspot' },
+      {
+        type: 'note',
+        text: 'The place of the card, the top layer, the focus, Escape and the ARIA are UI SDK\'s Popover, so it needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassHotspot, GlassHotspots } from '@/components/liquid-glass/glass-hotspot'
+import { GlassPopoverDescription, GlassPopoverTitle } from '@/components/liquid-glass/glass-popover'
+
+<GlassHotspots aria-label="Parts of the boat">
+  <img src="/boat.jpg" width={1200} height={800} alt="A sailing boat by the shore" className="h-auto w-full" />
+  <GlassHotspot x={59} y={42} label="Sail">
+    <GlassPopoverTitle>Sail</GlassPopoverTitle>
+    <GlassPopoverDescription>Cotton, sewn by hand in Batumi.</GlassPopoverDescription>
+  </GlassHotspot>
+</GlassHotspots>`,
+      },
+      {
+        type: 'p',
+        text: '`x` and `y` are the place in the box, in per cent from its left and its top. So let the picture fill the box whole: with `object-cover` a part of it is cut away, and the points stand beside what they mean. Give it its `width` and `height`, so that its room is there before it is.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-hotspot-list', title: 'With the same places in a list' },
+      {
+        type: 'p',
+        text: '`mark` puts a number, a letter or an icon in the point. `open` is yours to keep where something else opens it too. Without children the point is a button of its own, with your `onClick`: a way into the next room.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'x / y', type: 'number / number', description: 'Where it is, in per cent from the left and the top of the box, on a page of either way.' },
+          { name: 'label', type: 'string', description: 'What is there: the name of the point and of its card.' },
+          { name: 'children', type: 'ReactNode', description: 'On the card. Without it the point is a plain button.' },
+          { name: 'mark', type: 'ReactNode', description: 'In the point: a number, a letter, an icon. Without it, a plus.' },
+          { name: 'side', type: '\'top\' | \'right\' | \'bottom\' | \'left\'', default: '\'bottom\'', description: 'Which side of the point the card stands on. It changes over where there is no room.' },
+          { name: 'align', type: '\'start\' | \'center\' | \'end\'', default: '\'center\'', description: 'How the card lines up with the point.' },
+          { name: 'pulse', type: 'boolean', default: 'true', description: 'A ring goes out from it until it was opened once.' },
+          { name: 'onOpenChange / defaultOpen / open', type: '(open: boolean, details) => void / boolean / boolean', description: 'As on Popover.' },
+          { name: 'controller', type: 'PopoverController', description: 'UI SDK\'s: opens it from anywhere.' },
+          { name: 'cardClassName', type: 'string', description: 'On the card: its width, 16rem of itself. It is never wider than the window.' },
+          { name: 'material / surface / tint / disabled / className', type: 'as on Button', description: 'On the point, with all that a button takes.' },
+          { name: 'GlassHotspots className', type: 'string', description: 'The box of the picture and its points, as wide as its place. Give it an `aria-label`.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'Each point is a button with its `label`, in the order they are written; the card is a `dialog` of that name, and the focus goes into it and back.',
+          'Enter or the space bar opens it, Escape or a press beside it closes it.',
+          'The point is 32 px and takes a finger on 44.',
+          'What is on the cards is not in the picture\'s `alt`: say there what is seen.',
+          'With reduced motion the ring stands still and the card fades. Without WebGL2 both are plain and frosted.',
+        ],
+      },
+    ],
+  },
+  {
     slug: 'popconfirm',
     tempo: true,
     group: 'components',
@@ -12331,6 +16061,7 @@ import { GlassInput, GlassInputError } from '@/components/liquid-glass/glass-inp
         type: 'props',
         rows: [
           { name: 'GlassInputGroup size', type: '\'sm\' | \'md\' | \'lg\'', default: '\'md\'', description: '32, 40 or 48 px tall, as Input. What is in it follows.' },
+          { name: 'GlassInputGroup variant', type: '\'glass\' | \'soft\'', default: '\'glass\'', description: '`soft` is a quiet fill with no glass of its own, for inside something that is glass or a panel already.' },
           { name: 'GlassInputGroup disabled', type: 'boolean', default: 'false', description: 'Turns off the input and every button in it.' },
           { name: 'GlassInputGroup shake', type: 'boolean', default: 'true', description: 'Shake from side to side when the value fails its check, as Input does.' },
           { name: 'GlassInputGroup droplet', type: 'object', description: 'A clear button that pinches off the group\'s end as a droplet, as Input\'s: `out` while there is something to clear, and the button\'s own props (`onClick`, an `aria-label`).' },
@@ -12519,6 +16250,7 @@ import { GlassNumberInput } from '@/components/liquid-glass/glass-number-input'
           { name: 'wheel', type: 'boolean', default: 'true', description: 'The wheel steps it, only while the field has the focus.' },
           { name: 'layout', type: '\'split\' | \'stacked\'', default: '\'split\'', description: 'Minus and plus at the two ends, or two chevrons at the end.' },
           { name: 'size', type: '\'sm\' | \'md\' | \'lg\'', default: '\'md\'', description: '32, 40 or 48 px tall, as Input.' },
+          { name: 'variant', type: '\'glass\' | \'soft\'', default: '\'glass\'', description: '`soft` is a quiet fill with no glass of its own, for inside something that is glass or a panel already.' },
           { name: 'decrementLabel', type: 'string', default: '\'Decrease\'', description: 'The minus\'s accessible name. Write it in the page\'s language.' },
           { name: 'incrementLabel', type: 'string', default: '\'Increase\'', description: 'The plus\'s accessible name.' },
           { name: 'name / form', type: 'string', description: 'Submits the number as it is, `1234.5`, never as it is written.' },
@@ -12725,6 +16457,133 @@ import { GlassPhoneInput } from '@/components/liquid-glass/glass-phone-input'
           'Enter, Space, ↓ or ↑ on the button opens the list at the country there is, with the caret in the search. A country is found by its name in the page\'s language or in English, by its code or by its two letters. Once it is chosen the caret is in the number; Escape goes back to the button.',
           'The caret stays beside the digit it was at while the spaces move, and Backspace at a space takes the digit before it.',
           'A number reads from the left in every language, also where the page reads from the right. With reduced motion the list only fades; without WebGL2 field and list are plain frosted ones.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'address-input',
+    group: 'components',
+    title: 'Address Input',
+    name: 'GlassAddressInput',
+    description: 'A postal address, in the fields and the order its country has. The street finds whole addresses as it is typed, and one that is chosen fills in the rest.',
+    verb: 'Locate',
+    signature: 'The country decides the fields; the street finds the address and fills in the others.',
+    hero: 'glass-address-input-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'A place where something is sent: a delivery, a bill, a gift.',
+          'Customers in more than one country.',
+          'You have an address service, or a list of your own, and want its answers under the street.',
+        ],
+        avoid: [
+          'Only the country: use Country Picker.',
+          'Only a city or a place by its name: use Combobox.',
+          'A point on a map.',
+        ],
+      },
+      { type: 'install', item: 'address-input' },
+      {
+        type: 'note',
+        text: 'The behaviour of the lists (the arrow keys, the form, positioning, ARIA) comes from UI SDK\'s Autocomplete and Combobox, so Address Input needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassAddressInput, type GlassAddress } from '@/components/liquid-glass/glass-address-input'
+
+const [address, setAddress] = useState<Partial<GlassAddress>>({ country: 'US' })
+
+<GlassAddressInput
+  legend="Shipping address"
+  value={address}
+  onValueChange={setAddress}
+  loadOptions={async (query, signal, country) => {
+    const found = await fetch(\`/api/addresses?q=\${encodeURIComponent(query)}&country=\${country ?? ''}\`, { signal })
+    return found.json() // [{ value, label, description, address: { line1, city, region, postalCode } }]
+  }}
+/>`,
+      },
+      {
+        type: 'p',
+        text: 'The value is one object: `country` (an ISO code, or `null`), `line1`, `line2`, `city`, `region` and `postalCode`. `onValueChange` always gets the whole of it; what you give may leave parts out.',
+      },
+      {
+        type: 'p',
+        text: 'It asks no service itself. `loadOptions` is called once typing rests, from three letters on (`minLength`), with the country that is chosen. An option\'s `address` is what choosing it fills in. Where your service gives that only in a second step, `address` is a function: it is called when the option is chosen, and the field shows that it waits. Whatever is written meanwhile stays, and the answer is dropped.',
+      },
+      {
+        type: 'p',
+        text: 'Any text is right as a street: one that is not found is kept as it was typed. When another country is chosen the state is emptied, since it was one of the old country\'s, and so are the parts the new one does not have.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-address-input-form', title: 'In a form' },
+      {
+        type: 'p',
+        text: 'With `name="billing"` the parts are sent as `billing.country`, `billing.line1` and so on, and a message that your server returns for `billing.city` stands under the city. `required` asks for the parts a letter there needs; the others say Optional. `autoComplete="billing"` lets the browser fill in the address it keeps for bills.',
+      },
+      { type: 'demo', id: 'glass-address-input-regions', title: 'One country, regions from a list' },
+      {
+        type: 'p',
+        text: 'With one country in `countries` none is asked for; it is still in the value and in the form. `regions` are the options of a country\'s state or province, as Combobox takes them. A suggestion or the browser may give the code or the name: both choose it.',
+      },
+      h('Languages'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `<GlassAddressInput
+  labels={{
+    country: 'Land', street: 'Straße und Hausnummer', apartment: 'Zusatz', city: 'Ort', town: 'Ort',
+    postalCode: 'Postleitzahl', postcode: 'Postleitzahl', zip: 'ZIP Code', state: 'Bundesstaat',
+  }}
+  optionalLabel="freiwillig"
+/>`,
+      },
+      {
+        type: 'p',
+        text: 'The names of the countries come in the page\'s language by themselves. The labels are `labels`: `country`, `street` and `apartment`; `city`, `town` and `district` for the city; `region`, `state`, `province`, `county`, `prefecture`, `emirate`, `department` and `governorate` for the region; `postalCode`, `zip`, `postcode`, `pin` and `eircode` for the code. Those you leave out stay English.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'value', type: 'Partial<GlassAddress> | null', description: 'The address (controlled). Parts may be left out; `null` is an empty one.' },
+          { name: 'defaultValue', type: 'Partial<GlassAddress> | null', description: 'The address at first, when the fields keep it themselves: `{ country: \'US\' }`.' },
+          { name: 'onValueChange', type: '(address: GlassAddress, { option? }) => void', description: 'Called with the whole address on every change, and with the suggestion it came from.' },
+          { name: 'loadOptions', type: '(query, signal, country) => Promise<GlassAddressOption[]>', description: 'Finds addresses as the street is typed; `signal` is aborted when the answer is not needed any more. An option is one of Combobox\'s (`value`, `label`, `description`…) with an `address`, or a function that fetches it. Left out, the street is a plain field.' },
+          { name: 'minLength', type: 'number', default: '3', description: 'From how many letters on it is asked.' },
+          { name: 'regions', type: 'Record<string, GlassFieldOption[]>', description: 'The regions of a country, by its code, where they are to be chosen and not typed.' },
+          { name: 'countries / suggested', type: 'string[]', description: 'Only these countries, and the ones that stand first, by their ISO codes, as on Country Picker.' },
+          { name: 'suggestedLabel / allLabel', type: 'string', default: "'Suggested', 'All countries'", description: 'The headings in the list of countries.' },
+          { name: 'locale', type: 'string', description: 'The language of the countries\' names. Default the page\'s (`<html lang>`).' },
+          { name: 'legend', type: 'ReactNode', description: 'The name of the group, over it. Without one, give an `aria-label`.' },
+          { name: 'required', type: 'boolean', default: 'false', description: 'The form is not sent without the parts a letter to that country needs.' },
+          { name: 'readOnly / disabled', type: 'boolean', default: 'false', description: 'Nothing can be changed; dimmed and not interactive as well.' },
+          { name: 'name', type: 'string', description: 'What the form\'s names begin with: `shipping` gives `shipping.city`.' },
+          { name: 'autoComplete', type: 'string', description: 'Which of the browser\'s addresses may fill it in: `shipping`, `billing`. `off`: none.' },
+          { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: '32, 40 or 48 px tall fields.' },
+          { name: 'labels', type: 'Partial<GlassAddressLabels>', description: 'The words over the fields.' },
+          { name: 'optionalLabel', type: 'string', default: "'Optional'", description: 'Beside a part that may be left empty while others may not.' },
+          { name: 'placeholder', type: 'string', description: 'What the empty street says. Default `Start typing the address` with `loadOptions`, else nothing.' },
+          { name: 'empty', type: 'ReactNode', default: "'No address found'", description: 'What the list says when nothing is found.' },
+          { name: 'loadingLabel / errorLabel / retryLabel', type: 'string', default: "'Loading', 'Could not load', 'Retry'", description: 'The words while addresses are fetched, and when that failed.' },
+          { name: 'fillErrorLabel', type: 'string', default: "'Could not fill in the rest'", description: 'Under the street, when the chosen address could not be fetched.' },
+          { name: 'className', type: 'string', description: 'On the group: its width, by default that of what it stands in. From 480 px on short parts stand beside each other.' },
+          { name: '…', type: 'fieldset props', description: 'Every other native prop goes to the `<fieldset>`: `aria-label`, `id`…' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'A `<fieldset>` named by its `legend` or `aria-label`; every part has a label of its own.',
+          'The street is an input with `role="combobox"` that opens a `listbox`. ↓ and ↑ move through it while the caret stays in the text, Enter takes the highlighted address, Escape shuts the list and leaves the text. With nothing highlighted Enter sends the form, as in any field.',
+          'That the rest is on its way, or could not be fetched, is announced.',
+          'The parts stand in the page in the order they are seen, so Tab goes through them as they are read.',
+          'With reduced motion the lists are there and gone at once; without WebGL2 all of it is plain frosted fields.',
         ],
       },
     ],
@@ -13475,6 +17334,101 @@ import { GlassTextarea } from '@/components/liquid-glass/glass-textarea'
     ],
   },
   {
+    slug: 'code-editor',
+    group: 'components',
+    title: 'Code Editor',
+    name: 'GlassCodeEditor',
+    description: 'A field to write code in. It is coloured as one types, keeps the indent, closes brackets, and marks the lines that have something wrong in them.',
+    verb: 'Code',
+    signature: 'The letters take their colours as they are typed, and the two brackets that belong together show it.',
+    hero: 'glass-code-editor-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'A setting in JSON, a query, a style, a template: some lines that someone changes in the page.',
+          'An example that one can change and see what happens.',
+          'A field of a form whose value is code.',
+        ],
+        avoid: [
+          'Code that is only read or copied: use Code Block.',
+          'Prose, also with bold words and lists: use Textarea or Rich Text Editor.',
+          'Whole files of many thousand lines, or suggestions as one types: that is a program of its own.',
+        ],
+      },
+      { type: 'install', item: 'code-editor' },
+      {
+        type: 'note',
+        text: 'The Field around it is UI SDK\'s, so Code Editor needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change. No editor library is used.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassCodeEditor } from '@/components/liquid-glass/glass-code-editor'
+
+const [text, setText] = useState('{ "radius": 12 }')
+
+<GlassCodeEditor
+  title="theme.json"
+  lang="json"
+  value={text}
+  onValueChange={setText}
+/>
+
+// In a form it is a field as every other.
+<GlassCodeEditor name="query" lang="sql" rows={6} required />`,
+      },
+      {
+        type: 'p',
+        text: 'Tab moves the marked lines a step in, Shift with Tab a step back. Enter keeps the indent and opens a block between two brackets. A bracket or a quote brings its other half, goes around what is marked, and is stepped over when one types it again. ⌘ or Ctrl with / makes the lines a comment and back. Alt with the up or down arrow moves them, and with Shift it copies them. All of it is taken back with ⌘Z or Ctrl+Z, as a letter is.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-code-editor-json', title: 'With what is wrong' },
+      {
+        type: 'p',
+        text: 'Give it `problems`: each has a line, from 1, and a message for people. The line is marked, and the messages stand under the code; press one and the caret goes there. What is wrong is for you to say. Read the text on every change, and keep the last good value while it cannot be read.',
+      },
+      { type: 'demo', id: 'glass-code-editor-form', title: 'In a form, in a language of yours' },
+      {
+        type: 'p',
+        text: 'It reads TypeScript, JavaScript, JSON, CSS, HTML and shell by itself, as Code Block does. For another language give it `highlight`: a function that gets the code and returns its lines, each a list of pieces with a `kind`. Keep that function outside the component. In a Field it has a label, a hint and errors, and it shakes when it is sent empty and is `required`.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'value / defaultValue / onValueChange', type: 'string', default: "''", description: 'The text. You are told on every change; its line breaks are always `\\n`.' },
+          { name: 'lang', type: "'tsx' | 'ts' | 'js' | 'json' | 'css' | 'html' | 'bash' | 'text' | string", default: "'text'", description: 'What it is coloured as. It also decides the sign of a comment. Another name goes to `highlight`.' },
+          { name: 'highlight', type: '(code, lang) => GlassCodeToken[][]', description: 'Reads the code in place of the kit\'s own. Each piece is `{ text, kind?, className?, style? }`. Keep the function the same between renders.' },
+          { name: 'problems', type: '{ line, message }[]', default: '[]', description: 'Lines with something wrong in them. They are marked, and listed under the code.' },
+          { name: 'title', type: 'ReactNode', description: 'Over the code: the name of the file. It names the field, too.' },
+          { name: 'lineNumbers', type: 'boolean', default: 'true', description: 'Numbers before the lines.' },
+          { name: 'wrap', type: 'boolean', default: 'false', description: 'Long lines break, and do not scroll to the side.' },
+          { name: 'indent', type: "number | 'tab'", default: '2', description: 'One step in: so many spaces, or a tab.' },
+          { name: 'closeBrackets', type: 'boolean', default: 'true', description: 'A bracket or a quote brings its other half.' },
+          { name: 'rows / maxRows', type: 'number', default: '5 / 20', description: 'The lines it has room for while empty, and those it grows to. Past them it scrolls.' },
+          { name: 'copy', type: 'boolean', default: 'true', description: 'A button that copies the code.' },
+          { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: 'Letters of 12, 13 or 14 px. On a phone they are 16, or the page would zoom in.' },
+          { name: 'shake', type: 'boolean', default: 'true', description: 'Whether it shakes when its value is refused.' },
+          { name: 'labels', type: 'Partial<GlassCodeEditorLabels>', description: 'Its own words in your language: `editor`, `keys`, `copy`, `line`.' },
+          { name: 'className', type: 'string', description: 'On the panel: its width (as wide as its place), its corners (`rounded-*`) and its height (`h-*`).' },
+          { name: '...rest', type: 'TextareaHTMLAttributes', description: 'What a text area takes: `name`, `form`, `required`, `disabled`, `readOnly`, `placeholder`, `maxLength`, `autoFocus`, `id`, `aria-*`. The `ref` is the text area, too.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'It is a real text area. A screen reader reads it line by line, and finding, marking and the clipboard are the browser\'s.',
+          'Tab writes, so Escape comes first to leave: Escape, then Tab. A screen reader hears that with the field. Where it is `readOnly`, Tab goes on at once.',
+          'The colours, the numbers and the marks are hidden from a screen reader. The problems are read with the field, each with its line.',
+          'Give it a name: a `title`, a Field\'s label or an `aria-label`. Without one it is called Code.',
+        ],
+      },
+    ],
+  },
+  {
     slug: 'rich-text-editor',
     group: 'components',
     title: 'Rich Text Editor',
@@ -13916,6 +17870,113 @@ const send = (file: File, { signal, onProgress }: { signal: AbortSignal; onProgr
     ],
   },
   {
+    slug: 'barcode-scanner',
+    group: 'components',
+    title: 'Barcode Scanner',
+    name: 'GlassBarcodeScanner',
+    description: 'Reads a QR code or a barcode with the camera. The frame goes to the code it has found, and where there is no camera the code is typed.',
+    verb: 'Capture',
+    signature: 'The four corners of the frame wait in the middle, and spring to the code as it is found.',
+    hero: 'glass-barcode-scanner-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'A number that is printed on something: a ticket, a parcel, a device, a product.',
+          'Many things one after the other: stock, a till, guests at a door (`continuous`).',
+          'A long code that nobody wants to type.',
+        ],
+        avoid: [
+          'Showing a code for somebody else to scan: use QR Code.',
+          'A number people know by heart: use Input or Masked Input.',
+          'Taking a photograph to keep: it reads and keeps nothing.',
+        ],
+      },
+      { type: 'install', item: 'barcode-scanner' },
+      {
+        type: 'note',
+        text: 'The field and its button are UI SDK\'s, so Barcode Scanner needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change. The camera needs a page with https, or `localhost`.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassBarcodeScanner } from '@/components/liquid-glass/glass-barcode-scanner'
+
+<GlassBarcodeScanner onScan={({ value, format }) => find(value)} />
+
+// One after the other, and only the codes of products.
+<GlassBarcodeScanner continuous formats={['ean_13', 'ean_8']} onScan={({ value }) => add(value)} />`,
+      },
+      {
+        type: 'p',
+        text: 'The browser asks for the camera when Start is pressed, and never before. With the first code the camera goes off and the picture stays, with the frame on what was read. The picture stays on the device: it is not kept and not sent.',
+      },
+      h('A reader for every browser'),
+      {
+        type: 'p',
+        text: 'Some browsers can read codes by themselves, Chrome on Android and on a Mac among them; Safari, Firefox and Chrome on Windows cannot. For these, give it a `detector`. The package `barcode-detector` (MIT, tried with 3.2.6) has the same interface. It is not a part of the kit: add it to your app. Written as a function, it is loaded only when somebody presses Start.',
+      },
+      {
+        type: 'code',
+        title: 'scanner.tsx',
+        code: `async function reader() {
+  const { BarcodeDetector, prepareZXingModule } = await import('barcode-detector/ponyfill')
+  // Its reader is a file of about 1 MB. Without this line it comes from a public server:
+  // copy zxing_reader.wasm out of the package zxing-wasm and serve it yourself.
+  prepareZXingModule({ overrides: { locateFile: (file: string) => '/' + file } })
+  return new BarcodeDetector({ formats: ['qr_code', 'ean_13'] })
+}
+
+<GlassBarcodeScanner detector={reader} onScan={({ value }) => find(value)} />`,
+      },
+      {
+        type: 'p',
+        text: 'Without any reader it asks for no camera. It says that this browser cannot read codes, and the field under it takes the code from the keyboard.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-barcode-scanner-list', title: 'One after the other' },
+      {
+        type: 'p',
+        text: 'With `continuous` the camera stays on until it is stopped. A code that stays in the picture counts once; taken away for a moment and shown again, it counts again. The pictures on this page are drawn: they come from a `stream` of the page, and your camera stays off.',
+      },
+      { type: 'demo', id: 'glass-barcode-scanner-field', title: 'From a field' },
+      {
+        type: 'p',
+        text: 'In a dialog it can be on from the start, with `defaultActive`: the press that opened the dialog was the question. Closed, or taken off the page, it lets go of the camera. `manual={false}` leaves its own field out where there is one already.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'onScan', type: '({ value, format, typed }) => void', description: 'Runs with each code. `format` is the web\'s name of its kind, as `qr_code` or `ean_13`; a typed one is `unknown` and has `typed`.' },
+          { name: 'active / defaultActive / onActiveChange', type: 'boolean', default: 'false', description: 'Whether the camera is on. On from the start, the browser asks as the page opens.' },
+          { name: 'continuous', type: 'boolean', default: 'false', description: 'It goes on after a code. The same one counts again once it has been away for a second and a half.' },
+          { name: 'formats', type: 'string[]', default: 'all it knows', description: 'The kinds the browser\'s own reader looks for. Fewer are quicker. A `detector` of yours has its own.' },
+          { name: 'detector', type: '{ detect } | () => Promise<{ detect }>', default: 'the browser\'s', description: 'What reads the codes: anything with the `detect` of the web\'s `BarcodeDetector`, or a function that gets it once it is needed.' },
+          { name: 'facing', type: "'environment' | 'user'", default: "'environment'", description: 'Which camera first: at the back or at the front. With more than one there is a button to change.' },
+          { name: 'constraints', type: 'MediaTrackConstraints', description: 'What else to ask of the camera.' },
+          { name: 'stream', type: 'MediaStream', description: 'A picture of yours in place of the camera. It is not stopped for you.' },
+          { name: 'manual', type: 'boolean', default: 'true', description: 'A field under the picture to type the code.' },
+          { name: 'onProblem', type: "(problem: 'denied' | 'missing' | 'unsupported') => void", description: 'Runs when it cannot scan: no access, no camera, no reader. It says so itself, too.' },
+          { name: 'disabled', type: 'boolean', default: 'false', description: 'The camera is off and nothing can be pressed.' },
+          { name: 'labels', type: 'Partial<GlassBarcodeScannerLabels>', description: 'Its own words in your language: `scanner`, `title`, `about`, `start`, `starting`, `hint`, `read`, `again`, `stop`, `light`, `other`, `type`, `use`, `retry`, `instead`, `denied`, `missing`, `unsupported`.' },
+          { name: 'className', type: 'string', description: 'On all of it: its width (as wide as its place) and its height (`h-*`; the picture is 4 to 3 without one).' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'What was read is said, and so is every problem. The frame is not the only sign: the code stands in words under it.',
+          'Who cannot aim a camera types the code: the field is always there, and Enter uses it without sending the form around it.',
+          'The focus stays: the button that starts hands it to the one that stops, and that one becomes Scan again.',
+          'With reduced motion the frame is on the code at once.',
+        ],
+      },
+    ],
+  },
+  {
     slug: 'signature-pad',
     group: 'components',
     title: 'Signature Pad',
@@ -13999,6 +18060,99 @@ const [signature, setSignature] = useState<GlassSignature | null>(null)
           'Undo and Clear are there only while there is something to take away; when they go, the focus stays on the pad.',
           'A finger on the sheet draws and does not scroll the page: leave room beside it on a phone.',
           'With reduced motion, and without WebGL2, strokes are gone at once; without WebGL2 the sheet is a plain frosted one.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'drawing-canvas',
+    group: 'components',
+    title: 'Drawing Canvas',
+    name: 'GlassDrawingCanvas',
+    description: 'A sheet of glass to draw on, with a pen, a marker and a rubber. Put a photograph or a plan under the ink, and one can mark a place on it.',
+    verb: 'Draw',
+    signature: 'The rubber cuts a line where it touches it, and leaves the rest.',
+    hero: 'glass-drawing-canvas-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'A sketch that goes with something: a note, an order, a report.',
+          'A mark on a picture: where the scratch is, which door, where it drips.',
+          'Showing a drawing that was made before, at any size (`readOnly`).',
+        ],
+        avoid: [
+          'A name written by hand: use Signature Pad, which has a line to sign on and a way to type.',
+          'Cutting a picture: use Image Cropper.',
+          'Boxes, arrows and text that can be moved afterwards: it has lines only.',
+        ],
+      },
+      { type: 'install', item: 'drawing-canvas' },
+      {
+        type: 'note',
+        text: 'The bar of tools, its menus and the Field around it are UI SDK\'s, so Drawing Canvas needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change. The ink is Signature Pad\'s: no drawing library is used.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassDrawingCanvas, drawingToPng, type GlassDrawing } from '@/components/liquid-glass/glass-drawing-canvas'
+
+// In a form: a PNG in a data URL, under this name.
+<GlassDrawingCanvas name="sketch" aria-label="Sketch" />
+
+// Or yours to keep, and to make into a picture when you need one.
+const [drawing, setDrawing] = useState<GlassDrawing | null>(null)
+
+<GlassDrawingCanvas value={drawing} onValueChange={setDrawing} />
+<button onClick={() => send(drawingToPng(drawing))}>Send</button>`,
+      },
+      {
+        type: 'p',
+        text: 'Draw with a finger, a pen or a mouse. The line is Signature Pad\'s: thick where the hand is slow and thin where it is quick, and a pen that knows its pressure adds that. The marker is broad and even, and what lies under it shows through. Undo takes one step back at a time, also from Clear. ⌘ or Ctrl with Z does the same, and with Shift it goes forward again.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-drawing-canvas-over', title: 'Over a plan, in a form' },
+      {
+        type: 'p',
+        text: 'What stands in it lies under the ink and gives the sheet its height: a photograph, a plan, a map. The ink goes with it when the window changes, and has the same colours on a light page and on a dark one, for the picture is the same too. In a Field it has a label and errors, as every field has. The form gets the ink alone, on nothing: lay it over your picture, both have the same shape. With one colour there is no menu for it.',
+      },
+      { type: 'demo', id: 'glass-drawing-canvas-kept', title: 'Kept, and shown again' },
+      {
+        type: 'p',
+        text: 'The value is plain data: the size of the sheet it was drawn on, and the strokes with their points and colours. A sheet of another size shows all of it, smaller where it has to be. `drawingToSvg` stays sharp at any size and works on a server too, `drawingToPng` is made in the browser. What was drawn in the page\'s ink, `currentColor`, is black in both, unless you give another `ink`.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'value / defaultValue / onValueChange', type: 'GlassDrawing | null', default: 'null', description: 'The drawing: `{ width, height, strokes }`. You are told after each line, each time the rubber is lifted, and after Undo, Redo and Clear. Another drawing from you begins with no steps back.' },
+          { name: 'brush / defaultBrush / onBrushChange', type: '{ tool, color, thickness }', default: 'a pen of 4 px', description: 'What one draws with: `pen`, `marker` or `eraser`, any CSS colour, and how wide the pen is in px. The marker is four times as wide, the rubber five. Give all of it or a part.' },
+          { name: 'colors', type: '(string | { value, label })[]', default: 'ink, red, orange, green, blue', description: 'The colours there are; over something of yours the default is red, orange, green, blue, black and white. A name makes it something a screen reader can say. `currentColor` is the page\'s own ink, dark on a light page and light on a dark one, and black over something of yours.' },
+          { name: 'children', type: 'ReactNode', description: 'What lies under the ink. It is not in the pictures, and cannot be pressed.' },
+          { name: 'toolbar', type: 'boolean', default: 'true', description: 'Whether the tools stand over the sheet. Without them, choose with `brush`.' },
+          { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: 'The tools\' size: 32, 40 or 48 px.' },
+          { name: 'name', type: 'string', description: 'The form gets it under this name, as a PNG in a data URL. By default the name of the Field around it.' },
+          { name: 'form', type: 'string', description: 'The id of a form elsewhere on the page.' },
+          { name: 'required', type: 'boolean', default: 'false', description: 'The form is not sent without a drawing.' },
+          { name: 'disabled', type: 'boolean', default: 'false', description: 'Nothing can be done with it, and it is not sent.' },
+          { name: 'readOnly', type: 'boolean', default: 'false', description: 'It is shown and not changed: no tools.' },
+          { name: 'locale', type: 'string', description: 'The language of its numbers. Without it, the page\'s.' },
+          { name: 'surface', type: '\'hybrid\' | \'liquid\' | \'frosted\'', default: '\'hybrid\'', description: 'Which glass the sheet and the tools are.' },
+          { name: 'labels', type: 'Partial<GlassDrawingCanvasLabels>', description: 'Its own words in your language: `canvas`, `sheet`, `keys`, `hint`, `empty`, `lines`, `down`, `up`, `tools`, `pen`, `marker`, `eraser`, `color`, `thickness`, `fine`, `medium`, `broad`, `undo`, `redo`, `clear`, `more`.' },
+          { name: 'className', type: 'string', description: 'On all of it: its width (as wide as its place), its height with the tools (`h-*`; the sheet alone is 18rem).' },
+          { name: 'drawingToPng', type: '(drawing, { scale, ink, background }?) => string', default: '2, #000000, —', description: 'A PNG in a data URL, as large as the sheet times `scale`; an empty text without a drawing. In the browser only.' },
+          { name: 'drawingToSvg', type: '(drawing, { ink, background }?) => string', default: '#000000, —', description: 'The same as an SVG. On a server too.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'The sheet is one stop for Tab. The arrow keys move the pen by 8 px, with Shift by 40, and a ring shows where it is. Space or Enter puts it down and lifts it, Escape takes the line back.',
+          'A screen reader hears how to do that, whether the pen is down, and how many lines there are.',
+          'The bar of tools is one stop too; its arrow keys go from tool to tool, and the names of the colours and the thicknesses are said.',
+          'What was drawn cannot be read out. Where it matters, ask for a word or two beside it.',
         ],
       },
     ],
@@ -14409,6 +18563,185 @@ async function remove() {
     ],
   },
   {
+    slug: 'lock-screen',
+    group: 'components',
+    title: 'Lock Screen',
+    name: 'GlassLockScreen',
+    description: 'Puts a page away behind the time and the date, until somebody slides it open. With a code after the slide, if you ask for one.',
+    verb: 'Unlock',
+    signature: 'The time in large over a picture, and a slide that opens what lies behind.',
+    hero: 'glass-lock-screen-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'A page left open on a desk, a wall or a counter, put away after a while.',
+          'Showing a phone and its app on a page of yours.',
+          'A pause between two people at one device, with what has come in meanwhile.',
+        ],
+        avoid: [
+          'Keeping something secret: it only covers the page. Sign the visitor out, and ask for a password on your server.',
+          'Signing in: use a form with Input and OTP Input.',
+          'Confirming one weighty act: use Slide to Confirm.',
+        ],
+      },
+      { type: 'install', item: 'lock-screen' },
+      {
+        type: 'note',
+        text: 'It is a look and a gesture, and no protection by itself. What it covers is still in the page, and whoever opens the browser\'s tools can read it, take the cover away, or load the page again. Where that matters, sign the visitor out on your server and take what is private off the page as you lock it.',
+      },
+      {
+        type: 'note',
+        text: 'Its top layer, the inert page and the focus are UI SDK\'s Dialog, so it needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassLockScreen } from '@/components/liquid-glass/glass-lock-screen'
+
+const [locked, setLocked] = useState(false)
+
+<GlassLockScreen locked={locked} onLockedChange={setLocked} wallpaper="/bay.jpg">
+  <GlassItemGroup>
+    <GlassItem title="Ana Beridze" description="The jeep leaves at six" meta="2 min" />
+  </GlassItemGroup>
+</GlassLockScreen>`,
+      },
+      { type: 'p', text: 'Put it anywhere in your page: it covers the whole window. You lock it, with a button or after a time of your own. The children stand over the slide and say what has come in meanwhile.' },
+      h('With a code'),
+      { type: 'demo', id: 'glass-lock-screen-code' },
+      { type: 'p', text: '`check` is given the code after the slide and says whether it is right: `true`, or a Promise of it. Anything else shakes the cells, also a check that fails, and one tries again. Ask your server, count the tries there, and never write the code itself into the page. Escape or Cancel goes back to the time.' },
+      h('In a box'),
+      { type: 'p', text: 'With `inline` it fills the positioned box around it (`relative`, with a height) and takes its corners. What else is in that box cannot be reached until it is open; the rest of the page can.' },
+      h('What lies behind'),
+      { type: 'p', text: '`wallpaper` is the address of a picture, or an element that fills the place, a film for example. Its words are white, so the picture is darkened: `dim` says how much. Without a wallpaper it is the page itself, dark and far out of focus.' },
+      h('Props'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'locked', type: 'boolean', description: 'Whether it is locked, where that is yours to keep.' },
+          { name: 'defaultLocked', type: 'boolean', default: 'true', description: 'Whether it is locked at first, where it is left to it.' },
+          { name: 'onLockedChange', type: '(locked: boolean) => void', description: 'Runs with `false` as it is opened. Keep `locked` as it is, and the slide goes back.' },
+          { name: 'check', type: '(code: string) => boolean | PromiseLike<boolean>', description: 'Asks for a code after the slide and says whether it is right.' },
+          { name: 'codeLength', type: 'number', default: '4', description: 'How many digits it has, 4 to 8.' },
+          { name: 'wallpaper', type: 'ReactNode', description: 'The address of a picture, or an element that fills the place. Default: the page itself, out of focus.' },
+          { name: 'dim', type: 'number', default: '0.5', description: 'How dark the wallpaper goes, 0 to 1. One that is nearly white needs 0.6.' },
+          { name: 'inline', type: 'boolean', default: 'false', description: 'In the positioned box around it, and not over the whole window.' },
+          { name: 'children', type: 'ReactNode', description: 'Over the slide: what has come in. Where there is much of it, it scrolls.' },
+          { name: 'start / end', type: 'ReactNode', description: 'A round button on either side of the slide; in a narrow place, over it. A GlassButton of size `lg` with `w-12 px-0!`.' },
+          { name: 'time', type: 'Date', description: 'Another time than now.' },
+          { name: 'timeZone', type: 'string', description: 'Where it is that time, such as `Asia/Tbilisi`. Default: the visitor\'s own.' },
+          { name: 'hour12', type: 'boolean', description: '12 hours or 24. Default: as the language has it.' },
+          { name: 'locale', type: 'string', description: 'The language of the time and the date. Default: the page\'s.' },
+          { name: 'labels', type: 'Partial<GlassLockScreenLabels>', description: 'Its words: `locked`, `slide`, `code`, `checking`, `wrong`, `cancel`.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'A `dialog` called Locked, with the page behind it inert. As it opens, the focus goes back to where it was. With `inline` it takes the focus only from what it covers, and gives it back.',
+          'The slide is a `slider`: End opens it, and so do Space or Enter, held. Escape does not.',
+          'The code is a field of digits, which are not shown. That it is being checked, or was not right, is said aloud.',
+          'With reduced motion it fades. Without WebGL2 its glass is plain and frosted.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'quick-look',
+    group: 'components',
+    title: 'Quick Look',
+    name: 'GlassQuickLook',
+    description: 'A look at a file without opening it: pictures, video, sound, PDF, text and code on a pane over the page, and the next one a press away.',
+    verb: 'Glance',
+    signature: 'The space bar on a file, and there it is.',
+    hero: 'glass-quick-look-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'A list or a grid of files of many kinds.',
+          'Files somebody has just chosen, before they are sent.',
+          'Going through what came with a message.',
+        ],
+        avoid: [
+          'Pictures alone: use Lightbox, which zooms.',
+          'A document that is read or changed for long: give it a page.',
+          'A single video or sound on a page: use Video Player or Audio Player.',
+        ],
+      },
+      { type: 'install', item: 'quick-look' },
+      {
+        type: 'note',
+        text: 'It stands on Dialog, whose behaviour (the top layer, the inert page, the focus, Escape and the ARIA) is UI SDK\'s, so it needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassQuickLook, GlassQuickLookItem } from '@/components/liquid-glass/glass-quick-look'
+
+const files = [
+  { src: '/files/harbour.jpg', name: 'Harbour.jpg', size: 2_480_000, thumbnail: '/files/harbour-128.jpg' },
+  { src: '/files/contract.pdf', name: 'Contract.pdf', size: 312_000 },
+  { src: '/files/costs.csv', name: 'Costs.csv', size: 1_240 },
+]
+
+<GlassQuickLook files={files}>
+  {files.map((file, i) => (
+    <GlassQuickLookItem key={file.name} index={i} />
+  ))}
+</GlassQuickLook>`,
+      },
+      {
+        type: 'p',
+        text: 'A file is `{ name, size, src }`, or a `File` from an input as it is. What is shown goes by the ending of its name. Pictures, video, sound, PDF, plain text, CSV, Markdown and code have a view; for the rest it says so and offers the download. Nothing is fetched before it is looked at, of a text only the first 100 kB are read, and a page of HTML is shown as its text and never run.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-quick-look-list', title: 'In a list, with a view of your own' },
+      {
+        type: 'p',
+        text: 'In a GlassItem with `asChild` the item is the row. `content` on a file stands in for its view, and `actions` is given the file that is looked at. A file that is taken out of `files` meanwhile leaves its place to the next one, and with the last one it closes.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'files', type: '(File | GlassQuickLookFile)[]', description: 'The files, in the order they are looked through.' },
+          { name: 'index / defaultIndex / onIndexChange', type: 'number / number / (index: number) => void', description: 'Which one is shown, from 0: yours to keep, where it begins, and what runs as another is gone to.' },
+          { name: 'onOpenChange / defaultOpen / open', type: '(open: boolean, details) => void / boolean / boolean', description: 'As on Dialog.' },
+          { name: 'controller', type: 'DialogController', description: 'From `createDialogController()`, in the same file: opens it from anywhere.' },
+          { name: 'actions', type: 'ReactNode | (file, index) => ReactNode', description: 'Beside the arrows: GlassSoftButtons of size `lg`, `bare`.' },
+          { name: 'labels', type: 'Partial<GlassQuickLookLabels>', description: 'Its words: `close`, `previous`, `next`, `count`, `loading`, `unknown`, `error`, `download`, `cut`.' },
+          { name: 'locale', type: 'string', description: 'The language the sizes and the times are written in. Without it, the page\'s.' },
+          { name: 'dim / tint / blur', type: 'number / number / number', default: '0.3 / 0.85 / 10.25', description: 'The page behind it and the pane\'s glass, as on Dialog.' },
+          { name: 'className', type: 'string', description: 'On the pane: its width and its height, 52rem by 44rem of itself. It is never larger than the window.' },
+          { name: 'GlassQuickLookFile name', type: 'string', description: 'With its ending: what it is goes by that.' },
+          { name: 'GlassQuickLookFile src', type: 'string | Blob', description: 'Where it is: an address, or the File itself. Leave it out only while it is still to come: it waits for it. Where there will be none, give `src: \'\'`, or a `content` of yours.' },
+          { name: 'GlassQuickLookFile size / type', type: 'number / string', description: 'Its bytes, and its type where the name has no ending.' },
+          { name: 'GlassQuickLookFile thumbnail', type: 'string', description: 'A small picture of it for the page, and the still of a video.' },
+          { name: 'GlassQuickLookFile description', type: 'ReactNode', description: 'The line under its name. Without it, its kind and its size.' },
+          { name: 'GlassQuickLookFile content', type: 'ReactNode', description: 'A view of your own, in place of the one it would have.' },
+          { name: 'GlassQuickLookItem index', type: 'number', description: 'Which of the files it is, from 0.' },
+          { name: 'GlassQuickLookItem children / asChild', type: 'ReactNode / boolean', description: 'What stands there in place of its mark and its name, or a button of your own that opens it.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'A `dialog` named by the file: the page behind is inert, and the focus goes to the file that was looked at last.',
+          'The space bar or Enter opens a file; the space bar and Escape close it. The left and right arrows go through the files, turned round where the page runs from right to left; in a field, a player or a long line of code they do what they do there.',
+          'Which file is gone to is said aloud, with its place among them.',
+          'A PDF is the browser\'s own viewer in a frame: once the focus is in it the keys are the viewer\'s, and Tab leads out again. Where a browser has none, the download is offered.',
+          'With reduced motion it fades. Without WebGL2 it is a plain frosted pane.',
+        ],
+      },
+    ],
+  },
+  {
     slug: 'compare-slider',
     group: 'components',
     title: 'Compare Slider',
@@ -14488,6 +18821,167 @@ async function remove() {
           'Both versions are in the page for a screen reader: give each picture an `alt` that says how it differs.',
           'On a touch screen the page still scrolls under a finger that goes the other way.',
           'With reduced motion the line is where it is put at once, and nothing swings. Without WebGL2 the lens is a frosted disc.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'viewer-360',
+    group: 'components',
+    title: '360 Viewer',
+    name: 'GlassViewer360',
+    description: 'A thing seen from every side: photos taken all round it, turned by hand. Let go in the middle of a turn and it runs on a little.',
+    verb: 'Rotate',
+    signature: 'The ring is the floor it stands on, and the drop on it is where the front looks.',
+    hero: 'glass-viewer-360-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'A shoe, a chair, a car: what people walk round before they buy it.',
+          'An object in a museum or a collection.',
+          'When the back matters as much as the front.',
+        ],
+        avoid: [
+          'Pictures of different things: use Lightbox or Carousel.',
+          'Two versions of one thing: use Compare Slider.',
+          'A video that is only watched: use Video Player.',
+        ],
+      },
+      { type: 'install', item: 'viewer-360' },
+      {
+        type: 'note',
+        text: 'The kit owns the turning: UI SDK\'s slider has two ends, and a turn has none. The frame says when a photo does not come with an Empty State, so it needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassViewer360 } from '@/components/liquid-glass/glass-viewer-360'
+
+const photos = Array.from({ length: 36 }, (_, i) => \`/chair/\${i + 1}.jpg\`)
+
+<GlassViewer360 alt="A chair of oak" images={photos} />`,
+      },
+      {
+        type: 'p',
+        text: '`images` are the photos in the order they were taken, once round, the front first. 24 make it turn, 36 to 72 make it smooth. Taken the other way round they need `reverse`. The first is in the page from the start; the others are fetched when it comes near the window, a few from all round first.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-viewer-360-sides', title: 'Turning by itself, and to a side' },
+      {
+        type: 'p',
+        text: 'With `autoPlay` it turns until somebody takes it, one turn in `duration` seconds. The value is an angle: 0 is the first photo, 90 has the front to the right. Set it, and it turns there the shorter way round.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'images', type: 'string[]', description: 'The addresses of the photos, once round, the front first.' },
+          { name: 'alt', type: 'string', description: 'What it is, for who does not see it.' },
+          { name: 'value', type: 'number', description: 'The side that is seen, in degrees from 0 to 360, when it is yours to keep.' },
+          { name: 'defaultValue', type: 'number', default: '0', description: 'The side that is seen at first.' },
+          { name: 'onValueChange', type: '(value: number) => void', description: 'Called with the new angle, photo by photo, whoever turns it.' },
+          { name: 'onValueCommit', type: '(value: number) => void', description: 'Called once it has come to rest after a hand or a key.' },
+          { name: 'reverse', type: 'boolean', default: 'false', description: 'The photos were taken the other way round: the front goes to the left from one to the next.' },
+          { name: 'autoPlay', type: 'boolean', default: 'false', description: 'It turns by itself until somebody takes it, and not under reduced motion.' },
+          { name: 'duration', type: 'number', default: '8', description: 'How long a turn by itself takes, in seconds.' },
+          { name: 'ring', type: 'boolean', default: 'true', description: 'The ring under it, with the button that turns it. Keep it with `autoPlay`: what moves by itself needs a way to stop it.' },
+          { name: 'ratio', type: 'number | string', default: '1', description: 'The shape of the picture, width over height.' },
+          { name: 'fit', type: "'contain' | 'cover'", default: "'contain'", description: 'Whether a photo of another shape is shown whole or fills the frame.' },
+          { name: 'disabled', type: 'boolean', default: 'false', description: 'It cannot be turned. A disabled fieldset does the same.' },
+          { name: 'label', type: 'string', default: "'Turn'", description: 'What a screen reader calls the turning of it.' },
+          { name: 'playLabel, pauseLabel', type: 'string', default: "'Turn by itself', 'Stop turning'", description: 'The names of the button.' },
+          { name: 'locale', type: 'string', description: 'The language of the angle, for a screen reader. By default the page\'s.' },
+          { name: 'className', type: 'string', description: 'On the whole of it: its width and place. With a height of its own the picture takes what the ring leaves.' },
+          { name: '…', type: 'div props', description: 'Every other native prop goes to the whole of it: `id`, `ref`, `style`, `data-*`…' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'With the keyboard ← and → turn it photo by photo, Page Up and Page Down, or Shift with an arrow, by 45 degrees. Home is the front.',
+          'For a screen reader the picture has its `alt`, and the turning is a slider that says the angle: “90 degrees”.',
+          'What turns by itself has a button that stops it, and stops for a hand or a key.',
+          'A finger to the side turns it, up or down scrolls the page. Escape while it is held puts it back.',
+          'With reduced motion it does not run on and does not begin to turn by itself. Without WebGL2 the ring is drawn in plain CSS.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'magnifier',
+    group: 'components',
+    title: 'Magnifier',
+    name: 'GlassMagnifier',
+    description: 'A round lens of clear glass over a picture, that shows what is under it larger.',
+    verb: 'Magnify',
+    signature: 'The glass comes down clear and magnifies as it lands.',
+    hero: 'glass-magnifier-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'A picture with more in it than its place can show: a map, a fabric, a painting.',
+          'Small print that has to stay small.',
+          'When the whole has to stay in sight while a part is looked at.',
+        ],
+        avoid: [
+          'One picture, as large as the window: use Lightbox.',
+          'Two versions of one picture: use Compare Slider.',
+          'Text that everybody has to read: make it larger.',
+        ],
+      },
+      { type: 'install', item: 'magnifier' },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassMagnifier } from '@/components/liquid-glass/glass-magnifier'
+
+<GlassMagnifier className="aspect-[3/2]">
+  <img src="/map.jpg" alt="The old town, seen from above" />
+</GlassMagnifier>`,
+      },
+      {
+        type: 'p',
+        text: 'Point at it and the lens is there. A finger that rests on it, or goes to the side, brings the lens above itself. A tap puts it down, and another takes it away. The lens draws the picture from its file, so a file larger than its place is sharp in it. If you want to keep the page light, give the larger one as `detail`: it is fetched when the lens first comes.',
+      },
+      {
+        type: 'note',
+        text: 'A picture from another address has to allow that it is read (CORS) to be seen through glass. One that does not is shown larger in a plain round window. A `detail` from another address has to allow it too, or the lens shows the first picture.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-magnifier-print', title: 'Small print' },
+      {
+        type: 'p',
+        text: 'What is in it can be text, a table or a drawing, as long as it is only looked at: links and buttons in it take no press. `rest` is where the lens lies while nobody uses it.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'children', type: 'ReactNode', description: 'A picture, or anything else that is only looked at.' },
+          { name: 'zoom', type: 'number', default: '2', description: 'How many times larger, from 1 to 8.' },
+          { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: 'The lens: 96, 144 or 200 px across, and never more than most of the picture.' },
+          { name: 'rest', type: '{ x: number; y: number }', description: 'Where the lens lies while nobody uses it, in hundredths from the left and from the top. Without it there is no lens until it is wanted.' },
+          { name: 'detail', type: 'string', description: 'The address of a larger picture of the same shape, for the lens alone.' },
+          { name: 'live', type: 'boolean', default: 'false', description: 'What moves under the lens moves in it too: for a video. It is then drawn on every frame.' },
+          { name: 'label', type: 'string', default: "'Magnify'", description: 'What a screen reader calls the button that brings the lens.' },
+          { name: 'disabled', type: 'boolean', default: 'false', description: 'No lens comes. A disabled fieldset does the same.' },
+          { name: 'className', type: 'string', description: 'On the whole of it: its shape (`aspect-video`, `h-80`) and its corners (`rounded-3xl` by default).' },
+          { name: '…', type: 'div props', description: 'Every other native prop goes to the whole of it: `id`, `ref`, `style`, `data-*`…' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'The picture keeps its `alt`. Over it is one button, `aria-pressed` while the lens is put down.',
+          'With the keyboard Enter or Space puts the lens down, the arrows move it, with Shift four times as far, and Escape takes it away.',
+          'A finger up or down scrolls the page. Held first, it moves the lens every way.',
+          'With reduced motion the lens fades in and out and does not glide. Without WebGL2 it is a round window with a plain rim.',
         ],
       },
     ],
@@ -14579,6 +19073,115 @@ async function remove() {
           'Dragging is never the only way: Escape, a press outside and a `GlassSheetClose` close it too.',
           'With snap points the grabber is a button: a press steps on, the arrow keys, Home and End choose.',
           'With reduced motion it fades in where it stands; without WebGL2 it is a plain frosted panel.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'share-sheet',
+    group: 'components',
+    title: 'Share Sheet',
+    name: 'GlassShareSheet',
+    description: 'Hands something on: what it is at the top, the people and the apps it can go to in rows one draws sideways, and what else can be done with it.',
+    verb: 'Hand on',
+    signature: 'Sheet\'s pane with faces and apps in rows: choose one, and it goes.',
+    hero: 'glass-share-sheet-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'Sending a page, a file or a picture to people and apps you know of.',
+          'Handing it to the device\'s own share sheet, with your own choices before that.',
+          'A phone, where it stands near the thumb.',
+        ],
+        avoid: [
+          'Only the address is wanted: use Copy Button.',
+          'A few plain actions with no people or apps: use Dropdown Menu.',
+          'Inviting many people at once and saying what they may do: use Dialog with Multi Select.',
+        ],
+      },
+      { type: 'install', item: 'share-sheet' },
+      {
+        type: 'note',
+        text: 'It stands on Sheet, whose behaviour (the drag, the top layer, the inert page, the focus, Escape and the ARIA) is UI SDK\'s Drawer, so it needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassShareSheet, GlassShareSheetAction, GlassShareSheetActions, GlassShareSheetContent, GlassShareSheetCopy, GlassShareSheetMore, GlassShareSheetRow, GlassShareSheetTarget, GlassShareSheetTrigger } from '@/components/liquid-glass/glass-share-sheet'
+
+<GlassShareSheet>
+  <GlassShareSheetTrigger>Share</GlassShareSheetTrigger>
+  <GlassShareSheetContent title="Harbour walk" url="/walks/harbour" image="/walks/harbour.jpg">
+    <GlassShareSheetRow label="People">
+      {people.map((person) => (
+        <GlassShareSheetTarget key={person.id} label={person.name} src={person.photo} shape="circle" onSelect={() => send(person.id)} />
+      ))}
+    </GlassShareSheetRow>
+    <GlassShareSheetRow label="Apps">
+      <GlassShareSheetTarget label="Mail" icon={<MailIcon />} color="#1e6ef4" href={mail} />
+      <GlassShareSheetMore />
+    </GlassShareSheetRow>
+    <GlassShareSheetActions>
+      <GlassShareSheetCopy />
+      <GlassShareSheetAction label="Print" icon={<PrinterIcon />} onSelect={() => window.print()} />
+    </GlassShareSheetActions>
+  </GlassShareSheetContent>
+</GlassShareSheet>`,
+      },
+      {
+        type: 'p',
+        text: '`title`, `text`, `url` and `files` say what is shared. `GlassShareSheetCopy` copies the address, whole, also where you give only its path. `GlassShareSheetMore` hands all of it to the device\'s own share sheet and is only there where the browser has one, which needs https. Everything else is yours: a target leads somewhere with `href`, or runs `onSelect`.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-share-sheet-sending', title: 'When sending takes a while' },
+      {
+        type: 'p',
+        text: 'A press closes the sheet. Return a Promise from `onSelect` and it stays until that is done: the target is busy and the others hold still. One that fails says `errorLabel` under its name, and a press tries again. `event.preventDefault()` keeps the sheet open.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'GlassShareSheet open / defaultOpen / onOpenChange', type: 'boolean / boolean / (open: boolean, details) => void', description: 'As on Sheet, whose other props it takes too.' },
+          { name: 'GlassShareSheet controller', type: 'DrawerController', description: 'From `createDrawerController()`, in the same file: opens it from anywhere, with no trigger in it.' },
+          { name: 'GlassShareSheetTrigger', type: 'GlassButton props, asChild', description: 'The button that opens it, with all of Button\'s props, or your own element.' },
+          { name: 'GlassShareSheetContent title', type: 'string', description: 'What is shared, by its name. It names the sheet, too.' },
+          { name: 'GlassShareSheetContent description', type: 'ReactNode', description: 'A line under it. Without it, the `url` you give.' },
+          { name: 'GlassShareSheetContent image / preview', type: 'string / ReactNode', description: 'A small picture of it, or 48 px of your own in its place.' },
+          { name: 'GlassShareSheetContent url', type: 'string', description: 'Its address, also one that begins at your own site. Without it, the page\'s.' },
+          { name: 'GlassShareSheetContent text / files', type: 'string / File[]', description: 'What goes along with it to the device\'s own share sheet.' },
+          { name: 'GlassShareSheetContent closeLabel', type: 'string', default: '\'Close\'', description: 'What the cross is called.' },
+          { name: 'GlassShareSheetContent dim / tint / blur / className', type: 'number / number / number / string', description: 'The pane\'s, as on Sheet.' },
+          { name: 'GlassShareSheetRow label', type: 'string', description: 'What the row holds, for a screen reader.' },
+          { name: 'GlassShareSheetTarget label', type: 'string', description: 'Its name, on two lines at most.' },
+          { name: 'GlassShareSheetTarget src / icon', type: 'string / ReactNode', description: 'Its picture, or a mark. A target with neither shows its initials.' },
+          { name: 'GlassShareSheetTarget color', type: 'string', description: 'The ground of `icon`: any CSS colour that carries white. Without it, a soft fill.' },
+          { name: 'GlassShareSheetTarget shape', type: '\'rounded\' | \'circle\'', default: '\'rounded\'', description: '`circle` for a person.' },
+          { name: 'GlassShareSheetTarget badge', type: 'ReactNode', description: 'A small round mark on the corner of a picture: the app a person is reached through.' },
+          { name: 'GlassShareSheetTarget / Action onSelect', type: '(event) => unknown', description: 'Runs as it is chosen. A Promise keeps the sheet open until it is done.' },
+          { name: 'GlassShareSheetTarget / Action href', type: 'string', description: 'Where it leads. A page opens beside yours, a mail or a call in its app.' },
+          { name: 'GlassShareSheetTarget / Action errorLabel', type: 'string', default: '\'Not sent\' / \'Not done\'', description: 'What it says when the Promise fails.' },
+          { name: 'GlassShareSheetTarget / Action pendingLabel', type: 'string', default: '\'Sending\' / \'Working\'', description: 'What a screen reader hears while it runs.' },
+          { name: 'GlassShareSheetTarget / Action disabled', type: 'boolean', default: 'false', description: 'Dimmed, and nothing happens.' },
+          { name: 'GlassShareSheetAction label / icon / description', type: 'string / ReactNode / ReactNode', description: 'A row under the others.' },
+          { name: 'GlassShareSheetMore label', type: 'string', default: '\'More\'', description: 'The device\'s own share sheet.' },
+          { name: 'GlassShareSheetMore pendingLabel', type: 'string', default: '\'Sending\'', description: 'What a screen reader hears while the device\'s sheet is open.' },
+          { name: 'GlassShareSheetActions variant / size', type: '\'panel\' | \'bare\' / \'sm\' | \'md\' | \'lg\'', default: '\'panel\' / \'md\'', description: 'As on Item\'s group.' },
+          { name: 'GlassShareSheetCopy label / successLabel / errorLabel', type: 'string', default: '\'Copy link\' / \'Copied\' / \'Not copied\'', description: 'What it says before and after.' },
+          { name: 'GlassShareSheetCopy value', type: 'string', description: 'A text to copy in place of the address.' },
+          { name: 'GlassShareSheetCopy onCopied', type: '(text: string) => void', description: 'Runs with the text once it is copied.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'A `dialog` named by what is shared: the page behind is inert, and the focus goes back to the button after.',
+          'Each row is a group with a name and one stop for Tab. The arrow keys go along it, Home and End to its ends, and it is entered again where it was left.',
+          'That something is being sent, was copied or failed is said aloud once, and written where it happened.',
+          'With reduced motion the sheet fades in where it stands; without WebGL2 it is a plain frosted pane.',
         ],
       },
     ],
@@ -15735,6 +20338,74 @@ page?.end()`,
     ],
   },
   {
+    slug: 'confetti',
+    group: 'components',
+    title: 'Confetti',
+    name: 'GlassConfetti',
+    description: 'A handful of bright paper, thrown out of whatever went well. It flutters down over everything, is in nobody\'s way, and is gone.',
+    verb: 'Celebrate',
+    signature: 'It flies up out of what is in it, is caught by the air and flutters down, each piece turning over.',
+    hero: 'glass-confetti-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'What is rare and good: a goal reached, a first sale, the last step of a long one.',
+          'A win in a game or a quiz.',
+        ],
+        avoid: [
+          'What happens every day, such as saving: use Toast.',
+          'Telling that something is done, by itself: say it in words too.',
+          'Work that is not over yet: use Progress.',
+        ],
+      },
+      { type: 'install', item: 'confetti' },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassConfetti } from '@/components/liquid-glass/glass-confetti'
+
+<GlassConfetti active={reached}>
+  <GlassProgressCircle value={saved} label="For the bicycle" />
+</GlassConfetti>`,
+      },
+      {
+        type: 'p',
+        text: 'It is thrown once each time `active` turns true, out of the first element in it. With nothing in it, it comes from both lower corners of the window.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-confetti-throw', title: 'From your own code' },
+      {
+        type: 'p',
+        text: '`throwConfetti(from, { count, spread, colors })` takes an element or a point of the window, `{ x, y }`; without either it comes from the corners. It returns a promise that settles when the last piece is gone. In the `onClick` of a button put `void` before it, or the button waits for it.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'active', type: 'boolean', description: 'Throws once each time it turns true. True from the start, it throws as it comes.' },
+          { name: 'count', type: 'number', default: '80', description: 'How many pieces, up to 300.' },
+          { name: 'spread', type: 'number', default: '70', description: 'How wide they are thrown, in degrees: 0 is one stream upwards, 180 goes to both sides.' },
+          { name: 'colors', type: 'string[]', description: 'Their colours, in any CSS colour but a variable. By default six of the kit.' },
+          { name: 'onEnd', type: '() => void', description: 'Runs when the last piece is gone.' },
+          { name: 'children', type: 'ReactNode', description: 'What they fly out of.' },
+          { name: 'className', type: 'string', description: 'On the box around `children`: its place, its width.' },
+          { name: '…', type: 'span props', description: 'Every other native prop goes to that box: `id`, `data-*`…' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'A screen reader hears nothing of it: say in words what went well.',
+          'It takes no press and no focus, over a dialog too.',
+          'With reduced motion a few pieces are there around it, do not move, and fade.',
+        ],
+      },
+    ],
+  },
+  {
     slug: 'notification-center',
     group: 'components',
     title: 'Notification Center',
@@ -16242,6 +20913,101 @@ import { GlassSoftButton } from '@/components/liquid-glass/glass-soft-button'
           'Messages that take turns are a list, all of them there for a screen reader; Tab reaches the button of each, and that message comes forward.',
           'They can be stopped with a button, not only with the pointer.',
           'With reduced motion the banner and its messages only fade; without WebGL2 it is a plain frosted strip.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'cookie-consent',
+    group: 'components',
+    title: 'Cookie Consent',
+    name: 'GlassCookieConsent',
+    description: 'Asks once what may be kept in the browser, and remembers the answer: a card at the foot of the window with yes and no of the same weight, and a switch for each category.',
+    verb: 'Consent',
+    signature: 'A card of glass that comes up at the foot of the window, and grows as the categories open.',
+    hero: 'glass-cookie-consent-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'A page that wants to count its visitors, or shows maps, films or adverts of others.',
+          'A first question where no is as good an answer as yes.',
+        ],
+        avoid: [
+          'A page that keeps nothing but what it needs: say so on its privacy page, and ask nobody.',
+          'A question that must be answered before anything else: use Dialog.',
+          'News for everybody: use Banner.',
+        ],
+      },
+      { type: 'install', item: 'cookie-consent' },
+      {
+        type: 'note',
+        text: 'The coming and going, the focus and the ARIA are UI SDK\'s Dialog, so it needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassCookieConsent, useCookieConsent } from '@/components/liquid-glass/glass-cookie-consent'
+
+export function Page() {
+  const { choice, ask } = useCookieConsent()
+  return (
+    <>
+      <GlassCookieConsent
+        policy={<a href="/privacy">Read more</a>}
+        categories={[
+          { id: 'necessary', label: 'Necessary', description: 'Your basket, and that you are signed in.', required: true },
+          { id: 'statistics', label: 'Statistics', description: 'Which pages are read, without your name.' },
+        ]}
+      />
+      {choice?.statistics && <Statistics />}
+      <GlassButton onClick={ask}>Cookies</GlassButton>
+    </>
+  )
+}`,
+      },
+      {
+        type: 'note',
+        text: 'It asks and remembers, and stops nothing by itself. Load what needs a yes only where `choice` says so; until somebody has answered, `choice` is `null`. What the law asks of your page depends on where it is read: have it checked there.',
+      },
+      {
+        type: 'p',
+        text: 'Wherever you write it, it becomes the first thing in the page: Tab from the top comes to it before all that it lies over. Keep a way back to it on every page, in the footer for example: `ask()` brings the card back with what was chosen.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-cookie-consent-map', title: 'Something that waits for a yes' },
+      {
+        type: 'p',
+        text: 'Everybody is asked again after 180 days (`days`), where a category is new, and where you count up `version`; give the hook the same `storageKey` and `version` as the card. An answer in one tab is one in the others. To keep it in a cookie of your own, give `choice` and write what `onConsent` hands you: nothing is stored in the browser then, and what you know on the server is not asked at all.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'categories', type: '{ id, label, description?, required? }[]', description: 'What there is to choose from. One that is `required` is always on. With no other the card has one button.' },
+          { name: 'children', type: 'ReactNode', description: 'What it says, in place of its own two sentences.' },
+          { name: 'policy', type: 'ReactNode', description: 'After that: a link to the page that has it all.' },
+          { name: 'onConsent', type: '(choice: Record<string, boolean>) => void', description: 'Runs with each answer.' },
+          { name: 'choice', type: 'Record<string, boolean> | null', description: 'The answer, where you keep it yourself: `null` is none yet.' },
+          { name: 'storageKey', type: 'string', default: '\'cookie-consent\'', description: 'Under which name the browser remembers it.' },
+          { name: 'version', type: 'number', default: '1', description: 'Count it up, and everybody is asked again.' },
+          { name: 'days', type: 'number', default: '180', description: 'After how many days it asks again.' },
+          { name: 'align', type: '\'start\' | \'center\' | \'end\'', default: '\'start\'', description: 'Where at the foot of the window it stands. On a phone it is as wide as the window.' },
+          { name: 'labels', type: '{ title, accept, reject, choose, save, ok, close }', description: 'Its words, English of themselves.' },
+          { name: 'className', type: 'string', description: 'On the card: its width, 26rem of itself.' },
+          { name: 'useCookieConsent({ storageKey, version })', type: '{ choice, ask, forget }', description: 'What was allowed, `ask()` to bring the card back, and `forget()` to take the answer back.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'The card is a `dialog` with its title. It holds nothing back: the page under it can be read and used, and it takes no focus when it comes by itself. Its title is said aloud then, and it is the first thing that Tab comes to.',
+          'Where it was asked for, the focus goes into it, and back when it closes.',
+          'Choose opens the categories and goes to the first that can be changed. Each is a `switch` with its name and its description.',
+          'Escape and a press beside it are no answer. Where there is one already, Escape or the cross leaves it as it was.',
+          'With reduced motion it fades. Without WebGL2 it is a plain frosted card.',
         ],
       },
     ],
@@ -17493,6 +22259,69 @@ export type Release = {
 }
 
 const EVERY_RELEASE: Release[] = [
+  {
+    version: '4.33.0',
+    date: '2026-12-29',
+    title: 'New diagrams, clocks, lists, shop parts, players and ways to move about.',
+    changes: [
+      { kind: 'new', page: 'analog-clock', text: 'Analog Clock: what time it is on a face with hands, here or anywhere, now or at a moment of yours.' },
+      { kind: 'new', page: 'app-switcher', text: 'App Switcher: a button of nine dots that opens into a grid of your apps.' },
+      { kind: 'new', page: 'battery', text: 'Battery: how much charge is left, red when it is low and with a bolt while it charges, from 25 px in a row to a large one of glass.' },
+      { kind: 'new', page: 'browser-tabs', text: 'Browser Tabs: the pages or files that are open, in one bar, to close, to drag to another place and to add to.' },
+      { kind: 'new', page: 'call-controls', text: 'Call Controls: microphone, camera, screen and the red button, as discs of glass over a call.' },
+      { kind: 'new', page: 'confetti', text: 'Confetti: a handful of bright paper out of whatever went well, by a prop or from your own code.' },
+      { kind: 'new', page: 'equalizer', text: 'Equalizer: a slider for each band and one curve through them all, with bands, a range and a format of your own.' },
+      { kind: 'new', page: 'flip-clock', text: 'Flip Clock: what time it is in large digits that fall over, here or anywhere, now or at a moment of yours.' },
+      { kind: 'new', page: 'gradient-picker', text: 'Gradient Picker: colours on a bar, an angle, three kinds. The value is CSS, going in and coming out. `GlassGradientPanel` is the same, always open.' },
+      { kind: 'new', page: 'joystick', text: 'Joystick: a stick that is pushed in any direction, by hand or with the arrow keys, and springs back. `onHold` moves things for as long as it is held.' },
+      { kind: 'new', page: 'lock-screen', text: 'Lock Screen: a page put away behind the time, slid open again, with a code if you ask for one.' },
+      { kind: 'new', page: 'playlist', text: 'Playlist: songs one after another, with the player of the one that is on, shuffle and repeat.' },
+      { kind: 'new', page: 'product-card', text: 'Product Card: a thing that is for sale. Its button puts it in the cart and says so, and a new price rolls in.' },
+      { kind: 'new', page: 'quick-look', text: 'Quick Look: a look at a file without opening it, whatever kind it is, and the next one a press away.' },
+      { kind: 'new', page: 'sankey-chart', text: 'Sankey Chart: where an amount comes from and where it goes, as bands as wide as what flows in them, read with the lens of Chart.' },
+      { kind: 'new', page: 'seat-picker', text: 'Seat Picker: seats on a plan, with aisles, tiers, prices and a most. The arrow keys go in all four directions.' },
+      { kind: 'new', page: 'share-sheet', text: 'Share Sheet: people and apps in rows, Copy link, and the device\'s own share sheet where there is one.' },
+      { kind: 'new', page: 'shopping-cart', text: 'Shopping Cart: what somebody is about to buy. Change a number and the sums roll; take one out and its row folds.' },
+      { kind: 'new', page: 'storage-meter', text: 'Storage Meter: what a disk is full of, a piece for each thing on it, their sizes and the room that is left.' },
+      { kind: 'new', page: 'transfer-list', text: 'Transfer List: what there is and what has been taken from it, in two lists side by side.' },
+      { kind: 'new', page: 'tree-table', text: 'Tree Table: rows that hold rows, with their figures in columns.' },
+      { kind: 'new', page: 'virtual-list', text: 'Virtual List: a list of thousands, as quick as one of ten, with more loaded as the end comes near.' },
+      { kind: 'new', page: 'workspace-switcher', text: 'Workspace Switcher: a button that says which workspace is open and grows into the list of all of them.' },
+      { kind: 'new', page: 'xy-pad', text: 'XY Pad: two values set in one move, by hand or with the arrow keys. Ranges through zero, steps, formats, and a form name for each.' },
+      { kind: 'new', page: 'coupon', text: 'Coupon: something off, for what and until when. Copy its code or take it at once; after its last day it says so.' },
+      { kind: 'new', page: 'flow-diagram', text: 'Flow Diagram: steps, ways and questions in a drawing that places itself, downwards or across.' },
+      { kind: 'new', page: 'lyrics', text: 'Lyrics: the words of a song, line by line with the music. A press on a line goes there.' },
+      { kind: 'new', page: 'org-chart', text: 'Org Chart: people on plates, each under the one they report to, with teams that fold in, and an outline on a phone.' },
+      { kind: 'new', page: 'receipt', text: 'Receipt: what was paid, thing by thing, with the sums, on a sheet that slides out of its slot.' },
+      { kind: 'improved', page: 'input-group', text: 'Input Group and Number Input have a `variant="soft"` without glass of its own, for the rows of a panel.' },
+      { kind: 'improved', page: 'item', text: 'Item: `menu={false}` and `useGlassItemAction` for rows that have buttons of their own.' },
+      { kind: 'fixed', page: 'knob', text: 'Knob, Slider and Radio Group with a label of their own are off with the Field around them.' },
+      { kind: 'new', page: 'hotspot', text: 'Hotspot: points on a picture that say more, each with a card beside it.' },
+      { kind: 'new', page: 'cascader', text: 'Cascader: one choice out of lists in lists, each beside the last, in one field.' },
+      { kind: 'new', page: 'weather-card', text: 'Weather Card: how it is now, the hours that follow, and the days with how cold and how warm they get.' },
+      { kind: 'new', page: 'radial-menu', text: 'Radial Menu: a round button whose actions come out around it, chosen with a press or by pulling towards one.' },
+      { kind: 'new', page: 'ticket', text: 'Ticket: what lets somebody in, with the code that is read at the door on its stub.' },
+      { kind: 'new', page: 'pricing-table', text: 'Pricing Table: plans side by side, with prices that roll from the month to the year and a table that compares them.' },
+      { kind: 'new', page: 'json-viewer', text: 'JSON Viewer: data as rows that open, can be found and can be copied one by one.' },
+      { kind: 'new', page: 'cookie-consent', text: 'Cookie Consent: asks once what may be kept, with yes and no of the same weight, and remembers the answer.' },
+      { kind: 'new', page: 'theme-switcher', text: 'Theme Switcher: light, dark or as the system has it, as three signs or one button. It turns the page and remembers.' },
+      { kind: 'new', page: 'story-viewer', text: 'Story Viewer: a row of people with rings, and their stories one after another over the whole screen.' },
+      { kind: 'new', page: 'gantt-chart', text: 'Gantt Chart: tasks as bars on their days. Take one, and what has to wait for it goes along.' },
+      { kind: 'fixed', page: 'chart', text: 'A drawing that changes under glass no longer blinks: the last picture of it stays until the new one is there.' },
+      { kind: 'new', page: 'drawing-canvas', text: 'Drawing Canvas: a sheet with a pen, a marker and a rubber that cuts what it touches. Put a photograph or a plan under the ink to mark a place on it.' },
+      { kind: 'new', page: 'code-editor', text: 'Code Editor: a field to write code in, coloured as one types. It keeps the indent, closes brackets, moves lines, and marks those with something wrong in them.' },
+      { kind: 'new', page: 'barcode-scanner', text: 'Barcode Scanner: reads QR codes and barcodes with the camera, one or many. The frame goes to the code it finds; without a camera the code is typed.' },
+      { kind: 'new', page: 'testimonial', text: 'Testimonial: what somebody says about it, with their picture, their name and the stars they gave.' },
+      { kind: 'new', page: 'poll', text: 'Poll: one question to many people, where each answer fills up to its share of the votes.' },
+      { kind: 'new', page: 'word-cloud', text: 'Word Cloud: words, each as large as it is often said, always in the same places for the same words.' },
+      { kind: 'new', page: 'address-input', text: 'Address Input: a postal address in the fields and the order its country has. Your own suggestions stand under the street, and one that is chosen fills in the rest.' },
+      { kind: 'new', page: 'comment-thread', text: 'Comment Thread: comments and the answers to them, on lines that show who answers whom. An answer is written where it will stand, and nothing written is lost when sending fails.' },
+      { kind: 'new', page: 'activity-feed', text: 'Activity Feed: who did what, under the days it was on. The same thing done by many is told once, and what is new waits behind a button while you read.' },
+      { kind: 'new', page: 'leaderboard', text: 'Leaderboard: names in the order of their scores, with the first three on steps. A new score rolls in, and whoever is ahead moves past the others.' },
+      { kind: 'new', page: 'magnifier', text: 'Magnifier: a round lens of clear glass over a picture or small print, that shows what is under it larger. For a mouse, a finger and the keys.' },
+      { kind: 'new', page: 'viewer-360', text: '360 Viewer: photos taken all round a thing, turned by hand. A ring under it shows where the front looks, and a button turns it by itself.' },
+    ],
+  },
   {
     version: '4.32.0',
     date: '2026-12-28',
