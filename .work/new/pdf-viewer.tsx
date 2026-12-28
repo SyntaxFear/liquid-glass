@@ -4,8 +4,6 @@ import { GlassDialog, GlassDialogContent, GlassDialogTrigger } from '@/component
 import { GlassPdfViewer, type GlassPdfDocument, type GlassPdfRequest, type GlassPdfZoom } from '@/components/liquid-glass/glass-pdf-viewer'
 import { GlassToolbarButton, GlassToolbarGroup } from '@/components/liquid-glass/glass-toolbar'
 
-import guide from '@/docs/demos/glass-pdf-viewer-guide.pdf?url'
-
 declare global {
   interface Window {
     facts: Record<string, any>
@@ -15,11 +13,11 @@ const say = (key: string, value: unknown) => typeof window !== 'undefined' && ((
 const count = (key: string) => say(key, Number((typeof window !== 'undefined' && window.facts?.[key]) || 0) + 1)
 
 async function openPdf({ src, password }: GlassPdfRequest) {
-  const [pdf, worker] = await Promise.all([import('pdfjs-dist'), import('pdfjs-dist/build/pdf.worker.min.mjs?url')])
-  pdf.GlobalWorkerOptions.workerSrc = worker.default
+  const pdf = await import('pdfjs-dist')
+  pdf.GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url).href
   return pdf.getDocument({ url: src, password }).promise
 }
-export const Basic = () => <GlassPdfViewer src={guide} load={openPdf} aria-label="The guide" />
+export const Basic = () => <GlassPdfViewer src="/guide.pdf" load={openPdf} aria-label="The guide" />
 export const None = () => <GlassPdfViewer src={null} load={openPdf} />
 export const Wrong = () => <GlassPdfViewer src="/no-such.pdf" load={openPdf} onError={() => count('errors')} />
 

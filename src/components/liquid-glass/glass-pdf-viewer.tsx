@@ -5,13 +5,8 @@
 //   <GlassPdfViewer src="/guide.pdf" load={openPdf} aria-label="The guide" className="h-[36rem]" />
 //
 // It reads no PDF by itself: that is pdf.js's work, which the app installs (`pnpm add pdfjs-dist@6.5.438`) and hands
-// over in `load`, so that the kit does not bring it to those who need none, and a server never meets it:
-//
-//   export async function openPdf({ src, password }: GlassPdfRequest) {
-//     const pdf = await import('pdfjs-dist')
-//     pdf.GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url).href
-//     return pdf.getDocument({ url: src, password }).promise
-//   }
+// over in `load`, so that the kit does not bring it to those who need none, and a server never meets it.
+// `load` is a function of six lines: they are on the docs page of this component.
 //
 // Only the sheets in sight and the next ones are drawn, so a thousand cost what a few do. Their words can be
 // selected, copied, read out and found; their links lead where they say. Two fingers, or the wheel with Ctrl or Cmd,
@@ -36,21 +31,23 @@ import { GlassToolbar, GlassToolbarButton, GlassToolbarGroup, GlassToolbarSelect
 export type GlassPdfRequest<S = string> = { src: S; /** What the reader wrote, where a password was asked for. */ password?: string; /** Aborted when nobody waits for it any more. */ signal: AbortSignal }
 
 type Matrix = number[]
+/** One of its notes on a sheet: of these only the links are used. */
+type Note = { subtype?: string; rect?: number[]; url?: string; dest?: unknown }
 type View = { width: number; height: number; transform: Matrix }
 /** A sheet of pdf.js's, as far as it is used here. */
 export type GlassPdfPage = {
   getViewport: (options: { scale: number }) => View
-  // (`any`: pdf.js's own types ask for its own classes back.)
-  render: (options: any) => { promise: Promise<unknown>; cancel: () => void }
-  getTextContent: () => Promise<{ items: any[]; styles: Record<string, any> }>
-  getAnnotations?: () => Promise<any[]>
+  // (Written as a method: pdf.js asks here for more than an object, and gets it.)
+  render(options: object): { promise: Promise<unknown>; cancel: () => void }
+  getTextContent: () => Promise<{ items: object[]; styles: Record<string, { ascent?: number }> }>
+  getAnnotations?: () => Promise<Note[]>
 }
 /** What `load` gives: pdf.js's document. */
 export type GlassPdfDocument = {
   numPages: number
   getPage: (number: number) => Promise<GlassPdfPage>
-  getDestination?: (name: string) => Promise<any[] | null>
-  getPageIndex?: (ref: any) => Promise<number>
+  getDestination?: (name: string) => Promise<unknown[] | null>
+  getPageIndex?(ref: object): Promise<number>
   loadingTask?: { destroy: () => unknown }
 }
 
@@ -102,6 +99,8 @@ export type GlassPdfViewerLabels = {
   of?: (count: string) => string
   /** A sheet, for a screen reader. */
   sheet?: (page: string, count: string) => string
+  /** A link with no words under it: one on a picture. */
+  link?: string
   zoom?: string
   fitWidth?: string
   fitPage?: string
@@ -128,6 +127,7 @@ const WORDS: Required<GlassPdfViewerLabels> = {
   page: 'Page',
   of: (count) => `of ${count}`,
   sheet: (page, count) => `Page ${page} of ${count}`,
+  link: 'Link',
   zoom: 'Zoom',
   fitWidth: 'Fit width',
   fitPage: 'Whole page',
@@ -175,13 +175,16 @@ type Match = { page: number; from: number; to: number }
 const times = (a: Matrix, b: Matrix): Matrix => [a[0] * b[0] + a[2] * b[1], a[1] * b[0] + a[3] * b[1], a[0] * b[2] + a[2] * b[3], a[1] * b[2] + a[3] * b[3], a[0] * b[4] + a[2] * b[5] + a[4], a[1] * b[4] + a[3] * b[5] + a[5]]
 const point = (m: Matrix, x: number, y: number) => ({ x: m[0] * x + m[2] * y + m[4], y: m[1] * x + m[3] * y + m[5] })
 
+/** A run of words as pdf.js gives it. */
+type Item = { str: string; transform: Matrix; width: number; fontName: string; hasEOL?: boolean; dir: string }
 /** The words of a sheet, in the order they are written in. */
 async function wordsOf(page: GlassPdfPage): Promise<Run[]> {
   const { items, styles } = await page.getTextContent()
   const { transform } = page.getViewport({ scale: POINT })
   let at = 0
-  return items.flatMap((item): Run[] => {
-    if (typeof item.str !== 'string') return []
+  return (items as Partial<Item>[]).flatMap((some): Run[] => {
+    if (typeof some.str !== 'string') return []
+    const item = some as Item
     const m = times(transform, item.transform)
     const size = Math.hypot(m[2], m[3])
     const turn = Math.atan2(m[1], m[0])
@@ -233,6 +236,7 @@ type SheetProps = {
   scale: number
   name: string
   errorLabel: string
+  linkLabel: string
   found?: Match[]
   current?: Match
   sized: (number: number, size: Size) => void
@@ -243,7 +247,7 @@ type SheetProps = {
 }
 
 /** One sheet of paper: a picture of it, its words over that, unseen, and its links. */
-function Sheet({ document: doc, number, size, near, scale, name, errorLabel, found, current, sized, words, drawn, reveal, follow }: SheetProps) {
+function Sheet({ document: doc, number, size, near, scale, name, errorLabel, linkLabel, found, current, sized, words, drawn, reveal, follow }: SheetProps) {
   const picture = useRef<HTMLDivElement>(null)
   const text = useRef<HTMLDivElement>(null)
   const [runs, setRuns] = useState<Run[]>([])
@@ -372,7 +376,7 @@ function Sheet({ document: doc, number, size, near, scale, name, errorLabel, fou
           key={i}
           href={url ?? `#${name.replace(/\s+/g, '-')}`}
           {...(url ? { target: '_blank', rel: 'noopener noreferrer' } : { onClick: (event) => (event.preventDefault(), follow(dest)) })}
-          aria-label={url ?? words1(runs, box, size)}
+          aria-label={under(runs, box, size) || url || linkLabel}
           style={percent(box)}
           className={`absolute rounded-[2px] hover:bg-[#3291FF]/12 ${FOCUS_INSIDE}`}
         />
@@ -381,13 +385,19 @@ function Sheet({ document: doc, number, size, near, scale, name, errorLabel, fou
     </section>
   )
 }
-/** The words that lie under a link: what it is called. */
-const words1 = (runs: Run[], [left, top, width, height]: Link['box'], size: Size) =>
+/** The words that lie under a link: what it is called. Of a longer line only those that do. */
+const under = (runs: Run[], [left, top, width, height]: Link['box'], size: Size) =>
   runs
-    .filter((run) => run.x + run.width / 2 > left * size.w && run.x + run.width / 2 < (left + width) * size.w && run.y + run.size / 2 > top * size.h && run.y + run.size / 2 < (top + height) * size.h)
-    .map((run) => run.text)
-    .join('')
-    .trim() || undefined
+    .filter((run) => run.y + run.size / 2 > top * size.h && run.y + run.size / 2 < (top + height) * size.h)
+    .map(({ text, x, width: wide, dir }) => {
+      const part = (at: number) => clamp((at * size.w - x) / (wide || 1))
+      const [from, to] = [part(left), part(left + width)]
+      const [a, b] = (dir === 'rtl' ? [1 - to, 1 - from] : [from, to]).map((at) => Math.round(at * text.length))
+      // (A word that is cut belongs to it if most of it does.)
+      return [...text.matchAll(/\S+/g)].filter(({ 0: word, index }) => Math.min(b, index + word.length) - Math.max(a, index) > word.length / 2).map(([word]) => word)
+    })
+    .flat()
+    .join(' ')
 const Words = ({ run: { text, x, y, size, turn, eol, dir }, stretch }: { run: Run; stretch: number }) => (
   <>
     <span dir={dir === 'rtl' ? 'rtl' : 'ltr'} className="absolute origin-top-left whitespace-pre" style={{ left: x, top: y, fontSize: size, transform: `rotate(${turn}rad) scaleX(${stretch})` }}>
@@ -801,12 +811,14 @@ export function GlassPdfViewer<S = string>({
 
   const follow = async (dest: unknown) => {
     try {
-      const to = typeof dest === 'string' ? await doc?.getDestination?.(dest) : (dest as any[])
+      const to = typeof dest === 'string' ? await doc?.getDestination?.(dest) : (dest as unknown[])
       if (!doc || !to?.length) return
-      const number = typeof to[0] === 'number' ? to[0] + 1 : ((await doc.getPageIndex?.(to[0])) ?? 0) + 1
+      // (Where to: a sheet, how it is to be shown, and the place on it, from its left and from its foot.)
+      const [where, how, left, up] = to as [number | object, { name?: string } | undefined, unknown, unknown]
+      const number = (typeof where === 'number' ? where : ((await doc.getPageIndex?.(where)) ?? 0)) + 1
       const { transform, height } = (await doc.getPage(number)).getViewport({ scale: 1 })
-      const top = to[1]?.name === 'XYZ' ? to[3] : to[1]?.name === 'FitH' ? to[2] : null
-      goTo(number, typeof top === 'number' ? clamp(point(transform, typeof to[2] === 'number' && to[1].name === 'XYZ' ? to[2] : 0, top).y / height) : 0)
+      const top = how?.name === 'XYZ' ? up : how?.name === 'FitH' ? left : null
+      goTo(number, typeof top === 'number' ? clamp(point(transform, typeof left === 'number' && how?.name === 'XYZ' ? left : 0, top).y / height) : 0)
       box.current?.focus({ preventScroll: true })
     } catch {
       // (It leads nowhere.)
@@ -884,6 +896,7 @@ export function GlassPdfViewer<S = string>({
                   scale={scale}
                   name={words.sheet(digits(i + 1), digits(count))}
                   errorLabel={words.error}
+                  linkLabel={words.link}
                   found={byPage.get(i + 1)}
                   current={current?.page === i + 1 ? current : undefined}
                   sized={sized}

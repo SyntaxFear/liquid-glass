@@ -1,12 +1,10 @@
 import { GlassPdfViewer, type GlassPdfRequest } from '@/components/liquid-glass/glass-pdf-viewer'
 import { GlassToolbarButton } from '@/components/liquid-glass/glass-toolbar'
 
-import guide from './glass-pdf-viewer-guide.pdf?url'
-
-// pdf.js is only fetched once there is a document to open. (Its worker is a file of this site, and no other's.)
+// pdf.js is only fetched once there is a document to open, and its worker is a file of your own site.
 async function openPdf({ src, password }: GlassPdfRequest) {
-  const [pdf, worker] = await Promise.all([import('pdfjs-dist'), import('pdfjs-dist/build/pdf.worker.min.mjs?url')])
-  pdf.GlobalWorkerOptions.workerSrc = worker.default
+  const pdf = await import('pdfjs-dist')
+  pdf.GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url).href
   return pdf.getDocument({ url: src, password }).promise
 }
 
@@ -14,13 +12,13 @@ async function openPdf({ src, password }: GlassPdfRequest) {
 export default function Demo() {
   return (
     <GlassPdfViewer
-      src={guide}
+      src="/guide.pdf"
       load={openPdf}
       defaultZoom="page"
       aria-label="Five days in Harbour Town"
       actions={
         <GlassToolbarButton asChild label="Download" icon={<DownloadIcon />}>
-          <a href={guide} download="five-days-in-harbour-town.pdf" />
+          <a href="/guide.pdf" download="five-days-in-harbour-town.pdf" />
         </GlassToolbarButton>
       }
       className="max-w-xl"
