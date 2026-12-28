@@ -83,5 +83,58 @@ module.exports = async ({ open, ok, settle }) => {
     const x = await open('dynamic-island/Basic', { nogl: true, dir: 'rtl', lang: 'ar' }); const rb = await boxes(x); ok('right to left the droplet is at the other end', near(rb[0].x - rb[1].r, 8), JSON.stringify(rb)); await x.done()
     const c = await open('dynamic-island/Basic', { nogl: true }); await c.locator(B).first().click(); await c.evaluate(() => window.mount(false)); await settle(c, 500); ok('taken away while it opens', !c.errs.length && (await pane(c).count()) === 0); await c.done()
   }
-  await Promise.all([comes(), press().then(places)])
+  const kept = async () => {
+    const p = await open('dynamic-island/Changing', { nogl: true }); await put(p, '[timer, typing]'); await settle(p, 300)
+    await p.locator(B).nth(1).click(); await settle(p, 500); await p.keyboard.type('Hello'); await put(p, '[typing]'); await settle(p, 500); await p.keyboard.type(' you')
+    ok('the first ends while the droplet is open: what is typed in it stays, and the focus', (await p.locator('[aria-label=Words]').inputValue()) === 'Hello you' && (await focus(p)) === 'Words', await focus(p))
+    ok('and no pill of what is over is seen', await p.locator(B).first().evaluate((e) => !!e.closest('[inert]') && getComputedStyle(e.closest('[inert]')).opacity === '0'))
+    await p.keyboard.press('Escape'); await settle(p, 1200); const names = await p.locator(B).allTextContents()
+    ok('shut, it is the pill, and has the focus', names.join() === 'Reply' && (await focus(p)) === 'Reply', [names, await focus(p)])
+    await put(p, '[typing, song]'); await settle(p, 300); await p.locator(B).first().click(); await settle(p, 500); await p.keyboard.type('One'); await put(p, `[make('call'), typing]`); await settle(p, 400); ok('nor in the pill, whatever comes before it', (await p.locator('[aria-label=Words]').inputValue()) === 'One'); await p.done()
+  }
+  const hand = async () => {
+    const p = await open('dynamic-island/Asked', { nogl: true }); const asks = async (id) => { await p.evaluate((x) => window.ask(x), id); await settle(p, 500) }
+    await p.locator(B).first().click(); await settle(p, 600); await asks(null); await p.locator('input').focus(); await asks('timer'); await p.keyboard.type('abc')
+    ok('opened by you after an earlier press: what is typed elsewhere stays there', (await pane(p).count()) === 1 && (await p.locator('input').inputValue()) === 'abc', await focus(p)); await asks(null); await settle(p, 300)
+    await p.evaluate(() => (document.documentElement.dataset.late = 600)); await p.evaluate(() => document.activeElement.blur()); await p.locator(B).first().click(); await settle(p, 1300)
+    ok('a parent that answers after 600 ms: the focus goes in', (await focus(p)) === 'Stop it', await focus(p)); await p.done()
+    const r = await open('dynamic-island/Asked', { nogl: true }); await r.evaluate(() => (document.documentElement.dataset.late = 9e5)); await r.locator(B).first().click(); await settle(r, 200); await r.locator('input').focus(); await r.evaluate(() => window.ask('timer')); await settle(r, 500)
+    ok('a press that was refused is forgotten', (await focus(r)) === 'Elsewhere', await focus(r)); await r.done()
+  }
+  const fades = async () => {
+    const see = (p) => p.evaluate((q) => new Promise((done) => { const out = [], t0 = performance.now(); const go = () => { const a = [...document.querySelectorAll(q)].map((e) => { let o = 1; for (let n = e; n; n = n.parentElement) o *= +getComputedStyle(n).opacity; return +o.toFixed(2) }); out.push(a); performance.now() - t0 < 500 ? setTimeout(go, 15) : done(out) }; go() }), B)
+    for (const o of [{ reduced: true }, { nogl: true }]) {
+      // (With reduced motion a popover of the kit shuts within a few frames.)
+      const name = o.nogl ? 'no WebGL2' : 'reduced motion', p = await open('dynamic-island/Changing', o); await put(p, '[timer, song]'); await settle(p, 300)
+      let w = see(p); await put(p, '[timer]'); let seen = await w; ok(`${name}: the droplet fades`, seen.some((a) => a[1] > 0.05 && a[1] < 0.95) && seen.at(-1).length === 1, JSON.stringify(seen.map((a) => a[1])))
+      w = see(p); await put(p, '[]'); seen = await w; ok(`${name}: the pill too`, seen.some((a) => a[0] > 0.05 && a[0] < 0.95) && seen.at(-1).length === 0, JSON.stringify(seen.map((a) => a[0])))
+      await put(p, '[timer]'); await settle(p, 300); await p.locator(B).click(); await settle(p, 500); await put(p, '[]')
+      const ends = await p.evaluate(() => new Promise((done) => { const out = [], t0 = performance.now(); const go = () => { const e = document.querySelector('[role=dialog]'); out.push(!!e); performance.now() - t0 < 1500 ? setTimeout(go, 15) : done(out) }; go() }))
+      ok(`${name}: an open pane closes before it is gone`, ends.filter(Boolean).length >= (o.nogl ? 5 : 1) && !ends.at(-1) && (await p.locator(B).count()) === 0, ends.filter(Boolean).length)
+      await put(p, '[timer, song]'); await settle(p, 200); await put(p, '[timer]'); await settle(p, 40); await put(p, '[timer, song]'); await settle(p, 400); const last = (await see(p)).at(-1); ok(`${name}: back in the middle of it`, last.join() === '1,1', last); await p.done()
+    }
+  }
+  const read = async () => {
+    const p = await open('dynamic-island/Changing', { nogl: true }); const news = () => p.locator('[role=status]').textContent()
+    await p.evaluate(() => { window.heard = []; new MutationObserver((all) => { for (const m of all) for (const n of m.addedNodes) if (n.textContent) window.heard.push(n.textContent) }).observe(document.querySelector('[role=status]'), { childList: true, subtree: true, characterData: true }) })
+    const heard = async (src) => { await p.evaluate(() => (window.heard = [])); await put(p, src); await settle(p, 200); return p.evaluate(() => window.heard) }
+    ok('two at once are both read out', (await heard('[]')).length === 0 && (await heard('[timer, song]')).join('|') === 'Pasta timer, Now playing', await news())
+    await heard('[timer]'); ok('the same again is read again', (await heard('[timer, song]')).join('|') === 'Now playing')
+    ok('one that waits is not', (await heard(`[timer, song, make('third')]`)).length === 0); ok('until it is shown', (await heard(`[timer, make('third')]`)).join('|') === 'About third', await news())
+    ok('and new words in it are not', (await heard(`[timer, make('third', 'now')]`)).length === 0); await p.done()
+  }
+  const sizes = async () => {
+    const p = await open('dynamic-island/Sizes', { nogl: true }); const m = await p.evaluate((q) => [...document.querySelectorAll(q)].map((e) => [getComputedStyle(e).fontSize, e.offsetWidth, e.offsetHeight]), B)
+    ok('words of 13, 14 and 15 px', [0, 2, 4].map((i) => m[i][0]).join() === '13px,14px,15px', JSON.stringify(m)); ok('an icon alone is a circle', [1, 3, 5].every((i) => near(m[i][1], m[i][2], 0.5)), JSON.stringify(m)); await p.done()
+    const f = await open('dynamic-island/Fits', { nogl: true, wait: 1500 }); const w = await f.evaluate((q) => [...document.querySelectorAll(q)].map((e) => { const t = e.querySelector('.truncate'); return [e.offsetWidth, t ? t.scrollWidth - t.clientWidth : 0] }), B)
+    ok('alone it takes the room there is', w[0][0] >= 240 && w[0][0] <= 276, JSON.stringify(w)); ok('beside a droplet both fit', w[1][0] + 48 <= 276 && w[1][0] > 200, JSON.stringify(w)); ok('padding of yours keeps the width of the pane', near((await pane(f).boundingBox()).width, 320), await pane(f).boundingBox()); await f.done()
+  }
+  const atOnce = async () => {
+    const p = await open('dynamic-island/AtOnce'); await p.evaluate(() => window.ring([window.make('call')], 'call')); let seen = 0
+    for (let i = 0; i < 25; i++) { seen = Math.max(seen, await p.evaluate((q) => { const e = document.querySelector(q); if (!e || !e.hasAttribute('data-glass-morphing')) return 0; const c = getComputedStyle(e); return +(!/rgba\(.*, 0\)|transparent|\/ 0\)/.test(c.backgroundColor) || !/rgba\(.*, 0\)|transparent/.test(c.borderColor)) }, B)); await settle(p, 20) }
+    ok('come and opened in one: no empty pill under the pane', seen === 0, seen); await settle(p, 1500); ok('and it is open', (await pane(p).count()) === 1); await p.evaluate(() => window.ring([window.make('call')], null)); await settle(p, 1500)
+    ok('shut, it is a pill as any', (await p.locator(B).count()) === 1 && (await pane(p).count()) === 0); await p.done()
+  }
+  // (One page with glass at a time.)
+  await Promise.all([comes().then(atOnce), press().then(places).then(kept).then(sizes), hand().then(read).then(fades)])
 }
