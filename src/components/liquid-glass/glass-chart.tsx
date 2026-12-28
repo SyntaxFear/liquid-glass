@@ -578,6 +578,7 @@ export function ReadingGlass({
   keyed,
   follow,
   least = 0,
+  level = false,
   children,
 }: {
   open: boolean
@@ -606,13 +607,15 @@ export function ReadingGlass({
   follow: RefObject<(() => void) | null>
   /** What its values cannot do without, in px: where half of the drawing is less, they come over the lens before a number is cut. */
   least?: number
+  /** The values stand level with the lens however high it is, and not at the top beside one as high as the drawing. */
+  level?: boolean
   children?: ReactNode
 }) {
   const lens = useRef<HTMLDivElement>(null)
   const card = useRef<HTMLDivElement>(null)
   const own = useRef({ at: null as Spring | null, across: { x: across, v: 0 }, x: { x: 0, v: 0 }, y: { x: 0, v: 0 }, wide: { x: width, v: 0 }, tall: { x: height, v: 0 }, side: rtl ? -1 : 1, spare: 0, release: null as (() => void) | null })
-  const latest = useRef({ at, across, where, width, height, room, lying, rtl })
-  latest.current = { at, across, where, width, height, room, lying, rtl }
+  const latest = useRef({ at, across, where, width, height, room, lying, rtl, level })
+  latest.current = { at, across, where, width, height, room, lying, rtl, level }
 
   // How far its glass may be drawn past the chart: what reaches past the window would let a phone drag the page sideways.
   const wrap = useRef<HTMLDivElement>(null)
@@ -645,7 +648,7 @@ export function ReadingGlass({
       const left = Math.max(x - width / 2 - BESIDE - w, -me.spare)
       // (Its width is told in whole px, so one that just fits may be said to be a px too wide.)
       if (me.side > 0 ? right < x + width / 2 + CLOSE - 1 : left + w > x - width / 2 - CLOSE + 1) me.side = -me.side
-      return { x: me.side > 0 ? right : left, y: latest.current.height > latest.current.width ? 0 : clamp(y - h / 2, 0, Math.max(0, room.height - h)) }
+      return { x: me.side > 0 ? right : left, y: !latest.current.level && latest.current.height > latest.current.width ? 0 : clamp(y - h / 2, 0, Math.max(0, room.height - h)) }
     }
     const put = () => {
       const { at, where } = latest.current
