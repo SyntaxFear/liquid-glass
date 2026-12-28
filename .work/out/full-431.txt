@@ -1,0 +1,9 @@
+build     [verify-static-build] 139 static page(s) OK.
+copy      docs3: 134 pages PASS, 1 FAIL, 511 pieces of code, 16 s
+hooks     HOOKS PASS
+check     CHECK PASS
+sizes     5 of 5 parts pass
+lost      ALL PASS
+typing    ALL 55 PASS
+ground    ALL PASS
+taps      ALL PASS
