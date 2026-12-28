@@ -188,4 +188,5 @@ None. It stands on Country Picker (`new100/w2-pickers`), which is merged into th
 - Glass, theme, motion: its fields', by machine.
 - React and the server: by machine, and six scenes server against browser.
 ## results
-RESULTS
+check: PASS (on the joined files). props: PASS. consistent: CONSISTENT. tsc: the known errors of dialog-lab. hooks: PASS. shoot: 12 of 12. edges: ALL PASS (Basic, Many, Empty, Long). scenes: ALL PASS; six things taken out one at a time, each failed its own case.
+Not tried: Safari, Firefox, a real phone, a screen reader, a real address service. The browser's own filling in is only imitated. Which countries have codes was looked up in public lists (the EU's list of countries with postal codes, others for the form of the address); what those disagree on is asked for as optional.

@@ -106,6 +106,8 @@ export type GlassAddressInputProps = {
   /** The parts that a letter there needs have to be filled in. */
   required?: boolean
   readOnly?: boolean
+  /** Dimmed and not interactive; the form gets none of it. */
+  disabled?: boolean
   /** What the form's names begin with: `shipping` gives `shipping.city`. */
   name?: string
   /** Which of the browser's addresses fills it in: `shipping`, `billing`, `section-gift shipping`. `off`: none. */
@@ -126,7 +128,7 @@ export type GlassAddressInputProps = {
   fillErrorLabel?: string
   className?: string
 } & GlassCountryOptions &
-  Omit<GlassFieldsetProps, 'className' | 'children' | 'defaultValue' | 'name' | 'form' | 'onChange'>
+  Omit<GlassFieldsetProps, 'className' | 'children' | 'defaultValue' | 'name' | 'form' | 'disabled' | 'onChange'>
 
 type Shape = { part: GlassAddressPart; wide: boolean; optional: boolean }[]
 type Word = keyof GlassAddressLabels
@@ -297,6 +299,7 @@ export function GlassAddressInput({
   legend,
   required = false,
   readOnly = false,
+  disabled,
   name,
   autoComplete = '',
   size = 'md',
@@ -463,7 +466,7 @@ export function GlassAddressInput({
   }
 
   return (
-    <GlassFieldset ref={root} data-slot="address-input" className={className} {...rest}>
+    <GlassFieldset ref={root} data-slot="address-input" disabled={disabled} className={className} {...rest}>
       {legend && <GlassFieldsetLegend>{legend}</GlassFieldsetLegend>}
       {/* Two beside each other where each has 232 px, as in GlassFieldRow, and never three: which stand in one row is the country's. */}
       <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,max(232px,calc(50%-8px))),1fr))] items-start gap-x-4 gap-y-5">
