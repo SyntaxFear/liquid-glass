@@ -40,7 +40,7 @@ import { GlassCounter } from './glass-counter'
 import { usePageLocale } from './glass-dates'
 import { GlassEmptyState } from './glass-empty-state'
 import { GlassLayer, type GlassOptics } from './glass-layer'
-import { FOCUS, LINE, POP, QUIET, ROW_CORNERS, SLIDE, still, useValue, fills, ownHeight, ownWidth, type GlassTone } from './glass-parts'
+import { FOCUS, LINE, PANES, POP, QUIET, ROW_CORNERS, SLIDE, still, useValue, fills, ownHeight, ownWidth, type GlassTone } from './glass-parts'
 import { SURFACE_CARD } from './glass-surface'
 
 // ── What it is told ─────────────────────────────────────────────────────────
@@ -225,6 +225,11 @@ export const RIM: GlassOptics = { bendMode: 'bezel', bendDepth: 0.22, refraction
 export const LOUPE: GlassOptics = { ...RIM, bendDepth: 0.35, refraction: 1, zoom: 1.2 }
 /** (There are no words on it, so it need not answer what is behind it.) */
 const PLAIN = { adaptive: false }
+/** In a pane that opens (Dialog's, Popover's) glass sees nothing of what the pane holds, for that is left out of every picture of the page. There the picture is of the drawing alone. */
+const IN_PANE = `:is(${PANES}) :has(> [data-glass-reading])`
+/** And the lens is told the colour of such a pane, which is glass and has none to be read. (Clipped to letters, of which there are none, it is never seen.) */
+const PANE_GROUND =
+  'bg-clip-text [:is([role=dialog],[role=alertdialog],[data-slot=hover-card-content],[data-glass-popup])_&]:bg-[#f7f7f9] dark:[:is([role=dialog],[role=alertdialog],[data-slot=hover-card-content],[data-glass-popup])_&]:bg-[#070809] [[data-glass-tone=light]:is([role=dialog],[role=alertdialog],[data-slot=hover-card-content],[data-glass-popup])_&]:bg-[#f7f7f9] [[data-glass-tone=dark]:is([role=dialog],[role=alertdialog],[data-slot=hover-card-content],[data-glass-popup])_&]:bg-[#070809]'
 /** Between the lens and the pane with the values, and as far as that may reach past the chart. */
 const BESIDE = 12
 /** The least there is between the two. */
@@ -631,7 +636,9 @@ export function ReadingGlass({
       const h = card.current?.offsetHeight ?? 0
       if (lying) {
         const under = y + height / 2 + BESIDE
-        return { x: clamp(room.width * (rtl ? 1 / 3 : 2 / 3) - w / 2, 0, room.width - w), y: under + h > room.height ? y - height / 2 - BESIDE - h : under }
+        // (Over it where there is no room under it; but not past the top, where a chart at the head of a page would lose it.)
+        const over = y - height / 2 - BESIDE - h
+        return { x: clamp(room.width * (rtl ? 1 / 3 : 2 / 3) - w / 2, 0, room.width - w), y: under + h > room.height && over >= 0 ? over : under }
       }
       // (Where neither side has all the room it comes closer to the lens, by as much as its widest may.)
       const right = Math.min(x + width / 2 + BESIDE, room.width + me.spare - w)
@@ -719,16 +726,16 @@ export function ReadingGlass({
   const half = (room.width - (spot.width ?? width)) / 2
   const most = Math.max(half, Math.min(PANE, half + Math.abs(spot.x - room.width / 2)))
   return (
-    <div ref={wrap} aria-hidden data-glass-skip="" className="pointer-events-none absolute inset-0 z-1 -mx-(--glass-chart-reach) overflow-x-clip px-(--glass-chart-reach) select-none">
+    <div ref={wrap} aria-hidden data-glass-skip="" data-glass-reading="" className="pointer-events-none absolute inset-0 z-1 -mx-(--glass-chart-reach) overflow-x-clip px-(--glass-chart-reach) select-none">
       <div className="relative h-full">
-        <div ref={lens} className="absolute top-0 left-0">
+        <div ref={lens} className={`absolute top-0 left-0 ${PANE_GROUND}`}>
           <div
             data-glass-host=""
             data-ending-style={leaves}
             className={`border border-black/20 bg-white/10 shadow-sm dark:border-white/35 dark:bg-white/5 ${corners} ${POP} origin-center! starting:scale-[0.8] starting:opacity-0`}
             style={{ width, height }}
           >
-            <GlassLayer surface={optics ? 'liquid' : 'clear'} tint={0} look={PLAIN} optics={optics} swell={false} slack={{ x: 128, y: height > width ? 0 : 96, fixedWidth: true }} restHeight={optics && LENS.round} />
+            <GlassLayer backdrop={IN_PANE} surface={optics ? 'liquid' : 'clear'} tint={0} look={PLAIN} optics={optics} swell={false} slack={{ x: 128, y: height > width ? 0 : 96, fixedWidth: true }} restHeight={optics && LENS.round} />
             {dots.map((ink, i) => (
               <span
                 key={i}
