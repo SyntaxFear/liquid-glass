@@ -1,3 +1,14 @@
+# Workspace Switcher at 78befa55, judge-7: 98, passed, no A open
+Parts 20 · surface and light 20 · sizes 15 · greys and contrast 15 · hover, press, focus 10 · motion 14 · demos and page 4.
+Ran afresh: CHECK PASS, CONSISTENT, edges, shoot and scenes ALL PASS, and my own scenes again.
+All five are gone. Compact and on its way, the dark lies on the logo with its own corner, the letter is away, the glass round it stays as it was, in light and dark. The page says when to change a value of yours, and that no mark turns on a row of yours.
+## B
+1. The dark and its mark come and go at once on the compact logo; 150 ms of opacity as the kit's others have would be softer. Not needed.
+2. `HeldNow`, a value changed at once and then a promise that fails, keeps the new one. Said on the page now, so it is a matter of the caller.
+
+---
+The first time:
+
 # Workspace Switcher at 3a2f83f2, judge-7: 94, one A open
 Parts 20 · surface and light 17 · sizes 14 · greys and contrast 15 · hover, press, focus 10 · motion 14 · demos and page 4.
 Ran: CHECK PASS, edges, shoot and scenes ALL PASS, consistent 1 TO DO (below), and scenes of my own (a promise that fails with the value its own, held and changed after it, held and changed at once; the three sizes, whole, compact and plain, at 390 and 700 px, with letters at 200%; the hero with glass in light, dark and right to left; the sidebar in both themes). Lines in `glass-workspace-switcher.tsx`.
