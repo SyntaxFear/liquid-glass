@@ -1,0 +1,39 @@
+PASS finger sheet~cal held: what is around it stands still 8/395 > 8/395; after: 8/395 | own:  >  | after 
+PASS finger side~glass-event-calendar-basic held: what is around it stands still 40/8 > 40/8; after: 40/8 | own:  >  | after 
+PASS finger sheet~glass-sortable-list-grid held: what is around it stands still 8/530 > 8/530; after: 8/530 | own:  > lifted | after 
+PASS finger sheet~ownrows held: what is around it stands still 8/603 > 8/603; after: 8/603 | own:  > lifted | after 
+PASS finger carousel~ownrows held: what is around it stands still 0 > 0; after: 0 | own:  > lifted | after 
+PASS finger side~glass-kanban-basic held: what is around it stands still 40/8 > 40/8; after: 40/8 | own:  > lifted | after 
+PASS finger sheet~glass-kanban-basic held: what is around it stands still 8/431 > 8/431; after: 8/431 | own:  > lifted | after 
+PASS finger sheet~glass-tree-view-move held: what is around it stands still 8/447 > 8/447; after: 8/447 | own:  >  | after 
+PASS finger sheet~glass-event-calendar-basic held: what is around it stands still 8/207 > 8/207; after: 8/207 | own:  >  | after 
+PASS mouse side~glass-tree-view-move: what is around it stands still 40/8 > 40/8; after: 40/8 | own:  >  | after 
+PASS mouse side~ownrows: what is around it stands still 40/8 > 40/8; after: 40/8 | own:  > lifted | after 
+PASS finger start~glass-item-basic: what is around it stands still 8/8 > 8/8; after: 8/8 | own:  > -234px | after -216px
+PASS finger side~glass-item-basic: what is around it stands still 40/8 > 40/8; after: 40/8 | own: -216px >  | after 
+PASS finger start~glass-item-basic~rtl: what is around it stands still 40/8 > 40/8; after: 40/8 | own:  > 234px | after 216px
+PASS finger side~glass-item-basic~rtl: what is around it stands still 8/8 > 8/8; after: 8/8 | own: 216px >  | after 
+PASS finger side~glass-chart-basic: what is around it stands still 40/8 > 40/8; after: 40/8 | own: 123 > 123 | after 123
+PASS finger start~glass-chart-basic: what is around it stands still 8/8 > 8/8; after: 8/8 | own: 123 > 123 | after 123
+PASS finger side~glass-chart-basic~rtl: what is around it stands still 8/8 > 8/8; after: 8/8 | own: 123 > 123 | after 123
+ALL PASS
+PASS mouse side~glass-tree-view-move: what is around it stands still 40/8 > 40/8; after: 40/8 | own:  >  | after 
+PASS mouse side~glass-kanban-basic: what is around it stands still 40/8 > 40/8; after: 40/8 | own:  > lifted | after 
+PASS mouse side~glass-event-calendar-basic: what is around it stands still 40/8 > 40/8; after: 40/8 | own:  >  | after 
+PASS mouse sheet~ownrows: what is around it stands still 8/603 > 8/603; after: 8/603 | own:  > lifted | after 
+PASS mouse carousel~ownrows: what is around it stands still 0 > 0; after: 0 | own:  > lifted | after 
+PASS mouse side~glass-item-basic: what is around it stands still 40/8 > 40/8; after: 40/8 | own:  >  | after 
+PASS finger side~glass-data-table-detail: what is around it stands still 40/8 > 40/8; after: 40/8 | own: 140 169 > 169 421 | after 421 421
+PASS mouse side~glass-data-table-detail: what is around it stands still 40/8 > 40/8; after: 40/8 | own: 140 169 > 169 421 | after 421 421
+PASS finger carousel~glass-data-table-detail: what is around it stands still 0 > 0; after: 0 | own: 140 169 > 169 92 | after 92 92
+PASS mouse carousel~glass-data-table-detail: what is around it stands still 0 > 0; after: 0 | own: 140 169 > 169 92 | after 92 92
+PASS finger side~split: what is around it stands still 40/8 > 40/8; after: 40/8 | own: 50 > 100 | after 100
+PASS finger carousel~split: what is around it stands still 0 > 0; after: 0 | own: 50 > 0 | after 0
+PASS mouse carousel~split: what is around it stands still 0 > 0; after: 0 | own: 50 > 0 | after 0
+PASS mouse carousel~glass-color-picker-panel: what is around it stands still 0 > 0; after: 0 | own:  >  | after 
+PASS mouse carousel~glass-tab-bar-basic: what is around it stands still 0 > 0; after: 0 | own:  >  | after 
+PASS finger side~glass-tab-bar-basic: what is around it stands still 40/8 > 40/8; after: 40/8 | own:  >  | after 
+PASS finger side~glass-rating-basic: what is around it stands still 40/8 > 40/8; after: 40/8 | own:  >  | after 
+PASS finger side~glass-emoji-picker-reactions: what is around it stands still 40/8 > 40/8; after: 40/8 | own:  >  | after 
+PASS finger sheet~glass-voice-input-hold: what is around it stands still 8/639 > 8/639; after: 8/639 | own:  >  | after 
+ALL PASS

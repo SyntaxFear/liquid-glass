@@ -1,0 +1,13 @@
+PASS dark page, page box 39 on 18
+PASS dark page, card box 58 on 45
+PASS dark page, light-card-in-section box 208 on 253
+PASS dark page, light-section-in-card box 208 on 255
+PASS dark page, dark-card-in-section box 56 on 45
+PASS dark page, dark-section-in-card box 56 on 18
+PASS light page, page box 208 on 255
+PASS light page, card box 208 on 253
+PASS light page, light-card-in-section box 208 on 253
+PASS light page, light-section-in-card box 208 on 255
+PASS light page, dark-card-in-section box 56 on 45
+PASS light page, dark-section-in-card box 56 on 18
+ALL PASS
