@@ -25,7 +25,7 @@
 // Without WebGL2 it is a plain frosted pane. COPY VERBATIM. MIT, see LICENSE.
 
 import { PopoverTrigger, createPopoverController } from '@ui-sdk/react/popover'
-import { useContext, useEffect, useRef, useState, type ButtonHTMLAttributes, type ComponentProps, type KeyboardEvent, type MouseEvent, type ReactNode, type Ref, type RefObject } from 'react'
+import { useContext, useEffect, useRef, useState, type ButtonHTMLAttributes, type ComponentProps, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode, type Ref, type RefObject } from 'react'
 
 import { FRAMED, LINE, QUIET, softButton, useHeld, useValue } from './glass-parts'
 import { GlassPopover, GlassPopoverContent, GlassPopoverTrigger, type GlassPopoverContentProps, type GlassPopoverProps } from './glass-popover'
@@ -59,7 +59,7 @@ export type GlassAppSwitcherProps = {
   onValueChange?: (value: string) => void
   /** How many stand side by side, where the window has room for them. Default 3. */
   columns?: number
-  /** What stands under the grid: a link to all of the apps. */
+  /** What stands under the grid: a GlassSoftButton with a link to all of the apps. (A line of text needs `px-2`, to be clear of the round corner.) */
   children?: ReactNode
   /** Said in place of the grid while there are no apps. Default `No apps`. */
   empty?: ReactNode
@@ -121,7 +121,7 @@ export function GlassAppSwitcher({
   const across = Math.max(1, Math.min(Math.floor(columns) || 1, apps.length || 3))
   const onSelect = (app: GlassApp, event: MouseEvent) => {
     // A link that is opened beside this page changes nothing here.
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    if (app.href && (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)) return
     controller.close()
     if (app.target !== '_blank' && app.value !== now.current) choose(app.value)
   }
@@ -216,8 +216,14 @@ function Grid({ list, apps, value, onSelect }: { list: RefObject<HTMLUListElemen
           'data-glass-item': app.disabled ? undefined : '',
           'aria-current': current ? ('true' as const) : undefined,
           'aria-disabled': app.disabled || undefined,
+          // (A name that was cut after two lines is whole under the pointer.)
+          onPointerEnter: ({ currentTarget: cell }: PointerEvent<HTMLElement>) => {
+            const name = cell.lastElementChild!
+            if (name.scrollHeight > name.clientHeight + 1) cell.title = app.label
+            else cell.removeAttribute('title')
+          },
           onClick: (event: MouseEvent) => (app.disabled ? event.preventDefault() : onSelect(app, event)),
-          className: `group/app flex w-full flex-col items-center gap-1.5 rounded-2xl px-1 pt-2.5 pb-2 text-center text-[13px] leading-4 no-underline outline-none select-none [-webkit-touch-callout:none] focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-[#3291FF] ${current ? `bg-current/10 font-semibold ${FRAMED}` : 'font-medium'} ${app.disabled ? 'cursor-not-allowed opacity-40' : 'cursor-pointer hover:bg-current/10'}`,
+          className: `group/app flex size-full flex-col items-center gap-1.5 rounded-2xl px-1 pt-2.5 pb-2 text-center text-[13px] leading-4 no-underline outline-none select-none [-webkit-touch-callout:none] focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-[#3291FF] ${current ? `bg-current/10 font-semibold ${FRAMED}` : 'font-medium'} ${app.disabled ? 'cursor-not-allowed opacity-40' : 'cursor-pointer hover:bg-current/10'}`,
           children: (
             <>
               <span aria-hidden style={{ backgroundColor: app.color }} className={`grid size-12 place-items-center overflow-clip rounded-[14px] text-xl leading-none font-semibold [&>img]:size-full [&>img]:object-cover [&_svg]:size-6 ${app.color ? 'text-white forced-color-adjust-none' : 'bg-current/10 has-[>img]:bg-transparent'}`}>
