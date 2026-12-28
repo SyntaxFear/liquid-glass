@@ -39,7 +39,7 @@ import { copy } from './glass-copy-button'
 import { GlassFileThumb } from './glass-file'
 import { GlassItem, GlassItemGroup, type GlassItemGroupProps } from './glass-item'
 import { GlassStyles, GlassSwap } from './glass-layer'
-import { FOCUS_INSIDE, Glyph, QUIET, SOFT, softButton, TONE } from './glass-parts'
+import { FOCUS_INSIDE, Glyph, PRESS, QUIET, SOFT, softButton, TONE } from './glass-parts'
 import { useRoving } from './glass-roving'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 import { GlassSheet, GlassSheetBody, GlassSheetContent, GlassSheetTitle, GlassSheetTrigger, type GlassSheetContentProps, type GlassSheetProps, type GlassSheetTriggerProps } from './glass-sheet'
@@ -139,6 +139,8 @@ export type GlassShareSheetCopyProps = {
 
 /** Work that takes longer than this (ms) shows that it runs. */
 const PATIENCE = 200
+/** How long the sheet takes to go (ms). */
+const LEAVES = 500
 /** How long something that has happened is said (ms), as on Copy Button. */
 const SAID = 2000
 
@@ -204,8 +206,10 @@ const wholeUrl = (url?: string) => {
   }
 }
 
-/** The pane: what is shared at its top, and under it the rows, which scroll where the screen is low. */
-export function GlassShareSheetContent({ title, description, image, preview, url, text, files, closeLabel = 'Close', children, ...rest }: GlassShareSheetContentProps) {
+type InsideProps = Omit<GlassShareSheetContentProps, keyof Omit<GlassSheetContentProps, 'children' | 'title'>>
+
+/** What the pane holds. (It keeps what is under way, and is new each time the sheet opens.) */
+function Held({ title, description, image, preview, url, text, files, closeLabel = 'Close', children }: InsideProps) {
   const [busy, setBusy] = useState(false)
   const [words, setWords] = useState('')
   const held = useRef(false)
@@ -220,7 +224,7 @@ export function GlassShareSheetContent({ title, description, image, preview, url
   const about = description ?? url?.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')
   const thumb = preview ?? (image && <GlassFileThumb file={{ name: title, type: 'image/*' }} src={image} className="size-12" />)
   return (
-    <GlassSheetContent {...rest}>
+    <>
       <div className="flex min-h-10 shrink-0 items-center gap-3 pe-9">
         {thumb && <span className="grid size-12 shrink-0 place-items-center">{thumb}</span>}
         <div className="min-w-0 flex-1">
@@ -238,6 +242,15 @@ export function GlassShareSheetContent({ title, description, image, preview, url
       <span role="status" className="sr-only fixed!">
         {words}
       </span>
+    </>
+  )
+}
+
+/** The pane: what is shared at its top, and under it the rows, which scroll where the screen is low. */
+export function GlassShareSheetContent({ title, description, image, preview, url, text, files, closeLabel, children, ...rest }: GlassShareSheetContentProps) {
+  return (
+    <GlassSheetContent {...rest}>
+      <Held {...{ title, description, image, preview, url, text, files, closeLabel }}>{children}</Held>
     </GlassSheetContent>
   )
 }
@@ -270,12 +283,12 @@ function useChoice({ onSelect, errorLabel = 'Not sent', pendingLabel = 'Sending'
     }
     work.then(
       () => {
-        // (Shut by hand meanwhile, and perhaps opened again: that one is not this one's to close. It fades with its spinner.)
-        if (turn.current !== at) return done('idle')
+        // (Shut by hand meanwhile, and perhaps opened again: that one is not this one's to close.)
+        if (turn.current !== at || event.defaultPrevented) return done('idle')
         clearTimeout(timer)
-        held.current = false
-        if (event.defaultPrevented) return done('idle')
         close()
+        // (It goes with its spinner. Where your code has it stay, it can be pressed again.)
+        window.setTimeout(done, LEAVES, 'idle')
       },
       () => {
         done('failed')
@@ -338,7 +351,7 @@ export function GlassShareSheetTarget({ label, src, icon, color, shape = 'rounde
     'aria-busy': state === 'busy' || undefined,
     'aria-disabled': off || undefined,
     onClick: press,
-    className: `group/target relative flex w-18 shrink-0 cursor-pointer flex-col items-center gap-1.5 rounded-2xl py-1.5 text-center text-xs leading-4 wrap-break-word select-none transition-[opacity,scale] duration-150 active:scale-[0.97] motion-reduce:active:scale-100 aria-disabled:cursor-not-allowed aria-disabled:opacity-40 aria-disabled:active:scale-100 ${FOCUS_INSIDE} ${className}`,
+    className: `group/target relative flex w-18 shrink-0 cursor-pointer flex-col items-center gap-1.5 rounded-2xl py-1.5 text-center text-xs leading-4 wrap-break-word select-none aria-disabled:cursor-not-allowed aria-disabled:opacity-40 ${off ? '' : PRESS} ${FOCUS_INSIDE} ${className}`,
   }
   // (A link that is off leads nowhere.)
   if (href !== undefined)
@@ -348,7 +361,7 @@ export function GlassShareSheetTarget({ label, src, icon, color, shape = 'rounde
       </a>
     )
   return (
-    // A picture over its name, which no button of the kit is
+    // kit-ok: a picture over its name, which no button of the kit is
     <button type="button" {...own}>
       {inside}
     </button>
