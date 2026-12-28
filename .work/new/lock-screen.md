@@ -80,7 +80,8 @@ const [locked, setLocked] = useState(false)
       {
         type: 'props',
         rows: [
-          { name: 'locked / defaultLocked', type: 'boolean', default: '– / true', description: 'Whether it is locked: yours to keep, or left to it, locked at first.' },
+          { name: 'locked', type: 'boolean', description: 'Whether it is locked, where that is yours to keep.' },
+          { name: 'defaultLocked', type: 'boolean', default: 'true', description: 'Whether it is locked at first, where it is left to it.' },
           { name: 'onLockedChange', type: '(locked: boolean) => void', description: 'Runs with `false` as it is opened. Keep `locked` as it is, and the slide goes back.' },
           { name: 'check', type: '(code: string) => boolean | PromiseLike<boolean>', description: 'Asks for a code after the slide and says whether it is right.' },
           { name: 'codeLength', type: 'number', default: '4', description: 'How many digits it has, 4 to 8.' },
