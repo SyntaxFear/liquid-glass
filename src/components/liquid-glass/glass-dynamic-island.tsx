@@ -280,6 +280,17 @@ function Island({ shown, there, arrives, expanded, busy, onExpand, onClosed, onG
   useLayoutEffect(() => {
     if (!second && side.current?.contains(document.activeElement)) pill.current?.focus({ preventScroll: true })
   }, [second])
+  // And it goes along with what it is on: another that came first is the pill now, and that one the droplet.
+  const on = useRef<Shown>(shown)
+  useLayoutEffect(() => {
+    const [a, b] = on.current
+    on.current = [first, second]
+    const has = (el: HTMLElement | null) => !!el?.contains(document.activeElement)
+    if (first && first.id === b?.id && has(side.current)) pill.current?.focus({ preventScroll: true })
+    else if (second && second.id === a?.id && has(pill.current)) side.current?.querySelector('button')?.focus({ preventScroll: true })
+  }, [first, second])
+  // (Said here and not by `inert:`, which is also true behind a dialog.)
+  const aside = !!second && (!first || expanded === second.id)
   const slot = (activity: GlassActivity, here: GlassActivity | undefined) => ({
     ...glass,
     size,
@@ -291,7 +302,7 @@ function Island({ shown, there, arrives, expanded, busy, onExpand, onClosed, onG
   return (
     <div inert={!there} data-arrives={arrives ? '' : undefined} className={`flex max-w-full justify-center transition-opacity duration-150 data-arrives:starting:opacity-0 ${there ? 'pointer-events-auto' : 'opacity-0'}`}>
       {/* (While one is open the other steps aside: it would shine through the pane that lies over both. And a droplet whose pane is open stays one, with nothing beside it.) */}
-      <div inert={!!second && (!first || expanded === second.id)} className="min-w-0 transition-opacity duration-150 inert:opacity-0">
+      <div inert={aside} className={`min-w-0 transition-opacity duration-150 ${aside ? 'opacity-0' : ''}`}>
         {one && <Slot {...slot(one, first)} pill={pill} inside={inside} beside={!!second} arrives={arrives} />}
       </div>
       {stays && two && (
