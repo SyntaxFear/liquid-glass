@@ -49,9 +49,10 @@ function rewrite(text: string, start: number, end: number, change: (line: string
   return { from, to, insert, at: [start === end ? moved(start) : start === from ? from : moved(start), moved(end)] }
 }
 
-/** Tab: a step further to the right, or with lines marked all of them. */
+/** Tab: a step further to the right, or with a whole line or more of them marked, all of these. */
 export function indent(text: string, start: number, end: number, { indent: step }: GlassCodeKeyOptions): GlassCodeEdit | null {
-  if (!text.slice(start, end).includes('\n')) {
+  const whole = end > start && start === lineStart(text, start) && (end === text.length || text[end] === '\n')
+  if (!whole && !text.slice(start, end).includes('\n')) {
     // (Up to the next column that is a whole number of steps.)
     const column = start - lineStart(text, start)
     const insert = step === '\t' ? step : ' '.repeat(step.length - (column % step.length))

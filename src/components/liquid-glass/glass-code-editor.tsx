@@ -205,6 +205,7 @@ export function GlassCodeEditor({
   readOnly = false,
   onChange,
   onKeyDown,
+  onPointerDown,
   onSelect,
   onFocus,
   onBlur,
@@ -526,6 +527,11 @@ export function GlassCodeEditor({
                 write(oneBreak(event.currentTarget.value))
               }}
               onKeyDown={keys}
+              onPointerDown={(event) => {
+                onPointerDown?.(event)
+                // (Back in the text by hand: Tab writes again.)
+                leaves.current = false
+              }}
               onSelect={(event) => {
                 onSelect?.(event)
                 const { selectionStart: start, selectionEnd: end } = event.currentTarget

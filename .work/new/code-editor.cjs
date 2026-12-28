@@ -12,7 +12,7 @@ module.exports = async ({ open, ok, settle }) => {
     ok(`${name}: ${JSON.stringify(marked)}`, got === want, `${JSON.stringify(got)}, not ${JSON.stringify(want)}`)
   }
   run('indent', 'a|', 'a |'); run('indent', '|a', '  |a'); run('indent', 'ab|', 'ab  |'); run('indent', '|a', '\t|a', { indent: '\t' })
-  run('indent', 'a«b\nc»d', '  a«b\n  c»d'); run('indent', '«a\n\nb»', '«  a\n\n  b»'); run('indent', '«a\n»b', '«  a\n»b')
+  run('indent', 'a«b\nc»d', '  a«b\n  c»d'); run('indent', '«a\n\nb»', '«  a\n\n  b»'); run('indent', '«ab»\nc', '«  ab»\nc'); run('indent', 'a\n«  b»', 'a\n«    b»'); run('indent', '«a»b', '  |b'); run('indent', '«a\n»b', '«  a\n»b')
   run('outdent', '    a|', '  a|'); run('outdent', ' a|', 'a|'); run('outdent', 'a|', null); run('outdent', '\ta|', 'a|'); run('outdent', '«  a\n    b»', '«a\n  b»'); run('outdent', '  |  a', '|  a')
   run('enter', '  a|', '  a\n  |'); run('enter', 'a|', null); run('enter', 'if (a) {|}', 'if (a) {\n  |\n}'); run('enter', '  f(|', '  f(\n    |'); run('enter', '{| a }', '{\n  | a }'); run('enter', 'def a():|', 'def a():\n    |', { lang: 'python', indent: '    ' }); run('enter', '[| ]', '[\n  |\n ]')
   run('pair', 'f|', 'f(|)', '('); run('pair', 'f|a', null, '('); run('pair', 'f(|)', 'f()|', ')'); run('pair', 'f(|', null, ')'); run('pair', '|', '"|"', '"'); run('pair', "don|", null, "'"); run('pair', '"a|"', '"a"|', '"'); run('pair', '"a\\|"', null, '"'); run('pair', '«ab»', '(«ab»)', '('); run('pair', '""|', null, '"'); run('pair', '(|)', '((|))', '(')
@@ -49,6 +49,7 @@ module.exports = async ({ open, ok, settle }) => {
   await p.keyboard.press('Shift+Tab'); ok('and back', (await value(p)) === full)
   await p.keyboard.press('Control+Home'); await p.keyboard.press('Alt+ArrowDown'); ok('Alt and an arrow move the line', (await value(p)).split('\n')[1] === 'if (a) {'); await p.keyboard.press('Alt+Shift+ArrowUp'); ok('with Shift it is copied', (await value(p)).split('\n').filter((l) => l === 'if (a) {').length === 2)
   ok('the focus was never lost', await area(p).evaluate((e) => e === document.activeElement))
+  await p.keyboard.press('Escape'); await area(p).click(); await p.keyboard.press('Tab'); ok('Escape, and a press in the text: Tab writes again', await area(p).evaluate((e) => e === document.activeElement))
   await p.keyboard.press('Escape'); await p.keyboard.press('Shift+Tab'); ok('Escape, and Tab leaves', await area(p).evaluate((e) => e !== document.activeElement))
   await p.done()
 
