@@ -1,4 +1,6 @@
-# Gradient Picker, judge-6: 97. No A. Passed, once `check` is green (B1).
+# Gradient Picker, judge-6: 97. Passed. No A.
+Check looked at again at 3f644bea: CHECK PASS. What follows is of the commit before it.
+
 Commit ce667ddf. Parts 20, surface 20, sizes 15, colours 15, hover, focus and off 10, motion 15, demos, page and head of the file 2 of 5 (B1, B2, B3).
 
 Run: scenes, edges, shoot (both demos) and consistent pass. **`check` does not: 4 FAILED**, though the handoff says PASS. My own: open and with a drop held, on glass over red to orange in light, and in dark; 320×480 by finger, where the pane scrolls; right to left without WebGL; one colour past another with Shift and an arrow (the focus goes with it), one less, one more, an angle typed under zero, the next kind; ten ways to write a gradient. The shared commit only exports, and Color Picker's lines are otherwise the same.
