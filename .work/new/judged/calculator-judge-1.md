@@ -1,3 +1,27 @@
+# Calculator, judge-1, second time: 99, passes
+Commit 03c77a06. No A.
+
+| | of | points | |
+| --- | --- | --- | --- |
+| the kit's own parts | 20 | 20 |  |
+| surface and light | 20 | 20 |  |
+| sizes, spacing, corners, type | 15 | 14 | B1 |
+| greys, colours, contrast | 15 | 15 |  |
+| hover, press, focus (and what the keys do) | 10 | 10 |  |
+| opening, closing, moving | 15 | 15 |  |
+| the demos and the page | 5 | 5 |  |
+
+## B
+1. Of a sum at its 11 px the fade eats the first sign that is left (`÷ 7`): 32 px of fade is much for a line of 11 px. Leave it if the kit has no shorter one.
+
+## Tried again and right
+- Copied and pasted in `en`, `de`, `es`, `fr`, `de-CH`, `ar-EG`, `hi-IN`, `pt-BR`: `1234.5`, `0.125`, `1.234`, `1234567`, `1000`, `0.000000123`: the same number each time.
+- Pasted: `1.234,56 €`, `$1,234.56`, `-$5`, `1 234,5`, `12,34,567.8`, `1.5` and `1,5`, `1e21`, `3 kg`, Arabic digits: read as meant in all eight. `(5)`, `5%`, `1.2.3`, `12:30`: not taken, nothing changes.
+- Ten parts in `md` and `sm`: 11 px, the end in sight at the right edge, faded at the left, and it scrolls. The field demo no longer goes under 0.
+Run: `scenes`, `edges`, `shoot` ALL PASS, `check` PASS, `consistent` CONSISTENT, `hooks` PASS.
+Not seen: Safari, Firefox, a real phone, a screen reader.
+
+---
 # Calculator, judge-1, first time: 92
 Commit 4e19e70a. 2 A.
 
