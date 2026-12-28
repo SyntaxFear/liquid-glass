@@ -7,14 +7,16 @@
 //   </GlassConfetti>
 //   <GlassConfetti active={won} />                               // with nothing in it: from both lower corners of the window
 //
-//   onClick={(event) => throwConfetti(event.currentTarget)}      // the same from your own code; a promise says when it is over
+//   onClick={(event) => void throwConfetti(event.currentTarget)} // the same from your own code
 //
 // The pieces fly up, are caught by the air, turn and flutter down, and are gone: nothing goes round for ever.
 // They lie over everything, dialogs too, and no press lands on them. Use it for what is rare: a first sale, a goal
 // that was reached. It says nothing to a screen reader, so say in words what went well.
 //
-// Not glass, no engine and nothing to install with it: one plain canvas for the whole page, there only while something is in the air. Under
-// reduced motion a few pieces are simply there around it, and fade. COPY VERBATIM. MIT, see LICENSE.
+// `throwConfetti` gives back a promise that says when it is over. GlassButton waits for one, hence the `void`.
+//
+// Not glass, no engine and nothing to install with it: one plain canvas for the whole page, there only while something
+// is in the air. Under reduced motion a few pieces are simply there around it, and fade. COPY VERBATIM. MIT, see LICENSE.
 
 import { useCallback, useEffect, useRef, type HTMLAttributes, type ReactNode, type Ref } from 'react'
 
