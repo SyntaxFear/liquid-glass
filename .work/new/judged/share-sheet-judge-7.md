@@ -1,3 +1,15 @@
+# Share Sheet again at 15bbadeb, judge-7: 98, no A open. Passed.
+Parts 20 · surface and light 20 · sizes 15 · greys and contrast 14 · hover, press, focus 10 · motion 15 · demos and page 4.
+Ran again: CHECK PASS, CONSISTENT, edges, shoot and scenes ALL PASS, and my own scenes from the first time (print; busy and failed, light with glass, dark right to left with glass, 320 px with text at 200%), with the diff read.
+- A1 is gone: on paper there is the article alone, the sheet still open behind the print.
+- The address reads "/walks/harbour" from both sides; the rows stand 15, 15 and 15 px in with 24 px corners in 38; the ring leaves the name free; a failure stands under the name and no longer in its place.
+## B, no need to be judged again
+1. In the dark the initials can still be guessed through the spinner at 15%. It is nothing one would stop at.
+Not seen: Safari, Firefox, a real phone, a real screen reader, a device's own share sheet.
+
+---
+The first time:
+
 # Share Sheet at d6b82504, judge-7: 93, one A open
 Parts 20 · surface and light 20 · sizes 13 · greys and contrast 14 · hover, press, focus 9 · motion 15 · demos and page 2.
 Ran: CHECK PASS, CONSISTENT, edges, shoot and scenes ALL PASS (scenes once lost a click while three runs shared the machine; alone it passes), and scenes of my own (the open sheet light, dark, phone, beside Sheet's own; busy, failed, off; 320 px, right to left, text at 200%; Tab order; print). Lines in `glass-share-sheet.tsx`.

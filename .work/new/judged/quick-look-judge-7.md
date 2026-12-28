@@ -1,3 +1,17 @@
+# Quick Look again at 15bbadeb, judge-7: 98, no A open. Passed.
+Parts 20 · surface and light 20 · sizes, type 15 · greys and contrast 15 · hover, press, focus 10 · motion 15 · demos and page 3.
+Ran again: CHECK PASS, CONSISTENT, edges, shoot and scenes ALL PASS, and my own scenes from the first time, with the diff read.
+- A1 is gone: both refs hold their button. A2 is gone: the Arabic file begins at the right and its full stop stands at its end, on a page of either way; English at the left.
+- "2,5 MB" on a German page; "1 of 2" reads right in both ways; at 320 px, and at 200%, the buttons go under the name and stay in the pane; `b.txt` stays when its address comes and one is put before it.
+- Your two choices: the place first is better than what I asked for, and a text as its own block is right; its ring follows the corners.
+- New and good: a film that cannot be read offers its download.
+## B, no need to be judged again
+1. A file of a kind that has a view, with no `src` at all, now turns its spinner for ever; before, it said that there is no preview. The page says "until it is there, it waits", so whoever never has one must know what to do: add "`src: ''`, or a `content` of yours, where there will be none" to that row, if that is how it goes, or say it otherwise.
+Not seen: Safari, Firefox, a real phone, a real screen reader, a real PDF in a viewer.
+
+---
+The first time:
+
 # Quick Look at 8b558a96, judge-7: 92, two A open
 Parts 17 · surface and light 20 · sizes, type 12 · greys and contrast 15 · hover, press, focus 9 · motion 15 · demos and page 4.
 Ran: CHECK PASS, CONSISTENT, edges, shoot and scenes ALL PASS, and scenes of my own (every view open, light, dark, 320 px, right to left; text at 200%; refs; a file whose address comes late; three of one name; a parent that answers late; a page in German). Lines in `glass-quick-look.tsx`.
