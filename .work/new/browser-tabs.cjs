@@ -212,6 +212,26 @@ module.exports = async ({ open, ok, settle }) => {
     const t = await open('browser-tabs/Basic', quiet); ok('the cross answers 24 px', (await cross(t, 'notes').evaluate((b) => { const s = getComputedStyle(b, '::before'); return b.getBoundingClientRect().width - parseFloat(s.left) - parseFloat(s.right) })) >= 23.9)
     await t.setViewportSize({ width: 500, height: 500 }); await settle(t, 200); await t.keyboard.press('Tab'); await t.keyboard.press('End'); await settle(t, 1200); ok('a cut name is whole in the tooltip under the keys', (await t.getByRole('tooltip').allInnerTexts()).join().includes('Map of'), (await t.getByRole('tooltip').allInnerTexts()).join()); await t.done()
   }
+  const judged2 = async () => {
+    // Both judges, second time.
+    for (const dir of ['ltr', 'rtl']) {
+      const p = await open('browser-tabs/Half', { ...quiet, dir })
+      await p.evaluate(() => window.put([{ value: 'a', label: 'Mail', pinned: true }, { value: 'b', label: 'Kit', pinned: true, unsaved: true }, { value: 'c', label: 'Long one' }])); await settle(p, 300)
+      const off = await p.evaluate(() => [...document.querySelectorAll('[role=tab]')].slice(0, 2).map((t) => { const r = document.createRange(); r.selectNodeContents([...t.children].find((c) => c.textContent)); const l = r.getBoundingClientRect(), b = t.getBoundingClientRect(); return Math.abs(l.left + l.width / 2 - b.left - b.width / 2) }))
+      ok(`${dir}: the letter of a pinned one is in its middle`, off.length === 2 && off.every((v) => v < 1), off.join()); await p.done()
+      const q = await open('browser-tabs/Half', { ...quiet, dir })
+      await q.evaluate(() => window.put([{ value: 'a', label: 'Mail', pinned: true }, { value: 'c', label: 'Long one' }, { value: 'd', label: 'Last' }])); await settle(q, 300)
+      for (const [from, to] of [['Mail', 'Last'], ['Last', 'Mail']]) {
+        await q.getByRole('tab', { name: from }).click(); await settle(q, 900)
+        const b = await q.getByRole('tab', { name: to }).boundingBox(); await q.mouse.move(b.x + b.width / 2, b.y + 8)
+        const gap = q.evaluate(() => new Promise((done) => { const mark = () => document.querySelector('[role=tablist] [data-glass-highlight]'); const first = mark(), was = first.getBoundingClientRect(); const go = () => { const el = mark(); if (!el || el === first) return requestAnimationFrame(go); for (const a of el.getAnimations()) { a.pause(); a.currentTime = 0 } const is = el.getBoundingClientRect(); const n = getComputedStyle(el).pointerEvents === 'none' ? el.getAnimations().length : -1; for (const a of el.getAnimations()) a.finish(); done([is.left - was.left, is.right - was.right, n]) }; setTimeout(() => done([99, 99, 0]), 4000); go() }))
+        await settle(q, 100); await q.mouse.down(); await q.mouse.up(); await settle(q, 200)
+        const g = await gap
+        ok(`${dir}: from ${from} to ${to} the ground sets off where it was, and takes no press on its way`, g[2] > 0 && Math.abs(g[0]) < 1.5 && Math.abs(g[1]) < 1.5, `${g} ${await on(q)}`)
+      }
+      await q.done()
+    }
+  }
 
   await Promise.all([mouse(), widths()])
   await Promise.all([keys(), drag()])
@@ -220,4 +240,5 @@ module.exports = async ({ open, ok, settle }) => {
   // (By itself: beside others a page may get no frames, and what eases stands still.)
   await judged()
   await judged8()
+  await judged2()
 }

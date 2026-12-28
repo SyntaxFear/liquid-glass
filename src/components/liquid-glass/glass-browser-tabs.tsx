@@ -191,7 +191,8 @@ function useMark() {
     }
     const [was, is] = [last.current, place()]
     last.current = null
-    const far = was ? was.left - is.left : 0
+    // (Right to left it hangs by its right end.)
+    const far = was ? was.left - is.left + (getComputedStyle(row).direction === 'rtl' ? was.width - is.width : 0) : 0
     const slide = was && Math.abs(far) > 1 && !still() ? mark.animate([{ translate: `${far}px 0`, width: `${was.width}px` }, { translate: '0 0', width: '100%' }], was.late ? { duration: 150, easing: 'cubic-bezier(0.23,1,0.32,1)' } : { duration: 600, easing: glide(far) }) : null
     return () => {
       if (mark.isConnected) last.current = { ...place(), late: slide?.playState === 'running' }
@@ -491,7 +492,7 @@ function Face({ item, selected, mark, look, dot, labels, closes, tips, onChoose,
       <>
       {item.loading ? <GlassSpinner label="" size="xs" /> : item.icon ? <span className="grid shrink-0 place-items-center">{item.icon}</span> : null}
       {(!item.pinned || (!item.icon && !item.loading)) && (
-        <span ref={name} dir="auto" className="min-w-0 flex-1 truncate ltr:text-left rtl:text-right">
+        <span ref={name} dir="auto" className={item.pinned ? 'whitespace-nowrap' : 'min-w-0 flex-1 truncate ltr:text-left rtl:text-right'}>
           {item.pinned ? [...item.label][0] : item.label}
         </span>
       )}
@@ -503,7 +504,7 @@ function Face({ item, selected, mark, look, dot, labels, closes, tips, onChoose,
   }
   return (
     <div className={`relative ${look.split(' ')[0]} rounded-full transition-[background-color] duration-150 ${selected ? '' : 'hover:bg-current/10'}`}>
-      {selected && <span ref={mark} aria-hidden data-glass-highlight="" className={`absolute inset-y-0 start-0 w-full rounded-full bg-current/10 in-data-lifted:opacity-0 ${FRAMED}`} />}
+      {selected && <span ref={mark} aria-hidden data-glass-highlight="" className={`pointer-events-none absolute inset-y-0 start-0 w-full rounded-full bg-current/10 in-data-lifted:opacity-0 ${FRAMED}`} />}
       <TooltipTrigger
         controller={tips}
         payload={cut || item.pinned ? item.label : ''}
