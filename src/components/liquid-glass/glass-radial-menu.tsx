@@ -319,6 +319,21 @@ export function GlassRadialMenu({
     return () => removeEventListener('resize', look)
   }, [open])
 
+  // Scrolled along with the page they stay out, until their button has gone out of sight.
+  const shut = useRef(() => {})
+  shut.current = () => setOpen(false)
+  useEffect(() => {
+    const el = root.current
+    if (!open || !el) return
+    let seen = false
+    const sight = new IntersectionObserver(([{ isIntersecting }]) => {
+      if (seen && !isIntersecting) shut.current()
+      seen ||= isIntersecting
+    })
+    sight.observe(el)
+    return () => sight.disconnect()
+  }, [open])
+
   // A press anywhere else takes them back in, and does there what it does.
   useEffect(() => {
     if (!open) return

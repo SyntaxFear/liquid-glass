@@ -80,8 +80,15 @@ module.exports = async ({ open, ok, settle }) => {
     for (const theme of ['dark', 'light']) { const p = await open('radial-menu/Bright', { ...quiet, theme }); for (const name of ['Insert', 'Tinted']) { await p.getByRole('button', { name }).click(); await settle(p, 500); const r = await reads(p, name); ok(`no WebGL2, ${theme}, ${name}: the icons read over what is bright`, r >= 4, r); await p.keyboard.press('Escape'); await settle(p, 500) } await p.done() }
     const g = await open('radial-menu/Bright', { theme: 'dark' }); await settle(g, 600); ok('and glass has no ground of its own', (await button(g).evaluate((b) => getComputedStyle(b).backgroundColor)) === 'rgba(0, 0, 0, 0)', await button(g).evaluate((b) => getComputedStyle(b).backgroundColor)); await g.done()
   }
+  // Judge 8: scrolled away while they are out.
+  const scrolled = async () => {
+    const to = async (p, y) => { await p.evaluate((y) => window.scrollTo(0, y), y); await settle(p, 400) }
+    const p = await open('radial-menu/Scrolled', quiet); await button(p).click(); await settle(p, 500); await to(p, 60); ok('scrolled a little: they stay out', (await items(p).count()) === 5); await to(p, 700); ok('the button is out of sight: they are shut, told once', (await gone(p)) && (await said(p)) === 'open,shut', await said(p)); await p.done()
+    const b = await open('radial-menu/Below', quiet); await to(b, 100); ok('open from the start, further down: it waits there', (await items(b).count()) === 5); await to(b, 900); ok('and is still open when one comes to it', (await items(b).count()) === 5 && (await said(b)) === '', await said(b)); await b.done()
+  }
 
   await Promise.all([basic(), keys(), pull()])
+  await Promise.all([scrolled()])
   await Promise.all([bright()])
   await Promise.all([room(), yours()])
   // (By itself: beside others a page may get no frames.)
