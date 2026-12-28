@@ -1060,6 +1060,7 @@ export function GlassMap({
       clearTimeout(answer.current)
       map.destroy()
       live.current = null
+      begun.current = false
     }
   }, [])
 
