@@ -123,6 +123,7 @@ export { GlassThemeScript, GlassThemeSwitcher, type GlassTheme, type GlassThemeS
 export { GlassStoryViewer, type GlassStory, type GlassStoryPerson, type GlassStoryViewerLabels, type GlassStoryViewerProps } from './glass-story-viewer'
 export { GlassGanttChart, type GlassGanttChartProps, type GlassGanttLabels, type GlassGanttTask } from './glass-gantt-chart'
 export { GlassDrawingCanvas, drawingToPng, drawingToSvg, type GlassDrawing, type GlassDrawingBrush, type GlassDrawingCanvasLabels, type GlassDrawingCanvasProps, type GlassDrawingColor, type GlassDrawingExport, type GlassDrawingStroke, type GlassDrawingTool } from './glass-drawing-canvas'
+export { GlassCodeEditor, type GlassCodeEditorLabels, type GlassCodeEditorProps, type GlassCodeProblem } from './glass-code-editor'
 // GlassCounter is a number whose digits roll to their new value on drums (the value beside a RangeSlider's label); not glass.
 export { GlassCounter, REEL, type GlassCounterProps } from './glass-counter'
 // Which glass everything is made of: the kit's own `liquid`, the milky `frosted` or `hybrid`, per component or for all inside a provider.

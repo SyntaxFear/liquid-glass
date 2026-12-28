@@ -46,6 +46,7 @@ const ALSO: Record<string, string> = {
   input: 'text field|textfield|email field|text box|textbox',
   'input-group': 'input with button|prefix|suffix|addon|input with icon',
   textarea: 'multiline|message field|comment box|autosize|auto-grow',
+  'code-editor': 'editor|syntax highlighting|json editor|sql editor|code input|code field|source|ide|monospace input',
   'number-input': 'quantity|spinbutton|increment|counter input|plus minus|guests',
   'password-input': 'show password|password strength|new password',
   'phone-input': 'telephone|country code|mobile number',

@@ -57,6 +57,7 @@ const TASKS: Record<string, string> = {
   input: 'Add an email field to my newsletter section that can be cleared and says when the address is not valid.',
   'input-group': 'Show the API key in a field with buttons in it to copy it and to make a new one.',
   textarea: 'Add a message field to my contact form that starts at three lines and grows as people write.',
+  'code-editor': 'Let people change their theme as JSON in the settings, with a preview, and show which line is wrong.',
   'number-input': 'Add a guests field to my booking form, from 1 to 8, with minus and plus.',
   'password-input': 'Add a new-password field to my sign-up form that can be shown, with a strength meter and my rules.',
   'phone-input': 'Add a phone number field that starts at the visitor\'s country and gives me the number in international form.',

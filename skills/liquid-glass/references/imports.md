@@ -210,3 +210,4 @@ Each row: the component, its file under `@/components/liquid-glass/`, and its pa
 | `GlassStoryViewer` | `glass-story-viewer` | `people`, `onSeen`, `open`, `person`, `actions`, `duration`, `row` |
 | `GlassGanttChart` | `glass-gantt-chart` | `tasks` (`value`, `label`, `start`, `end`, `progress`, `after`, `milestone`), `onTasksChange`, `now` |
 | `GlassDrawingCanvas` | `glass-drawing-canvas` | `value` / `defaultValue` / `onValueChange`, `brush`, `colors`, `children`, `toolbar`; `drawingToPng`, `drawingToSvg` |
+| `GlassCodeEditor` | `glass-code-editor` | `value` / `defaultValue` / `onValueChange`, `lang`, `highlight`, `problems`, `title`, `wrap`, `indent`, `rows` / `maxRows` |
