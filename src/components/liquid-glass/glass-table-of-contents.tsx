@@ -30,7 +30,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 
 import { clamp } from './engine'
 import { GlassSwap } from './glass-layer'
-import { FOCUS_INSIDE, Glyph, INK, inPlace, LINE, lowerThanContent, noWider, ownWidth, QUIET, TONE } from './glass-parts'
+import { FOCUS_INSIDE, Glyph, INK, inPlace, LINE, lowerThanContent, noWider, ownWidth, QUIET, STAYS, TONE, useStays } from './glass-parts'
 import { GlassPopover, GlassPopoverContent, GlassPopoverTrigger } from './glass-popover'
 import { GlassScrollArea } from './glass-scroll-area'
 import type { GlassSurface } from './glass-surface'
@@ -385,6 +385,7 @@ export function GlassTableOfContents({
   const found = useHeadings(given, from, levels)
   const items = found ?? NONE
   const { reading, go } = useReading(root, items, from, { hash, progress })
+  useStays(root, items.length > 0)
   const [open, setOpen] = useState(false)
   if (open && !items.length) setOpen(false)
   /** The heading a press in the pill's list goes to: the focus is for it, not for the pill. */
@@ -394,8 +395,9 @@ export function GlassTableOfContents({
   const placed = /(^|\s)!?(fixed|absolute|relative|static)(\s|$)/.test(className) ? '' : `sticky ${has('top') || has('bottom') ? '' : variant === 'pill' ? 'top-[max(0.75rem,env(safe-area-inset-top))]' : 'top-6'}`
   const look =
     variant === 'pill'
-      ? `mx-auto ${noWider(className)} ${['m', 'mt', 'mb', 'my'].some(has) ? '' : 'my-3'} ${placed} ${has('z') ? '' : 'z-30'} ${ownWidth(className) ? '' : 'w-64'} ${className}`
-      : `not-prose flex ${inPlace(className)} min-w-0 flex-col gap-2 self-start ${placed} ${className}`
+      ? `mx-auto ${STAYS} ${noWider(className)} ${['m', 'mt', 'mb', 'my'].some(has) ? '' : 'my-3'} ${placed} ${has('z') ? '' : 'z-30'} ${ownWidth(className) ? '' : 'w-64'} ${className}`
+      : // (A list that scrolls by itself may be lower than the room the page keeps free: there it has to do without.)
+        `not-prose flex ${lowerThanContent(className) ? '' : STAYS} ${inPlace(className)} min-w-0 flex-col gap-2 self-start ${placed} ${className}`
   // (Until they are found its place is kept, or the text would move as it comes.)
   if (!items.length)
     return found ? null : (

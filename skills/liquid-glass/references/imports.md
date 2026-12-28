@@ -123,3 +123,49 @@ Each row: the component, its file under `@/components/liquid-glass/`, and its pa
 | `GlassPromptInput` | `glass-prompt-input` | `onSend({ text, files, mentions })` (a Promise keeps it busy; if it fails the text comes back), `running` / `onStop`, `accept` (without it no files), `maxFiles`, `maxSize`, `upload(file, { signal, onProgress })`, `commands`, `mentions` (options or a function), `voice` (`true`, or a function from a recording to words), `suggestions`, `storageKey`, `value` / `defaultValue` / `onValueChange` / `controller`, `labels`; in it `GlassPromptTool` (`icon`, `pressed`) and `GlassPromptModel` (`models`, `value`); alone `GlassPromptSuggestions` (`onSelect`) |
 | `GlassQuestionnaire` | `glass-questionnaire` | `questions` (`id`, `title`, `description`, `required`, `type`: `single` with `options` and `other`, `multiple`, `text`, `scale` with `min`, `max`, `minLabel`, `maxLabel`), `onComplete(answers)` (a Promise keeps it busy), `defaultAnswers`, `onAnswersChange`, `autoAdvance`, `summary`, `disabled`, `labels` |
 | `GlassTrace` | `glass-trace` | `steps` (`id`, `title`, `kind`: `think`, `search`, `read`, `tool`, or `icon`, `status`: `running`, `done`, `failed`, `duration` in ms, `detail`, `sources`), `running`, `duration`, `open` / `defaultOpen` / `onOpenChange`, `labels`; around an answer `GlassCitations` (`sources`: `title`, `url`, `site`, `icon`, `excerpt`) with `GlassCitation` (`n`, from 1) in the text and `GlassTraceSources` (`sources`, `max`) under it |
+| `GlassDock` | `glass-dock` | `size`, `magnify`; `GlassDockItem` (`label`, `icon`, `color`, `badge`, `running`, `onSelect`, `asChild`), `GlassDockSeparator` |
+| `GlassDynamicIsland` | `glass-dynamic-island` | `activities` (`id`, `label`, `leading`, `trailing`, `minimal`, `content`), `expanded`, `onExpandedChange`, `size` |
+| `GlassControlCenter` | `glass-control-center` | `variant`; `GlassControlToggle` (`label`, `icon`, `description`, `tone`, `pressed`), `GlassControlSlider` (`value`, `orientation`, `min`, `max`), `GlassControlButton`, `GlassControlGroup`, `GlassControlTile`; `columns` and `rows` on each |
+| `GlassNotificationCenter` | `glass-notification-center` | `items`, `defaultItems`, `onItemsChange`, `variant`, `maxVisible`, `labels`; `GlassNotificationBell` (`size`, `readOnClose`), `useToastNotifications(options)` |
+| `GlassWheelPicker`, `GlassWheel` | `glass-wheel-picker` | `options`, `value` / `defaultValue` / `onValueChange`, `loop`, `unit`, `name`; several `GlassWheel`s as children |
+| `GlassUserMenu`, `GlassUserMenuAccounts` | `glass-user-menu` | `user`, `details`, `size`, `variant`, `trigger`, `head`; `accounts` with `value` / `onValueChange`; the items are GlassMenu's |
+| `GlassGauge` | `glass-gauge` | `value`, `min`, `max`, `zones`, `target`, `size`, `label`, `format`, `showRange` |
+| `GlassHeatmap`, `GlassHeatmapDays` | `glass-heatmap` | `rows`, `columns`, `data`, `tone`, `middle`, `steps`, `min`, `max`, `format`; days: `data`, `from`, `to`, `missing` |
+| `GlassCardInput` | `glass-card-input` | `value` / `defaultValue` / `onValueChange(value, { brand, complete })`, `brands`, `labels`, `required` |
+| `GlassCardStack` | `glass-card-stack` | `value`, `defaultValue`, `onValueChange`, `loop`, `variant`, `controls`, `cardClassName` |
+| `GlassBackToTop` | `glass-back-to-top` | `after`, `showProgress`, `extended`, `label`, `position`, `size`, `className` (its place), `buttonClassName` |
+| `GlassCandlestickChart` | `glass-candlestick-chart` | `data` (`open`, `high`, `low`, `close`), `x`, `format`, `upTone`, `downTone`, `min`, `max`, `children`, `active` |
+| `GlassCountryPicker`, `useCountryOptions` | `glass-country-picker` | `value` / `defaultValue` / `onValueChange` (ISO codes), `countries`, `suggested`, `locale`, and all of `GlassCombobox`'s field props |
+| `GlassDownloadButton` | `glass-download-button` | `href` or `onDownload` (`signal`, `progress`), `filename`, `onDownloaded`, `onDownloadError`, `label`, `pendingLabel`, `successLabel`, `errorLabel`, `resetAfter`, `iconOnly`, `variant`, `size` |
+| `GlassDurationPicker` | `glass-duration-picker` | `value` / `defaultValue` / `onValueChange` (ms or `null`), `units`, `step`, `min`, `max`, `name` |
+| `GlassFlipCard` | `glass-flip-card` | `front`, `back`, `flipped`, `defaultFlipped`, `onFlippedChange`, `pressable`, `controls`, `variant` |
+| `GlassFontPicker`, `SYSTEM_FONTS` | `glass-font-picker` | `fonts`, `loadFont`, `value` / `defaultValue` / `onValueChange` (families), `suggested`, and all of `GlassCombobox`'s field props |
+| `GlassFooter`, `GlassFooterBrand`, `GlassFooterLinks`, `GlassFooterGroup`, `GlassFooterLink`, `GlassFooterEnd`, `GlassFooterActions` | `glass-footer` | `variant`; `title`, `defaultOpen`; `current`, `asChild`; `description` |
+| `GlassFunnelChart` | `glass-funnel-chart` | `data`, `tone`, `height`, `shares`, `ofFirstLabel`, `ofPreviousLabel`, `valueLabel`, `format`, `active` |
+| `GlassHoldButton` | `glass-hold-button` | `onConfirm` (a promise keeps it waiting), `duration`, `pendingLabel`, `successLabel`, `errorLabel`, `resetAfter`, `tone`, `icon`, `iconOnly`, `variant`, `size` |
+| `GlassIconPicker`, `GlassIconPanel` | `glass-icon-picker` | `icons` (required), `value` / `defaultValue` / `onValueChange` (names), `suggested`, `groupIcons`, `clearable`, `name`, `size`, `asChild` |
+| `GlassLanguageSwitcher` | `glass-language-switcher` | `languages` (required), `value` / `defaultValue` / `onValueChange` (tags), `display`, `variant`, `size`, `side`, `align` |
+| `GlassLikeButton` | `glass-like-button` | `count`, `pressed` / `defaultPressed` / `onPressedChange` (a failed promise takes it back), `label`, `showLabel`, `countLabel`, `icon`, `tone`, `variant`, `size` |
+| `GlassMaskedInput`, `maskText` | `glass-masked-input` | `mask`, `tokens`, `uppercase`, `literals`, `value` / `defaultValue` / `onValueChange(value, { text, complete })` |
+| `GlassMonthPicker` | `glass-month-picker` | `value` (`"2026-10"`) / `defaultValue` / `onValueChange`, `min`, `max`, `required`, `name` |
+| `GlassNumberKeypad` | `glass-number-keypad` | `value` / `defaultValue` / `onValueChange`, `type`, `maxLength`, `places`, `onComplete`, `letters`, `corner`, `size` |
+| `GlassPageHeader`, `GlassPageHeaderBack` | `glass-page-header` | `title`, `description`, `back`, `actions`, `level`, `sticky`, `surface`; `asChild` |
+| `GlassRadarChart` | `glass-radar-chart` | `data`, `x`, `series`, `min`, `max`, `height`, `format`, `legend`, `active` |
+| `GlassResultPage`, `GlassResultPageAction` | `glass-result-page` | `kind` (`done`, `pending`, `warning`, `error`), `title`, `details`, `actions`, `size` (`md` on glass), `autoFocus`; `variant`, `asChild` |
+| `GlassScatterPlot` | `glass-scatter-plot` | `data`, `x`, `y`, `size`, `label`, `group`, `groups`, `xLabel`, `yLabel`, `format`, `xFormat`, `children`, `active` |
+| `GlassScrollProgress` | `glass-scroll-progress` | `from`, `color`, `className` (`absolute` for the top of a box, `top-14` under a bar) |
+| `GlassSignInButtons`, `GlassSignInButton` | `glass-sign-in-buttons` | `onSignIn` (return the promise), `last`, `layout`, `variant` (`glass` on the page), `pending`, `error`, `errorLabel`; `value`, `icon`, `asChild` |
+| `GlassStopwatch` | `glass-stopwatch` | `running` / `onRunningChange(running, ms)`, `laps` / `onLapsChange`, `precision`, `lappable`, `variant` |
+| `GlassTiltCard`, `GlassTiltLayer` | `glass-tilt-card` | `tilt`, `variant`; `depth` |
+| `GlassTimeZonePicker`, `useTimeZoneOptions` | `glass-time-zone-picker` | `value` / `defaultValue` (`local`) / `onValueChange` (IANA names), `date`, `zones`, `suggested`, and all of `GlassCombobox`'s field props |
+| `GlassTreemap` | `glass-treemap` | `data` (`label`, `value`, `children`, `tone`), `tone`, `height`, `format`, `ofAllLabel`, `ofGroupLabel`, `active` |
+| `GlassVirtualKeyboard` | `glass-virtual-keyboard` | `target`, `layout`, `extra`, `listen`, `size`, `labels` |
+| `GlassWorldClock` | `glass-world-clock` | `cities` (`{ timeZone, name? }`), `at`, `home`, `seconds`, `hour12`, `onRemove`, `variant` |
+| `GlassBookingSlots` | `glass-booking-slots` | `slots` (`"2026-10-16T09:00"` or `{ value, label, disabled }`), `value` / `defaultValue` / `onValueChange`, `loading`, `onMonthChange`, `name` |
+| `GlassCalculator` | `glass-calculator` | `value` / `defaultValue` / `onValueChange`, `onResult`, `size`, `locale`, `labels` |
+| `GlassFollowButton` | `glass-follow-button` | `pressed` / `defaultPressed` / `onPressedChange` (a failed promise takes it back), `label`, `pressedLabel`, `undoLabel`, `aria-label`, `icon`, `iconOnly`, `tone`, `variant`, `size` |
+| `GlassOnboardingChecklist` | `glass-onboarding-checklist` | `steps`, `title`, `doneTitle`, `value`, `onValueChange`, `readOnly`, `open`, `onOpenChange`, `onDismiss`, `variant` (`plain`, `glass`, `bare`) |
+| `GlassShortcutRecorder` | `glass-shortcut-recorder` | `value` / `defaultValue` / `onValueChange` (`mod+k`), `refuse`, `bare`, `size` |
+| `GlassSpotlightCard`, `GlassSpotlightGroup` | `glass-spotlight-card` | `variant`, `reach` |
+| `GlassBentoGrid`, `GlassBentoTile` | `glass-bento-grid` | `columns`, `rowHeight`, `variant`; `across`, `down`, `title`, `description`, `media` |
+| `GlassMasonryGrid` | `glass-masonry-grid` | `columns`, `columnWidth` |

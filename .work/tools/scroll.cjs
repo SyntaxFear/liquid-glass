@@ -9,9 +9,11 @@ const KEEPS = {
   // (They are drawn: a crop, a wheel of days or of hours, a window by whatever part of it, a signature.)
   'glass-image-cropper-basic': /^slider/,
   'glass-date-reel-basic': /^spinbutton/,
-  'glass-wheel-picker-basic': /^listbox/,
+  'glass-wheel-picker-basic': /^(listbox|option)/, 'glass-duration-picker-basic': /^(listbox|option)/,
   'glass-floating-window-basic': /./,
   'glass-signature-pad-basic': /^img/,
+  // (Dragged on: a pad, a stick, sliders that stand up, a button one pulls a ring out of.)
+  'glass-xy-pad-basic': /^CANVAS/, 'glass-joystick-basic': /^(slider|CANVAS)/, 'glass-equalizer-basic': /^CANVAS/, 'glass-radial-menu-basic': /^BUTTON "Add/,
   'glass-carousel-vertical': /./,
 }
 const run = cp.execSync

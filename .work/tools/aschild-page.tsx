@@ -12,10 +12,14 @@ import { GlassButtonGroup, GlassButtonGroupItem } from '@/components/liquid-glas
 import { GlassChip, GlassChipGroup } from '@/components/liquid-glass/glass-chip'
 import { GlassCollapsible, GlassCollapsibleContent, GlassCollapsibleTrigger } from '@/components/liquid-glass/glass-collapsible'
 import { GlassContextMenu, GlassContextMenuContent, GlassContextMenuTrigger } from '@/components/liquid-glass/glass-context-menu'
+import { GlassControlButton, GlassControlCenter } from '@/components/liquid-glass/glass-control-center'
 import { GlassDialog, GlassDialogContent, GlassDialogTitle, GlassDialogTrigger } from '@/components/liquid-glass/glass-dialog'
+import { GlassDock, GlassDockItem } from '@/components/liquid-glass/glass-dock'
 import { GlassDropdownMenu, GlassDropdownMenuContent, GlassDropdownMenuItem, GlassDropdownMenuTrigger } from '@/components/liquid-glass/glass-dropdown-menu'
 import { GlassEmojiPicker } from '@/components/liquid-glass/glass-emoji-picker'
+import { GlassFooter, GlassFooterBrand, GlassFooterGroup, GlassFooterLink, GlassFooterLinks } from '@/components/liquid-glass/glass-footer'
 import { GlassHoverCard, GlassHoverCardContent, GlassHoverCardTrigger } from '@/components/liquid-glass/glass-hover-card'
+import { GlassIconPicker } from '@/components/liquid-glass/glass-icon-picker'
 import { GlassInputGroup, GlassInputGroupButton, GlassInputGroupInput } from '@/components/liquid-glass/glass-input-group'
 import { GlassItem, GlassItemGroup } from '@/components/liquid-glass/glass-item'
 import { GlassMenu, GlassMenuContent, GlassMenuItem, GlassMenuTrigger } from '@/components/liquid-glass/glass-menu'
@@ -23,9 +27,11 @@ import { GlassMessageAction } from '@/components/liquid-glass/glass-message'
 import { GlassNavbar, GlassNavbarAction, GlassNavbarActions, GlassNavbarBrand, GlassNavbarLink, GlassNavbarLinks } from '@/components/liquid-glass/glass-navbar'
 import { GlassNavigationMenu, GlassNavigationMenuItem, GlassNavigationMenuLink } from '@/components/liquid-glass/glass-navigation-menu'
 import { GlassNumberTicker } from '@/components/liquid-glass/glass-number-ticker'
+import { GlassPageHeader, GlassPageHeaderBack } from '@/components/liquid-glass/glass-page-header'
 import { GlassPopconfirm } from '@/components/liquid-glass/glass-popconfirm'
 import { GlassSheet, GlassSheetContent, GlassSheetTitle, GlassSheetTrigger } from '@/components/liquid-glass/glass-sheet'
 import { GlassSidebar, GlassSidebarContent, GlassSidebarMenu, GlassSidebarMenuButton, GlassSidebarMenuItem, GlassSidebarProvider, GlassSidebarTrigger } from '@/components/liquid-glass/glass-sidebar'
+import { GlassSignInButton, GlassSignInButtons } from '@/components/liquid-glass/glass-sign-in-buttons'
 import { GlassSoftButton } from '@/components/liquid-glass/glass-soft-button'
 import { GlassStat, GlassStatGroup } from '@/components/liquid-glass/glass-stat'
 import { GlassStepper, GlassStepperPanel } from '@/components/liquid-glass/glass-stepper'
@@ -160,6 +166,24 @@ export default function Page() {
       </Case>
       <Case name="stepper" mine={1}>
         <GlassStepper aria-label="Trip" steps={[{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }]} defaultValue="a"><GlassStepperPanel value="a"><p className="mine">First</p></GlassStepperPanel><GlassStepperPanel value="b"><p>Second</p></GlassStepperPanel></GlassStepper>
+      </Case>
+      <Case name="dock" mine={2}>
+        <GlassDock aria-label="Apps"><GlassDockItem label="Trips" icon={<b>T</b>} asChild><a href="/x" className="mine" /></GlassDockItem><GlassDockItem label="Maps" icon={<b>M</b>} asChild><Link href="/x" className="mine" /></GlassDockItem></GlassDock>
+      </Case>
+      <Case name="control-center" mine={2}>
+        <GlassControlCenter aria-label="Controls"><GlassControlButton label="Trips" icon={<b>T</b>} asChild><a href="/x" className="mine" /></GlassControlButton><GlassControlButton label="Maps" icon={<b>M</b>} asChild><Link href="/x" className="mine" /></GlassControlButton></GlassControlCenter>
+      </Case>
+      <Case name="footer" mine={3}>
+        <GlassFooter><GlassFooterBrand asChild><Link href="/x" className="mine">Tide</Link></GlassFooterBrand><GlassFooterLinks><GlassFooterGroup title="Kit"><GlassFooterLink asChild><Link href="/x" className="mine">A</Link></GlassFooterLink><GlassFooterLink asChild><a href="/x" className="mine">B</a></GlassFooterLink></GlassFooterGroup></GlassFooterLinks></GlassFooter>
+      </Case>
+      <Case name="icon-picker" mine={1}>
+        <GlassIconPicker asChild aria-label="Choose an icon" icons={[{ name: 'star', icon: <b>S</b> }]}><button type="button" className="mine">Icon</button></GlassIconPicker>
+      </Case>
+      <Case name="page-header" mine={1}>
+        <GlassPageHeader title="Svaneti" back={<GlassPageHeaderBack asChild><Link href="/x" className="mine">Trips</Link></GlassPageHeaderBack>} />
+      </Case>
+      <Case name="sign-in-buttons" mine={2}>
+        <GlassSignInButtons><GlassSignInButton value="a" icon={<b>A</b>} asChild><Link href="/x" className="mine">Work</Link></GlassSignInButton><GlassSignInButton value="b" icon={<b>B</b>} asChild><a href="/x" className="mine">Home</a></GlassSignInButton></GlassSignInButtons>
       </Case>
     </main>
   )

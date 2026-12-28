@@ -41,8 +41,8 @@ export function closure(entries: string[]) {
 
 // ── What a page shows ──
 
-/** A hook, a function of the example's own or a File, which it may hand to a component: Next.js takes none of them in a file of the server's. */
-const CLIENT = /\bnew File\(|\buse[A-Z]\w*[(<]|[=:]\s*\{?(?:async )?(?:\w+|\((?:[^()]|\([^()]*\))*\)) =>|^\s*(?:async )?function (?!Demo\b)[a-z]\w*\(/m
+/** A hook, a function of the example's own, a File or a regular expression, which it may hand to a component: Next.js takes none of them in a file of the server's. */
+const CLIENT = /\bnew File\(|[=:]\s*\{?\/(?![/*])\S.*\/[a-z]*\s*[,;})]|\buse[A-Z]\w*[(<]|[=:]\s*\{?(?:async )?(?:\w+|\((?:[^()]|\([^()]*\))*\)) =>|^\s*(?:async )?function (?!Demo\b)[a-z]\w*\(/m
 /** What a file of the kit exports besides components (`TONE`, `parseColor`): from a file with `"use client"` the server gets a mere reference. */
 const VALUE = /^(?![A-Z][A-Za-z0-9]*[a-z])/
 const takesValues = (source: string) => [...source.matchAll(/^import \{([^}]*)\} from '@\//gm)].some((m) => m[1].split(',').map((n) => n.trim()).some((n) => n && !n.startsWith('type ') && VALUE.test(n)))

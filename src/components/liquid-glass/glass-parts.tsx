@@ -480,6 +480,22 @@ export const PICKED_RED = `bg-[#df2530] text-white ${FRAMED}`
 /** And the green. */
 export const PICKED_GREEN = `bg-[#168529] text-white ${FRAMED}`
 
+/**
+ * The colour of an icon that is full (a star of GlassRating, the heart of GlassLikeButton), and of the line round it: darker than the fill on a light page, where yellow on
+ * its own is 1.5:1 (the line is 3.9:1 or more), and the fill's own on a dark one.
+ */
+export const FULL: Record<GlassTone | 'yellow', string> = {
+  yellow: 'text-[#a36a00] dark:text-[#ffd60a] [[data-glass-tone=light]_&]:text-[#a36a00] [[data-glass-tone=dark]_&]:text-[#ffd60a] [&_svg_*]:fill-[#ffcc00] dark:[&_svg_*]:fill-[#ffd60a]',
+  orange: 'text-[#b34d00] dark:text-[#ff9230] [[data-glass-tone=light]_&]:text-[#b34d00] [[data-glass-tone=dark]_&]:text-[#ff9230] [&_svg_*]:fill-[#ff8d28] dark:[&_svg_*]:fill-[#ff9230]',
+  red: 'text-[#c4161c] dark:text-[#ff4245] [[data-glass-tone=light]_&]:text-[#c4161c] [[data-glass-tone=dark]_&]:text-[#ff4245] [&_svg_*]:fill-[#ff383c] dark:[&_svg_*]:fill-[#ff4245]',
+  green: 'text-[#1d7a35] dark:text-[#30d158] [[data-glass-tone=light]_&]:text-[#1d7a35] [[data-glass-tone=dark]_&]:text-[#30d158] [&_svg_*]:fill-[#34c759] dark:[&_svg_*]:fill-[#30d158]',
+  blue: 'text-[#0062c4] dark:text-[#0091ff] [[data-glass-tone=light]_&]:text-[#0062c4] [[data-glass-tone=dark]_&]:text-[#0091ff] [&_svg_*]:fill-[#0088ff] dark:[&_svg_*]:fill-[#0091ff]',
+  neutral: `${INK} [&_svg_*]:fill-current`,
+}
+
+/** An icon that has just been filled by a press grows by this much in the time of a press and comes back on the spring. */
+export const SWELL = { by: 1.25, up: 150, ms: 750 }
+
 // ── Glyphs ──────────────────────────────────────────────────────────────────
 
 const GLYPHS = {
@@ -504,6 +520,9 @@ const GLYPHS = {
   download: 'M12 4v11m-5-5 5 5 5-5M5 19.5h14',
   upload: 'M12 16V5m-5 5 5-5 5 5M5 19.5h14',
   file: 'M13.5 3.5H7.5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-10zM13.5 3.5v5h5',
+  backspace: 'M9.2 5.5H18a2.5 2.5 0 0 1 2.5 2.5v8a2.5 2.5 0 0 1-2.5 2.5H9.2a2.5 2.5 0 0 1-1.9-.9L2.9 12.6a1 1 0 0 1 0-1.2l4.4-5a2.5 2.5 0 0 1 1.9-.9M11 9.5l5 5M16 9.5l-5 5',
+  shift: 'M12 4.5 4.5 12h4v6.5h7V12h4z',
+  'caps-lock': 'M12 3 4.5 10.5h4V16h7v-5.5h4zM8.5 20h7',
   retry: 'M19.5 12a7.5 7.5 0 1 1-2.3-5.4M17.5 3v4h-4',
   undo: 'M8.5 5 4.5 9l4 4M4.5 9H14a5 5 0 0 1 0 10h-3.5',
   rotate: 'M20 12a8 8 0 1 1-2.6-5.9L20 8.5M20 4v4.5h-4.5',
@@ -907,6 +926,46 @@ export function goesWith(el: Element, box: Element) {
     if (position === 'absolute') loose = true
   }
   return loose && !held
+}
+
+/**
+ * For a bar that stays while the page goes by, on what holds its controls. A page keeps room free at its ends for
+ * what is jumped to (`scroll-pt-20`), and to a browser a button that is stuck in that room is one that is out of
+ * sight: at each focus in the bar Chromium moves the page by half a window. So what is in the bar takes that room
+ * back, exactly as much as the page keeps (`useStays` measures it), and one that has gone by is still gone back to.
+ * (What opens out of the bar lies in it, and is no part of it.)
+ */
+export const STAYS = '**:[scroll-margin-block:calc(-1*var(--glass-stays-top,0px))_calc(-1*var(--glass-stays-bottom,0px))] [&_:is([popover],dialog)]:[--glass-stays-top:0px] [&_:is([popover],dialog)]:[--glass-stays-bottom:0px]'
+/** With it, on a box in the bar that scrolls by itself: there what STAYS takes away is given back. */
+export const STAYS_IN = '[scroll-padding-block:var(--glass-stays-top,0px)_var(--glass-stays-bottom,0px)]'
+/** How much room the page, or the box around `root` that scrolls, keeps free at its ends, on `root` as `--glass-stays-top` and `-bottom`: where `root` stays, by itself or by something around it. `there` is whether it is on the page. */
+export function useStays(root: RefObject<HTMLElement | null>, there = true) {
+  useLayoutEffect(() => {
+    const el = root.current
+    if (!el || !there) return
+    const measure = () => {
+      let stays = false
+      let room = ['0px', '0px']
+      for (let at: Element | null = el; at; at = at.parentElement) {
+        const { position, overflowY, scrollPaddingTop, scrollPaddingBottom } = getComputedStyle(at)
+        // (What is `fixed` moves no page.)
+        if (position === 'fixed') break
+        if (position === 'sticky') stays = true
+        // (The page's own is said on `<html>`, whatever `<body>` says of its overflow.)
+        const page = at === document.documentElement
+        if (!page && (at === el || at === document.body || !/auto|scroll/.test(overflowY))) continue
+        const high = page ? innerHeight : at.clientHeight
+        // (`auto`, a length, or a share of the box.)
+        if (stays) room = [scrollPaddingTop, scrollPaddingBottom].map((size) => `${Math.round((parseFloat(size) || 0) * (size.endsWith('%') ? high / 100 : 1))}px`)
+        break
+      }
+      el.style.setProperty('--glass-stays-top', room[0])
+      el.style.setProperty('--glass-stays-bottom', room[1])
+    }
+    measure()
+    window.addEventListener('resize', measure)
+    return () => window.removeEventListener('resize', measure)
+  }, [root, there])
 }
 
 /** A scroll shorter than this (px) says nothing about which way one is going. */
