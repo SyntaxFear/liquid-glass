@@ -56,8 +56,28 @@ module.exports = async ({ open, ok, settle }) => {
   }
   // Yours to keep.
   const y = await open('card-stack/Kept', { nogl: true })
-  await drag(y, 200); await settle(y, 900); ok('a parent that refuses: the card comes back', (await at(y, 0)) === 'Card 2' && Math.abs((await cards(y))[0].x) < 0.1)
+  await drag(y, 200); await settle(y, 1500); ok('a parent that refuses: the card comes back', (await at(y, 0)) === 'Card 2' && Math.abs((await cards(y))[0].x) < 0.1)
   await drag(y, 200, { n: 1 }); await settle(y, 1000); ok('one that is late: it goes', (await at(y, 1)) === 'Card 3'); await y.done()
+  // Quicker than the parent answers: each step is one card, and one after a refusal starts from the card that is seen.
+  for (const [how, times] of [['keys', 5], ['clicks', 4]]) {
+    const q = await open('card-stack/Slow', { nogl: true }); if (how === 'keys') await next(q).focus()
+    for (let i = 0; i < times; i++) how === 'keys' ? await q.keyboard.press('ArrowRight') : await next(q).evaluate((b) => b.click())
+    await settle(q, 1200); ok(`80 ms late, ${times} quick ${how}: ${times} cards on`, (await at(q)) === `Card ${times + 1}` && (await told(q)) === JSON.stringify(Array.from({ length: times }, (_, i) => i + 1)), `${await at(q)} ${await told(q)}`)
+    await back(q).evaluate((b) => (b.click(), b.click())); await settle(q, 900); ok(`and two back`, (await at(q)) === `Card ${times - 1}`, await at(q))
+    await q.evaluate(() => ((window.told = []), (window.deaf = true))); await next(q).click(); await settle(q, 700); await next(q).click(); await settle(q, 500); ok('refused, then asked again: the same card both times', (await told(q)) === JSON.stringify([times - 1, times - 1]), await told(q)); await q.done()
+  }
+  // Let go of, a card goes on from where the hand left it, however long the answer takes.
+  { const q = await open('card-stack/Slow', { nogl: true }); await drag(q, 150, { ms: 400, up: false }); await settle(q, 150)
+    await q.evaluate((s) => { window.xs = []; const el = document.querySelector(s).firstElementChild; const t0 = performance.now(); (function f() { if (el.isConnected && performance.now() - t0 < 500) { window.xs.push(parseFloat(el.style.translate)); requestAnimationFrame(f) } })() }, PILE); await q.mouse.up(); await settle(q, 900)
+    const xs = await q.evaluate(() => window.xs), most = Math.max(...xs), on = xs.slice(0, xs.indexOf(most)); ok('80 ms late: a card let go of never turns back', most > 250 && on.every((x, i) => !i || x >= on[i - 1] - 0.5) && (await at(q)) === 'Card 2', JSON.stringify(xs.slice(0, 12))); await q.done() }
+  // The card with the focus is taken out: the focus goes to the next one, and from the last to the whole.
+  { const q = await open('card-stack/Answered', { nogl: true }); const has = () => q.evaluate(() => { const a = document.activeElement; return a === document.body ? 'nowhere' : (a.querySelector('h3')?.textContent ?? a.textContent).slice(0, 12) })
+    const seen = []; for (let i = 0; i < 3; i++) { await q.getByRole('button', { name: 'Accept' }).focus(); await q.keyboard.press('Enter'); await settle(q, 500); seen.push(await has()) }
+    ok('answered by the keyboard: the focus goes on to the next card, and from the last to the whole', seen.join() === 'B,C,All answered', seen.join()); await q.evaluate(() => window.again()); await settle(q, 300); ok('and what comes in later takes no focus', (await has()) !== 'A', await has()); await q.done() }
+  // Two that go round: the other card is as near both ways, and goes the way it was asked for.
+  { const q = await open('card-stack/Driven', { nogl: true }); await q.evaluate(() => { window.use({ loop: true }); window.put(['Card 1', 'Card 2']) }); await settle(q, 100)
+    const side = async (b) => { await b.click(); await settle(q, 90); const x = (await cards(q)).map(({ name, x, inert }) => ({ name, x, inert })); await settle(q, 900); return x }
+    const on = await side(next(q)), off = await side(back(q)); ok('two that go round: Next sends the top one away, Previous brings the other in', on.find((x) => x.name === 'Card 1').inert && on.find((x) => x.name === 'Card 1').x < -5 && off.find((x) => x.name === 'Card 1').x < -5 && !off.find((x) => x.name === 'Card 1').inert && Math.abs(off.find((x) => x.name === 'Card 2').x) < 0.1 && (await at(q)) === 'Card 1', JSON.stringify([on, off])); await q.done() }
 
   // A finger: sideways it drags, up and down the page scrolls. On a phone nothing makes the page wider.
   for (const dir of ['ltr', 'rtl']) {
