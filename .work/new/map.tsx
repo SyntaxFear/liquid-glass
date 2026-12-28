@@ -174,3 +174,23 @@ export const Field = () => (
 export const Wide = () => <GlassMap aria-label="Two" places={[{ label: 'West', lat: 41.7, lng: 44.6 }, { label: 'East', lat: 41.71, lng: 45 }]} />
 export const Begun = () => <GlassMap aria-label="Shops" tiles={tiles} places={[...places.slice(0, 1), { ...places[1], label: 'متحف' }, ...places.slice(2)]} defaultSelected="old" className="h-72 w-[388px]" />
 export const FixedOpen = () => <GlassMap aria-label="Shops" fixed places={places} defaultSelected="old" />
+
+/** Nothing at first, as before a server has answered. */
+export function Coming({ shown = true }: { shown?: boolean }) {
+  const [list, setList] = useState<GlassMapPlace[]>([])
+  const [seen, setSeen] = useState(shown)
+  return (
+    <div className="w-80">
+      <div hidden={!seen}>
+        <GlassMap aria-label="Coming" tiles={tiles} places={list} />
+      </div>
+      <button type="button" onClick={() => setList(places)}>
+        Come
+      </button>
+      <button type="button" onClick={() => setSeen(true)}>
+        Show
+      </button>
+    </div>
+  )
+}
+export const ComingHidden = () => <Coming shown={false} />
