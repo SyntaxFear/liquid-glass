@@ -1,3 +1,8 @@
+# Cookie Consent, judge-8, second time: 99 at 05a427f3, no A
+(97, no A, at 54861bb4; that first time follows.) Its three B are repaired: the lines are as strong as the sentence; `ask()` takes the focus to a card that is there; a full storage no longer holds it open. New, and seen: Tab comes to it first, answered by keys the focus goes back, it lies over a `z-50` of the page. The change is read whole. check, consistent, scenes, edges: all pass; shoot at 54861bb4.
+
+B, one point: the empty `div` that is now first in `body` counts as a child of it. In a `body` that is a flex column with `gap: 40px` the whole page moves down by 40 px once the script is alive (measured: 0 to 40). Repair, where it is made: `el.style.position = 'absolute'`.
+
 # Cookie Consent, judge-8: 97 at 54861bb4, no A
 
 | | |
