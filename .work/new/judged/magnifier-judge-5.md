@@ -1,4 +1,40 @@
-# Magnifier, judge-5: 94. Not passed yet.
+# Magnifier, judge-5: 100. Passed.
+
+Judged afresh at `4944d500` (`new100/w4-views`). A: none open. B: none open. The first time, at `1e72abee`: 94, below.
+
+| Part | Of | Points |
+|---|---|---|
+| The kit's own parts | 20 | 20 |
+| Surface and light | 20 | 20 |
+| Sizes, spacing, corners, type | 15 | 15 |
+| Greys, colours, contrast | 15 | 15 |
+| Hover, press, focus | 10 | 10 |
+| Opening, closing, moving | 15 | 15 |
+| Demos and page | 5 | 5 |
+
+## What was open, tried again
+
+- The shadow: round and whole on sand, on white, over a map and on a panel, in light and dark. The canvas is 2.25 halves of the lens. The new scene measures it at all three sizes.
+- The larger canvas: the builder measured 50 ms a frame at `lg` where it was 33, drawn by software. Not measured on a real graphics card, by them or by me.
+
+## The scenes that fail now and then
+
+- As they are, they failed here in 5 of 6 runs (four of those six with nothing else running), on lines that change: "the keys go on from there", "from another address, not to be read", "a finger that rests".
+- It is the test and not the lens. It opens three pages at once, and on this machine the browser then draws no frame of a page for 3 to 16 s while it makes ready the glass of another; `rests` takes that for a lens that stands still. The same test with one page at a time (`Promise.all([0]…`, line 66): ALL PASS in 3 of 3 runs, 113 s each.
+- Drawn frame by frame, the lens came back to its place every time, also with five pages at once: late, but to the pixel.
+- No points off. Better: let `rests` count frames that were drawn (two alike after each other), and not 150 ms.
+
+## What else changed, looked at
+
+- One number and one line of the component. Edges, pictures of both demos ALL PASS; CHECK PASS; CONSISTENT; HOOKS PASS, at this commit. My own pictures and tries of the first time were run again: nothing else is different.
+
+## Not seen
+
+Safari, Firefox, a real phone, a screen reader.
+
+---
+
+# The first time: 94
 
 Judged at `1e72abee` (`new100/w4-views`; its own files are those of `65d67706`). A: one open. B: none open.
 
