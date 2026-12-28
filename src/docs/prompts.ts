@@ -119,6 +119,7 @@ const TASKS: Record<string, string> = {
   'sortable-list': 'Let people put their tasks in order by hand, with a finger and with the keyboard, and save the order.',
   kanban: 'Build a board of my tasks with To do, Doing and Done, where moving a card saves its new state.',
   chart: 'Plot the visits of the last 30 days as a line, with last month behind it.',
+  'candlestick-chart': 'Show the price of coffee by day as candles, with its mean over the last eight days as a line.',
   heatmap: 'Show how many guests come in each hour of the week as a heatmap, with the closed hours left empty.',
   stat: 'Show revenue, orders and refunds of this month at the top of my dashboard, each against last month.',
   gauge: 'Show the server\'s load on a gauge that turns orange above 60 and red above 85.',
