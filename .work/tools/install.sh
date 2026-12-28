@@ -47,6 +47,8 @@ for style in base-nova new-york; do for kind in next vite next-ago vite-ago; do 
   P=$B/$name; rm -rf $P; cp -a $S/$kind $P; cd $P; t0=$SECONDS; no=()
   sed -i "s/\"style\": \"[^\"]*\"/\"style\": \"$style\"/" components.json
   items=$SINGLES; [ $what = whole ] && items=liquid-glass
+  # (PDF Viewer's own page has one put pdf.js in, at this version. The examples read the site's own guide.)
+  PDF=$(node -p "require('$T/package.json').devDependencies['pdfjs-dist'] ?? ''"); [ $what = whole ] && [ -n "$PDF" ] && { npm install --save-exact pdfjs-dist@$PDF > pdf.log 2>&1 || no+=("pdfjs-dist"); cp $T/public/guide.pdf public/; }
   [ -n "$HAND" ] && { node $W/tools/install-hand.cjs $R $P $items > add.log 2>&1 || no+=("add by hand: $(tail -1 add.log)"); } || for i in $items; do npx -y shadcn@$CLI add http://127.0.0.1:$PORT/r/$i.json < /dev/null > add-$i.log 2>&1 || no+=("add $i"); done
   open=; [[ $kind == next* && $what$style == wholebase-nova ]] && open=1
   PAGES=$open node $W/tools/install-check.cjs $T $R $P $items > check.log 2>&1 || no+=("$(tail -1 check.log)")
