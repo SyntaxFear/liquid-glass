@@ -1261,7 +1261,7 @@ export function GlassMap({
             role="region"
             aria-label={shown.pin ? shown.pin.place.label : words.cluster(count(shown.list.length))}
             inert={!open}
-            className={`col-start-1 row-start-1 flex max-h-full w-full max-w-80 self-end overflow-hidden rounded-3xl transition-opacity duration-150 starting:opacity-0 ${open ? '' : 'opacity-0'}`}
+            className={`col-start-1 row-start-1 flex max-h-full w-full max-w-80 ${OVER_LIGHT} self-end overflow-hidden rounded-3xl transition-opacity duration-150 starting:opacity-0 ${open ? '' : 'opacity-0'}`}
           >
             <div ref={card} className={`min-h-0 w-full min-w-0 overflow-y-auto overscroll-contain p-4 ${NO_BARS}`}>
               {/* (The room for the cross is on the page's side, whichever way the name runs.) */}
@@ -1292,7 +1292,7 @@ export function GlassMap({
           <span className="pointer-events-none! col-start-1 row-start-1" />
         )}
         {(controls && !fixed) || actions ? (
-          <GlassButtonGroup orientation="vertical" aria-label={controls && !fixed ? `${words.zoomIn}, ${words.zoomOut}` : label} backdrop="[data-glass-map]" className="col-start-2 row-start-1 self-start">
+          <GlassButtonGroup orientation="vertical" aria-label={controls && !fixed ? `${words.zoomIn}, ${words.zoomOut}` : label} backdrop="[data-glass-map]" className={`col-start-2 row-start-1 self-start ${OVER_LIGHT}`}>
             {controls && !fixed && (
               <GlassButtonGroupItem aria-label={words.zoomIn} aria-disabled={!ends.near || undefined} onClick={speak(() => ends.near && live.current?.zoomBy(1))}>
                 <Glyph name="plus" />
@@ -1327,6 +1327,8 @@ export function GlassMap({
   )
 }
 
+/** Before the glass draws, and without WebGL2, buttons and card have a ground of their own in the dark: a map is often as light there as by day. */
+const OVER_LIGHT = 'dark:not-data-[glass-ready]:bg-neutral-900/90'
 /** Words that lie on the ground: on a strip of the page's own colour, or they are not read on every ground. */
 const PAPER = 'bg-white/85 text-neutral-700 dark:bg-neutral-900/85 dark:text-neutral-300'
 
