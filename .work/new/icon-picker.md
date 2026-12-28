@@ -26,7 +26,7 @@ Glass: the button, and the pane once it is open. Left open and decided: the kit 
     group: 'components',
     title: 'Icon Picker',
     name: 'GlassIconPicker',
-    description: 'A round button that shows an icon, and a pane of your own icons to take another one from: write what you look for, or turn the pages.',
+    description: 'A round button that shows an icon, and a pane of your own icons to take another one from: write what you look for, or scroll through their kinds.',
     verb: 'Symbolize',
     signature: 'The icons of your own set in a pane that swells out of the one that is chosen.',
     hero: 'glass-icon-picker-basic',
@@ -102,7 +102,7 @@ const [icon, setIcon] = useState<string | null>('sun')
           { name: 'finalFocus', type: 'UI SDK Popover', description: 'Where the focus goes as it closes (an element, a selector, a function). Default the button.' },
           { name: 'surface', type: "'hybrid' | 'liquid' | 'frosted'", default: "'hybrid'", description: 'Which glass the button is made of.' },
           { name: 'tempo', type: "'default' | 'quick'", description: '`quick`: it opens in 250 ms and shuts in 200.' },
-          { name: 'id / aria-label', type: 'string', description: 'On the button. What is chosen is said after its name; a GlassField\'s label names it too.' },
+          { name: 'id / aria-label', type: 'string', description: 'On the button, yours too with `asChild`. What is chosen is said after its name; a GlassField\'s label names it too.' },
           { name: 'className', type: 'string', description: 'On the button, or on the pane of GlassIconPanel: its size, its corners, its place. The panel is always open and takes `icons`, `value`, `defaultValue`, `onValueChange`, `suggested`, `groupIcons`, `clearable`, `labels`, `name`, `form`, `required` and `disabled`, as the picker does.' },
         ],
       },
@@ -164,3 +164,4 @@ For the lead: `glass-picker-board.tsx` has no entry in the index, as `glass-fiel
 check: PASS (on the joined files). props: PASS. consistent: CONSISTENT. tsc: the known errors of dialog-lab. hooks: PASS. shoot: 8 of 8, and Emoji Picker's 12. edges: ALL PASS (Basic, Many, Empty, Long). scenes: ALL PASS; four things taken out one at a time, each failed its own case.
 Opening 1200 icons with the glass drawn by the processor: 0.19 s until the first frame.
 Not tried: Safari, Firefox, a real phone, a screen reader.
+Judged at b56ad983 with 97 (judge-1) and 92 (judge-2, one A: a button of yours knew nothing of its field). That and the small ones are repaired, with cases.

@@ -31,7 +31,7 @@ import type { GlassSurface } from './glass-surface'
 export type GlassIcon = {
   /** What it is known by, in the value and in the form. */
   name: string
-  /** The icon itself. An `svg` in it is drawn at the size of its place. */
+  /** The icon itself. An `svg` or an `img` in it is drawn at the size of its place. */
   icon: ReactNode
   /** What it is called. Default its name in words: `arrow-left` is “arrow left”. */
   label?: string
@@ -142,7 +142,7 @@ const spelled = (name: string) =>
     .toLowerCase() || name
 const nameOf = (one: GlassIcon) => one.label ?? spelled(one.name)
 const keyOf = (one: GlassIcon) => one.name
-const draw = (one: GlassIcon) => <span className="grid place-items-center [&_svg]:size-5">{one.icon}</span>
+const draw = (one: GlassIcon) => <span className="grid place-items-center [&_svg]:size-5 [&_img]:size-5 [&_img]:object-contain">{one.icon}</span>
 
 /** What is chosen, and what a form hears of it. */
 function useIcon({ value: given, defaultValue, onValueChange }: Shared) {
@@ -205,7 +205,9 @@ function Board({ icons, suggested, groupIcons, clearable = true, required, label
       [...known.values()].reverse().map((one) => {
         const name = wordsOf(spelled(one.name))
         // (`arrowleft` as well, as its own set writes it.)
-        const names = [...new Set([...wordsOf(nameOf(one)), ...name, name.join('')])]
+        // (And its number apart: `volume2` by “volume 2”, `Grid3x3` by “3x3”.)
+        const apart = wordsOf(spelled(one.name).replace(/(\p{L}{2,})(\d)/gu, '$1 $2'))
+        const names = [...new Set([...wordsOf(nameOf(one)), ...name, name.join(''), ...apart])]
         return { one, names: names.length, words: [...names, ...wordsOf([...(one.keywords ?? []), one.group ?? ''].join(' '))] }
       }),
     [known],
@@ -272,7 +274,7 @@ export function GlassIconPanel({ icons, value, defaultValue, onValueChange, sugg
   )
 }
 
-const BUTTON = { sm: 'size-8 text-[16px] [&_svg]:size-4', md: 'size-10 text-[20px] [&_svg]:size-5', lg: 'size-12 text-[24px] [&_svg]:size-6' }
+const BUTTON = { sm: 'size-8 text-[16px] [&_svg]:size-4 [&_img]:size-4', md: 'size-10 text-[20px] [&_svg]:size-5 [&_img]:size-5', lg: 'size-12 text-[24px] [&_svg]:size-6 [&_img]:size-6' }
 
 /** The button, and the pane that swells out of it; out of a button of yours (`asChild`) it comes as a tooltip does. */
 export function GlassIconPicker({ icons, value, defaultValue, onValueChange, suggested, groupIcons, clearable, labels, name, form, required, disabled = false, children, asChild = false, size = 'md', closeOnSelect = true, open: given, defaultOpen = false, onOpenChange, side = 'bottom', finalFocus, surface, tempo, id, 'aria-label': label, className = '' }: GlassIconPickerProps) {
@@ -306,14 +308,15 @@ export function GlassIconPicker({ icons, value, defaultValue, onValueChange, sug
   // (In a GlassField its label is the name, and what is chosen is said after it.)
   const named = !!field && !label
   const said: Record<string, unknown> = field ? field.props({ id }) : { id }
-  if (named) said['aria-labelledby'] = `${said['aria-labelledby'] ?? ''} ${words}`
-  else Object.assign(said, { 'aria-labelledby': undefined, 'aria-label': chosen ? `${title}, ${nameOf(chosen)}` : title })
+  // (A button of yours says itself what is chosen, and is its own name where nothing else is.)
+  if (named) said['aria-labelledby'] = `${said['aria-labelledby'] ?? ''} ${asChild ? said.id : words}`
+  else if (label || !asChild) Object.assign(said, { 'aria-labelledby': undefined, 'aria-label': chosen ? `${title}, ${nameOf(chosen)}` : title })
   // (The button stands right before it.)
   const sent = <Sent icon={icon} name={name ?? field?.name} form={form} required={required} disabled={off} onPoint={(input) => (input.parentElement?.previousElementSibling as HTMLElement | null)?.focus()} />
   if (asChild)
     return (
       <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger disabled={off} render={onlyChild(children)} />
+        <PopoverTrigger {...Object.fromEntries(Object.entries(said).filter(([, one]) => one !== undefined))} disabled={off} render={onlyChild(children)} />
         {sent}
         <PopoverContent {...content} className={`${content.className} p-[11px] overflow-visible! ${POP}`} render={<GlassCard {...SURFACE_CARD} />}>
           {inside}
@@ -325,7 +328,7 @@ export function GlassIconPicker({ icons, value, defaultValue, onValueChange, sug
       <span className={`relative inline-flex shrink-0 ${/(^|\s)!?rounded-/.test(className) ? '' : 'rounded-full'} ${BUTTON[size]} ${className}`}>
         <PopoverTrigger {...said} data-glass-host="" disabled={off} className={`inline-grid size-full cursor-pointer place-items-center rounded-[inherit] leading-none select-none ${FOCUS} disabled:cursor-not-allowed disabled:opacity-40 ${BUTTON_FALLBACK} ${SURFACE_INK}`}>
           <GlassPopupAnchor popup={popup} />
-          <span aria-hidden className="grid place-items-center">
+          <span aria-hidden className="grid place-items-center [&_img]:object-contain">
             {chosen?.icon ?? children ?? <Glyph name="plus" className="opacity-60" />}
           </span>
           {named && (
