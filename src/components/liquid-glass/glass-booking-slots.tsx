@@ -302,7 +302,7 @@ export function GlassBookingSlots({
       aria-busy={loading || undefined}
       className={`group/glass relative ${ownWidth(className) ? '' : 'w-fit'} ${noWider(className)} ${corners} ${room} ${className}`}
     >
-      <div className="h-full overflow-y-clip [overflow-clip-margin:0.5rem]">
+      <div className="h-full overflow-clip [overflow-clip-margin:0.75rem]">
         <div ref={inside} className="flex flex-wrap justify-center gap-x-6 gap-y-3">
           <GlassCalendar
             variant="plain"
@@ -336,7 +336,7 @@ export function GlassBookingSlots({
                   {heading}
                 </div>
                 {/* (Room at its sides for the ring, and for the bar beside the times.) */}
-                <GlassScrollArea key={day} className="-mx-3 -mb-1 transition-opacity duration-200 min-[38rem]:max-h-[18.5rem] starting:opacity-0" contentClassName="px-3 pb-1">
+                <GlassScrollArea key={day} className="-mx-3 -mb-1 transition-opacity duration-200 min-[38rem]:max-h-[18.25rem] starting:opacity-0" contentClassName="px-3 pb-1">
                   <div
                     ref={list}
                     role="listbox"
