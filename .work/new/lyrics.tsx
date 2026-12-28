@@ -25,3 +25,8 @@ export const Bare = () => <GlassLyrics variant="bare" size="sm" className="h-40"
 export const InForm = () => <form onSubmit={(e) => { e.preventDefault(); say('sent') }}><GlassLyrics lines={lines(9)} value={2} onValueChange={() => {}} /></form>
 export const InDialog = () => <GlassDialog defaultOpen><GlassDialogContent><GlassDialogTitle>Title</GlassDialogTitle><GlassLyrics lines={lines(9)} value={2} onValueChange={() => {}} /></GlassDialogContent></GlassDialog>
 export const Again = () => { const [n, set] = useState(0); useEffect(() => { const t = setInterval(() => set((x) => x + 1), 40); return () => clearInterval(t) }, []); return <div data-draws={n}><GlassLyrics lines={lines(20)} value={21} onValueChange={() => {}} /></div> }
+/** The player comes by a state of its own: the words are not drawn again. window.come() */
+const Alone = ({ r }: { r: React.RefObject<HTMLAudioElement | null> }) => { const [there, set] = useState(0); w().come = set; return there ? <audio key={there} ref={r} src={quiet(12)} /> : null }
+export const Apart = () => { const r = useRef<HTMLAudioElement>(null); return <><GlassLyrics media={r} lines={lines(20, 0.5)} className="h-60" /><Alone r={r} /></> }
+export const Lower = () => { const [h, set] = useState('h-[400px]'); w().lower = () => set('h-[140px]'); return <GlassLyrics lines={lines(20)} value={15} className={`${h} w-72`} onValueChange={() => {}} /> }
+export const Ways = () => <GlassLyrics lines={[{ time: 0, text: 'المطر يكتب', translation: 'Rain writes' }, { time: 1, text: 'Rain writes', translation: 'المطر يكتب' }]} value={1} className="w-80" />
