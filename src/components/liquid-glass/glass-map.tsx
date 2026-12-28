@@ -702,10 +702,12 @@ function createMap({ root, ground, layer, canvas, probe }: Parts, rules: () => R
     fingers.set(event.pointerId, placeOf(event))
     if (root.dataset.held === undefined) {
       const at = placeOf(event)
-      if (Math.hypot(at.x - start.x, at.y - start.y) < (event.pointerType === 'mouse' ? SLOP.mouse : SLOP.touch)) return
+      const gone = Math.hypot(at.x - start.x, at.y - start.y)
+      const slop = event.pointerType === 'mouse' ? SLOP.mouse : SLOP.touch
+      if (gone < slop) return
       lift(event)
-      // (From here, and not from where it came down, or it would leap.)
-      grab()
+      // (From where it became a drag, and not from where it came down, or it would leap.)
+      from.at = { x: start.x + ((at.x - start.x) * slop) / gone, y: start.y + ((at.y - start.y) * slop) / gone }
     }
     pull()
   }
@@ -859,11 +861,12 @@ function createMap({ root, ground, layer, canvas, probe }: Parts, rules: () => R
     },
     /** A place that lies outside, or under its card, is brought to where it is seen. */
     reveal: (point: Point, foot: number, at: boolean) => {
-      if (!size.w) return
+      if (!size.w || rules().fixed) return
       const seen = onMap(point)
       const free = size.h - Math.min(foot, size.h * 0.7)
-      if (seen.x > 40 && seen.x < size.w - 64 && seen.y > 32 && seen.y < free - 44) return
-      const to = middleFor(point, { x: size.w / 2, y: free / 2 }, z)
+      // (No further than it has to: what was looked at round it stays in sight. From far away it comes to the middle.)
+      const [low, high] = [44, Math.max(44, free - 60)]
+      const to = middleFor(point, seen.x > -size.w && seen.x < 2 * size.w && seen.y > -size.h && seen.y < 2 * size.h ? { x: clamp(seen.x, Math.min(56, size.w / 2), Math.max(size.w / 2, size.w - 88)), y: clamp(seen.y, low, high) } : { x: size.w / 2, y: (low + high) / 2 }, z)
       flyTo(toView(to.x, inWorld(to.y), z), true, at)
     },
     shapes: (next: Line[]) => {
@@ -1140,7 +1143,7 @@ export function GlassMap({
     for (const i of order) {
       const { x, y, el, first } = all[i]
       if (!el || !widths[i]) continue
-      const top = y + (first ? 20 : 16)
+      const top = y + (first ? 23 : 17)
       const box = { left: x - widths[i] / 2, right: x + widths[i] / 2, top, bottom: top + 16 }
       const free = first || !boxes.some((other, at) => at !== i && other.left < box.right && other.right > box.left && other.top < box.bottom && other.bottom > box.top)
       el.toggleAttribute('data-named', free)
@@ -1180,14 +1183,14 @@ export function GlassMap({
           speak(() => fit())()
         }
       }}
-      className={`not-prose group/map relative isolate overflow-hidden bg-[#e6e9ec] text-neutral-900 dark:bg-[#1c1d20] dark:text-white ${corners} ${height} ${fills(className)} ${className}`}
+      className={`not-prose group/map relative isolate overflow-clip bg-[#e6e9ec] text-neutral-900 dark:bg-[#1c1d20] dark:text-white ${corners} ${height} ${fills(className)} ${className}`}
     >
       <div
         ref={ground}
         onKeyDownCapture={(event) => {
           if (/^(Arrow|[-+=_]$)/.test(event.key)) speaks.current = true
         }}
-        className={`absolute inset-0 overflow-hidden rounded-[inherit] select-none [-webkit-touch-callout:none] ${fixed ? '' : 'cursor-grab touch-pan-y focus-within:touch-none group-data-held/map:cursor-grabbing group-data-own/map:touch-none'}`}
+        className={`absolute inset-0 isolate overflow-clip rounded-[inherit] select-none [-webkit-touch-callout:none] ${fixed ? '' : 'cursor-grab touch-pan-y focus-within:touch-none group-data-held/map:cursor-grabbing group-data-own/map:touch-none'}`}
       >
         <div ref={probe} hidden className="dark:[--glass-map-dark:1]" />
         {/* (It runs left to right whatever the page does: the west is on the left.) */}
@@ -1313,6 +1316,8 @@ function MarkButton({ mark, live, selected, open, card, name, count, onPress }: 
       aria-expanded={open}
       aria-controls={open ? card : undefined}
       onClick={onPress}
+      // (Reached with the keys at the edge, it is brought to where it is seen. The map is no box that the browser could scroll.)
+      onFocus={(event) => event.currentTarget.matches(':focus-visible') && live.current?.reveal(mark, 0, false)}
       className={`group/mark absolute -top-5.5 -left-5.5 grid size-11 cursor-pointer place-items-center rounded-full starting:opacity-0 transition-opacity duration-150 ${selected ? 'z-2' : 'z-1 focus-visible:z-3'} outline-none`}
     >
       <span
@@ -1326,7 +1331,7 @@ function MarkButton({ mark, live, selected, open, card, name, count, onPress }: 
           data-name=""
           dir="auto"
           aria-hidden
-          className={`pointer-events-none absolute top-[calc(100%-8px)] max-w-40 truncate px-1 text-xs leading-4 font-semibold opacity-0 transition-opacity duration-150 [text-shadow:0_0_2px_white,0_0_3px_white,0_0_4px_white] group-hover/mark:opacity-100 group-focus-visible/mark:opacity-100 group-data-[named]/mark:opacity-100 dark:[text-shadow:0_0_2px_black,0_0_3px_black,0_0_4px_black] ${selected ? 'top-[calc(100%-4px)]' : ''}`}
+          className={`pointer-events-none absolute max-w-40 truncate px-1 text-xs leading-4 font-semibold opacity-0 transition-opacity duration-150 [text-shadow:0_0_2px_white,0_0_3px_white,0_0_4px_white] group-hover/mark:opacity-100 group-focus-visible/mark:opacity-100 group-data-[named]/mark:opacity-100 dark:[text-shadow:0_0_2px_black,0_0_3px_black,0_0_4px_black] ${selected ? 'top-[calc(100%+1px)]' : 'top-[calc(100%-5px)]'}`}
         >
           {name}
         </span>
