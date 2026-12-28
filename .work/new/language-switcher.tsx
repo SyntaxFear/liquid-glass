@@ -27,6 +27,11 @@ export const Nearest = () => (
       ['es-AR', ['es-ES', 'es-AR'], 'Español (Argentina)'],
       ['sr-Latn', ['sr-Latn', 'sr'], 'Srpski'],
       ['klingon!', ['en', 'klingon!'], 'klingon!'],
+      ['fr-BE', ['fr-CA', 'fr'], 'Français'],
+      ['fr-CA', ['fr', 'fr-CA'], 'Français (Canada)'],
+      ['no', ['en', 'nb'], 'Norsk bokmål'],
+      ['nb-NO', ['nn', 'no'], 'Norsk'],
+      ['ar-EG-u-nu-latn', ['ar', 'ar-EG-u-nu-latn', 'en'], 'العربية (مصر)'],
       ['ja', ['en', 'de'], ''],
     ].map(([value, languages, name]) => (
       <GlassLanguageSwitcher key={String(value)} aria-label={String(value)} languages={languages as string[]} value={value as string} id={`n-${name}`} />
@@ -42,6 +47,12 @@ export const Late = () => {
 export const Looks = () => (
   <div className="flex items-center gap-3">
     {(['sm', 'md', 'lg'] as const).flatMap((size) => (['glass', 'plain'] as const).flatMap((variant) => (['name', 'code', 'icon'] as const).map((display) => <GlassLanguageSwitcher key={size + variant + display} aria-label={`${size} ${variant} ${display}`} {...{ size, variant, display }} languages={['pt-BR', 'pt-PT', 'de']} value={display === 'code' ? 'pt-BR' : 'de'} />)))}
+  </div>
+)
+/** Narrower than their words. */
+export const Narrow = () => (
+  <div className="grid w-fit grid-cols-3 gap-3">
+    {(['sm', 'md', 'lg'] as const).flatMap((size) => (['glass', 'plain'] as const).flatMap((variant) => ['w-24', 'w-40'].map((width) => <GlassLanguageSwitcher key={size + variant + width} {...{ size, variant }} className={width} languages={['pt-BR', 'pt-PT', 'de']} value="pt-BR" />)))}
   </div>
 )
 export const Off = () => <GlassLanguageSwitcher disabled languages={FEW} />
