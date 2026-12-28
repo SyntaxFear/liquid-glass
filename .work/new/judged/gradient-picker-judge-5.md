@@ -1,4 +1,33 @@
-# Gradient Picker, judge-5: 92. Not passed yet.
+# Gradient Picker, judge-5: 100. Passed.
+Judged afresh at `92dae9b0` (`new100/w3-pads`). A: none. B: none. The first time, at `3f644bea`: 92, below.
+
+| | points |
+| --- | --- |
+| the kit's own parts | 20 of 20 |
+| surface and light | 20 of 20 |
+| sizes, spacing, corners, type | 15 of 15 |
+| greys, colours, contrast | 15 of 15 |
+| hover, press, focus | 10 of 10 |
+| opening, closing, moving; reduced motion | 15 of 15 |
+| the demos and the page | 5 of 5 |
+
+## What was open, tried again
+1. By keyboard alone: Tab from the first of three to the field, `#123456`, Enter: the first has changed, the others not. Focus picks nothing; a press, Enter, Space or a key that moves one does, and the picked one has `aria-current`.
+2. Tab in the middle of a drag: the hand keeps its own, also with Delete pressed; one commit at the end.
+3. + by Enter up to the most: the focus is on a colour and no longer on `body`.
+4. 200 px wide: the bin and the plus go into a second line, the angle can be read.
+5. Long words in a place of 160 px are cut inside the button.
+
+## What else changed, looked at
+- Delete on the last colour keeps the focus.
+- The builder's own: scenes, edges, shoot (two demos) ALL PASS; CHECK PASS, CONSISTENT, HOOKS PASS. My own of the first time were run again: 41 quick moves and one commit, open at 390 x 700 and 320 x 480.
+
+## Not seen
+Safari, Firefox, a real phone, a screen reader.
+
+---
+
+# The first time: 92
 Judged at `3f644bea` (`new100/w3-pads`). A: 1. B: 4.
 
 | | points |
