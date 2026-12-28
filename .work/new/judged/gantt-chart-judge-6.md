@@ -1,4 +1,15 @@
-# Gantt Chart, judge-6: 94. Back for one repair.
+# Gantt Chart, judge-6, second time: 98. Passed. No A.
+Commit 9109b3c9 (run at b31022cb, where it is the same). Parts 20, surface 20, sizes 15, colours 15, hover, press and focus 10, motion 13 of 15 (B1), demos 5.
+
+The old A1 is repaired. The two tasks of the page: Walls held past the end goes on, from the 19th of October to the 13th of November in a second and a half, and stops where the pointer comes back; Escape puts it back with the old days over it. The end of Roof pulled as far pushes Walls on. The same at 390 px. B1: no line runs through a name any more, neither a day's nor the red one. B2: written. The diff read whole.
+
+Run: scenes, edges, shoot (both demos), check, consistent: all pass.
+
+## B
+1. While there are more days, step by step, the held bar is gone from under its glass, and comes back when the hand rests. Every change of `held` asks for a new picture of the drawing (`pictureAgain`), and `drawSvg` in `dom-snapshot.ts` draws nothing until that picture has loaded, for the old one is thrown away at once. Seen in WebGL on this slow machine (14 frames a second), light and dark, nearly the whole time; on a real one it can only be a blink at each step, which I cannot try here. Repair, for the lead, as the file is shared: in `drawSvg` keep the last picture that has loaded in the entry (`before: entry?.image`), and draw it where `isLoaded(entry.image, onStale)` is not yet true. It helps every drawing under glass. No second judging.
+
+---
+# The first time: 94. Back for one repair.
 Commit 7adf1aa8. Parts 20, surface 20, sizes 14 of 15 (B1), colours 15, hover, press and focus 6 of 10 (A1), motion 15, demos 4 of 5 (A1).
 
 ## A

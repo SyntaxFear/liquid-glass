@@ -8,3 +8,6 @@ Run: scenes, edges, shoot (both demos), check and consistent all pass. My own, l
 2. A colour that Chart, Gantt Chart and Sankey Chart take (`purple`, `teal`, `pink`, `gold`) takes the page down here: `TONE[tone].text` of nothing. TypeScript says so, data from a server does not. `TONE[tone]?.text ?? ''` with the same fall back to the colour of the text. Case: `tone: 'purple' as never` is drawn.
 
 Neither needs a second judging.
+
+## Afterwards, at b31022cb
+Both B are repaired: what is free beside a word goes with its size, a colour it does not know is that of the text. Diff read; scenes, check, consistent, shoot (the seasons) pass. 98 stands.
