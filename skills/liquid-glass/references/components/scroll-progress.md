@@ -58,10 +58,10 @@ export default function Demo() {
 npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/scroll-progress.json
 ```
 
-The code on this page also uses Dropdown Menu:
+The code on this page also uses Seat Picker:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/dropdown-menu.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/seat-picker.json
 ```
 
 ## Usage
