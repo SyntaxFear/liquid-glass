@@ -98,15 +98,16 @@ export function GlassField({ children, orientation = 'vertical', name, invalid, 
       data-name={name}
       data-orientation={orientation}
       invalid={told || invalid}
-      // While the form is being sent nothing in it can be changed.
+      // While the form is being sent nothing in it can be changed. (Behind an open dialog it is inert too, and no field that waits.)
       inert={form?.pending || undefined}
+      data-waits={form?.pending ? '' : undefined}
       // What the form had against the old value says nothing about a new one.
       onInput={(event) => {
         onInput?.(event)
         if (told && name !== undefined) form?.clear(name)
       }}
       // (A GlassSelect's own label is for screen readers here: the field's stands in its place.)
-      className={`group/field grid ${fieldWidth(className)} transition-opacity duration-150 inert:opacity-60 [&_[data-slot=select-label]]:sr-only ${LAYOUT[orientation]} ${className}`}
+      className={`group/field grid ${fieldWidth(className)} transition-opacity duration-150 data-waits:opacity-60 [&_[data-slot=select-label]]:sr-only ${LAYOUT[orientation]} ${className}`}
       {...rest}
     >
       <Horizontal.Provider value={orientation === 'horizontal'}>
@@ -143,12 +144,15 @@ export function GlassFieldHint({ className = '', ...rest }: GlassFieldHintProps)
 export function GlassFieldError({ children, match, hideAfter = 0, onShownChange, className = '' }: GlassFieldErrorProps) {
   const told = useContext(Told)
   const [shown, setShown] = useState(false)
+  // (With no words in it, it says the control's own: the room is made for those.)
+  const [said, setSaid] = useState('')
+  const says = children ?? said
   const room = useRef<HTMLDivElement>(null)
   // (While the pill leaves, its room is as tall as it was, also when the words have gone already.)
   const words = useRef<HTMLSpanElement>(null)
   const last = useRef<ReactNode>(null)
   useLayoutEffect(() => {
-    if (shown && words.current?.textContent) last.current = children
+    if (shown && words.current?.textContent) last.current = says
   })
   // (At the foot of a form that scrolls, a dialog's or a sheet's, the words would lie under its edge.)
   const seen = () => {
@@ -175,6 +179,7 @@ export function GlassFieldError({ children, match, hideAfter = 0, onShownChange,
             setShown(next)
             onShownChange?.(next)
           }}
+          onSaid={setSaid}
           // (A long one goes over to a second line. 16 px is what a single line's round ends have.)
           className={`rounded-[16px]! text-center text-balance whitespace-normal! ${className}`}
         >
@@ -188,7 +193,7 @@ export function GlassFieldError({ children, match, hideAfter = 0, onShownChange,
         className={`grid transition-[grid-template-rows] ${EASE} ${shown ? 'grid-rows-[1fr]' : 'grid-rows-[0fr] delay-150'}`}
       >
         <div className="invisible flex min-h-0 justify-center overflow-clip">
-          <span ref={words} className="px-3.5 pt-[18px] pb-1.5 text-center text-sm leading-5 tracking-[0.02em] text-balance">{shown ? children : last.current}</span>
+          <span ref={words} className="px-3.5 pt-[18px] pb-1.5 text-center text-sm leading-5 tracking-[0.02em] text-balance">{shown ? says : last.current}</span>
         </div>
       </div>
     </div>
