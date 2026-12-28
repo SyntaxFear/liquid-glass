@@ -169,7 +169,7 @@ export function GlassRadarChart<Row extends object>({
     radius = clamp(radius, LEAST, Math.max(LEAST, Math.min(cx, cy) - NAMES.gap))
 
     const { ticks, step } = ringsOf(lo, hi, clamp(Math.floor(radius / 26), 1, 5), counts)
-    const short = options && new Intl.NumberFormat(locale, { ...options, ...tickFormat(ticks, step) })
+    const short = options && new Intl.NumberFormat(locale, { ...options, ...tickFormat(ticks, step, options.style) })
     const [from, to] = [ticks[0], ticks[ticks.length - 1]]
     const out = (value: number) => ((value - from) / (to - from)) * radius
     // (The middle has no number: it would lie on every spoke. And none is written where a shape goes through it.)
