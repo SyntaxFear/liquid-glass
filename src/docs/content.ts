@@ -158,6 +158,7 @@ const ITEMS: RegistryItem[] = [
   { name: 'shopping-cart', title: 'GlassShoppingCart', description: 'Check out: what somebody is about to buy, how many of each, and what it comes to; the sums roll and a row that is taken out folds.', entries: [liquid('glass-shopping-cart.tsx')], dependencies: ['@ui-sdk/core'] },
   { name: 'coupon', title: 'GlassCoupon', description: 'Redeem: something off, with a code that is copied or taken at once and a last day after which it says that it has expired.', entries: [liquid('glass-coupon.tsx')], dependencies: ['@ui-sdk/core'] },
   { name: 'receipt', title: 'GlassReceipt', description: 'Print: what was paid, thing by thing, with the sums and how; a sheet that slides out of its slot once, torn off below.', entries: [liquid('glass-receipt.tsx')], dependencies: ['@ui-sdk/core'] },
+  { name: 'ticket', title: 'GlassTicket', description: 'Admit: what lets somebody in, its details and a stub with the code that is read at the door; once it is used, nothing is left to scan.', entries: [liquid('glass-ticket.tsx')], dependencies: ['@ui-sdk/core'] },
   { name: 'flip-card', title: 'GlassFlipCard', description: 'Flip Card: a card with two sides that turns over in its place, by a press, a button or the keys.', entries: [liquid('glass-flip-card.tsx')] },
   { name: 'tilt-card', title: 'GlassTiltCard', description: 'Tilt Card: a card that leans under the pointer, with layers that float above it.', entries: [liquid('glass-tilt-card.tsx')] },
   { name: 'spotlight-card', title: 'GlassSpotlightCard', description: 'Spotlight Card: a card, or a group of them, with a soft light where the pointer is.', entries: [liquid('glass-spotlight-card.tsx')] },
@@ -4728,6 +4729,86 @@ const [items, setItems] = useState([
           'The sums and the payments are lists of names and values.',
           'An amount that is not known is a dash, read as "No amount".',
           'With reduced motion it fades in where it stands.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'ticket',
+    group: 'components',
+    title: 'Ticket',
+    name: 'GlassTicket',
+    description: 'What lets somebody in: a show, a train, a match, with the code that is read at the door.',
+    verb: 'Admit',
+    signature: 'A stub with its code, large on a phone; once it is used, nothing is left to scan.',
+    hero: 'glass-ticket-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: ['A ticket or a boarding pass that is shown on a phone.', 'A booking with a number that is read out at a desk.'],
+        avoid: ['A code for a discount: use Coupon.', 'What was paid for it: use Receipt.', 'A link for a camera and nothing else: use QR Code.'],
+      },
+      { type: 'install', item: 'ticket' },
+      {
+        type: 'note',
+        text: 'Parts of the kit that it stands on are UI SDK\'s, so Ticket needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassTicket } from '@/components/liquid-glass/glass-ticket'
+
+<GlassTicket
+  title="Night of the Tides"
+  description="Harbour Hall, main floor"
+  details={[
+    { label: 'Date', value: '14 Feb' },
+    { label: 'Doors', value: '19:30' },
+    { label: 'Seat', value: 'C 12' },
+  ]}
+  code="https://harbourhall.example/t/48213"
+  number="NT-48213"
+/>`,
+      },
+      {
+        type: 'p',
+        text: 'The code is dark on light on every page, and larger where it stands under the rest: on a phone at a door. Give a `number` too, to be read out where a camera fails. Keep the text of the code short: the shorter it is, the larger its squares.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-ticket-status', title: 'Once it is used' },
+      {
+        type: 'p',
+        text: 'With `status` it is `used`, `expired` or `cancelled`: the code is gone from the page and a word says why. That is what is seen; whether a ticket still counts is for your server to say when it is read.',
+      },
+      { type: 'demo', id: 'glass-ticket-glass', title: 'Over a picture' },
+      {
+        type: 'p',
+        text: 'With `variant="glass"` it is a card of glass, and the picture is seen in its notches. Buttons in it are soft ones, since it is glass already.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'title', type: 'ReactNode', description: 'What it is for: the name of the show, "Harbour to Hill".' },
+          { name: 'description', type: 'ReactNode', description: 'A quieter line under it: where.' },
+          { name: 'details', type: 'GlassTicketDetail[]', description: 'Short names and values (`label`, `value`): the day, the gate, the seat. A long one, a name, has a line of its own; `wide` says it for each.' },
+          { name: 'code', type: 'string', description: 'The text of its QR code. With neither it nor a `number` there is no stub.' },
+          { name: 'number', type: 'string', description: 'Its number, to be read out where a camera fails.' },
+          { name: 'status', type: "'valid' | 'used' | 'expired' | 'cancelled'", default: "'valid'", description: 'Whether it still lets somebody in. Else there is no code to scan, and a word says why.' },
+          { name: 'children', type: 'ReactNode', description: 'Under the details: buttons of yours, a line about the way in.' },
+          { name: 'variant', type: "'plain' | 'glass'", default: "'plain'", description: '`plain` is a plate, for many. `glass` is a card of glass, for one over a picture.' },
+          { name: 'labels', type: 'Partial<GlassTicketLabels>', description: 'Its words, for another language: `used`, `expired`, `cancelled`, `code`, `number`.' },
+          { name: 'className', type: 'string', description: 'On the ticket: its width (that of its place by default), its corners.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'An article with the name of the title, a list of names and values, the code as a picture with a name, and the number as text.',
+          'A status that changes while it is on the screen is announced; the word stands over the code for everyone.',
+          'The stitches and the notches are only seen.',
         ],
       },
     ],
@@ -20480,6 +20561,7 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'new', page: 'cascader', text: 'Cascader: one choice out of lists in lists, each beside the last, in one field.' },
       { kind: 'new', page: 'weather-card', text: 'Weather Card: how it is now, the hours that follow, and the days with how cold and how warm they get.' },
       { kind: 'new', page: 'radial-menu', text: 'Radial Menu: a round button whose actions come out around it, chosen with a press or by pulling towards one.' },
+      { kind: 'new', page: 'ticket', text: 'Ticket: what lets somebody in, with the code that is read at the door on its stub.' },
     ],
   },
   {
