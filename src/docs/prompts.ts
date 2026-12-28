@@ -72,6 +72,7 @@ const TASKS: Record<string, string> = {
   'editable-text': 'Make the title of my project editable where it stands, saved on Enter and put back on Escape.',
   'rich-text-editor': 'Add an editor for posts with headings, lists, quotes and links, and show the saved text on the post\'s page.',
   'file-upload': 'Add a place to drop receipts, PDF or images up to 10 MB, that uploads each one and shows how far it is.',
+  'barcode-scanner': 'Let the people at the door scan the guests\' tickets one after the other, and count who has come.',
   'image-cropper': 'Let people crop their profile picture to a square before it is uploaded.',
   'signature-pad': 'Add a signature to the end of my delivery form, required, and sent with it as a picture.',
   'drawing-canvas': 'Let people mark the damage on a photo of their car, and send the marks with the claim form.',

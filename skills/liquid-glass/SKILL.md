@@ -243,6 +243,7 @@ One need, one component. They never overlap.
 | Schedule | tasks on their days, and what waits for what | `GlassGanttChart` | `gantt-chart` |
 | Draw | A sketch, or marks on a picture | `GlassDrawingCanvas` | `drawing-canvas` |
 | Code | A setting, a query or a style, written in the page | `GlassCodeEditor` | `code-editor` |
+| Capture | A code that is printed on something | `GlassBarcodeScanner` | `barcode-scanner` |
 
 ### When two come close
 
