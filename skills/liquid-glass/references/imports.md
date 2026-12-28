@@ -203,3 +203,4 @@ Each row: the component, its file under `@/components/liquid-glass/`, and its pa
 | `GlassWeatherCard` | `glass-weather-card` | `place`, `temperature`, `condition`, `high`, `low`, `hours`, `days`, `unit`, `variant` |
 | `GlassRadialMenu` | `glass-radial-menu` | `label`, `items` (`label`, `icon`, `onSelect`, `disabled`), `icon`, `spread`, `radius`, `size`, `buttonClassName` |
 | `GlassTicket` | `glass-ticket` | `title`, `description`, `details`, `code`, `number`, `status`, `variant`, `labels` |
+| `GlassPricingTable` | `glass-pricing-table` | `plans`, `periods`, `onChoose`, `currentPlan`, `compare`, `currency`, `variant`, `labels` |

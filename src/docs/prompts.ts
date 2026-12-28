@@ -185,6 +185,7 @@ const TASKS: Record<string, string> = {
   coupon: 'Show a discount code that people can copy or apply to their order, with its last day.',
   receipt: 'Show the receipt of an order that is paid: its things, the sums, how it was paid and a code to open it again.',
   ticket: 'Show a ticket on a phone: what it is for, when and which seat, and the code that is scanned at the door.',
+  'pricing-table': 'Show the plans of an app side by side: a price by the month or the year, what is in each, and a button to take one.',
   'flip-card': 'Show the word of the day on a card that turns over to its meaning.',
   'tilt-card': 'Show a concert ticket on a card that leans under the pointer, with its title floating above it.',
   'spotlight-card': 'Show four features side by side, with one soft light that follows the pointer across the cards.',
