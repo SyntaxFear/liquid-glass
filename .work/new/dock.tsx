@@ -13,7 +13,7 @@ const say = (what: string) => (w.said = [...(w.said ?? []), what])
 
 export function Basic() {
   return (
-    <GlassDock aria-label="Apps">
+    <GlassDock aria-label="Apps" className="mx-auto">
       <GlassDockItem label="Mail" icon={mail} badge={3} running onSelect={() => say('mail')} />
       <GlassDockItem label="Calendar" icon={days} onSelect={() => say('calendar')} />
       <GlassDockItem label="Notes" icon={note} onSelect={() => say('notes')} />
@@ -139,6 +139,37 @@ export function Fixed() {
         <GlassDockItem label="Mail 4" icon={mail} />
         <GlassDockItem label="Mail 5" icon={mail} />
       </GlassDock>
+    </div>
+  )
+}
+export function Beside() {
+  return (
+    <div className="flex flex-col gap-6">
+      <GlassDock aria-label="Apps" className="mx-auto">
+        {Array.from({ length: 8 }, (_, i) => (
+          <GlassDockItem key={i} label={`App ${i + 1}`} icon={mail} />
+        ))}
+      </GlassDock>
+      <div className="mx-auto flex w-[340px] justify-center overflow-hidden p-6">
+        <GlassDock aria-label="In a box">
+          {Array.from({ length: 5 }, (_, i) => (
+            <GlassDockItem key={i} label={`Box ${i + 1}`} icon={note} />
+          ))}
+        </GlassDock>
+      </div>
+    </div>
+  )
+}
+export function Marks() {
+  return (
+    <div className="flex flex-col items-start gap-6">
+      {(['sm', 'md', 'lg'] as const).map((size) => (
+        <GlassDock key={size} aria-label={size} size={size}>
+          <GlassDockItem label="One" icon={mail} badge={3} />
+          <GlassDockItem label="Two" icon={mail} badge={12} />
+          <GlassDockItem label="Word" icon={days} badge="New" />
+        </GlassDock>
+      ))}
     </div>
   )
 }
