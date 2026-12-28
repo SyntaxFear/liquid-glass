@@ -26,11 +26,10 @@
 // Field around it gives it a name. Needs @ui-sdk/react. COPY VERBATIM. MIT, see LICENSE.
 
 import { useFieldControl } from '@ui-sdk/react/field'
-import { memo, useCallback, useEffect, useMemo, useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode } from 'react'
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type FocusEvent, type KeyboardEvent, type ReactNode } from 'react'
 
 import { useAsked } from './glass-asked'
 import { FOCUS, Glyph, INK, INPUT_SHAKE, noWider, OFF_AROUND, PICKED, PLATE, PRESS, QUIET, SHAPED, TONE, type GlassTone } from './glass-parts'
-import { useRoving } from './glass-roving'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 
 export type GlassSeat = {
@@ -116,8 +115,10 @@ const SIZES: Record<GlassSeatPickerSize, { seat: string; none: string; gap: stri
   lg: { seat: 'size-10 rounded-[12px] after:-inset-1', none: 'w-10', gap: 'gap-2', text: 'text-[13px]', cross: 'size-4' },
 }
 
+/** The edge of a seat with a tier: the washes alone are too close to each other on coloured glass. */
+const EDGE: Record<Exclude<GlassTone, 'neutral'>, string> = { blue: 'ring-[#0088ff]', green: 'ring-[#34c759]', orange: 'ring-[#ff8d28]', red: 'ring-[#ff383c]' }
 /** A free seat: a small plate, in the wash of its tier. */
-const free = (tone: GlassTone = 'neutral') => (tone === 'neutral' ? PLATE : `${TONE[tone].wash} ring-1 ring-black/8 dark:ring-white/8`)
+const free = (tone: GlassTone = 'neutral') => (tone === 'neutral' ? PLATE : `${TONE[tone].wash} ring-1 ring-inset ${EDGE[tone]}`)
 const TAKEN = 'bg-current/5'
 
 const NONE: string[] = []
@@ -127,10 +128,10 @@ const labelOf = ({ id, label }: GlassSeat, row = '') => label ?? (row && id.star
 /** As it is said: the row, then the seat. */
 const nameOf = (seat: GlassSeat, row = '') => [row, labelOf(seat, row)].filter(Boolean).join(' ')
 
-type SeatProps = { id: string; text: string; name: string; icon?: ReactNode; tone?: GlassTone; size: GlassSeatPickerSize; on: boolean; taken: boolean; off: boolean; readOnly: boolean; press: (id: string, el: HTMLElement) => void }
+type SeatProps = { id: string; text: string; name: string; hint?: string; icon?: ReactNode; tone?: GlassTone; size: GlassSeatPickerSize; on: boolean; taken: boolean; off: boolean; readOnly: boolean; press: (id: string, el: HTMLElement) => void }
 
 /** (Kept: of hundreds only the one that was pressed is drawn again.) */
-const Seat = memo(function Seat({ id, text, name, icon, tone, size, on, taken, off, readOnly, press }: SeatProps) {
+const Seat = memo(function Seat({ id, text, name, hint, icon, tone, size, on, taken, off, readOnly, press }: SeatProps) {
   const s = SIZES[size]
   return (
     // kit-ok: hundreds of small plates on a plan, as the days of Calendar are; each is one of the kit's `PLATE`s
@@ -151,7 +152,10 @@ const Seat = memo(function Seat({ id, text, name, icon, tone, size, on, taken, o
         on ? PICKED : taken ? TAKEN : `${free(tone)} ${SHAPED}`
       } ${taken || readOnly ? (taken ? 'cursor-not-allowed' : 'cursor-default') : `cursor-pointer disabled:cursor-not-allowed ${PRESS} ${on ? '' : 'before:pointer-events-none before:absolute before:inset-0 before:rounded-[inherit] before:transition-colors before:duration-150 enabled:hover:before:bg-current/8'}`}`}
     >
-      {taken ? <Glyph name="close" className={`${s.cross}! opacity-40`} /> : (icon ?? text)}
+      {/* (The hint is on what lies in it: on the button a screen reader would say the tier twice.) */}
+      <span title={hint} className="absolute inset-0 grid grid-cols-[minmax(0,1fr)] place-items-center overflow-hidden rounded-[inherit]">
+        {taken ? <Glyph name="close" className={`${s.cross}! opacity-40`} /> : (icon ?? <span className="max-w-full truncate px-0.5">{text}</span>)}
+      </span>
     </button>
   )
 })
@@ -188,7 +192,30 @@ export function GlassSeatPicker({
   const { value, now, ask, end } = useAsked<string[]>({ given, initial: defaultValue, keyOf, onChange: onValueChange, root, inputs: '[data-seats]' })
   const picked = useMemo(() => new Set(value), [value])
   const gone = useMemo(() => new Set(taken), [taken])
-  useRoving(plan, '[data-seat]')
+
+  // One stop for Tab: the seat it was left on, else the first that is picked, else the first that is free. (`useRoving` would
+  // begin with the first of all, which may be taken.)
+  const stop = useRef<{ el?: HTMLElement; at: number; held: boolean }>({ at: 0, held: false })
+  const settle = useCallback(() => {
+    const s = stop.current
+    const seats = [...plan.current!.querySelectorAll<HTMLElement>('[data-seat]')]
+    const isTaken = (el: HTMLElement) => el.hasAttribute('aria-disabled')
+    const lost = !!s.el && !s.el.isConnected
+    if (lost && s.held && seats.length) {
+      s.el = seats[Math.min(s.at, seats.length - 1)]
+      s.el.focus()
+    } else if (!s.el || lost || (isTaken(s.el) && s.el !== document.activeElement)) s.el = undefined
+    const to = s.el ?? seats.find((el) => el.ariaChecked === 'true') ?? seats.find((el) => !isTaken(el)) ?? seats[0]
+    if (s.el) s.at = seats.indexOf(s.el)
+    for (const el of seats) if (el.tabIndex !== (el === to ? 0 : -1)) el.tabIndex = el === to ? 0 : -1
+  }, [])
+  useLayoutEffect(settle)
+  const onFocus = (event: FocusEvent<HTMLDivElement>) => {
+    const { target } = event
+    if (target.dataset.seat === undefined) return
+    Object.assign(stop.current, { el: target, held: true })
+    settle()
+  }
 
   const latest = useRef({ now, ask, end, max, gone, readOnly, maxLabel })
   latest.current = { now, ask, end, max, gone, readOnly, maxLabel }
@@ -268,7 +295,7 @@ export function GlassSeatPicker({
     >
       <div className="relative min-w-0">
         {/* (A box that scrolls cuts what stands out over its edge: room for the ring of a seat.) */}
-        <div ref={plan} onKeyDownCapture={onKeyDown} data-carousel-no-drag="" className={`-m-1 scroll-px-10 overflow-x-auto overscroll-x-contain p-1 ${NO_BARS}`}>
+        <div ref={plan} onKeyDownCapture={onKeyDown} onFocus={onFocus} onBlur={(event) => event.target.isConnected && (stop.current.held = false)} data-carousel-no-drag="" className={`-m-1 scroll-px-10 overflow-x-auto overscroll-x-contain p-1 ${NO_BARS}`}>
           {/* (The plan is as the place is, on every page.) */}
           <div dir="ltr" className={`mx-auto flex w-max flex-col ${s.gap}`}>
             {stage !== false && (
@@ -296,6 +323,7 @@ export function GlassSeatPicker({
                       id={seat.id}
                       text={labelOf(seat, label)}
                       name={[own, tier?.label, tier?.price, seat.detail, isTaken && takenLabel].filter(Boolean).join(', ')}
+                      hint={tier && [tier.label, tier.price].filter(Boolean).join(' ')}
                       icon={seat.icon}
                       tone={tier?.tone}
                       size={size}
