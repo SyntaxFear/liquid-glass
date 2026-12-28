@@ -17,3 +17,6 @@ Its scenes (96), edges (77) and shoot: ALL PASS. The code read whole. My own, ov
 
 ## Not seen
 Safari, Firefox, a real phone, a screen reader, a film with sound; how smoothly it grows out of the avatar (a software renderer here: only that it does).
+
+# Again at 31388714: 100, no A. Passed from me.
+The A and both B are repaired, and what changed is read whole. My own cases on it, by touch and by mouse: a tap that puts the keyboard away stays at the story, so does a press beside an open GlassSelect, and the words for one person are not there for the next. Its scenes and edges ALL PASS. No point of mine open.
