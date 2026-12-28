@@ -116,11 +116,12 @@ flowchart|flow chart|process diagram|decision tree|workflow
 ## imports
 | `GlassFlowDiagram` | `glass-flow-diagram` | `data`, `nodes`, `orientation`, `leadsToLabel`, `active`, `empty` |
 ## agents
-- `glass-flow-diagram.tsx` (route): steps are plates in a CSS grid and are there without a script; the ways are SVG, measured from what the grid has made. Places are whole numbers from `align` in `glass-graph.ts` (a step is `SIZE` of them, a way that goes by is one). The lens is Chart's: change it there. It lies over the box that scrolls and not in it, or its pane would be cut; `where` adds how far the box has gone. `useMoves` moves steps and ways on one spring, so a way ends at its step in every frame: do not give the steps a transition of their own. `useRide` keeps the lens on a step that is itself on its way; Org Chart takes it from here. Words cut the lines with a mask, and the heads are drawn past it.
+- `glass-flow-diagram.tsx` (route): steps are plates in a CSS grid and are there without a script; the ways are SVG, measured from what the grid has made. Places are whole numbers from `align` in `glass-graph.ts` (a step is `SIZE` of them, a way that goes by is one). The lens is Chart's: change it there. It lies over the box that scrolls and not in it, or its pane would be cut; `where` adds how far the box has gone. `useMoves` moves steps and ways on one spring, so a way ends at its step in every frame: do not give the steps a transition of their own. `useRide` keeps the lens on a step that is itself on its way. Words cut the lines with a mask, and the heads are drawn past it.
 ## index
 export { GlassFlowDiagram, type GlassFlowDiagramProps, type GlassFlowNode, type GlassFlowWay } from './glass-flow-diagram'
 ## shared
 - `glass-chart.tsx`: `level?: boolean` of `ReadingGlass`, as in Sankey Chart's handoff. Nothing else of its own.
+- `glass-chart.tsx`: a new `useRide`, which keeps a lens on a thing that is itself on its way. Nothing else changes.
 ## edges
 - The value: `active` refused, 80 ms late, a name that is not there, given at first: tested.
 - Data: none, one step alone, a circle, to itself, there and back, two circles, a leap over rows, many to one, all to all, two ways between the same two, no names, `__proto__`, a node said twice, a chain of a thousand, changed and emptied while it is read, long German, English and Arabic words, an emoji: tested, each for nothing lying on anything and no way through a step.

@@ -30,7 +30,7 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
 
 import { getGlassEngine } from './engine'
-import { DRAW, INK as LINE_INK, inkOf, pictureAgain, ReadingGlass, RIM, Sheet, useLinger, useMoves, usePlace, useReading, useSame, useSeen, type Spot, type Tracks } from './glass-chart'
+import { DRAW, INK as LINE_INK, inkOf, pictureAgain, ReadingGlass, RIM, Sheet, useLinger, useMoves, usePlace, useReading, useRide, useSame, useSeen, type Spot, type Tracks } from './glass-chart'
 import { GlassEmptyState } from './glass-empty-state'
 import { align, circles, columnsOf, untangle, type Pair } from './glass-graph'
 import { fills, INK, PLATE, QUIET, SHAPED, still, TONE, useValue, type GlassTone } from './glass-parts'
@@ -319,26 +319,6 @@ function loopPath(track: number[]) {
   }
   const end = points[points.length - 1]
   return `${path}L${px(end[0])} ${px(end[1])}`
-}
-
-/**
- * For a lens over a thing that is itself on its way (new data, a branch that folds): it goes from thing to thing on its own
- * springs, and along with the one it is on, without a frame between them. `now` is where that one is seen. Gives where the lens
- * is to go and, for every place on that way, how far it is off by then.
- */
-export function useRide(key: unknown, goal: { x: number; y: number } | null, now: (key: unknown) => { x: number; y: number } | null) {
-  const own = useRef({ key: null as unknown, base: { x: 0, y: 0 }, off: { x: 0, y: 0 } })
-  const shift = () => {
-    const { key, base, off } = own.current
-    const at = now(key) ?? base
-    return { x: off.x + at.x - base.x, y: off.y + at.y - base.y }
-  }
-  if (goal && key !== own.current.key) {
-    const off = own.current.key === null ? { x: 0, y: 0 } : shift()
-    own.current = { key, base: now(key) ?? goal, off }
-  } else if (!goal && own.current.key !== null) own.current = { key: null, base: { x: 0, y: 0 }, off: { x: 0, y: 0 } }
-  const { base, off } = own.current
-  return { at: base.x - off.x, across: base.y - off.y, shift }
 }
 
 export function GlassFlowDiagram({
