@@ -564,6 +564,13 @@ const ITEMS: RegistryItem[] = [
     dependencies: ['@ui-sdk/core'],
   },
   {
+    name: 'like-button',
+    title: 'GlassLikeButton',
+    description: 'Like: a heart that fills from its middle when it is pressed, and the number of everybody who did, which turns by one at once and goes back if it cannot be saved. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-like-button.tsx')],
+    dependencies: ['@ui-sdk/core', '@ui-sdk/react'],
+  },
+  {
     name: 'toggle-group',
     title: 'GlassToggleGroup',
     description: 'Mode: toggles that belong together in one body of glass, one or none (align) or several at once (bold and italic); two pressed side by side are one shape. Needs @ui-sdk/core and @ui-sdk/react.',
@@ -9013,6 +9020,96 @@ const [pinned, setPinned] = useState(false)
     ],
   },
   {
+    slug: 'like-button',
+    group: 'components',
+    title: 'Like Button',
+    name: 'GlassLikeButton',
+    description: 'A heart and how many have pressed it. A press fills the heart from its middle, and the number turns to one more, at once; if it cannot be saved, both go back.',
+    verb: 'Like',
+    signature: 'Press it: the heart fills from its middle and swells, and the number turns by one.',
+    hero: 'glass-like-button-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'Liking a post, a picture or a comment, with the number of everybody who did.',
+          'Saving, starring or marking something as helpful, with an icon and a colour of your own.',
+          'Lists of comments and cards, with `variant="soft"`.',
+        ],
+        avoid: [
+          'A score from one to five: use Rating.',
+          'A setting that is on or off, such as Bold or Mute: use Toggle, or Switch in a form.',
+          'Following a person: use Follow Button, which says so in words.',
+        ],
+      },
+      { type: 'install', item: 'like-button' },
+      {
+        type: 'note',
+        text: 'Its behaviour is UI SDK\'s Toggle, so it needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassLikeButton } from '@/components/liquid-glass/glass-like-button'
+
+<GlassLikeButton
+  count={post.likes}
+  defaultPressed={post.liked}
+  onPressedChange={(liked) => saveLike(post.id, liked)}
+/>`,
+      },
+      {
+        type: 'p',
+        text: '`count` is everybody, the visitor among them if they have pressed it. A press adds one or takes it away until you give a new `count`. It is shown at once: return a promise from `onPressedChange`, and if it fails the heart and the number go back and the button shakes.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-like-button-comments', title: 'In a list' },
+      {
+        type: 'p',
+        text: 'On a panel or a card, and in long lists, use `variant="soft"`: it has no glass of its own. Give each one a `label` that says what is liked. The last comment here cannot be saved, so its press is taken back.',
+      },
+      { type: 'demo', id: 'glass-like-button-icons', title: 'Icons and tones' },
+      {
+        type: 'p',
+        text: '`icon` takes any outline drawn in the text\'s colour, and `tone` is what it fills with. `showLabel` writes the label, and `countLabel` names the number for a screen reader.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'count', type: 'number | null', description: 'How many there are, the visitor\'s own among them. Without it the button is a square for its icon.' },
+          { name: 'pressed / defaultPressed', type: 'boolean', default: 'false', description: 'Whether it is pressed. With `pressed` that is yours to keep.' },
+          { name: 'onPressedChange', type: '(pressed: boolean, details) => void | Promise<unknown>', description: 'Runs with the new state. `details.cancel()` leaves it as it was. A promise that fails takes the press back.' },
+          { name: 'onPressError', type: '(error: unknown) => void', description: 'Runs with the reason when that promise fails.' },
+          { name: 'label', type: 'string', default: "'Like'", description: 'What it does, for a screen reader. It stays the same when it is pressed.' },
+          { name: 'showLabel', type: 'boolean', default: 'false', description: 'Writes the label between the icon and the number.' },
+          { name: 'countLabel', type: '(count: number) => string', description: 'What the number is called. Without it, `1,283 likes`.' },
+          { name: 'errorLabel', type: 'string', default: "'Not saved'", description: 'What a screen reader hears when a press is taken back.' },
+          { name: 'icon', type: 'ReactNode', description: 'An outline of your own in place of the heart.' },
+          { name: 'tone', type: "'neutral' | 'blue' | 'green' | 'orange' | 'red' | 'yellow'", default: "'red'", description: 'The colour it fills with.' },
+          { name: 'variant', type: "'glass' | 'soft'", default: "'glass'", description: '`soft` stands on a panel or in a list and has no glass of its own.' },
+          { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: '32, 40 or 48 px tall; `soft` is 28, 32 or 40.' },
+          { name: 'format / locale', type: 'Intl.NumberFormatOptions / string', description: 'How the number is written. From a thousand on it is short, 1.2K, in the page\'s language.' },
+          { name: 'disabled', type: 'boolean', default: 'false', description: 'Dimmed, and it keeps its state.' },
+          { name: 'controller', type: 'ToggleController', description: 'Presses it from anywhere. Made with `createToggleController()`.' },
+          { name: 'surface / tint / pull', type: 'GlassSurfaceOptions / string / boolean', description: 'Button\'s own, for the `glass` variant.' },
+          { name: 'className', type: 'string', description: 'On the button.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'It is a button with `aria-pressed`: its name stays the same, and a screen reader says whether it is pressed.',
+          'The whole number is read, 1,283 likes, also where it is written short.',
+          'Enter and Space press it. A press that is taken back is said aloud, and shaken.',
+          'With reduced motion the colour fades in; nothing swells, turns or shakes.',
+        ],
+      },
+    ],
+  },
+  {
     slug: 'toggle-group',
     group: 'components',
     title: 'Toggle Group',
@@ -15421,6 +15518,7 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'new', page: 'hold-button', text: 'Hold Button: a colour runs over it for as long as it is held, and what cannot be undone happens only at the end.' },
       { kind: 'new', page: 'icon-picker', text: 'Icon Picker: a pane of your own icons that swells out of the one that is chosen, with a search, their kinds and a value for your form.' },
       { kind: 'new', page: 'language-switcher', text: 'Language Switcher: the language of the page in a button that grows into the others, each written in itself. As a value, or as a real link to each page.' },
+      { kind: 'new', page: 'like-button', text: 'Like Button: a heart that fills when it is pressed, with the number of everybody who did. A press that cannot be saved is taken back.' },
     ],
   },
   {

@@ -145,3 +145,4 @@ Each row: the component, its file under `@/components/liquid-glass/`, and its pa
 | `GlassHoldButton` | `glass-hold-button` | `onConfirm` (a promise keeps it waiting), `duration`, `pendingLabel`, `successLabel`, `errorLabel`, `resetAfter`, `tone`, `icon`, `iconOnly`, `variant`, `size` |
 | `GlassIconPicker`, `GlassIconPanel` | `glass-icon-picker` | `icons` (required), `value` / `defaultValue` / `onValueChange` (names), `suggested`, `groupIcons`, `clearable`, `name`, `size`, `asChild` |
 | `GlassLanguageSwitcher` | `glass-language-switcher` | `languages` (required), `value` / `defaultValue` / `onValueChange` (tags), `display`, `variant`, `size`, `side`, `align` |
+| `GlassLikeButton` | `glass-like-button` | `count`, `pressed` / `defaultPressed` / `onPressedChange` (a failed promise takes it back), `label`, `showLabel`, `countLabel`, `icon`, `tone`, `variant`, `size` |
