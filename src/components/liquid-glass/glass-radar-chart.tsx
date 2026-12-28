@@ -47,7 +47,7 @@ const NAMES = { gap: 10, line: 16, share: 0.3 }
 /** From the first spoke to the numbers of the scale. */
 const BESIDE = 5
 /** What a value's sample and the least gap after it take beside its number, and what is kept of its name (px). */
-const BEFORE = { sample: 34, name: 56 }
+const BEFORE = { sample: 34, name: 64 }
 /** The shape is no smaller than this, whatever the names want (px from the middle to the rim). */
 const LEAST = 36
 /** Rings are drawn with corners at the spokes while those can be told apart, and round from here on. */
@@ -169,7 +169,7 @@ export function GlassRadarChart<Row extends object>({
     radius = clamp(radius, LEAST, Math.max(LEAST, Math.min(cx, cy) - NAMES.gap))
 
     const { ticks, step } = ringsOf(lo, hi, clamp(Math.floor(radius / 26), 1, 5), counts)
-    const short = options && new Intl.NumberFormat(locale, { ...options, ...tickFormat(ticks, step) })
+    const short = options && new Intl.NumberFormat(locale, { ...options, ...tickFormat(ticks, step, options.style) })
     const [from, to] = [ticks[0], ticks[ticks.length - 1]]
     const out = (value: number) => ((value - from) / (to - from)) * radius
     // (The middle has no number: it would lie on every spoke. And none is written where a shape goes through it.)
