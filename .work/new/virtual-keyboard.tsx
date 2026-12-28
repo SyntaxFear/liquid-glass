@@ -87,3 +87,5 @@ export const Extras = () => (
 )
 export const Accents = () => (<><GlassInput aria-label="Name" /><GlassVirtualKeyboard layout="azerty" /><GlassVirtualKeyboard layout="qwertz" id="de" /></>)
 export const Aside = () => (<><input type="number" aria-label="Count" step="any" /><div id="edit" contentEditable suppressContentEditableWarning className="min-h-10">rich</div><GlassVirtualKeyboard /></>)
+/** On a phone, in a grid whose column is as wide as what stands in it. */
+export const InGrid = () => (<div className="grid gap-4"><GlassInput aria-label="Name" inputMode="none" /><GlassVirtualKeyboard /></div>)
