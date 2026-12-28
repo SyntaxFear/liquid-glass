@@ -28,6 +28,7 @@
 import { isComposing } from '@ui-sdk/core'
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type HTMLAttributes } from 'react'
 
+import { getGlassEngine } from './engine'
 import { GlassEmptyState, GlassEmptyStateAction } from './glass-empty-state'
 import { GlassInputGroup, GlassInputGroupButton, GlassInputGroupInput } from './glass-input-group'
 import { GlassLayer } from './glass-layer'
@@ -266,6 +267,8 @@ export function GlassBarcodeScanner({
       if (over) return
       off()
       setProblem(kind)
+      // (A camera that was chosen and has gone is not asked for again: there may still be the first.)
+      if (kind === 'missing') setDevice(undefined)
       latest.current.setWanted(false)
       latest.current.onProblem?.(kind)
     }
@@ -396,6 +399,27 @@ export function GlassBarcodeScanner({
   const [kept, setKept] = useState(false)
   // (Typed, there is no picture of it.)
   useLayoutEffect(() => setKept(view === 'done' && !found?.typed), [view, found])
+
+  // The glass of the pill looks again at what goes by under it, as the video player's does.
+  useEffect(() => {
+    const el = video.current
+    if (!el || !getGlassEngine()) return
+    const look = () => stage.current?.dispatchEvent(new Event('scroll'))
+    look()
+    // (Once more when the pictures have faded into one another.)
+    const timer = setTimeout(look, 200)
+    let id = 0
+    const next = () => {
+      look()
+      id = el.requestVideoFrameCallback(next)
+    }
+    const beat = view !== 'on' ? 0 : 'requestVideoFrameCallback' in el ? ((id = el.requestVideoFrameCallback(next)), 0) : window.setInterval(look, 50)
+    return () => {
+      clearTimeout(timer)
+      clearInterval(beat)
+      if (id) el.cancelVideoFrameCallback(id)
+    }
+  }, [view, kept])
 
   // The button that was pressed goes with what it stood on, and hands the focus to the one that comes.
   const within = useRef(false)
