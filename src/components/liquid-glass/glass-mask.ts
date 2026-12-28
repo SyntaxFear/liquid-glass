@@ -78,7 +78,8 @@ const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase()
 
 /** Whether these characters, without a gap, are all taken by the first places of a mask. */
 const goesIn = (mask: Mask, chars: string[]) => chars.length <= mask.slots.length && chars.every((char, i) => mask.slots[i](char))
-const maskFor = (masks: Mask[], chars: string[]) => masks.find((mask) => goesIn(mask, chars))
+/** Another mask for what is written, or the same: one that begins as `now` does, for the `+44` of a number is not to turn into `+1`. */
+const maskFor = (masks: Mask[], now: Mask, had: string[], chars: string[]) => masks.find((mask) => (!had.length || mask.fixed[0] === now.fixed[0]) && goesIn(mask, chars))
 
 /**
  * A whole text into one mask, and how many letters and digits had no place in it. `fixed` is how the mask's own
@@ -182,7 +183,7 @@ export function writeMask({ mask, chars }: Written, ahead = false) {
 export function takeOut(masks: Mask[], { mask, chars }: Written, from: number, to: number): Written {
   if (from >= to) return { mask, chars }
   const left = [...chars.slice(0, from), ...chars.slice(to)]
-  const next = left.includes(HOLE) ? undefined : maskFor(masks, left)
+  const next = left.includes(HOLE) ? undefined : maskFor(masks, mask, chars, left)
   return next ? { mask: next, chars: left } : { mask, chars: trim(chars.map((char, i) => (i >= from && i < to ? HOLE : char))) }
 }
 
@@ -190,7 +191,7 @@ export function takeOut(masks: Mask[], { mask, chars }: Written, from: number, t
 export function putIn(masks: Mask[], { mask, chars }: Written, at: number, char: string): Written | null {
   const moved = [...chars.slice(0, at), char, ...chars.slice(at)]
   if (!chars.includes(HOLE)) {
-    const next = maskFor(masks, moved)
+    const next = maskFor(masks, mask, chars, moved)
     if (next) return { mask: next, chars: moved }
   }
   if (at >= mask.slots.length || !mask.slots[at](char)) return null

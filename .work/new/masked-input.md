@@ -59,13 +59,13 @@ import { GlassMaskedInput } from '@/components/liquid-glass/glass-masked-input'
       },
       {
         type: 'p',
-        text: 'In a mask `#` is a digit, `@` a letter and `*` either. Every other character stands there by itself and nobody has to write it. After a backslash one of the three is itself, too. What you get is what was written, `AB123CD`; with `literals` it is `AB-123-CD`. To show a kept value somewhere else, `maskText(\'@@-###-@@\', plate)` writes it out the same way, also on a server.',
+        text: 'In a mask `#` is a digit, `@` a letter and `*` either. Every other character stands there by itself and nobody has to write it. After a backslash one of the three is itself, too. Whoever types what the mask begins with means that: in `20##` the keys `2`, `0` are the mask\'s own, and two more are to come. For 2020 write all four. What you get is what was written, `AB123CD`; with `literals` it is `AB-123-CD`. To show a kept value somewhere else, `maskText(\'@@-###-@@\', plate)` writes it out the same way, also on a server.',
       },
       h('Examples'),
       { type: 'demo', id: 'glass-masked-input-kinds', title: 'Four shapes' },
       {
         type: 'p',
-        text: 'With several masks the first one that the text fits in is taken, so a short and a long form are one field. `tokens` adds characters of your own to the mask. A `placeholder` as long as the mask stays behind the text as one writes; without one the open places are shown.',
+        text: 'With several masks the first one that the text fits in is taken, so a short and a long form are one field. Masks that begin differently (`+1 …`, `+44 …`) want `literals`: without it the value does not say which of them was meant. `tokens` adds characters of your own to the mask. A `placeholder` as long as the mask stays behind the text as one writes; without one the open places are shown.',
       },
       { type: 'demo', id: 'glass-masked-input-form', title: 'In a form' },
       {
@@ -153,5 +153,5 @@ export { GlassMaskedInput, maskText, type GlassMaskDetails, type GlassMaskTokens
 - `scenes.cjs main masked-input`: ALL PASS. `edges.cjs main masked-input`: ALL PASS. `shoot.cjs` with the three demos: ALL PASS, 12 of 12, looked at, also beside Phone Input and Input Group.
 - `check.cjs`: CHECK PASS. `consistent.cjs main masked`: CONSISTENT. `hooks.sh`: HOOKS PASS. `tsc`: the 2 known errors only.
 - The test itself: five faults put in on purpose (no open places, no waiting for a refusal, a fixed character that stops Backspace, no caret from before, no waiting for an input method) were each found, by 9, 3, 2, 1 and 1 cases.
-- Repaired after the first judging (90 and 91): the mask's own front typed by hand, a field that was off while its text came, a pasted `_`, a font of one's own on the input, the caret after a refusal, open places that ran together. 23 cases that fail on 08289ef6.
+- Repaired after the first judging (90 and 91): the mask's own front typed by hand, a field that was off while its text came, a pasted `_`, a font of one's own on the input, the caret after a refusal, open places that ran together. 23 cases that fail on 08289ef6. After the second (93 and 97): only the front typed and sent as nothing, a Backspace that changed the front, a ground on the input.
 - Not tried here: Safari, Firefox, the keyboards of real phones, a screen reader.
