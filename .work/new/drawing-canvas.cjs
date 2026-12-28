@@ -195,6 +195,15 @@ module.exports = async ({ open, ok, settle }) => {
   const after = (await paths(p))[0].box, wider = await sheet(p).evaluate((e) => e.clientWidth)
   ok('the ink grows with the plan under it', wider > wide && Math.abs(after.width / before.width - wider / wide) < 0.02, [after.width / before.width, wider / wide])
   await p.done()
+  // What lies under the ink has no other theme: neither has the ink.
+  const inks = []
+  for (const theme of ['light', 'dark']) {
+    p = await open(at('Over'), { nogl: true, theme }); await drag(p, [[60, 60], [160, 60]]); await count(p, 1)
+    inks.push(await p.locator('[role=application] path[d*=M]').first().evaluate((e) => getComputedStyle(e).fill)); await p.done()
+    p = await open(at('OverInk'), { nogl: true, theme }); await drag(p, [[60, 60], [160, 60]]); await count(p, 1)
+    inks.push(await p.locator('[role=application] path[d*=M]').first().evaluate((e) => getComputedStyle(e).fill)); await p.done()
+  }
+  ok('over a plan the first colour is red on both pages, and the ink black', inks.join('|') === 'rgb(255, 56, 60)|rgb(0, 0, 0)|rgb(255, 56, 60)|rgb(0, 0, 0)', inks.join('|'))
   p = await open(at('Own'), { nogl: true, dir: 'rtl' })
   const root = await p.locator('#mine').evaluate((e) => ({ w: e.offsetWidth, h: e.offsetHeight, mine: e.dataset.mine, top: e.style.marginTop, over: e.scrollHeight - e.clientHeight }))
   ok('own size, id and data arrive', root.w === 320 && root.h === 384 && root.mine === 'yes' && root.top === '3px' && root.over <= 0, JSON.stringify(root))

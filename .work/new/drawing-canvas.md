@@ -78,7 +78,7 @@ const [drawing, setDrawing] = useState<GlassDrawing | null>(null)
       { type: 'demo', id: 'glass-drawing-canvas-over', title: 'Over a plan, in a form' },
       {
         type: 'p',
-        text: 'What stands in it lies under the ink and gives the sheet its height: a photograph, a plan, a map. The ink goes with it when the window changes. In a Field it has a label and errors, as every field has. The form gets the ink alone, on nothing: lay it over your picture, both have the same shape. With one colour there is no menu for it.',
+        text: 'What stands in it lies under the ink and gives the sheet its height: a photograph, a plan, a map. The ink goes with it when the window changes, and has the same colours on a light page and on a dark one, for the picture is the same too. In a Field it has a label and errors, as every field has. The form gets the ink alone, on nothing: lay it over your picture, both have the same shape. With one colour there is no menu for it.',
       },
       { type: 'demo', id: 'glass-drawing-canvas-kept', title: 'Kept, and shown again' },
       {
@@ -91,7 +91,7 @@ const [drawing, setDrawing] = useState<GlassDrawing | null>(null)
         rows: [
           { name: 'value / defaultValue / onValueChange', type: 'GlassDrawing | null', default: 'null', description: 'The drawing: `{ width, height, strokes }`. You are told after each line, each time the rubber is lifted, and after Undo, Redo and Clear. Another drawing from you begins with no steps back.' },
           { name: 'brush / defaultBrush / onBrushChange', type: '{ tool, color, thickness }', default: 'a pen of 4 px', description: 'What one draws with: `pen`, `marker` or `eraser`, any CSS colour, and how wide the pen is in px. The marker is four times as wide, the rubber five. Give all of it or a part.' },
-          { name: 'colors', type: '(string | { value, label })[]', default: 'ink, red, orange, green, blue', description: 'The colours there are. A name makes it something a screen reader can say. `currentColor` is the page\'s own ink, dark on a light page and light on a dark one.' },
+          { name: 'colors', type: '(string | { value, label })[]', default: 'ink, red, orange, green, blue', description: 'The colours there are; over something of yours the default is red, orange, green, blue, black and white. A name makes it something a screen reader can say. `currentColor` is the page\'s own ink, dark on a light page and light on a dark one, and black over something of yours.' },
           { name: 'children', type: 'ReactNode', description: 'What lies under the ink. It is not in the pictures, and cannot be pressed.' },
           { name: 'toolbar', type: 'boolean', default: 'true', description: 'Whether the tools stand over the sheet. Without them, choose with `brush`.' },
           { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: 'The tools\' size: 32, 40 or 48 px.' },
@@ -159,4 +159,5 @@ export { GlassDrawingCanvas, drawingToPng, drawingToSvg, type GlassDrawing, type
 - `scenes.cjs main drawing-canvas`: ALL PASS. `edges.cjs main drawing-canvas`: ALL PASS. `shoot.cjs` with the three demos: ALL PASS, 12 of 12, looked at.
 - `check.cjs`: CHECK PASS. `consistent.cjs main drawing`: CONSISTENT. `hooks.sh main`: HOOKS PASS. `tsc`: the 2 known errors only.
 - The test itself: twelve faults put in on purpose were each found.
+- Repaired after the first judging (93): over a plan the ink was white on a dark page and black in the picture.
 - Not tried here: Safari, Firefox, a real phone, a real pen, a screen reader.
