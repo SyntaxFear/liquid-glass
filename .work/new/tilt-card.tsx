@@ -68,3 +68,11 @@ export const Odd = () => (
     <GlassTiltCard tilt={900} variant="bare" className="h-40 w-60" />
   </>
 )
+/** A link round the card has the whole place, wherever the card has drawn back to. */
+export const Linked = () => (
+  <a href="#there" className="m-10 block w-80">
+    <GlassTiltCard tilt={20} className="h-56 p-5">
+      Go
+    </GlassTiltCard>
+  </a>
+)
