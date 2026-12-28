@@ -86,7 +86,7 @@ Left open and decided. The line at the top is the clock (a Web Animation), so wh
         type: 'props',
         rows: [
           { name: 'people', type: 'GlassStoryPerson[]', description: '`{ id, name, src, stories }`, in the order of the row. `src` is their picture. Somebody without stories is left out.' },
-          { name: 'people[].stories', type: 'GlassStory[]', description: '`{ id, src, alt, video, duration, caption, when, seen }`, oldest first. With `video`, `src` is its still, and it stays as long as the film is.' },
+          { name: 'stories', type: 'GlassStory[]', description: 'Of each of the `people`: `{ id, src, alt, video, duration, caption, when, seen }`, oldest first. With `video`, `src` is its still, and it stays as long as the film is.' },
           { name: 'row', type: 'boolean', default: 'true', description: 'The row of people on the page.' },
           { name: 'open / defaultOpen', type: 'boolean', default: 'false', description: 'Whether it is open.' },
           { name: 'onOpenChange', type: '(open, details) => void', description: '`details.reason` says why: `swipe`, `escape-key`, or `action` after the last story. `details.cancel()` stops it.' },
