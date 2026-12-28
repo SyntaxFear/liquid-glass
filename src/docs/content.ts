@@ -1205,7 +1205,7 @@ export function Hero() {
       h('Next.js'),
       {
         type: 'p',
-        text: 'The files already start with `"use client"`. Import them from server components as usual. A file of your own that keeps state or hands a function to a component starts with it too, as the examples do.',
+        text: 'The files already start with `"use client"`. Import them from server components as usual. A file of your own that keeps state, or hands a function or a regular expression to a component, starts with it too, as the examples do.',
       },
       h('Beside another library'),
       {
