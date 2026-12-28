@@ -15,6 +15,8 @@ const KEEPS = {
   // (Dragged on: a pad, a stick, sliders that stand up, a button one pulls a ring out of.)
   'glass-xy-pad-basic': /^CANVAS/, 'glass-joystick-basic': /^(slider|CANVAS)/, 'glass-equalizer-basic': /^CANVAS/, 'glass-radial-menu-basic': /^BUTTON "Add/,
   'glass-carousel-vertical': /./,
+  // (It scrolls itself, and says which sheet is there.)
+  'glass-pdf-viewer-basic': /./,
 }
 const run = cp.execSync
 cp.execSync = (c, o) => {
