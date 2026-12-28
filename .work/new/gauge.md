@@ -150,6 +150,6 @@ export { GlassGauge, type GlassGaugeProps, type GlassGaugeSize, type GlassGaugeT
 - Motion: sampled on its way, turned round in the middle, fifty changes in 0.6 s, reduced motion.
 - React and the server: `edges.cjs` (server against browser, comes and goes twenty times, StrictMode); id, style, data, class and ref arrive.
 ## results
-CHECK PASS, CONSISTENT, HOOKS PASS, tsc clean. scenes: 47 lines, all pass. edges: ALL PASS. shoot: ALL PASS for the three demos, pictures looked at, also beside Progress Circle and Knob in both themes.
+CHECK PASS, CONSISTENT, HOOKS PASS, tsc clean. scenes: ALL PASS (37 lines). edges: ALL PASS. shoot: ALL PASS for the three demos, pictures looked at, also beside Progress Circle and Knob in both themes.
 Failed first and then repaired: "-0" for a small negative reading written in whole numbers; the numbers of the range lay on the rim of the tube.
 Not tried, for it cannot be here: Safari, Firefox, a real phone, a real screen reader, smoothness on a real screen.
