@@ -165,6 +165,7 @@ const TASKS: Record<string, string> = {
   'virtual-list': 'Show our 40,000 customers in one list that scrolls smoothly, and load the next ones as I get to the end.',
   'description-list': 'Show the details of an order: number, customer, address, delivery and total, with the number easy to copy.',
   timeline: 'Show where a parcel is: ordered, packed, on its way and delivered, each with its time.',
+  'activity-feed': 'Show my team what happened in the project, newest first, without moving what they are reading.',
   'comment-thread': 'Add comments with replies and likes under my article, saved through our API.',
   'sortable-list': 'Let people put their tasks in order by hand, with a finger and with the keyboard, and save the order.',
   kanban: 'Build a board of my tasks with To do, Doing and Done, where moving a card saves its new state.',

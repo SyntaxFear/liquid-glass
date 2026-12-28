@@ -249,6 +249,7 @@ One need, one component. They never overlap.
 | Echo | which words are said most | `GlassWordCloud` | `word-cloud` |
 | Locate | A postal address whose fields follow the country, with suggestions under the street | `GlassAddressInput` | `address-input` |
 | Discuss | Comments with answers to each other, written, liked, changed and deleted in place | `GlassCommentThread` | `comment-thread` |
+| Recap | Who did what, by day, with many doing the same told once | `GlassActivityFeed` | `activity-feed` |
 
 ### When two come close
 

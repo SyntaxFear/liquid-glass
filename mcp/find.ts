@@ -149,6 +149,7 @@ const ALSO: Record<string, string> = {
   'virtual-list': 'infinite scroll|infinite list|windowing|virtualized list|long list|feed|log',
   'description-list': 'key value|details list|metadata|definition list|order details|specs',
   timeline: 'activity feed|order tracking|history|changelog|audit log|tracking',
+  'activity-feed': 'activity log|audit log|news feed|recent activity|event feed|changelog feed',
   'comment-thread': 'comments|comment section|replies|nested comments|discussion|threaded comments',
   'sortable-list': 'drag to reorder|reorder|drag and drop list|dnd|rearrange|put in order',
   kanban: 'board|trello|columns of cards|task board|pipeline',

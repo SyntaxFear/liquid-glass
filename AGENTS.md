@@ -276,6 +276,7 @@ What the components share in looks, so that none of it is drawn twice:
 
 - `glass-comment-thread.tsx` (discuss): comments and answers in the colours of the text around them; only the fields are glass. The app keeps the comments. It keeps `turned` (which were folded by hand), `open` (one field for an answer or a change at a time) and `drafts`. Past `maxDepth` the answers are laid flat (`flat`) and say to whom they are. `next` holds where the focus goes once a deleted comment is gone. The lines are one layer of 15%: laid over each other the pieces would show.
 - `glass-ago.tsx`: a moment as people say it, with the whole date in a shared tooltip; for Timeline, Comment Thread and Activity Feed. `glass-load-more.tsx`: the button under a list that has more; when it goes it hands the focus to the first row it brought.
+- `glass-activity-feed.tsx` (recap): entries in the colours of the text around them. `tell` joins neighbours of one `group`; the key is the oldest of them, so that one more on top leaves it unfolded. `known` is what has been shown: with `hold`, what stands before the first known entry waits; it has no height, so nothing moves. Days and hours are `glass-ago.tsx`'s.
 
 ## Rules
 
