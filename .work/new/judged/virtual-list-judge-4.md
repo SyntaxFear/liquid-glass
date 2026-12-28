@@ -1,3 +1,16 @@
+# Virtual List, judge-4, second time: 100, nothing open. Passed (commit b9f636e7).
+
+20, 20, 15, 15, 10, 15, 5.
+
+- End and Home: 3,000 rows of 40 to 300 px, with and without motion, and 500 Items: the last and the first row at the first press, each time, and again.
+- The same rows beside a GlassItemGroup, light and dark: hairlines, corners and the chosen row are the same. The group itself is as it was.
+- All of the first time again: sixty jumps by chance, another width and back, fifty above, half gone, `scrollTo` in every way, hidden and back, Tab, a focused row that is taken, 25 ms at most for a frame.
+- check, consistent, its scenes (ALL PASS; one line, "a press is on the row under it", failed once while five other programs ran, and passed by itself), the first demo in light, dark, phone and no WebGL.
+
+Not run by me: edges, hooks, tsc (the builder says they pass). Not seen: Safari, Firefox, a real phone's flick, a screen reader.
+
+---
+
 # Virtual List, judge-4, first time: 95, one A open (commit 69f5ca57). Not passed yet.
 
 | | points |
