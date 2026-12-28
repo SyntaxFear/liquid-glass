@@ -175,6 +175,7 @@ Without `onSend` there is no field, and without `onLike` the likes are only read
 
 ```tsx
 <GlassCommentThread
+  comments={comments}
   labels={{
     write: 'Kommentar schreiben', send: 'Senden', cancel: 'Abbrechen', save: 'Speichern', reply: 'Antworten',
     like: 'Gefällt mir', to: 'an', replies: (n) => (n === 1 ? '1 Antwort' : `${n} Antworten`),

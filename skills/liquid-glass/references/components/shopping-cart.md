@@ -65,7 +65,7 @@ import { GlassShoppingCart } from '@/components/liquid-glass/glass-shopping-cart
 
 const [items, setItems] = useState([
   { id: 'mug', title: 'Enamel mug', price: 24, quantity: 2 },
-  { id: 'lamp', title: 'Reading lamp', price: 89.5, max: 3 },
+  { id: 'lamp', title: 'Reading lamp', price: 89.5, quantity: 1, max: 3 },
 ])
 
 <GlassShoppingCart
