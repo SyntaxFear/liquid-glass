@@ -1,4 +1,12 @@
-# Confetti, judge-6: 94. Back for one repair.
+# Confetti, judge-6, second time: 100. Passed. No A, no B.
+Commit df8936b1. Parts 20, surface 20, sizes 15, colours 15, hover, press and focus 10, motion 15, demos 5.
+
+The old A1 is repaired as asked: `void` in the three `onClick` of the demo and in the head comment, a sentence on the page. By keyboard, each of the three buttons 100 and 400 ms after Enter: opacity 1, not busy, not disabled, the focus still on it; pressed again in the air it throws again on the same canvas; nothing is left at the end. The builder's cases press the demo itself and count 160 pieces. The diff read whole: nothing else changed.
+
+Run on this commit: scenes, edges, shoot (the changed demo), check, consistent: all pass.
+
+---
+# The first time: 94. Back for one repair.
 Commit 01d271af (run at 0df8965d, where it is the same). Parts 20, surface 20, sizes 15, colours 15, hover, press and focus 6 of 10 (A1), motion 15, demos 3 of 5 (A1).
 
 ## A
