@@ -20,3 +20,6 @@ Safari, Firefox, a real phone, a screen reader, smoothness.
 
 ## Again, at 7a6607e1: 99
 The A is closed: five keys end five cards on and tell `1, 2, 3, 4, 5`, four clicks likewise, all with a parent at 80 ms; a card let go of leaves without a jerk back. The B is closed: with two, Previous brings the other in. All scenes pass here. No A open.
+
+## Again, at f5852b3a: 99
+No A open. All scenes pass here (ALL PASS), the three demos too, looked at in light, dark, on a phone and without WebGL2. The change was read whole: what opens out of a card is told by the layer it stands in, for the hand and for the keys; the room beside the pile stands only while a card is on its way or in the hand; the focus goes on once, and only if it was in here. `layerOf` in Sortable is only lent, not changed. The late parent of my first report is still right.
