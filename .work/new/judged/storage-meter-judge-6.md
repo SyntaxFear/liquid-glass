@@ -1,4 +1,15 @@
-# Storage Meter, judge-6: 94. Back for one repair.
+# Storage Meter, judge-6, second time: 99. Passed. No A.
+Commit 0df8965d. Parts 19 of 20 (B1), surface 20, sizes 15, colours 15, hover and focus 10 (it has none, rightly), motion 15, demos 5.
+
+The old A1 is repaired. "Delete the videos", before, 150 ms after and at rest: Apps stays teal, Music violet, Mail pink, on the bar and in the names; the orange runs together alone; brought back, all as before. My own, one after the other: five, second out, down to two, new ones in, seven or more with "Other", all new, all back: never two of one colour, nobody who stays changes. The diff read whole; the numbers of the first drawing are those of before.
+
+Run on this commit: scenes, edges, shoot (first demo), check, consistent: all pass.
+
+## B
+1. The second and third lines of the head comment in `glass-storage-meter.tsx` (`// its own while others go and come; …`) are longer than those beside them: break them again at 120. Nothing to be seen, no second judging.
+
+---
+# The first time: 94. Back for one repair.
 Commit e5626e14. Parts 20, surface 20, sizes 15, colours 12 of 15 (A1), hover and focus 10 (it has none, rightly), motion 12 of 15 (A1), demos 5.
 
 ## A
