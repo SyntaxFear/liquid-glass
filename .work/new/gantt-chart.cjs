@@ -141,6 +141,35 @@ module.exports = async ({ open, ok, settle }) => {
   await touch('touchStart', d.bars.Garden.x, d.bars.Garden.y); await settle(f, 280); await touch('touchMove', d.bars.Garden.x + 40, d.bars.Garden.y); await settle(f, 30); await touch('touchCancel'); await settle(f, 200); ok('taken from it by the browser: put back', !(await all(f)))
   await f.done()
 
+  // Past the days that show: held there, there are more of them.
+  const pair = T(['roof', '2026-10-12', '2026-10-16'], ['walls', '2026-10-19', '2026-10-23', 'roof'])
+  for (const [name, o] of [['by hand', {}], ['right to left', { dir: 'rtl' }], ['with a finger', { width: 390, touch: true }], ['reduced motion', { reduced: true }]]) {
+    const g = await open('gantt-chart/Driven', { nogl: true, ...o }), s = o.dir ? -1 : 1
+    await g.evaluate((tasks) => window.use({ defaultTasks: undefined, tasks, onTasksChange: (all) => (window.all = all) }), pair); await settle(g, 200)
+    const gb = await g.locator(S).locator('..').boundingBox(), old = await drawn(g), gc = o.touch && (await g.context().newCDPSession(g))
+    const go = async (type, x, y) => (gc ? gc.send('Input.dispatchTouchEvent', { type: { down: 'touchStart', move: 'touchMove', up: 'touchEnd' }[type], touchPoints: type === 'up' ? [] : [{ x: gb.x + x, y: gb.y + y }] }) : type === 'move' ? g.mouse.move(gb.x + x, gb.y + y) : g.mouse[type]())
+    const hold = async (bar, to, ms) => { if (!gc) await go('move', bar.x, bar.y); await go('down', bar.x, bar.y); await settle(g, 280); for (let i = 1; i <= 5; i++) { await go('move', bar.x + ((to - bar.x) * i) / 5, bar.y); await settle(g, 16) } await settle(g, ms) }
+    const ahead = s > 0 ? old.w + (gc ? 5 : 40) : -40, back = s > 0 ? (gc ? -5 : old.texts[0].l + 2) : old.w - 2
+    await hold(old.bars.walls, ahead, 2200); let e = await drawn(g)
+    const gone = Number((await text(g)).match(/Oct (\d+)|(?:Nov) (\d+)/)?.[1] ?? 40)
+    ok(`${name}: held past the end it goes on, at the edge`, (gone > 26 || /Nov/.test(await text(g))) && (s > 0 ? e.bars.walls.r > old.w - 24 && e.bars.walls.r <= old.w : e.bars.walls.l < 24 && e.bars.walls.l >= 0) && !e.bad, `${await text(g)} ${JSON.stringify(e.bars)}`)
+    await go('move', old.w / 2, old.bars.walls.y); await settle(g, 200); const still = JSON.stringify((await drawn(g)).days.map(({ text }) => text)); await settle(g, 500); e = await drawn(g)
+    ok(`${name}: back inside it is under the hand, and the days stand still`, e.bars.walls.l - 12 <= old.w / 2 && e.bars.walls.r + 12 >= old.w / 2 && JSON.stringify(e.days.map(({ text }) => text)) === still, JSON.stringify([e.bars.walls, old.w / 2]))
+    if (!gc) { await g.keyboard.press('Escape'); await settle(g, 300); e = await drawn(g); ok(`${name}: Escape puts all back, and the days`, near(e.bars.walls.l, old.bars.walls.l) && e.days.map(({ text }) => text).join() === old.days.map(({ text }) => text).join() && !(await all(g))) }
+    await go('up'); await settle(g, 200); await g.evaluate((tasks) => window.use({ defaultTasks: undefined, tasks: tasks.map((t) => ({ ...t })), onTasksChange: (all) => (window.all = all) }), pair); await settle(g, 300)
+    await hold(old.bars.roof, back, 2200); await go('up'); await settle(g, 200); ok(`${name}: and to the other side`, /roof 2026-(09|10-0[1-4])/.test(await all(g)), await all(g))
+    if (name === 'by hand') {
+      await settle(g, 900)
+      const days = async () => (await drawn(g)).days.map(({ text }) => text).join(), was = await days()
+      await g.evaluate(() => { window.all = undefined }); await hold(old.bars.walls, back, 900); ok('stopped by what it waits for: no more days', (await days()) === was, `${await days()} / ${was}`); await go('up'); await settle(g, 200)
+      await hold({ x: old.bars.walls.r - 3, y: old.bars.walls.y }, ahead, 1200); await go('up'); await settle(g, 200); ok('its end goes on too', /walls 2026-10-19 2026-(10-(2[89]|3)|11)/.test(await all(g)), await all(g))
+    }
+    await g.done()
+  }
+  const lines = await open('gantt-chart/Driven', { nogl: true, width: 390 }); await lines.evaluate(() => window.use({ now: '2026-10-11', tasks: [{ value: 'a', label: 'Thinning the leaves of all', start: '2026-10-08', end: '2026-10-20' }, { value: 'b', label: 'b', start: '2026-10-19' }], defaultTasks: undefined })); await settle(lines, 200)
+  const cut = await lines.evaluate(() => { const all = document.querySelector('[role=slider]').parentElement; return [[...all.firstElementChild.children].filter((e) => e.offsetWidth === 1), [...all.querySelectorAll('.w-0\\.5')]].map((l) => l.map((e) => getComputedStyle(e).maskImage !== 'none')) })
+  ok('no line of a day, nor the red one, through a name', cut[0][0] && !cut[0][cut[0].length - 1] && cut[1].length === 1 && cut[1][0], JSON.stringify(cut)); await lines.done()
+
   // Right to left, and two on a page.
   const r = await open('gantt-chart/Driven', { nogl: true, dir: 'rtl' }); d = await drawn(r); const rd = (d.bars.Roof.r - d.bars.Roof.l + 1) / 5
   way = d.ways.find(({ to }) => to === 'Walls'); ok('right to left the days run to the left', d.bars.Walls.r < d.bars.Roof.l && d.texts[0].l > d.bars.Roof.r && near(way.dots[0], d.bars.Roof.l) && near(way.dots[way.dots.length - 4], d.bars.Walls.r - 8), JSON.stringify([d.bars, way]))

@@ -25,6 +25,7 @@
 // one, for a server) a bar can be moved by whole days, and made longer by its end: with the mouse, with a
 // finger that rests on it first, or with Space and the arrow keys. What waits for it goes along when it would
 // begin too early, and it stops itself at the end of what it waits for.
+// Held at the end of the days or past it, there are more of them, step by step.
 // The bars are plain SVG; the glass is Chart's. Needs UI SDK's packages, as Chart does.
 // Under reduced motion nothing travels. Without WebGL2 the lens is a plain ring, and the pane a frosted one.
 // COPY VERBATIM. MIT, see LICENSE.
@@ -147,6 +148,8 @@ const OVER = 6
 const ARROW = { in: 8, head: 4, off: 2, round: 6 }
 /** The end of a bar that is taken to make it longer, inside it and past it; a bar narrower than `least` is only moved. */
 const GRIP = { in: 9, past: 5, least: 28 }
+/** Under a hand that wants past the days that show there are more of them: so often (ms), and this part of them each time. */
+const MORE = { every: 150, part: 20 }
 /** What lies outside these years is no plan: a year that is only half typed. */
 const YEARS = [startOf('0010-01-01'), startOf('9990-01-01')]
 const HALF = BAR.high / 2
@@ -290,8 +293,11 @@ function donePath([x, y, w]: number[], share: number, rtl: boolean) {
 
 const diamond = ([x, y, w]: number[]) => `M${px(x + w / 2)} ${px(y)}L${px(x + w)} ${px(y + HALF)}L${px(x + w / 2)} ${px(y + BAR.high)}L${px(x)} ${px(y + HALF)}Z`
 
-/** What is held: which task, by what, and how far it has gone. `range`: the days that show stay the same under a hand. */
-type Held = { value: string; what: 'move' | 'end'; by: 'pointer' | 'keys'; span: EventSpan; range: [number, number] | null }
+/** A part of the days that show: at least one. */
+const partOf = ([first, last]: [number, number]) => Math.max(1, Math.round((last - first) / DAY / MORE.part)) * DAY
+
+/** What is held: which task, by what, and how far it has gone. Under a hand there is also `range`, the days that show, which stand still until it wants past them, and `grab`, the moment it was taken by. */
+type Held = { value: string; what: 'move' | 'end'; by: 'pointer' | 'keys'; span: EventSpan; range: [number, number] | null; grab: number }
 
 export function GlassGanttChart<T extends GlassGanttTask = GlassGanttTask>({
   tasks: given,
@@ -353,7 +359,7 @@ export function GlassGanttChart<T extends GlassGanttTask = GlassGanttTask>({
     const [from, to] = [Math.min(...there.map((span) => span.from)), Math.max(...there.map((span) => span.to))]
     const [first, last] = [midnightOf(from), Math.max(midnightOf(from) + DAY, midnightOf(to - 1) + DAY)]
     // (Where a task can go further there is room for it.)
-    const more = movable ? Math.max(1, Math.round((last - first) / DAY / 20)) * DAY : 0
+    const more = movable ? partOf([first, last]) : 0
     return [Math.max(YEARS[0], first - more), Math.min(YEARS[1], last + more)]
   }, [held?.range, spans, movable])
   const [first, last] = range
@@ -369,7 +375,7 @@ export function GlassGanttChart<T extends GlassGanttTask = GlassGanttTask>({
       const along = start + ((at - first) / (last - first)) * inner
       return rtl ? width - along : along
     }
-    return { width, rtl, font, narrow, wide, start, inner, row, x, perDay: (inner * DAY) / (last - first), height: TOP + row * texts.length, ticks: scaleOf([first, last], inner, locale, font) }
+    return { width, rtl, font, narrow, wide, start, inner, row, x, height: TOP + row * texts.length, ticks: scaleOf([first, last], inner, locale, font) }
   }, [place, some, texts, first, last, locale])
   const keys = useMemo(() => {
     const taken = new Set<string>()
@@ -460,19 +466,37 @@ export function GlassGanttChart<T extends GlassGanttTask = GlassGanttTask>({
     if (x < left - GRIP.past || x > right + GRIP.past || y < track[1] - OVER || y > track[1] + BAR.high + OVER) return null
     return { i, what: !plans[i].milestone && track[2] >= GRIP.least && past > -GRIP.in ? ('end' as const) : ('move' as const) }
   }
-  const lift = (i: number, what: Held['what'], by: Held['by']) => {
+  /** The moment that is under a hand, with these days showing. */
+  const under = (x: number, [first, last]: [number, number]) => {
+    const box = room.current?.getBoundingClientRect()
+    if (!box || !scale) return first
+    const along = (scale.rtl ? box.right - x : x - box.left) - scale.start
+    return first + (along / scale.inner) * (last - first)
+  }
+  const lift = (i: number, what: Held['what'], x?: number) => {
     const span = base[i]
     if (!span) return
-    setHeld({ value: plans[i].value, what, by, span, range: by === 'pointer' ? range : null })
+    setHeld({ value: plans[i].value, what, by: x === undefined ? 'keys' : 'pointer', span, range: x === undefined ? null : range, grab: x === undefined ? 0 : under(x, range) })
     setSaid(labels.lifted(texts[i], write.when(span, plans[i].milestone)))
   }
-  const shift = (it: Held, days: number) => {
-    const was = base[plans.findIndex(({ value }) => value === it.value)]
-    if (!was) return
-    if (it.range) days = clamp(days, it.what === 'end' ? -Infinity : Math.ceil((it.range[0] - was.from) / DAY), Math.floor((it.range[1] - was.to) / DAY))
-    const by = it.what === 'end' ? Math.max(days, -Math.floor((was.to - was.from - 1) / DAY)) : days
-    const span = { ...was, from: was.from + (it.what === 'end' ? 0 : by * DAY), to: was.to + by * DAY }
-    setHeld((now) => (now && !same(now.span, span) ? { ...now, span } : now))
+  /** What is held goes to where the hand is, as far as there are days; with `more`, and where it wants past them, there are more. */
+  const shift = (x: number, more = false) => {
+    const was = k >= 0 ? base[k] : null
+    if (!held?.range || !was) return
+    const ends = held.what === 'end'
+    let range = held.range
+    const wants = () => Math.round((under(x, range) - held.grab) / DAY)
+    const least = () => (ends ? -Math.floor((was.to - was.from - 1) / DAY) : Math.ceil((range[0] - was.from) / DAY))
+    const most = () => Math.floor((range[1] - was.to) / DAY)
+    if (more) {
+      const step = partOf(range)
+      // (Not for one that is stopped by what it waits for: it would go nowhere.)
+      if (!ends && wants() < least() && same(spans[k], held.span)) range = [Math.max(YEARS[0], range[0] - step), range[1]]
+      else if (wants() > most()) range = [range[0], Math.min(YEARS[1], range[1] + step)]
+    }
+    const by = clamp(wants(), least(), most())
+    const span = { ...was, from: was.from + (ends ? 0 : by * DAY), to: was.to + by * DAY }
+    if (!same(held.span, span) || range[0] !== held.range[0] || range[1] !== held.range[1]) setHeld({ ...held, span, range })
   }
   const drop = (back = false) => {
     hand.current?.abort()
@@ -498,8 +522,8 @@ export function GlassGanttChart<T extends GlassGanttTask = GlassGanttTask>({
     all.forEach((task, i) => task !== olds[i] && onTaskChange?.(task, olds[i]))
     setTasks(all)
   }
-  const latest = useRef({ held, drop, shift, lift, reading, perDay: 0, rtl: false })
-  latest.current = { held, drop, shift, lift, reading, perDay: scale?.perDay ?? 1, rtl: scale?.rtl ?? false }
+  const latest = useRef({ drop, shift, lift, reading })
+  latest.current = { drop, shift, lift, reading }
   useEffect(() => () => hand.current?.abort(), [])
   // It went away, or nothing can be moved any more: it is put back.
   const lost = !!held && (k < 0 || !base[k] || !movable || plans[k].locked)
@@ -518,11 +542,14 @@ export function GlassGanttChart<T extends GlassGanttTask = GlassGanttTask>({
     const over = new AbortController()
     hand.current = over
     const touch = event.pointerType !== 'mouse'
+    let x = from.x
     const take = () => {
       has.current = true
       getGlassEngine()?.dim(event.pointerId)
       latest.current.reading.set(on.i)
-      latest.current.lift(on.i, on.what, 'pointer')
+      latest.current.lift(on.i, on.what, from.x)
+      const more = window.setInterval(() => latest.current.shift(x, true), MORE.every)
+      over.signal.addEventListener('abort', () => clearInterval(more))
     }
     // A finger that rests takes it; one that goes on before that scrolls, or reads.
     const wait = touch ? window.setTimeout(take, START.hold) : 0
@@ -540,8 +567,7 @@ export function GlassGanttChart<T extends GlassGanttTask = GlassGanttTask>({
         }
         return
       }
-      const { held, perDay, rtl } = latest.current
-      if (held) latest.current.shift(held, Math.round(((move.clientX - from.x) * (rtl ? -1 : 1)) / perDay))
+      latest.current.shift((x = move.clientX))
     })
     listen('pointerup', (up) => {
       if (up.pointerId !== event.pointerId) return
@@ -566,7 +592,7 @@ export function GlassGanttChart<T extends GlassGanttTask = GlassGanttTask>({
     if (!held) {
       if (!space || !movable || reading.active === null || plans[reading.active].locked) return reading.props.onKeyDown?.(event)
       event.preventDefault()
-      return event.repeat ? undefined : lift(reading.active, 'move', 'keys')
+      return event.repeat ? undefined : lift(reading.active, 'move')
     }
     if (event.key === 'Tab') return
     event.preventDefault()
@@ -647,6 +673,16 @@ export function GlassGanttChart<T extends GlassGanttTask = GlassGanttTask>({
   const after = waits.some((all) => all.length)
   const described = tasks.some(({ description }) => description)
   const ghost = held && k >= 0 && base[k] && scale && !plans[k].milestone && !same(base[k], spans[k]) ? [scale.x(base[k].from), scale.x(base[k].to)].sort((a, b) => a - b) : null
+  /** Over a bar, in a narrow place: how wide its name is there. */
+  const nameWide = (i: number) => (scale ? Math.min(scale.inner, widthOf(texts[i], scale.font, false) * 1.05) + 6 : 0)
+  /** No line runs through a name: a mask for one that is at `x` and begins at `top`. */
+  const beside = (x: number, top = 0) => {
+    if (!scale?.narrow) return undefined
+    const along = (scale.rtl ? scale.width - x : x) - EDGE + 3
+    const holes = texts.flatMap((_, i) => (along < nameWide(i) ? TOP + i * scale.row + 2 - top : []))
+    // gradient-ok: a mask, with holes where the names are.
+    return holes.length ? `linear-gradient(${holes.map((y) => `#000 ${y}px, #0000 ${y}px, #0000 ${y + 18}px, #000 ${y + 18}px`).join(', ')})` : undefined
+  }
   const high = scale?.height ?? TOP + ROW.wide * tasks.length
 
   return (
@@ -657,7 +693,7 @@ export function GlassGanttChart<T extends GlassGanttTask = GlassGanttTask>({
           <>
             <div ref={axis} aria-hidden className="absolute inset-0 text-xs leading-4 whitespace-nowrap tabular-nums">
               {scale.ticks.map(({ at }) => (
-                <span key={`line ${at}`} className={`absolute top-0 bottom-0 w-px ${LINE}`} style={{ left: Math.round(scale.x(at)) }} />
+                <span key={`line ${at}`} className={`absolute top-0 bottom-0 w-px ${LINE}`} style={{ left: Math.round(scale.x(at)), maskImage: beside(scale.x(at)) }} />
               ))}
               {scale.ticks.map(({ at, text }) => text && (
                 <span key={at} className={`absolute top-0 ${QUIET}`} style={{ [scale.rtl ? 'right' : 'left']: Math.round(scale.rtl ? scale.width - scale.x(at) : scale.x(at)) + 5 }}>
@@ -671,8 +707,8 @@ export function GlassGanttChart<T extends GlassGanttTask = GlassGanttTask>({
               {scale.narrow && (
                 <mask id={mask} maskUnits="userSpaceOnUse" x={0} y={0} width={scale.width} height={high}>
                   <rect width="100%" height="100%" fill="#fff" />
-                  {texts.map((text, i) => {
-                    const wide = Math.min(scale.inner, widthOf(text, scale.font, false) * 1.05) + 6
+                  {texts.map((_, i) => {
+                    const wide = nameWide(i)
                     return <rect key={keys[i]} x={px(scale.rtl ? scale.width - EDGE + 3 - wide : EDGE - 3)} y={TOP + i * scale.row + 2} width={px(wide)} height={18} rx={4} fill="#000" />
                   })}
                 </mask>
@@ -707,7 +743,7 @@ export function GlassGanttChart<T extends GlassGanttTask = GlassGanttTask>({
             </svg>
             {line !== null && (
               <div aria-hidden className="absolute bottom-0 w-0" style={{ top: TOP - 6, left: line }}>
-                <span className={`absolute inset-y-0 -left-px w-0.5 ${TONE.red.solid}`} />
+                <span className={`absolute inset-y-0 -left-px w-0.5 ${TONE.red.solid}`} style={{ maskImage: beside(line, TOP - 6) }} />
                 <span className={`absolute -top-1 -left-1 size-2 rounded-full ${TONE.red.solid}`} />
               </div>
             )}

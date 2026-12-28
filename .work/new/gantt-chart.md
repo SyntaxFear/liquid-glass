@@ -21,7 +21,7 @@ A plan in which the bars hang on each other: take one, and what has to wait for 
 | the red line, the empty state, the table | Event Calendar's, `GlassEmptyState`, Chart's `Sheet` |
 
 Glass: over the bar that is read, and its pane. The bars are plain.
-Open, and decided: it fits its place and never scrolls sideways, as every chart here; so the days over it are written as days, weeks, months or years by the room there is. Under a hand the days that show stand still. It goes by whole days, and by springs from one to the next. What waits for a task is pushed on, never pulled back, and only where the two did not overlap before: a plan is left as somebody has made it. No groups of tasks and no share of days off: say so with the order and the colours.
+Open, and decided: it fits its place and never scrolls sideways, as every chart here; so the days over it are written as days, weeks, months or years by the room there is. Under a hand the days that show stand still; held at their end or past it, there are more of them, step by step, so a task can be put off by weeks in one pull. It goes by whole days, and by springs from one to the next. What waits for a task is pushed on, never pulled back, and only where the two did not overlap before: a plan is left as somebody has made it. No groups of tasks and no share of days off: say so with the order and the colours.
 ## page
 ```ts
 {
@@ -142,5 +142,5 @@ export { GlassGanttChart, type GlassGanttChartProps, type GlassGanttLabels, type
 - React and the server: `edges.cjs`.
 ## results
 CHECK PASS, CONSISTENT, HOOKS PASS, tsc clean but for dialog-lab. scenes, edges and shoot of both demos: ALL PASS, pictures looked at.
-Eight breaks put in on purpose, all seen: what is pushed on, what stops it, the grip, the days that stand still, one that is lost, years that are none, a finger that does not rest, the hand from right to left.
+Ten breaks put in on purpose, all seen: more days while it is held, a line through a name, what is pushed on, what stops it, the grip, the days that stand still, one that is lost, years that are none, a finger that does not rest, the hand from right to left.
 Not tried, for it cannot be here: Safari, Firefox, a real phone, a real screen reader, smoothness on a real screen.
