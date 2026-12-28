@@ -1,4 +1,14 @@
-# Sankey Chart, judge-6: 93. Back for one repair.
+# Sankey Chart, judge-6, second time: 98. Passed. No A.
+Commit 17f341d5, judged afresh. Parts 20, surface 20, sizes and words 13 of 15 (B1), colours 15, hover and focus 10, motion 15, demos 5.
+
+The old faults, tried again: the pane is level with its lens on all fourteen things and flows at 760 and 320 px, on a bar and on a band, with no leap between the two; the name it says again goes from the drawing and comes back; "Share 18%" is whole at 320; what has no known flow stands there without an amount. `level` changes nothing for the charts that do not ask for it. Run: scenes, edges, shoot, check, consistent: all pass. Looked at with glass in light, and in dark on a Card over red.
+
+## B
+1. At 390 px, right to left, Market is written "M…" and Food "Fo…": a name of one letter says nothing. `glass-sankey-chart.tsx:407`, from `limitOf(…) >= 20`, to `limitOf(…) >= Math.min(text[k].name, 40)`: whole, or with three or four letters, or left to the pane as the ones beside it are.
+
+---
+# The first time
+Sankey Chart, judge-6: 93. Back for one repair.
 Commit 273931cf. Parts 20 of 20, surface 20 of 20, sizes and spacing 12 of 15 (A1, B1), colours 15 of 15, hover and focus 7 of 10 (A1), motion 14 of 15 (A1), demos 5 of 5.
 
 ## A
