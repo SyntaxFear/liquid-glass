@@ -95,9 +95,9 @@ export type GlassCardInputProps = {
 
 /** From here on it is one line: a number of 19 digits, a brand, a date and a code side by side. (Each a literal, for Tailwind.) */
 const WIDE = {
-  sm: { box: 'w-md', own: '[--glass-own:28rem]', line: '@[25rem]:flex-nowrap', first: '@[25rem]:basis-0', second: '@[25rem]:order-none @[25rem]:basis-auto @[25rem]:grow-0', rule: '@[25rem]:hidden', side: '@[25rem]:block', brand: '@[25rem]:order-none', expiry: 'w-[4.25rem] flex-none', cvc: '@[25rem]:w-11 @[25rem]:flex-none', high: 'h-[30px]' },
-  md: { box: 'w-md', own: '[--glass-own:28rem]', line: '@[25rem]:flex-nowrap', first: '@[25rem]:basis-0', second: '@[25rem]:order-none @[25rem]:basis-auto @[25rem]:grow-0', rule: '@[25rem]:hidden', side: '@[25rem]:block', brand: '@[25rem]:order-none', expiry: 'w-[4.25rem] flex-none', cvc: '@[25rem]:w-11 @[25rem]:flex-none', high: 'h-[38px]' },
-  lg: { box: 'w-lg', own: '[--glass-own:32rem]', line: '@[28rem]:flex-nowrap', first: '@[28rem]:basis-0', second: '@[28rem]:order-none @[28rem]:basis-auto @[28rem]:grow-0', rule: '@[28rem]:hidden', side: '@[28rem]:block', brand: '@[28rem]:order-none', expiry: 'w-20 flex-none', cvc: '@[28rem]:w-12 @[28rem]:flex-none', high: 'h-[46px]' },
+  sm: { box: 'w-md', own: '[--glass-own:28rem]', line: '@[25.75rem]:flex-nowrap', first: '@[25.75rem]:basis-0', second: '@[25.75rem]:order-none @[25.75rem]:basis-auto @[25.75rem]:grow-0', rule: '@[25.75rem]:hidden', side: '@[25.75rem]:block', brand: '@[25.75rem]:order-none', expiry: 'w-[4.25rem] flex-none', cvc: '@[25.75rem]:w-11 @[25.75rem]:flex-none', high: 'h-[30px]' },
+  md: { box: 'w-md', own: '[--glass-own:28rem]', line: '@[25.75rem]:flex-nowrap', first: '@[25.75rem]:basis-0', second: '@[25.75rem]:order-none @[25.75rem]:basis-auto @[25.75rem]:grow-0', rule: '@[25.75rem]:hidden', side: '@[25.75rem]:block', brand: '@[25.75rem]:order-none', expiry: 'w-17 flex-none sm:w-15', cvc: '@[25.75rem]:w-10 @[25.75rem]:flex-none', high: 'h-[38px]' },
+  lg: { box: 'w-lg', own: '[--glass-own:32rem]', line: '@[29.5rem]:flex-nowrap', first: '@[29.5rem]:basis-0', second: '@[29.5rem]:order-none @[29.5rem]:basis-auto @[29.5rem]:grow-0', rule: '@[29.5rem]:hidden', side: '@[29.5rem]:block', brand: '@[29.5rem]:order-none', expiry: 'w-20 flex-none', cvc: '@[29.5rem]:w-12 @[29.5rem]:flex-none', high: 'h-[46px]' },
 }
 
 /** As it is held: only what can be on a card. */
@@ -174,16 +174,19 @@ export function GlassCardInput({
   const detailsOf = (now: GlassCardValue): GlassCardDetails => ({ brand: cardBrand(now.number), complete: !!now.number && !Object.keys(wrongIn(now)).length })
   // The number's own field carries what is wrong in any of the three: it is the control a GlassField looks at.
   const why = useRef('')
+  const whose = useRef('')
   useLayoutEffect(() => {
     const el = inputs.current.number
     const wrong = wrongIn(card)
     const text = wrong.number ?? wrong.expiry ?? wrong.cvc ?? ''
+    const same = whose.current === keyOf(card)
+    whose.current = keyOf(card)
     if (!el || why.current === text) return
-    const was = !!why.current
+    // (A GlassField has looked already, as the digit was written: it looks again. And so where the card is the same and the words are others.)
+    const again = !why.current !== !text || same
     why.current = text
     el.setCustomValidity(text)
-    // (A GlassField has looked already, as the digit was written: it looks again.)
-    if (was !== !!text) tellForm(el, 'change')
+    if (again) tellForm(el, 'change')
   })
   /** The parts that are shown as wrong: one that was left so, or that the form was held back for, until it is right. */
   const [red, setRed] = useState<Part[]>([])

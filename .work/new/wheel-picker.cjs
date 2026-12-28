@@ -33,6 +33,8 @@ module.exports = async ({ open, ok, settle }) => {
       p = await open('wheel-picker/Three', { nogl: true, width: 1000 }); await p.evaluate(() => { document.querySelector('[data-wheels]').parentElement.style.width = '304px' }); await settle(p, 200); s = await torn(); ok('three wheels on a small phone keep their units', s.join() === 'whole,whole,whole', s.join()); await p.done()
       p = await open('wheel-picker/Years', { nogl: true }); s = await cut(); ok('no year is cut at its own width', !s.length, s.join()); await p.done()
       p = await open('wheel-picker/Tight', { nogl: true, height: 1400 }); s = await cut(); n = await torn(); ok('beside wheels with units, one without loses no figure', !s.length && !n.includes('torn') && n.length === 10, JSON.stringify([s, n])); await p.done()
+      p = await open('wheel-picker/Refs', { nogl: true }); const refs = () => p.evaluate(() => window.refs.length); s = await refs(); for (let i = 0; i < 3; i++) { await p.evaluate(() => draw()); await settle(p, 40) } ok('a ref of yours is called once, not at every render', s > 0 && (await refs()) === s && await p.getByRole('group', { name: 'Drawn 3' }).count() === 1, [s, await refs()].join()); await p.done()
+      p = await open('wheel-picker/Seven', { nogl: true, width: 320 }); s = await p.evaluate(() => [document.documentElement.scrollWidth, ...[...document.querySelectorAll('[data-wheel]')].map((w) => Math.round(w.getBoundingClientRect().left))]); ok('seven wheels in 288 px: all in it, the page no wider', s[0] <= 320 && s[1] >= 16 && s[7] < 280, s.join()); await p.done()
       p = await open('wheel-picker/Stretched', { nogl: true }); ok('in a column it is as wide as its words', (await p.locator('[data-wheels]').boundingBox()).width < 200); await p.done()
     },
     async (p, b, s, n) => {
@@ -142,8 +144,10 @@ module.exports = async ({ open, ok, settle }) => {
     async (p, b, s, n) => {
       p = await open('wheel-picker/InForm', { nogl: true })
       await drag(p, -84, { steps: 4, hold: 0 }); await p.getByText('Save').click(); await settle(p, 1500)
-      s = await now(p); ok('a flick right before Save is in what is sent', (await log(p, 'sent'))[0].hours === s.input && s.input !== '2', JSON.stringify([await log(p, 'sent'), s]))
+      s = await now(p)
+      ok('a flick right before Save is in what is sent', (await log(p, 'sent'))[0].hours === s.input && s.input !== '2', JSON.stringify([await log(p, 'sent'), s]))
       ok('the form hears of it, with the new value', (await log(p, 'changes')).at(-1)?.hours === s.input, JSON.stringify(await log(p, 'changes')))
+      await p.evaluate(() => { document.activeElement.blur(); window.sent = [] }); n = await p.locator(W).first().boundingBox(); await p.mouse.move(n.x + n.width / 2, n.y + n.height / 2); await p.mouse.wheel(0, 120); await settle(p, 60); await p.getByText('Save').click(); await settle(p, 1200); b = await now(p); ok('turned with the mouse wheel and Save at once, never focused: sent as it lands', (await log(p, 'sent'))[0].hours === b.input && b.input !== s.input, JSON.stringify([await log(p, 'sent'), b]))
       n = (await log(p, 'hours')).length; await p.getByText('Reset').click(); await settle(p, 60)
       ok('reset: back at once, no callback', (await now(p)).input === '2' && (await now(p)).off < 1 && (await seen(p)) === '2' && (await log(p, 'hours')).length === n, JSON.stringify(await now(p)))
       await p.evaluate(() => shut(true)); await settle(p, 100); await drag(p, -84); await settle(p, 600); ok('a fieldset turns it off', (await now(p)).input === '2' && await p.evaluate((W) => document.querySelector(W).tabIndex, W) === -1)

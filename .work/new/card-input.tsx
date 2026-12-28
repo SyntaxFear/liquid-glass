@@ -2,6 +2,8 @@ import { useState } from 'react'
 
 import { GlassPanel } from '@/components/liquid-glass/glass-panel'
 import { GlassCardInput, type GlassCardValue } from '@/components/liquid-glass/glass-card-input'
+import { GlassDialog, GlassDialogContent, GlassDialogTitle } from '@/components/liquid-glass/glass-dialog'
+import { GlassPhoneInput } from '@/components/liquid-glass/glass-phone-input'
 import { GlassField, GlassFieldError, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
 
 const w = (typeof window === 'undefined' ? {} : window) as any
@@ -57,9 +59,21 @@ export const Wrong = () => (
     </GlassPanel>
   </form>
 )
+/** Nineteen digits, on two lines and on one. */
+export const Nineteen = () => <div className="grid gap-3">{[288, 400, 420, 434, 442, 446, 448, 464, 480, 488, 512].flatMap((width) => (['sm', 'md', 'lg'] as const).map((size) => <div key={width + size} data-at={`${width} ${size}`} style={{ width }}><GlassCardInput size={size} defaultValue={{ ...whole, number: '6212345678900000003' }} className="w-full" /></div>))}</div>
+/** The words come in another language while they stand. */
+export const Relabel = () => {
+  const [number, set] = useState('Check it')
+  w.words = set
+  return <form onSubmit={(e) => e.preventDefault()}><GlassField name="card"><GlassFieldLabel>Card</GlassFieldLabel><GlassCardInput required defaultValue={{ number: '4242424242424241', expiry: '12/34', cvc: '123' }} labels={{ wrongNumber: number }} className="w-72" /><GlassFieldError hideAfter={0} /></GlassField><button>Save</button></form>
+}
 /** The longest names of brands in the narrowest places. */
 export const Narrow = () => (
   <div className="grid gap-3">
     {[248, 256, 288, 320].flatMap((width) => ['4242424242424242', '5555555555554444', '378282246310005', '6200000000000005'].flatMap((number) => (['sm', 'md', 'lg'] as const).map((size) => <div key={width + number + size} data-at={`${width} ${number[0]} ${size}`} style={{ width }}><GlassCardInput size={size} defaultValue={{ ...whole, number }} className="w-full" /></div>)))}
   </div>
 )
+/** Each size at the width it has of itself. */
+export const Itself = () => <div className="grid gap-3">{(['sm', 'md', 'lg'] as const).map((size) => <GlassCardInput key={size} size={size} defaultValue={{ ...whole, number: '6212345678900000003' }} />)}</div>
+/** Beside a phone number, which has parts of its own at its edges. */
+export const WithPhone = () => <GlassDialog defaultOpen><GlassDialogContent><GlassDialogTitle>Pay</GlassDialogTitle><div className="grid gap-3"><GlassCardInput defaultValue={whole} className="w-full" /><GlassPhoneInput defaultCountry="GE" className="w-full" /></div></GlassDialogContent></GlassDialog>

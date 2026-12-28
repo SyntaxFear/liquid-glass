@@ -11,9 +11,16 @@ module.exports = async ({ open, ok, settle }) => {
   /** As a browser fills a form in: the text is there at once, and no key was pressed. */
   const autofill = (p, i, text) => at(p, i).evaluate((el, text) => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, text); el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })) }, text)
   const parts = [
+    async (p, s) => {
+      s = []; for (const width of [390, 1000]) { p = await open('card-input/Itself', { nogl: true, width }); s.push(...await p.evaluate(() => [...document.querySelectorAll('input[placeholder]')].filter((i) => { const c = document.createElement('canvas').getContext('2d'), g = getComputedStyle(i); c.font = `${g.fontWeight} ${g.fontSize} ${g.fontFamily}`; return c.measureText(i.placeholder).width > i.clientWidth - parseFloat(g.paddingLeft) - parseFloat(g.paddingRight) }).map((i) => `${innerWidth}: ${i.placeholder} in ${i.clientWidth}`))); await p.done() }
+      ok('every hint is whole, on a phone and on a desktop', !s.length, s)
+    },
     async (p, b, s, n) => {
       p = await open('card-input/Narrow', { nogl: true, height: 1400 }); s = await p.evaluate(() => [...document.querySelectorAll('[data-at]')].filter((d) => { const i = d.querySelector('input'); return i.scrollWidth > i.clientWidth }).map((d) => d.dataset.at)); ok('from 248 px on the whole number is seen, whichever brand', !s.length, s.join())
       s = await p.evaluate(() => [...document.querySelectorAll('[data-at]')].filter((d) => { const b = d.querySelector('[aria-live]'), r = b.getBoundingClientRect(), at = d.getBoundingClientRect(), c = [...d.querySelectorAll('input')][1]; return !b.textContent || r.width < 15 || b.scrollWidth > b.clientWidth + 1 || r.right > at.right || c.scrollWidth > c.clientWidth || d.querySelectorAll('[aria-live]').length !== 1 }).map((d) => d.dataset.at)); ok('with its brand beside the date, and the date whole', !s.length, s.join()); await p.done()
+      p = await open('card-input/Nineteen', { nogl: true, height: 2000 }); s = await p.evaluate(() => [...document.querySelectorAll('[data-at]')].filter((d) => { const i = d.querySelector('input'); return i.scrollWidth > i.clientWidth }).map((d) => `${d.dataset.at} ${d.querySelector('input').scrollWidth}/${d.querySelector('input').clientWidth}`)); ok('nineteen digits are seen whole, on one line and on two', !s.length, s.join()); await p.done()
+      p = await open('card-input/Itself', { nogl: true }); s = await p.evaluate(() => [...document.querySelectorAll('[data-glass-host]')].map((h) => { const [n, d] = h.querySelectorAll('input'); return [n.getBoundingClientRect().top === d.getBoundingClientRect().top || Math.abs(n.getBoundingClientRect().top - d.getBoundingClientRect().top) < 2, n.scrollWidth <= n.clientWidth] })); ok('at its own width each size is one line, with nineteen digits whole', s.length === 3 && s.flat().every(Boolean), JSON.stringify(s)); await p.done()
+      p = await open('card-input/WithPhone', { nogl: true, width: 320, height: 700 }); await settle(p, 700); s = await p.evaluate(() => { const i = document.querySelector('[role=dialog] input'); return [i.scrollWidth, i.clientWidth, getComputedStyle(i).paddingLeft] }); ok('in a dialog of 320 px, with a phone number under it, the number is whole', s[0] <= s[1], s.join()); await p.done()
       p = await open('card-input/Basic', { nogl: true }); const month = async (text, from, to, keys) => { await clear(p); await at(p, 0).fill('4242424242424242'); await at(p, 1).fill(text); await at(p, 1).evaluate((e, [a, b]) => { e.focus(); e.setSelectionRange(a, b) }, [from, to]); for (const k of keys) await p.keyboard.press(k); return at(p, 1).inputValue() }
       s = [await month('12', 5, 5, ['Backspace', 'Backspace', '0', '3']), await month('12/34', 2, 2, ['Backspace', '1']), await month('12/34', 0, 2, ['0']), await month('12/34', 0, 2, ['0', '5']), await month('', 0, 0, ['1', '/', '3', '4']), await month('12/34', 0, 0, ['Delete'])]
       ok('a mistyped month is corrected', JSON.stringify(s) === JSON.stringify(['03 / ', '11 / ', '0', '05 / ', '01 / 34', '02 / 34']), JSON.stringify(s))
@@ -34,9 +41,10 @@ module.exports = async ({ open, ok, settle }) => {
       await p.keyboard.type('378282246310005' + '534' + '1234'); s = await now(p)
       ok('American Express: 4-6-5, a code of four; 5 can only be May', is(s.text, '3782 822463 10005', '05 / 34', '1234') && s.brand === 'Amex' && (await last(p))[1].complete, JSON.stringify(s))
       await clear(p)
-      for (const [n, brand, text] of [['5555555555554444', 'Mastercard', '5555 5555 5555 4444'], ['2223003122003222', 'Mastercard', '2223 0031 2200 3222'], ['6011111111111117', 'Discover', '6011 1111 1111 1117'], ['30569309025904', 'Diners', '3056 930902 5904'], ['3566002020360505', 'JCB', '3566 0020 2036 0505'], ['6200000000000005', 'UnionPay', '6200 0000 0000 0005']]) {
+      for (const [n, brand, text] of [['5555555555554444', 'Mastercard', '5555 5555 5555 4444'], ['2223003122003222', 'Mastercard', '2223 0031 2200 3222'], ['6011111111111117', 'Discover', '6011 1111 1111 1117'], ['30569309025904', 'Diners', '3056 930902 5904'], ['3566002020360505', 'JCB', '3566 0020 2036 0505'], ['6212345678900000003', 'UnionPay', '6212 3456 7890 0000 003']]) {
         await clear(p); await p.keyboard.type(n); s = await now(p); ok(brand, s.text[0] === text && s.brand === brand && s.on === 1 && !s.red[0], JSON.stringify(s))
       }
+      await clear(p); await p.keyboard.type('6200000000000005'); s = await now(p); ok('UnionPay of 16 is whole, and may go on', s.on === 0 && !s.red[0] && !s.message.includes('number')); await p.keyboard.press('Tab'); ok('and Tab goes on', (await now(p)).on === 1)
       await clear(p); await p.keyboard.type('4242424242424241'); s = await now(p); ok('a wrong last digit is said at once, and the caret stays', s.red[0] && s.on === 0 && s.message === 'Check the card number.', JSON.stringify(s))
       await p.keyboard.press('Backspace'); await p.keyboard.type('2'); s = await now(p); ok('and gone once it is right', !s.red[0] && s.on === 1)
       // The caret
@@ -49,7 +57,7 @@ module.exports = async ({ open, ok, settle }) => {
     },
     async (s) => {
       const p = await open('card-input/Basic', { nogl: true })
-      for (const [text, want] of [['4242-4242-4242-4242', '4242 4242 4242 4242'], ['  4242 4242 4242 4242\n', '4242 4242 4242 4242'], ['4242 4242 4242 4242 12/28 123', '4242 4242 4242 4242'], ['Card: 378282246310005.', '3782 822463 10005'], ['٤٢٤٢٤٢٤٢٤٢٤٢٤٢٤٢', '4242 4242 4242 4242'], ['4000000000000000006', '4000 0000 0000 0000 006']]) {
+      for (const [text, want] of [['4242-4242-4242-4242', '4242 4242 4242 4242'], ['  4242 4242 4242 4242\n', '4242 4242 4242 4242'], ['4242 4242 4242 4242 12/28 123', '4242 4242 4242 4242'], ['Card: 378282246310005.', '3782 822463 10005'], ['٤٢٤٢٤٢٤٢٤٢٤٢٤٢٤٢', '4242 4242 4242 4242'], ['4000000000000000006', '4000 0000 0000 0000 006'], ['6212 3456 7890 0000 003 12/28 123', '6212 3456 7890 0000 003'], ['6212345678900000003 1228', '6212 3456 7890 0000 003'], ['621234 5678900000003 12/28', '6212 3456 7890 0000 003'], ['6200 0000 0000 0005 12/28', '6200 0000 0000 0005'], ['6200000000000005 123', '6200 0000 0000 0005']]) {
         await clear(p); await paste(p, 0, text); s = await now(p); ok(`pasted: ${text.trim()}`, s.text[0] === want, JSON.stringify(s))
       }
       await clear(p); await paste(p, 0, '4242'); s = await now(p); ok('a few digits pasted go where the caret is', s.text[0] === '4242' && s.on === 0)
@@ -69,7 +77,12 @@ module.exports = async ({ open, ok, settle }) => {
       await p.done()
     },
     async (s) => {
-      let p = await open('card-input/InForm', { nogl: true })
+      let q = await open('card-input/Relabel', { nogl: true }); await q.locator('input').first().fill(''); await q.locator('input').first().focus(); await q.keyboard.type('4242'); await q.getByText('Save').click(); await settle(q, 600); await q.evaluate(() => words('Other words')); await settle(q, 900)
+      ok('and other words after something was written', await q.evaluate(() => { const seen = [...document.querySelectorAll('span,div,p')].filter((e) => !e.children.length && e.checkVisibility()).map((e) => e.textContent); return seen.includes('Other words') && !seen.includes('Check it') })); await q.done()
+      let p = await open('card-input/Relabel', { nogl: true }); await p.getByText('Save').click(); await settle(p, 600); await p.evaluate(() => words('Ещё раз: проверьте номер карты, он не сходится с последней цифрой')); await settle(p, 900)
+      const pill = await p.evaluate(() => [...document.querySelectorAll('span,div,p')].filter((e) => !e.children.length && e.textContent.startsWith('Check it') && e.checkVisibility()).length); const button = await p.getByText('Save').boundingBox(); await p.locator('input').nth(1).focus(); await settle(p, 600)
+      ok('other words while it stands: they are shown at once, and nothing moves at the next press', pill === 0 && (await p.getByText('Save').boundingBox()).y === button.y, JSON.stringify([pill, button.y, (await p.getByText('Save').boundingBox()).y])); await p.done()
+      p = await open('card-input/InForm', { nogl: true })
       await p.getByText('Pay').click(); await settle(p, 400); s = await now(p); ok('empty and required: held back, the message shows', (await log(p, 'sent')).length === 0 && s.on === 0 && await p.locator('span:visible', { hasText: 'Enter your card.' }).first().isVisible(), JSON.stringify(s))
       ok('the label is the number\'s', await p.evaluate(() => document.querySelector('label').control === document.querySelector('[data-glass-host] input')))
       await at(p, 0).focus(); await p.keyboard.type('4242424242424242'); await p.getByText('Pay').click(); // (The first message leaves before this one comes: it is waited for, not timed.)
