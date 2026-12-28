@@ -230,6 +230,7 @@ One need, one component. They never overlap.
 | Sing along | Words that follow a song, a talk or a film | `GlassLyrics` | `lyrics` |
 | Report | who leads whom | `GlassOrgChart` | `org-chart` |
 | Print | what was paid, thing by thing | `GlassReceipt` | `receipt` |
+| Pinpoint | Points on a picture that say more when pressed | `GlassHotspot` | `hotspot` |
 
 ### When two come close
 

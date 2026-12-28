@@ -119,6 +119,7 @@ const TASKS: Record<string, string> = {
   'control-center': 'Build the quick settings of the app as a Control Center: Wi-Fi and Bluetooth toggles, brightness and volume sliders, and a Focus switch.',
   tooltip: 'Give every icon button in my app a tooltip with its name, and its shortcut where it has one.',
   'hover-card': 'Show a person\'s picture, role and team when the pointer rests on their name in my list.',
+  hotspot: 'Put three points on the photo of the boat, and show what each part is when I press one.',
   popconfirm: 'Ask before a row of my table is deleted, right at its Delete button, and wait until it is gone.',
   dialog: 'Add a dialog to rename a project, with one field, Cancel and Rename, that closes once it is saved.',
   sheet: 'Put the filters of my shop into a sheet that comes from the side, and from below on a phone.',
