@@ -14,7 +14,7 @@ A list of any length of which only the rows in sight are in the page. Item's gro
 | --- | --- |
 | the pane | `GlassPanel`, one, however many rows |
 | the scrolling, the bar, the fading edges | `GlassScrollArea` |
-| a row | yours: a `GlassItem`, or anything |
+| a row | yours: a `GlassItem`, with a group's corners and hairlines, or anything |
 | none | `GlassEmptyState size="sm"` |
 | more on their way | `GlassSpinner` |
 | which rows, and where each stands | `glass-rows.ts`, new, for JSON Viewer too |
@@ -141,13 +141,13 @@ infinite scroll|infinite list|windowing|virtualized list|long list|feed|log
 ## index
 export { createVirtualListController, GlassVirtualList, type GlassVirtualListController, type GlassVirtualListProps } from './glass-virtual-list'
 ## shared
-none
+`glass-item.tsx` and `glass-parts.tsx`: the context that a GlassItemGroup gives its rows moves to `glass-parts.tsx` as `ItemGroup`, with a flag `inRows`, so that Items in this list have the same corners and hairlines as in a group. `HAIRLINE` has five rules more, all under `data-glass-item-line`, which only this list writes. Nothing changes for a GlassItemGroup or an Item alone.
 ## edges
 - The value: it has none. `scrollTo` with `NaN`, below and past the ends.
 - Data: none, two, 300, 5000, two million; come in above, go above, turned round, cut to five, emptied and filled; rows of 40 to 140 px, one that grows above, one at the end; long words, Arabic.
 - In a form: no field.
 - Pointer and finger: the wheel at 700 px a turn uncovers nothing; the bar to its end and its middle; a press is on the row under it. The finger is the browser's own scroll.
-- Keyboard: Tab through thirty, back, from a row scrolled far away; the row with the focus taken, the last ones taken; a GlassItem deleted by its menu.
+- Keyboard: End and Home, once, over a thousand uneven rows and two million; Tab through thirty, back, from a row scrolled far away; the row with the focus taken, the last ones taken; a GlassItem deleted by its menu.
 - Open and close: a dialog that opens while one goes to row 4000; a tab that is closed asks for nothing and is full once open.
 - Where it stands: by machine in nine places; the room left on a card, own size, room and corners, 390 and 320 px.
 - Glass and theme: by machine; one pane.
