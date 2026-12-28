@@ -175,3 +175,4 @@ Each row: the component, its file under `@/components/liquid-glass/`, and its pa
 | `GlassBrowserTabs` | `glass-browser-tabs` | `items`, `value`, `onAdd`, `onClose`, `size`, `variant`; `GlassBrowserTabsPanel` (`value`, `keepMounted`) |
 | `GlassCallControls`, `GlassCallControl`, `GlassCallAction` | `glass-call-controls` | `startedAt`, `status`, `size`, `showLabels`; `kind`, `pressed`, `onPressedChange`, `level`; `kind`, `onAction` |
 | `GlassConfetti`, `throwConfetti` | `glass-confetti` | `active`, `count`, `spread`, `colors`, `onEnd` |
+| `GlassEqualizer` | `glass-equalizer` | `bands`, `value`, `defaultValue`, `onValueChange`, `onValueCommit`, `min`, `max`, `step`, `curve`, `format`, `unit`, `showValue`, `color`, `readOnly` |
