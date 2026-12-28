@@ -92,7 +92,7 @@ Left open and decided: `options` on the picker for one wheel, `GlassWheel` child
           { name: 'intro', type: 'boolean', default: 'true', description: 'The wheels turn in one after another the first time the picker is seen.' },
           { name: 'disabled / readOnly', type: 'boolean', default: 'false', description: 'For every wheel in it.' },
           { name: 'aria-label / aria-labelledby', type: 'string', description: 'What is chosen here, unless a Field names it.' },
-          { name: 'className', type: 'string', description: 'On the picker: its width. By default it is as wide as its wheels.' },
+          { name: 'className', type: 'string', description: 'On the picker: its width. By default it is as wide as its wheels; wider, they share the room.' },
           { name: 'GlassWheel options', type: '(string | number | { value, label?, disabled? })[]', description: 'The entries, in order.' },
           { name: 'GlassWheel value / defaultValue / onValueChange', type: 'string | number | null', description: 'The value chosen, `null` for none. Left out, the wheel begins at its first entry.' },
           { name: 'GlassWheel loop', type: 'boolean', default: 'false', description: 'The wheel goes round: after the last entry comes the first.' },
@@ -151,12 +151,12 @@ Done in the commit "Shared: the Date Reel's drum in a file of its own": `glass-d
 - Pointer and finger: drag, flick, tap, past the end, second finger, cancel, Escape, off or gone in the middle, `data-drawer-no-drag` and `data-carousel-no-drag`. A scroll that begins on it turns it and not the page, as on Date Reel.
 - Keyboard: every key, quick keys, off entries stepped over, right to left, focus seen by keys only, one tab stop a wheel.
 - Open and close: does not apply, it opens nothing. In a Dialog the first Escape ends the drag, the second closes.
-- Where it stands: by machine in nine places; `w-80`, 320 px.
-- Glass and theme: on the page, on a panel, light and dark, forced colours.
+- Where it stands: by machine in nine places; `w-80` (turned from its side), a column, three wheels in 264 px (the units give way, no figure does), 320 px.
+- Glass and theme: on the page, on a panel (the red measured), light and dark, forced colours.
 - Motion: turned round in the middle without a jump; reduced: at once.
 - React and the server: by machine (StrictMode, server's HTML, coming and going); gone in the middle of a drag.
 ## results
-check: PASS. consistent: CONSISTENT. tsc: the 2 known errors. hooks: PASS. shoot: 12 of 12. edges: ALL PASS. scenes: 78 of 78 in 25 s; six repairs taken out one at a time, each failed its own case.
+check: PASS. consistent: CONSISTENT. tsc: the 2 known errors. hooks: PASS. shoot: 12 of 12. edges: ALL PASS. scenes: 83 of 83; six repairs taken out one at a time, each failed its own case.
 Date Reel old and new: 120 moments of the way in, drag, slow release, flick, tap, wheel, key, stretch and a value set by its controller, on a clock of the test's own: the same to the last digit.
 Not tried: Safari, Firefox, a real phone, a screen reader.
 Unsure: "One tab stop for a row of controls" would ask for one stop for all wheels; each is one here, as on Date Reel, and Left and Right go between them too.
