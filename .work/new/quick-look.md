@@ -92,7 +92,7 @@ const files = [
           { name: 'dim / tint / blur', type: 'number / number / number', default: '0.3 / 0.85 / 10.25', description: 'The page behind it and the pane\'s glass, as on Dialog.' },
           { name: 'className', type: 'string', default: '52rem by 44rem', description: 'On the pane: its width and its height. It is never larger than the window.' },
           { name: 'GlassQuickLookFile name', type: 'string', description: 'With its ending: what it is goes by that.' },
-          { name: 'GlassQuickLookFile src', type: 'string | Blob', description: 'Where it is: an address, or the File itself. Leave it out only while it is still to come: it waits for it. Where there will be none, give `src: ''`, or a `content` of yours.' },
+          { name: 'GlassQuickLookFile src', type: 'string | Blob', description: 'Where it is: an address, or the File itself. Leave it out only while it is still to come: it waits for it. Where there will be none, give `src: \'\'`, or a `content` of yours.' },
           { name: 'GlassQuickLookFile size / type', type: 'number / string', description: 'Its bytes, and its type where the name has no ending.' },
           { name: 'GlassQuickLookFile thumbnail', type: 'string', description: 'A small picture of it for the page, and the still of a video.' },
           { name: 'GlassQuickLookFile description', type: 'ReactNode', default: 'its kind and its size', description: 'The line under its name.' },
