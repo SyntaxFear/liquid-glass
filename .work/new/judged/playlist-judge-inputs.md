@@ -13,3 +13,6 @@ Its own scenes; demos in light, dark, phone, no WebGL2 (ALL PASS, looked at). My
 
 ## Not seen
 Safari, Firefox, a real phone, a screen reader, smoothness, songs that are heard.
+
+## Again, at 3b658106: 99, no A
+All three B are closed. The larger part, read whole: a song whose turn came by itself is known by `turn`, a press clears it, so a pressed one still says that it cannot be played; `skipped` ends it after one round and begins anew with the first that plays; Next from a dead one plays on only if somebody was listening. Scenes and both demos pass, and the second demo's list is in its pictures now.
