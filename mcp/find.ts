@@ -122,6 +122,7 @@ const ALSO: Record<string, string> = {
   progress: 'progress bar|loading bar|upload progress|percent done',
   'progress-circle': 'progress ring|circular progress|activity rings|radial|donut progress',
   battery: 'charge|battery level|power|charging|battery indicator|low battery',
+  'storage-meter': 'disk usage|disk space|quota|stacked bar|segmented progress|usage meter',
   'top-loading-bar': 'nprogress|route change|page loading|navigation loading',
   spinner: 'loader|loading indicator|loading spinner|activity indicator',
   skeleton: 'placeholder|while it loads|placeholder loading|shimmer|loading placeholder|content loader',

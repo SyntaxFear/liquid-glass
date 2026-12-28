@@ -137,6 +137,7 @@ const TASKS: Record<string, string> = {
   progress: 'Show how far my export has come, and that it is running while the length is not known yet.',
   'progress-circle': 'Show today\'s steps against the goal as a ring, with the number in its middle.',
   battery: 'Show the battery of each of my four sensors at the end of its row, with a bolt on the one that is charging.',
+  'storage-meter': 'Show how much of the 15 GB of an account is taken by mail, photos and files, and how much is free.',
   'top-loading-bar': 'Show a loading line at the top of the page whenever my router goes from one page to the next.',
   spinner: 'Show a small spinner beside "Searching" while my search runs, but not when it is done in an instant.',
   skeleton: 'Stand in for my product cards while they load, in their shape, so that nothing jumps.',
