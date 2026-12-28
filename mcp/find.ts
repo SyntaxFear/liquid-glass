@@ -31,6 +31,7 @@ const ALSO: Record<string, string> = {
   'tab-bar': 'bottom navigation|bottom nav|bottom tabs|mobile navigation|dock',
   dock: 'launcher|app bar|taskbar|macos dock|magnify icons|app launcher|quick launch',
   tabs: 'switch between|day week month|segmented control|switch between views|view switcher',
+  'browser-tabs': 'closable tabs|document tabs|editor tabs|file tabs|draggable tabs|open pages|chrome tabs|dynamic tabs|tab strip',
   breadcrumb: 'breadcrumbs|path|folder path',
   'table-of-contents': 'toc|on this page|scrollspy|outline of an article',
   'scroll-progress': 'reading progress|reading bar|scroll indicator|page progress|read progress|article progress',

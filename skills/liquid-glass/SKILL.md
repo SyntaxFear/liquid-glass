@@ -204,6 +204,7 @@ One need, one component. They never overlap.
 | Go round | What time it is, on a face with hands | `GlassAnalogClock` | `analog-clock` |
 | Visit | from one app of a suite to another | `GlassAppSwitcher` | `app-switcher` |
 | Charge | how much charge a device has left | `GlassBattery` | `battery` |
+| Line up | pages or files people open and close as they work | `GlassBrowserTabs` | `browser-tabs` |
 
 ### When two come close
 

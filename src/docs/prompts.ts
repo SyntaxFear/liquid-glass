@@ -41,6 +41,7 @@ const TASKS: Record<string, string> = {
   'tab-bar': 'Add a floating tab bar with Home, Search, Library and Profile to the phone layout of my app.',
   dock: 'Add a dock with our five main tools at the foot of the window; show which are open and how many messages wait.',
   tabs: 'Add Day, Week and Month tabs that switch the range of my chart.',
+  'browser-tabs': 'Add a bar of tabs for the open documents: they can be closed, dragged into another order and added to, and one that is not saved is asked about first.',
   breadcrumb: 'Show where the open folder is: a link for each folder above it and its own name last, with my router\'s links.',
   'table-of-contents': 'Add a table of contents beside my articles that follows the heading being read.',
   'scroll-progress': 'Show at the top of my blog post how far the reader has come, counting the article alone and not the comments under it.',
