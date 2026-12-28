@@ -15,3 +15,6 @@ Its own scenes, consistent; demos in light, dark, phone, no WebGL2 (ALL PASS, lo
 
 ## Not seen
 Safari, Firefox, a real phone, a screen reader, smoothness, a film with sound.
+
+## Again, at 31388714: 100, no A
+The A and both B are closed. The change read whole; its own scenes ALL PASS, consistent. My own, by finger at 390 px: a press on the picture while one writes only ends the writing and keeps the words; the next person's field is empty and the keys go on; the lines over white, grey, yellow and black, looked at.
