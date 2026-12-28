@@ -461,7 +461,7 @@ export function GlassCodeEditor({
   const place = { '--numbers': lineNumbers ? `calc(${digits}ch + 1.25rem)` : '0px', '--tab': steps === 'tab' ? 2 : steps } as CSSProperties
   const line = `relative block min-h-[1lh] ${beside ? 'pe-12' : 'pe-4'} ps-[calc(1rem+var(--numbers))] ${lineNumbers ? 'before:absolute before:start-4 before:w-[calc(var(--numbers)-1.25rem)] before:text-end before:opacity-70 before:content-[attr(data-line)]' : ''}`
   const button = copy && <GlassCopyButton variant="soft" size="sm" iconOnly value={text} label={labels.copy} disabled={!text} className="shrink-0" />
-  const described = [rest['aria-describedby'], `${id}-keys`, problems.length > 0 && `${id}-problems`].filter(Boolean).join(' ')
+  const described = [rest['aria-describedby'], !readOnly && `${id}-keys`, problems.length > 0 && `${id}-problems`].filter(Boolean).join(' ')
   const mine = {
     ...rest,
     'aria-describedby': described,
@@ -557,6 +557,7 @@ export function GlassCodeEditor({
         <ul id={`${id}-problems`} className="flex shrink-0 flex-col border-t border-current/15 p-1.5">
           {problems.map((one, i) => (
             <li key={i}>
+              {/* kit-ok: a row of a list, as a menu's: the whole line is pressed, and its words break. */}
               <button type="button" disabled={off} data-glass-item="" onClick={() => goTo(one.line)} className={`flex min-h-8 w-full items-start gap-2 ${ROW_CORNERS} px-2.5 py-1.5 text-start text-[13px] leading-5 hover:bg-current/10 ${FOCUS_INSIDE}`}>
                 <Glyph name="error" className={`mt-0.5 ${TONE.red.text}`} />
                 <span className={`shrink-0 tabular-nums ${QUIET}`}>{labels.line.replace('{n}', String(one.line))}</span>
