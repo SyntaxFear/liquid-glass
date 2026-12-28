@@ -1,3 +1,15 @@
+# Lock Screen at dfbfae8b, judge-7: 98, passed, no A open
+Parts 20 · surface and light 19 · sizes 15 · greys and contrast 15 · hover, press, focus 10 · motion 15 · demos and page 4.
+Ran afresh: CHECK PASS, CONSISTENT, edges, shoot and scenes ALL PASS, and the hero with glass on a light page, a dark one and with reduced motion, locked and opened by keys twice.
+Both are gone. The messages lie on the same dark glass on both pages, with the picture seen through it. End opens and the focus is on Lock; Enter there locks and the slide has it; End, and Lock has it again, in all three.
+## B
+1. Once in six, on this slow machine with three runs going, the group had its plain black ground and not yet the picture through it four seconds after the page came; in three more, with less going on, it was right within two. It is read either way (better, if anything), so nothing to repair now. If somebody meets it on a real one: glass that comes after the fade has ended is not told to look.
+## Not seen
+Safari, Firefox, a real phone and its keyboard, a real screen reader.
+
+---
+The first time:
+
 # Lock Screen at d7088e90, judge-7: 93, two A open
 Parts 20 · surface and light 18 · sizes 15 · greys and contrast 13 · hover, press, focus 8 · motion 15 · demos and page 4.
 Ran: CHECK PASS, CONSISTENT, edges, shoot and scenes ALL PASS, and scenes of my own (the hero with glass on a light and on a dark page; a white wallpaper at 700 px with a button on either side; the window without a wallpaper, with a wrong code and then the right one; text at 200% right to left; by keys alone from Lock to open and back). Lines in `glass-lock-screen.tsx`.
