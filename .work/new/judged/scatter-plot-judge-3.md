@@ -22,3 +22,6 @@ Judged at `d92555af` (`new100/w2-charts`). A: none. B: 2, and the first has to b
 
 ## Not seen
 Safari, Firefox, a real phone, a screen reader. The finger only by the builder's test.
+
+## Since then
+At `9d8649d6` both B are repaired: CHECK PASS, and right to left the minus stands before its number, on the scales and in the pane. Seen.
