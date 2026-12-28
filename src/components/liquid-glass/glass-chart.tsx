@@ -289,19 +289,22 @@ export function widthOf(text: string, font: string, even = true) {
   return Math.ceil(pen.measureText(even ? text.replace(/\d/g, '0').replace(/[٠-٩۰-۹]/g, '٣') : text).width)
 }
 
-/** Whether a quarter of it has been on screen. */
+/** Whether a quarter of it has been on screen, or as much of the screen has been filled by it. */
 export function useSeen(ref: RefObject<HTMLElement | null>) {
   const [seen, setSeen] = useState(false)
   useEffect(() => {
     const el = ref.current
     if (!el) return
-    const watch = new IntersectionObserver((entries) => {
+    const come: IntersectionObserverCallback = (entries) => {
       if (!entries.some((entry) => entry.isIntersecting)) return
       setSeen(true)
-      watch.disconnect()
-    }, { threshold: 0.25 })
-    watch.observe(el)
-    return () => watch.disconnect()
+      stop()
+    }
+    // (Of one that is much taller than the window there is never a quarter: it is seen once it reaches the middle.)
+    const watches = [new IntersectionObserver(come, { threshold: 0.25 }), new IntersectionObserver(come, { rootMargin: '-25% 0px' })]
+    const stop = () => watches.forEach((watch) => watch.disconnect())
+    for (const watch of watches) watch.observe(el)
+    return stop
   }, [ref])
   return seen
 }
