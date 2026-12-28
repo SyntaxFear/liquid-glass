@@ -19,18 +19,18 @@
 // hundreds; what a visitor writes in one is yours to keep. Cards are all as large as the largest of those three:
 // give the pile a height where they differ, so that it stands still.
 //
-// The cards move on the engine's springs, and can be caught in the middle of their way. Under reduced motion they fade. Without WebGL2 they
+// The cards move on the engine's springs, and one that comes back can be caught on its way. Under reduced motion they fade. Without WebGL2 they
 // are GlassCard's plain look, and move all the same. Needs UI SDK's packages, as GlassEmptyState does.
 // COPY VERBATIM. MIT, see LICENSE.
 
-import { Children, useEffect, useLayoutEffect, useRef, useState, type DragEvent, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
+import { Children, useCallback, useEffect, useLayoutEffect, useRef, useState, type DragEvent, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode, type Ref } from 'react'
 
 import { clamp, getGlassEngine, SPRINGS, stepSpring, type Spring } from './engine'
 import { GlassCard } from './glass-card'
 import { GlassEmptyState } from './glass-empty-state'
 import { FOCUS, giveWay, Glyph, noWider, ownsTap, QUIET, still, useAnswers } from './glass-parts'
 import { GlassSoftButton } from './glass-soft-button'
-import { drive } from './glass-sortable'
+import { drive, layerOf } from './glass-sortable'
 
 export type GlassCardStackProps = {
   /** The cards, the first one on top. Give each a `key` where they come and go. */
@@ -59,6 +59,8 @@ export type GlassCardStackProps = {
   cardClassName?: string
   /** On the pile: its size (as wide as its place and as high as its cards by default). */
   className?: string
+  /** The whole of it. */
+  ref?: Ref<HTMLDivElement>
 } & Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'className' | 'defaultValue' | 'onChange'>
 
 // ── The numbers ─────────────────────────────────────────────────────────────
@@ -101,6 +103,9 @@ export function GlassCardStack({
   cardClassName = '',
   className = '',
   onKeyDown,
+  onFocus,
+  onBlur,
+  ref,
   ...rest
 }: GlassCardStackProps) {
   const cards = Children.toArray(children).map((child, i) => ({ child, key: typeof child === 'object' && 'key' in child && child.key !== null ? String(child.key) : `.${i}` }))
@@ -127,7 +132,9 @@ export function GlassCardStack({
   if (count && (own.key !== top || own.index !== index)) setOwn({ ...own, key: top, index })
 
   /** What was on top before, the cards that are on their way out (the last one first), and whether the top one came back in. */
-  const [scene, setScene] = useState<{ top: string | null; index: number; out: string[]; back: boolean; missed: number }>({ top, index, out: [], back: false, missed: 0 })
+  const [scene, setScene] = useState<{ top: string | null; index: number; out: string[]; back: boolean; missed: number; taken?: { key: string; child: ReactNode } }>({ top, index, out: [], back: false, missed: 0 })
+  /** What each card held when it was last drawn: one that you take out fades with that. */
+  const drawn = useRef(new Map<string, ReactNode>())
   if (scene.top !== top) {
     const was = scene.top === null ? -1 : keys.indexOf(scene.top)
     const on = (index - was + count) % count
@@ -141,9 +148,11 @@ export function GlassCardStack({
       back: was >= 0 && !ahead,
       // (Taken away by you: the pile comes up all the same.)
       missed: scene.missed + (was < 0 && scene.top !== null ? 1 : 0),
+      taken: was < 0 && scene.top !== null && drawn.current.has(scene.top) ? { key: scene.top, child: drawn.current.get(scene.top) } : scene.taken,
     })
   } else if (scene.out.some((key) => !keys.includes(key))) setScene({ ...scene, out: scene.out.filter((key) => keys.includes(key)) })
   const out = scene.top === top ? scene.out.filter((key) => keys.includes(key)) : []
+  const taken = scene.taken && !keys.includes(scene.taken.key) ? scene.taken : undefined
   const pile: string[] = []
   for (let i = 0; i < Math.min(PILE.seen, loop ? count : count - index); i++) {
     const key = keys[(index + i) % count]
@@ -167,7 +176,16 @@ export function GlassCardStack({
   }
 
   // ── Where they are ────────────────────────────────────────────────────────
-  const root = useRef<HTMLDivElement>(null)
+  const root = useRef<HTMLDivElement | null>(null)
+  // (The same function from render to render, or a `ref` of yours would be called on each of them.)
+  const holdRoot = useCallback(
+    (el: HTMLDivElement | null) => {
+      root.current = el
+      if (typeof ref === 'function') return ref(el)
+      if (ref) ref.current = el
+    },
+    [ref],
+  )
   const box = useRef<HTMLDivElement>(null)
   const els = useRef(new Map<string, HTMLDivElement>())
   const ways = useRef(new Map<string, Way>())
@@ -185,6 +203,26 @@ export function GlassCardStack({
   }
   const far = () => (box.current?.offsetWidth || 1) * AWAY.far
   const start = () => (box.current && getComputedStyle(box.current).direction === 'rtl' ? 1 : -1)
+
+  /**
+   * How far a card may be drawn past the pile: to the edge of what it stands in, or that could be scrolled sideways. Only
+   * for as long as one is out there: the page may move the pile, and then that room would be too much of it.
+   */
+  const makeRoom = () => {
+    const el = root.current
+    const frame = box.current?.parentElement
+    if (!el || !frame) return
+    let around: HTMLElement | null = el.parentElement
+    while (around && around !== document.body && getComputedStyle(around).overflowX === 'visible') around = around.parentElement
+    const page = !around || around === document.body
+    const edge = page ? { left: 0, right: document.documentElement.clientWidth } : around!.getBoundingClientRect()
+    const mine = el.getBoundingClientRect()
+    const room = (px: number) => `${clamp(Math.floor(px), 0, Math.ceil(mine.width * AWAY.far) + 64)}px`
+    frame.style.setProperty('--glass-stack-left', room(mine.left - edge.left))
+    frame.style.setProperty('--glass-stack-right', room(edge.right - mine.right))
+    frame.toggleAttribute('data-roomy', true)
+  }
+  const endRoom = () => box.current?.parentElement?.toggleAttribute('data-roomy', false)
 
   const paint = () => {
     const { pile, out, variant } = now.current
@@ -254,7 +292,10 @@ export function GlassCardStack({
       }
       setScene((was) => ({ ...was, out: was.out.filter((key) => !landed.includes(key)) }))
     }
-    if (!moves) release.current = null
+    if (!moves) {
+      release.current = null
+      if (!hold.current?.moves) endRoom()
+    }
     return moves
   }
   const latest = useRef(step)
@@ -263,8 +304,9 @@ export function GlassCardStack({
     release.current ??= drive((dt) => latest.current(dt))
   }
 
-  /** Whether the focus is in a card. What is taken out of the page with it says nothing of that. */
+  /** Whether the focus is in here. What is taken out of the page with it says nothing of that. */
   const focused = useRef(false)
+  const had = useRef({ top: scene.top, buttons: false })
   const done = useRef(scene)
   useLayoutEffect(() => {
     if (done.current !== scene) {
@@ -277,18 +319,21 @@ export function GlassCardStack({
           // It comes in from where it went, or, not all gone yet, turns round.
           if (!was.out.includes(scene.top)) Object.assign(way, { gone: { x: still() ? 0 : 1, v: 0 }, faded: 1, side: way.side || start() })
         }
+        if (scene.out.length || scene.back) makeRoom()
         if (scene.missed !== was.missed && !still()) lift.current.x += 1
         if (hold.current && hold.current.key !== scene.top) hold.current = null
         // The focus goes along: what it was in is out of reach now.
         const front = scene.top === null ? null : els.current.get(scene.top)
         const active = document.activeElement
         const kept = active && box.current?.contains(active) && active !== box.current && !front?.contains(active)
-        // (Taken out with the card it was in, it is nowhere.)
-        const lost = focused.current && (!active || active === document.body)
-        if (kept || lost) (front ?? root.current)?.focus({ preventScroll: true })
+        if (kept) (front ?? root.current)?.focus({ preventScroll: true })
       }
       wake()
     }
+    // (Taken out with the card or the button it was in, it is nowhere.)
+    const less = had.current.top !== scene.top || had.current.buttons !== (controls && count > 1)
+    had.current = { top: scene.top, buttons: controls && count > 1 }
+    if (less && focused.current && (!document.activeElement || document.activeElement === document.body)) (els.current.get(scene.top ?? '') ?? root.current)?.focus({ preventScroll: true })
     // (React has just written the places at rest where they are other ones.)
     paint()
   })
@@ -300,32 +345,22 @@ export function GlassCardStack({
     },
     [],
   )
+  // One that you have taken out fades where it was.
+  const leaves = taken?.key
+  useLayoutEffect(() => {
+    const el = leaves === undefined ? undefined : els.current.get(leaves)
+    if (!el) return
+    const fade = el.animate({ opacity: 0 }, { duration: FADE * 1000, easing: 'ease-out', fill: 'forwards' })
+    fade.onfinish = () => setScene((was) => ({ ...was, taken: undefined }))
+    return () => fade.cancel()
+  }, [leaves])
+  useLayoutEffect(() => {
+    drawn.current = new Map(cards.map(({ key, child }) => [key, child]))
+  })
   // Cards that have not been in the page for a while need no place in memory, but for the side they went by.
   useEffect(() => {
     for (const key of ways.current.keys()) if (!keys.includes(key)) ways.current.delete(key)
   })
-
-  // How far a card may be drawn past the pile: to the edge of what it stands in, or that could be scrolled sideways.
-  useLayoutEffect(() => {
-    const el = root.current
-    const frame = box.current?.parentElement
-    if (!el || !frame) return
-    const measure = () => {
-      let around: HTMLElement | null = el.parentElement
-      while (around && around !== document.body && getComputedStyle(around).overflowX === 'visible') around = around.parentElement
-      const page = !around || around === document.body
-      const edge = page ? { left: 0, right: document.documentElement.clientWidth } : around!.getBoundingClientRect()
-      const mine = el.getBoundingClientRect()
-      const room = (px: number) => `${clamp(Math.floor(px), 0, Math.ceil(mine.width * AWAY.far) + 64)}px`
-      frame.style.setProperty('--glass-stack-left', room(mine.left - edge.left))
-      frame.style.setProperty('--glass-stack-right', room(edge.right - mine.right))
-    }
-    measure()
-    const size = new ResizeObserver(measure)
-    size.observe(el)
-    size.observe(document.documentElement)
-    return () => size.disconnect()
-  }, [count > 0])
 
   // ── The hand ──────────────────────────────────────────────────────────────
   const spent = useRef(false)
@@ -351,7 +386,8 @@ export function GlassCardStack({
       spent.current = false
       const target = event.target as Element
       const front = top === null ? null : els.current.get(top)
-      if (event.button !== 0 || !event.isPrimary || hold.current || !top || !front?.contains(target)) return
+      // (A dialog that was opened out of the card lies in it, and over the page.)
+      if (event.button !== 0 || !event.isPrimary || hold.current || !top || !front?.contains(target) || layerOf(target) !== layerOf(front)) return
       // (The pile itself says "no drag" to a drawer round it: only what is in the card counts.)
       if (front.contains(target.closest(FIELDS))) return
       ownsTap(event.currentTarget)
@@ -370,6 +406,7 @@ export function GlassCardStack({
         // (The page scrolls.)
         if (Math.abs(dy) >= Math.abs(dx)) return void (hold.current = null)
         held.moves = true
+        makeRoom()
         held.x = event.clientX
         spent.current = true
         event.currentTarget.setPointerCapture(event.pointerId)
@@ -415,7 +452,7 @@ export function GlassCardStack({
     const target = event.target as Element
     if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || !count) return
     // (What has arrows of its own keeps them: a field, a slider, a row of tabs. And what has opened out of a card.)
-    if (!event.currentTarget.contains(target) || target.closest(`${KEYED},[role=tab],[role=radio],[role=option],[role=menuitem],[role=gridcell],[role=spinbutton]`)) return
+    if (!event.currentTarget.contains(target) || layerOf(target) !== layerOf(event.currentTarget) || target.closest(`${KEYED},[role=tab],[role=radio],[role=option],[role=listbox],[role=menuitem],[role=gridcell],[role=spinbutton]`)) return
     const on = getComputedStyle(event.currentTarget).direction === 'rtl' ? 'ArrowLeft' : 'ArrowRight'
     const to = event.key === on ? asked.current + 1 : event.key === 'ArrowLeft' || event.key === 'ArrowRight' ? asked.current - 1 : event.key === 'Home' ? 0 : event.key === 'End' ? count - 1 : null
     if (to === null) return
@@ -439,28 +476,27 @@ export function GlassCardStack({
   const byKey = new Map(cards.map((card) => [card.key, card.child]))
 
   return (
-    <div ref={root} role="group" tabIndex={count ? undefined : -1} {...rest} onKeyDown={keyed} className={`not-prose flex min-w-0 flex-col ${count ? '' : `rounded-[28px] ${FOCUS}`} ${/(^|\s)!?(w-|size-)/.test(className) ? '' : 'w-full'} ${noWider(className)} ${className}`}>
+    <div ref={holdRoot} role="group" tabIndex={count ? undefined : -1} {...rest} onKeyDown={keyed} onFocus={(event) => (onFocus?.(event), (focused.current = event.currentTarget.contains(event.target)))} onBlur={(event) => (onBlur?.(event), (focused.current = false))} className={`not-prose flex min-w-0 flex-col ${count ? '' : `rounded-[28px] ${FOCUS}`} ${/(^|\s)!?(w-|size-)/.test(className) ? '' : 'w-full'} ${noWider(className)} ${className}`}>
       {!count ? (
         <div className="grid min-h-24 flex-1 place-items-center">{typeof empty === 'string' ? <GlassEmptyState size="sm" title={empty} /> : empty}</div>
       ) : (
         <>
-          <div className="pointer-events-none relative -mr-(--glass-stack-right,0px) -ml-(--glass-stack-left,0px) flex min-h-0 flex-1 flex-col overflow-x-clip pr-(--glass-stack-right,0px) pl-(--glass-stack-left,0px)">
+          <div className="pointer-events-none relative flex min-h-0 flex-1 flex-col data-roomy:z-1 data-roomy:-mr-(--glass-stack-right) data-roomy:-ml-(--glass-stack-left) data-roomy:overflow-x-clip data-roomy:pr-(--glass-stack-right) data-roomy:pl-(--glass-stack-left)">
             {/* The pile, and under it the room for the edges of the two behind the top one. */}
             <div
               ref={box}
               {...hand}
-              onFocus={() => void (focused.current = true)}
-              onBlur={() => void (focused.current = false)}
               {...(controls && count > 1 ? undefined : { tabIndex: count > 1 ? 0 : undefined, role: 'group', 'aria-label': said })}
               data-glass-skip=""
               data-drawer-no-drag=""
               data-carousel-no-drag=""
               className={`pointer-events-auto relative isolate grid min-h-0 min-w-0 flex-1 touch-pan-y grid-cols-[minmax(0,1fr)] rounded-[28px] ${count > 1 ? 'mb-5' : ''} ${FOCUS}`}
             >
-              {[...out, ...pile].map((key) => {
-                const depth = out.includes(key) ? 0 : pile.indexOf(key)
+              {[...out, ...(taken ? [taken.key] : []), ...pile].map((key) => {
+                const goes = key === taken?.key
+                const depth = Math.max(0, pile.indexOf(key))
                 const front = key === top
-                const inside = byKey.get(key)
+                const inside = goes ? taken?.child : byKey.get(key)
                 return (
                   <div
                     key={key}
@@ -469,12 +505,12 @@ export function GlassCardStack({
                       else els.current.delete(key)
                     }}
                     role="group"
-                    aria-label={countLabel(keys.indexOf(key) + 1, count)}
+                    aria-label={goes ? undefined : countLabel(keys.indexOf(key) + 1, count)}
                     aria-hidden={front ? undefined : true}
                     inert={!front}
                     tabIndex={-1}
-                    className={`col-start-1 row-start-1 min-h-0 min-w-0 origin-bottom rounded-[28px] ${FOCUS} ${count > 1 ? 'select-none [&_:is(input,textarea,[contenteditable])]:select-text [-webkit-touch-callout:none]' : ''}`}
-                    style={{ translate: `0px ${depth * PILE.lower}px`, scale: `${1 - depth * PILE.smaller}`, zIndex: 10 - depth }}
+                    className={`col-start-1 row-start-1 min-h-0 min-w-0 origin-bottom rounded-[28px] ${FOCUS} ${count > 1 ? 'select-none [&_:is(input,textarea,[contenteditable],[popover],dialog)]:select-text [-webkit-touch-callout:none]' : ''}`}
+                    style={{ translate: `0px ${depth * PILE.lower}px`, scale: `${1 - depth * PILE.smaller}`, zIndex: goes ? 40 : 10 - depth }}
                   >
                     {variant === 'bare' ? (
                       <div className="h-full">{inside}</div>
