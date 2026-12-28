@@ -47,7 +47,7 @@ const NAMES = { gap: 10, line: 16, share: 0.3 }
 /** From the first spoke to the numbers of the scale. */
 const BESIDE = 5
 /** What a value's sample and the least gap after it take beside its number, and what is kept of its name (px). */
-const BEFORE = { sample: 34, name: 56 }
+const BEFORE = { sample: 34, name: 64 }
 /** The shape is no smaller than this, whatever the names want (px from the middle to the rim). */
 const LEAST = 36
 /** Rings are drawn with corners at the spokes while those can be told apart, and round from here on. */
