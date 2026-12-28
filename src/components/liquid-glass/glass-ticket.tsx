@@ -35,7 +35,12 @@ import { GlassQrCode } from './glass-qr-code'
 import { GlassTear } from './glass-tear'
 
 export type GlassTicketStatus = 'valid' | 'used' | 'expired' | 'cancelled'
-export type GlassTicketDetail = { label: ReactNode; value: ReactNode }
+export type GlassTicketDetail = {
+  label: ReactNode
+  value: ReactNode
+  /** On a line of its own, as a name needs it. Default: a text of more than ten letters. */
+  wide?: boolean
+}
 
 export type GlassTicketLabels = Record<Exclude<GlassTicketStatus, 'valid'>, string> & {
   /** What a screen reader says for the code. */
@@ -72,7 +77,12 @@ export type GlassTicketProps = {
 function Said({ word }: { word: string }) {
   const [first] = useState(word)
   const [said, setSaid] = useState('')
-  useEffect(() => setSaid(word === first ? '' : word), [word, first])
+  useEffect(() => {
+    setSaid(word === first ? '' : word)
+    // (Said once, and gone: who reads through the ticket finds the word on it, and not a second time here.)
+    const timer = setTimeout(() => setSaid(''), 2000)
+    return () => clearTimeout(timer)
+  }, [word, first])
   return (
     <span role="status" className="sr-only fixed! select-none">
       {said}
@@ -107,7 +117,7 @@ export function GlassTicket({ title, description, details = [], code, number, st
             )}
             {!code && over && <span className="text-[13px] leading-[18px] font-medium">{over}</span>}
             {number && (
-              <span className={`max-w-full text-center font-mono text-xs leading-4 wrap-anywhere ${QUIET}`}>
+              <span className={`max-w-full text-center font-mono text-[12px] leading-4 wrap-anywhere ${QUIET}`}>
                 <span className="sr-only fixed!">{words.number} </span>
                 <bdi>{number}</bdi>
               </span>
@@ -118,16 +128,16 @@ export function GlassTicket({ title, description, details = [], code, number, st
     >
       <div className="flex flex-1 flex-col gap-4 p-4">
         <div className="flex flex-col gap-0.5">
-          <div id={`${id}-title`} dir="auto" className={`text-start text-[20px] leading-6 font-semibold tracking-tight text-pretty wrap-anywhere ${over ? QUIET : ''}`}>
+          <div id={`${id}-title`} dir="auto" className={`w-fit max-w-full text-[20px] leading-6 font-semibold tracking-tight text-pretty wrap-anywhere ${over ? QUIET : ''}`}>
             {title}
           </div>
-          {description != null && <div className={`text-[13px] leading-[18px] text-pretty wrap-anywhere ${QUIET}`}>{description}</div>}
+          {description != null && <div dir="auto" className={`w-fit max-w-full text-[13px] leading-[18px] text-pretty wrap-anywhere ${QUIET}`}>{description}</div>}
         </div>
         {details.length > 0 && (
           <dl className="mt-auto grid grid-cols-[repeat(auto-fit,minmax(4rem,1fr))] gap-x-4 gap-y-3">
-            {details.map(({ label, value }, i) => (
-              <div key={i} className="min-w-0">
-                <dt className={`text-xs leading-4 wrap-anywhere ${QUIET}`}>{label}</dt>
+            {details.map(({ label, value, wide = typeof value === 'string' && value.length > 10 }, i) => (
+              <div key={i} className={`min-w-0 ${wide ? 'col-span-full' : ''}`}>
+                <dt className={`text-[12px] leading-4 wrap-anywhere ${QUIET}`}>{label}</dt>
                 <dd className={`text-[15px] leading-5 font-medium tabular-nums wrap-anywhere ${over ? QUIET : ''}`}>
                   <bdi>{value}</bdi>
                 </dd>
