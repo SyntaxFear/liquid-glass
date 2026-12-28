@@ -1,4 +1,4 @@
-# Leaderboard: judge-2, 98 (at c295ece9). Passed.
+# Leaderboard: judge-2, 98 (at c295ece9). Passed. (B1 is repaired at fad3d27f, looked at.)
 
 | | |
 | --- | --- |
