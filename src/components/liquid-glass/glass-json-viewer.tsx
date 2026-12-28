@@ -99,7 +99,7 @@ function wordOf(value: unknown): { text: string; kind?: keyof typeof KIND } {
   if (typeof value === 'number') return { text: Object.is(value, -0) ? '-0' : String(value), kind: 'number' }
   if (typeof value === 'bigint') return { text: `${value}n`, kind: 'number' }
   if (value instanceof Date) return { text: Number.isNaN(value.getTime()) ? 'Invalid Date' : value.toISOString(), kind: 'title' }
-  if (value === null || value === undefined || typeof value === 'boolean') return { text: String(value), kind: 'keyword' }
+  if (value === null || value === undefined || typeof value === 'boolean') return { text: String(value), kind: 'number' }
   if (typeof value === 'function') return { text: `${value.name || ''}()`, kind: 'title' }
   try {
     return { text: String(value), kind: 'title' }
@@ -397,20 +397,23 @@ export function GlassJsonViewer({
     const word = holds || row.circular ? null : wordOf(value)
     const long = isLong(value)
     const text = word && (long && !open ? `${word.text.slice(0, LONG)}…` : word.text)
+    // (Of a name and its value, the one that does not match steps back.)
+    const has = (one?: string | null) => !!wanted && !!one && matchRanges(one, wanted, 'contains').length > 0
+    const [named, valued] = [!row.place && has(name), has(text)]
     return (
-      <div className={`relative flex min-w-0 items-start gap-1 ps-2 pe-3 ${s.word}`} style={{ marginInlineStart: inward(row.level) }}>
+      <div className={`relative flex min-w-0 items-start gap-1 ps-2 ${copy ? 'pe-9' : 'pe-3'} ${s.word}`} style={{ marginInlineStart: inward(row.level) }}>
         <span aria-hidden className={`grid w-4 shrink-0 place-items-center ${s.mark}`}>
           {opens(row) && <Glyph name="chevron-right" className={`opacity-60 rtl:scale-x-100! ${TURNS} ${open ? 'rotate-90' : ''}`} />}
         </span>
         <span id={`${id}-${i}`} className="min-w-0 flex-1 wrap-anywhere whitespace-pre-wrap">
           {name !== null && (
             <>
-              <span className={row.place ? QUIET : KIND.name}>{matched(name === '' ? '""' : name, row.place ? '' : wanted)}</span>
+              <span className={row.place ? QUIET : `${KIND.name} ${valued && !named ? 'opacity-60' : ''}`}>{matched(name === '' ? '""' : name, row.place ? '' : wanted)}</span>
               <span className={QUIET}>{holds?.count ? '  ' : ': '}</span>
             </>
           )}
           {word ? (
-            <span className={word.kind && KIND[word.kind]}>{matched(text!, wanted)}</span>
+            <span className={`${word.kind ? KIND[word.kind] : ''} ${named && !valued ? 'opacity-60' : ''}`}>{matched(text!, wanted)}</span>
           ) : row.circular ? (
             <span className={QUIET}>{circularLabel}</span>
           ) : (
@@ -434,7 +437,7 @@ export function GlassJsonViewer({
     <Ground {...rest} ref={root} className={`flex min-w-0 flex-col overflow-clip ${INK} ${placed(className)} ${height} ${className}`}>
       {named && (
         <div className="flex min-h-11 shrink-0 items-center gap-3 border-b border-current/15 ps-4 pe-2">
-          <span id={`${id}-title`} className={`min-w-0 flex-1 truncate font-mono font-medium ${s.head} ${QUIET}`}>
+          <span id={`${id}-title`} className={`min-w-0 flex-1 truncate font-medium ${s.head} ${QUIET}`}>
             {title}
           </span>
           {all}
@@ -504,8 +507,9 @@ export function GlassJsonViewer({
       >
         {(row, at) => (
           <Line goal={goal} path={row.path}>
+            {/* (Those past the middle would lie on one another: they are not wide there.) */}
             {Array.from({ length: row.level - 1 }, (_, i) => (
-              <span key={i} aria-hidden className="absolute inset-y-0 w-px bg-current/10" style={{ left: `calc(${inward(i + 1)} + 16px)` }} />
+              <span key={i} aria-hidden className="absolute inset-y-0 bg-current/10" style={{ left: `calc(${inward(i + 1)} + 16px)`, width: `clamp(0px, 50% - ${i * STEP}px, 1px)` }} />
             ))}
             {content(row, at)}
           </Line>
