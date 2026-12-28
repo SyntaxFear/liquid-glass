@@ -10,7 +10,7 @@
 //
 // The columns go by the room the board has, not by the window: as many as you say, two where it is narrower, one on
 // a phone. A tile is then as wide as there is room for. With two columns the last tiles stretch over what would stay
-// empty; with all of them the picture is yours to make. The rows are 176 px, and taller where a tile has more in it, so
+// empty; with three or four the picture is yours to make. The rows are 176 px, and taller where a tile has more in it, so
 // nothing is cut.
 //
 // A tile is a GlassPanel, or with `variant="glass"` a GlassCard for over a picture. `media` goes from edge to edge
@@ -38,7 +38,7 @@ export type GlassBentoGridProps = {
 export type GlassBentoTileProps = {
   /** How many columns wide, as far as there are so many. Default 1. */
   across?: 1 | 2 | 3 | 4
-  /** How many rows high; two at most where the board is narrow, and in one column only for a picture. Default 1. */
+  /** How many rows high; two at most where a board of three or four columns is narrow, and in one column only for a picture. Default 1. */
   down?: 1 | 2 | 3
   /** What the tile is about. Give it a heading (`<h3>`) where it is one. */
   title?: ReactNode
@@ -68,7 +68,7 @@ const NARROW =
   '[grid-row:span_var(--glass-one)] @min-[420px]:[grid-column:span_var(--glass-fit-across,var(--glass-two))] @min-[420px]:[grid-row:span_var(--glass-fit-down,var(--glass-low))]'
 const PLACE = {
   1: '',
-  2: '[grid-row:span_var(--glass-one)] @min-[420px]:[grid-column:span_var(--glass-two)] @min-[420px]:[grid-row:span_var(--glass-down)]',
+  2: NARROW,
   3: `${NARROW} @min-[560px]:[grid-column:span_var(--glass-across)] @min-[560px]:[grid-row:span_var(--glass-down)]`,
   4: `${NARROW} @min-[640px]:[grid-column:span_var(--glass-across)] @min-[640px]:[grid-row:span_var(--glass-down)]`,
 }
@@ -125,7 +125,7 @@ export function GlassBentoGrid({ columns = 4, rowHeight = ROW, variant = 'plain'
     if (!el) return
     const measure = () => {
       const tiles = [...el.children].filter((tile): tile is HTMLElement => tile instanceof HTMLElement && !tile.hidden)
-      const sizes = tiles.map(({ dataset }) => ({ across: Math.min(2, Number(dataset.across ?? 1)), down: Math.min(2, Number(dataset.down ?? 1)), grows: dataset.across !== undefined }))
+      const sizes = tiles.map(({ dataset }) => ({ across: Math.min(2, Number(dataset.across ?? 1)), down: Math.min(columns === 2 ? 3 : 2, Number(dataset.down ?? 1)), grows: dataset.across !== undefined }))
       fit(sizes).forEach(({ across, down }, i) => {
         if (!sizes[i].grows) return
         for (const [name, now, was] of [['--glass-fit-across', across, sizes[i].across], ['--glass-fit-down', down, sizes[i].down]] as const)
@@ -137,7 +137,7 @@ export function GlassBentoGrid({ columns = 4, rowHeight = ROW, variant = 'plain'
     const watch = new MutationObserver(measure)
     watch.observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-across', 'data-down', 'hidden'] })
     return () => watch.disconnect()
-  }, [])
+  }, [columns])
   const board = useMemo(() => ({ columns, glass: variant === 'glass' }), [columns, variant])
   const row = Number.isFinite(rowHeight) && rowHeight > 0 ? rowHeight : ROW
   return (
@@ -163,7 +163,7 @@ export function GlassBentoTile({ across = 1, down = 1, title, description, media
     'data-across': wide,
     'data-down': down,
     className: `isolate flex min-w-0 flex-col text-start ${PLACE[columns] ?? PLACE[4]} ${other}`,
-    style: { '--glass-across': wide, '--glass-two': Math.min(2, wide), '--glass-down': down, '--glass-low': Math.min(2, down), '--glass-one': media ? Math.min(2, down) : 1, ...style } as CSSProperties,
+    style: { '--glass-across': wide, '--glass-two': Math.min(2, wide), '--glass-down': down, '--glass-low': Math.min(columns === 2 ? 3 : 2, down), '--glass-one': media ? Math.min(2, down) : 1, ...style } as CSSProperties,
   }
   const inside = (
     <>

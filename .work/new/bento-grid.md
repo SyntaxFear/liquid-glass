@@ -17,7 +17,7 @@ A board of tiles of different sizes. Stat's group is one row of figures; Masonry
 | title, description, media | Choice Card's props, and `QUIET` for the description |
 | the columns | a container query, as in Stat |
 
-Open, and decided: with two columns no gap is left, for nobody sees that board while they make theirs: a tile beside a gap gets wider, one above a gap taller. With all columns the picture is the maker's, and a gap may be meant. That is worked out from the tiles in the page and not from `children`, so a tile may stand in a component of the user's or come later; the server's page and the first paint are the same but for the gap. `media` in a phone's one column keeps two rows, words take one. A tile has no press of its own: a link in its title with `after:absolute after:inset-0` covers it.
+Open, and decided: with two columns no gap is left, for nobody sees that board while they make theirs: a tile beside a gap gets wider, one above a gap taller. So it is with `columns={2}`. With three or four the picture is the maker's, and a gap may be meant. That is worked out from the tiles in the page and not from `children`, so a tile may stand in a component of the user's or come later; the server's page and the first paint are the same but for the gap. `media` in a phone's one column keeps two rows, words take one. A tile has no press of its own: a link in its title with `after:absolute after:inset-0` covers it.
 ## page
 ```ts
 {
@@ -58,7 +58,7 @@ Open, and decided: with two columns no gap is left, for nobody sees that board w
       },
       {
         type: 'p',
-        text: 'The columns go by the room the board has, not by the window: `columns` where there is enough, two from 420 px on, one below. With two columns a tile beside a gap stretches over it, so the board always ends in a straight line. With all columns the sizes are as you say.',
+        text: 'The columns go by the room the board has, not by the window: `columns` where there is enough, two from 420 px on, one below. With two columns a tile beside a gap stretches over it, so the board always ends in a straight line. With three or four the sizes are as you say.',
       },
       {
         type: 'p',
@@ -79,7 +79,7 @@ Open, and decided: with two columns no gap is left, for nobody sees that board w
           { name: 'GlassBentoGrid variant', type: "'plain' | 'glass'", default: "'plain'", description: '`plain` tiles are GlassPanels; `glass` ones are GlassCards, for over a picture.' },
           { name: 'GlassBentoGrid className', type: 'string', description: 'On the board: its `gap-*`, its width.' },
           { name: 'GlassBentoTile across', type: '1 | 2 | 3 | 4', default: '1', description: 'How many columns wide, as far as there are so many.' },
-          { name: 'GlassBentoTile down', type: '1 | 2 | 3', default: '1', description: 'How many rows high; two at most where the board is narrow, and in one column only for a picture.' },
+          { name: 'GlassBentoTile down', type: '1 | 2 | 3', default: '1', description: 'How many rows high; two at most where a board of three or four columns is narrow, and in one column only for a picture.' },
           { name: 'GlassBentoTile title', type: 'ReactNode', description: 'What the tile is about. Give it a heading where it is one.' },
           { name: 'GlassBentoTile description', type: 'ReactNode', description: 'What the title cannot say.' },
           { name: 'GlassBentoTile media', type: 'ReactNode', description: 'A picture over the words, from edge to edge.' },

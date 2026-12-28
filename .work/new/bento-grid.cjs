@@ -12,7 +12,7 @@ module.exports = async ({ open, ok, settle }) => {
   d = await set([A(2), A(3), A(), A()]); ok('later tiles move up into the gaps', d === 'aacd/bbb.', d)
   d = await set([A(4), A(4, 3)]); ok('as wide as the board', d === 'aaaa/bbbb/bbbb/bbbb', d)
   await p.evaluate(() => window.use({ columns: 3 })); d = await set(lunch); ok('three columns', d === 'aab/aac/dd.', d)
-  await p.evaluate(() => window.use({ columns: 2 })); d = await set([A(4), A(1, 3), A()]); ok('two columns: 4 across is 2, and the picture is yours', d === 'aa/bc/b./b.', d); await p.evaluate(() => window.use({}))
+  await p.evaluate(() => window.use({ columns: 2 })); d = await set([A(4), A(1, 3), A()]); ok('`columns` 2: 4 across is 2, three rows stay three, and no gap is left either', d === 'aa/bc/bc/bc', d); await p.evaluate(() => window.use({}))
   await p.setViewportSize({ width: 560, height: 800 }); await settle(p, 100)
   // Narrow, on purpose every shape of end: no gap may be left.
   const shapes = { lunch, 'three': [A(), A(), A()], 'one': [A()], 'one tall': [A(1, 2)], 'tall, then one': [A(1, 2), A()], 'one, then tall': [A(), A(1, 3)], 'wide and one': [A(2), A(), A(3)], 'two tall, one': [A(1, 2), A(1, 2), A()], 'one, wide, tall': [A(), A(2), A(1, 2)], 'tall, wide, one, one, one': [A(1, 2), A(2), A(), A(), A()] }
