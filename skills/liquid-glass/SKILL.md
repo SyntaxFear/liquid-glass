@@ -215,6 +215,7 @@ One need, one component. They never overlap.
 | Queue | Songs or recordings one after another | `GlassPlaylist` | `playlist` |
 | Sell | a thing for sale, with its price and Add to cart | `GlassProductCard` | `product-card` |
 | Glance | Looking at a file of any kind without opening it | `GlassQuickLook` | `quick-look` |
+| Channel | where amounts come from and go to | `GlassSankeyChart` | `sankey-chart` |
 
 ### When two come close
 

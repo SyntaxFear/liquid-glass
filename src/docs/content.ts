@@ -545,6 +545,7 @@ const ITEMS: RegistryItem[] = [
     entries: [liquid('glass-chart.tsx')],
     dependencies: ['@ui-sdk/core'],
   },
+  { name: 'sankey-chart', title: 'GlassSankeyChart', description: 'Channel: where an amount comes from and where it goes, as bands as wide as what flows in them, read with a pane of clear glass. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('glass-sankey-chart.tsx')], dependencies: ['@ui-sdk/core'] },
   { name: 'treemap', title: 'GlassTreemap', description: 'Pack: the parts of a whole as tiles, each as large as it counts, in groups with a colour each, read with the glass of GlassChart. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('glass-treemap.tsx')], dependencies: ['@ui-sdk/core'] },
   { name: 'scatter-plot', title: 'GlassScatterPlot', description: 'Relate: two numbers of many things, a point each, with a colour and a shape for each group, on the scales of GlassChart and read with its round lens. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('glass-scatter-plot.tsx')], dependencies: ['@ui-sdk/core'] },
   { name: 'radar-chart', title: 'GlassRadarChart', description: 'Weigh: several measures of one thing as a shape around a middle, or a few shapes to compare, read with a clear lens that goes along the outline. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('glass-radar-chart.tsx')], dependencies: ['@ui-sdk/core'] },
@@ -5780,6 +5781,86 @@ const months = [
           'The six colours are told apart with the common kinds of colour blindness, in light and dark, and never stand alone. What you draw in `children` is only for the eye: say it in words too.',
           'A sparkline without an `aria-label` is not read out: the number beside it says it.',
           'With reduced motion the marks fade in and the lens is at each point at once. Without WebGL2 the lens is a plain ring, and the pane beside it a frosted one.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'sankey-chart',
+    group: 'components',
+    title: 'Sankey Chart',
+    name: 'GlassSankeyChart',
+    description: 'Where an amount comes from and where it goes: bands as wide as what flows in them. A pane of clear glass lies over a bar or a band and says how much it is.',
+    verb: 'Channel',
+    signature: 'Bands run from column to column, and the ones that belong to what you read grow stronger.',
+    hero: 'glass-sankey-chart-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'An amount that splits and comes together: money, energy, guests.',
+          'Two to five steps, with a handful of things in each.',
+        ],
+        avoid: [
+          'One amount that only gets less from step to step: use Funnel Chart.',
+          'The parts of one whole: use the ring of Chart.',
+          'Steps and decisions without amounts: use Flow Diagram.',
+        ],
+      },
+      { type: 'install', item: 'sankey-chart' },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassSankeyChart } from '@/components/liquid-glass/glass-sankey-chart'
+
+<GlassSankeyChart
+  aria-label="A month's money"
+  data={[
+    { from: 'Salary', to: 'Budget', value: 3200 },
+    { from: 'Budget', to: 'Rent', value: 1400 },
+    { from: 'Budget', to: 'Food', value: 620 },
+  ]}
+/>`,
+      },
+      {
+        type: 'p',
+        text: 'The things are found in the flows by their names. Each stands in the column after the last one that leads to it, and those that lead nowhere stand at the end. A flow that leads back to where it came from cannot be drawn this way: it is left out of the drawing, and is in the table for screen readers. Needs UI SDK\'s packages (`@ui-sdk/core` and `@ui-sdk/react`).',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-sankey-chart-colors', title: 'Colours, and new numbers' },
+      {
+        type: 'p',
+        text: 'Say a `tone` in `nodes` and all that flows out of that thing has it; a flow can have one of its own. With new numbers everything goes to its new size on a spring, and nothing changes its order.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'data', type: '{ from, to, value, tone?, color? }[]', description: 'The flows. `value` may be `null`. Two between the same things are two bands.' },
+          { name: 'nodes', type: '{ id, label?, tone?, color? }[]', description: 'More about the things: a name to show in place of the one in `data`, a colour. Their order here says which stands first where no other has fewer crossings.' },
+          { name: 'tone', type: 'GlassChartTone', default: "'blue'", description: 'The colour of whatever has none of its own, one of Chart\'s nine. `color` is one of your own.' },
+          { name: 'height', type: 'number', default: '280', description: 'How tall it is, in px. The width is that of its place.' },
+          { name: 'amounts', type: 'boolean', default: 'true', description: 'The amounts beside the names. In a narrow place they are only on the pane.' },
+          { name: 'inLabel', type: 'string', default: "'In'", description: 'What comes into a thing, on the pane, where that is not what goes out of it. `outLabel` (`Out`) is the other.' },
+          { name: 'ofSourceLabel', type: 'string', default: "'Share'", description: 'What a flow\'s share of all that leaves the same thing is called.' },
+          { name: 'fromLabel', type: 'string', default: "'From'", description: 'What a flow comes from, for screen readers. `toLabel` (`To`) is where it goes, and `valueLabel` (`Value`) stands over the amounts in the table.' },
+          { name: 'format', type: 'NumberFormatOptions | (value) => string', description: 'How the numbers are written. Shares are always per cent.' },
+          { name: 'locale', type: 'string', default: '<html lang>', description: 'The language of the numbers.' },
+          { name: 'empty', type: 'ReactNode', default: "'Nothing here'", description: 'What is said when no flow has an amount.' },
+          { name: 'active', type: 'string | number | null', description: 'What is read: a thing by its name (or `id`), a flow by its place in `data`. `defaultActive` for the first one, `onActiveChange` to know.' },
+          { name: 'className', type: 'string', description: 'On the whole: its width.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'It brings every flow with its amount and its share as a table for screen readers. Give it an `aria-label`: it names the table and the chart.',
+          'It is one stop for Tab and is read as a slider: the arrow keys go from a thing to each flow out of it and on to the next thing, Home and End to the first and the last, and Escape puts the glass away.',
+          'On a touch screen a tap reads and stays; a finger that goes up or down scrolls the page.',
+          'On a page that is read from right to left it flows that way too.',
+          'With reduced motion the drawing fades in and the glass is in each place at once. Without WebGL2 the lens is a plain ring, and the pane beside it a frosted one.',
         ],
       },
     ],
@@ -18745,6 +18826,7 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'new', page: 'playlist', text: 'Playlist: songs one after another, with the player of the one that is on, shuffle and repeat.' },
       { kind: 'new', page: 'product-card', text: 'Product Card: a thing that is for sale. Its button puts it in the cart and says so, and a new price rolls in.' },
       { kind: 'new', page: 'quick-look', text: 'Quick Look: a look at a file without opening it, whatever kind it is, and the next one a press away.' },
+      { kind: 'new', page: 'sankey-chart', text: 'Sankey Chart: where an amount comes from and where it goes, as bands as wide as what flows in them, read with the lens of Chart.' },
     ],
   },
   {
