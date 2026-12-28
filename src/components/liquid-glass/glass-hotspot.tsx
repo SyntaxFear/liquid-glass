@@ -73,7 +73,7 @@ export function GlassHotspot({ x, y, label, children, mark, side = 'bottom', ali
       pull={false}
       aria-label={label}
       // (A finger needs more than it shows.)
-      className={`group/point w-8 px-0! before:absolute before:-inset-1.5 before:rounded-full ${className}`}
+      className={`group/point w-8 px-0! before:absolute before:-inset-[7px] before:rounded-full ${className}`}
       {...rest}
     >
       {mark ?? <Glyph name="plus" className={`${TURNS} group-data-[open]/point:rotate-45`} />}
