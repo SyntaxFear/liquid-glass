@@ -96,7 +96,7 @@ Left open and decided: `options` on the picker for one wheel, `GlassWheel` child
           { name: 'GlassWheel options', type: '(string | number | { value, label?, disabled? })[]', description: 'The entries, in order.' },
           { name: 'GlassWheel value / defaultValue / onValueChange', type: 'string | number | null', description: 'The value chosen, `null` for none. Left out, the wheel begins at its first entry.' },
           { name: 'GlassWheel loop', type: 'boolean', default: 'false', description: 'The wheel goes round: after the last entry comes the first.' },
-          { name: 'GlassWheel unit', type: 'string', description: 'A word that stands in the band after the entry, and is read out with it.' },
+          { name: 'GlassWheel unit', type: 'string', description: 'A word that stands in the band after the entry, and is read out with it. Where there is too little room it goes and the entry stays; it is still read out.' },
           { name: 'GlassWheel name / form / required', type: 'string / string / boolean', description: 'Submits the value under `name`; with `required`, the form asks for a choice while there is none.' },
           { name: 'GlassWheel disabled / readOnly', type: 'boolean', default: 'false', description: 'Can\'t be turned; read-only, it can still be focused and read.' },
           { name: 'GlassWheel aria-label', type: 'string', description: 'What this wheel is, for a screen reader.' },
