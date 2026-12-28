@@ -153,6 +153,7 @@ const ITEMS: RegistryItem[] = [
     description: 'Hold: a glass card, frosted or clear, that holds your content and adapts to what is behind it, and GlassPanel, the quiet glass a table, a list or a whole part of a page rests on.',
     entries: [liquid('glass-card.tsx'), liquid('glass-panel.tsx')],
   },
+  { name: 'product-card', title: 'GlassProductCard', description: 'Sell: a thing that is for sale, with its picture, its price and a button that puts it in the cart and says so.', entries: [liquid('glass-product-card.tsx')], dependencies: ['@ui-sdk/core'] },
   { name: 'flip-card', title: 'GlassFlipCard', description: 'Flip Card: a card with two sides that turns over in its place, by a press, a button or the keys.', entries: [liquid('glass-flip-card.tsx')] },
   { name: 'tilt-card', title: 'GlassTiltCard', description: 'Tilt Card: a card that leans under the pointer, with layers that float above it.', entries: [liquid('glass-tilt-card.tsx')] },
   { name: 'spotlight-card', title: 'GlassSpotlightCard', description: 'Spotlight Card: a card, or a group of them, with a soft light where the pointer is.', entries: [liquid('glass-spotlight-card.tsx')] },
@@ -4118,6 +4119,111 @@ import { GlassScrollArea } from '@/components/liquid-glass/glass-scroll-area'
           'A plain `<div>`: when the card stands for one thing, name it (`role="group"` with an `aria-label`).',
           'The glass canvas is `aria-hidden`; only your content is read.',
           'Content that moves behind it should respect reduced motion: the rows above stop.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'product-card',
+    group: 'components',
+    title: 'Product Card',
+    name: 'GlassProductCard',
+    description: 'A thing that is for sale: its picture, its price, and a button that puts it in the cart and says so.',
+    verb: 'Sell',
+    signature: 'The button says Added; a new price rolls in.',
+    hero: 'glass-product-card-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: ['The things of a shop, side by side, each with a page of its own.', 'One thing that is offered beside an article, or over a picture.'],
+        avoid: ['What is in the cart already: use Shopping Cart.', 'One of a few that is chosen in a form: use Choice Card.', 'A list read line by line: use Item.', 'Plans that are compared: use Pricing Table.'],
+      },
+      { type: 'install', item: 'product-card' },
+      {
+        type: 'note',
+        text: 'The stars and the language of the page come from UI SDK, so Product Card needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassProductCard } from '@/components/liquid-glass/glass-product-card'
+import { GlassImage } from '@/components/liquid-glass/glass-aspect-ratio'
+
+<GlassProductCard
+  title="Enamel mug"
+  description="Sea blue"
+  href="/shop/enamel-mug"
+  media={<GlassImage src="/mug.jpg" alt="" />}
+  price={24}
+  originalPrice={32}
+  currency="EUR"
+  onAdd={() => addToCart('mug')}
+/>`,
+      },
+      {
+        type: 'p',
+        text: 'Return a Promise from `onAdd` and the button waits for it: a spinner if it takes longer than a moment, then a check, or a word that it failed. A Promise that fails is still yours to catch. It asks once however often it is pressed. Shown another product or price, it is as at first. A router\'s link goes into the title: `title={<Link to="/mug">Enamel mug</Link>}`. All of the card is pressed for it, and what you put in `children`, `actions` and `mediaAction` is pressed by itself.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-product-card-options', title: 'A choice that changes the price' },
+      {
+        type: 'p',
+        text: 'What belongs to the thing goes in `children`. When the price changes, its digits roll to the new one.',
+      },
+      { type: 'demo', id: 'glass-product-card-grid', title: 'A row of them' },
+      {
+        type: 'p',
+        text: 'Give the cards one row of a grid: all are as tall as the tallest, and their buttons stand in one line, their prices too where an old one fits beside the new one. `soldOut` says it on the picture and turns the button off.',
+      },
+      { type: 'demo', id: 'glass-product-card-glass', title: 'Over a picture' },
+      {
+        type: 'p',
+        text: '`variant="glass"` is a card of glass, for one or two over a picture. A grid keeps the plain ones.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'title', type: 'ReactNode', description: 'What it is called, and the name of the card. Give it a heading where it is one. A link in it is pressed by all of the card.' },
+          { name: 'description', type: 'ReactNode', description: 'A quieter line under the name.' },
+          { name: 'media', type: 'ReactNode', description: 'Its picture: a `GlassImage`, or any one element, which fills the frame.' },
+          { name: 'ratio', type: 'number | string', default: '1', description: 'The shape of the frame: the width for each 1 of height, or `"4 / 5"`.' },
+          { name: 'price', type: 'number | null', description: 'What it costs, in whole units of the currency (24.5). `null` is not known yet, a dash.' },
+          { name: 'originalPrice', type: 'number | null', description: 'What it cost before, struck through. Shown only where it is more than `price`.' },
+          { name: 'currency', type: 'string', default: "'USD'", description: 'The currency, by its code of three letters.' },
+          { name: 'format', type: 'Intl.NumberFormatOptions', description: 'How the price is written. By default a whole number has nothing behind it: $24, and $24.50.' },
+          { name: 'rating', type: 'number | null', description: 'How good people find it, out of 5.' },
+          { name: 'ratingCount', type: 'number', description: 'How many of them there are, beside the figure. Left out, only the stars are there.' },
+          { name: 'badge', type: 'ReactNode', description: 'A word on the picture: "New", "−25%".' },
+          { name: 'mediaAction', type: 'ReactNode', description: 'On the other corner of the picture: a `GlassToggle` that keeps it for later.' },
+          { name: 'children', type: 'ReactNode', description: 'Under the words: the colours it comes in, a line about delivery.' },
+          { name: 'onAdd', type: '(event) => unknown', description: 'Runs when it is put in the cart. Return a Promise and the button waits for it. Without it there is no button.' },
+          { name: 'soldOut', type: 'boolean', default: 'false', description: 'There is none left: the picture says it, and the button is off.' },
+          { name: 'actions', type: 'ReactNode', description: 'A button of yours in place of that one.' },
+          { name: 'href', type: 'string', description: 'Where the card leads. With `target` and `rel`.' },
+          { name: 'variant', type: "'plain' | 'glass'", default: "'plain'", description: '`plain` is a plate, for many. `glass` is a card of glass, for one over a picture.' },
+          { name: 'addLabel', type: 'string', default: "'Add to cart'", description: 'What the button says.' },
+          { name: 'pendingLabel', type: 'string', default: "'Adding'", description: 'What it says while a Promise runs.' },
+          { name: 'successLabel', type: 'string', default: "'Added'", description: 'What it says once it is in the cart.' },
+          { name: 'errorLabel', type: 'string', default: "'Not added'", description: 'What it says when that failed.' },
+          { name: 'soldOutLabel', type: 'string', default: "'Sold out'", description: 'What stands on the picture when there is none left.' },
+          { name: 'originalPriceLabel', type: 'string', default: "'Was'", description: 'What a screen reader says before the old price.' },
+          { name: 'emptyLabel', type: 'string', default: "'No price yet'", description: 'What it says where the price is not known.' },
+          { name: 'locale', type: 'string', description: 'The language of the numbers. By default the page\'s (`<html lang>`).' },
+          { name: 'className', type: 'string', description: 'On the card: its width (that of its place by default), its corners.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'An article with the name of the thing. The button is named after it too: "Add to cart Enamel mug".',
+          'Tab goes to what is pressed on the picture, to the name, with the ring round the whole card, to what is pressed under it, and to the button.',
+          'Adding, Added and Not added are announced once. The focus stays on the button.',
+          'A button that is off keeps the focus and says that it is off (`aria-disabled`).',
+          'The old price is said as "Was $32", not only struck through.',
+          'With reduced motion the new price is simply there.',
         ],
       },
     ],
@@ -18538,6 +18644,7 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'new', page: 'joystick', text: 'Joystick: a stick that is pushed in any direction, by hand or with the arrow keys, and springs back. `onHold` moves things for as long as it is held.' },
       { kind: 'new', page: 'lock-screen', text: 'Lock Screen: a page put away behind the time, slid open again, with a code if you ask for one.' },
       { kind: 'new', page: 'playlist', text: 'Playlist: songs one after another, with the player of the one that is on, shuffle and repeat.' },
+      { kind: 'new', page: 'product-card', text: 'Product Card: a thing that is for sale. Its button puts it in the cart and says so, and a new price rolls in.' },
     ],
   },
   {

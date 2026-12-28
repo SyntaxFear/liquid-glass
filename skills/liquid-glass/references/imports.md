@@ -181,3 +181,4 @@ Each row: the component, its file under `@/components/liquid-glass/`, and its pa
 | `GlassJoystick` | `glass-joystick` | `onValueChange`, `onHold`, `axis`, `directions`, `deadZone`, `size`, `label` |
 | `GlassLockScreen` | `glass-lock-screen` | `locked`, `onLockedChange`, `wallpaper`, `check`, `inline`, `children` |
 | `GlassPlaylist` | `glass-playlist` | `tracks`, `value`, `shuffle`, `repeat`, `title`, `trackActions`, `speeds`, `tone`, `labels`, `locale` |
+| `GlassProductCard` | `glass-product-card` | `title`, `media`, `price`, `originalPrice`, `currency`, `href`, `onAdd`, `soldOut`, `badge`, `rating`, `mediaAction`, `variant` |
