@@ -3,7 +3,7 @@ slug: address-input
 title: Address Input
 name: GlassAddressInput
 file: glass-address-input.tsx
-kind: typing
+kind: forms
 after: phone-input
 sdk: Autocomplete
 ---
