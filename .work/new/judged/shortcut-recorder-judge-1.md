@@ -1,3 +1,28 @@
+# Shortcut Recorder, judge-1, second time: 97, passes
+Commit 86d4975a. No A.
+
+| | of | points | |
+| --- | --- | --- | --- |
+| the kit's own parts | 20 | 20 | |
+| surface and light | 20 | 20 | |
+| sizes, spacing, corners, type | 15 | 12 | B1, B2 |
+| greys, colours, contrast | 15 | 15 | |
+| hover, press, focus (and what the keys do) | 10 | 10 | |
+| opening, closing, moving | 15 | 15 | |
+| the demos and the page | 5 | 5 | |
+
+## B
+1. Caps that were made smaller while the words have gone to the next line stand about 4 px too high (`w-40`, four keys held): the row is as low as the caps, and starts at the top. Give the row of the caps the whole height (`h-6`, or `h-5` in `sm`, with `items-center`).
+2. Three modifiers and PageDown in `w-40`, with the cross beside them: the caps are 5.6 px. Rare, and cut they would be wrong; a word on the page that a field for long shortcuts wants 14 rem (10 px there) would do.
+
+## Tried again and right
+- `w-56`, `w-72` and `w-40`: empty, listening, two and four keys held, a long reason: every word is 14 px, what is too long ends in dots, nothing over the edge. The size no longer jumps as keys go down.
+- The settings demo on a phone: one line for each name, the three fields under each other.
+- The keys once more: eleven recorded and heard again; two fields; a text beside it.
+Run: `scenes`, `edges`, `shoot` ALL PASS, `check` PASS, `consistent` CONSISTENT, `hooks` PASS.
+Not seen: Safari, Firefox, a real Mac, a screen reader.
+
+---
 # Shortcut Recorder, judge-1, first time: 95
 Commit 03c77a06. 1 A.
 
