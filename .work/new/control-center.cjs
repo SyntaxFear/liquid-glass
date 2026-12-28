@@ -172,6 +172,9 @@ module.exports = async ({ open, ok, settle }) => {
     await p.done()
   }
   const words = async () => {
+    const b = await open('control-center/Blocks', { nogl: true, width: 390 })
+    const all = await b.evaluate(() => [...document.querySelectorAll('[style*=glass-rest]')].map((e) => { const r = e.getBoundingClientRect(), i = e.querySelector('svg').getBoundingClientRect(); return [parseFloat(getComputedStyle(e).borderTopLeftRadius) < r.width / 2, Math.round(i.left + i.width / 2 - r.left), Math.round(r.bottom - i.top - i.height / 2)] }))
+    ok('two cells both ways: a block and no disc, its icon in the cell of its corner', all[0][0] && all[1][0] && !all[2][0] && all.every((x) => Math.abs(x[1] - all[2][1]) <= 1 && Math.abs(x[2] - all[2][2]) <= 1), JSON.stringify(all)); await b.done()
     const p = await open('control-center/Long', { nogl: true, width: 390 })
     ok('a name beside a description has two lines', await p.evaluate(() => { const e = [...document.querySelectorAll('[data-glass-pick] span')].find((s) => !s.children.length && s.textContent.startsWith('Donau')); return e.offsetHeight > 20 && e.scrollWidth <= e.clientWidth }))
     ok('a slider has its name once', (await p.getByRole('slider', { name: 'Volume' }).count()) === 1 && (await p.getByRole('group', { name: 'Volume' }).count()) === 0)
