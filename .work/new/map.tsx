@@ -172,3 +172,5 @@ export const Field = () => (
   <GlassMap aria-label="Notes" controls={false} attribution="© The people who drew it" actions={<GlassButtonGroupItem aria-label="Where I am">I</GlassButtonGroupItem>} defaultSelected="a" places={[{ id: 'a', label: 'Here', lat: 41.7, lng: 44.8, detail: <input aria-label="Note" /> }]} />
 )
 export const Wide = () => <GlassMap aria-label="Two" places={[{ label: 'West', lat: 41.7, lng: 44.6 }, { label: 'East', lat: 41.71, lng: 45 }]} />
+export const Begun = () => <GlassMap aria-label="Shops" tiles={tiles} places={[...places.slice(0, 1), { ...places[1], label: 'متحف' }, ...places.slice(2)]} defaultSelected="old" className="h-72 w-[388px]" />
+export const FixedOpen = () => <GlassMap aria-label="Shops" fixed places={places} defaultSelected="old" />
