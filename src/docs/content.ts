@@ -22382,15 +22382,16 @@ export type Release = {
 const EVERY_RELEASE: Release[] = [
   {
     version: '4.34.0',
-    date: '2026-12-28',
+    date: '2026-12-29',
     title: 'A map, and a viewer for PDFs.',
     changes: [
       { kind: 'new', page: 'map', text: 'Map: places, ways and areas on a map to drag, throw and pinch, with a card of glass for the place that is pressed.' },
+      { kind: 'fixed', page: 'sheet', text: 'Sheet: a press on a button that is cut by the edge of the list in it counts every time. The list used to move away under the hand, and the press could be lost.' },
     ],
   },
   {
     version: '4.33.0',
-    date: '2026-12-28',
+    date: '2026-12-29',
     title: 'New diagrams, clocks, lists, shop parts, players and ways to move about.',
     changes: [
       { kind: 'new', page: 'analog-clock', text: 'Analog Clock: what time it is on a face with hands, here or anywhere, now or at a moment of yours.' },
