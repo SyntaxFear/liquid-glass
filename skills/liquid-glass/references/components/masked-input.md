@@ -87,6 +87,8 @@ In a mask `#` is a digit, `@` a letter and `*` either. Every other character sta
 ### Four shapes
 
 ```tsx
+'use client'
+
 import { GlassField, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
 import { GlassMaskedInput } from '@/components/liquid-glass/glass-masked-input'
 
