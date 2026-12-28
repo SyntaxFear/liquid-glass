@@ -23,3 +23,6 @@ Judged a third time at `a9e55054` (`new100/w4-map`); 94 with one A at `8e472868`
 
 ## Not seen
 Safari, Firefox, a real phone, a real tile server, a screen reader.
+
+## Since then
+`f308fc8b`: in the dark the buttons and the card have a ground of their own for as long as there is no glass. Looked at over plain white tiles at 390 px, dark with and without WebGL2 and light without: all read. The diff of `glass-map.tsx` is those two classes. CHECK PASS, CONSISTENT, scenes ALL PASS; edges not run again. It stays at 100.
