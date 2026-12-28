@@ -165,6 +165,42 @@ One need, one component. They never overlap.
 | Shade | many numbers on two axes, or a year of days | `GlassHeatmap` | `heatmap` |
 | Pay | A payment card: number, date and code in one field | `GlassCardInput` | `card-input` |
 | Flick | things read one at a time, flicked away | `GlassCardStack` | `card-stack` |
+| Return | The way back up a long page | `GlassBackToTop` | `back-to-top` |
+| Trade | a price with where it opened, closed and how far it went | `GlassCandlestickChart` | `candlestick-chart` |
+| Settle | One country out of all of them, with flags, found by name, code or nickname | `GlassCountryPicker` | `country-picker` |
+| Fetch | Downloading a file with its progress, a stop and a retry | `GlassDownloadButton` | `download-button` |
+| Allot | How long something takes, in hours and minutes or other units | `GlassDurationPicker` | `duration-picker` |
+| Flip Card | a card with something on its back | `GlassFlipCard` | `flip-card` |
+| Typeset | One font out of many, each name in its own letters, fetched as it is seen | `GlassFontPicker` | `font-picker` |
+| End | all the places of a site and the small print, last in the page | `GlassFooter` | `footer` |
+| Sift | how many are left after each step | `GlassFunnelChart` | `funnel-chart` |
+| Confirm | One button for what cannot be undone, held until its colour is full | `GlassHoldButton` | `hold-button` |
+| Symbolize | One icon out of your own set, held as a value | `GlassIconPicker`, `GlassIconPanel` | `icon-picker` |
+| Translate | The language the page is in, and the way to the others | `GlassLanguageSwitcher` | `language-switcher` |
+| Like | A press that joins everybody else's: like, star, save, helpful, with the number | `GlassLikeButton` | `like-button` |
+| Shape | A text of a fixed shape: a plate, a serial number, a postcode | `GlassMaskedInput` | `masked-input` |
+| Settle | A whole month as a value: a billing month, a statement, the start of a contract | `GlassMonthPicker` | `month-picker` |
+| Tap | A PIN, an amount or a number on large keys | `GlassNumberKeypad` | `number-keypad` |
+| Head | the name of one page, the way back and its actions | `GlassPageHeader` | `page-header` |
+| Weigh | several measures of one thing on one scale, as a shape | `GlassRadarChart` | `radar-chart` |
+| Conclude | how something went that was just paid, booked or sent | `GlassResultPage` | `result-page` |
+| Relate | whether two numbers go together, over many things | `GlassScatterPlot` | `scatter-plot` |
+| Track | how much of a long text has gone by | `GlassScrollProgress` | `scroll-progress` |
+| Enter | several ways to sign in, one at a time | `GlassSignInButtons` | `sign-in-buttons` |
+| Time | How long something takes, started and stopped by hand, with laps | `GlassStopwatch` | `stopwatch` |
+| Tilt Card | one card that may show off, leaning under the pointer | `GlassTiltCard` | `tilt-card` |
+| Sync | One time zone, found by city, country, letters or offset, the visitor's own first | `GlassTimeZonePicker` | `time-zone-picker` |
+| Pack | many parts of one whole, in groups | `GlassTreemap` | `treemap` |
+| Spell | A keyboard on a screen that has none | `GlassVirtualKeyboard` | `virtual-keyboard` |
+| Tell | What time it is in several places at once, now or at a moment of yours | `GlassWorldClock` | `world-clock` |
+| Book | One time out of the free ones (a visit, a table, a class), by day | `GlassBookingSlots` | `booking-slots` |
+| Reckon | A sum somebody does on the page | `GlassCalculator` | `calculator` |
+| Subscribe | Following a person, a team or a topic; join and leave, subscribe and unsubscribe | `GlassFollowButton` | `follow-button` |
+| Welcome | the first things to do in an app, in any order | `GlassOnboardingChecklist` | `onboarding-checklist` |
+| Bind | A shortcut somebody chooses | `GlassShortcutRecorder` | `shortcut-recorder` |
+| Spotlight Card | a few feature cards with one light under the pointer | `GlassSpotlightCard` in a `GlassSpotlightGroup` | `spotlight-card` |
+| Bento Grid | a few different things, the main one larger | `GlassBentoGrid`, `GlassBentoTile` | `bento-grid` |
+| Masonry Grid | things of one width and any height | `GlassMasonryGrid` | `masonry-grid` |
 
 ### When two come close
 

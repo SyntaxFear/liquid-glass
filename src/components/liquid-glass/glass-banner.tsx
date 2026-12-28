@@ -31,7 +31,7 @@ import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState
 import { FOLD, GlassAlertAction, useFold, type GlassAlertActionProps } from './glass-alert'
 import { GlassCard, type GlassCardProps } from './glass-card'
 import { GlassStyles } from './glass-layer'
-import { Glyph, isKept, keep, PICKED, PICKED_GREEN, PICKED_RED, TONE, Going, useAsOpen, useWritten, type GlassTone } from './glass-parts'
+import { Glyph, isKept, keep, PICKED, PICKED_GREEN, PICKED_RED, TONE, Going, STAYS, useAsOpen, useStays, useWritten, type GlassTone } from './glass-parts'
 import { GlassSoftButton } from './glass-soft-button'
 
 export type GlassBannerMessage = {
@@ -157,6 +157,7 @@ export function GlassBanner({
   const { lines, tone } = useAsOpen(shown, { lines: given, tone: toneNow })
   const inner = useRef<HTMLDivElement>(null)
   const { there, folded } = useFold(inner, shown)
+  useStays(inner, there)
   // As it opens it comes out from under its edge: until it is as tall as it is, it is cut there, whether its glass draws or not.
   const was = useRef(folded)
   useLayoutEffect(() => {
@@ -246,7 +247,7 @@ export function GlassBanner({
       )}
       <GlassStyles />
       {/* It keeps its height while the room for it goes, and slides out over the edge of the page. */}
-      <div ref={inner} className={`flex min-h-0 flex-col ${side === 'top' ? 'justify-end' : ''}`}>
+      <div ref={inner} className={`flex min-h-0 flex-col ${STAYS} ${side === 'top' ? 'justify-end' : ''}`}>
         <Flat.Provider value={!!tone && tone !== 'neutral'}>
           {tone ? (
             <div className={`shrink-0 ${SOLID[tone]}`}>{row}</div>
