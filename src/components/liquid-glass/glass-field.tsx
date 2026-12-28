@@ -98,15 +98,16 @@ export function GlassField({ children, orientation = 'vertical', name, invalid, 
       data-name={name}
       data-orientation={orientation}
       invalid={told || invalid}
-      // While the form is being sent nothing in it can be changed.
+      // While the form is being sent nothing in it can be changed. (Behind an open dialog it is inert too, and no field that waits.)
       inert={form?.pending || undefined}
+      data-waits={form?.pending ? '' : undefined}
       // What the form had against the old value says nothing about a new one.
       onInput={(event) => {
         onInput?.(event)
         if (told && name !== undefined) form?.clear(name)
       }}
       // (A GlassSelect's own label is for screen readers here: the field's stands in its place.)
-      className={`group/field grid ${fieldWidth(className)} transition-opacity duration-150 inert:opacity-60 [&_[data-slot=select-label]]:sr-only ${LAYOUT[orientation]} ${className}`}
+      className={`group/field grid ${fieldWidth(className)} transition-opacity duration-150 data-waits:opacity-60 [&_[data-slot=select-label]]:sr-only ${LAYOUT[orientation]} ${className}`}
       {...rest}
     >
       <Horizontal.Provider value={orientation === 'horizontal'}>
