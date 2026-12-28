@@ -128,7 +128,7 @@ const CITIES: Record<string, string[]> = {
   'Asia/Ho_Chi_Minh': ['Hanoi'],
   'Asia/Jerusalem': ['Tel Aviv'],
   'Asia/Karachi': ['Lahore', 'Islamabad'],
-  'Asia/Kolkata': ['Mumbai', 'Delhi', 'New Delhi', 'Bangalore', 'Bengaluru', 'Chennai', 'Hyderabad'],
+  'Asia/Kolkata': ['Mumbai', 'Bombay', 'Delhi', 'New Delhi', 'Bangalore', 'Bengaluru', 'Chennai', 'Hyderabad'],
   'Asia/Riyadh': ['Jeddah', 'Mecca'],
   'Asia/Seoul': ['Busan'],
   'Asia/Shanghai': ['Beijing', 'Shenzhen', 'Guangzhou', 'Chengdu'],
@@ -324,8 +324,10 @@ function othersOf(zone: string, locale: string, name: string) {
  * (`+`, `+5:`, `+5:3`) 3, not at all 0; undefined where it is no distance.
  */
 function distanceOf(typed: string, minutes: number) {
-  const [, asked] = typed.replace(/\s/g, '').replace('\u2212', '-').match(/^(?:gmt|utc)?([+-][\d:]*)$/i) ?? NONE
-  if (!asked) return undefined
+  const [, sign, digits] = typed.replace(/\s/g, '').replace('\u2212', '-').match(/^(?:gmt|utc)?([+-])([\d:.,]*)$/i) ?? typed.replace(/\s/g, '').match(/^(?:gmt|utc(?=\d)|(?=\d{1,2}[:.,]))()(\d[\d:.,]*)$/i) ?? NONE
+  if (digits === undefined) return undefined
+  // (`4` after its letters and `5:30` are ahead of UTC, and `5.5` is half an hour.)
+  const asked = (sign || '+') + digits.replace(/[.,](\d*)$/, (_, part: string) => `:${part ? String(Math.round(Number(`0.${part}`) * 60)).padStart(2, '0') : ''}`)
   const [hours, rest] = [Math.floor(Math.abs(minutes) / 60), String(Math.abs(minutes) % 60).padStart(2, '0')]
   const written = [String(hours), String(hours).padStart(2, '0')].flatMap((h) => (minutes < 0 ? ['-'] : minutes ? ['+'] : ['+', '-']).flatMap((sign) => [...(rest === '00' ? [`${sign}${h}`] : NONE), `${sign}${h}:${rest}`, `${sign}${h}${rest}`]))
   return written.includes(asked) ? 5 : written.some((one) => one.startsWith(asked)) ? 3 : 0
@@ -357,9 +359,10 @@ function useZones({ zones: only, suggested, suggestedLabel = suggested ? 'Sugges
     const given = [...new Set(chosen.filter((zone): zone is string => !!zone))]
     if (!today || !day || !wanted) return given.map((zone): GlassFieldOption => ({ value: zone, label: cityOf(zoneOf(zone, !!today)) }))
     const first = (suggested ?? ['local']).map((zone) => (zone === 'local' ? localZone() : zoneOf(zone, true)))
-    const held = new Map(given.map((zone) => [zoneOf(zone, true), zone]))
+    const held = new Map<string, string[]>()
+    for (const zone of given) held.set(zoneOf(zone, true), [...(held.get(zoneOf(zone, true)) ?? []), zone])
     // (One that is held under an old name goes on under it: with the name of today it would be there twice.)
-    return arranged(zonesIn(locale, day), { only: only?.map((zone) => zoneOf(zone, true)), suggested: first, suggestedLabel, allLabel, held: [...held.keys()] }).map((option) => (held.has(option.value) ? { ...option, value: held.get(option.value)! } : option))
+    return arranged(zonesIn(locale, day), { only: only?.map((zone) => zoneOf(zone, true)), suggested: first, suggestedLabel, allLabel, held: [...held.keys()] }).flatMap((option) => held.get(option.value)?.map((value) => ({ ...option, value })) ?? option)
   }, [locale, today, day, wanted, suggestedLabel, allLabel, ...keys])
 }
 

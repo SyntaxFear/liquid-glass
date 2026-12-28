@@ -64,7 +64,7 @@ const ALSO: Record<string, string[]> = {
   SZ: ['Swaziland'],
   TL: ['East Timor'],
   TR: ['Turkey', 'Türkiye'],
-  US: ['USA', 'America', 'United States of America'],
+  US: ['US', 'USA', 'America', 'United States of America'],
   VA: ['Vatican', 'Holy See'],
   VN: ['Viet Nam'],
 }
