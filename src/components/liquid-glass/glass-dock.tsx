@@ -21,7 +21,7 @@
 
 import { Toolbar, ToolbarButton, ToolbarSeparator } from '@ui-sdk/react/toolbar'
 import { TooltipTrigger } from '@ui-sdk/react/tooltip'
-import { cloneElement, createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type HTMLAttributes, type ReactElement, type ReactNode, type Ref, type RefObject } from 'react'
+import { Children, cloneElement, createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type HTMLAttributes, type ReactElement, type ReactNode, type Ref, type RefObject } from 'react'
 
 import { SPRINGS, clamp, getGlassEngine, stepSpring, type GlassTempo } from './engine'
 import { BUTTON_FALLBACK } from './glass-button'
@@ -88,8 +88,9 @@ const SIZES = {
 /** The icon under the pointer is half as large again, and two and a half places to each side grow with it, less and less. */
 const MAGNIFY = { by: 0.5, reach: 2.5 }
 
-/** A hop: up as a thrown thing goes, and down as it falls, for as long as the work runs. (kit-ok: the motion is the message.) */
+/** A hop: up as a thrown thing goes, and down as it falls, for as long as the work runs. */
 const HOP: Keyframe[] = [
+  // kit-ok: a fall is no curve of the kit's.
   { translate: '0 0', easing: 'cubic-bezier(0.33,1,0.68,1)' },
   { translate: '0 -30%', easing: 'cubic-bezier(0.32,0,0.67,0)' },
   { translate: '0 0' },
@@ -142,6 +143,7 @@ function useMagnify(root: RefObject<HTMLDivElement | null>, host: RefObject<HTML
       }
       const left = none ? '' : `${-pushed(-at.x).toFixed(2)}px`
       const right = none ? '' : `${pushed(line.offsetWidth - at.x).toFixed(2)}px`
+      body.toggleAttribute('data-glass-dock-grown', !none)
       body.style.paddingLeft = left
       body.style.paddingRight = right
       body.style.marginLeft = left && `-${left}`
@@ -250,7 +252,9 @@ export function GlassDock({ children, size = 'lg', magnify = true, surface, temp
         if (typeof ref === 'function') return ref(el)
         if (ref) ref.current = el
       }}
-      className={`${hugs(className)} ${noWider(className)} ${className}`}
+      // (With nothing in it there is no dock.)
+      hidden={!Children.toArray(children).length}
+      className={`min-w-0 ${hugs(className)} ${noWider(className)} ${className}`}
       {...rest}
     >
       <Toolbar ref={host} aria-label={label} aria-labelledby={labelledBy} data-glass-host="" data-glass-tempo={tempo} className={`flex select-none ${SIZES[size].body} ${BUTTON_FALLBACK}`}>
@@ -318,7 +322,8 @@ export function GlassDockItem({ label, icon, color, children, badge, badgeLabel,
         {asChild ? icon : (children ?? icon)}
       </span>
       {marked && (
-        <span aria-hidden className={`absolute -end-1.5 -top-1.5 grid h-5 max-w-[calc(100%+0.5rem)] min-w-5 place-items-center rounded-full px-1.5 text-xs leading-5 font-semibold tabular-nums ${PICKED_RED}`}>
+        // (`contain`: what the counter says unseen stays in here, or far along a row that scrolls it would make the page wider.)
+        <span aria-hidden className={`absolute -end-1.5 -top-1.5 grid h-5 contain-layout max-w-[calc(100%+0.5rem)] min-w-5 place-items-center rounded-full px-1.5 text-xs leading-5 font-semibold tabular-nums ${PICKED_RED}`}>
           {word ? <span className="max-w-full truncate">{word}</span> : <GlassCounter value={Math.min(count, 99)} text={count > 99 ? '99+' : undefined} />}
         </span>
       )}
@@ -336,8 +341,9 @@ export function GlassDockItem({ label, icon, color, children, badge, badgeLabel,
       aria-label={[label, running && runningLabel, marked && said].filter(Boolean).join(', ')}
       onClick={press}
       style={{ backgroundColor: color, ...style }}
+      // (Grown, it stands out over the glass: a frost under its soft fill keeps the rim from showing through.)
       // (`before` is the half of the room to each neighbour: the pointer goes along the row without falling between two.)
-      className={`${softButton(s.soft, 'quiet', true)} ${s.tile} origin-bottom before:absolute before:inset-y-0 ${s.before} ${color ? 'text-white hover:brightness-95 dark:hover:brightness-110' : ''} ${className}`}
+      className={`${softButton(s.soft, 'quiet', true)} ${s.tile} origin-bottom before:absolute before:inset-y-0 ${s.before} in-data-[glass-dock-grown]:backdrop-blur-md ${color ? 'text-white hover:brightness-95 dark:hover:brightness-110' : ''} ${className}`}
     >
       {link ? undefined : look}
     </ToolbarButton>
