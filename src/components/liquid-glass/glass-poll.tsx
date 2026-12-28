@@ -281,13 +281,16 @@ export function GlassPoll<Multiple extends boolean = false>({
           {answers}
         </RadioGroup>
       )}
-      <p className={`flex flex-wrap gap-x-1.5 px-1 text-[13px] leading-5 ${QUIET}`}>
+      {/* (The dot stands before the note, and is cut off where that has a line of its own.) */}
+      <p className={`flex flex-wrap gap-x-4 overflow-x-clip px-1 text-[13px] leading-5 ${QUIET}`}>
         <span className="tabular-nums">{counted}</span>
         {note != null && note !== '' && typeof note !== 'boolean' && (
-          <>
-            <span aria-hidden>·</span>
-            <span className="min-w-0 wrap-anywhere">{note}</span>
-          </>
+          <span className="relative min-w-0 wrap-anywhere">
+            <span aria-hidden data-poll-dot="" className="absolute -start-2.5">
+              ·
+            </span>
+            {note}
+          </span>
         )}
       </p>
       <span role="status" className="sr-only fixed!">
