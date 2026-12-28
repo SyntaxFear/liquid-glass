@@ -22,7 +22,7 @@ const places: GlassMapPlace[] = [
   { label: 'Harbour Café', lat: 38.1832, lng: -33.0034, detail: 'Open until 20:00. Tables by the water.' },
   { label: 'Old Library', lat: 38.2088, lng: -33.0172, detail: 'Open until 18:00.' },
   { label: 'Lantern Hotel', lat: 38.2027, lng: -32.982, detail: 'Rooms from €84 a night.', color: '#8e4ec6' },
-  { label: 'Rose Garden', lat: 38.2128, lng: -33.0206, detail: 'Always open.', color: '#1f9d55' },
+  { label: 'Rose Garden', lat: 38.2128, lng: -33.0206, detail: 'Always open.', color: '#168529' },
   { label: 'Market Hall', lat: 38.1946, lng: -32.9923, detail: 'Mornings, not on Sunday.' },
   { label: 'North Pier', lat: 38.2218, lng: -32.9983, detail: 'Boats every half hour.' },
 ]

@@ -175,7 +175,7 @@ const NEAR = 40
 /** How long a parent has to answer before the map goes back to its `value` (ms), as fields give it. */
 const ANSWER = 300
 /** Colours that no `color` was given for. */
-const BLUE = '#0088ff'
+const BLUE = '#1e6ef4'
 
 // ── Where things are on the world: 0 to 1, from the date line and from the north ──
 
@@ -889,6 +889,7 @@ function createMap({ root, ground, layer, canvas, probe }: Parts, rules: () => R
       else write(true)
     },
     retry,
+    tell,
     destroy: () => {
       stop()
       letGo()
@@ -1157,6 +1158,9 @@ export function GlassMap({
       el.toggleAttribute('data-named', free)
       if (free) boxes.push(box)
     }
+    // (Once they have come in, the glass over them has them too.)
+    const timer = setTimeout(map.tell, LAY.under)
+    return () => clearTimeout(timer)
   }, [marks, selected])
 
   useRoving(pinRow, '[data-mark]')
