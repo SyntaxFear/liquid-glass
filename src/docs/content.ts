@@ -547,6 +547,13 @@ const ITEMS: RegistryItem[] = [
     dependencies: ['@ui-sdk/core'],
   },
   {
+    name: 'back-to-top',
+    title: 'GlassBackToTop',
+    description: 'Return: a round button of glass that comes up once you are some way down a long page and takes you back to its top, with a ring that says how much has been read. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-back-to-top.tsx')],
+    dependencies: ['@ui-sdk/core', '@ui-sdk/react'],
+  },
+  {
     name: 'copy-button',
     title: 'GlassCopyButton',
     description: 'Copy: copies a text and says so on itself, a check drawing itself in where the two sheets were, or that it could not; as glass, as a soft fill inside another surface, or as the text itself. Needs @ui-sdk/core and @ui-sdk/react.',
@@ -8599,6 +8606,81 @@ const [align, setAlign] = useState<string | null>('left')
     ],
   },
   {
+    slug: 'back-to-top',
+    group: 'components',
+    title: 'Back to Top',
+    name: 'GlassBackToTop',
+    description: 'A round button of glass that comes up once you are some way down a long page, and takes you back to its top. With a ring round the arrow it says how much has been read.',
+    verb: 'Return',
+    signature: 'Scroll down: the button comes up out of the corner. Press it, and the page glides back to its beginning.',
+    hero: 'glass-back-to-top-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'Long pages one reads down: an article, a log, a list of results.',
+          'Pages on a phone whose bar does not stay in sight.',
+          'Where it helps to see how much is left, with `showProgress`.',
+        ],
+        avoid: [
+          'The main action of a page, such as Write: use Floating Action Button.',
+          'A long page with parts one goes to: use Table of Contents.',
+          'Pages of two windows or less: there is nothing to save.',
+        ],
+      },
+      { type: 'install', item: 'back-to-top' },
+      {
+        type: 'note',
+        text: 'It is Button inside, which is built on UI SDK, so it needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'layout.tsx',
+        code: `import { GlassBackToTop } from '@/components/liquid-glass/glass-back-to-top'
+
+<main>…</main>
+<GlassBackToTop />`,
+      },
+      {
+        type: 'p',
+        text: 'Put it once, anywhere on the page. It finds what scrolls by itself: the page, or the box it lies over. In a frame of your own that is `relative`, beside the box that scrolls, give it `className="absolute"`. Beside a Floating Action Button, lift it with `bottom-24`.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-back-to-top-progress', title: 'With progress and words' },
+      {
+        type: 'p',
+        text: '`showProgress` puts a ring round the arrow that fills on the way down. `extended` writes the label beside it, and `position` puts it in the middle or at the other side.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'label', type: 'string', default: "'Back to top'", description: 'Its name, and what it shows when `extended`.' },
+          { name: 'extended', type: 'boolean', default: 'false', description: 'Shows the label beside the icon.' },
+          { name: 'after', type: 'number', default: '400', description: 'How far down one is before it comes, in px.' },
+          { name: 'showProgress', type: 'boolean', default: 'false', description: 'A ring round the icon that fills on the way down.' },
+          { name: 'icon', type: 'ReactNode', description: 'An icon in place of the arrow.' },
+          { name: 'size', type: "'md' | 'lg'", default: "'lg'", description: '40 or 48 px.' },
+          { name: 'position', type: "'bottom-start' | 'bottom-center' | 'bottom-end'", default: "'bottom-end'", description: 'Where it stands along the bottom edge.' },
+          { name: 'onClick', type: '(event) => void', description: 'Runs on a press. `event.preventDefault()` leaves the way up to you.' },
+          { name: 'className', type: 'string', description: 'On its place: `bottom-24`, `absolute`, `z-50`.' },
+          { name: 'buttonClassName', type: 'string', description: 'On the glass: with Button\'s `material="tinted"`, its colour.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'It is a button with a name, also when it shows an arrow alone. The ring is not read.',
+          'The focus goes to the top with the page, so Tab begins at the first link there.',
+          'While it is not of use it is not in the page, and Tab does not stop at it.',
+          'With reduced motion the page jumps to its top and the button only fades.',
+        ],
+      },
+    ],
+  },
+  {
     slug: 'copy-button',
     group: 'components',
     title: 'Copy Button',
@@ -14272,6 +14354,14 @@ export type Release = {
 }
 
 const EVERY_RELEASE: Release[] = [
+  {
+    version: '4.32.0',
+    date: '2026-12-28',
+    title: 'Thirty-six new components: charts, pickers, keys, buttons, cards, clocks and whole parts of a page.',
+    changes: [
+      { kind: 'new', page: 'back-to-top', text: 'Back to Top: a button that comes up once you are down a long page, with a ring for how much has been read.' },
+    ],
+  },
   {
     version: '4.31.0',
     date: '2026-12-28',

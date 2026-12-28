@@ -133,3 +133,4 @@ Each row: the component, its file under `@/components/liquid-glass/`, and its pa
 | `GlassHeatmap`, `GlassHeatmapDays` | `glass-heatmap` | `rows`, `columns`, `data`, `tone`, `middle`, `steps`, `min`, `max`, `format`; days: `data`, `from`, `to`, `missing` |
 | `GlassCardInput` | `glass-card-input` | `value` / `defaultValue` / `onValueChange(value, { brand, complete })`, `brands`, `labels`, `required` |
 | `GlassCardStack` | `glass-card-stack` | `value`, `defaultValue`, `onValueChange`, `loop`, `variant`, `controls`, `cardClassName` |
+| `GlassBackToTop` | `glass-back-to-top` | `after`, `showProgress`, `extended`, `label`, `position`, `size`, `className` (its place), `buttonClassName` |
