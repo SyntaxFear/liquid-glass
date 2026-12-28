@@ -295,3 +295,7 @@ equalizer: `unit` of GlassEqualizer: default 'dB', '' with a format, the code ha
 equalizer: `color` of GlassEqualizer: default '#3291FF', the code names none
 call-controls: GlassCallControl: not in the docs: disabled, controller, surface, iconPosition, tint, pull, tempo
 call-controls: GlassCallAction: not in the docs: shortcut, icon, surface, tint, pull, slack, backdrop, tempo
+map: `darkTiles` of GlassMap: default tiles, the code names none
+map: `places` of GlassMap: no default told, the code has NO_PLACES
+map: `shapes` of GlassMap: no default told, the code has NO_SHAPES
+map: `locale` of GlassMap: default <html lang>, the code names none
