@@ -33,6 +33,7 @@ import { matchRanges } from '@ui-sdk/react/text-match'
 import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type ClipboardEvent, type FormEvent } from 'react'
 
 import { tellForm } from './controls/shared'
+import { CountryFlag, countryNames, Globe } from './glass-countries'
 import { usePageLocale } from './glass-dates'
 import { GlassFieldList, GlassFieldListSearch, type GlassFieldListParts, type GlassFieldListProps, type GlassFieldOption } from './glass-field-list'
 import { GlassInputGroup, GlassInputGroupButton, GlassInputGroupInput, type GlassInputGroupInputProps, type GlassInputGroupProps } from './glass-input-group'
@@ -79,26 +80,18 @@ export type GlassPhoneInputProps = {
   Pick<GlassFieldListProps, 'empty' | 'tempo' | 'surface'> &
   Omit<GlassInputGroupInputProps, 'value' | 'defaultValue' | 'onValueChange' | 'controller' | 'className' | 'name' | 'type' | 'debug'>
 
-/** A country's flag, as an emoji of its two letters. (Windows has none and shows the letters.) */
-const flagOf = (code: string) => String.fromCodePoint(...Array.from(code, (letter) => 0x1f1a5 + letter.charCodeAt(0)))
-const Flag = ({ code }: { code: string }) => (
-  <span aria-hidden className="w-[1.3em] shrink-0 text-center text-[1.25em] leading-none">
-    {flagOf(code)}
-  </span>
-)
-
 /** Every country under its name in a language, in that language's order. Kept: each name is asked for by itself. */
 const named = new Map<string, GlassFieldOption[]>()
 function countriesIn(locale: string) {
   const had = named.get(locale)
   if (had) return had
-  const names = new Intl.DisplayNames(locale, { type: 'region' })
+  const names = countryNames(locale)
   // (Found by its English name too.)
-  const english = new Intl.DisplayNames('en', { type: 'region' })
+  const english = countryNames('en')
   const list = PHONE_COUNTRIES.map(({ code, dial }) => ({
     value: code,
     label: names.of(code) ?? code,
-    icon: <Flag code={code} />,
+    icon: <CountryFlag code={code} />,
     trailing: <span dir="ltr">+{dial}</span>,
     keywords: [code, dial, english.of(code) ?? code],
   })).sort((a, b) => a.label.localeCompare(b.label, locale))
@@ -297,7 +290,8 @@ export function GlassPhoneInput({
           <Field disabled={off} render={<span data-slot="input-group-button" className="contents" />}>
             <SelectTrigger aria-label={`${countryLabel}: ${all.find((option) => option.value === code)?.label ?? ''} +${dial}`} disabled={off || readOnly} render={<GlassInputGroupButton className="gap-1! px-2.5" />}>
               <span dir="ltr" className={`inline-flex items-center gap-1 ${icon}`}>
-                {abroad ? <Globe /> : <Flag code={code} />}
+                {/* (While a code is being written it could be anybody's.) */}
+                {abroad ? <Globe /> : <CountryFlag code={code} />}
                 <span className="text-[13px] tabular-nums">+{abroad ? '' : dial}</span>
               </span>
               <Glyph name="chevron-down" className="size-4! opacity-60" />
@@ -338,12 +332,5 @@ export function GlassPhoneInput({
     </Select>
   )
 }
-
-/** While a code is being written and could be anybody's. */
-const Globe = () => (
-  <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
-    <path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M3.5 9h17M3.5 15h17M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18" />
-  </svg>
-)
 
 export default GlassPhoneInput
