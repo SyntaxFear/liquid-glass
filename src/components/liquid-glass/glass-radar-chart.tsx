@@ -46,8 +46,8 @@ export type GlassRadarChartProps<Row> = {
 const NAMES = { gap: 10, line: 16, share: 0.3 }
 /** From the first spoke to the numbers of the scale. */
 const BESIDE = 5
-/** What a value's sample and the least gap after it take beside its number. */
-const SAMPLE = 34
+/** What a value's sample and the least gap after it take beside its number, and what is kept of its name (px). */
+const BEFORE = { sample: 34, name: 56 }
 /** The shape is no smaller than this, whatever the names want (px from the middle to the rim). */
 const LEAST = 36
 /** Rings are drawn with corners at the spokes while those can be told apart, and round from here on. */
@@ -156,12 +156,15 @@ export function GlassRadarChart<Row extends object>({
     // As large as the names beside it leave it, each of which may take two lines.
     const [cx, cy] = [width / 2, height / 2]
     const wide = names.map((name) => widthOf(name, font, false) + 1)
+    const word = names.map((name) => Math.max(0, ...name.split(/\s+/).map((part) => widthOf(part, font, false) + 1)))
+    // (Two lines where that breaks no word: one that is longer than a line ends in dots.)
+    const lines = (i: number, most: number) => (wide[i] > most && word[i] <= most ? 2 : 1)
     let radius = cy
     wide.forEach((w, i) => {
       const [side, up] = at(1, i / n).map(Math.abs)
       const most = side > 0.05 ? Math.max(64, width * NAMES.share) : width
       if (side > 0.05) radius = Math.min(radius, (cx - Math.min(w, most)) / side - NAMES.gap)
-      if (up > 0.05) radius = Math.min(radius, (cy - (w > most ? 2 : 1) * NAMES.line) / up - NAMES.gap)
+      if (up > 0.05) radius = Math.min(radius, (cy - lines(i, most) * NAMES.line) / up - NAMES.gap)
     })
     radius = clamp(radius, LEAST, Math.max(LEAST, Math.min(cx, cy) - NAMES.gap))
 
@@ -188,16 +191,18 @@ export function GlassRadarChart<Row extends object>({
       const [dx, dy] = at(1, i / n)
       const [x, y] = [cx + dx * (radius + NAMES.gap), cy + dy * (radius + NAMES.gap)]
       const upright = Math.abs(dx) < 0.05
-      const most = Math.max(24, upright ? Math.min(width, 2 * radius) : dx > 0 ? width - x : x)
+      const most = upright ? Math.min(width, 2 * radius) : dx > 0 ? width - x : x
+      // (A letter or two say nothing.)
+      if (most < 24) return []
       const w = Math.min(wide[i], most)
-      const h = NAMES.line * (wide[i] > most ? 2 : 1)
+      const h = NAMES.line * lines(i, most)
       const left = upright ? clamp(cx - w / 2, 0, width - w) : dx > 0 ? x : x - w
       // (Its middle is level with the end of the spoke at the sides, and it stands clear of the rim at the top and the foot.)
       const top = clamp(y - (h * (1 - dy)) / 2, 0, height - h)
       const box = { top, bottom: top + h, left, right: left + w }
       if (boxes.some((other) => box.top < other.bottom && other.top < box.bottom && box.left < other.right + 6 && other.left < box.right + 6)) return []
       boxes.push(box)
-      const one = wide[i] <= most
+      const one = lines(i, most) === 1
       // (The dots at its end stand past its last letter, in the gap to the rim: there is no other place for them where the lines end there.)
       const over = one || upright ? 0 : NAMES.gap
       const pad = dx > 0 ? { paddingLeft: over } : { paddingRight: over }
@@ -261,8 +266,11 @@ export function GlassRadarChart<Row extends object>({
   // The pane is as wide as its longest name and number, so that it stands still while they change.
   const roomy = useMemo(() => {
     const longest = (texts: string[]) => texts.reduce((most, text) => (text.length > most.length ? text : most), '')
-    return place ? { name: widthOf(longest(names), place.font, false), value: Math.ceil(widthOf(longest(cells.flat()), place.font) * 1.16) } : { name: 0, value: 0 }
-  }, [names, cells, place])
+    return place ? { name: widthOf(longest(names), place.font, false), series: Math.ceil(widthOf(longest(heads), place.font, false) * 1.12), value: Math.ceil(widthOf(longest(cells.flat()), place.font) * 1.16) } : { name: 0, series: 0, value: 0 }
+  }, [names, heads, cells, place])
+  // The lens would lie on the first letters of a name whose value is near the rim: that name goes for as long, for the pane has it.
+  const outer = reading.active !== null && layout ? Math.max(0, ...keys.map((key) => real(layout.goal[key][reading.active!])).filter((r) => r === r)) : 0
+  const hidden = layout && outer + LENS.round / 2 > layout.radius + NAMES.gap ? reading.active : null
   const caption = label ?? (labelledBy ? undefined : heads.join(', '))
 
   return (
@@ -272,7 +280,7 @@ export function GlassRadarChart<Row extends object>({
           {series.map(({ key }, s) => (
             <li key={key} className="flex min-w-0 items-center">
               <Sample ink={inks[s]} dash={dash(s)} line />
-              <span className="min-w-0 truncate">{name(s)}</span>
+              <span dir="auto" className="min-w-0 truncate">{name(s)}</span>
             </li>
           ))}
         </ul>
@@ -310,14 +318,15 @@ export function GlassRadarChart<Row extends object>({
                 </span>
               ))}
               {layout.labels.map(({ i, text, left, top, w, h, one, side, pad }) => (
-                <span key={i} dir="auto" className={`absolute leading-4 ${one ? 'whitespace-nowrap' : 'line-clamp-2 wrap-break-word'} ${side}`} style={{ left, top, width: w, maxHeight: h, ...pad }}>
+                <span key={i} dir="auto" className={`absolute leading-4 transition-opacity duration-150 ${i === hidden ? 'opacity-0' : ''} ${one ? 'truncate' : 'line-clamp-2'} ${side}`} style={{ left, top, width: w, maxHeight: h, ...pad }}>
                   {text}
                 </span>
               ))}
             </div>
-            <div {...reading.props} data-drawer-no-drag="" data-carousel-no-drag="" aria-label={caption} aria-labelledby={labelledBy} className={`absolute -inset-x-1.5 inset-y-0 touch-pan-y rounded-[14px] select-none [-webkit-touch-callout:none] ${FOCUS}`} />
+            {/* (It runs clockwise on every page, and so do its keys.) */}
+            <div {...reading.props} dir="ltr" data-drawer-no-drag="" data-carousel-no-drag="" aria-label={caption} aria-labelledby={labelledBy} className={`absolute -inset-x-1.5 inset-y-0 touch-pan-y rounded-[14px] select-none [-webkit-touch-callout:none] ${FOCUS}`} />
             {read !== null && (
-              <ReadingGlass ring open={reading.active !== null} at={read / n} where={where} width={LENS.round} height={LENS.round} corners="rounded-full" room={{ width: layout.width, height }} rtl={layout.rtl} dots={inks} keyed={reading.keyed} follow={follow} least={roomy.value + (series.length > 1 ? SAMPLE : 0)}>
+              <ReadingGlass ring open={reading.active !== null} at={read / n} where={where} width={LENS.round} height={LENS.round} corners="rounded-full" room={{ width: layout.width, height }} rtl={layout.rtl} dots={inks} keyed={reading.keyed} follow={follow} least={roomy.value + (series.length > 1 ? BEFORE.sample + Math.min(roomy.series, BEFORE.name) : 0)}>
                 <p className="text-xs leading-4 wrap-anywhere opacity-70" style={{ minWidth: Math.min(roomy.name, layout.width / 2 - 80) }}>
                   {names[read]}
                 </p>
