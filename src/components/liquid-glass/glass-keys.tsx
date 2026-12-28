@@ -41,6 +41,7 @@ export type PadKeyProps = {
 export function PadKey({ value, size, variant = 'quiet', down = false, off = false, className = '', ...rest }: PadKeyProps) {
   const pressed = variant === 'quiet' ? 'data-down:bg-current/15' : 'data-down:opacity-100'
   return (
+    // kit-ok: softButton() itself: a key's figure stands still and may have a second line, and GlassSoftButton has its words roll
     <button
       type="button"
       data-glass-key={value}

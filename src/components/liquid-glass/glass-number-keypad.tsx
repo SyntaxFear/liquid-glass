@@ -10,7 +10,7 @@
 //   <GlassNumberKeypad value={pin} onValueChange={setPin} maxLength={4} onComplete={unlock} />
 //   <GlassNumberKeypad type="decimal" value={amount} onValueChange={setAmount} />
 //
-// It writes a text and shows none of it itself: put it in a GlassOtpInput, a GlassNumberTicker or words of your
+// It writes a text and shows none of it itself: put it in a GlassOtpInput, or in words of your
 // own. With the focus on it a real keyboard writes too, and its keys go down as they do there. In a form it is
 // a control of its own (`name`, `required`). The digits are those of the page's language, and what you get is
 // always 0 to 9 and a point.
@@ -189,7 +189,7 @@ export function GlassNumberKeypad({
   const digit = (n: string) =>
     key(
       n,
-      letters ? (
+      letters && n !== '0' ? (
         <span className="grid justify-items-center leading-none">
           {digits[+n]}
           <span aria-hidden className={`mt-0.5 h-3 text-xs leading-3 font-medium ${QUIET}`}>
