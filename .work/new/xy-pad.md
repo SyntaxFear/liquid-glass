@@ -104,7 +104,7 @@ Open, and decided: y up is more; right is more in right to left too, as on a map
       {
         type: 'list',
         items: [
-          'With the keyboard ← and → change the value across, ↑ and ↓ the one up. Shift makes the steps ten times as large, Page Up and Page Down do so upwards, Home and End go to the two ends across.',
+          'With the keyboard ← and → change the value across, ↑ and ↓ the one up. With Shift they go a tenth of the way at once, as Page Up and Page Down do upwards, Home and End go to the two ends across.',
           'For a screen reader it is a group of two sliders, each with its own name. The one that changes has the focus, so that its new value is said. Tab stops once.',
           'Escape while the drop is held puts both values back, and closes nothing around it.',
           'Name the whole with an `aria-label` or a GlassField. On a touch screen the page does not scroll under a finger that moves the drop.',
@@ -147,6 +147,7 @@ none. (`glass-asked.ts` is a new helper of these pads, installed with them; Equa
 - Glass and theme: light, dark, plain; the drop's place read from the drawn picture, clear while held.
 - Motion: reduced motion at once.
 - React and the server: twenty times on and off, server against browser, ref, id, style, class, data and handlers of the user's.
+- After the judges: the field and grid in the ink of the glass they lie on; figures and steps from the end where a value is past it; an `aspect-` of your own; the cursor in a disabled fieldset; the words about Shift. `glass-ink.ts` is new for the first.
 ## results
 CHECK PASS, CONSISTENT, HOOKS PASS, tsc clean but for the two known. scenes: ALL PASS. edges: ALL PASS (Basic, Many, Long). shoot: ALL PASS for the three demos, pictures looked at beside Color Picker and Joystick, in both themes, at rest and held.
 Not tried, for it cannot be here: Safari, Firefox, a real phone, a real screen reader, smoothness on a real screen.

@@ -36,6 +36,7 @@ import { useElementSize } from './controls/shared'
 import { useAsked } from './glass-asked'
 import { GlassCounter } from './glass-counter'
 import { usePageLocale } from './glass-dates'
+import { useGlassInk } from './glass-ink'
 import { INK, keepsTap, OFF_AROUND, ownHeight, QUIET, upTo } from './glass-parts'
 import { useRoving } from './glass-roving'
 
@@ -93,6 +94,9 @@ const DROP = { rest: 26, held: 44, end: 13, room: 32 }
 const UNITS = 120
 const FOLLOW = 30
 const CORNER = 20
+/** On glass, how much of its ink the field and the grid take. */
+const ON_GLASS = { well: 0.05, line: 0.15 }
+const LINE = 'absolute bg-[#c6c5c9] dark:bg-[#34353b] in-data-[glass-tone]:bg-current/15! forced-colors:bg-[GrayText]!'
 /** A second press in this long (ms), within this many px, is a double press (Knob's). */
 const DOUBLE = { ms: 350, px: 12 }
 
@@ -119,7 +123,7 @@ function Face({ x, y, zero, hand, color }: FaceProps) {
   const sim = useRef({ x: { x, v: 0 } as Spring, y: { x: y, v: 0 } as Spring, press: { x: 0, v: 0 } as Spring })
   const unit = DROP.held / UNITS
   const long = { x: Math.max(0, w - 2 * DROP.end), y: Math.max(0, h - 2 * DROP.end) }
-  const { canvasRef, failed } = useGlassCanvas({
+  const { canvasRef, invalidate, failed } = useGlassCanvas({
     width: w + 2 * DROP.room,
     height: h + 2 * DROP.room,
     unit,
@@ -148,17 +152,23 @@ function Face({ x, y, zero, hand, color }: FaceProps) {
       bg.save()
       roundRect(bg, DROP.room, DROP.room, w, h, CORNER)
       bg.clip()
-      bg.fillStyle = tokens.well
+      // On glass both are the ink of that glass, thin: it may be light on a dark page.
+      const own = ink()
+      bg.globalAlpha = own ? ON_GLASS.well : 1
+      bg.fillStyle = own ?? tokens.well
       bg.fillRect(DROP.room, DROP.room, w, h)
+      bg.globalAlpha = own ? ON_GLASS.line : 1
+      const grid = own ?? tokens.track
       const edge = { l: DROP.room, r: DROP.room + w, t: DROP.room, b: DROP.room + h }
       for (const part of [0.25, 0.5, 0.75]) {
         const [px, py] = at(part, part)
-        line([[px, edge.t], [px, edge.b]], 1, tokens.track)
-        line([[edge.l, py], [edge.r, py]], 1, tokens.track)
+        line([[px, edge.t], [px, edge.b]], 1, grid)
+        line([[edge.l, py], [edge.r, py]], 1, grid)
       }
       const [zx, zy] = at(zero.x, zero.y)
-      if (zero.x) line([[zx, edge.t], [zx, edge.b]], 2, tokens.track)
-      if (zero.y) line([[edge.l, zy], [edge.r, zy]], 2, tokens.track)
+      if (zero.x) line([[zx, edge.t], [zx, edge.b]], 2, grid)
+      if (zero.y) line([[edge.l, zy], [edge.r, zy]], 2, grid)
+      bg.globalAlpha = 1
       const [cx, cy] = at(s.x.x, s.y.x)
       // (From the field's own edge where a value begins there, or the line would start in mid-air.)
       bg.lineJoin = 'round'
@@ -181,6 +191,7 @@ function Face({ x, y, zero, hand, color }: FaceProps) {
       }
     },
   })
+  const ink = useGlassInk(box, invalidate)
   const place = (part: number) => `calc(${DROP.end}px + (100% - ${2 * DROP.end}px) * ${part})`
   const wide = (from: number, to: number) => `calc((100% - ${2 * DROP.end}px) * ${Math.abs(to - from)} + ${from ? 0 : DROP.end}px)`
   const bar = 'absolute forced-colors:bg-[Highlight]!'
@@ -190,15 +201,15 @@ function Face({ x, y, zero, hand, color }: FaceProps) {
       {/* Without WebGL2: the same in plain CSS. */}
       {failed && (
         <>
-          <span className="absolute inset-0 overflow-hidden rounded-[20px] bg-black/[0.055] dark:bg-white/[0.06] forced-colors:border">
+          <span className="absolute inset-0 overflow-hidden rounded-[20px] bg-black/[0.055] dark:bg-white/[0.06] in-data-[glass-tone]:bg-current/5! forced-colors:border">
             {[0.25, 0.5, 0.75].map((part) => (
               <span key={part}>
-                <span className="absolute inset-y-0 w-px -translate-x-1/2 bg-[#c6c5c9] dark:bg-[#34353b] forced-colors:bg-[GrayText]" style={{ left: place(part) }} />
-                <span className="absolute inset-x-0 h-px -translate-y-1/2 bg-[#c6c5c9] dark:bg-[#34353b] forced-colors:bg-[GrayText]" style={{ top: place(part) }} />
+                <span className={`${LINE} inset-y-0 w-px -translate-x-1/2`} style={{ left: place(part) }} />
+                <span className={`${LINE} inset-x-0 h-px -translate-y-1/2`} style={{ top: place(part) }} />
               </span>
             ))}
-            {!!zero.x && <span className="absolute inset-y-0 w-0.5 -translate-x-1/2 bg-[#c6c5c9] dark:bg-[#34353b] forced-colors:bg-[GrayText]" style={{ left: place(zero.x) }} />}
-            {!!zero.y && <span className="absolute inset-x-0 h-0.5 translate-y-1/2 bg-[#c6c5c9] dark:bg-[#34353b] forced-colors:bg-[GrayText]" style={{ bottom: place(zero.y) }} />}
+            {!!zero.x && <span className={`${LINE} inset-y-0 w-0.5 -translate-x-1/2`} style={{ left: place(zero.x) }} />}
+            {!!zero.y && <span className={`${LINE} inset-x-0 h-0.5 translate-y-1/2`} style={{ bottom: place(zero.y) }} />}
             <span className={`${bar} h-[3px] translate-y-1/2`} style={{ background: color ?? glassTokens.light.accent, bottom: place(y), left: zero.x ? place(Math.min(zero.x, x)) : 0, width: wide(zero.x, x) }} />
             <span className={`${bar} w-[3px] -translate-x-1/2`} style={{ background: color ?? glassTokens.light.accent, left: place(x), bottom: zero.y ? place(Math.min(zero.y, y)) : 0, height: wide(zero.y, y) }} />
           </span>
@@ -345,7 +356,7 @@ export function GlassXYPad({
     const by = Math.abs(steps) === 1 ? (event.shiftKey ? large : axis.step) * steps : Math.sign(steps) * (Number.isFinite(steps) ? large : Infinity)
     // The one that changes has the focus, so that a screen reader says it.
     event.currentTarget.querySelector<HTMLInputElement>(`[data-axis=${name}] input[type=range]`)?.focus({ preventScroll: true })
-    ask({ ...now(), [name]: by === Infinity ? onStep(axis.max, axis) : by === -Infinity ? axis.min : onStep(now()[name] + by, axis) })
+    ask({ ...now(), [name]: by === Infinity ? onStep(axis.max, axis) : by === -Infinity ? axis.min : onStep(Math.min(axis.max, Math.max(axis.min, now()[name])) + by, axis) })
   }
   const onBlur = (event: FocusEvent<HTMLDivElement>) => {
     if (event.currentTarget.contains(event.relatedTarget)) return
@@ -354,12 +365,16 @@ export function GlassXYPad({
   }
 
   const write = (at: number, { format }: Axis) => formatNumber(at, locale, format)
-  const figure = (at: number, axis: Axis, place: string) => (
-    <span className={`flex min-w-0 items-baseline gap-1.5 ${place}`}>
-      <span className="min-w-0 truncate">{axis.label}</span>
-      <GlassCounter value={at} text={write(at, axis)} follow className={`shrink-0 font-normal ${QUIET}`} />
-    </span>
-  )
+  // (A value past the ends is written as the end, where the drop is.)
+  const figure = (given: number, axis: Axis, place: string) => {
+    const at = Math.min(axis.max, Math.max(axis.min, given))
+    return (
+      <span className={`flex min-w-0 items-baseline gap-1.5 ${place}`}>
+        <span className="min-w-0 truncate">{axis.label}</span>
+        <GlassCounter value={at} text={write(at, axis)} follow className={`shrink-0 font-normal ${QUIET}`} />
+      </span>
+    )
+  }
   const slider = (name: 'x' | 'y', axis: Axis) => (
     // (A field of its own, or the two would share the one around the pad: its name, its id.)
     <Field className="contents">
@@ -425,7 +440,7 @@ export function GlassXYPad({
         onKeyDownCapture={onKeyDown}
         onKeyUp={() => drag.current || end()}
         onBlur={onBlur}
-        className={`relative touch-none rounded-[20px] select-none [-webkit-tap-highlight-color:transparent] ${ownHeight(className) ? 'min-h-14 flex-1' : 'aspect-3/2'} ${off ? 'cursor-not-allowed opacity-40' : `${readOnly ? '' : 'cursor-grab active:cursor-grabbing'} ${OFF_AROUND}`} not-data-by-hand:has-[:focus-visible]:outline-2 not-data-by-hand:has-[:focus-visible]:outline-offset-2 not-data-by-hand:has-[:focus-visible]:outline-[#3291FF]`}
+        className={`relative touch-none rounded-[20px] select-none [-webkit-tap-highlight-color:transparent] ${ownHeight(className) || /(^|\s)!?aspect-/.test(className) ? 'min-h-14 flex-1' : 'aspect-3/2'} ${off ? 'cursor-not-allowed opacity-40' : `${readOnly ? '' : 'cursor-grab active:cursor-grabbing has-[:disabled]:cursor-not-allowed'} ${OFF_AROUND}`} not-data-by-hand:has-[:focus-visible]:outline-2 not-data-by-hand:has-[:focus-visible]:outline-offset-2 not-data-by-hand:has-[:focus-visible]:outline-[#3291FF]`}
       >
         <Face x={partOf(value.x, x)} y={partOf(value.y, y)} zero={{ x: zeroOf(x), y: zeroOf(y) }} hand={hand} color={color} />
         {slider('x', x)}

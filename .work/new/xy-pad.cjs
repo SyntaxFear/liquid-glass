@@ -45,6 +45,8 @@ module.exports = async ({ open, ok, settle }) => {
     await clear(p); await settle(p, 400); await p.locator('[aria-label=Y]').focus(); await kb.press('ArrowUp'); ok('and by keys', (await said(p)) === '30,0.4', await said(p))
     for (const [name, x, v] of [['an end before the beginning', { min: 5, max: 1 }, { x: 3, y: 5 }], ['no steps', { step: 0 }, { x: 3, y: 5 }], ['NaN and Infinity', { min: NaN, max: Infinity }, { x: NaN, y: Infinity }], ['past the ends', {}, { x: 500, y: -500 }]]) { await use({ x, y: x, value: v }); await m.move(...b.at(0.5, 0.5)); await m.down(); await m.up(); await settle(p, 400); ok(`${name}: it stands`, !p.errs.length && !/NaN|Infinity/.test(await p.evaluate((s) => document.querySelector(s).innerHTML, PAD)), p.errs.join()) }
     await use({ x: { label: 'Cutoff', format: { style: 'currency', currency: 'USD' } }, value: { x: 40, y: 60 }, locale: 'de' }); ok('written as asked, above and to a screen reader', await p.evaluate(() => { const t = document.querySelector('[aria-label=Cutoff]').getAttribute('aria-valuetext'); return /40,00\s\$/.test(t) && document.querySelector('[role=group]').textContent.includes(t) }), await p.evaluate(() => document.querySelector('[aria-label=Cutoff]').getAttribute('aria-valuetext') + '/' + document.querySelector('[role=group]').textContent))
+    await use({ value: { x: 500, y: -20 } }); const head = () => p.evaluate(() => [...document.querySelector('[role=group]').firstElementChild.children].map((e) => e.lastElementChild.querySelector('.sr-only')?.textContent ?? e.lastElementChild.textContent).join()); await p.locator('[aria-label=X],[aria-label=Cutoff]').first().focus(); await clear(p); await kb.press('ArrowLeft'); ok('and a step goes on from the end', (await said(p)).startsWith('99,'), await said(p)); ok('past the ends: the words say what the drop does', !/500|20/.test((await head()).replaceAll('0123456789', '')), await head())
+    await use({ className: 'aspect-square w-40' }); let q = await p.evaluate((s) => { const a = document.querySelector('[role=group]').getBoundingClientRect(), b = document.querySelector(s).getBoundingClientRect(); return [a.width, a.height, b.width, a.bottom - b.bottom] }, PAD); ok('a shape of your own: the field takes the rest of it', q[0] === 160 && q[1] === 160 && q[3] < 1, q.join())
     // Off while it is held; read only
     await use({}); await clear(p); await m.move(...b.at(0.9, 0.9)); await m.down(); await use({ disabled: true }); await m.move(...b.at(0.1, 0.1)); await m.up(); ok('turned off while held: it stays where it was', (await now(p)) === '90,90', await now(p)); await clear(p); await m.down(); await m.up(); ok('off, it hears nothing', !(await said(p)))
     await use({ readOnly: true }); await m.down(); await m.up(); await kb.press('Tab'); await p.locator('[aria-label=Res]').focus(); await kb.press('ArrowUp'); ok('read only: it has the focus and does not move', !(await said(p)) && (await focus(p)) === 'Res', await said(p))
@@ -89,6 +91,19 @@ module.exports = async ({ open, ok, settle }) => {
     const near = (r, x, y) => Math.abs(r.x - x) < 0.02 && Math.abs(r.y - y) < 0.02
     let r = await white(); ok('the drop at 40, 60, and two lines', r.n > 350 && near(r, 0.4, 0.6) && r.blue > 300, JSON.stringify(r)); await m.move(...b.at(0.9, 0.1)); await m.down(); await m.up(); await settle(p, 1500); r = await white(); ok('and at 90, 10 afterwards', near(r, 0.9, 0.1), JSON.stringify(r)); await m.down(); await settle(p, 900); r = await white(); ok('held, it is clear', r.n < 60, JSON.stringify(r)); await m.up()
   })
+  // ── On glass of the other tone the field and its grid are still a field and a grid: quieter than the two lines, and there
+  const cards = async (theme) => {
+    const p = await open('xy-pad/OnCards', { theme, wait: 2500, height: 1100 })
+    for (const [i, name] of ['green', 'white', 'black'].entries()) {
+      const b = await p.evaluate((i) => { const { x, y, width } = document.querySelectorAll('[role=group]')[i].getBoundingClientRect(); return { x, y, width } }, i), px = async (x, y) => { const shot = (await p.screenshot({ clip: { x: Math.round(x), y: Math.round(y), width: 5, height: 1 } })).toString('base64'); return p.evaluate(async (s) => { const i = new Image(); i.src = 'data:image/png;base64,' + s; await i.decode(); const k = document.createElement('canvas'); k.width = 5; k.height = 1; const x = k.getContext('2d'); x.drawImage(i, 0, 0); const d = x.getImageData(0, 0, 5, 1).data, f = (v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return [0, 1, 2, 3, 4].map((q) => 0.2126 * f(d[q * 4]) + 0.7152 * f(d[q * 4 + 1]) + 0.0722 * f(d[q * 4 + 2])) }, shot) }
+      const k = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05), long = b.width - 26
+      const line = await px(b.x + 13 + long * 0.75 - 2, b.y + 14), field = line[0], grid = Math.max(...line.map((l) => k(l, field))), [out] = await px(b.x - 8, b.y + 60)
+      ok(`${theme}: on ${name} the field is there and its grid is quiet`, k(field, out) > 1.04 && grid > 1.1 && grid < 2.2, `${k(field, out).toFixed(2)} ${grid.toFixed(2)}`)
+    }
+    await p.done()
+  }
   // (Three pages at a time.)
   await Promise.all([0, 1, 2].map(async () => { for (let j; (j = jobs.shift()); ) await j() }))
+  await cards('light')
+  await cards('dark')
 }
