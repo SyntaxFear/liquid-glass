@@ -20,7 +20,7 @@
 // The bar is GlassToolbar: what has no room in it is in the menu of its dots. Needs @ui-sdk/core and @ui-sdk/react.
 // With reduced motion nothing travels. Without WebGL2 the bars are plain frosted ones. COPY VERBATIM. MIT, see LICENSE.
 
-import { useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type HTMLAttributes, type KeyboardEvent as ReactKeyboardEvent, type ReactNode, type Ref } from 'react'
+import { useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type HTMLAttributes, type KeyboardEvent as ReactKeyboardEvent, type ReactNode, type Ref } from 'react'
 
 import { clamp, getGlassEngine, stepSpring, type Spring } from './engine'
 import { usePageLocale } from './glass-dates'
@@ -815,9 +815,10 @@ export function GlassPdfViewer<S = string>({
 
   // ── The bar ──
   const [typed, setTyped] = useState<string | null>(null)
-  const jump = (event: FormEvent) => {
+  const jump = (event: ReactKeyboardEvent) => {
+    if (event.key !== 'Enter' || event.nativeEvent.isComposing) return
+    // (No form of its own: it may stand in one of yours, which this must not send.)
     event.preventDefault()
-    event.stopPropagation()
     // (In the reader's own digits too.)
     const to = Number([...(typed ?? '')].map((c) => (/\p{Nd}/u.test(c) ? digitOf(c) : c)).join(''))
     setTyped(null)
@@ -901,7 +902,7 @@ export function GlassPdfViewer<S = string>({
                 <GlassToolbarButton label={words.previous} icon={<Glyph name="chevron-up" />} disabled={number <= 1} onSelect={() => goTo(at.current - 1)} />
                 <GlassToolbarButton label={words.next} icon={<Glyph name="chevron-down" />} disabled={number >= count} onSelect={() => goTo(at.current + 1)} />
               </GlassToolbarGroup>
-              <form onSubmit={jump} className="flex shrink-0 items-center gap-1.5 px-1.5 text-sm whitespace-nowrap tabular-nums">
+              <div className="flex shrink-0 items-center gap-1.5 px-1.5 text-sm whitespace-nowrap tabular-nums">
                 <input
                   aria-label={words.page}
                   inputMode="numeric"
@@ -910,12 +911,13 @@ export function GlassPdfViewer<S = string>({
                   value={typed ?? digits(number)}
                   onFocus={(event) => event.currentTarget.select()}
                   onChange={(event) => setTyped(event.currentTarget.value)}
+                  onKeyDown={jump}
                   onBlur={() => setTyped(null)}
                   style={{ width: `calc(${Math.max(2, digits(count).length)}ch + 1rem)` }}
                   className="h-7 rounded-full bg-current/10 text-center text-[16px] font-medium outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-[#3291FF] sm:text-sm"
                 />
                 <span className="opacity-70">{words.of(digits(count))}</span>
-              </form>
+              </div>
               <GlassToolbarSelect priority={1} label={words.zoom} options={zooms} value={String(zoom)} onValueChange={(value) => setZoom(value === 'width' || value === 'page' ? value : Number(value))} />
               <GlassToolbarButton priority={2} label={words.find} icon={<Glyph name="search" />} shortcut="mod+f" onSelect={openFind} />
               {actions}
@@ -995,18 +997,19 @@ function drive(step: (dt: number) => boolean) {
 
 function Locked({ words, wrong, attempt, onOpen }: { words: Required<GlassPdfViewerLabels>; wrong: boolean; attempt: number; onOpen: (password: string) => void }) {
   const [password, setPassword] = useState('')
-  const form = useRef<HTMLFormElement>(null)
+  const asked = useRef<HTMLDivElement>(null)
+  const send = () => password && onOpen(password)
   // (Refused, it is asked for again where it was written.)
   useEffect(() => {
-    if (wrong) form.current?.querySelector('input')?.focus()
+    if (wrong) asked.current?.querySelector('input')?.focus()
   }, [wrong, attempt])
   return (
-    <form
-      ref={form}
-      onSubmit={(event) => {
+    <div
+      ref={asked}
+      onKeyDown={(event) => {
+        if (event.key !== 'Enter' || event.nativeEvent.isComposing || !(event.target instanceof HTMLInputElement)) return
         event.preventDefault()
-        event.stopPropagation()
-        if (password) onOpen(password)
+        send()
       }}
       className="flex w-full max-w-72 flex-col items-center gap-3 text-center"
     >
@@ -1017,10 +1020,10 @@ function Locked({ words, wrong, attempt, onOpen }: { words: Required<GlassPdfVie
           {words.wrongPassword}
         </p>
       )}
-      <GlassSoftButton type="submit" size="lg" variant="solid">
+      <GlassSoftButton size="lg" variant="solid" onClick={send}>
         {words.open}
       </GlassSoftButton>
-    </form>
+    </div>
   )
 }
 
