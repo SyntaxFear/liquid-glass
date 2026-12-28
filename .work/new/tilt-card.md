@@ -67,20 +67,13 @@ Open, and decided: the side under the pointer goes down and none comes up, so th
         text: 'With `variant="bare"` what you bring is the card, without glass. A layer with a `depth` below 0 lies under the card. Let layers that fill a picture reach a little past its edge, and cut the picture with `overflow-hidden`.',
       },
       h('API reference'),
-      { type: 'h3', id: 'tilt-card-props', text: 'GlassTiltCard' },
       {
         type: 'props',
         rows: [
-          { name: 'tilt', type: 'number', default: '10', description: 'How far it leans at its edge, in degrees, up to 20. `0` holds it still.' },
-          { name: 'variant', type: "'glass' | 'bare'", default: "'glass'", description: '`glass` is a GlassCard; `bare` takes what you bring as the card.' },
-          { name: 'className', type: 'string', description: 'On the card: its size, its room at the edges, its corners.' },
-        ],
-      },
-      { type: 'h3', id: 'tilt-layer-props', text: 'GlassTiltLayer' },
-      {
-        type: 'props',
-        rows: [
-          { name: 'depth', type: 'number', default: '24', description: 'How far above the card it floats, in px. Below 0 it lies under it.' },
+          { name: 'GlassTiltCard tilt', type: 'number', default: '10', description: 'How far it leans at its edge, in degrees, up to 20. `0` holds it still.' },
+          { name: 'GlassTiltCard variant', type: "'glass' | 'bare'", default: "'glass'", description: '`glass` is a GlassCard; `bare` takes what you bring as the card.' },
+          { name: 'GlassTiltCard className', type: 'string', description: 'On the card: its size, its room at the edges, its corners.' },
+          { name: 'GlassTiltLayer depth', type: 'number', default: '24', description: 'How far above the card it floats, in px. Below 0 it lies under it.' },
         ],
       },
       h('Accessibility'),
