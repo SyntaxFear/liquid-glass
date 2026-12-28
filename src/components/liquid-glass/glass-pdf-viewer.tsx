@@ -938,7 +938,7 @@ export function GlassPdfViewer<S = string>({
                   style={{ width: `calc(${Math.max(2, digits(count).length)}ch + 1rem)` }}
                   className="h-7 rounded-full bg-current/10 text-center text-[16px] font-medium outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-[#3291FF] sm:text-sm"
                 />
-                <span className="opacity-70">{words.of(digits(count))}</span>
+                <span className="opacity-85">{words.of(digits(count))}</span>
               </div>
               <GlassToolbarSelect priority={1} label={words.zoom} options={zooms} value={String(zoom)} onValueChange={(value) => setZoom(value === 'width' || value === 'page' ? value : Number(value))} />
               <GlassToolbarButton priority={2} label={words.find} icon={<Glyph name="search" />} shortcut="mod+f" onSelect={openFind} />
@@ -965,7 +965,7 @@ export function GlassPdfViewer<S = string>({
                   }}
                   className={`${FIELD_TEXT} w-28 @max-xs:min-w-16 @md:w-44`}
                 />
-                <span role="status" dir="auto" className="truncate pe-1 text-[13px] tabular-nums opacity-70">
+                <span role="status" dir="auto" className="truncate pe-1 text-[13px] tabular-nums opacity-85">
                   {query.trim() && found.query === query ? (found.all.length ? words.match(digits(found.done ? spot + 1 : 1), digits(found.all.length)) : found.done ? words.noMatch : '') : ''}
                 </span>
               </div>
