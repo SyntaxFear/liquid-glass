@@ -41,7 +41,7 @@ export const Many = () => (
     <GlassShareSheetContent title="Harbour walk" url="https://www.tide.app/walks/harbour/">
       <GlassShareSheetRow label="People">
         {Array.from({ length: 200 }, (_, i) => (
-          <GlassShareSheetTarget key={i} label={`Person ${i}`} shape="circle" />
+          <GlassShareSheetTarget key={i} label={`Person ${i}`} shape="circle" {...(i ? {} : { id: 'first', 'data-mine': 'yes', ref: (el: HTMLElement | null) => void (el && (w().first = el)) })} />
         ))}
       </GlassShareSheetRow>
       <GlassShareSheetActions>
