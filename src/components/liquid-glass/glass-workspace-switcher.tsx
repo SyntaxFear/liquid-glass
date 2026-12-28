@@ -55,7 +55,7 @@ export type GlassWorkspaceSwitcherProps = {
   value?: string | null
   /** The one that is open at first. Default: the first of them. */
   defaultValue?: string | null
-  /** Runs with the one that was chosen. Return a promise, and the button has a turning mark until it settles; if it fails, the one before is back. */
+  /** Runs with the one that was chosen. Return a promise, and the button has a turning mark until it settles; if it fails, the one before is back. (Where the `value` is yours: change it once the promise has come through.) */
   onValueChange?: (value: string) => unknown
   /** Puts an item for a new one under the list, and runs when it is chosen. */
   onAdd?: () => void
@@ -75,7 +75,7 @@ export type GlassWorkspaceSwitcherProps = {
   size?: 'sm' | 'md' | 'lg'
   /** `plain`: no glass of its own, for a bar or a panel that is glass already. Default `glass`. */
   variant?: 'glass' | 'plain'
-  /** A control of yours in place of the button: a row of a GlassSidebar. Its `className`, its name and its `ref` go on it, not here. */
+  /** A control of yours in place of the button: a row of a GlassSidebar. Its `className`, its name and its `ref` go on it, not here, and no mark turns on it. */
   trigger?: ReactElement
   disabled?: boolean
   /** On the button. */
@@ -95,10 +95,19 @@ const SIZES = {
 /** A name begins where the others do, in whatever direction it is written. */
 const ONE_LINE = 'block w-fit max-w-full truncate'
 
-const Logo = ({ of, size }: { of: GlassWorkspace; size: GlassAvatarProps['size'] }) => (
-  <GlassAvatar aria-hidden shape="rounded" size={size} name={of.name} src={of.src} color={of.color}>
-    {[...of.name.trim()][0]?.toUpperCase()}
-  </GlassAvatar>
+/** (`busy`: the mark turns on it, in place of its letter.) */
+const Logo = ({ of, size, busy = false }: { of: GlassWorkspace; size: GlassAvatarProps['size']; busy?: boolean }) => (
+  <span aria-hidden className="relative grid shrink-0">
+    <GlassAvatar shape="rounded" size={size} name={of.name} src={of.src} color={of.color}>
+      {busy ? <span /> : [...of.name.trim()][0]?.toUpperCase()}
+    </GlassAvatar>
+    {busy && (
+      // (The logo's own corner: AVATAR_CORNER.)
+      <span className="absolute inset-0 grid place-items-center rounded-[22%] bg-black/55 text-white">
+        <GlassSpinner label="" size="xs" />
+      </span>
+    )}
+  </span>
 )
 
 export function GlassWorkspaceSwitcher({
@@ -170,7 +179,7 @@ export function GlassWorkspaceSwitcher({
   const written = !compact || !current
   const inside = (
     <>
-      {current && <Logo of={current} size={s.logo} />}
+      {current && <Logo of={current} size={s.logo} busy={busy && !written} />}
       {written && (
         <>
           <span className={`min-w-0 flex-1 leading-5 font-medium ${s.name}`}>
@@ -183,11 +192,6 @@ export function GlassWorkspaceSwitcher({
             {busy ? <GlassSpinner label="" size="xs" /> : <Glyph name="chevrons-up-down" className="size-4 opacity-60" />}
           </span>
         </>
-      )}
-      {!written && busy && (
-        <span aria-hidden className="absolute inset-0 grid place-items-center rounded-[22%] bg-black/55 text-white">
-          <GlassSpinner label="" size="xs" />
-        </span>
       )}
     </>
   )
@@ -232,7 +236,7 @@ export function GlassWorkspaceSwitcher({
                       {one.name}
                     </span>
                     {one.detail && (
-                      <span dir="auto" className={`${ONE_LINE} text-xs leading-4 font-normal opacity-70`}>
+                      <span dir="auto" className={`${ONE_LINE} text-[12px] leading-4 font-normal opacity-70`}>
                         {one.detail}
                       </span>
                     )}

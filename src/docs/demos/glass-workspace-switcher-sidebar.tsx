@@ -23,7 +23,7 @@ export default function Demo() {
   const [workspace, setWorkspace] = useState('harbour')
   const { name, detail } = WORKSPACES.find((one) => one.value === workspace)!
   return (
-    // A page
+    // kit-ok: a page
     <GlassSidebarProvider className="h-[24rem] max-w-2xl overflow-hidden rounded-[20px] border border-black/10 bg-white text-neutral-900 dark:border-white/12 dark:bg-[#1c1d20] dark:text-white">
       <GlassSidebar className="w-60">
         <GlassSidebarHeader>
