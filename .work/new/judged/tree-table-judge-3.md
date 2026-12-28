@@ -1,24 +1,27 @@
-# Tree Table, judge-3: 95. Not yet: one A.
-Judged at `b9f636e7` (`new100/w3-lists`). A: 1. B: 1.
+# Tree Table, judge-3: 99. Passed.
+Judged again at `379e0abc` (`new100/w3-lists`); 95 with one A at `b9f636e7`. A: none. B: 1.
 
 | | points |
 | --- | --- |
-| the kit's own parts | 20 of 20 |
+| the kit's own parts | 19 of 20 |
 | surface and light | 20 of 20 |
 | sizes, spacing, corners, type | 15 of 15 |
 | greys, colours, contrast | 15 of 15 |
-| hover, press, focus | 6 of 10 |
+| hover, press, focus | 10 of 10 |
 | opening, closing, moving; reduced motion | 15 of 15 |
-| the demos and the page | 4 of 5 |
+| the demos and the page | 5 of 5 |
+
+## The two of before, tried again
+1. A link and a button in the first column, with and without `selectable`: each does its own work and nothing opens or is ticked. A press on the name beside them still opens. Repaired.
+2. A double press on a name marks no word. Repaired.
 
 ## To change
-1. **A.** A link or a button of yours in the first column does its own work and the row's too: a press on a link beside "Travel" follows it and opens Travel, a press on a small button there shuts it again; with `selectable` both tick the row "Gifts". The head of the file says "Controls of yours in a cell keep their own". `glass-tree-table.tsx`, the `onClick` of `data-glass-tree-name`: nothing where the press began on a control inside it (`event.target.closest('a,button,input,select,textarea,label,[role=button],[contenteditable]')`, inside `currentTarget`), or where `event.defaultPrevented`. A case for it in the scenes.
-2. **B.** Two quick presses on a name open and shut it, and leave the word marked in blue. `noText` stops that only with Shift: `event.shiftKey || event.detail > 1`.
+1. **B.** Right to left the chevron of a shut row points away from its name (›); Tree View's, beside it, points to the name (‹). `Glyph` turns itself round there (`glass-parts.tsx`, `rtl:-scale-x-100` for every `-left` and `-right`), and `glass-tree-table.tsx` turns it once more. Leave out `rtl:rotate-180` where it is shut; the open one is right as it is. I did not see this the first time.
 
 ## Run
-- The builder's own: CHECK PASS, CONSISTENT, HOOKS PASS; shoot, edges, scenes ALL PASS. `tsc` by itself was not run.
-- Of my own, with pictures: over a Data Table with the same columns (boxes, rows, lines, greys are one), with three levels, half ticks and an empty folder; light, dark, right to left, forced colours; both demos at 320 px, one row being fetched; in a Dialog at 390 px, dark, `bare`, with the names that stay and the rest scrolled.
-- Without: controls in the first column; a double press.
+- The builder's own at this commit: CHECK PASS, CONSISTENT, HOOKS PASS, scenes ALL PASS. shoot and edges passed at `b9f636e7` and were not run again.
+- The change since: read.
+- Of my own at `b9f636e7`, with pictures: over a Data Table with the same columns, three levels, half ticks and an empty folder; light, dark, right to left, forced colours; both demos at 320 px, one row being fetched; in a Dialog at 390 px, dark, `bare`, with the names that stay. At this commit: over Tree View, both ways round.
 
 ## Not seen
 Safari, Firefox, a real phone, a screen reader.
