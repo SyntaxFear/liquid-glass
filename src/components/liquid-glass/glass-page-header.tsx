@@ -203,8 +203,9 @@ export function GlassPageHeader({ title, description, back, actions, children, l
         <div ref={inside} className={`relative flex h-full items-center gap-3 ${INK} ${STAYS}`}>
           <div className={`flex min-w-0 items-center transition-[translate] ${EASE} group-data-small/page-header:translate-x-2 rtl:group-data-small/page-header:-translate-x-2`}>{back}</div>
           {/* (The name is said once: this one is for the eye.) */}
-          <div inert className={`min-w-0 flex-1 truncate px-2 text-center text-[15px] leading-6 font-semibold opacity-0 transition-[opacity,translate] ${EASE} motion-safe:translate-y-1 motion-reduce:[transition:opacity_.15s_ease-out]! group-data-small/page-header:translate-y-0 group-data-small/page-header:opacity-100`}>
-            {sticky && title}
+          <div inert className={`@container/name min-w-0 flex-1 truncate px-2 text-center text-[15px] leading-6 font-semibold opacity-0 transition-[opacity,translate] ${EASE} motion-safe:translate-y-1 motion-reduce:[transition:opacity_.15s_ease-out]! group-data-small/page-header:translate-y-0 group-data-small/page-header:opacity-100`}>
+            {/* (With room for a letter or two it says nothing.) */}
+            {sticky && <span className="@max-[3rem]/name:hidden">{title}</span>}
           </div>
           <div className={`flex shrink-0 items-center gap-1 transition-[translate] ${EASE} group-data-small/page-header:-translate-x-2 rtl:group-data-small/page-header:translate-x-2`}>{!beside && actions}</div>
         </div>
