@@ -1,6 +1,6 @@
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Clock01Icon, MusicNote03Icon } from '@hugeicons/core-free-icons'
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
 import { GlassDynamicIsland, type GlassActivity } from '@/components/liquid-glass/glass-dynamic-island'
 
@@ -83,3 +83,14 @@ export const Fits = () => (
     <GlassDynamicIsland activities={[timer]} contentClassName="p-6" defaultExpanded="timer" />
   </div>
 )
+/** Renders often, with a `ref` that stays the same. */
+const hears = (el: HTMLDivElement | null) => void say(el ? 'ref' : 'gone')
+export function Refs() {
+  const [n, setN] = useState(0)
+  const view = globalThis as unknown as { renders: number }
+  useEffect(() => {
+    view.renders = n
+    if (n < 6) setN(n + 1)
+  }, [n, view])
+  return <GlassDynamicIsland ref={hears} activities={[{ id: 'n', label: 'Count', trailing: `${n}` }]} />
+}

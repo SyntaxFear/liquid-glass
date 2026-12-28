@@ -6,6 +6,9 @@ module.exports = async ({ open, ok, settle }) => {
   const focus = (p) => p.evaluate(() => { const e = document.activeElement; return e.getAttribute('aria-label') ?? e.textContent })
   const said = (p) => p.evaluate(() => window.said ?? [])
   const rest = async (p) => { let was = ''; for (let i = 0; i < 40; i++) { const now = JSON.stringify(await boxes(p)); if (now === was) break; was = now; await settle(p, 150) } }
+  /** Waits for what is to be so, and not for a time: a busy machine takes longer. */
+  const until = async (p, fn, arg) => { await p.waitForFunction(fn, arg, { timeout: 5000 }).catch(() => {}); await settle(p, 60) }
+  const count = (p, n) => until(p, ([q, n]) => document.querySelectorAll(q).length === n, [B, n])
   const put = (p, src) => p.evaluate((s) => window.put(eval(`(${s})`)), src)
 
   const press = async () => {
@@ -45,7 +48,7 @@ module.exports = async ({ open, ok, settle }) => {
     ok('another one: the pill goes to its width and not past it', wide.w > one.w + 60 && Math.max(...seen) <= wide.w + 0.5 && near(wide.m, one.m), `${seen.map(Math.round)} → ${wide.w}`)
     for (let i = 0; i < 6; i++) { await put(p, i % 2 ? '[timer, song]' : '[]'); await settle(p, 40) }
     await rest(p); await settle(p, 500); ok('come and gone six times in a moment: at rest as it is', (await p.locator(B).count()) === 2 && near((await boxes(p))[0].w, one.w, 1), JSON.stringify(await boxes(p)))
-    await p.locator(B).first().focus(); await put(p, '[]'); await settle(p, 900)
+    await p.locator(B).first().focus(); await put(p, '[]'); await count(p, 0)
     ok('with none there is no island, and the focus stays at its place', (await p.locator(B).count()) === 0 && (await p.evaluate((q) => document.activeElement === document.querySelector(q), G)))
     await put(p, '[song]'); await rest(p); ok('and one that comes grows in', near((await boxes(p))[0].m, one.m) && !p.errs.length)
     await p.done()
@@ -102,16 +105,16 @@ module.exports = async ({ open, ok, settle }) => {
     ok('a press that was refused is forgotten', (await focus(r)) === 'Elsewhere', await focus(r)); await r.done()
   }
   const fades = async () => {
-    const see = (p) => p.evaluate((q) => new Promise((done) => { const out = [], t0 = performance.now(); const go = () => { const a = [...document.querySelectorAll(q)].map((e) => { let o = 1; for (let n = e; n; n = n.parentElement) o *= +getComputedStyle(n).opacity; return +o.toFixed(2) }); out.push(a); performance.now() - t0 < 500 ? setTimeout(go, 15) : done(out) }; go() }), B)
+    const see = (p, n) => p.evaluate(([q, n]) => new Promise((done) => { const out = [], t0 = performance.now(); const go = () => { const a = [...document.querySelectorAll(q)].map((e) => { let o = 1; for (let n = e; n; n = n.parentElement) o *= +getComputedStyle(n).opacity; return +o.toFixed(2) }); out.push(a); const t = performance.now() - t0; const right = a.length === n && a.every((o) => o === 1); t < 300 || (t < 5000 && !right) ? setTimeout(go, 15) : done(out) }; go() }), [B, n])
     for (const o of [{ reduced: true }, { nogl: true }]) {
       // (With reduced motion a popover of the kit shuts within a few frames.)
       const name = o.nogl ? 'no WebGL2' : 'reduced motion', p = await open('dynamic-island/Changing', o); await put(p, '[timer, song]'); await settle(p, 300)
-      let w = see(p); await put(p, '[timer]'); let seen = await w; ok(`${name}: the droplet fades`, seen.some((a) => a[1] > 0.05 && a[1] < 0.95) && seen.at(-1).length === 1, JSON.stringify(seen.map((a) => a[1])))
-      w = see(p); await put(p, '[]'); seen = await w; ok(`${name}: the pill too`, seen.some((a) => a[0] > 0.05 && a[0] < 0.95) && seen.at(-1).length === 0, JSON.stringify(seen.map((a) => a[0])))
-      await put(p, '[timer]'); await settle(p, 300); await p.locator(B).click(); await settle(p, 500); await put(p, '[]')
-      const ends = await p.evaluate(() => new Promise((done) => { const out = [], t0 = performance.now(); const go = () => { const e = document.querySelector('[role=dialog]'); out.push(!!e); performance.now() - t0 < 1500 ? setTimeout(go, 15) : done(out) }; go() }))
-      ok(`${name}: an open pane closes before it is gone`, ends.filter(Boolean).length >= (o.nogl ? 5 : 1) && !ends.at(-1) && (await p.locator(B).count()) === 0, ends.filter(Boolean).length)
-      await put(p, '[timer, song]'); await settle(p, 200); await put(p, '[timer]'); await settle(p, 40); await put(p, '[timer, song]'); await settle(p, 400); const last = (await see(p)).at(-1); ok(`${name}: back in the middle of it`, last.join() === '1,1', last); await p.done()
+      let w = see(p, 1); await put(p, '[timer]'); let seen = await w; ok(`${name}: the droplet fades`, seen.some((a) => a[1] > 0.05 && a[1] < 0.95) && seen.at(-1).length === 1, JSON.stringify(seen.map((a) => a[1])))
+      w = see(p, 0); await put(p, '[]'); seen = await w; ok(`${name}: the pill too`, seen.some((a) => a[0] > 0.05 && a[0] < 0.95) && seen.at(-1).length === 0, JSON.stringify(seen.map((a) => a[0])))
+      await put(p, '[timer]'); await see(p, 1); await p.locator(B).click(); await settle(p, 500); await put(p, '[]')
+      const ends = await p.evaluate(() => new Promise((done) => { const out = [], t0 = performance.now(); const go = () => { const e = document.querySelector('[role=dialog]'); out.push(!!e); const t = performance.now() - t0; t < 300 || (t < 5000 && out.at(-1)) ? setTimeout(go, 15) : done(out) }; go() }))
+      await count(p, 0); ok(`${name}: an open pane closes before it is gone`, ends.filter(Boolean).length >= (o.nogl ? 5 : 1) && !ends.at(-1) && (await p.locator(B).count()) === 0, ends.filter(Boolean).length)
+      await put(p, '[timer, song]'); await settle(p, 200); await put(p, '[timer]'); await settle(p, 40); await put(p, '[timer, song]'); const last = (await see(p, 2)).at(-1); ok(`${name}: back in the middle of it`, last.join() === '1,1', last); await p.done()
     }
   }
   const read = async () => {
@@ -136,5 +139,13 @@ module.exports = async ({ open, ok, settle }) => {
     ok('shut, it is a pill as any', (await p.locator(B).count()) === 1 && (await pane(p).count()) === 0); await p.done()
   }
   // (One page with glass at a time.)
-  await Promise.all([comes().then(atOnce), press().then(places).then(kept).then(sizes), hand().then(read).then(fades)])
+  const falls = async () => {
+    const p = await open('dynamic-island/Basic', { width: 600, height: 500 })
+    const film = p.evaluate((q) => new Promise((done) => { const from = document.querySelector(q).getBoundingClientRect().top; let least = 999, n = 0; const t0 = performance.now(); const go = () => { const e = document.querySelector('[role=dialog] :is(h2, h3, p, button)'); if (e) (n++, (least = Math.min(least, e.getBoundingClientRect().top - from))); performance.now() - t0 < 2500 ? requestAnimationFrame(go) : done([least, n]) }; go() }), B)
+    await p.locator(B).first().click(); const [least, n] = await film; ok('at the top of a window: the pane opens downwards and is never thrown out of it', n > 5 && least >= 0, [least, n])
+    await p.keyboard.press('Escape'); await until(p, () => !document.querySelector('[role=dialog]')); await p.keyboard.press('Tab'); await p.evaluate((q) => document.querySelector(q).focus(), B); await p.keyboard.press('Enter'); await settle(p, 1200)
+    ok('no ring looks out over the open pane', await p.evaluate((q) => { const s = getComputedStyle(document.querySelector(q)); return !/rgb\(50, 145, 255\)/.test(s.boxShadow) }, B)); await p.done()
+    const r = await open('dynamic-island/Refs', { nogl: true }); await settle(r, 500); ok('a ref of yours is called once, however often it renders', (await said(r)).filter((s) => s === 'ref').length <= 2 && (await r.evaluate(() => window.renders)) > 4, await said(r)); await r.done()
+  }
+  await Promise.all([comes().then(atOnce), press().then(places).then(kept).then(sizes), hand().then(read).then(fades).then(falls)])
 }

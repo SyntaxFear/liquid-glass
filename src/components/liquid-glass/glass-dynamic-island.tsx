@@ -23,7 +23,7 @@
 // Without WebGL2 it is a plain frosted pill.
 // COPY VERBATIM. MIT, see LICENSE.
 
-import { useEffect, useLayoutEffect, useRef, useState, type HTMLAttributes, type ReactNode, type Ref, type RefObject } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type HTMLAttributes, type ReactNode, type Ref, type RefObject } from 'react'
 
 import { BUD, SPRINGS, getGlassEngine, lerp, smooth, stepSpring, type GlassTempo, type Spring } from './engine'
 import { SETTLE, fills, ownWidth, still, useAsOpen, useValue } from './glass-parts'
@@ -199,7 +199,7 @@ function Slot({ activity, open, onOpenChange, onClosed, round = false, beside = 
   const { label, content } = useAsOpen(open, activity)
   return (
     <GlassPopover
-      from="top"
+      from="bottom"
       surface={surface}
       tempo={tempo}
       open={open}
@@ -213,8 +213,9 @@ function Slot({ activity, open, onOpenChange, onClosed, round = false, beside = 
         ref={pill}
         data-arrives={arrives ? '' : undefined}
         onBlur={() => !open && setByHand(false)}
+        // (Open, the pane lies over it: a ring would look out at its top, also where the focus rightly stays here.)
         // (One that opens as it comes never had its glass: what it wears before that must not stand under the pane.)
-        className={`max-w-full rounded-full tabular-nums *:min-w-0 data-glass-morphing:border-transparent! data-glass-morphing:bg-transparent! data-glass-morphing:shadow-none! ${s.pill} ${round ? s.round : activity.trailing == null ? s.icon : s.words}`}
+        className={`max-w-full rounded-full tabular-nums *:min-w-0 data-open:ring-0! data-open:ring-offset-0! data-glass-morphing:border-transparent! data-glass-morphing:bg-transparent! data-glass-morphing:shadow-none! ${s.pill} ${round ? s.round : activity.trailing == null ? s.icon : s.words}`}
       >
         <span className="flex min-w-0 justify-center overflow-x-clip">
           {/* (Its width is what the pill goes to: one element, whatever it holds.) */}
@@ -307,6 +308,15 @@ function Island({ shown, there, arrives, expanded, busy, onExpand, onClosed, onG
 
 export function GlassDynamicIsland({ activities, expanded: asked, defaultExpanded = null, onExpandedChange, size = 'md', 'aria-label': label = 'Live activities', surface, tempo, className = '', contentClassName, ref, ...rest }: GlassDynamicIslandProps) {
   const own = useRef<HTMLDivElement>(null)
+  // (The same function from render to render, or a `ref` of yours would be called on each of them.)
+  const hold = useCallback(
+    (el: HTMLDivElement | null) => {
+      own.current = el
+      if (typeof ref === 'function') return ref(el)
+      if (ref) ref.current = el
+    },
+    [ref],
+  )
   const [expanded, setExpanded] = useValue(asked, defaultExpanded, onExpandedChange)
   const find = (id: string | null | undefined) => (id == null ? undefined : activities.find((one) => one.id === id))
 
@@ -363,11 +373,7 @@ export function GlassDynamicIsland({ activities, expanded: asked, defaultExpande
 
   return (
     <div
-      ref={(el) => {
-        own.current = el
-        if (typeof ref === 'function') return ref(el)
-        if (ref) ref.current = el
-      }}
+      ref={hold}
       role="group"
       aria-label={label}
       // (The pane that opens over it does not picture it.)
