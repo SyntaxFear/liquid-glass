@@ -1,4 +1,14 @@
-# Joystick, judge-6: 92. Back for two repairs.
+# Joystick, judge-6, second time: 97. Passed. No A.
+Commit 4422c684, judged afresh. Parts 20, surface 20, sizes 15, colours 13 of 15 (B1), hover, focus and off 10, motion 14 of 15, demos 5.
+
+The old faults are gone, tried again: the marks are white or black by the glass, on a Card and a Panel over red and over white, in both themes, also after the ground or the theme changes under them; with a label of its own in a disabled Field it is off and dimmed once; arrows under a held stick no longer scroll; `axis` changed while held is heard at once. The rest of the change was read whole: no colour in the dead zone is right, and one axis says one figure.
+
+## B
+1. On a white ground inside a dark page the white disc is hardly seen, since the well is white there too. Slider's thumb has the same: a matter for the renderer's shadow (`controls/`), the lead's, not to be repaired here.
+
+---
+# The first time
+Joystick, judge-6: 92. Back for two repairs.
 Commit 695d3d5a. Lines in `glass-joystick.tsx`.
 
 | | points |
