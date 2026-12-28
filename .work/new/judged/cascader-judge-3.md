@@ -25,3 +25,6 @@ Judged again at `80928b89` (`new100/w3-lists`); 95 with one A at `8b0fe23e`. A: 
 
 ## Not seen
 Safari, Firefox, a real phone, a screen reader.
+
+## Since then
+At `6b1a01f1` the B is repaired: with "par" only those letters stand out. Seen; scenes ALL PASS.
