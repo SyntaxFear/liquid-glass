@@ -65,6 +65,7 @@ export { GlassNumberKeypad, type GlassNumberKeypadLabels, type GlassNumberKeypad
 export { GlassPageHeader, GlassPageHeaderBack, type GlassPageHeaderProps, type GlassPageHeaderBackProps } from './glass-page-header'
 export { GlassRadarChart, type GlassRadarChartProps } from './glass-radar-chart'
 export { GlassResultPage, GlassResultPageAction, type GlassResultPageActionProps, type GlassResultPageKind, type GlassResultPageProps } from './glass-result-page'
+export { GlassScatterPlot, type GlassScatterGroup, type GlassScatterPlotArea, type GlassScatterPlotProps } from './glass-scatter-plot'
 // GlassCounter is a number whose digits roll to their new value on drums (the value beside a RangeSlider's label); not glass.
 export { GlassCounter, REEL, type GlassCounterProps } from './glass-counter'
 // Which glass everything is made of: the kit's own `liquid`, the milky `frosted` or `hybrid`, per component or for all inside a provider.

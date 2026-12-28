@@ -184,6 +184,7 @@ One need, one component. They never overlap.
 | Head | the name of one page, the way back and its actions | `GlassPageHeader` | `page-header` |
 | Weigh | several measures of one thing on one scale, as a shape | `GlassRadarChart` | `radar-chart` |
 | Conclude | how something went that was just paid, booked or sent | `GlassResultPage` | `result-page` |
+| Relate | whether two numbers go together, over many things | `GlassScatterPlot` | `scatter-plot` |
 
 ### When two come close
 
