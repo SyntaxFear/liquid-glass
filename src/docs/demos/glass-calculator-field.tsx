@@ -5,7 +5,7 @@ import { GlassField, GlassFieldLabel } from '@/components/liquid-glass/glass-fie
 import { GlassNumberInput } from '@/components/liquid-glass/glass-number-input'
 import { GlassPopover, GlassPopoverContent, GlassPopoverTrigger } from '@/components/liquid-glass/glass-popover'
 
-// A sum beside a field: what comes out goes in as = is pressed.
+// A sum beside a field: what comes out goes in as = is pressed, and never less than 0.
 export default function Demo() {
   const [price, setPrice] = useState<number | null>(1290)
   return (
@@ -16,7 +16,7 @@ export default function Demo() {
         <GlassPopover>
           <GlassPopoverTrigger>Work out</GlassPopoverTrigger>
           <GlassPopoverContent aria-label="Work out the price">
-            <GlassCalculator size="sm" className="w-full" defaultValue={price ?? 0} onResult={(result) => setPrice(result)} />
+            <GlassCalculator size="sm" className="w-full" defaultValue={price ?? 0} onResult={(result) => setPrice(Math.max(0, result))} />
           </GlassPopoverContent>
         </GlassPopover>
       </div>

@@ -87,7 +87,7 @@ Times and divided by go before plus and minus, as on paper and as on a phone, an
           'A group of buttons with one tab stop. The arrow keys go from key to key, Home and End to the first and the last.',
           'With the focus on it a real keyboard writes: digits, `+ - * /`, the point or the comma, `%`, Backspace. Delete clears, F9 changes the sign.',
           'Enter is `=` for somebody who types, and presses the key for somebody who went to it with Tab or the arrows. Space always presses the key.',
-          'Copy takes the number as plain digits, paste reads one with its thousands and its currency, from a page of another language too. What is not clearly a number is not taken.',
+          'Copy takes the number without its thousands, paste reads one with its thousands and its currency, from a page of another language too. What is not clearly a number is not taken.',
           'A result is read out, the digits on the way to it are not.',
         ],
       },
@@ -122,7 +122,7 @@ None. It needs the `backspace` glyph that Number Keypad brought.
 - Data: about 80 rows of keys with what they come to: order of the signs, rounding, percentages, signs, dividing by 0 and every key after it, `=` again, zeros in front and behind, two points, 12 digits, very large and very small, delete through a sum, both clears. German, French, Arabic from the right, Hindi digits.
 - In a form: no key sends it.
 - Pointer and finger: overlapping thumbs, held delete.
-- Keyboard: every sign, both points, a shortcut left alone, arrows, Enter in both its ways, Escape left to a popover; copy and paste: 25 ways to write a number on an English page, 7 on a German one, 16 that are none.
+- Keyboard: every sign, both points, a shortcut left alone, arrows, Enter in both its ways, Escape left to a popover; copy and paste: 25 ways to write a number on an English page, 7 on a German one, 16 that are none; copied and pasted, a number is the same one in five languages.
 - Open and close: in a popover, 320 px.
 - Where it stands: by machine; a height and corners of your own.
 - Glass and theme: light, dark, in a glass popover. Longest numbers measured: nothing is cut. A sum of twelve numbers.
@@ -133,5 +133,5 @@ None. It needs the `backspace` glyph that Number Keypad brought.
 - `check.cjs`: CHECK PASS. `consistent.cjs main calculator sum`: CONSISTENT, with one `kit-ok` for the size of the number. `hooks.sh main`: HOOKS PASS. `tsc`: the 2 known errors only.
 - 200,000 sums, differences and products of random numbers with up to 6 places, held against the same in whole numbers: none differs in the 12 digits that are shown.
 - The test itself: six faults put in on purpose (no order of the signs, a long number cut, Enter that always presses, no waiting for a parent, a percentage of nothing, a difference that is not rounded) were each found. The last was a real one: 1.21 - 1.20999 was 0.0000100000000001.
-- Repaired after the first judging (91): `1,5` was pasted as 15 and `Rs.500` as 0.5; a long sum went under 11 px; a third showed 15 digits after delete.
+- Repaired after the first judging (91 and 92): `1,5` was pasted as 15 and `Rs.500` as 0.5; a long sum went under 11 px; in German a number that was copied and pasted grew ten times; a third showed 15 digits after delete.
 - Not tried here: Safari, Firefox, a real phone, a screen reader.

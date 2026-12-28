@@ -95,7 +95,8 @@ function writer(locale: string) {
   const plain = new Intl.NumberFormat(locale, { maximumSignificantDigits: MOST })
   const short = new Intl.NumberFormat(locale, { notation: 'scientific', maximumFractionDigits: 7 })
   const parts = new Intl.NumberFormat(locale).formatToParts(-1.1)
-  const sign = parts.find((part) => part.type === 'minusSign')?.value ?? '-'
+  // (With the mark of direction that stands before it in Arabic.)
+  const sign = parts.slice(0, parts.findIndex((part) => part.type === 'integer')).map((part) => part.value).join('')
   const point = parts.find((part) => part.type === 'decimal')?.value ?? '.'
   const digits = Array.from({ length: 10 }, (_, i) => whole.format(i))
   const number = (n: number) => {
@@ -239,7 +240,8 @@ export function GlassCalculator({
         const n = told(shownOf(latest.current))
         if (!isOurs(event) || n === null) return
         event.preventDefault()
-        event.clipboardData.setData('text/plain', String(n))
+        // (Without thousands, and with the point of the page's language: 1.234 is another number on a German one.)
+        event.clipboardData.setData('text/plain', write.point === ',' ? String(n).replace('.', ',') : String(n))
       }}
       onPaste={(event) => {
         onPaste?.(event)
