@@ -530,6 +530,7 @@ const ITEMS: RegistryItem[] = [
     entries: [liquid('glass-chart.tsx')],
     dependencies: ['@ui-sdk/core'],
   },
+  { name: 'treemap', title: 'GlassTreemap', description: 'Pack: the parts of a whole as tiles, each as large as it counts, in groups with a colour each, read with the glass of GlassChart. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('glass-treemap.tsx')], dependencies: ['@ui-sdk/core'] },
   { name: 'scatter-plot', title: 'GlassScatterPlot', description: 'Relate: two numbers of many things, a point each, with a colour and a shape for each group, on the scales of GlassChart and read with its round lens. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('glass-scatter-plot.tsx')], dependencies: ['@ui-sdk/core'] },
   { name: 'radar-chart', title: 'GlassRadarChart', description: 'Weigh: several measures of one thing as a shape around a middle, or a few shapes to compare, read with a clear lens that goes along the outline. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('glass-radar-chart.tsx')], dependencies: ['@ui-sdk/core'] },
   { name: 'funnel-chart', title: 'GlassFunnelChart', description: 'Sift: how many are left after each step, as bars on one middle line with their shares, read with a pane of clear glass. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('glass-funnel-chart.tsx')], dependencies: ['@ui-sdk/core'] },
@@ -5238,6 +5239,87 @@ const months = [
           'The six colours are told apart with the common kinds of colour blindness, in light and dark, and never stand alone. What you draw in `children` is only for the eye: say it in words too.',
           'A sparkline without an `aria-label` is not read out: the number beside it says it.',
           'With reduced motion the marks fade in and the lens is at each point at once. Without WebGL2 the lens is a plain ring, and the pane beside it a frosted one.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'treemap',
+    group: 'components',
+    title: 'Treemap',
+    name: 'GlassTreemap',
+    description: 'What a whole is made of, each part a tile as large as it counts, in groups if you like. A pane of clear glass goes to a tile and takes its size, and beside it stand its number and its shares.',
+    verb: 'Pack',
+    signature: 'The glass takes the size of what it reads, from the largest tile to the smallest.',
+    hero: 'glass-treemap-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'Many parts of one whole: spending, a disk, the sales of a shop.',
+          'Parts of parts: rent in house, trains in travel.',
+          'Finding what takes the most room at a glance.',
+        ],
+        avoid: [
+          'Up to six parts: use Chart as a donut, which is easier to compare.',
+          'Numbers that have to be compared closely: use Chart with bars, for lengths are read better than areas.',
+          'Numbers under zero: a tile cannot be less than nothing.',
+        ],
+      },
+      { type: 'install', item: 'treemap' },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassTreemap } from '@/components/liquid-glass/glass-treemap'
+
+const spent = [
+  { label: 'House', children: [{ label: 'Rent', value: 1150 }, { label: 'Power', value: 140 }] },
+  { label: 'Food', children: [{ label: 'Market', value: 420 }, { label: 'Coffee', value: 64 }] },
+]
+
+<GlassTreemap
+  aria-label="Spent in October"
+  data={spent}
+  valueLabel="Spent"
+  format={{ style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }}
+/>`,
+      },
+      {
+        type: 'p',
+        text: 'A part with `children` is a group: it is as large as they are together, and has a colour and its name over them. Groups inside a group are one tile, the sum of what is in them. What is nothing or less has no tile. Needs UI SDK\'s packages (`@ui-sdk/core` and `@ui-sdk/react`).',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-treemap-flat', title: 'Without groups, from one state to another' },
+      {
+        type: 'p',
+        text: 'Without groups all tiles are one colour, `tone`. In new data every tile goes to its new place and size on a spring: one with the same `label` in the same group is the same one.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'data', type: 'GlassTreemapNode[]', description: 'The parts, in any order, each with a `label` and a `value`, or with `children`. At the first level also a `tone` or a `color`.' },
+          { name: 'tone', type: 'GlassChartTone', default: "'blue'", description: 'The colour of all of them where there are no groups.' },
+          { name: 'height', type: 'number', default: '320', description: 'How tall it is, in px. The width is that of its place.' },
+          { name: 'valueLabel, groupLabel', type: 'string', default: "'Value', 'Group'", description: 'What the numbers and the groups are, for the table a screen reader has.' },
+          { name: 'ofAllLabel, ofGroupLabel', type: 'string', default: "'Of all', 'Of its group'", description: 'What the two shares are called, on the pane and in the table.' },
+          { name: 'format', type: 'NumberFormatOptions | (value) => string', description: 'How the numbers are written.' },
+          { name: 'locale', type: 'string', default: '<html lang>', description: 'The language of numbers and shares.' },
+          { name: 'empty', type: 'ReactNode', default: "'Nothing here'", description: 'What is said when no part is more than nothing.' },
+          { name: 'active', type: 'number | null', description: 'The tile that is read, counted through all groups in the order of `data`; `defaultActive` for the first one, `onActiveChange` to know.' },
+          { name: 'className', type: 'string', description: 'On the whole: its width.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'It brings its numbers and shares as a table for screen readers. Give it an `aria-label`: it names the table and the drawing.',
+          'It is one stop for Tab and is read as a slider: the arrow keys go from the largest tile to the smallest, group by group, and say its number and its shares; Page Up and Page Down go by a tenth, Home and End to the ends, Escape puts the lens away.',
+          'On a touch screen a tap reads and stays, and a finger that goes sideways, or that rested first, reads along; one that goes up or down at once scrolls the page.',
+          'The words are in the colour of the page and not in that of their tile. A name with no room is left out there: the pane and the table have it.',
+          'With reduced motion the tiles fade in and the lens is at each one at once. Without WebGL2 the lens is a plain pane, and the one beside it a frosted one.',
         ],
       },
     ],
@@ -16600,6 +16682,7 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'new', page: 'stopwatch', text: 'Stopwatch: how long something takes, with laps of which the fastest and the slowest are named.' },
       { kind: 'new', page: 'tilt-card', text: 'Tilt Card: a card that leans under the pointer, with layers that float above it.' },
       { kind: 'new', page: 'time-zone-picker', text: 'Time Zone Picker: one time zone, found by a city, a country, PST or +5:30, with the visitor\'s own first. `date` shows how far each is from Greenwich on another day.' },
+      { kind: 'new', page: 'treemap', text: 'Treemap: what a whole is made of, each part a tile as large as it counts, read with glass that takes its size.' },
     ],
   },
   {

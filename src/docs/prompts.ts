@@ -136,6 +136,7 @@ const TASKS: Record<string, string> = {
   'sortable-list': 'Let people put their tasks in order by hand, with a finger and with the keyboard, and save the order.',
   kanban: 'Build a board of my tasks with To do, Doing and Done, where moving a card saves its new state.',
   chart: 'Plot the visits of the last 30 days as a line, with last month behind it.',
+  treemap: 'Show where the money of a month went as tiles, in groups for house, food, travel and rest, each with a colour.',
   'scatter-plot': 'Show whether houses cost less the farther they are from the centre, a point each, with a colour and a shape for each part of town.',
   'radar-chart': 'Show what guests say of two houses, out of ten for quiet, kitchen, beds and garden, as a radar chart.',
   'funnel-chart': 'Show how many visitors open the page, pick dates and book, as a funnel chart.',

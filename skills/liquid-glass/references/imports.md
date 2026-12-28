@@ -158,3 +158,4 @@ Each row: the component, its file under `@/components/liquid-glass/`, and its pa
 | `GlassStopwatch` | `glass-stopwatch` | `running` / `onRunningChange(running, ms)`, `laps` / `onLapsChange`, `precision`, `lappable`, `variant` |
 | `GlassTiltCard`, `GlassTiltLayer` | `glass-tilt-card` | `tilt`, `variant`; `depth` |
 | `GlassTimeZonePicker`, `useTimeZoneOptions` | `glass-time-zone-picker` | `value` / `defaultValue` (`local`) / `onValueChange` (IANA names), `date`, `zones`, `suggested`, and all of `GlassCombobox`'s field props |
+| `GlassTreemap` | `glass-treemap` | `data` (`label`, `value`, `children`, `tone`), `tone`, `height`, `format`, `ofAllLabel`, `ofGroupLabel`, `active` |

@@ -190,6 +190,7 @@ One need, one component. They never overlap.
 | Time | How long something takes, started and stopped by hand, with laps | `GlassStopwatch` | `stopwatch` |
 | Tilt Card | one card that may show off, leaning under the pointer | `GlassTiltCard` | `tilt-card` |
 | Sync | One time zone, found by city, country, letters or offset, the visitor's own first | `GlassTimeZonePicker` | `time-zone-picker` |
+| Pack | many parts of one whole, in groups | `GlassTreemap` | `treemap` |
 
 ### When two come close
 
