@@ -140,6 +140,9 @@ module.exports = async ({ open, ok, settle }) => {
   await drag(r, d.bars.Garden, 2 * rd); ok('and so does the hand', /garden 2026-10-12/.test(await all(r)), await all(r))
   await r.keyboard.press('Home'); await r.keyboard.press(' '); await r.keyboard.press('ArrowLeft'); await r.keyboard.press(' '); ok('and the keys', /roof 2026-10-13/.test(await all(r)), await all(r)); await r.done()
   const two = await open('gantt-chart/Two', { nogl: true }); await two.locator(S).nth(1).hover(); await settle(two, 300); ok('two on a page: one is read', (await drawn(two)).lens.length === 2); await two.done()
+  const dia = await open('gantt-chart/Basic', { nogl: true, in: 'Dialog' }); await dia.locator(S).focus(); await dia.keyboard.press('Home'); await dia.keyboard.press(' '); await dia.keyboard.press('ArrowRight'); await dia.keyboard.press('Escape'); await settle(dia, 300)
+  ok('Escape puts back what is held, and the dialog stays', (await dia.locator(S).isVisible()) && /put back/.test(await said(dia)))
+  { const g = await dia.locator('[data-mark=bar]').first().boundingBox(); await dia.mouse.move(g.x + 9, g.y + 9); await dia.mouse.down(); await dia.mouse.move(g.x + 40, g.y + 9, { steps: 3 }); await dia.keyboard.press('Escape'); await settle(dia, 300); ok('also under the mouse', (await dia.locator(S).isVisible()) && /put back/.test(await said(dia))); await dia.mouse.up() } await dia.done()
   const many = await open('gantt-chart/Many', { nogl: true, width: 1000 }); await settle(many, 800); ok('one much taller than the window is drawn', (await many.evaluate(() => getComputedStyle(document.querySelector('.isolate > svg')).opacity)) === '1'); await many.done()
 
   // Motion: the glass, the arrow and the bar in every frame; at once with reduced motion.
