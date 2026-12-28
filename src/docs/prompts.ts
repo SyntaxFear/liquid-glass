@@ -213,6 +213,7 @@ const TASKS: Record<string, string> = {
   sweep: 'Turn the whole page behind a band of colour when someone presses Open the app, and show the dashboard behind it.',
   // Media and conversation
   'video-player': 'Show my product film with its poster, captions, speed and full screen.',
+  'story-viewer': 'Add stories to the top of my app, like on Instagram, with replies.',
   'audio-player': 'Play the episodes of my podcast, with cover, name and a bar one can drag.',
   playlist: 'Add an album player to my site: the songs in a list, and the one that is playing on top.',
   lyrics: 'Show the lyrics next to my music player, and light up the line that is being sung.',

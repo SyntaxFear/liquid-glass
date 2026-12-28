@@ -239,6 +239,7 @@ One need, one component. They never overlap.
 | Inspect | Raw data to look through: a server's answer, a log | `GlassJsonViewer` | `json-viewer` |
 | Consent | Asks once what may be kept, and remembers | `GlassCookieConsent` + `useCookieConsent` | `cookie-consent` |
 | Dim | between light, dark and the system's theme | `GlassThemeSwitcher` | `theme-switcher` |
+| Flick | Pictures of people that go on by themselves | `GlassStoryViewer` | `story-viewer` |
 
 ### When two come close
 

@@ -195,6 +195,7 @@ const ALSO: Record<string, string> = {
   'compare-slider': 'before after|before and after|image comparison',
   sweep: 'page transition|view transition|theme transition|full-screen transition',
   'video-player': 'video|movie|youtube|captions|fullscreen video',
+  'story-viewer': 'stories|status|reels|story ring|instagram stories|whatsapp status|what\'s new|highlights|story bar',
   'audio-player': 'audio|podcast|music player|voice note playback|waveform|song',
   playlist: 'music player|album|queue|track list|tracklist|songs|up next|podcast episodes',
   lyrics: 'karaoke|synced lyrics|transcript|lrc|song text|captions list|follow along',
