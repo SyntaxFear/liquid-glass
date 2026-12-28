@@ -978,6 +978,13 @@ const ITEMS: RegistryItem[] = [
     entries: [liquid('glass-stat.tsx')],
     dependencies: ['@ui-sdk/core'],
   },
+  {
+    name: 'leaderboard',
+    title: 'GlassLeaderboard',
+    description: 'Outrun: names in the order of their scores, which it puts them in itself, the first three on steps if you like. A new score rolls in and whoever is ahead moves past the others. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-leaderboard.tsx')],
+    dependencies: ['@ui-sdk/core', '@ui-sdk/react'],
+  },
   { name: 'gauge', title: 'GlassGauge', description: 'Gauge: a reading on a scale, three quarters of a ring that fill in a tube of clear glass, with zones, a target and the value in the middle.', entries: [liquid('glass-gauge.tsx')], dependencies: ['@ui-sdk/core'] },
   {
     name: 'number-ticker',
@@ -8073,6 +8080,102 @@ import { GlassStat, GlassStatGroup } from '@/components/liquid-glass/glass-stat'
           'A `<dl>`: each label with its figure and its change. Give a group an `aria-label` that says what the figures are of.',
           'The change is read in words, "Up 12.4% from last month", and never told by colour alone.',
           'With reduced motion a new number is simply there. Without WebGL2 the card is a plain frosted panel.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'leaderboard',
+    group: 'components',
+    title: 'Leaderboard',
+    name: 'GlassLeaderboard',
+    description: 'Names in the order of their scores, with the first three on steps if you like. When a score changes, the number rolls and whoever is ahead now moves past the others.',
+    verb: 'Outrun',
+    signature: 'Give it another score, and the rows change places before your eyes.',
+    hero: 'glass-leaderboard-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'Points in a game, a course or a team, and who is ahead.',
+          'Times and strokes, where the least is best.',
+        ],
+        avoid: [
+          'Many columns that one sorts and filters: use Data Table.',
+          'One figure and how it has changed: use Stat.',
+          'A list one puts in order by hand: use Sortable List.',
+        ],
+      },
+      { type: 'install', item: 'leaderboard' },
+      {
+        type: 'note',
+        text: 'Its rows are GlassItem\'s, whose menu comes from UI SDK, so Leaderboard needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassLeaderboard } from '@/components/liquid-glass/glass-leaderboard'
+
+<GlassLeaderboard
+  aria-label="This week"
+  podium
+  max={5}
+  items={[
+    { id: 'ana', name: 'Ana Beridze', src: '/people/ana.jpg', score: 980, change: 2 },
+    { id: 'mina', name: 'Mina Sato', score: 402, me: true },
+  ]}
+/>`,
+      },
+      {
+        type: 'p',
+        text: 'Give everybody in any order: it sorts them by `score`. The same score is the same place, and the next place is left out: 1, 2, 2, 4. Who has no score yet (`null`) stands last, without a place.',
+      },
+      {
+        type: 'p',
+        text: 'With `max` only the first ones are there. Who is `me` stands under them all the same, with the place they have among everybody. `change` is how many places somebody has won or lost since a time you choose.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-leaderboard-times', title: 'The shortest time is first' },
+      {
+        type: 'p',
+        text: '`goodWhen="down"` puts the lowest first. `format` writes the score: the options of Intl.NumberFormat, or a function of yours. On a step there is room for nine digits on a phone; for more, `format={{ notation: \'compact\' }}` writes 1.2B. `variant="bare"` has no pane, for a GlassCard.',
+      },
+      h('Languages'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `<GlassLeaderboard
+  labels={{
+    me: 'Du', place: (n) => \`Platz \${n}\`, up: (n) => \`\${n} gewonnen\`, down: (n) => \`\${n} verloren\`,
+    same: 'Gleicher Platz', noScore: 'Noch keine Punkte', empty: 'Noch niemand hat Punkte.',
+  }}
+/>`,
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'items', type: 'GlassLeaderboardEntry[]', description: 'Everybody. Of each: `id`, `name` and `score` (a number or `null`); `src`, `description`, `change`, `me`; `href` or `onSelect`, and the row can be pressed.' },
+          { name: 'podium', type: 'boolean', default: 'false', description: 'The first three stand on steps over the list.' },
+          { name: 'max', type: 'number', description: 'Only so many of the first ones, and `me`. Default everybody.' },
+          { name: 'goodWhen', type: "'up' | 'down'", default: "'up'", description: 'Which way is ahead: `down` for times and strokes.' },
+          { name: 'format', type: 'Intl.NumberFormatOptions | (score) => string', description: 'How a score is written.' },
+          { name: 'variant', type: "'panel' | 'bare'", default: "'panel'", description: 'On a GlassPanel of its own, or with nothing under it.' },
+          { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: 'Rows of 40, 48 or 56 px.' },
+          { name: 'labels', type: 'Partial<GlassLeaderboardLabels>', description: 'The words it brings itself.' },
+          { name: 'locale', type: 'string', description: 'The language of the numbers. Default the page\'s (`<html lang>`).' },
+          { name: 'className', type: 'string', description: 'Its width and margins. By default it is as wide as what it stands in.' },
+          { name: '…', type: 'section props', description: 'Every other native prop goes to the `<section>`: `aria-label`, `id`…' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'A list in the order of the places; each says its place, won and lost places are said in words, and so is a score that is not there.',
+          'The focus goes along with whoever has it, also onto a step.',
+          'With reduced motion nobody travels: who has another place fades in there. Without WebGL2 the panel is a plain frosted one.',
         ],
       },
     ],
@@ -22045,6 +22148,7 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'new', page: 'address-input', text: 'Address Input: a postal address in the fields and the order its country has. Your own suggestions stand under the street, and one that is chosen fills in the rest.' },
       { kind: 'new', page: 'comment-thread', text: 'Comment Thread: comments and the answers to them, on lines that show who answers whom. An answer is written where it will stand, and nothing written is lost when sending fails.' },
       { kind: 'new', page: 'activity-feed', text: 'Activity Feed: who did what, under the days it was on. The same thing done by many is told once, and what is new waits behind a button while you read.' },
+      { kind: 'new', page: 'leaderboard', text: 'Leaderboard: names in the order of their scores, with the first three on steps. A new score rolls in, and whoever is ahead moves past the others.' },
     ],
   },
   {

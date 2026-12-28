@@ -182,6 +182,7 @@ const TASKS: Record<string, string> = {
   'candlestick-chart': 'Show the price of coffee by day as candles, with its mean over the last eight days as a line.',
   heatmap: 'Show how many guests come in each hour of the week as a heatmap, with the closed hours left empty.',
   stat: 'Show revenue, orders and refunds of this month at the top of my dashboard, each against last month.',
+  leaderboard: 'Show this week\'s top five players with a podium, and my own place under them.',
   gauge: 'Show the server\'s load on a gauge that turns orange above 60 and red above 85.',
   'number-ticker': 'Count down to the opening day on my launch page.',
   stopwatch: 'Add a stopwatch to my running page that keeps the laps and saves them when I stop.',

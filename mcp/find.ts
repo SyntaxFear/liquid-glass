@@ -166,6 +166,7 @@ const ALSO: Record<string, string> = {
   'candlestick-chart': 'ohlc|candles|stock chart|trading chart|price chart|kline',
   heatmap: 'heat map|contribution graph|activity calendar|calendar heatmap|matrix|correlation',
   stat: 'kpi|metric|metrics|dashboard numbers|figures|statistic|revenue',
+  leaderboard: 'ranking|high scores|scoreboard|podium|standings|top players',
   gauge: 'meter|dial|speedometer|thermometer|radial gauge|battery level',
   'number-ticker': 'countdown|count up|animated number|counter animation|odometer',
   stopwatch: 'timer|chronometer|laps|time tracker|elapsed time',
