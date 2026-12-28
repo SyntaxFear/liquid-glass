@@ -1,3 +1,12 @@
+# Receipt at 0b04307a, judge-7: 98, passed, no A open
+Parts 20 · surface and light 20 · sizes 14 · greys and contrast 15 · hover, press, focus 10 · motion 14 · demos and page 5.
+Ran at bf2994b9, which holds it: CHECK PASS, CONSISTENT, its scenes ALL PASS, Shopping Cart's and Coupon's too, since they stand on the same parts; and my old faults again.
+Both are gone. Three times half a kilo at $1.99 is $1.00, $1.00, $1.00 and $3.00; with $0.255 off, "-$0.26" and $2.74, which is what the lines come to. Right to left the minus stands before its figures. `roundTo` goes by the currency and not by the `format`, through the text and not a power of ten, and a thing given back is rounded as one that is bought: right.
+Nothing new to repair. edges and shoot were not run again: the look did not change.
+
+---
+The first time:
+
 # Receipt at 635f90a9, judge-7: 95, one A open
 Parts 20 · surface and light 20 · sizes 14 · greys and contrast 15 · hover, press, focus 10 · motion 14 · demos and page 2.
 Ran: CHECK PASS, CONSISTENT, edges, shoot and scenes ALL PASS, and scenes of my own (light, dark, right to left, over two colours, 320 px at 200%, in the dialog and on a panel with glass, no things at all, weights, a thing given back, an amount not known; the torn edge three times as large). Lines in `glass-receipt.tsx`.
