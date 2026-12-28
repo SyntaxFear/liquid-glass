@@ -19,9 +19,9 @@ const shapes: GlassMapShape[] = [
   },
 ]
 const places: GlassMapPlace[] = [
-  { label: 'Start', lat: 38.2226, lng: -32.9983, icon: 'A', color: '#1f9d55', detail: 'North Pier, 9:30' },
-  { label: 'Lunch', lat: 38.1987, lng: -32.9889, icon: 'B', color: '#d9630b', detail: 'Market Hall, 12:00' },
-  { label: 'End', lat: 38.1831, lng: -33.0034, icon: 'C', color: '#df2530', detail: 'Harbour Café, 15:00' },
+  { label: 'Start', lat: 38.2226, lng: -32.9983, icon: 'A', color: '#168529', detail: 'North Pier, 9:30' },
+  { label: 'Lunch', lat: 38.1987, lng: -32.9889, icon: 'B', color: '#b84a00', detail: 'Market Hall, 12:00' },
+  { label: 'End', lat: 38.1831, lng: -33.0034, icon: 'C', color: '#c81e2a', detail: 'Harbour Café, 15:00' },
 ]
 
 // No pictures at all: a plain ground, an area for the coast and a line for the way. With no view given, the map
