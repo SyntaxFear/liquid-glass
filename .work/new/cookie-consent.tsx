@@ -82,3 +82,10 @@ export const InDialog = () => (
     <Page />
   </>
 )
+export const Written = () => (
+  <>
+    <a href="#top">First link</a>
+    <Page />
+    <button onClick={() => say('pressed')}>Last</button>
+  </>
+)

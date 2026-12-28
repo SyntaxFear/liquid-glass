@@ -78,7 +78,7 @@ export function Page() {
       },
       {
         type: 'p',
-        text: 'Write it first in the page, so that the keyboard comes to it first. Keep a way back to it on every page, in the footer for example: `ask()` brings the card back with what was chosen.',
+        text: 'Wherever you write it, it becomes the first thing in the page: Tab from the top comes to it before all that it lies over. Keep a way back to it on every page, in the footer for example: `ask()` brings the card back with what was chosen.',
       },
       h('Examples'),
       { type: 'demo', id: 'glass-cookie-consent-map', title: 'Something that waits for a yes' },
@@ -108,7 +108,7 @@ export function Page() {
       {
         type: 'list',
         items: [
-          'The card is a `dialog` with its title. It holds nothing back: the page under it can be read and used, and it takes no focus when it comes by itself.',
+          'The card is a `dialog` with its title. It holds nothing back: the page under it can be read and used, and it takes no focus when it comes by itself. Its title is said aloud then, and it is the first thing that Tab comes to.',
           'Where it was asked for, the focus goes into it, and back when it closes.',
           'Choose opens the categories and goes to the first that can be changed. Each is a `switch` with its name and its description.',
           'Escape and a press beside it are no answer. Where there is one already, Escape or the cross leaves it as it was.',
@@ -141,7 +141,7 @@ cookie banner|cookie notice|cookies|consent|gdpr|privacy banner|tracking consent
 ## imports
 | `GlassCookieConsent`, `useCookieConsent` | `glass-cookie-consent` | `categories`, `policy`, `onConsent`, `choice`, `storageKey`, `version`, `days` / `choice`, `ask`, `forget` |
 ## agents
-- `glass-cookie-consent.tsx` (consent): UI SDK's Dialog, not modal, `dismissible` only once there is an answer, with a press beside it and the focus going elsewhere cancelled. Yes and no stay the same button, nothing is on beforehand, `null` is no answer. What is in `localStorage` is read as a stranger's words: only `true` is a yes. The server renders no card, since it cannot know.
+- `glass-cookie-consent.tsx` (consent): UI SDK's Dialog, not modal, `dismissible` only once there is an answer, with a press beside it and the focus going elsewhere cancelled. Yes and no stay the same button, nothing is on beforehand, `null` is no answer. What is in `localStorage` is read as a stranger's words: only `true` is a yes. The server renders no card, since it cannot know. It has a place of its own at the start of `body`, so that Tab comes to it first, with a `role="status"` in it that says its title.
 ## index
 export { GlassCookieConsent, useCookieConsent, type GlassCookieCategory, type GlassCookieChoice, type GlassCookieConsentLabels, type GlassCookieConsentProps } from './glass-cookie-consent'
 ## shared
@@ -152,7 +152,9 @@ Nothing.
 - Asked again: a new version, a new category, after its days, `forget()`.
 - `choice` of yours: none, one from the start, a parent that refuses, one that answers.
 - Data: no categories, only a required one, thirteen; words of 48 letters, an address without a break, long German buttons.
-- `ask()`: the focus in and back, a draft that is thrown away.
+- The keyboard: Tab from the top, back to it, answered at once and after a look around, answered in another tab while one is elsewhere. Its title said, once.
+- A full storage with an old answer in it.
+- `ask()`: while it is there already, twice; the focus in and back, a draft that is thrown away.
 - In a form: no press sends it. With a Dialog of the page. A page that scrolls under it, its last button pressed.
 - Where it stands: by machine in nine places; shut and open at 320 × 568, 390 × 844, 700 × 320, letters of 200%, right to left; at the start, in the middle, at the end.
 - Glass and theme: light, dark, phone, no WebGL2 by picture, open. Motion: grows; with reduced motion at once.
