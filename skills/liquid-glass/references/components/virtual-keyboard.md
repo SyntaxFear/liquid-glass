@@ -55,7 +55,7 @@ import { GlassVirtualKeyboard } from '@/components/liquid-glass/glass-virtual-ke
 <GlassVirtualKeyboard className="fixed bottom-4 left-1/2 w-[min(40rem,calc(100%-2rem))] -translate-x-1/2" />
 ```
 
-There is nothing to connect. It writes in the field that has the focus, or had it last: an input, a text of several lines, an editor. A list that has opened under the field, or a popover it stands in, stays open while the keys are pressed. For a field in a dialog, put the keyboard into the dialog too: what lies under it cannot be pressed. `target` names one field instead. `inputMode="none"` on the field keeps the machine's own keyboard away on a touch screen.
+There is nothing to connect. It writes in the field that has the focus, or had it last: an input, a text of several lines, an editor. A list that has opened under the field, or a popover it stands in, stays open while the keys are pressed. A list opens downwards, over what is there: leave it room above the keyboard, or put the keyboard beside the fields. For a field in a dialog, put the keyboard into the dialog too: what lies under it cannot be pressed. `target` names one field instead. `inputMode="none"` on the field keeps the machine's own keyboard away on a touch screen.
 
 ## Examples
 
@@ -152,7 +152,7 @@ npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/toggle-group.json
 | `locale` | `string` | — | Whose capitals the letters have. Without it, the page's language. |
 | `disabled` | `boolean` | `false` | No key can be pressed. |
 | `labels` | `{ keyboard, shift, capsLock, delete, space, enter, more }` | — | Its own words. `space` and `enter` are seen, the others are for a screen reader. |
-| `className` | `string` | — | On the pane: its width (40rem by default, never more than its place), its height, its place. |
+| `className` | `string` | — | On the pane: its width (40rem by default, never more than its place or the window), its height, its place. |
 | `…` | `div props` | — | Every other native prop goes to the pane. |
 
 ## Accessibility

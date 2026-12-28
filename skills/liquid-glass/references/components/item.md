@@ -197,10 +197,10 @@ export default function Demo() {
 }
 ```
 
-This example also uses Copy Button and File Upload:
+This example also uses Copy Button, Progress and Storage Meter:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/copy-button.json https://liquidglasskit.vercel.app/r/file-upload.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/copy-button.json https://liquidglasskit.vercel.app/r/progress.json https://liquidglasskit.vercel.app/r/storage-meter.json
 ```
 
 A size on the group is that of its rows. `children` stand under the words, as the bar of an upload does, and `disabled` dims the words and takes the press and the swipe away.
@@ -222,6 +222,7 @@ A size on the group is that of its rows. `children` stand under the words, as th
 | `selected` | `boolean` | — | It is the one chosen: a soft fill, and a screen reader says so of a link or a button. |
 | `disabled` | `boolean` | `false` | It cannot be pressed or drawn aside, and its words dim. What is in `actions` is yours to disable. |
 | `swipeActions` | `{ label, icon, onSelect, tone?, removes?, disabled? }[]` | — | What one does with it. `tone` is a kit colour (`red` is red in the menu too, and last there, under a line); `removes` takes the row away first under a finger, by default when it is red. `onSelect` may return a Promise. |
+| `menu` | `boolean` | `true` | Whether there is that menu. Turn it off where the row has buttons of its own that do the same (`useGlassItemAction`). |
 | `moreLabel` | `string` | `'More'` | What a screen reader says for the menu's button, before the title. |
 | `className` | `string` | — | On the row: its room (`px-*`), its ground (`bg-*`), its corners. |
 | `GlassItemGroup variant` | `'panel' \| 'bare'` | `'panel'` | On a GlassPanel of its own, or with nothing under it, for a card or a panel of yours. |

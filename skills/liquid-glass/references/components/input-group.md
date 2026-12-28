@@ -201,6 +201,7 @@ With `GlassInputGroupTextarea` in place of the input, what comes after it stands
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `GlassInputGroup size` | `'sm' \| 'md' \| 'lg'` | `'md'` | 32, 40 or 48 px tall, as Input. What is in it follows. |
+| `GlassInputGroup variant` | `'glass' \| 'soft'` | `'glass'` | `soft` is a quiet fill with no glass of its own, for inside something that is glass or a panel already. |
 | `GlassInputGroup disabled` | `boolean` | `false` | Turns off the input and every button in it. |
 | `GlassInputGroup shake` | `boolean` | `true` | Shake from side to side when the value fails its check, as Input does. |
 | `GlassInputGroup droplet` | `object` | — | A clear button that pinches off the group's end as a droplet, as Input's: `out` while there is something to clear, and the button's own props (`onClick`, an `aria-label`). |
