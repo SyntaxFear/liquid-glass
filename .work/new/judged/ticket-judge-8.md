@@ -1,3 +1,10 @@
+# Ticket, judge-8, second time: 98 at 146089d8, no A
+(94 with two A at bf2994b9; that first time follows.) A1 is repaired: a title in either direction begins where the rest does. A2 is repaired: a name has a line of its own at 560 and at 320 px. The changes are read whole (also `glass-tear.tsx`). check, consistent, shoot, scenes, edges: all pass.
+
+B, small, one point each:
+1. "More than ten letters" catches "Sat, 14 Feb" (11), which had room in its column: the date then has a line alone and the doors and the seat the next. Repair: count the longest word and not the whole text, or begin at about 14 letters.
+2. A title of two lines in the other direction jumps to its own side again (`w-fit` is then as wide as its place). `ltr:text-left rtl:text-right` beside `dir="auto"` holds for both. The class is said by the page's direction only where the variant looks at the parent, so put it on the box around it if it does not.
+
 # Ticket, judge-8: 94 at bf2994b9, two A
 
 | | |
