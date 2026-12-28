@@ -130,7 +130,7 @@ export function GlassNumberKeypad({
   const root = useRef<HTMLDivElement>(null)
   useImperativeHandle(ref, () => root.current as HTMLDivElement, [])
   // (An amount that ends in its point is one without it.)
-  const posts = text.replace(/\.$/, '')
+  const posts = text.replace(/\.$|^\+$/, '')
   const fill = () => {
     if (sent.current) sent.current.value = posts
   }

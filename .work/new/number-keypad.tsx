@@ -92,3 +92,14 @@ export const Own = () => (
     <GlassPanel className="p-3"><GlassNumberKeypad size="sm" disabled /></GlassPanel>
   </div>
 )
+/** A telephone number in a form, and a pad that can be turned off from outside. */
+export const PhoneForm = () => {
+  const [off, set] = useState(false)
+  w.off = set
+  return <form onSubmit={(e) => { e.preventDefault(); log('sent')([...new FormData(e.currentTarget)]) }}><GlassNumberKeypad type="phone" name="phone" required disabled={off} /><button>Save</button></form>
+}
+export const Held = () => {
+  const [off, set] = useState(false)
+  w.off = set
+  return <GlassNumberKeypad disabled={off} defaultValue={'1'.repeat(40)} />
+}

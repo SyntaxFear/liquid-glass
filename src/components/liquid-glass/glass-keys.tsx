@@ -156,6 +156,8 @@ export function usePad({
       if (!runs.includes(key.dataset.glassKey ?? '')) return
       const run = () => {
         finger.ran = true
+        // (Off by now, and on again later: it is not to go on by itself.)
+        if (isOff(key)) return
         fire(key)
         finger.timer = window.setTimeout(run, RUN.every)
       }
