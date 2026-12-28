@@ -151,6 +151,9 @@ module.exports = async ({ open, ok, settle }) => {
     ok('and it grows again afterwards', (await wide()) > 54, await wide()); await p.done()
   }
   const ring = async () => {
+    const f = await open('dock/Faces', { nogl: true })
+    const rows = await f.evaluate((q) => [...document.querySelectorAll('[role=toolbar]')].map((t) => [...new Set([...t.querySelectorAll(q)].map((e) => { const a = e.getBoundingClientRect(), b = e.closest('[data-glass-dock-part]').getBoundingClientRect(); return [a.top, b.height - a.height].map(Math.round).join() }))]), TILE)
+    ok('a face, an icon and a colour stand in one line, at each size', rows.every((r) => r.length === 1 && r[0].endsWith(',0')), JSON.stringify(rows)); await f.done()
     const p = await open('dock/Basic', { nogl: true }); await p.keyboard.press('Tab'); await settle(p, 300)
     ok('the ring of the keys leaves the dot under the icon alone', await p.evaluate((q) => { const e = document.querySelector(q), s = getComputedStyle(e); return s.outlineStyle === 'solid' && parseFloat(s.outlineOffset) + parseFloat(s.outlineWidth) <= 1 }, TILE)); await p.done()
   }

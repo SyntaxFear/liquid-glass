@@ -400,7 +400,7 @@ export function GlassDockItem({ label, icon, color, children, badge, badgeLabel,
     </ToolbarButton>
   )
   return (
-    <div data-glass-dock-part="" className="relative shrink-0">
+    <div data-glass-dock-part="" className="relative flex shrink-0">
       <TooltipTrigger
         {...(button.props as ComponentProps<'button'>)}
         controller={tips}
