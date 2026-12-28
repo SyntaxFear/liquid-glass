@@ -30,9 +30,7 @@ export default function Demo() {
       </GlassHotspots>
       <GlassItemGroup>
         {doors.map(({ id, name, hours }, i) => (
-          <GlassItem key={id} asChild title={`${i + 1}. ${name}`} meta={hours}>
-            <button type="button" onClick={() => setOpen(id)} />
-          </GlassItem>
+          <GlassItem key={id} title={`${i + 1}. ${name}`} meta={hours} onClick={() => setOpen(id)} />
         ))}
       </GlassItemGroup>
     </div>
