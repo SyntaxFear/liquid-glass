@@ -28,7 +28,7 @@ import { useImperativeHandle, useLayoutEffect, useRef, useState, useSyncExternal
 
 import { usePageLocale } from './glass-dates'
 import { GlassOtpInput } from './glass-otp-input'
-import { usePageBody, useValue } from './glass-parts'
+import { isShown, usePageBody, useValue } from './glass-parts'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 import { GlassSlideToConfirm } from './glass-slide-to-confirm'
 import { GlassSoftButton } from './glass-soft-button'
@@ -145,8 +145,9 @@ function Ask({ check, length, words, open, back }: AskProps) {
       .then(check)
       .catch(() => false)
     if (!here.current) return
-    if (right === true) return open()
-    setState('wrong')
+    // (A parent that keeps it locked all the same finds a field that can be written in.)
+    setState(right === true ? 'idle' : 'wrong')
+    if (right === true) open()
   }
   return (
     <div
@@ -190,12 +191,19 @@ const Lock = () => (
   </svg>
 )
 
-/** While it lies in a box of yours, what else is there is out of reach, as the page is under a Dialog. */
+const CAN_FOCUS = 'a[href],button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled),[tabindex]:not([tabindex="-1"])'
+
+/**
+ * While it lies in a box of yours, what else is there is out of reach, as the page is under a Dialog. A focus
+ * that was in there goes to the slide, and back once it is open. (One that was elsewhere stays there.)
+ */
 function useCovers(cover: HTMLElement | null) {
+  const from = useRef<HTMLElement | null>(null)
   useLayoutEffect(() => {
     const box = cover?.parentElement
     if (!box) return
     const held = new Set<HTMLElement>()
+    const had = document.activeElement
     const hold = () => {
       for (const one of box.children) {
         if (!(one instanceof HTMLElement) || one === cover || one.inert || /^(STYLE|SCRIPT|LINK)$/.test(one.tagName)) continue
@@ -203,13 +211,24 @@ function useCovers(cover: HTMLElement | null) {
         held.add(one)
       }
     }
+    const within = had instanceof HTMLElement && box.contains(had) && !cover.contains(had)
     hold()
+    if (within) from.current = had
+    if (within) cover.querySelector<HTMLElement>('[role=slider]')?.focus({ preventScroll: true })
     // (What comes into the box later, too.)
     const watch = new MutationObserver(hold)
     watch.observe(box, { childList: true })
     return () => {
       watch.disconnect()
       for (const one of held) one.inert = false
+      // (React gives a focus that moves as it writes the page back to where it was: a moment later.)
+      queueMicrotask(() => {
+        const now = document.activeElement
+        const back = from.current?.isConnected ? from.current : [...box.querySelectorAll<HTMLElement>(CAN_FOCUS)].find((one) => !cover.contains(one) && isShown(one))
+        if (!back || back.closest('[inert]')) return
+        if (cover.contains(now) || (from.current && now === document.body)) back.focus({ preventScroll: true })
+        from.current = null
+      })
     }
   }, [cover])
 }
@@ -298,8 +317,16 @@ export function GlassLockScreen({ locked: given, defaultLocked = true, onLockedC
         ref={setCover}
         inline={inline}
         container={inline ? undefined : body}
+        // (In a box `useCovers` leads the focus in and out.)
         initialFocus={inline ? 'none' : 'content'}
+        finalFocus={inline ? 'none' : undefined}
         data-glass-lock=""
+        // (The glass on it looked behind itself as it began to fade in, when there was nothing yet: it looks again.)
+        onTransitionEnd={(event) => {
+          rest.onTransitionEnd?.(event)
+          if (event.target !== event.currentTarget || event.propertyName !== 'opacity') return
+          for (const glass of event.currentTarget.querySelectorAll('[data-glass-host]')) glass.dispatchEvent(new Event('glass-measure'))
+        }}
         // (Dark whatever the page is: white words and light glass lie on a picture.)
         data-theme="dark"
         className={`${inline ? 'absolute z-50' : 'fixed'} inset-0 isolate m-0 size-auto max-h-none max-w-none overflow-clip rounded-[inherit] border-0 p-0 text-white outline-none [container-type:size] ${wallpaper ? 'bg-neutral-900' : 'bg-neutral-950/75 backdrop-blur-2xl'} [transition:opacity_.25s_ease-out,scale_.25s_cubic-bezier(0.23,1,0.32,1)] data-[ending-style]:scale-[1.04] data-[ending-style]:opacity-0 data-[starting-style]:opacity-0 motion-reduce:scale-100! ${className}`}
