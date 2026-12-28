@@ -250,7 +250,7 @@ export function GlassDrawingCanvas({
   const sheet = useRef<HTMLDivElement>(null)
   const live = useRef<SVGPathElement>(null)
   const ring = useRef<HTMLSpanElement>(null)
-  const sent = useRef<HTMLTextAreaElement>(null)
+  const sent = useRef<HTMLInputElement>(null)
   useInputShake(host, true)
 
   // ── What it is drawn with ─────────────────────────────────────────────────
@@ -527,7 +527,7 @@ export function GlassDrawingCanvas({
   const strokes = rubbed ?? value?.strokes ?? []
   const many = strokes.length ? labels.lines.replace('{n}', new Intl.NumberFormat(language).format(strokes.length)) : labels.empty
   const paper = value && value.width > 0 && value.height > 0 ? value : null
-  // (An id of its own: the Field's goes to the text area a form reads, and its label leads there.)
+  // (An id of its own: the Field's goes to the input a form reads, and its label leads there.)
   const props: Record<string, unknown> = field ? field.props({ id, ...rest }) : rest
   const tall = ownHeight(className)
   const colorNow = colors.map(valueOf).find((one) => one.value.toLowerCase() === brush.color.toLowerCase()) ?? valueOf(brush.color)
@@ -560,7 +560,7 @@ export function GlassDrawingCanvas({
     >
       {toolbar && !readOnly && (
         // (Off, it dims as one, as the sheet does, and what is off in it not once more.)
-        <div className="[:has(textarea:disabled)>&]:opacity-40 [:has(textarea:disabled)>&_:is(:disabled,[data-disabled],[aria-disabled=true])]:opacity-100!">
+        <div className="[:has([data-glass-sent]:disabled)>&]:opacity-40 [:has([data-glass-sent]:disabled)>&_:is(:disabled,[data-disabled],[aria-disabled=true])]:opacity-100!">
           <GlassToolbar aria-label={labels.tools} moreLabel={labels.more} size={size} disabled={off} surface={surface}>
             <GlassToolbarToggleGroup priority={5} label={labels.tools} deselectable={false} value={brush.tool} onValueChange={(tool) => tool && choose({ tool })}>
               <GlassToolbarToggle value="pen" label={labels.pen} icon={<Glyph name="pencil" />} />
@@ -600,7 +600,7 @@ export function GlassDrawingCanvas({
       <div
         ref={host}
         data-glass-host=""
-        className={`group/glass relative min-w-0 rounded-[28px] select-none has-[textarea:disabled]:opacity-40 ${tall ? 'min-h-0 flex-1' : over ? '' : 'h-72 shrink-0'} ${INPUT_GLASS.fallback.clear}`}
+        className={`group/glass relative min-w-0 rounded-[28px] select-none has-[[data-glass-sent]:disabled]:opacity-40 ${tall ? 'min-h-0 flex-1' : over ? '' : 'h-72 shrink-0'} ${INPUT_GLASS.fallback.clear}`}
       >
         {/* The glass layer must be the host's first child. Still under the hand, as a field is. */}
         <GlassLayer surface={made} tint={INPUT_GLASS.tint} blur={INPUT_GLASS.blur} swell={false} optics={INPUT_GLASS.optics} restHeight={SHADE} />
@@ -655,8 +655,9 @@ export function GlassDrawingCanvas({
           {said ? `${labels[said]}. ${many}` : many}
         </span>
         {/* What a form reads and checks, and where the browser points if it is missing. */}
-        <textarea
+        <input
           ref={sent}
+          data-glass-sent=""
           name={posts}
           form={form}
           required={required}
@@ -665,7 +666,7 @@ export function GlassDrawingCanvas({
           aria-hidden
           tabIndex={-1}
           onFocus={() => sheet.current?.focus({ preventScroll: true })}
-          className="pointer-events-none absolute bottom-0 left-1/2 size-px resize-none opacity-0"
+          className="pointer-events-none absolute bottom-0 left-1/2 size-px opacity-0"
         />
       </div>
     </div>
