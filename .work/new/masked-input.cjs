@@ -14,7 +14,7 @@ module.exports = async ({ open, ok, settle }) => {
     async (s) => {
       const p = await open('masked-input/Basic', { nogl: true })
       ok('empty: an example of its shape, and nothing is wrong', await at(p).getAttribute('placeholder') === 'AA-000-AA' && !(await now(p)).m)
-      await type(p, 'ab1'); s = await now(p); ok('what it puts in comes by itself, and what is left stays', s.t === 'AB-1' && s.g === '00-AA' && s.v === 'AB1' && s.m === 'This is not complete.', J(s))
+      await type(p, 'ab1'); s = await now(p); ok('what it puts in comes by itself, and what is left stays', s.t === 'AB-1' && s.g === '__-__' && s.v === 'AB1' && s.m === 'This is not complete.', J(s))
       ok('told: what was written, and what is seen', is(await last(p), ['AB1', { text: 'AB-1', complete: false }]), J(await last(p)))
       await type(p, '23cd'); s = await now(p); ok('whole', s.t === 'AB-123-CD' && !s.m && !s.g && (await last(p))[1].complete, J(s))
       const n = (await log(p, 'said')).length; await type(p, 'x9'); s = await now(p); ok('full: nothing more goes in, and nothing is told', s.t === 'AB-123-CD' && (await log(p, 'said')).length === n, J(s))
@@ -49,8 +49,8 @@ module.exports = async ({ open, ok, settle }) => {
       for (const [text, want] of [['12', 'SN-12'], ['SN-1234', 'SN-1234'], ['sn 1234', 'SN-1234'], ['SN1234', 'SN-1234'], ['Serial SN-12', 'SN-12']]) { await clear(p); await paste(p, text); s = await now(p); ok(`pasted: ${text}`, s.t === want, J(s)) } await p.done()
       p = await open('masked-input/Year', { nogl: true }); for (const [text, want] of [['26', '2026'], ['2031', '2031']]) { await at(p).focus(); await press(p, 'Control+a'); await paste(p, text); s = await now(p); ok(`digits of its own, ${text} over what there was`, s.t === want, J(s)) } await press(p, 'Control+a'); await paste(p, '26'); s = await now(p); ok('and short over long', s.t === '2026', J(s)); await p.done()
       p = await open('masked-input/Bracket', { nogl: true }); await type(p, '123'); s = await now(p); ok('closed by itself', s.t === '(123)' && s.c === 5 && !s.m, J(s)); await press(p, 'Backspace'); s = await now(p); ok('and Backspace goes through it', s.t === '(12', J(s)); await p.done()
-      p = await open('masked-input/Zip', { nogl: true }); await type(p, '94103'); s = await now(p); ok('the short form is whole', s.t === '94103' && !s.m); await p.keyboard.type('3'); s = await now(p); ok('one more: the long one', s.t === '94103-3' && s.m && s.g === '000', J(s)); await p.keyboard.type('201'); s = await now(p); ok('which is whole too', s.t === '94103-3201' && !s.m); await caret(p, 0); await press(p, 'Delete', 'Delete', 'Delete', 'Delete'); s = await now(p); ok('back in the short one', s.t === '33201' && !s.m, J(s)); await p.done()
-      p = await open('masked-input/Mac', { nogl: true }); await type(p, 'g0ff1'); s = await now(p); ok('characters of your own', s.t === '0F:F1' && s.g === ':hh', J(s)); await p.done()
+      p = await open('masked-input/Zip', { nogl: true }); await type(p, '94103'); s = await now(p); ok('the short form is whole', s.t === '94103' && !s.m); await p.keyboard.type('3'); s = await now(p); ok('one more: the long one', s.t === '94103-3' && s.m && s.g === '___', J(s)); await p.keyboard.type('201'); s = await now(p); ok('which is whole too', s.t === '94103-3201' && !s.m); await caret(p, 0); await press(p, 'Delete', 'Delete', 'Delete', 'Delete'); s = await now(p); ok('back in the short one', s.t === '33201' && !s.m, J(s)); await p.done()
+      p = await open('masked-input/Mac', { nogl: true }); await type(p, 'g0ff1'); s = await now(p); ok('characters of your own', s.t === '0F:F1' && s.g === ':__', J(s)); await p.done()
     },
     async (s) => {
       let p = await open('masked-input/Basic', { nogl: true })
@@ -82,5 +82,5 @@ module.exports = async ({ open, ok, settle }) => {
     },
   ]
   await Promise.all([0, 1, 2].map(async () => { for (let part; (part = parts.shift()); ) await part() }))
-  for (const theme of ['light', 'dark']) { const p = await open('masked-input/Wrong', { theme, wait: 2000 }); await p.getByText('Save').click(); await settle(p, 900); s = await p.evaluate(() => { const g = document.querySelector('form [data-glass-host] span[aria-hidden] > span + span'); return [g?.textContent, document.querySelector('[aria-invalid=true]') !== null, getComputedStyle(g).color] }); ok(`on a ${theme} panel, wrong`, s[0] === '-000' && s[1], J(s)); await p.done() }
+  for (const theme of ['light', 'dark']) { const p = await open('masked-input/Wrong', { theme, wait: 2000 }); await p.getByText('Save').click(); await settle(p, 900); s = await p.evaluate(() => { const g = document.querySelector('form [data-glass-host] span[aria-hidden] > span + span'); return [g?.textContent, document.querySelector('[aria-invalid=true]') !== null, getComputedStyle(g).color] }); ok(`on a ${theme} panel, wrong`, s[0] === '-___' && s[1], J(s)); await p.done() }
 }
