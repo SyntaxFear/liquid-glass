@@ -1,3 +1,8 @@
+# Code Editor, judge-1: the two B are repaired (0d62c410)
+The difference read, its scenes run at 3de59ba1: ALL PASS. The verdict below stands.
+
+---
+
 # Code Editor, judge-1, first time: 98, passes
 Commit 46997f5d. No A.
 
