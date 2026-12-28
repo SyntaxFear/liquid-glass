@@ -5,3 +5,6 @@ Run: scenes, edges, shoot (all three demos), check and consistent all pass. My o
 
 ## B
 1. Where there is no room for every word, only every second or third band has its value (`glass-equalizer.tsx`, `row`, `i % every ? null : …`). Whoever pulls one between them, on a phone with 31 bands most of them, sees no number at all while it moves. Repair: in the row of values the band held or focused last always stands, and those within `every` of it that would touch it are left out. That needs the band in state beside `hand.current.band`. Case: 31 bands at 390 px, hold the second: its value stands over it. No second judging.
+
+## Afterwards, at 3e2bc01e
+B1 is repaired: the band touched last always has its value, and those that would touch it are left out. Diff read; scenes (with the case), edges, check, consistent pass. 98 stands.
