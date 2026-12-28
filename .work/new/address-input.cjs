@@ -19,6 +19,7 @@ module.exports = async ({ open, ok, settle }) => {
         ['US', 'country,line1,line2,city,region,postalCode', 'Country,Street address,Apartment, floor,City,State,ZIP code'],
         ['GB', 'country,line1,line2,city,postalCode', 'Country,Street address,Apartment, floor,Town or city,Postcode'],
         ['DE', 'country,line1,line2,postalCode,city', 'Country,Street address,Apartment, floor,Postal code,City'],
+        ['HU', 'country,city,line1,line2,postalCode', 'Country,City,Street address,Apartment, floor,Postal code'],
         ['IT', 'country,line1,line2,postalCode,city,region', 'Country,Street address,Apartment, floor,Postal code,City,Province'],
         ['JP', 'country,postalCode,region,city,line1,line2', 'Country,Postal code,Prefecture,City,Street address,Apartment, floor'],
         ['AE', 'country,line1,line2,city,region', 'Country,Street address,Apartment, floor,City,Emirate'],
@@ -33,6 +34,7 @@ module.exports = async ({ open, ok, settle }) => {
       ok('nothing is said of a value of yours', (await said(p)).length === 0)
       // Another country, by hand.
       await p.evaluate(() => window.set({ country: 'US', line1: '1 A St', line2: '2', city: 'Reno', region: 'NV', postalCode: '89501' })); await settle(p, 60)
+      await part(p, 'country').fill(''); await settle(p, 60); await type(p, 'country', 'united states'); await p.keyboard.press('Enter'); await settle(p, 400); ok('emptied, and the same one again: its state stays', (await last(p)).country === 'US' && (await last(p)).region === 'NV', JSON.stringify(await last(p)))
       await type(p, 'country', 'canada'); await p.keyboard.press('Enter'); await settle(p, 400)
       ok('another country: its state goes, the rest stays', JSON.stringify(await last(p)) === '{"country":"CA","line1":"1 A St","line2":"2","city":"Reno","region":"","postalCode":"89501"}', JSON.stringify(await last(p)))
       await type(p, 'country', 'hong'); await p.keyboard.press('Enter'); await settle(p, 400); ok('one without postal codes: it goes too', (await last(p)).postalCode === '' && (await last(p)).city === 'Reno')
@@ -69,6 +71,8 @@ module.exports = async ({ open, ok, settle }) => {
       await p.keyboard.press('Escape'); await type(p, 'country', 'germany'); await p.keyboard.press('Enter'); await settle(p, 400); await part(p, 'line1').click(); await p.keyboard.press('ArrowDown'); await settle(p, 700); ok('the same text, opened again under a third: asked for it', JSON.stringify((await said(p, 'asked')).at(-1)) === '["nowhere","DE"]', JSON.stringify((await said(p, 'asked')).slice(-3)))
       await p.keyboard.press('Escape'); await type(p, 'country', 'france'); await p.keyboard.press('Enter'); await settle(p, 400)
       await type(p, 'line1', 'rue'); await settle(p, 700); await p.keyboard.press('ArrowDown'); await p.keyboard.press('Enter'); await settle(p, 400); ok('a part that the country has not is left out', (await last(p)).region === '' && (await last(p)).city === 'Lyon', JSON.stringify(await last(p)))
+      await p.evaluate(() => (window.slow = 20)); await type(p, 'country', 'united states'); await p.keyboard.press('Enter'); await settle(p, 400); await type(p, 'line1', '548'); await settle(p, 700); await p.keyboard.press('Escape'); await type(p, 'country', 'france'); await p.keyboard.press('Enter'); await settle(p, 400)
+      await p.evaluate(() => (window.slow = 600)); await part(p, 'line1').click(); await p.keyboard.press('ArrowDown'); await settle(p, 300); ok('never an address of the country before', (await rows(p)).length === 0 && !(await shut(p)), (await rows(p)).join()); await settle(p, 900); await p.keyboard.press('Escape'); await settle(p, 300)
       // The answer that comes too late.
       await p.evaluate(() => (window.slow = 500)); await type(p, 'line1', 'marc'); await settle(p, 350); ok('while it is asked: said', (await p.getByText('Loading').count()) > 0); await part(p, 'line1').fill('ma'); await settle(p, 700); ok('too few letters again: shut, and it stays shut', (await shut(p)))
       await p.evaluate(() => { window.slow = 20; window.fails = true }); await type(p, 'line1', 'marche'); await settle(p, 700); ok('failed: said, with Retry', await p.getByText('Could not load').isVisible())
