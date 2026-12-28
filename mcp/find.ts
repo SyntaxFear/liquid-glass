@@ -197,6 +197,7 @@ const ALSO: Record<string, string> = {
   'code-block': 'syntax highlighting|code snippet|terminal command|diff|source code',
   'json-viewer': 'json tree|object inspector|data inspector|json explorer|payload viewer|response viewer|json formatter',
   'qr-code': 'qr|barcode|scan code|wifi code',
+  map: 'maps|places|locations|markers|pins|slippy map|store finder|geo|route|directions',
   marquee: 'logos|scroll by|logo cloud|ticker|scrolling logos|infinite scroll of logos|testimonials row',
   accordion: 'faq|questions and answers|expandable list|collapse group',
   collapsible: 'show more|read more|expandable|advanced settings|disclosure|collapse',

@@ -134,6 +134,7 @@ export { GlassActivityFeed, type GlassActivityEntry, type GlassActivityFeedProps
 export { GlassLeaderboard, type GlassLeaderboardEntry, type GlassLeaderboardLabels, type GlassLeaderboardProps, type GlassLeaderboardSize } from './glass-leaderboard'
 export { GlassMagnifier, type GlassMagnifierProps } from './glass-magnifier'
 export { GlassViewer360, type GlassViewer360Props } from './glass-viewer-360'
+export { GlassMap, type GlassMapHandle, type GlassMapLabels, type GlassMapPlace, type GlassMapProps, type GlassMapShape, type GlassMapTile, type GlassMapView } from './glass-map'
 // GlassCounter is a number whose digits roll to their new value on drums (the value beside a RangeSlider's label); not glass.
 export { GlassCounter, REEL, type GlassCounterProps } from './glass-counter'
 // Which glass everything is made of: the kit's own `liquid`, the milky `frosted` or `hybrid`, per component or for all inside a provider.
