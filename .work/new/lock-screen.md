@@ -140,7 +140,7 @@ export { GlassLockScreen, type GlassLockScreenLabels, type GlassLockScreenProps 
 Nothing.
 ## edges
 - The value: left alone; a parent that keeps it locked, that answers 1.5 s late; locked again while it still fades.
-- The code: one that throws, that fails, that says "yes" and not `true`; an answer after Cancel; digits and Enter while it is checked; 8 digits at 320 px.
+- The code: one that throws, that fails, that says "yes" and not `true`; an answer after Cancel; digits and Enter while it is checked; after a wrong one a press on any cell, or Tab and back, and the next is asked for whole; 8 digits at 320 px.
 - In a form: no key and no press sends it.
 - Pointer and finger: let go too early, drawn to the end, with a mouse, on a phone's width, on a page from right to left.
 - Keyboard: Tab does not reach the page behind; Escape opens nothing, and goes back from the code; the focus goes to the slide, and after to where it was.
