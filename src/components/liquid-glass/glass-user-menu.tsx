@@ -70,12 +70,13 @@ const SIZES = {
 } as const
 
 /** The name over the email, each cut where it has no more room; the one there is, where there is one. */
-const Who = ({ user, look = '', second = true }: { user: GlassUser; look?: string; second?: boolean }) => (
+const Who = ({ user, look = '', second = true, status }: { user: GlassUser; look?: string; second?: boolean; /** Say the status, which the picture only shows. */ status?: boolean }) => (
   <span className="min-w-0 flex-1 text-start">
     <span dir="auto" className={`block truncate font-medium rtl:text-right ltr:text-left ${look}`}>
       {user.name || user.email}
     </span>
     {second && user.name && user.email && <span className="block truncate text-xs leading-4 font-normal opacity-70">{user.email}</span>}
+    {status && user.status && <span className="sr-only fixed!">{user.statusLabel ?? user.status}</span>}
   </span>
 )
 const Picture = ({ user, ...rest }: { user?: GlassUser | null } & Pick<GlassAvatarProps, 'size'>) => (
@@ -148,19 +149,18 @@ export function GlassUserMenu({
         </GlassMenuTrigger>
       )}
       <GlassMenuContent side={side} align={align} className="max-w-[min(20rem,calc(100vw-1rem))]">
-        {known && head ? (
-          // (The group's name, so that a screen reader says whose menu it is; nothing to press.)
-          <MenuGroup className="flex min-w-0 flex-col">
+        {/* (One group with a head and without, so that the items stay, and the focus on them, when the user comes or goes.) */}
+        <MenuGroup className="flex min-w-0 flex-col">
+          {/* (The group's name, so that a screen reader says whose menu it is; nothing to press.) */}
+          {known && head && (
             <MenuGroupLabel className="flex min-w-0 items-center gap-2.5 px-2 pt-1.5 pb-2 select-none">
               <Picture user={user} size="lg" />
-              <Who user={user} look="text-[15px] leading-5 font-semibold" />
+              <Who user={user} look="text-[15px] leading-5 font-semibold" status />
             </MenuGroupLabel>
-            {children && <GlassMenuSeparator />}
-            {children}
-          </MenuGroup>
-        ) : (
-          children
-        )}
+          )}
+          {known && head && children && <GlassMenuSeparator />}
+          {children}
+        </MenuGroup>
       </GlassMenuContent>
     </GlassMenu>
   )
@@ -187,9 +187,9 @@ export function GlassUserMenuAccounts({ accounts, value, defaultValue, onValueCh
       {label != null && <GlassMenuLabel>{label}</GlassMenuLabel>}
       <GlassMenuRadioGroup value={value} defaultValue={defaultValue} onValueChange={onValueChange}>
         {accounts.map(({ value: key, disabled, ...user }) => (
-          <GlassMenuRadioItem key={key} value={key} disabled={disabled} closeOnSelect className={`px-2! ${user.name && user.email ? 'h-13!' : ''}`}>
+          <GlassMenuRadioItem key={key} value={key} disabled={disabled} closeOnSelect className={`ps-2! pe-3.5! ${user.name && user.email ? 'h-13!' : ''}`}>
             <Picture user={user} size="md" />
-            <Who user={user.name || user.email ? user : { name: key }} look="leading-5" />
+            <Who user={user.name || user.email ? user : { name: key }} look="leading-5" status />
           </GlassMenuRadioItem>
         ))}
       </GlassMenuRadioGroup>
