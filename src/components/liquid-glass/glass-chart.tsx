@@ -429,7 +429,7 @@ export function useReading(root: RefObject<HTMLElement | null>, { active: given,
   const keyed = useRef(false)
   const last = useRef(0)
   if (active !== null) last.current = active
-  const touch = useRef<{ x: number; y: number; timer: number } | null>(null)
+  const touch = useRef<{ x: number; y: number; timer: number; rested: boolean } | null>(null)
   /** It is read here, and not only in a chart beside it. */
   const here = useRef(false)
   const set = (index: number | null) => {
@@ -440,15 +440,27 @@ export function useReading(root: RefObject<HTMLElement | null>, { active: given,
   const read = (x: number, y: number) => {
     // (The drawing's own box: what is pressed may reach a little past it, with room for the ring of the focus.)
     const box = area.current?.parentElement?.getBoundingClientRect()
-    if (!box) return
+    if (!box) return false
     keyed.current = false
-    set(find(x - box.left, y - box.top))
+    const index = find(x - box.left, y - box.top)
+    set(index)
+    return index !== null
   }
   const letGo = () => {
     clearTimeout(touch.current?.timer)
     touch.current = null
   }
   useEffect(() => letGo, [])
+  // (A finger that has rested on it reads whichever way it then goes: round a ring that is up and down as well. Only here can the page still be told not to scroll with it.)
+  useEffect(() => {
+    const el = root.current
+    if (!el) return
+    const onMove = (event: TouchEvent) => {
+      if (touch.current?.rested && event.cancelable) event.preventDefault()
+    }
+    el.addEventListener('touchmove', onMove, { passive: false })
+    return () => el.removeEventListener('touchmove', onMove)
+  }, [root])
 
   const reading = active !== null
   const close = useRef(set)
@@ -490,7 +502,8 @@ export function useReading(root: RefObject<HTMLElement | null>, { active: given,
         if (event.pointerType !== 'touch') return read(x, y)
         letGo()
         // (A finger that rests, or goes sideways, reads. One that goes up or down is taken away by the browser, to scroll.)
-        touch.current = { x, y, timer: window.setTimeout(() => read(x, y), 140) }
+        const finger = { x, y, rested: false, timer: window.setTimeout(() => void (finger.rested = read(x, y)), 140) }
+        touch.current = finger
       },
       onPointerMove: (event: PointerEvent) => {
         const { clientX: x, clientY: y } = event
@@ -772,7 +785,7 @@ export const Value = ({ name, sample, value, text, least }: { name?: string; sam
     {name && (
       <>
         {sample}
-        <span className="min-w-0 truncate opacity-70">{name}</span>
+        <span dir="auto" className="min-w-0 truncate opacity-70">{name}</span>
         {/* (Where the pane has no room to spare, this goes before a letter of the name does.) */}
         <span className="w-5 min-w-1 grow shrink-[999]" />
       </>
@@ -1166,7 +1179,7 @@ export function GlassChart<Row extends object>({
           {series.map(({ key }, s) => (
             <li key={key} className="flex min-w-0 items-center">
               <Sample ink={inks[s]} dash={dash(s)} line={lines && !stacked} />
-              <span className="min-w-0 truncate">{name(s)}</span>
+              <span dir="auto" className="min-w-0 truncate">{name(s)}</span>
             </li>
           ))}
         </ul>
@@ -1330,7 +1343,8 @@ export function GlassDonutChart({
               {now === null ? totalLabel : `${data[now].label} · ${parts(share(now))}`}
             </span>
           </div>
-          {stops.length > 0 && <div {...reading.props} data-drawer-no-drag="" data-carousel-no-drag="" aria-label={caption} aria-labelledby={labelledBy} className={`absolute inset-0 touch-pan-y rounded-full select-none [-webkit-touch-callout:none] ${FOCUS}`} />}
+          {/* (It runs clockwise on every page, and so do its keys.) */}
+          {stops.length > 0 && <div {...reading.props} dir="ltr" data-drawer-no-drag="" data-carousel-no-drag="" aria-label={caption} aria-labelledby={labelledBy} className={`absolute inset-0 touch-pan-y rounded-full select-none [-webkit-touch-callout:none] ${FOCUS}`} />}
           {read !== null && (
             <ReadingGlass
               ring
