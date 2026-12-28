@@ -1,3 +1,17 @@
+# Drawing Canvas, judge-1, second time: 100, passes
+Commit 090902db. No A, no B. The points are as below, all of them.
+
+The first time I drew over a picture on a light page only, so I did not see that the ink was white on a dark one. It is repaired: over something of yours the colours are red, orange, green, blue, black and white, the same on both pages.
+
+## Tried again and right
+- The difference read. On a photo in the dark: red, black and white lines have those colours on the sheet and in the value, the button shows them, the rubber's ring is seen.
+- All of the first time's cases, with the same answers.
+- Looked at: that photo; the three demos in light, dark, phone, no WebGL.
+Run: `scenes`, `edges`, `shoot` ALL PASS, `check` PASS, `consistent` CONSISTENT, `hooks` PASS.
+Not seen: Safari, Firefox, a real pen or finger, a screen reader.
+
+---
+
 # Drawing Canvas, judge-1, first time: 100, passes
 Commit da3320a6. No A, no B.
 
