@@ -28,6 +28,7 @@ import { isComposing } from '@ui-sdk/core'
 import { useAsyncOptions } from '@ui-sdk/react/async-options'
 import { ComboboxContent, ComboboxEmpty, ComboboxGroup, ComboboxGroupLabel, ComboboxItem, ComboboxList, createComboboxController, type ComboboxProps, type ComboboxQueryChangeReason } from '@ui-sdk/react/combobox'
 import { SelectInput } from '@ui-sdk/react/select'
+import { matchRanges } from '@ui-sdk/react/text-match'
 import { useEffect, useMemo, useRef, useState, type ComponentProps, type CSSProperties, type ElementType, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
 
 import { glassHostOf, type GlassTempo } from './engine'
@@ -56,6 +57,8 @@ export type GlassFieldOption<V extends string = string> = {
   group?: string
   /** More words it is found by. */
   keywords?: string[]
+  /** What else it is called, whole: a code, another name. Written out, or filled in by the browser, it is chosen as by its own name. */
+  names?: string[]
   disabled?: boolean
 }
 
@@ -81,6 +84,45 @@ export function toItems<V extends string>(options: GlassFieldOption<V>[]) {
     else items.push({ type: 'group', label: group, items: [item] })
   }
   return items
+}
+
+/**
+ * Options of which some stand first under a heading of their own, in the order of `suggested`, and the rest
+ * under another; without them it is one plain list. `only`: no others can be chosen, but one that is `held`
+ * still has its name.
+ */
+export function arranged(options: GlassFieldOption[], { only, suggested, suggestedLabel, allLabel, held }: { only?: readonly string[]; suggested: readonly string[]; suggestedLabel: string; allLabel: string; held: readonly string[] }): GlassFieldOption[] {
+  const mine = only ? options.filter(({ value }) => only.includes(value)) : options
+  const first = [...new Set(suggested)].flatMap((value) => mine.find((option) => option.value === value) ?? NONE)
+  const group = first.length ? { group: allLabel } : null
+  return [
+    ...first.map((option) => ({ ...option, group: suggestedLabel })),
+    ...mine.filter((option) => !first.includes(option)).map((option) => ({ ...option, ...group })),
+    ...options.filter((option) => held.includes(option.value) && !mine.includes(option)).map((option) => ({ ...option, disabled: true, ...group })),
+  ]
+}
+
+/**
+ * A name as it is compared when people may write it in more than one way: without its marks and its points,
+ * `&` as `and`, `Saint` as `St`, no `The` before it. `Côte d’Ivoire`, `cote d'ivoire`; `St. Lucia`, `saint lucia`.
+ */
+export const plainName = (text: string) =>
+  text
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f'’.]/g, '')
+    .replaceAll('ı', 'i')
+    .replaceAll('&', ' and ')
+    .replace(/[-_\s]+/g, ' ')
+    .trim()
+    .replace(/^the /, '')
+    .replace(/\bsaint\b/g, 'st')
+
+const isLetter = (letter: string | undefined) => !!letter && /\p{L}/u.test(letter)
+/** Where a text has what is typed, both as `plainName` has them, for a filter that ranks: at its start 3, at the start of a word 2, inside one 1, nowhere 0. */
+export const placeOf = (text: string, query: string) => {
+  const [at] = matchRanges(text, query, 'contains')
+  return !at ? 0 : at.start === 0 ? 3 : isLetter(text[at.start - 1]) ? 1 : 2
 }
 
 /**
@@ -141,7 +183,9 @@ export function useFieldOptions<V extends string, Multiple extends boolean = fal
     if (!word) return false
     const all = [...new Map([...(options ?? NONE), ...loaded.items].map((o) => [o.value, o])).values()].filter((o) => !o.disabled)
     const named = all.filter((o) => same(o.label, word))
-    const [hit, twin] = named.length || !filled ? named : all.filter((o) => same(o.value, word))
+    // (By another of its whole names, where it has some.)
+    const called = named.length ? named : all.filter((o) => o.names && [o.label, ...o.names].some((name) => plainName(name) === plainName(word)))
+    const [hit, twin] = called.length || !filled ? called : all.filter((o) => same(o.value, word))
     const value = hit ? hit.value : filled && custom && last ? (word as V) : undefined
     if (twin || value === undefined) return false
     const now = chosen()
