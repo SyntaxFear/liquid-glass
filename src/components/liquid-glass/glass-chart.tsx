@@ -552,8 +552,8 @@ export function useReading(root: RefObject<HTMLElement | null>, { active: given,
   }
 }
 
-/** Where the lens is, and how high the points in it are (`dots`), or where they are both ways (with `xs`). With a size it is as large as that, and goes to it on its spring. `side`: where the values rather stand, after it (1) or before it (-1), if there is room. */
-export type Spot = { x: number; y: number; dots?: number[]; xs?: number[]; width?: number; height?: number; side?: 1 | -1 }
+/** Where the lens is, and how high the points in it are (`dots`), or where they are both ways (with `xs`). With a size it is as large as that, and goes to it on its spring. `side`: where the values rather stand, after it (1) or before it (-1), if there is room. `large`: it may leave no room beside it, and then they stand under it, or over it. */
+export type Spot = { x: number; y: number; dots?: number[]; xs?: number[]; width?: number; height?: number; side?: 1 | -1; large?: boolean }
 
 /**
  * The reading glass: a clear lens at `where(at)`, and beside it the values on the glass of every small
@@ -633,7 +633,7 @@ export function ReadingGlass({
     /** Where the pane with the values goes: beside the lens, on the side it was on while there is room; level with a round lens, and at the top beside a tall one. */
     const beside = () => {
       const { at, across, where, room, lying, rtl } = latest.current
-      const { x, y, width = latest.current.width, height = latest.current.height, side = me.side } = where(at, across)
+      const { x, y, width = latest.current.width, height = latest.current.height, side = me.side, large } = where(at, across)
       me.side = side
       const w = card.current?.offsetWidth ?? 0
       const h = card.current?.offsetHeight ?? 0
@@ -648,6 +648,11 @@ export function ReadingGlass({
       const left = Math.max(x - width / 2 - BESIDE - w, -me.spare)
       // (Its width is told in whole px, so one that just fits may be said to be a px too wide.)
       if (me.side > 0 ? right < x + width / 2 + CLOSE - 1 : left + w > x - width / 2 - CLOSE + 1) me.side = -me.side
+      // (On no side of a round one there is room for a wide pane: over it or under it there may be.)
+      if (latest.current.height <= latest.current.width && (me.side > 0 ? right < x + width / 2 + CLOSE - 1 : left + w > x - width / 2 - CLOSE + 1)) {
+        const [under, over] = [y + height / 2 + BESIDE, y - height / 2 - BESIDE - h]
+        if (large || over >= 0 || under + h <= room.height) return { x: clamp(x - w / 2, 0, Math.max(0, room.width - w)), y: over < 0 || under + h <= room.height ? under : over }
+      }
       return { x: me.side > 0 ? right : left, y: !latest.current.level && latest.current.height > latest.current.width ? 0 : clamp(y - h / 2, 0, Math.max(0, room.height - h)) }
     }
     const put = () => {
@@ -727,7 +732,7 @@ export function ReadingGlass({
   // (Half of the chart is what the pane has beside a lens in the middle, and so everywhere, for it is not to change its width under the pointer. On a phone that cuts names: there it takes what the wider side has.)
   const spot = where(at, across)
   const half = (room.width - (spot.width ?? width)) / 2
-  const most = Math.max(half, Math.min(PANE, half + Math.abs(spot.x - room.width / 2)))
+  const most = spot.large ? Math.min(PANE, room.width) : Math.max(half, Math.min(PANE, half + Math.abs(spot.x - room.width / 2)))
   return (
     <div ref={wrap} aria-hidden data-glass-skip="" data-glass-reading="" className="pointer-events-none absolute inset-0 z-1 -mx-(--glass-chart-reach) overflow-x-clip px-(--glass-chart-reach) select-none">
       <div className="relative h-full">
@@ -857,6 +862,14 @@ export function useNumbers(format: Words['format'], locale: string) {
   }, [given, locale])
 }
 
+/** How shares are written. What is nearly nothing is not nothing, and what is nearly all is not all. */
+export function usePercent(locale: string) {
+  return useMemo(() => {
+    const [whole, tenths, tiny] = [{ maximumFractionDigits: 0 }, { maximumFractionDigits: 1 }, { maximumSignificantDigits: 1 }].map((digits) => new Intl.NumberFormat(locale, { style: 'percent', ...digits }))
+    return (share: number) => (share !== share ? '' : (share > 0 && share < 0.001 ? tiny : share < 0.1 || (share > 0.99 && share < 1) ? tenths : whole).format(share))
+  }, [locale])
+}
+
 /**
  * Tells the glass over the drawing that it is another one now. Glass keeps the picture it has of an SVG
  * until the SVG's own colour or size changes (dom-snapshot.ts), so its colour, which none of the marks
@@ -910,7 +923,7 @@ export function useNames<Row extends object>(data: Row[], x: GlassChartProps<Row
 }
 
 /** Without decimals, whatever was asked for. */
-const WHOLE: Intl.NumberFormatOptions = { minimumFractionDigits: 0, maximumFractionDigits: 0, minimumSignificantDigits: undefined, maximumSignificantDigits: undefined }
+export const WHOLE: Intl.NumberFormatOptions = { minimumFractionDigits: 0, maximumFractionDigits: 0, minimumSignificantDigits: undefined, maximumSignificantDigits: undefined }
 
 /** Where everything is, in px. (The axis the rows stand along is `x`, the values' is `y`: a `horizontal` chart lies on its side.) */
 export function layOut({ keys, values, names, places, turns }: Rows, { mark, bands = mark === 'bar', stacked, horizontal, height, min, max }: Shape, { width, rtl, font }: Place, { say, options }: ReturnType<typeof useNumbers>, locale: string) {
@@ -1018,7 +1031,7 @@ export function layOut({ keys, values, names, places, turns }: Rows, { mark, ban
 }
 
 type AxisLayout = Pick<ReturnType<typeof layOut>, 'width' | 'rtl' | 'top' | 'bottom' | 'start' | 'lines' | 'labels' | 'column' | 'y'>
-/** The lines of the scale with their numbers, and the names under them. (`upright`: lines that way too, where the names are a scale as well: what it says, and where.) */
+/** The lines of the scale with their numbers, and the names under them, each with a direction of its own: right to left the minus of -20 would stand behind it. (`upright`: lines that way too, where the names are a scale as well: what it says, and where.) */
 export const Axis = ({ of, layout, horizontal = false, upright = [] }: { of: RefObject<HTMLDivElement | null>; layout: AxisLayout; horizontal?: boolean; upright?: { value: number; at: number }[] }) => (
   <div ref={of} aria-hidden className="absolute inset-0 text-xs leading-4 whitespace-nowrap tabular-nums">
     {layout.lines.map(({ value, text }) => {
@@ -1030,14 +1043,14 @@ export const Axis = ({ of, layout, horizontal = false, upright = [] }: { of: Ref
         <Fragment key={value}>
           <span className={`absolute w-px ${line}`} style={{ left: at, top: layout.top, height: layout.bottom - layout.top }} />
           <span className={`absolute -translate-x-1/2 ${QUIET}`} style={{ left: at, top: layout.bottom + 8 }}>
-            {text}
+            <bdi>{text}</bdi>
           </span>
         </Fragment>
       ) : (
         <Fragment key={value}>
           <span className={`absolute h-px ${line}`} style={{ top: at, left: layout.rtl ? 0 : layout.start, width: layout.width - layout.start }} />
           <span className={`absolute start-0 -translate-y-1/2 text-end ${QUIET}`} style={{ top: at, width: layout.start - 10 }}>
-            {text}
+            <bdi>{text}</bdi>
           </span>
         </Fragment>
       )
@@ -1052,7 +1065,7 @@ export const Axis = ({ of, layout, horizontal = false, upright = [] }: { of: Ref
         </span>
       ) : (
         <span key={i} className={`absolute -translate-x-1/2 ${QUIET} ${layout.column ? 'line-clamp-2 text-center leading-[14px] whitespace-normal wrap-break-word' : ''}`} style={{ left: at, top: layout.bottom + 8, width: layout.column }}>
-          {text}
+          <bdi>{text}</bdi>
         </span>
       ),
     )}

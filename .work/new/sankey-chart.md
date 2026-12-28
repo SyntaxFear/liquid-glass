@@ -13,7 +13,7 @@ Where an amount comes from and where it goes. Chart compares sizes, Funnel Chart
 | Piece | Part |
 | --- | --- |
 | colours, writing of numbers, the empty state, the table | Chart's own, imported |
-| shares (99.9% is not 100%) | Funnel Chart's `usePercent` |
+| shares (99.9% is not 100%) | Chart's `usePercent` |
 | the lens, the pane, the pointer, the finger, the keys | Chart's `ReadingGlass` (`across`, with `RIM`) and `useReading` |
 | going over to new values, the names that go along | Chart's `useMoves` and `useAxis` |
 | coming in | a line's: from its start on, once (`DRAW`) |
@@ -126,7 +126,6 @@ sankey diagram|flow chart of amounts|money flow|energy flow|alluvial
 export { GlassSankeyChart, type GlassSankeyChartProps, type GlassSankeyFlow, type GlassSankeyNode } from './glass-sankey-chart'
 ## shared
 Made on this branch in commits that begin with "Shared:". It also stands on what `new100/w2-charts` changed in `glass-chart.tsx` (that branch is merged into this one).
-- `glass-funnel-chart.tsx`: the way it writes a share is a hook of its own, `export function usePercent(locale)`. Nothing else changes.
 - `glass-chart.tsx`: `ReadingGlass` takes `level?: boolean` (default false): the pane stands level with a lens that is taller than wide too, and not at the top. Nothing changes without it.
 - New, and part of this component: `glass-graph.ts`.
 ## edges

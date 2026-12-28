@@ -131,7 +131,7 @@ ohlc|candles|stock chart|trading chart|price chart|kline
 ## index
 export { GlassCandlestickChart, type GlassCandle, type GlassCandlestickChartProps } from './glass-candlestick-chart'
 ## shared
-`glass-chart.tsx`, in commits of their own: `useNames` (what was inside GlassChart, word for word) and `DRAW` are exported; `bands` without a `mark` lets the scale begin where the values do; `ReadingGlass` sees the drawing inside a Dialog, a Sheet or a Popover, where it was flat grey (Chart, Donut and Heatmap get this too), and values that lie under a row go over it only where they do not pass the top. Chart's four demos measured the same before and after.
+`glass-chart.tsx`, in commits of their own: `useNames` (what was inside GlassChart, word for word) and `DRAW` are exported; `bands` without a `mark` lets the scale begin where the values do; `ReadingGlass` sees the drawing inside a Dialog, a Sheet or a Popover, where it was flat grey (Chart, Donut and Heatmap get this too), and values that lie under a row go over it only where they do not pass the top. After the judges: a price that never moved has room on both sides and no zero, money on a scale has both its digits, no word on the pane is cut by a hair. Chart's four demos measured the same before and after.
 ## edges
 - The value: `active` refused, 80 ms late, a row that is not there, given at first: tested.
 - Data: none, only gaps, one row, a gap, no highest or lowest, the two the wrong way round, opened at nothing, all alike, under zero, 1e300 beside 1e-300, text, NaN and Infinity, one day twice, days that do not exist, 3,000 rows, min over max, made fewer and emptied while it is read, eight digits with cents and a long word at 320 px: tested.

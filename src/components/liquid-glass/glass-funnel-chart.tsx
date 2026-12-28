@@ -25,7 +25,7 @@
 
 import { useMemo, useRef, type HTMLAttributes, type ReactNode } from 'react'
 
-import { INK, inkOf, LENS, pictureAgain, ReadingGlass, real, RIM, Sheet, useLinger, useMoves, useNumbers, usePlace, useReading, useSame, useSeen, Value, widthOf, type Active, type GlassChartTone, type Spot, type Tracks, type Words } from './glass-chart'
+import { INK, inkOf, LENS, pictureAgain, ReadingGlass, real, RIM, Sheet, useLinger, useMoves, useNumbers, usePercent, usePlace, useReading, useSame, useSeen, Value, widthOf, type Active, type GlassChartTone, type Spot, type Tracks, type Words } from './glass-chart'
 import { barPath } from './glass-chart-scale'
 import { usePageLocale } from './glass-dates'
 import { GlassEmptyState } from './glass-empty-state'
@@ -81,15 +81,6 @@ const APART = 18
 const px = (v: number) => Math.round(v * 100) / 100
 /** What is left of `whole`, or NaN where that says nothing. */
 const shareOf = (value: number, whole: number | undefined) => (whole !== undefined && whole > 0 ? value / whole : NaN)
-
-/** Writes a share, by the language; nothing where there is none (NaN). */
-export function usePercent(locale: string) {
-  return useMemo(() => {
-    const [whole, tenths, tiny] = [{ maximumFractionDigits: 0 }, { maximumFractionDigits: 1 }, { maximumSignificantDigits: 1 }].map((digits) => new Intl.NumberFormat(locale, { style: 'percent', ...digits }))
-    // (What is nearly nothing is not nothing, and what is nearly all is not all.)
-    return (share: number) => (share !== share ? '' : (share > 0 && share < 0.001 ? tiny : share < 0.1 || (share > 0.99 && share < 1) ? tenths : whole).format(share))
-  }, [locale])
-}
 
 export function GlassFunnelChart({
   data,
@@ -228,7 +219,7 @@ export function GlassFunnelChart({
                       {name}
                     </span>
                     <span className="ms-auto text-end tabular-nums" style={{ width: layout.numbers }}>
-                      {values[i] === values[i] ? say(values[i]) : '–'}
+                      <bdi>{values[i] === values[i] ? say(values[i]) : '–'}</bdi>
                     </span>
                     {layout.shared > 0 && (
                       <span className={`text-end tabular-nums ${QUIET}`} style={{ width: layout.shared, marginInlineStart: SIDE.share }}>

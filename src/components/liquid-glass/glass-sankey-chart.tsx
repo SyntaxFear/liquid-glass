@@ -28,10 +28,9 @@
 import { useLayoutEffect, useMemo, useRef, useState, type HTMLAttributes, type ReactNode } from 'react'
 
 import { getGlassEngine } from './engine'
-import { DRAW, INK, inkOf, LENS, pictureAgain, ReadingGlass, real, RIM, Sheet, useAxis, useLinger, useMoves, useNumbers, usePlace, useReading, useSame, useSeen, Value, widthOf, type GlassChartTone, type Spot, type Tracks, type Words } from './glass-chart'
+import { DRAW, INK, inkOf, LENS, pictureAgain, ReadingGlass, real, RIM, Sheet, useAxis, useLinger, useMoves, useNumbers, usePercent, usePlace, useReading, useSame, useSeen, Value, widthOf, type GlassChartTone, type Spot, type Tracks, type Words } from './glass-chart'
 import { usePageLocale } from './glass-dates'
 import { GlassEmptyState } from './glass-empty-state'
-import { usePercent } from './glass-funnel-chart'
 import { circles, columnsOf, stand, untangle, type Pair } from './glass-graph'
 import { fills, FOCUS, Glyph, still, useValue } from './glass-parts'
 
