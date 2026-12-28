@@ -1,3 +1,17 @@
+# Product Card again at 7d776b60 (tip 0e27afc1), judge-7: 98, no A open. Passed.
+Parts 20 · surface and light 20 · sizes 14 · greys and contrast 15 · hover, press, focus 10 · motion 15 · demos and page 4.
+Ran again: CHECK PASS, CONSISTENT, edges, shoot and scenes ALL PASS, and my own scenes from the first time, with the diff read.
+- A1 is gone: with `locale="de"` it says "4,5 (1.284)" beside "1.299,50 €".
+- The pill and the button on the picture stand on one line; the old price that reads the same is not written; the busy word moves nothing (157, 168, 191 px before and while); the button of the example is 40 px; the page says where the heart comes in the Tab order.
+- New and good: `of` on the ask button. An answer to an older question lands nowhere, also when it comes late.
+## B, no need to be judged again
+1. The word for a failure is still not in the measured widths (157 to 178 px). On the card it cannot be seen, since the button is as wide as the card; in Coupon it will be: put `words.error` in the list in `glass-ask-button.tsx` too, or give that button a width.
+2. At 320 px and text at 200% two cards side by side push the page to 422 px. One column there is the page's own choice; a word in its text would help.
+Not seen: Safari, Firefox, a real phone, a real screen reader.
+
+---
+The first time:
+
 # Product Card at 69ed6931, judge-7: 96, one A open
 Parts 20 · surface and light 20 · sizes 14 · greys and contrast 15 · hover, press, focus 9 · motion 14 · demos and page 4.
 Ran: CHECK PASS, CONSISTENT (three files), tsc the 2 known, scenes ALL PASS, edges ALL PASS, shoot ALL PASS, and scenes of my own (states on plain, glass, dark glass, panel, dark card; 390 and 320 px in German; quick prices; Tab order; the ask button in four sizes). Pictures looked at.
