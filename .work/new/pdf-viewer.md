@@ -182,3 +182,9 @@ export { GlassPdfViewer, type GlassPdfDocument, type GlassPdfPage, type GlassPdf
 - Glass and theme: light, dark, no WebGL2, forced colours: pictures. Paper is white in the dark too.
 - Motion: with reduced motion the next sheet is there at once.
 - React and the server: `edges.cjs`; a `load` made anew at every render loads nothing anew; taken away, it closes its file; sheets passed by quickly are not drawn to their end.
+## results
+CHECK PASS, CONSISTENT, HOOKS PASS, tsc clean but for dialog-lab. scenes: ALL PASS. edges: ALL PASS. shoot: ALL PASS for the three demos, pictures looked at; the search, the password, a file that does not open and the menu of zooms looked at as well.
+Tried on the built site too, joined with `join.cjs` in a tree of its own: `pnpm build` ends OK; the page fetches pdf.js (136 kB gzipped), its worker (378 kB) and the document from the site itself, and another page (Gauge) fetches none of the three.
+Fourteen breaks put in on purpose: nine made a line fail at once; for the other five the tests were made stricter (words as wide as the paper's, accents in the middle, sheets far away let go of, nothing told of the sheets on the way, the focus after a wrong password).
+Its search reads the document from the first sheet on: in one of a thousand the matches come in as they are found.
+Not tried, for it cannot be here: Safari, Firefox, a real phone, a trackpad, a real screen reader, a document of many hundred megabytes, Chinese, Japanese and Korean without their fonts, a really locked file (the password was tried with a stand-in that answers as pdf.js does).
