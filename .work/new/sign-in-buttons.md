@@ -64,6 +64,10 @@ Open, and decided: it knows no service, has no mark of one and asks for nothing:
       },
       {
         type: 'p',
+        text: 'A passkey window that is closed is a `NotAllowedError` in browsers, and so is one whose time ran out. If that should say nothing too: `errorLabel={(error) => (error instanceof Error && /Abort|NotAllowed/.test(error.name) ? null : "That did not work. Try again.")}`.',
+      },
+      {
+        type: 'p',
         text: 'If the page is left for the sign-in, give a promise that never ends, so that the button stays busy to the last moment. Someone who comes back with the browser finds all of them ready. On the page that one comes back to, `pending` and `error` say what you know there.',
       },
       {
