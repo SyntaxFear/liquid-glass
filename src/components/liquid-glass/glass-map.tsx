@@ -168,8 +168,8 @@ const THROW = { least: 60, over: 90 }
 const KEY = { move: 96, far: 384 }
 /** New pictures are asked for this often while it moves (ms), and old ones stay this long under those that came. */
 const LAY = { every: 80, under: 200 }
-/** Round all of it as it is shown whole (px), and no nearer than this. */
-const FIT = { room: 48, zoom: 15 }
+/** Round all of it as it is shown whole (px), less at the sides of a narrow map; and no nearer than this zoom. */
+const FIT = { room: 48, least: 28, share: 1 / 12, zoom: 15 }
 /** Two discs nearer than this are one (px). */
 const NEAR = 40
 /** How long a parent has to answer before the map goes back to its `value` (ms), as fields give it. */
@@ -599,8 +599,8 @@ function createMap({ root, ground, layer, canvas, probe }: Parts, rules: () => R
     // (Beside the buttons, and not under them.)
     const box = root.querySelector('[role=toolbar]')?.getBoundingClientRect()
     const buttons = box ? box.width : 0
-    const room = (side: number, less = 0) => Math.max(side / 3, side - 2 * FIT.room - less)
-    const zoom = inZoom(Math.min(Math.log2(room(size.w, buttons) / WORLD / Math.max(wide, 1e-12)), Math.log2(room(size.h) / WORLD / Math.max(foot - top, 1e-12)), Math.max(FIT.zoom, least())))
+    const room = (side: number, free: number, less = 0) => Math.max(side / 3, side - 2 * free - less)
+    const zoom = inZoom(Math.min(Math.log2(room(size.w, clamp(size.w * FIT.share, FIT.least, FIT.room), buttons) / WORLD / Math.max(wide, 1e-12)), Math.log2(room(size.h, FIT.room) / WORLD / Math.max(foot - top, 1e-12)), Math.max(FIT.zoom, least())))
     const aside = box && box.left > ground.getBoundingClientRect().left + size.w / 2 ? 1 : -1
     return toView(left + wide / 2 + (aside * buttons) / 2 / scale(zoom), (top + foot) / 2, zoom)
   }
@@ -1188,7 +1188,8 @@ export function GlassMap({
           return close()
         }
         if (event.ctrlKey || event.metaKey || event.altKey || fixed) return
-        if (event.key === '0') {
+        // (On the ground, as the others: in a field on the card a nought is a nought.)
+        if (event.key === '0' && ground.current?.contains(event.target as Node)) {
           event.preventDefault()
           speak(() => fit())()
         }
@@ -1273,7 +1274,7 @@ export function GlassMap({
           <span className="pointer-events-none! col-start-1 row-start-1" />
         )}
         {(controls && !fixed) || actions ? (
-          <GlassButtonGroup orientation="vertical" aria-label={`${words.zoomIn}, ${words.zoomOut}`} backdrop="[data-glass-map]" className="col-start-2 row-start-1 self-start">
+          <GlassButtonGroup orientation="vertical" aria-label={controls && !fixed ? `${words.zoomIn}, ${words.zoomOut}` : label} backdrop="[data-glass-map]" className="col-start-2 row-start-1 self-start">
             {controls && !fixed && (
               <GlassButtonGroupItem aria-label={words.zoomIn} aria-disabled={!ends.near || undefined} onClick={speak(() => ends.near && live.current?.zoomBy(1))}>
                 <Glyph name="plus" />
@@ -1297,7 +1298,7 @@ export function GlassMap({
                 </GlassSoftButton>
               </p>
             )}
-            {attribution && <div className={`ms-auto max-w-full rounded-full px-2 py-0.5 text-[11px] leading-4 wrap-break-word [&_a]:underline-offset-2 [&_a:hover]:underline ${PAPER}`}>{attribution}</div>}
+            {attribution && <div dir="auto" className={`ms-auto max-w-full rounded-full px-2 py-0.5 text-[11px] leading-4 wrap-break-word [&_a]:underline-offset-2 [&_a:hover]:underline ${PAPER}`}>{attribution}</div>}
           </div>
         )}
       </div>
