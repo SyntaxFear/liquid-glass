@@ -800,6 +800,13 @@ const ITEMS: RegistryItem[] = [
     dependencies: ['@ui-sdk/core'],
   },
   {
+    name: 'quick-look',
+    title: 'GlassQuickLook',
+    description: 'Glance: a look at a file without opening it. Pictures, video, sound, PDF, text and code on a pane over the page, with the arrow keys to the next one. Takes Files of the browser\'s as they are. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-quick-look.tsx')],
+    dependencies: ['@ui-sdk/core', '@ui-sdk/react'],
+  },
+  {
     name: 'lock-screen',
     title: 'GlassLockScreen',
     description: 'Unlock: a page put away behind the time and the date until somebody slides it open, with a code if you ask for one. A look and a gesture, no protection by itself. Needs @ui-sdk/core and @ui-sdk/react.',
@@ -15390,6 +15397,98 @@ async function remove() {
     ],
   },
   {
+    slug: 'quick-look',
+    group: 'components',
+    title: 'Quick Look',
+    name: 'GlassQuickLook',
+    description: 'A look at a file without opening it: pictures, video, sound, PDF, text and code on a pane over the page, and the next one a press away.',
+    verb: 'Glance',
+    signature: 'The space bar on a file, and there it is.',
+    hero: 'glass-quick-look-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'A list or a grid of files of many kinds.',
+          'Files somebody has just chosen, before they are sent.',
+          'Going through what came with a message.',
+        ],
+        avoid: [
+          'Pictures alone: use Lightbox, which zooms.',
+          'A document that is read or changed for long: give it a page.',
+          'A single video or sound on a page: use Video Player or Audio Player.',
+        ],
+      },
+      { type: 'install', item: 'quick-look' },
+      {
+        type: 'note',
+        text: 'It stands on Dialog, whose behaviour (the top layer, the inert page, the focus, Escape and the ARIA) is UI SDK\'s, so it needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassQuickLook, GlassQuickLookItem } from '@/components/liquid-glass/glass-quick-look'
+
+const files = [
+  { src: '/files/harbour.jpg', name: 'Harbour.jpg', size: 2_480_000, thumbnail: '/files/harbour-128.jpg' },
+  { src: '/files/contract.pdf', name: 'Contract.pdf', size: 312_000 },
+  { src: '/files/costs.csv', name: 'Costs.csv', size: 1_240 },
+]
+
+<GlassQuickLook files={files}>
+  {files.map((file, i) => (
+    <GlassQuickLookItem key={file.name} index={i} />
+  ))}
+</GlassQuickLook>`,
+      },
+      {
+        type: 'p',
+        text: 'A file is `{ name, size, src }`, or a `File` from an input as it is. What is shown goes by the ending of its name. Pictures, video, sound, PDF, plain text, CSV, Markdown and code have a view; for the rest it says so and offers the download. Nothing is fetched before it is looked at, of a text only the first 100 kB are read, and a page of HTML is shown as its text and never run.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-quick-look-list', title: 'In a list, with a view of your own' },
+      {
+        type: 'p',
+        text: 'In a GlassItem with `asChild` the item is the row. `content` on a file stands in for its view, and `actions` is given the file that is looked at. A file that is taken out of `files` meanwhile leaves its place to the next one, and with the last one it closes.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'files', type: '(File | GlassQuickLookFile)[]', description: 'The files, in the order they are looked through.' },
+          { name: 'index / defaultIndex / onIndexChange', type: 'number / number / (index: number) => void', description: 'Which one is shown, from 0: yours to keep, where it begins, and what runs as another is gone to.' },
+          { name: 'onOpenChange / defaultOpen / open', type: '(open: boolean, details) => void / boolean / boolean', description: 'As on Dialog.' },
+          { name: 'controller', type: 'DialogController', description: 'From `createDialogController()`, in the same file: opens it from anywhere.' },
+          { name: 'actions', type: 'ReactNode | (file, index) => ReactNode', description: 'Beside the arrows: GlassSoftButtons of size `lg`, `bare`.' },
+          { name: 'labels', type: 'Partial<GlassQuickLookLabels>', description: 'Its words: `close`, `previous`, `next`, `count`, `loading`, `unknown`, `error`, `download`, `cut`.' },
+          { name: 'locale', type: 'string', default: 'the page\'s', description: 'The language the sizes and the times are written in.' },
+          { name: 'dim / tint / blur', type: 'number / number / number', default: '0.3 / 0.85 / 10.25', description: 'The page behind it and the pane\'s glass, as on Dialog.' },
+          { name: 'className', type: 'string', default: '52rem by 44rem', description: 'On the pane: its width and its height. It is never larger than the window.' },
+          { name: 'GlassQuickLookFile name', type: 'string', description: 'With its ending: what it is goes by that.' },
+          { name: 'GlassQuickLookFile src', type: 'string | Blob', description: 'Where it is: an address, or the File itself. Leave it out only while it is still to come: it waits for it. Where there will be none, give `src: \'\'`, or a `content` of yours.' },
+          { name: 'GlassQuickLookFile size / type', type: 'number / string', description: 'Its bytes, and its type where the name has no ending.' },
+          { name: 'GlassQuickLookFile thumbnail', type: 'string', description: 'A small picture of it for the page, and the still of a video.' },
+          { name: 'GlassQuickLookFile description', type: 'ReactNode', default: 'its kind and its size', description: 'The line under its name.' },
+          { name: 'GlassQuickLookFile content', type: 'ReactNode', description: 'A view of your own, in place of the one it would have.' },
+          { name: 'GlassQuickLookItem index', type: 'number', description: 'Which of the files it is, from 0.' },
+          { name: 'GlassQuickLookItem children / asChild', type: 'ReactNode / boolean', description: 'What stands there in place of its mark and its name, or a button of your own that opens it.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'A `dialog` named by the file: the page behind is inert, and the focus goes to the file that was looked at last.',
+          'The space bar or Enter opens a file; the space bar and Escape close it. The left and right arrows go through the files, turned round where the page runs from right to left; in a field, a player or a long line of code they do what they do there.',
+          'Which file is gone to is said aloud, with its place among them.',
+          'A PDF is the browser\'s own viewer in a frame: once the focus is in it the keys are the viewer\'s, and Tab leads out again. Where a browser has none, the download is offered.',
+          'With reduced motion it fades. Without WebGL2 it is a plain frosted pane.',
+        ],
+      },
+    ],
+  },
+  {
     slug: 'lock-screen',
     group: 'components',
     title: 'Lock Screen',
@@ -18645,6 +18744,7 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'new', page: 'lock-screen', text: 'Lock Screen: a page put away behind the time, slid open again, with a code if you ask for one.' },
       { kind: 'new', page: 'playlist', text: 'Playlist: songs one after another, with the player of the one that is on, shuffle and repeat.' },
       { kind: 'new', page: 'product-card', text: 'Product Card: a thing that is for sale. Its button puts it in the cart and says so, and a new price rolls in.' },
+      { kind: 'new', page: 'quick-look', text: 'Quick Look: a look at a file without opening it, whatever kind it is, and the next one a press away.' },
     ],
   },
   {
