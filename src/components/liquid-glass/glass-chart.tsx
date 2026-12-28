@@ -907,7 +907,7 @@ export function useNames<Row extends object>(data: Row[], x: GlassChartProps<Row
 }
 
 /** Without decimals, whatever was asked for. */
-const WHOLE: Intl.NumberFormatOptions = { minimumFractionDigits: 0, maximumFractionDigits: 0, minimumSignificantDigits: undefined, maximumSignificantDigits: undefined }
+export const WHOLE: Intl.NumberFormatOptions = { minimumFractionDigits: 0, maximumFractionDigits: 0, minimumSignificantDigits: undefined, maximumSignificantDigits: undefined }
 
 /** Where everything is, in px. (The axis the rows stand along is `x`, the values' is `y`: a `horizontal` chart lies on its side.) */
 export function layOut({ keys, values, names, places, turns }: Rows, { mark, bands = mark === 'bar', stacked, horizontal, height, min, max }: Shape, { width, rtl, font }: Place, { say, options }: ReturnType<typeof useNumbers>, locale: string) {
