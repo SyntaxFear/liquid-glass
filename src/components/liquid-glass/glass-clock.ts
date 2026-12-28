@@ -82,6 +82,8 @@ export const formatter = (locale: string, options: Intl.DateTimeFormatOptions) =
     return null
   }
 }
+/** A time in its parts. (Some languages set a narrow space round the half of the day, a server's another than the browser's, and a screen reader may read it as nothing: here it is a plain one.) */
+export const partsOf = (face: Intl.DateTimeFormat, at: number) => face.formatToParts(at).map((part) => ({ ...part, value: part.value.replace(/\s/g, ' ') }))
 const walls = new Map<string, Intl.DateTimeFormat | null>()
 /** What the clock on the wall shows there, in ms, as if it were UTC: two of these can be taken from each other. `null` for a zone that is none. */
 export const wallOf = (timeZone: string, at: number) => {
@@ -123,7 +125,6 @@ export function useClock({ at, timeZone: ownZone, seconds, hour12, locale, root 
   if (moment === null || !timeZone) return null
   const wall = Number.isNaN(moment) || !face ? null : wallOf(timeZone, moment)
   if (wall === null || !face) return undefined
-  const parts = face.formatToParts(moment)
-  // (Some languages set a narrow space before the half of the day, which a screen reader may read as nothing.)
-  return { at: moment, wall, parts, text: parts.map((part) => part.value).join('').replace(/\s/g, ' ') }
+  const parts = partsOf(face, moment)
+  return { at: moment, wall, parts, text: parts.map((part) => part.value).join('') }
 }
