@@ -24,7 +24,7 @@
 // Under reduced motion it fades. Without WebGL2 its glass is plain and frosted. COPY VERBATIM. MIT, see LICENSE.
 
 import { Dialog, DialogContent, DialogTitle } from '@ui-sdk/react/dialog'
-import { useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { useImperativeHandle, useLayoutEffect, useRef, useState, useSyncExternalStore, type ComponentProps, type ReactNode } from 'react'
 
 import { usePageLocale } from './glass-dates'
 import { GlassOtpInput } from './glass-otp-input'
@@ -50,7 +50,7 @@ export type GlassLockScreenLabels = {
 
 const LABELS: GlassLockScreenLabels = { locked: 'Locked', slide: 'Slide to open', code: 'Enter your code', checking: 'Checking', wrong: 'Not right. Try again.', cancel: 'Cancel' }
 
-export type GlassLockScreenProps = {
+export type GlassLockScreenProps = Omit<ComponentProps<'div'>, 'children'> & {
   /** Whether it is locked: yours to keep, with `onLockedChange`. */
   locked?: boolean
   /** Whether it is locked at first. Default true. */
@@ -63,7 +63,7 @@ export type GlassLockScreenProps = {
   codeLength?: number
   /** Behind it: the address of a picture, or an element that fills it. Default: the page itself, out of focus. */
   wallpaper?: ReactNode
-  /** How dark the wallpaper goes, 0–1. White words stand on it: a bright one needs all of the default, 0.45. */
+  /** How dark the wallpaper goes, 0–1. White words stand on it: one that is nearly white needs 0.6. Default 0.5. */
   dim?: number
   /** In the positioned box around it, and not over the whole window. What else is in that box cannot be reached meanwhile. Default false. */
   inline?: boolean
@@ -75,7 +75,7 @@ export type GlassLockScreenProps = {
   hour12?: boolean
   /** The language of the date. Default: the page's. */
   locale?: string
-  /** A round button before the slide: a GlassButton, `iconOnly`, size `lg`. */
+  /** A round button before the slide: a GlassButton of size `lg` with `w-12 px-0!`. */
   start?: ReactNode
   /** And one after it. */
   end?: ReactNode
@@ -83,7 +83,6 @@ export type GlassLockScreenProps = {
   labels?: Partial<GlassLockScreenLabels>
   /** Over the slide: what has come in meanwhile. Where there is much of it, it scrolls. */
   children?: ReactNode
-  className?: string
 }
 
 const MINUTE = 60_000
@@ -113,7 +112,7 @@ const useMinute = () => useSyncExternalStore<number | null>(onMinute, minuteNow,
 function Clock({ time, timeZone, hour12, locale: own }: Pick<GlassLockScreenProps, 'time' | 'timeZone' | 'hour12' | 'locale'>) {
   const locale = usePageLocale(own)
   const minute = useMinute()
-  const now = time ?? (minute === null ? null : new Date(minute * MINUTE))
+  const now = time && !Number.isNaN(+time) ? time : minute === null ? null : new Date(minute * MINUTE)
   const parts = now && new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit', timeZone, hour12 }).formatToParts(now)
   const half = parts?.find(({ type }) => type === 'dayPeriod')?.value
   return (
@@ -151,7 +150,7 @@ function Ask({ check, length, words, open, back }: AskProps) {
   }
   return (
     <div
-      className="flex min-h-0 flex-1 flex-col items-center justify-center gap-5 opacity-100 transition-opacity duration-200 starting:opacity-0"
+      className="flex min-h-0 w-full flex-1 flex-col items-center gap-5 pt-[8cqh] opacity-100 transition-opacity duration-200 starting:opacity-0"
       onKeyDown={(event) => {
         if (event.key === 'Escape') back()
         // (It is no field of a form around it.)
@@ -194,19 +193,31 @@ const Lock = () => (
 /** While it lies in a box of yours, what else is there is out of reach, as the page is under a Dialog. */
 function useCovers(cover: HTMLElement | null) {
   useLayoutEffect(() => {
-    if (!cover) return
-    const others = [...(cover.parentElement?.children ?? [])].filter((one): one is HTMLElement => one instanceof HTMLElement && one !== cover && !one.inert && !/^(STYLE|SCRIPT|LINK)$/.test(one.tagName))
-    for (const one of others) one.inert = true
+    const box = cover?.parentElement
+    if (!box) return
+    const held = new Set<HTMLElement>()
+    const hold = () => {
+      for (const one of box.children) {
+        if (!(one instanceof HTMLElement) || one === cover || one.inert || /^(STYLE|SCRIPT|LINK)$/.test(one.tagName)) continue
+        one.inert = true
+        held.add(one)
+      }
+    }
+    hold()
+    // (What comes into the box later, too.)
+    const watch = new MutationObserver(hold)
+    watch.observe(box, { childList: true })
     return () => {
-      for (const one of others) one.inert = false
+      watch.disconnect()
+      for (const one of held) one.inert = false
     }
   }, [cover])
 }
 
-type InsideProps = Omit<GlassLockScreenProps, 'locked' | 'defaultLocked' | 'onLockedChange' | 'inline' | 'className'> & { open: () => void }
+type InsideProps = Pick<GlassLockScreenProps, 'check' | 'codeLength' | 'wallpaper' | 'dim' | 'time' | 'timeZone' | 'hour12' | 'locale' | 'start' | 'end' | 'labels' | 'children'> & { open: () => void }
 
 /** What lies on it: new each time it is locked. */
-function Inside({ open, check, codeLength = 4, wallpaper, dim = 0.45, time, timeZone, hour12, locale, start, end, labels, children }: InsideProps) {
+function Inside({ open, check, codeLength = 4, wallpaper, dim = 0.5, time, timeZone, hour12, locale, start, end, labels, children }: InsideProps) {
   const words = { ...LABELS, ...labels }
   const [asks, setAsks] = useState(false)
   const foot = useRef<HTMLDivElement>(null)
@@ -223,9 +234,9 @@ function Inside({ open, check, codeLength = 4, wallpaper, dim = 0.45, time, time
           <span className="bg-black" style={{ opacity: Math.min(1, Math.max(0, dim)) }} />
         </div>
       )}
-      <div className="flex size-full flex-col items-center px-5 pt-[max(9cqh,env(safe-area-inset-top))] pb-[max(1.5rem,var(--keyboard-inset,0px),env(safe-area-inset-bottom))]">
+      <div className="flex size-full flex-col items-center px-5 pt-[max(9cqh,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))]">
         <DialogTitle className="sr-only">{words.locked}</DialogTitle>
-        <div className={`flex flex-col items-center ${asks ? '[@container(max-height:36rem)]:hidden' : ''}`}>
+        <div className={`flex flex-col items-center ${asks ? '[@container_(max-height:36rem)]:hidden' : ''}`}>
           <Lock />
           <Clock {...{ time, timeZone, hour12, locale }} />
         </div>
@@ -249,12 +260,13 @@ function Inside({ open, check, codeLength = 4, wallpaper, dim = 0.45, time, time
               </div>
               <GlassScrollBar />
             </div>
-            <div ref={foot} className="flex w-full max-w-sm shrink-0 items-center gap-3">
-              {start}
-              <GlassSlideToConfirm size="lg" fill={false} onConfirm={() => (check ? setAsks(true) : open())} resetAfter={AGAIN} className={`min-w-0 flex-1 ${READ}`}>
+            {/* (In a narrow one the buttons stand over the slide, as on a phone: it needs its way, and its words.) */}
+            <div ref={foot} className="flex w-full max-w-sm shrink-0 flex-wrap items-center justify-between gap-3 @min-[28rem]:flex-nowrap">
+              {start && <div className="-order-2">{start}</div>}
+              <GlassSlideToConfirm size="lg" fill={false} onConfirm={() => (check ? setAsks(true) : open())} resetAfter={AGAIN} className={`min-w-0 basis-full @min-[28rem]:basis-0 @min-[28rem]:grow ${READ} ${wallpaper ? BED : ''}`}>
                 {words.slide}
               </GlassSlideToConfirm>
-              {end}
+              {end && <div className="-order-1 ms-auto @min-[28rem]:order-1">{end}</div>}
             </div>
           </>
         )}
@@ -265,17 +277,24 @@ function Inside({ open, check, codeLength = 4, wallpaper, dim = 0.45, time, time
 
 /** The dim word under the slide's band of light, still read on a picture. */
 const READ = '[&_[data-glass-slide=label]>span>span:first-child]:text-white/70!'
+/** Its track on a picture, which may be bright. */
+const BED = '[&_[data-glass-slide=bed]]:bg-neutral-700/60!'
 /** One that you keep locked opens its slide again after this (ms). */
 const AGAIN = 900
 
-export function GlassLockScreen({ locked: given, defaultLocked = true, onLockedChange, inline = false, className = '', ...inside }: GlassLockScreenProps) {
+export function GlassLockScreen({ locked: given, defaultLocked = true, onLockedChange, inline = false, className = '', ref, check, codeLength, wallpaper, dim, time, timeZone, hour12, locale, start, end, labels, children, ...rest }: GlassLockScreenProps) {
   const [locked, setLocked] = useValue(given, defaultLocked, onLockedChange)
   const body = usePageBody()
   const [cover, setCover] = useState<HTMLElement | null>(null)
-  useCovers(inline ? cover : null)
+  useCovers(inline && locked ? cover : null)
+  // (Locked again while it still fades, it begins anew.)
+  const [round, setRound] = useState({ locked, n: 0 })
+  if (round.locked !== locked) setRound({ locked, n: round.n + (locked ? 1 : 0) })
+  useImperativeHandle(ref, () => cover as HTMLDivElement, [cover])
   return (
     <Dialog open={locked} dismissible={false} modal={!inline}>
       <DialogContent
+        {...rest}
         ref={setCover}
         inline={inline}
         container={inline ? undefined : body}
@@ -283,9 +302,11 @@ export function GlassLockScreen({ locked: given, defaultLocked = true, onLockedC
         data-glass-lock=""
         // (Dark whatever the page is: white words and light glass lie on a picture.)
         data-theme="dark"
-        className={`${inline ? 'absolute z-50' : 'fixed'} inset-0 isolate m-0 size-auto max-h-none max-w-none overflow-clip rounded-[inherit] border-0 p-0 text-white outline-none [container-type:size] ${inside.wallpaper ? 'bg-neutral-900' : 'bg-neutral-950/75 backdrop-blur-2xl'} [transition:opacity_.25s_ease-out,scale_.25s_cubic-bezier(0.23,1,0.32,1)] data-[ending-style]:scale-[1.04] data-[ending-style]:opacity-0 data-[starting-style]:opacity-0 motion-reduce:scale-100! ${className}`}
+        className={`${inline ? 'absolute z-50' : 'fixed'} inset-0 isolate m-0 size-auto max-h-none max-w-none overflow-clip rounded-[inherit] border-0 p-0 text-white outline-none [container-type:size] ${wallpaper ? 'bg-neutral-900' : 'bg-neutral-950/75 backdrop-blur-2xl'} [transition:opacity_.25s_ease-out,scale_.25s_cubic-bezier(0.23,1,0.32,1)] data-[ending-style]:scale-[1.04] data-[ending-style]:opacity-0 data-[starting-style]:opacity-0 motion-reduce:scale-100! ${className}`}
       >
-        <Inside {...inside} open={() => setLocked(false)} />
+        <Inside key={round.n} {...{ check, codeLength, wallpaper, dim, time, timeZone, hour12, locale, start, end, labels }} open={() => setLocked(false)}>
+          {children}
+        </Inside>
       </DialogContent>
     </Dialog>
   )
