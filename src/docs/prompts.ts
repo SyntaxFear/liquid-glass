@@ -214,6 +214,8 @@ const TASKS: Record<string, string> = {
   'code-block': 'Show the code in my docs with colours, line numbers and a copy button, and install commands in tabs for npm and pnpm.',
   'json-viewer': 'Show the raw answer of our server on the order page so that support can open it, search it and copy a part.',
   'qr-code': 'Show a QR code for the invite link, with my logo in its middle, that can be saved for print.',
+  map: 'Show our shops on a map beside a list of them, with one choice between the two, and tiles from our own server.',
+  'pdf-viewer': 'Show the contract as a PDF beside the form, with a download in its bar.',
   marquee: 'Let the logos of my customers pass by under the hero of my landing page.',
   accordion: 'Add the frequently asked questions to my pricing page, opened one at a time.',
   collapsible: 'Hide the advanced settings of my form behind one row that opens.',
