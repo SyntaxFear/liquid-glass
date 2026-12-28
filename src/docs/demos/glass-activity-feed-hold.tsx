@@ -1,13 +1,13 @@
 import { useState } from 'react'
 
-import { GlassActivityFeed, type GlassActivity } from '@/components/liquid-glass/glass-activity-feed'
+import { GlassActivityFeed, type GlassActivityEntry } from '@/components/liquid-glass/glass-activity-feed'
 import { GlassButton } from '@/components/liquid-glass/glass-button'
 import { GlassCard } from '@/components/liquid-glass/glass-card'
 
 const MINUTE = 6e4
 const WHO = ['Ana Beridze', 'Kwame Mensah', 'Yuki Ono', 'Priya Raman', 'Jonas Weber', 'Amara Osei']
 const WHAT = ['opened the north gate', 'checked the pumps', 'fed the otters', 'counted the boats', 'locked the shed']
-const make = (i: number, time: number): GlassActivity => ({ id: `${i}`, people: [{ name: WHO[i % WHO.length] }], action: WHAT[i % WHAT.length], time })
+const make = (i: number, time: number): GlassActivityEntry => ({ id: `${i}`, people: [{ name: WHO[i % WHO.length] }], action: WHAT[i % WHAT.length], time })
 
 const now = Date.now()
 const BEGIN = Array.from({ length: 6 }, (_, i) => make(5 - i, now - (i + 1) * 40 * MINUTE))

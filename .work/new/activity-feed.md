@@ -98,7 +98,7 @@ Left open and decided: what belongs together is the app's to say (`group`), and 
       {
         type: 'props',
         rows: [
-          { name: 'items', type: 'GlassActivity[]', description: 'The entries, newest first. Of each: `id`, `people` (`name`, `src`, `href`) and `action`; `time`, `icon` and its `tone`, `body` (more, under the sentence), `unread` (a blue dot), `group`.' },
+          { name: 'items', type: 'GlassActivityEntry[]', description: 'The entries, newest first. Of each: `id`, `people` (`name`, `src`, `href`) and `action`; `time`, `icon` and its `tone`, `body` (more, under the sentence), `unread` (a blue dot), `group`.' },
           { name: 'hold', type: 'boolean', default: 'false', description: 'What arrives on top waits behind a button that counts it.' },
           { name: 'groupByDay', type: 'boolean', default: 'true', description: 'The entries stand under their days, and say the hour.' },
           { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: 'Text of 13, 15 or 17 px beside pictures of 24, 32 or 40.' },
@@ -148,7 +148,7 @@ activity log|audit log|news feed|recent activity|event feed|changelog feed
 ## agents
 - `glass-activity-feed.tsx` (recap): entries in the colours of the text around them. `tell` joins neighbours of one `group`; the key is the oldest of them, so that one more on top leaves it unfolded. `known` is what has been shown: with `hold`, what stands before the first known entry waits; it has no height, so nothing moves. Days and hours are `glass-ago.tsx`'s.
 ## index
-export { GlassActivityFeed, type GlassActivity, type GlassActivityFeedProps, type GlassActivityFeedSize, type GlassActivityLabels, type GlassActivityPerson } from './glass-activity-feed'
+export { GlassActivityFeed, type GlassActivityEntry, type GlassActivityFeedProps, type GlassActivityFeedSize, type GlassActivityLabels, type GlassActivityPerson } from './glass-activity-feed'
 ## shared
 - `glass-ago.tsx` (this branch's, see Comment Thread) has one more prop, `hour`: the hour alone, under a heading that says the day.
 ## edges
