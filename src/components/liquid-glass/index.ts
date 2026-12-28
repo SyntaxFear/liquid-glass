@@ -36,6 +36,16 @@ export { GlassLens, type GlassLensProps } from './glass-lens'
 export { GlassPopupAnchor, GlassPopupSurface, GlassPopupText, useGlassPopup, type GlassPopup, type GlassPopupFrom, type GlassPopupOpening } from './glass-popup'
 // The page's tempo: `default` (each motion at the time it was made with) or `quick` (Emil Kowalski's timings); a component's `tempo` prop overrides it.
 export { setGlassTempo, glassTempo, QUICK, type GlassTempo } from './engine'
+export { GlassDock, GlassDockItem, GlassDockSeparator, type GlassDockItemProps, type GlassDockProps, type GlassDockSize } from './glass-dock'
+export { GlassDynamicIsland, type GlassActivity, type GlassDynamicIslandProps, type GlassDynamicIslandSize } from './glass-dynamic-island'
+export { GlassControlButton, GlassControlCenter, GlassControlGroup, GlassControlSlider, GlassControlTile, GlassControlToggle, type GlassControlButtonProps, type GlassControlCenterProps, type GlassControlGroupProps, type GlassControlSliderProps, type GlassControlSpan, type GlassControlTileProps, type GlassControlToggleProps } from './glass-control-center'
+export { GlassNotificationBell, GlassNotificationCenter, useToastNotifications, type GlassNotification, type GlassNotificationBellProps, type GlassNotificationCenterProps, type GlassNotificationLabels, type GlassToastNotificationsOptions } from './glass-notification-center'
+export { GlassWheel, GlassWheelPicker, type GlassWheelOption, type GlassWheelPickerProps, type GlassWheelProps, type GlassWheelValue } from './glass-wheel-picker'
+export { GlassUserMenu, GlassUserMenuAccounts, type GlassUser, type GlassUserMenuAccount, type GlassUserMenuAccountsProps, type GlassUserMenuProps } from './glass-user-menu'
+export { GlassGauge, type GlassGaugeProps, type GlassGaugeSize, type GlassGaugeTone, type GlassGaugeZone } from './glass-gauge'
+export { GlassHeatmap, GlassHeatmapDays, type GlassHeatmapCell, type GlassHeatmapDay, type GlassHeatmapDaysProps, type GlassHeatmapProps } from './glass-heatmap'
+export { GlassCardInput, type GlassCardBrand, type GlassCardDetails, type GlassCardInputProps, type GlassCardLabels, type GlassCardValue } from './glass-card-input'
+export { GlassCardStack, type GlassCardStackProps } from './glass-card-stack'
 // GlassCounter is a number whose digits roll to their new value on drums (the value beside a RangeSlider's label); not glass.
 export { GlassCounter, REEL, type GlassCounterProps } from './glass-counter'
 // Which glass everything is made of: the kit's own `liquid`, the milky `frosted` or `hybrid`, per component or for all inside a provider.
