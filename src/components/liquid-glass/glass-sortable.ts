@@ -192,7 +192,7 @@ const lower = (el: HTMLElement) => {
 }
 
 /** What an element stands in that lies over the page: a menu or a dialog that was opened, or a face that is lifted. */
-const layerOf = (el: Element) => el.closest('[popover],dialog')
+export const layerOf = (el: Element) => el.closest('[popover],dialog')
 
 /** What scrolls around a list: itself, the boxes it is in, the page. */
 const scrollersOf = (el: HTMLElement) => {
