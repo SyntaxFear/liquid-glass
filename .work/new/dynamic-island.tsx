@@ -1,0 +1,62 @@
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Clock01Icon, MusicNote03Icon } from '@hugeicons/core-free-icons'
+import { useCallback, useState } from 'react'
+
+import { GlassDynamicIsland, type GlassActivity } from '@/components/liquid-glass/glass-dynamic-island'
+
+const clock = <HugeiconsIcon icon={Clock01Icon} />
+const music = <HugeiconsIcon icon={MusicNote03Icon} />
+const timer: GlassActivity = { id: 'timer', label: 'Pasta timer', leading: clock, trailing: '4:32', content: <div><p>Pasta is ready soon</p><button type="button">Stop it</button></div> }
+const song: GlassActivity = { id: 'song', label: 'Now playing', leading: music, content: <div><p>Side B</p><button type="button">Pause</button></div> }
+const more = (id: string, trailing = id): GlassActivity => ({ id, label: `About ${id}`, leading: clock, trailing, content: <p>All about {id}</p> })
+const w = globalThis as unknown as { put: (all: GlassActivity[]) => void; ask: (id: string | null) => void; said: (string | null)[]; make: typeof more; timer: GlassActivity; song: GlassActivity }
+const say = (id: string | null) => (w.said = [...(w.said ?? []), id])
+
+export const Basic = () => <GlassDynamicIsland activities={[timer, song]} />
+export const Many = () => <GlassDynamicIsland activities={Array.from({ length: 200 }, (_, i) => more(`n${i}`))} />
+export const Long = () => (
+  <GlassDynamicIsland
+    size="lg"
+    activities={[
+      { ...more('long', 'Donaudampfschifffahrtsgesellschaftskapitän and very many words after it'), content: <p>Donaudampfschifffahrtsgesellschaftskapitänsmützenabzeichenverleihungsurkunde</p> },
+      { ...more('ar', 'مؤقت المعكرونة'), minimal: '9' },
+    ]}
+  />
+)
+export const None = () => <GlassDynamicIsland activities={[]} />
+export function Changing() {
+  const [all, setAll] = useState<GlassActivity[]>([timer])
+  Object.assign(w, { put: setAll, make: more, timer, song })
+  return (
+    <div>
+      <GlassDynamicIsland activities={all} onExpandedChange={say} />
+      <input aria-label="Elsewhere" />
+    </div>
+  )
+}
+export function Asked() {
+  const [open, setOpen] = useState<string | null>(null)
+  const [all, setAll] = useState([timer, song, more('third')])
+  Object.assign(w, { ask: setOpen, put: setAll, make: more, timer, song })
+  return (
+    <div>
+      <GlassDynamicIsland activities={all} expanded={open} onExpandedChange={(id) => (say(id), setTimeout(() => setOpen(id), 80))} />
+      <input aria-label="Elsewhere" />
+    </div>
+  )
+}
+export const Refusing = () => <GlassDynamicIsland activities={[timer]} expanded={null} onExpandedChange={say} />
+export const Opened = () => <GlassDynamicIsland activities={[timer]} defaultExpanded="timer" />
+export const Twice = () => <GlassDynamicIsland activities={[timer, timer, { ...song, id: '' }]} />
+export function Own() {
+  const [name, setName] = useState('')
+  const ref = useCallback((el: HTMLDivElement | null) => { if (el) setName(el.id) }, [])
+  return <GlassDynamicIsland ref={ref} id="mine" title={name} className="mt-8 w-60" style={{ color: 'red' }} contentClassName="w-64 p-6" aria-label="Current" activities={[timer]} />
+}
+export function InForm() {
+  return (
+    <form onSubmit={(event) => (event.preventDefault(), say('sent'))}>
+      <GlassDynamicIsland activities={[timer]} />
+    </form>
+  )
+}
