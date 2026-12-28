@@ -609,6 +609,8 @@ function createMap({ root, ground, layer, canvas, probe }: Parts, rules: () => R
   const fingers = new Map<number, Point>()
   let from: { world: Point; at: Point; apart: number; z: number } | null = null
   let start: Point = { x: 0, y: 0 }
+  /** It was on its way when this press came. */
+  let halted = false
   let dragged = false
   let before: { x: number; y: number; z: number } | null = null
   let trail: (Point & { t: number })[] = []
@@ -679,6 +681,7 @@ function createMap({ root, ground, layer, canvas, probe }: Parts, rules: () => R
       start = placeOf(event)
       before = { x, y, z }
       // (What is on its way stops under the hand, and that press picks nothing.)
+      halted = !!motion
       if (motion) dragged = event.pointerType !== 'mouse' && motion.kind === 'slide'
     }
     stop()
@@ -733,7 +736,11 @@ function createMap({ root, ground, layer, canvas, probe }: Parts, rules: () => R
     letGo()
     // It had been stopped on its way by this press.
     if (Math.abs(inZoom(z) - z) > 1e-4 || Math.abs(inWorld(y) - y) * scale() > 0.5) settle()
-    else rest()
+    else {
+      // (Whoever sent it on its way has to hear that it never came there.)
+      if (halted) does().change(now(), (mine = true))
+      rest()
+    }
     if (event.type !== 'pointerup' || (event.target as Element).closest('button')) return void (tap.t = -Infinity)
     const at = placeOf(event)
     if (event.timeStamp - tap.t < DOUBLE.ms && Math.hypot(at.x - tap.x, at.y - tap.y) < DOUBLE.px) {
@@ -812,6 +819,7 @@ function createMap({ root, ground, layer, canvas, probe }: Parts, rules: () => R
   for (let el: HTMLElement | null = root; el; el = el.parentElement) theme.observe(el, { attributeFilter: ['class', 'data-theme'] })
   const system = matchMedia('(prefers-color-scheme: dark)')
   let first: (() => GlassMapView) | null = null
+  let sized: (() => void) | null = null
   const box = new ResizeObserver(() => {
     own()
     const next = { w: ground.clientWidth, h: ground.clientHeight }
@@ -820,7 +828,9 @@ function createMap({ root, ground, layer, canvas, probe }: Parts, rules: () => R
     if (first) {
       const to = first()
       first = null
-      return flyTo(to, false, true)
+      flyTo(to, false, true)
+      sized?.()
+      return void (sized = null)
     }
     if (motion) land()
     z = inZoom(z)
@@ -846,6 +856,8 @@ function createMap({ root, ground, layer, canvas, probe }: Parts, rules: () => R
     now,
     /** Where it looks first, once it has a size. */
     begin: (view: () => GlassMapView) => void (size.w ? flyTo(view(), false, true) : (first = view)),
+    /** Does this once the map has a size, and looks where it looks first. */
+    once: (does: (() => void) | null) => void (sized = does),
     flyTo,
     viewOf,
     zoomBy: (by: 1 | -1) => zoomTo(Math.round(aim()) + by, middle(), PACE.back),
@@ -1106,8 +1118,8 @@ export function GlassMap({
     // (A view of the parent's own is kept.)
     if (at && value) return
     if (live.current?.ready()) return show()
-    const frame = requestAnimationFrame(show)
-    return () => cancelAnimationFrame(frame)
+    live.current?.once(show)
+    return () => live.current?.once(null)
   }, [chosen?.id])
   const close = () => {
     const from = opener.current
@@ -1217,6 +1229,7 @@ export function GlassMap({
           ref={stage}
           {...(fixed ? { role: 'img' } : { role: 'application', tabIndex: 0, 'aria-roledescription': 'map' })}
           aria-label={[label, ...shapes.flatMap((shape) => shape.label || [])].join(', ')}
+          onClick={fixed ? () => latest.current.does.press() : undefined}
           className={`absolute inset-0 rounded-[inherit] ${FOCUS_INSIDE}`}
         />
         <div ref={pinRow} dir="ltr" className="absolute top-0 left-0">
@@ -1247,9 +1260,10 @@ export function GlassMap({
             className={`col-start-1 row-start-1 flex max-h-full w-full max-w-80 self-end overflow-hidden rounded-3xl transition-opacity duration-150 starting:opacity-0 ${open ? '' : 'opacity-0'}`}
           >
             <div ref={card} className={`min-h-0 w-full min-w-0 overflow-y-auto overscroll-contain p-4 ${NO_BARS}`}>
-              <p dir="auto" className="me-8 text-[17px] leading-6 font-semibold wrap-break-word">
-                {shown.pin ? shown.pin.place.label : words.cluster(count(shown.list.length))}
-              </p>
+              {/* (The room for the cross is on the page's side, whichever way the name runs.) */}
+              <div className="me-8 text-[17px] leading-6 font-semibold wrap-break-word">
+                <p dir="auto">{shown.pin ? shown.pin.place.label : words.cluster(count(shown.list.length))}</p>
+              </div>
               {shown.pin?.place.detail !== undefined && <div className={`mt-0.5 text-sm wrap-break-word ${QUIET}`}>{shown.pin.place.detail}</div>}
               {!shown.pin && (
                 <ul className="mt-2 flex flex-wrap gap-1.5">

@@ -74,7 +74,7 @@ const places = [
       },
       {
         type: 'p',
-        text: 'The ground is laid out of square pictures, the tiles, as nearly every map server has them. `tiles` is their address, with `{z}`, `{x}` and `{y}` where the numbers go, or a function that gives the address of each. There is no server by default: until you name one, nothing is asked for. Read the terms of the one you choose. Most want a key and all want to be named, which is what `attribution` is for.',
+        text: 'The ground is laid out of square pictures, the tiles, as nearly every map server has them. `tiles` is their address, with `{z}`, `{x}` and `{y}` where the numbers go, or a function that gives the address of each. There is no server by default: until you name one, nothing is asked for. Read the terms of the one you choose. Most want a key and all want to be named, which is what `attribution` is for. For the glass to show the map that server must send CORS headers, as most do: without them the map is there, and the glass over it is plain.',
       },
       {
         type: 'p',
@@ -180,4 +180,5 @@ None.
 ## results
 CHECK PASS, CONSISTENT, HOOKS PASS, tsc clean but for dialog-lab. scenes: ALL PASS. edges: ALL PASS. shoot: ALL PASS for the three demos, pictures looked at.
 Fifteen breaks put in on purpose: thirteen make a line fail, two of them by lines that were added or made stricter for it (a parent that refuses, the chosen one of a crowd). The other two change nothing that can be seen here: the click after a drag, which Chromium already gives to the whole map and other browsers do not, and Escape on the card not going on to a listener of yours.
+First judging: 94 and 91. A nought typed on the card, a place chosen from the start under its card, a flight of the parent's that is stopped and not told, and four small ones: repaired, each with a line in `map.cjs` that failed before.
 Not tried, for it cannot be here: Safari, Firefox, a real phone, a real screen reader, a real tile server, smoothness on a real screen.
