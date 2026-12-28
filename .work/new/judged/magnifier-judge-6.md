@@ -1,4 +1,9 @@
-# Magnifier, judge-6: 94. Back for one repair.
+# Magnifier, judge-6, second time: 100. Passed. No A, no B.
+Commit 4944d500. The old A1 is repaired: the canvas grows with the lens, and the shadow is round and runs out by itself, seen on white in all three sizes and on sand in the smallest. The new scene, Shadows, measures it. B1: the scene waits until the lens stands still, and all of it passes here now. Diff read.
+Run: scenes, edges, shoot (both demos), check, consistent: all pass. Not tried here: how smooth the larger canvas is on a real graphics card.
+
+---
+# The first time: 94. Back for one repair.
 Commit 65d67706. Parts 20, surface 15 of 20 (A1), sizes 15, colours 15, hover, press and focus 10, motion 15, demos 4 of 5 (B1).
 
 Tried by hand, light and dark, left to right and right to left: a mouse, out and back to where it rests, the rounded corner (it is not the picture's), Enter, Shift and an arrow; a finger held, moved to the top and let go. The glass on five plain grounds beside Compare Slider's: the same tint and the same line of light. File and handoff read whole.
