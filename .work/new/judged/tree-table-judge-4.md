@@ -1,3 +1,17 @@
+# Tree Table, judge-4, second time: 100, nothing open. Passed (commit 379e0abc).
+
+20, 20, 15, 15, 10, 15, 5.
+
+- A1: three that fail in the same moment all shut, and what is told is [b c], [c], [].
+- B1, B2: the ring stands round the box; after a press on a box the arrow goes on to the next row, and the space is still the box's.
+- B3: said on the page.
+- All of the first time again: the keys, ticks, from box to box with Shift, a button in a cell, the row with the focus taken, a new one before it, two that load at once, 320 px both ways, a tap, a Dialog.
+- check, consistent, its scenes (ALL PASS), the first demo in light, dark, phone and no WebGL.
+
+Not run by me: edges, hooks, tsc (the builder says they pass). Not seen: Safari, Firefox, a real phone, a screen reader.
+
+---
+
 # Tree Table, judge-4, first time: 93, one A open (commit b9f636e7). Not passed yet.
 
 | | points |
