@@ -229,6 +229,7 @@ function Inside({ categories, children, policy, choice, answer, leave, again, wo
   const [chooses, setChooses] = useState(again)
   const [draft, setDraft] = useState<GlassCookieChoice>(choice ?? {})
   const first = useRef(true)
+  const since = useRef(-Infinity)
   useLayoutEffect(() => {
     if (!first.current && chooses) rows.current?.querySelector<HTMLElement>('input:not(:disabled),[role=switch]:not(:disabled)')?.focus()
     first.current = false
@@ -239,6 +240,13 @@ function Inside({ categories, children, policy, choice, answer, leave, again, wo
       <div
         ref={(el) => {
           card.current = el?.parentElement ?? null
+        }}
+        // (As it opens, everything moves under the pointer: the second half of a double click on Choose is no answer.)
+        onClickCapture={(event) => {
+          if (event.detail && performance.now() - since.current < 400) {
+            event.preventDefault()
+            event.stopPropagation()
+          }
         }}
         className={`h-full overflow-x-hidden overflow-y-auto overscroll-contain rounded-[inherit] ${NO_BARS}`}
       >
@@ -277,8 +285,7 @@ function Inside({ categories, children, policy, choice, answer, leave, again, wo
                 <GlassSoftButton size="lg" className="basis-[calc(50%-.25rem)]" onClick={() => answer(() => true)}>
                   {words.accept}
                 </GlassSoftButton>
-                {/* (The second half of a double click on Choose is no answer.) */}
-                <GlassSoftButton size="lg" variant={chooses ? 'quiet' : 'bare'} className="basis-full" onClick={(event) => (!chooses ? setChooses(true) : event.detail < 2 && answer(({ id }) => !!draft[id]))}>
+                <GlassSoftButton size="lg" variant={chooses ? 'quiet' : 'bare'} className="basis-full" onClick={() => (chooses ? answer(({ id }) => !!draft[id]) : ((since.current = performance.now()), setChooses(true)))}>
                   {chooses ? words.save : words.choose}
                 </GlassSoftButton>
               </>
