@@ -794,7 +794,7 @@ export const Value = ({ name, sample, value, text, least }: { name?: string; sam
         {sample}
         <span dir="auto" className="min-w-0 truncate opacity-70">{name}</span>
         {/* (Where the pane has no room to spare, this goes before a letter of the name does.) */}
-        <span className="w-5 min-w-1 grow shrink-[999]" />
+        <span className="w-5 min-w-1 grow shrink-[99999]" />
       </>
     )}
     <span className={`font-semibold tabular-nums ${name ? 'text-end' : 'text-[15px]'}`} style={{ minWidth: least }}>
@@ -933,9 +933,14 @@ export function layOut({ keys, values, names, places, turns }: Rows, { mark, ban
       if (to < lo) lo = to
       if (to > hi) hi = to
     }
+  // (What has a band and is no bar is a price, or the like: it stands where it is, with room on both sides if it never moved.)
+  if (lo === hi && bands && !mark) {
+    const room = Math.abs(lo) * 0.02 || 1
+    lo -= room
+    hi += room
+  }
   // (A line stands on zero as well, unless all of it is so far up that zero would press it flat.)
   const flat = lo === hi || mark === 'area' || mark === 'bar'
-  // (What has a band and is no bar is a price, or the like: it stands where it is.)
   if (flat || (!bands && lo < hi / 2)) lo = Math.min(lo, 0)
   if (flat || (!bands && hi > lo / 2)) hi = Math.max(hi, 0)
   // (An end that is no number, 0 / 0, is none.)
@@ -944,7 +949,7 @@ export function layOut({ keys, values, names, places, turns }: Rows, { mark, ban
   if (!(hi > lo)) hi = lo + 1
   const counts = !options?.style && values.every((list) => list.every((v) => v !== v || Number.isInteger(v)))
   const { ticks, step } = niceTicks(lo, hi, clamp(Math.floor((horizontal ? width * 0.7 : height - ROOM.names) / 48), 1, 4), counts)
-  const short = options && new Intl.NumberFormat(locale, { ...options, ...tickFormat(ticks, step) })
+  const short = options && new Intl.NumberFormat(locale, { ...options, ...tickFormat(ticks, step, options.style) })
   // (Zero is 0, not 0E0.)
   const nought = options && new Intl.NumberFormat(locale, { ...options, ...WHOLE })
   const lines = ticks.map((value) => ({ value, text: (value === 0 ? nought : short)?.format(value) ?? say(value) }))
