@@ -75,7 +75,7 @@ Left open and decided: `goodWhen` is GlassStat's word and means the same. The pl
       { type: 'demo', id: 'glass-leaderboard-times', title: 'The shortest time is first' },
       {
         type: 'p',
-        text: '`goodWhen="down"` puts the lowest first. `format` writes the score: the options of Intl.NumberFormat, or a function of yours. `variant="bare"` has no pane, for a GlassCard.',
+        text: '`goodWhen="down"` puts the lowest first. `format` writes the score: the options of Intl.NumberFormat, or a function of yours. Under a step there is room for nine digits on a phone; for more, `format={{ notation: \'compact\' }}` writes 1.2B. `variant="bare"` has no pane, for a GlassCard.',
       },
       h('Languages'),
       {
@@ -146,7 +146,7 @@ export { GlassLeaderboard, type GlassLeaderboardEntry, type GlassLeaderboardLabe
 ## shared
 None. It gives GlassItem a `data-selected` of its own, which that passes on: beside a row with a ground the hairlines go.
 ## edges
-- Data: nobody, one, two, 120, no score, no number, 0 and below, the same score, scores of 13 digits, the longest names, ids with spaces, several who are `me`.
+- Data: nobody, one, two, 120, no score, no number, 0 and below, the same score, scores of 9 digits, the longest names, ids with spaces, several who are `me`.
 - `max`: none, fewer than three, you among the first, you after them, you gone.
 - Moving: a score that changes no place, from the list onto a step, passing, another passing halfway, a list that is wider; the focus along with it; reduced motion.
 - Pointer, finger, keyboard; right to left, 320 px, themes, no WebGL2, forced colours, StrictMode: by machine.
