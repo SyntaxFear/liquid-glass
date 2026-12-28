@@ -167,3 +167,46 @@ export function stand(wish: readonly number[], sizes: readonly number[], gap: nu
   // (Where they do not fit at all, they begin at `from`.)
   return blocks.flatMap(({ sum, count }) => Array<number>(count).fill(Math.max(from, Math.min(most, sum / count)))).map((at, i) => at + offsets[i])
 }
+
+/**
+ * The first place of each on an even grid, when every thing is `size` places long and what only goes by (from
+ * `count` on) is one. As near as can be to the middle of what it has lines to, whole numbers, none under 0.
+ */
+export function align(columns: readonly number[][], pairs: readonly Pair[], count: number, size: number): Map<number, number> {
+  const long = (one: number) => (one < count ? size : 1)
+  const column = new Map(columns.flatMap((list, c) => list.map((one) => [one, c] as const)))
+  // (A line over many columns is to be straight on its way, before anything else is.)
+  const steps = columns.map((): { a: number; b: number; weight: number }[] => [])
+  for (const [a, b] of pairs) steps[column.get(a)!].push({ a, b, weight: a >= count && b >= count ? 8 : 1 })
+  const at = new Map<number, number>()
+  const put = (list: readonly number[], wish: (one: number) => number) =>
+    stand(list.map((one) => wish(one) - long(one) / 2), list.map(long), 0, -Infinity, Infinity).forEach((top, i) => at.set(list[i], top))
+  const middle = (one: number) => at.get(one)! + long(one) / 2
+  for (const list of columns) {
+    let run = -list.reduce((sum, one) => sum + long(one), 0) / 2
+    for (const one of list) {
+      at.set(one, run)
+      run += long(one)
+    }
+  }
+  for (let round = 0; round < 12; round++) {
+    const down = round % 2 === 0
+    for (let k = 1; k < columns.length; k++) {
+      const c = down ? k : columns.length - 1 - k
+      const wishes = new Map<number, [sum: number, weight: number]>()
+      for (const { a, b, weight } of steps[down ? c - 1 : c]) {
+        const [one, other] = down ? [b, a] : [a, b]
+        const [sum, all] = wishes.get(one) ?? [0, 0]
+        wishes.set(one, [sum + middle(other) * weight, all + weight])
+      }
+      put(columns[c], (one) => {
+        const wish = wishes.get(one)
+        return wish ? wish[0] / wish[1] : middle(one)
+      })
+    }
+  }
+  // (Their sizes are whole, so what is rounded lies on nothing that it did not lie on before.)
+  let least = Infinity
+  for (const top of at.values()) least = Math.min(least, Math.round(top))
+  return new Map([...at].map(([one, top]) => [one, Math.round(top) - least]))
+}
