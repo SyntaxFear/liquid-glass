@@ -128,5 +128,23 @@ module.exports = async ({ open, ok, settle }) => {
     ok('the marks have their colour on the glass', await p.evaluate(() => { const c = (id) => getComputedStyle(document.querySelector(`[data-glass-notification=${id}] svg`)).color; const own = getComputedStyle(document.querySelector('[data-glass-notifications]')).color; return document.querySelector('[data-glass-tone]') && c('f') !== own }))
     await p.getByRole('button', { name: '2 more' }).click(); await settle(p, 900); const m = await p.evaluate(() => { const h = document.querySelector('[data-glass-notifications]'), c = h.querySelector('canvas'); const a = h.getBoundingClientRect(), b = c.getBoundingClientRect(); return [a.bottom, b.bottom] }); ok('the glass goes along', m[1] >= m[0], m); await p.done()
   }
-  await Promise.all([basic(), clears(), comes()]); await Promise.all([refuse(), press(), times()]); await Promise.all([bell(), toasts(), finger()]); await Promise.all([still(), glass()])
+  const soon = async () => {
+    const p = await open(S + 'Soon', { nogl: true })
+    await p.evaluate(() => { const b = (n) => document.querySelector(`[aria-label="Clear ${n}"]`); b('Mail').click(); return new Promise((r) => setTimeout(() => { b('Days').click(); r() }, 30)) })
+    await settle(p, 600); ok('80 ms late, two groups cleared one after the other: both go', (await rows(p)) === 'fg' && (await said(p)).at(-1) === 'fg*' && (await p.evaluate(() => window.items.length)) === 2, [await rows(p), await said(p)])
+    await p.getByRole('button', { name: /^Notifications/ }).click(); await settle(p, 500); const pane = '[data-glass-popup] [data-glass-notification=f]'
+    await p.locator(`${pane} [data-glass-item-more]`).click(); await p.getByRole('menuitem', { name: 'Clear', exact: true }).click(); await p.keyboard.press('Escape'); await p.evaluate(() => document.activeElement.blur()); await settle(p, 200); await p.keyboard.press('Escape'); await settle(p, 700)
+    ok('one cleared in the bell stays cleared as it shuts', (await p.evaluate(() => window.items.map((i) => i.id + !!i.read).join())) === 'gtrue', await said(p)); await p.done()
+  }
+  const drawn = async () => {
+    const p = await open(S + 'Drawn', { nogl: true })
+    const where = () => p.evaluate(() => JSON.stringify([...document.querySelectorAll('[data-glass-notifications] *, button[aria-label^=Notifications] *')].map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round) })))
+    await p.mouse.move(990, 750); await settle(p, 200); const was = await where()
+    const moved = await p.evaluate(async (was) => { let n = 0; for (let i = 0; i < 40; i++) { if (i % 4 === 0) window.again(); await new Promise(requestAnimationFrame); const now = JSON.stringify([...document.querySelectorAll('[data-glass-notifications] *, button[aria-label^=Notifications] *')].map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round) })); if (now !== was) n++ } return n }, was)
+    await settle(p, 500); ok('all of it made anew by the page: nothing moves', moved === 0 && (await where()) === was, moved)
+    await more(p, 'a').first().click(); await settle(p, 300); await p.evaluate(() => { window.tick = setInterval(window.again, 40) }); await settle(p, 400)
+    ok('its menu stays, and what is chosen there is done', (await p.getByRole('menu').count()) === 1); await p.getByRole('menuitem', { name: 'Clear', exact: true }).click(); await settle(p, 900)
+    ok('cleared once, and the rest whole', (await rows(p)) === 'bdcf' && (await p.locator('[data-glass-notification]').count()) === 4 && (await said(p)).join() === 'b*c*def', [await rows(p), await said(p)]); await p.done()
+  }
+  await Promise.all([basic(), clears(), comes()]); await Promise.all([refuse(), press(), times()]); await Promise.all([bell(), toasts(), finger()]); await Promise.all([still(), glass()]); await Promise.all([soon(), drawn()])
 }

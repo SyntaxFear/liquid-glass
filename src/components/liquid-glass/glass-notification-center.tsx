@@ -36,7 +36,7 @@ import { GlassEmptyState } from './glass-empty-state'
 import { GlassItem, GlassItemGroup, type GlassItemSwipeAction } from './glass-item'
 import { followGlass } from './glass-layer'
 import { GlassPanel } from './glass-panel'
-import { FILLED, FOCUS, Glyph, INK, PICKED, PICKED_RED, QUIET, SLIDE, TONE, TURNS, still, upTo, useValue, type GlassTone } from './glass-parts'
+import { FILLED, FOCUS, Glyph, INK, PICKED, PICKED_RED, QUIET, SLIDE, TONE, TURNS, still, upTo, useAnswers, useValue, type GlassTone } from './glass-parts'
 import { GlassPopover, GlassPopoverContent, GlassPopoverTrigger, type GlassPopoverContentProps, type GlassPopoverProps } from './glass-popover'
 import { GlassScrollArea } from './glass-scroll-area'
 import { GlassSoftButton } from './glass-soft-button'
@@ -121,7 +121,7 @@ export type GlassNotificationBellProps = {
   icon?: ReactNode
   /** What a screen reader says for the button, before how many are unread. Default `Notifications`. */
   label?: string
-  /** Whether what one has seen is read once it closes. Default true. */
+  /** Whether all of it is read once it closes. Default true. */
   readOnClose?: boolean
   /** Which edge of the button it is in line with. Default `end`. */
   align?: GlassPopoverContentProps['align']
@@ -281,6 +281,33 @@ class Moves extends Component<{ order: string; box: RefObject<HTMLElement | null
   }
 }
 
+/**
+ * The notifications as they are seen: yours, but for the moment between what was done to them here and your answer, which
+ * may come late. `now` has them before a render does, for what is asked twice.
+ */
+function useItems(given: Items | undefined, first: Items, onChange?: (items: Items) => void) {
+  const [items, setItems] = useState<Items>(given ?? first)
+  const now = useRef(items)
+  const tell = useAnswers(
+    given,
+    () => now.current,
+    () => {
+      if (!given) return
+      now.current = given
+      setItems(given)
+    },
+  )
+  const latest = useRef({ tell, onChange })
+  latest.current = { tell, onChange }
+  const change = useCallback((next: Items) => {
+    now.current = next
+    setItems(next)
+    latest.current.tell(next)
+    latest.current.onChange?.(next)
+  }, [])
+  return [items, change, now] as const
+}
+
 // ── The rows ────────────────────────────────────────────────────────────────
 
 type Center = {
@@ -426,7 +453,7 @@ export function GlassNotificationCenter({
   ref,
   ...rest
 }: GlassNotificationCenterProps) {
-  const [items, setItems] = useValue<Items>(given, defaultItems, onItemsChange)
+  const [items, change, now] = useItems(given, defaultItems, onItemsChange)
   const labels = useMemo(() => ({ ...LABELS, ...words }), [words])
   const locale = usePageLocale(asked)
   const minute = useMinute()
@@ -434,10 +461,7 @@ export function GlassNotificationCenter({
   const id = useId()
   const settled = useSettled()
   const gone = useRef(new Set<string>())
-  // (What is asked twice before a render is asked of what the first has left.)
-  const now = useRef(items)
   useLayoutEffect(() => {
-    now.current = items
     for (const item of items) gone.current.delete(item.id)
   })
   const [near, setNear] = useState(false)
@@ -456,13 +480,6 @@ export function GlassNotificationCenter({
     [ref],
   )
 
-  const change = useCallback(
-    (next: Items) => {
-      now.current = next
-      setItems(next)
-    },
-    [setItems],
-  )
   /** The focus goes to the group that takes the place of one that goes, or to the whole. */
   const handOn = useCallback((from: Element | null) => {
     const all = [...(root.current?.querySelectorAll('[data-glass-notification-group]:not([inert])') ?? [])]
@@ -493,7 +510,7 @@ export function GlassNotificationCenter({
         change(now.current.filter((item) => !going.has(item.id)))
       },
     }),
-    [labels, locale, minute, maxVisible, change, handOn],
+    [labels, locale, minute, maxVisible, change, now, handOn],
   )
 
   const none = !items.length
@@ -611,7 +628,7 @@ export function GlassNotificationBell({
   onOpenChange,
   ...popover
 }: GlassNotificationBellProps) {
-  const [items, setItems] = useValue<Items>(given, defaultItems, onItemsChange)
+  const [items, change, now] = useItems(given, defaultItems, onItemsChange)
   const [open, setOpen] = useValue(isOpen, defaultOpen)
   const [controller] = useState(() => createPopoverController<string>())
   const s = BELL_SIZES[size]
@@ -619,12 +636,10 @@ export function GlassNotificationBell({
   const said = unread ? `${label}, ${(labels?.unread ?? LABELS.unread)(unread)}` : label
   // (Whoever closes it, you or the visitor.)
   const was = useRef(open)
-  const latest = useRef(items)
-  latest.current = items
   useEffect(() => {
-    if (was.current && !open && readOnClose && latest.current.some((item) => !item.read)) setItems(latest.current.map((item) => (item.read ? item : { ...item, read: true })))
+    if (was.current && !open && readOnClose && now.current.some((item) => !item.read)) change(now.current.map((item) => (item.read ? item : { ...item, read: true })))
     was.current = open
-  }, [open, readOnClose, setItems])
+  }, [open, readOnClose, change, now])
   return (
     <GlassPopover
       {...popover}
@@ -652,7 +667,7 @@ export function GlassNotificationBell({
       </GlassPopoverTrigger>
       <GlassPopoverContent over="edge" align={align} initialFocus="content" aria-label={typeof title === 'string' ? title : label} className="w-88 rounded-[22px] p-0">
         <Chosen value={() => controller.close()}>
-          <GlassNotificationCenter variant="bare" items={items} onItemsChange={setItems} title={title} maxVisible={maxVisible} empty={empty} labels={labels} locale={locale} className="max-h-[min(28rem,100dvh-6rem)]" />
+          <GlassNotificationCenter variant="bare" items={items} onItemsChange={change} title={title} maxVisible={maxVisible} empty={empty} labels={labels} locale={locale} className="max-h-[min(28rem,100dvh-6rem)]" />
         </Chosen>
       </GlassPopoverContent>
     </GlassPopover>
