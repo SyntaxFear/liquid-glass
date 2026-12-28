@@ -107,22 +107,25 @@ export function GlassTestimonial({
           words
         )}
       </blockquote>
-      <figcaption className="mt-auto flex min-w-0 items-center gap-3 text-[13px] leading-5">
-        {/* (The name is said once, by the words beside it.) */}
-        {avatar === undefined ? <GlassAvatar aria-hidden name={name} src={src} size="lg" className="shrink-0" /> : avatar}
-        <span className="min-w-0 flex-1 wrap-anywhere">
-          <span className="block text-[15px] font-semibold">
-            {href ? (
-              <GlassLink tone="neutral" href={href}>
-                {name}
-              </GlassLink>
-            ) : (
-              name
-            )}
+      {/* (What is at the end goes under the name as soon as both have no room in one line.) */}
+      <figcaption className="mt-auto flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 text-[13px] leading-5">
+        <span className="flex min-w-0 flex-auto items-center gap-3">
+          {/* (The name is said once, by the words beside it.) */}
+          {avatar === undefined ? <GlassAvatar aria-hidden name={name} src={src} size="lg" className="shrink-0" /> : avatar}
+          <span className="min-w-0 flex-1 wrap-break-word">
+            <span className="block text-[15px] font-semibold">
+              {href ? (
+                <GlassLink tone="neutral" href={href}>
+                  {name}
+                </GlassLink>
+              ) : (
+                name
+              )}
+            </span>
+            {isWords(description) && <span className={`block ${quiet}`}>{description}</span>}
           </span>
-          {isWords(description) && <span className={`block ${quiet}`}>{description}</span>}
         </span>
-        {isWords(trailing) && <span className={`max-w-[45%] text-end wrap-anywhere ${quiet}`}>{trailing}</span>}
+        {isWords(trailing) && <span className={`max-w-full wrap-break-word ${quiet}`}>{trailing}</span>}
       </figcaption>
     </figure>
   )
