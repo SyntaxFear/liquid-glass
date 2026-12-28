@@ -14,3 +14,6 @@ Its own scenes, all; demos in light, dark, phone, no WebGL2 (ALL PASS, looked at
 
 ## Not seen
 Safari, Firefox, a real phone, a screen reader, smoothness.
+
+## Again, at 2fa600c1: 100
+The B is repaired (`Blocks`; read, and all scenes pass here).

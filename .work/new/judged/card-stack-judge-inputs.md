@@ -17,3 +17,6 @@ Its own scenes; demos in light, dark, phone, no WebGL2 (ALL PASS, looked at). My
 
 ## Not seen
 Safari, Firefox, a real phone, a screen reader, smoothness.
+
+## Again, at 7a6607e1: 99
+The A is closed: five keys end five cards on and tell `1, 2, 3, 4, 5`, four clicks likewise, all with a parent at 80 ms; a card let go of leaves without a jerk back. The B is closed: with two, Previous brings the other in. All scenes pass here. No A open.
