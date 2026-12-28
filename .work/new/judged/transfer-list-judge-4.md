@@ -21,7 +21,7 @@ check, consistent, its scenes and those of the fields (ALL PASS), both demos in 
 - A double press sends one alone. What the filter hides goes along, and the count says so.
 - A value from outside; fewer options: what is no option stays in the value.
 - 2,000 at once: 0.9 s here. No points off: a thousand is more than anybody ticks.
-- 320 px by taps, long names, right to left narrow and wide: the arrows point where things go.
+- 320 px by taps, long names, right to left narrow and wide. (Corrected: I wrote that the arrows point where things go there. Wide and right to left they pointed the other way; judge-3 found it. Repaired and seen at 8b0fe23e, with both B.)
 - A form: `required` stops it and goes to the list, one entry for each, reset.
 - The rows slide in one move, no jump, frame by frame.
 
