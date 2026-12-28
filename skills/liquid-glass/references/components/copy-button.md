@@ -116,10 +116,10 @@ export default function Demo() {
 }
 ```
 
-This example also uses Card and Dropdown Menu:
+This example also uses Card and Seat Picker:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/card.json https://liquidglasskit.vercel.app/r/dropdown-menu.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/card.json https://liquidglasskit.vercel.app/r/seat-picker.json
 ```
 
 Inside something that is glass or a panel already, take `soft`: a GlassSoftButton, never glass on glass. `text` makes the text itself the button; `children` shows it another way than it is copied, as the phone number here. When the value cannot be had or the browser refuses, the button says `errorLabel` and `onCopyError` gets the reason.

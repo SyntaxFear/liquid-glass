@@ -189,7 +189,7 @@ function drawFitted(ctx: CanvasRenderingContext2D, source: Drawable, sw: number,
   if (clips) ctx.restore()
 }
 
-const svgCache = new WeakMap<Element, { key: string; image: HTMLImageElement }>()
+const svgCache = new WeakMap<Element, { key: string; image: HTMLImageElement; before?: HTMLImageElement }>()
 /** Set when this browser treats an SVG image as unreadable: icons are then left out. */
 let svgTaints = false
 
@@ -220,11 +220,14 @@ function drawSvg(ctx: CanvasRenderingContext2D, svg: SVGSVGElement, color: strin
     clone.style.color = color
     const image = new Image()
     image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(clone))}`
-    entry = { key, image }
+    // (Until the new one has loaded the last one stands for it, or a drawing that changes would blink under glass.)
+    entry = { key, image, before: entry && (entry.image.complete ? entry.image : entry.before) }
     svgCache.set(svg, entry)
   }
-  if (!isLoaded(entry.image, onStale)) return
-  if (isClean(entry.image)) ctx.drawImage(entry.image, box.x, box.y, box.w, box.h)
+  const image = isLoaded(entry.image, onStale) ? entry.image : entry.before
+  if (image === entry.image) entry.before = undefined
+  if (!image?.naturalWidth) return
+  if (isClean(image)) ctx.drawImage(image, box.x, box.y, box.w, box.h)
   else svgTaints = true
 }
 

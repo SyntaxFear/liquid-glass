@@ -169,3 +169,55 @@ Each row: the component, its file under `@/components/liquid-glass/`, and its pa
 | `GlassSpotlightCard`, `GlassSpotlightGroup` | `glass-spotlight-card` | `variant`, `reach` |
 | `GlassBentoGrid`, `GlassBentoTile` | `glass-bento-grid` | `columns`, `rowHeight`, `variant`; `across`, `down`, `title`, `description`, `media` |
 | `GlassMasonryGrid` | `glass-masonry-grid` | `columns`, `columnWidth` |
+| `GlassAnalogClock` | `glass-analog-clock` | `at`, `timeZone`, `seconds`, `numerals`, `size`, `variant`, `label`, `color` |
+| `GlassAppSwitcher` | `glass-app-switcher` | `apps` (`value`, `label`, `icon`, `color`, `href`), `value`, `onValueChange`, `columns`, `variant`, `align` |
+| `GlassBattery` | `glass-battery` | `value`, `max`, `charging`, `low`, `size`, `label`, `showValue`, `format` |
+| `GlassBrowserTabs` | `glass-browser-tabs` | `items`, `value`, `onAdd`, `onClose`, `size`, `variant`; `GlassBrowserTabsPanel` (`value`, `keepMounted`) |
+| `GlassCallControls`, `GlassCallControl`, `GlassCallAction` | `glass-call-controls` | `startedAt`, `status`, `size`, `showLabels`; `kind`, `pressed`, `onPressedChange`, `level`; `kind`, `onAction` |
+| `GlassConfetti`, `throwConfetti` | `glass-confetti` | `active`, `count`, `spread`, `colors`, `onEnd` |
+| `GlassEqualizer` | `glass-equalizer` | `bands`, `value`, `defaultValue`, `onValueChange`, `onValueCommit`, `min`, `max`, `step`, `curve`, `format`, `unit`, `showValue`, `color`, `readOnly` |
+| `GlassFlipClock` | `glass-flip-clock` | `at`, `timeZone`, `seconds`, `hour12`, `size`, `label` |
+| `GlassGradientPicker`, `GlassGradientPanel`, `parseGradient`, `formatGradient` | `glass-gradient-picker` | `value`, `onValueChange`, `onValueCommit`, `presets`, `types`, `maxStops`, `alpha`, `size`, `showValue` |
+| `GlassJoystick` | `glass-joystick` | `onValueChange`, `onHold`, `axis`, `directions`, `deadZone`, `size`, `label` |
+| `GlassLockScreen` | `glass-lock-screen` | `locked`, `onLockedChange`, `wallpaper`, `check`, `inline`, `children` |
+| `GlassPlaylist` | `glass-playlist` | `tracks`, `value`, `shuffle`, `repeat`, `title`, `trackActions`, `speeds`, `tone`, `labels`, `locale` |
+| `GlassProductCard` | `glass-product-card` | `title`, `media`, `price`, `originalPrice`, `currency`, `href`, `onAdd`, `soldOut`, `badge`, `rating`, `mediaAction`, `variant` |
+| `GlassQuickLook` | `glass-quick-look` | `GlassQuickLookItem` (`index`, `asChild`), and on the root `files` (`name`, `src`, `size`, `thumbnail`, `content`), `actions` |
+| `GlassSankeyChart` | `glass-sankey-chart` | `data`, `nodes`, `tone`, `height`, `amounts`, `inLabel`, `outLabel`, `ofSourceLabel`, `format`, `active` |
+| `GlassSeatPicker` | `glass-seat-picker` | `rows`, `value`, `defaultValue`, `onValueChange`, `taken`, `max`, `tiers`, `stage`, `legend`, `size`, `readOnly` |
+| `GlassShareSheet` | `glass-share-sheet` | `GlassShareSheetTrigger`, `GlassShareSheetContent` (`title`, `url`, `image`, `text`, `files`), `GlassShareSheetRow` (`label`), `GlassShareSheetTarget` (`label`, `src`, `icon`, `color`, `shape`, `href`, `onSelect`), `GlassShareSheetMore`, `GlassShareSheetActions`, `GlassShareSheetAction`, `GlassShareSheetCopy` |
+| `GlassShoppingCart` | `glass-shopping-cart` | `items`, `onQuantityChange`, `onRemove`, `adjustments`, `onCheckout`, `currency`, `variant`, `labels`, `title` |
+| `GlassStorageMeter` | `glass-storage-meter` | `data`, `max`, `label`, `format`, `size`, `legend`, `freeLabel`, `valueLabel` |
+| `GlassTransferList` | `glass-transfer-list` | `options`, `value`, `onValueChange`, `fromLabel`, `toLabel`, `filterable`, `size` |
+| `GlassTreeTable` | `glass-tree-table` | `columns`, `data`, `childRows`, `rowId`, `expanded`, `loadChildren`, `selectable`, `selected`, `icon` |
+| `GlassVirtualList` | `glass-virtual-list` | `items`, `children` (`(item, index) =>`), `itemKey`, `estimatedSize`, `onReachEnd`, `controller` (`createVirtualListController`), `empty`, `variant` |
+| `GlassWorkspaceSwitcher` | `glass-workspace-switcher` | `workspaces` (`value`, `name`, `detail`, `src`), `value`, `onValueChange` (may return a promise), `onAdd`, `compact`, `variant`, `trigger` |
+| `GlassXYPad` | `glass-xy-pad` | `value`, `defaultValue`, `onValueChange`, `onValueCommit`, `x`, `y`, `showValue`, `color`, `readOnly` |
+| `GlassCoupon` | `glass-coupon` | `offer`, `title`, `description`, `code`, `expires`, `onApply`, `applied`, `variant` |
+| `GlassFlowDiagram` | `glass-flow-diagram` | `data`, `nodes`, `orientation`, `leadsToLabel`, `active`, `empty` |
+| `GlassLyrics`, `parseLyrics` | `glass-lyrics` | `lines`, `media`, `value`, `onValueChange`, `size`, `variant` |
+| `GlassOrgChart` | `glass-org-chart` | `items` (`value`, `label`, `description`, `src`, `icon`, `children`), `value`, `expanded`, `defaultExpanded` |
+| `GlassReceipt` | `glass-receipt` | `title`, `details`, `items`, `adjustments`, `total`, `payments`, `code`, `variant`, `prints` |
+| `GlassHotspots`, `GlassHotspot` | `glass-hotspot` | `x`, `y`, `label`, `mark`, `pulse`, `children` (Popover's parts) |
+| `GlassCascader` | `glass-cascader` | `options`, `value`, `onValueChange`, `anyLevel`, `loadChildren`, `search`, `placeholder`, `size` |
+| `GlassWeatherCard` | `glass-weather-card` | `place`, `temperature`, `condition`, `high`, `low`, `hours`, `days`, `unit`, `variant` |
+| `GlassRadialMenu` | `glass-radial-menu` | `label`, `items` (`label`, `icon`, `onSelect`, `disabled`), `icon`, `spread`, `radius`, `size`, `buttonClassName` |
+| `GlassTicket` | `glass-ticket` | `title`, `description`, `details`, `code`, `number`, `status`, `variant`, `labels` |
+| `GlassPricingTable` | `glass-pricing-table` | `plans`, `periods`, `onChoose`, `currentPlan`, `compare`, `currency`, `variant`, `labels` |
+| `GlassJsonViewer` | `glass-json-viewer` | `data`, `title`, `expanded`, `defaultExpanded`, `search`, `copy`, `size`, `variant` |
+| `GlassCookieConsent`, `useCookieConsent` | `glass-cookie-consent` | `categories`, `policy`, `onConsent`, `choice`, `storageKey`, `version`, `days` / `choice`, `ask`, `forget` |
+| `GlassThemeSwitcher`, `GlassThemeScript` | `glass-theme-switcher` | none needed; `compact`, `showLabel`, `variant`, `value`, `onValueChange`, `turn`, `target`; the script in the `<head>` |
+| `GlassStoryViewer` | `glass-story-viewer` | `people`, `onSeen`, `open`, `person`, `actions`, `duration`, `row` |
+| `GlassGanttChart` | `glass-gantt-chart` | `tasks` (`value`, `label`, `start`, `end`, `progress`, `after`, `milestone`), `onTasksChange`, `now` |
+| `GlassDrawingCanvas` | `glass-drawing-canvas` | `value` / `defaultValue` / `onValueChange`, `brush`, `colors`, `children`, `toolbar`; `drawingToPng`, `drawingToSvg` |
+| `GlassCodeEditor` | `glass-code-editor` | `value` / `defaultValue` / `onValueChange`, `lang`, `highlight`, `problems`, `title`, `wrap`, `indent`, `rows` / `maxRows` |
+| `GlassBarcodeScanner` | `glass-barcode-scanner` | `onScan`, `continuous`, `formats`, `detector`, `active` / `defaultActive` / `onActiveChange`, `stream`, `manual` |
+| `GlassTestimonial` | `glass-testimonial` | `name`, `description`, `src`, `href`, `rating`, `trailing`, `lines`, `size`, `variant` |
+| `GlassPoll` | `glass-poll` | `question`, `options`, `multiple`, `value`, `onValueChange`, `results`, `ended`, `voters`, `note` |
+| `GlassWordCloud` | `glass-word-cloud` | `data` (`label`, `value`, `tone`), `height`, `format` |
+| `GlassAddressInput` | `glass-address-input` | `value` / `defaultValue` / `onValueChange` (`{ country, line1, line2, city, region, postalCode }`), `loadOptions(query, signal, country)`, `regions`, `countries`, `suggested`, `legend`, `required`, `name`, `autoComplete`, `labels`, `size` |
+| `GlassCommentThread` | `glass-comment-thread` | `comments` (`{ id, author, time, body, likes, liked, mine, removed, replies }`; `toCommentTree` makes them from a list with `parentId`), `onSend(text, to)`, `onLike`, `onEdit`, `onRemove`, `menu`, `avatar`, `maxDepth`, `lines`, `onLoadMore`, `labels` |
+| `GlassActivityFeed` | `glass-activity-feed` | `items` (`{ id, people: [{ name, src, href }], action, time, icon, tone, body, unread, group }`), `hold`, `groupByDay`, `size`, `onLoadMore`, `labels` |
+| `GlassLeaderboard` | `glass-leaderboard` | `items` (`{ id, name, score, src, description, change, me, href, onSelect }`), `podium`, `max`, `goodWhen`, `format`, `variant`, `size`, `labels` |
+| `GlassMagnifier` | `glass-magnifier` | `children`, `zoom`, `size`, `rest`, `detail`, `live`, `label`, `disabled` |
+| `GlassViewer360` | `glass-viewer-360` | `images`, `alt`, `value`, `defaultValue`, `onValueChange`, `onValueCommit`, `reverse`, `autoPlay`, `duration`, `ring`, `ratio`, `fit` |

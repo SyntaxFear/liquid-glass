@@ -153,10 +153,10 @@ export default function Demo() {
 }
 ```
 
-This example also uses Dropdown Menu:
+This example also uses Seat Picker:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/dropdown-menu.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/seat-picker.json
 ```
 
 `extended` shows the label. Scrolled down, whether it is the page or the box the button floats over, the word folds away and leaves a round button; scrolled up, or at the top, it is back. `className` is the button's place: `absolute` keeps it in a frame of your own, as here, and `bottom-24` lifts it over a tab bar. Its colour goes in `buttonClassName`.

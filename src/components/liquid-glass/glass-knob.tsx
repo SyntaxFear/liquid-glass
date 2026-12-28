@@ -21,7 +21,7 @@
 // gives nor nudges. Without WebGL2 it is a plain white disc in the same ring.
 // COPY VERBATIM. MIT, see LICENSE.
 
-import { Field, FieldLabel } from '@ui-sdk/react/field'
+import { Field, FieldLabel, useFieldControl } from '@ui-sdk/react/field'
 import { Slider, SliderThumb, SliderTrack, SliderValue, createSliderController, type NumberFormat } from '@ui-sdk/react/slider'
 import { useEffect, useLayoutEffect, useRef, useState, type HTMLAttributes, type PointerEvent, type ReactNode } from 'react'
 
@@ -246,7 +246,7 @@ export function GlassKnob({
   showValue = true,
   label,
   color,
-  disabled = false,
+  disabled: ownOff = false,
   readOnly = false,
   name,
   form,
@@ -257,6 +257,9 @@ export function GlassKnob({
   style,
   ...others
 }: GlassKnobProps) {
+  // (Asked out here: a field of its own, which a `label` brings, keeps the one around it from it.)
+  const around = useFieldControl()
+  const disabled = ownOff || !!around?.disabled
   const locale = usePageLocale(ownLocale)
   const { disc, box, text, label: words } = SIZES[size]
   const [control] = useState(() => createSliderController<number>())

@@ -305,6 +305,8 @@ export const LIST_ROWS = {
 }
 /** Their corners: the panel's less the room around the rows. */
 export const ROW_CORNERS = 'rounded-[14px]'
+/** What GlassItems stand in: a GlassItemGroup, or a list of another kind on a pane (GlassVirtualList). It gives them their size, their corners and the line between them. `inRows`: each stands in an `<li>` of that list's own. */
+export const ItemGroup = createContext<{ size: 'sm' | 'md' | 'lg'; variant: 'panel' | 'bare'; inRows?: boolean } | null>(null)
 
 // ── Motion ──────────────────────────────────────────────────────────────────
 
@@ -633,6 +635,34 @@ export function useAnswers<T>(value: T | undefined, now: () => T, put: (waits: b
     told.current.all.push(text)
     setTurn((n) => n + 1)
   }
+}
+
+/**
+ * A value as it is seen and as the next change starts from (`now`, before a render does): yours, but for the moment between
+ * what was done to it here and your answer, which may come late, and back to yours where you refuse. For a list or a choice
+ * that is changed twice before it is answered once; `useValue` is for the rest.
+ */
+export function useHeld<T>(given: T | undefined, first: T, onChange?: (value: T) => void) {
+  const [seen, setSeen] = useState(given === undefined ? first : given)
+  const now = useRef(seen)
+  const tell = useAnswers(
+    given,
+    () => now.current,
+    () => {
+      if (given === undefined) return
+      now.current = given
+      setSeen(given)
+    },
+  )
+  const latest = useRef({ tell, onChange })
+  latest.current = { tell, onChange }
+  const change = useCallback((next: T) => {
+    now.current = next
+    setSeen(next)
+    latest.current.tell(next)
+    latest.current.onChange?.(next)
+  }, [])
+  return [seen, change, now] as const
 }
 
 type OnInput<E> = DOMAttributes<E>['onInput']
