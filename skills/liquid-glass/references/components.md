@@ -223,6 +223,7 @@ One line each, and the file with its page: how it is called, every prop, accessi
 - [GlassCodeBlock](components/code-block.md) (quote): What is copied is the code and nothing else: no number, no prompt, no plus or minus.
 - [GlassJsonViewer](components/json-viewer.md) (inspect): Open what you need, copy what you point at.
 - [GlassQrCode](components/qr-code.md) (scan): Squares that touch are one drop, and the code comes in from its middle outwards, the eyes last.
+- [GlassMap](components/map.md) (roam): The ground goes by under the glass, and is thrown on by hand like a thing with weight.
 - [GlassMarquee](components/marquee.md) (stream): It never stops dead: it slows into a pause, gathers speed again, and glides after a throw until it is back in its own pace.
 - [GlassAccordion](components/accordion.md) (expand): A glass pill expands into a card while the others make room.
 - [GlassCollapsible](components/collapsible.md) (fold): A plain row whose chevron turns as what is under it opens, and turns round halfway if you change your mind.

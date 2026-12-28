@@ -95,7 +95,9 @@ const places = [
       {
         type: 'code',
         title: 'app.tsx',
-        code: `const map = useRef<GlassMapHandle>(null)
+        code: `import { GlassMap, type GlassMapHandle } from '@/components/liquid-glass/glass-map'
+
+const map = useRef<GlassMapHandle>(null)
 const [view, setView] = useState({ lat: 41.7, lng: 44.8, zoom: 13 })
 
 <GlassMap ref={map} value={view} onValueChange={setView} />
