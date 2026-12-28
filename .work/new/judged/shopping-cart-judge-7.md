@@ -1,3 +1,15 @@
+# Shopping Cart again at 6968c3cb, judge-7: 98, no A open. Passed.
+Parts 20 · surface and light 20 · sizes 15 · greys and contrast 15 · hover, press, focus 10 · motion 15 · demos and page 3.
+Ran again: CHECK PASS, CONSISTENT, edges, shoot and scenes ALL PASS, and my own scenes from the first time, with the diff read.
+- A1 is gone: "2.7" is told to nobody, and 3 once as the field is left. The count is in a `<bdi>`, and `max` says what it does.
+- New and good: while it is paid the rows rest, and the focus stays on the button; an answer of `false` is a failure and gives them back.
+## B, no need to be judged again
+1. A voucher of $50 on $3 stands as "-$50.00" over a total of "$0.00": right, but the column does not add up for whoever checks it. One line on the page: hand in what is really taken off.
+Not seen: Safari, Firefox, a real phone, a real screen reader.
+
+---
+The first time:
+
 # Shopping Cart at 0e27afc1, judge-7: 96, one A open
 Parts 19 · surface and light 20 · sizes 14 · greys and contrast 15 · hover, press, focus 10 · motion 15 · demos and page 3.
 Ran: CHECK PASS, CONSISTENT, edges, shoot and scenes ALL PASS, and scenes of my own (the four demos with glass, light and dark; stock that fell; two bins at once with a slow server; a server that fails; emptied and filled again; rupiah in German at 320 px; text at 200%; right to left; decimals). Lines in `glass-shopping-cart.tsx`.
