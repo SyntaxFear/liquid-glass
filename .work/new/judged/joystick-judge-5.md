@@ -1,4 +1,32 @@
-# Joystick, judge-5: 97. Passed.
+# Joystick, judge-5: 100. Passed.
+Judged afresh at `4422c684` (`new100/w3-pads`). A: none. B: none.
+The first time, at `695d3d5a`: 97, three B, below.
+
+| | points |
+| --- | --- |
+| the kit's own parts | 20 of 20 |
+| surface and light | 20 of 20 |
+| sizes, spacing, corners, type | 15 of 15 |
+| greys, colours, contrast | 15 of 15 |
+| hover, press, focus | 10 of 10 |
+| opening, closing, moving; reduced motion | 15 of 15 |
+| the demos and the page | 5 of 5 |
+
+## What was open, tried again
+1. The ring takes no colour inside the dead zone, and begins at nothing where the value does: right.
+2. A label of its own in a `<GlassField disabled>`: words and stick are both off, in the picture and to the hand: right.
+3. One axis says one number: right.
+
+## What else changed, looked at
+- The marks take the ink of the glass: on cards over green, red, white and black, light and dark, and on panels in dark and white places. All can be read.
+- `axis` and `directions` changed while it is held, arrows under a hand: the builder's new cases, and the code read.
+- The builder's own at this commit: scenes (77 lines) and edges ALL PASS; CHECK PASS, CONSISTENT, HOOKS PASS. One run of the scenes, with three browsers at once, ran out of time before the page was there; run again it passed whole.
+
+## Open, and not of this one
+A Knob or RangeSlider with a label of its own in a disabled Field dims its words and stays on: for the lead.
+
+---
+# The first time: 97
 Judged at `695d3d5a` (`new100/w3-pads`). A: none. B: 3.
 
 | | points |
