@@ -63,6 +63,7 @@ const ALSO: Record<string, string> = {
   'image-cropper': 'crop|crop photo|crop avatar|zoom and rotate photo',
   'signature-pad': 'signature|draw signature|sign document',
   switch: 'toggle setting|on off|enable|disable setting|dark mode switch',
+  'theme-switcher': 'dark mode|dark mode toggle|theme toggle|color scheme|light and dark|night mode|mode toggle|appearance',
   checkbox: 'yes or no|tick box|accept terms|consent|check',
   'radio-group': 'radio buttons|one of several|single choice in a form',
   'choice-card': 'plan picker|pricing plans|radio cards|selectable cards|delivery options',

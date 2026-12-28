@@ -238,6 +238,7 @@ One need, one component. They never overlap.
 | Price | plans side by side with their prices | `GlassPricingTable` | `pricing-table` |
 | Inspect | Raw data to look through: a server's answer, a log | `GlassJsonViewer` | `json-viewer` |
 | Consent | Asks once what may be kept, and remembers | `GlassCookieConsent` + `useCookieConsent` | `cookie-consent` |
+| Dim | between light, dark and the system's theme | `GlassThemeSwitcher` | `theme-switcher` |
 
 ### When two come close
 
