@@ -42,7 +42,7 @@ export const Off = () => {
   )
 }
 export const Own = () => <GlassStopwatch ref={(el) => void (w.root = el)} id="mine" data-mine="1" title="Mine" aria-label="Run" className="w-96 p-8" lappable={false} onClick={() => log('clicks')(1)} startLabel="Go" stopLabel="Halt" resetLabel="Zero" />
-export const Speech = () => <GlassStopwatch aria-label="Run" locale="ar-EG" defaultValue={134370} defaultLaps={[1000]} />
+export const Speech = () => <GlassStopwatch aria-label="Run" locale="ar-EG" defaultValue={134370} defaultLaps={[1000, 5000, 3000]} />
 export const InDialog = () => (
   <GlassDialog defaultOpen>
     <GlassDialogContent>
