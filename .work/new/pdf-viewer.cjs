@@ -29,7 +29,7 @@ module.exports = async ({ open, ok, settle }) => {
 
   // ── No more than is seen ──
   p = await open('pdf-viewer/Many', quick); await calm(p); let v = await look(p)
-  let long = await p.evaluate(() => { const s = [...document.querySelectorAll('[data-sheet="1"] span')].find((e) => /harbour/.test(e.textContent)); return s.getBoundingClientRect().width / document.querySelector('[data-sheet="1"]').getBoundingClientRect().width * 420 }); ok('its words are as wide as those on the paper', Math.abs(long - 24 * 9.4) < 1.5, long)
+  let long = await p.evaluate(() => { const s = [...document.querySelectorAll('[data-sheet="1"] span')].find((e) => /harbour/.test(e.textContent)); return s.getBoundingClientRect().width / document.querySelector('[data-sheet="1"]').getBoundingClientRect().width * 420 }); ok('its words are as wide as those on the paper', Math.abs(long - 24 * 11) < 1.5, long)
   ok('of a thousand only a few are drawn', v.drawn.length > 0 && v.drawn.length <= 4, v.drawn.join())
   await field(p).fill('700'); await field(p).press('Enter'); await calm(p); v = await look(p)
   ok('a number goes there, and those before let go of their pictures', v.first === 700 && v.drawn.includes(700) && v.drawn.every((n) => Math.abs(n - 700) < 3) && (await fact(p, 'page')) === 700 && (await fact(p, 'pages')) === 1, JSON.stringify([v, await fact(p, 'page'), await fact(p, 'pages')]))

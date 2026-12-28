@@ -46,7 +46,7 @@ const paper = (pages: number, { size = () => [420, 595], text = (n: number) => [
         })
         return { promise, cancel: () => (count('cancelled'), stop(Object.assign(new Error('cancelled'), { name: 'RenderingCancelledException' }))) }
       },
-      getTextContent: async () => (count('read'), { items: text(number).map((str, i) => ({ str, transform: [20, 0, 0, 20, 40, h - 60 - i * 30], width: str.length * 9.4, fontName: 'a', hasEOL: true, dir: /[֐-ࣿ]/.test(str) ? 'rtl' : 'ltr' })), styles: { a: { ascent: 0.9 } } }),
+      getTextContent: async () => (count('read'), { items: text(number).map((str, i) => ({ str, transform: [20, 0, 0, 20, 40, h - 60 - i * 30], width: str.length * 11, fontName: 'a', hasEOL: true, dir: /[֐-ࣿ]/.test(str) ? 'rtl' : 'ltr' })), styles: { a: { ascent: 0.9 } } }),
       getAnnotations: async () => [
         { subtype: 'Link', rect: [40, h - 66, 140, h - 40], dest: [{ num: pages }, { name: 'XYZ' }, 0, 300, null] },
         { subtype: 'Link', rect: [40, h - 96, 140, h - 70], url: 'https://example.com/' },
