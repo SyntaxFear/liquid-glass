@@ -527,6 +527,7 @@ const ITEMS: RegistryItem[] = [
     entries: [liquid('glass-chart.tsx')],
     dependencies: ['@ui-sdk/core'],
   },
+  { name: 'radar-chart', title: 'GlassRadarChart', description: 'Weigh: several measures of one thing as a shape around a middle, or a few shapes to compare, read with a clear lens that goes along the outline. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('glass-radar-chart.tsx')], dependencies: ['@ui-sdk/core'] },
   { name: 'funnel-chart', title: 'GlassFunnelChart', description: 'Sift: how many are left after each step, as bars on one middle line with their shares, read with a pane of clear glass. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('glass-funnel-chart.tsx')], dependencies: ['@ui-sdk/core'] },
   { name: 'candlestick-chart', title: 'GlassCandlestickChart', description: 'Trade: a price over time as candles, hollow for up and filled for down, on the scale of GlassChart and read with its lens. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('glass-candlestick-chart.tsx')], dependencies: ['@ui-sdk/core'] },
   { name: 'heatmap', title: 'GlassHeatmap', description: 'Shade: numbers on a grid as steps of one colour, or a year of days, read with a clear lens and a pane beside it.', entries: [liquid('glass-heatmap.tsx')], dependencies: ['@ui-sdk/core'] },
@@ -4978,6 +4979,93 @@ const months = [
           'The six colours are told apart with the common kinds of colour blindness, in light and dark, and never stand alone. What you draw in `children` is only for the eye: say it in words too.',
           'A sparkline without an `aria-label` is not read out: the number beside it says it.',
           'With reduced motion the marks fade in and the lens is at each point at once. Without WebGL2 the lens is a plain ring, and the pane beside it a frosted one.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'radar-chart',
+    group: 'components',
+    title: 'Radar Chart',
+    name: 'GlassRadarChart',
+    description: 'Several measures of one thing as a shape around a middle: marks out of ten, or the months of a year. A clear lens goes along its outline and says what each corner is.',
+    verb: 'Weigh',
+    signature: 'The reading glass of Chart goes round the outline, and a point goes along on every other shape.',
+    hero: 'glass-radar-chart-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'What a thing is good at and what not: four to ten marks on the same scale.',
+          'Two or three things side by side, where the shape says more than each number.',
+          'What goes round and begins again: the months of a year, the hours of a day.',
+        ],
+        avoid: [
+          'Which is the largest: use Chart with bars. A length is read off better than a distance from a middle.',
+          'Measures of different kinds, such as a price and a distance: use Table.',
+          'More than three shapes: they hide each other. Use a chart for each.',
+        ],
+      },
+      { type: 'install', item: 'radar-chart' },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassRadarChart } from '@/components/liquid-glass/glass-radar-chart'
+
+const marks = [
+  { of: 'Quiet', lisbon: 8.4, porto: 6.9 },
+  { of: 'Kitchen', lisbon: 7.1, porto: 8.8 },
+  { of: 'Beds', lisbon: 9.2, porto: 7.5 },
+  { of: 'Garden', lisbon: 6.3, porto: null },
+]
+
+<GlassRadarChart
+  aria-label="What guests say, out of ten"
+  data={marks}
+  x="of"
+  series={[{ key: 'lisbon', label: 'Lisbon' }, { key: 'porto', label: 'Porto' }]}
+  max={10}
+/>`,
+      },
+      {
+        type: 'p',
+        text: 'A row is a spoke, from the top clockwise, and a series is a shape. Rows, series and numbers are said as in Chart. Every spoke has the same scale from the middle out: say `max` where the best there can be is known, or the best of the data stands near the rim and looks like it. Needs UI SDK\'s packages (`@ui-sdk/core` and `@ui-sdk/react`).',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-radar-chart-compare', title: 'Two shapes, and one that is open' },
+      {
+        type: 'p',
+        text: 'New values go to their places on a spring. A value that is missing (`null`) leaves its shape open there, and an open shape has no fill. Each shape has its own dash as well as its own colour.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'data', type: 'Row[]', description: 'The rows, a spoke each, from the top clockwise. Three or more make a shape.' },
+          { name: 'series', type: '{ key, label?, tone?, color? }[]', description: 'The shapes: the field with its numbers, its name and its colour, as in Chart.' },
+          { name: 'x', type: 'keyof Row | (row) => string | number', description: 'What a row is of, written at the end of its spoke on two lines at most.' },
+          { name: 'min', type: 'number', description: 'The value in the middle. By default 0, or less where there is less. It never cuts the data.' },
+          { name: 'max', type: 'number', description: 'The value at the rim: `10` for marks out of ten. By default a round number over the highest.' },
+          { name: 'height', type: 'number', default: '280', description: 'How tall it is with the names around it, in px. The width is that of its place.' },
+          { name: 'legend', type: 'boolean', description: 'The names of the shapes over it. By default where there is more than one.' },
+          { name: 'format', type: 'NumberFormatOptions | (value) => string', description: 'How numbers are written. With options, the scale shortens its own.' },
+          { name: 'locale', type: 'string', default: '<html lang>', description: 'The language of the numbers.' },
+          { name: 'xLabel', type: 'string', description: 'What the rows are of (`Mark for`), for the table a screen reader has.' },
+          { name: 'empty', type: 'ReactNode', default: "'Nothing here'", description: 'What is said when no row has a value.' },
+          { name: 'active', type: 'number | null', description: 'The row that is read, by its place in `data`; `defaultActive` for the first one, `onActiveChange` to know.' },
+          { name: 'className', type: 'string', description: 'On the whole: its width.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'It brings its numbers as a table for screen readers. Give it an `aria-label`: it names the table and the chart.',
+          'It is one stop for Tab and is read as a slider: the arrow keys go from spoke to spoke and say its values, Home and End to the first and the last, and Escape puts the lens away.',
+          'On a touch screen a tap reads and stays. A finger that rests reads, and then goes round; one that goes up or down at once scrolls the page.',
+          'Shapes differ in their dash and not only in colour.',
+          'With reduced motion the shapes fade in and the lens is at each spoke at once. Without WebGL2 the lens is a plain ring, and the pane beside it a frosted one.',
         ],
       },
     ],
@@ -15878,6 +15966,7 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'new', page: 'month-picker', text: 'Month Picker: a month of a year in a form, chosen from the twelve that swell out of its field.' },
       { kind: 'new', page: 'number-keypad', text: 'Number Keypad: large keys for a PIN, an amount or a telephone number. Two thumbs may overlap, and held delete runs back.' },
       { kind: 'new', page: 'page-header', text: 'Page Header: the way back, a name in large letters and what can be done. As the page is scrolled the name goes into a slim bar of glass.' },
+      { kind: 'new', page: 'radar-chart', text: 'Radar Chart: marks out of ten or the months of a year as a shape around a middle, read with the lens of Chart.' },
     ],
   },
   {
