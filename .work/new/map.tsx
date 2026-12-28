@@ -32,6 +32,7 @@ export const Empty = () => <GlassMap aria-label="Nowhere" places={[]} shapes={[]
 /** A thousand, two in one spot, and some that have no place. */
 const many: GlassMapPlace[] = Array.from({ length: 1000 }, (_, i) => ({ label: `Shop ${i + 1}`, lat: 41.6 + ((i * 7919) % 1000) / 4000, lng: 44.6 + ((i * 104729) % 1000) / 2500 }))
 export const Many = () => <GlassMap aria-label="All shops" tiles={tiles} places={many} />
+export const ManyOne = () => <GlassMap aria-label="All shops" tiles={tiles} places={many} defaultSelected={many[500].id ?? '500'} />
 export const Spot = () => (
   <GlassMap
     aria-label="One house"
