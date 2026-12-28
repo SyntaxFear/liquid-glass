@@ -187,6 +187,7 @@ One need, one component. They never overlap.
 | Relate | whether two numbers go together, over many things | `GlassScatterPlot` | `scatter-plot` |
 | Track | how much of a long text has gone by | `GlassScrollProgress` | `scroll-progress` |
 | Enter | several ways to sign in, one at a time | `GlassSignInButtons` | `sign-in-buttons` |
+| Time | How long something takes, started and stopped by hand, with laps | `GlassStopwatch` | `stopwatch` |
 
 ### When two come close
 

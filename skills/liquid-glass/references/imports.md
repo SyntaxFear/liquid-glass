@@ -155,3 +155,4 @@ Each row: the component, its file under `@/components/liquid-glass/`, and its pa
 | `GlassScatterPlot` | `glass-scatter-plot` | `data`, `x`, `y`, `size`, `label`, `group`, `groups`, `xLabel`, `yLabel`, `format`, `xFormat`, `children`, `active` |
 | `GlassScrollProgress` | `glass-scroll-progress` | `from`, `color`, `className` (`absolute` for the top of a box, `top-14` under a bar) |
 | `GlassSignInButtons`, `GlassSignInButton` | `glass-sign-in-buttons` | `onSignIn` (return the promise), `last`, `layout`, `variant` (`glass` on the page), `pending`, `error`, `errorLabel`; `value`, `icon`, `asChild` |
+| `GlassStopwatch` | `glass-stopwatch` | `running` / `onRunningChange(running, ms)`, `laps` / `onLapsChange`, `precision`, `lappable`, `variant` |
