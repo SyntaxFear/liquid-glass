@@ -60,6 +60,6 @@ export const Wrong = () => (
 /** The longest names of brands in the narrowest places. */
 export const Narrow = () => (
   <div className="grid gap-3">
-    {[248, 272, 288, 320].flatMap((width) => ['4242424242424242', '5555555555554444', '378282246310005'].flatMap((number) => (['md', 'lg'] as const).map((size) => <div key={width + number + size} data-at={`${width} ${number[0]} ${size}`} style={{ width }}><GlassCardInput size={size} defaultValue={{ ...whole, number }} className="w-full" /></div>)))}
+    {[248, 256, 288, 320].flatMap((width) => ['4242424242424242', '5555555555554444', '378282246310005', '6200000000000005'].flatMap((number) => (['sm', 'md', 'lg'] as const).map((size) => <div key={width + number + size} data-at={`${width} ${number[0]} ${size}`} style={{ width }}><GlassCardInput size={size} defaultValue={{ ...whole, number }} className="w-full" /></div>)))}
   </div>
 )

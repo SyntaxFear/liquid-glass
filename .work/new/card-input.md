@@ -50,6 +50,10 @@ Left open and decided: the number's input carries what is wrong in all three, si
         type: 'note',
         text: 'It checks that a card is written right: the length and the last digit of the number, a date that is not past, the length of the code. It cannot know whether there is such a card.',
       },
+      {
+        type: 'note',
+        text: 'Its three inputs and the Field it stands in are UI SDK\'s, so Credit Card Input needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
       h('Usage'),
       {
         type: 'code',
@@ -72,7 +76,7 @@ import { GlassField, GlassFieldError, GlassFieldLabel } from '@/components/liqui
       { type: 'demo', id: 'glass-card-input-form', title: 'In a form, on two lines' },
       {
         type: 'p',
-        text: 'Where it is narrower than 25rem the date and the code stand under the number. A form that is held back takes the caret to the part that is wrong, which turns red. With `brands`, any other card is not accepted.',
+        text: 'Where it is narrower than 25rem the date, the code and the brand stand under the number. A part that is left wrong turns red as one goes on; the words come when the form is held back. A form that is held back takes the caret to the part that is wrong, which turns red. With `brands`, any other card is not accepted.',
       },
       h('API reference'),
       {
@@ -99,7 +103,7 @@ import { GlassField, GlassFieldError, GlassFieldLabel } from '@/components/liqui
         items: [
           'Three native inputs with names of their own, the keyboard of digits on a phone, and `autocomplete` for cards, so that the browser can fill them in.',
           'A part that is whole hands the caret on as you write, never as the browser fills it in. Backspace in an empty part goes back; so do ← at its start and → at its end.',
-          'The brand is said once it is known. A part that is wrong is marked for a screen reader too, and the Field\'s message says why.',
+          'The brand is said once it is known. A part that is wrong is marked for a screen reader too, which reads why with that part.',
           'It reads from the left in every language, as a card does.',
         ],
       },
@@ -134,6 +138,7 @@ payment|credit card|debit card|checkout|cvv|cvc|expiry
 ## index
 export { GlassCardInput, type GlassCardBrand, type GlassCardDetails, type GlassCardInputProps, type GlassCardLabels, type GlassCardValue } from './glass-card-input'
 ## shared
+Done in the commit "Shared: an error in the control's own words has its room": `glass-input.tsx` (`onSaid`) and `glass-field.tsx`. GlassInputError's props table: `onSaid`, `(words: string) => void`, 'Called with the words it says when you wrote none.'
 Done in the commit "Shared: a field's error may be left without words": `glass-input.tsx`, `GlassInputErrorProps.children` is optional. It worked so already (its own comment says it); only the type asked for words. Input's and Field's props tables may say: 'Left out: the control's own words, or the browser's.'
 ## edges
 - The value: refused, 80 ms late while it is written, `null`, `undefined`, a part left out, untidy, from outside.
@@ -142,10 +147,10 @@ Done in the commit "Shared: a field's error may be left without words": `glass-i
 - Pointer and finger: nothing of its own beside Input Group's.
 - Keyboard: straight through and all the way back, the caret in the middle, Backspace and Delete at a space, arrows across, an input method, paste in twelve ways.
 - Open and close: does not apply.
-- Where it stands: by machine in nine places, 248 to 700 px: the whole number is seen, whichever brand; under 284 px inside the brand is only said, not written.
+- Where it stands: by machine in nine places, 248 to 700 px: the whole number is seen, whichever brand; on two lines the brand stands beside the code.
 - Glass and theme: Input Group's; the red measured on a light and a dark panel. The brand is a word at 60%, as every quiet text in the group.
 - Motion: from one line to two the glass follows as in a Textarea (`useGrow`).
 - React and the server: by machine.
 ## results
-check: PASS. consistent: CONSISTENT. tsc: the 2 known errors. hooks: PASS. shoot: 8 of 8. edges: ALL PASS. scenes: 78 of 78; six repairs taken out one at a time, each failed its own case.
+check: PASS. consistent: CONSISTENT. tsc: the 2 known errors. hooks: PASS. shoot: 8 of 8. edges: ALL PASS. scenes: 83 of 83; six repairs taken out one at a time, each failed its own case.
 Not tried: Safari, Firefox, a real phone's keyboard, a browser's own card autofill (its events were played), a screen reader.
