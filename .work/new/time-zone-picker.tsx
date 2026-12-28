@@ -62,3 +62,18 @@ export const Changing = () => {
   w.day = set
   return <GlassTimeZonePicker aria-label="Time zone" date={date} defaultValue="Europe/Berlin" onValueChange={log('said')} />
 }
+/** What was stored from a browser that has the old names. */
+export const Stored = () => {
+  const [zones, set] = useState(['Asia/Calcutta', 'US/Eastern'])
+  return (
+    <GlassMultiSelect
+      aria-label="Zones"
+      {...useTimeZoneOptions({ chosen: zones })}
+      value={zones}
+      onValueChange={(next) => {
+        log('said')(next)
+        set(next)
+      }}
+    />
+  )
+}

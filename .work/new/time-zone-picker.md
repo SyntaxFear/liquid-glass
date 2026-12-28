@@ -78,7 +78,7 @@ import { GlassTimeZonePicker } from '@/components/liquid-glass/glass-time-zone-p
       { type: 'demo', id: 'glass-time-zone-picker-several', title: 'Several zones' },
       {
         type: 'p',
-        text: '`useTimeZoneOptions` takes `zones`, `suggested`, `suggestedLabel`, `allLabel`, `date` and `locale`, and `chosen`, the zones that are chosen now, so that the server writes their cities. It returns the `options` and the `filter` that Multi Select and Combobox take.',
+        text: '`useTimeZoneOptions` takes `zones`, `suggested`, `suggestedLabel`, `allLabel`, `date` and `locale`, and `chosen`, the zones that are chosen now, so that the server writes their cities, and one that was stored under an old name is known by it. It returns the `options` and the `filter` that Multi Select and Combobox take.',
       },
       h('API reference'),
       {
@@ -146,14 +146,15 @@ timezone|time zone select|utc offset|gmt|iana|world time
 ## imports
 | `GlassTimeZonePicker`, `useTimeZoneOptions` | `glass-time-zone-picker` | `value` / `defaultValue` (`local`) / `onValueChange` (IANA names), `date`, `zones`, `suggested`, and all of `GlassCombobox`'s field props |
 ## agents
-- `glass-time-zone-picker.tsx` (sync): GlassCombobox with the browser's zones in it. No list of zones and no offsets are kept here: `RENAMED` only turns a browser's old names into today's, `CITIES` has the big cities on another's clock (and says who comes first among equals), `LETTERS` what PST and its like stand for, by the zone's English name. The whole list is made at the first focus, because naming 418 zones takes some 50 ms; before that there is only the zone that is held. A zone's distance is taken at noon in Greenwich, since the clocks change at night. `local` is known after hydration, and the field begins anew with it by its `key`.
+- `glass-time-zone-picker.tsx` (sync): GlassCombobox with the browser's zones in it. No list of zones and no offsets are kept here: `RENAMED` only turns a browser's old names into today's, `CITIES` has the big cities on another's clock (and says who comes first among equals), `LETTERS` what PST and its like stand for, by the zone's English name. The whole list is made at the first focus, because naming 418 zones takes some 50 ms; before that there is only the zone that is held. A zone's distance is taken at noon in Greenwich, since the clocks change at night. `local` is known after hydration and is held as a value until something else is chosen: a new `key` would throw somebody out who is typing already.
 ## index
 export { GlassTimeZonePicker, useTimeZoneOptions, type GlassTimeZoneOptions, type GlassTimeZonePickerProps } from './glass-time-zone-picker'
 ## shared
 Nothing beside what country-picker.md lists. Time Picker's page could say under `avoid`: 'A time zone: use Time Zone Picker.'
 ## edges
 - The value: old names, an alias (`US/Eastern`), `Etc/UTC`, `''`, one that is not served, one no browser knows, refused, 80 ms late, a day that is none: in the test.
-- Data: none, all, one suggested twice, one that does not exist, another day while the list is open.
+- A page from a server whose script comes late, with somebody typing in it: focus and text stay (by hand, `scenes.run` with `ssr` and the scripts held back).
+- Data: a Multi Select with stored old names, none, all, one suggested twice, one that does not exist, another day while the list is open.
 - In a form: name, required, error, reset (to nothing, and to `local`), fieldset off, Enter in the list does not send.
 - Pointer and finger: a press on the field, on the mark, a tap, the clear button.
 - Keyboard: Tab into it and typing at once, Enter, Tab with a whole name, arrows, Escape.
@@ -165,3 +166,4 @@ Nothing beside what country-picker.md lists. Time Picker's page could say under 
 check: PASS (on the joined files). props: PASS. consistent: nothing of this file. tsc: the known errors of dialog-lab. hooks: PASS. shoot: 12 of 12. edges: ALL PASS (Basic, Empty, Long). scenes: ALL PASS; today's distances in place of the day's fail two cases. The visitor's own zone on a page from a server was tried by hand (`scenes.run` with `ssr`): Asia/Calcutta there gives Kolkata, no hydration error.
 Opening the list of 419 with the glass drawn by the processor: 0.62 s until the first frame (Country Picker's 250: 0.36 s); the first letter 0.35 s.
 Not tried: Safari, Firefox (it does not say which zones a country has, so countries find nothing there), a real phone, a screen reader.
+Judged by judge-2 at d2aabbb1 with 90: the four A and the three B are repaired, their cases are in the test. Countries' other names now stand in `glass-countries.tsx`, for both pickers.

@@ -28,10 +28,11 @@
 // `inputClassName`… Needs @ui-sdk/core and @ui-sdk/react. Without WebGL2 it is a plain frosted field and list.
 // COPY VERBATIM. MIT, see LICENSE.
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 
+import { useReset } from './controls/shared'
 import { GlassCombobox, type GlassComboboxProps } from './glass-combobox'
-import { COUNTRIES, countryNames } from './glass-countries'
+import { alsoCalled, COUNTRIES, countryNames } from './glass-countries'
 import { usePageLocale, useToday } from './glass-dates'
 import { arranged, placeOf, plainName, type GlassFieldFilter, type GlassFieldOption } from './glass-field-list'
 import { Glyph } from './glass-parts'
@@ -64,26 +65,36 @@ const RENAMED: Record<string, string> = {
 
 /** The cities whose name is more than its zone says. */
 const WRITTEN: Record<string, string> = {
+  Araguaina: 'Araguaína',
   Asuncion: 'Asunción',
   Belem: 'Belém',
   Bogota: 'Bogotá',
+  Busingen: 'Büsingen',
   Canary: 'Canary Islands',
   Cancun: 'Cancún',
   Chatham: 'Chatham Islands',
   Christmas: 'Christmas Island',
+  Ciudad_Juarez: 'Ciudad Juárez',
   Cocos: 'Cocos Islands',
   Cordoba: 'Córdoba',
+  Cuiaba: 'Cuiabá',
   Curacao: 'Curaçao',
   DumontDUrville: 'Dumont d’Urville',
   Easter: 'Easter Island',
+  Eirunepe: 'Eirunepé',
   Faroe: 'Faroe Islands',
   Ho_Chi_Minh: 'Ho Chi Minh City',
+  Lome: 'Lomé',
   Lord_Howe: 'Lord Howe Island',
+  Maceio: 'Maceió',
   Mazatlan: 'Mazatlán',
   Merida: 'Mérida',
+  Ndjamena: 'N’Djamena',
   Norfolk: 'Norfolk Island',
   Noumea: 'Nouméa',
   Reunion: 'Réunion',
+  Rio_Gallegos: 'Río Gallegos',
+  Santarem: 'Santarém',
   Sao_Paulo: 'São Paulo',
   Sao_Tome: 'São Tomé',
   St_Barthelemy: 'St. Barthélemy',
@@ -110,14 +121,14 @@ const CITIES: Record<string, string[]> = {
   'America/Halifax': [],
   'America/Los_Angeles': ['San Francisco', 'San Diego', 'San Jose', 'Seattle', 'Portland', 'Las Vegas'],
   'America/Mexico_City': ['Guadalajara'],
-  'America/New_York': ['Washington', 'Boston', 'Philadelphia', 'Atlanta', 'Miami', 'Orlando'],
+  'America/New_York': ['Washington', 'Washington DC', 'Boston', 'Philadelphia', 'Atlanta', 'Miami', 'Orlando'],
   'America/Sao_Paulo': ['Rio de Janeiro', 'Brasília'],
   'America/Toronto': ['Montreal', 'Ottawa', 'Québec'],
   'Asia/Dubai': ['Abu Dhabi'],
   'Asia/Ho_Chi_Minh': ['Hanoi'],
   'Asia/Jerusalem': ['Tel Aviv'],
   'Asia/Karachi': ['Lahore', 'Islamabad'],
-  'Asia/Kolkata': ['Mumbai', 'Delhi', 'Bangalore', 'Bengaluru', 'Chennai', 'Hyderabad'],
+  'Asia/Kolkata': ['Mumbai', 'Delhi', 'New Delhi', 'Bangalore', 'Bengaluru', 'Chennai', 'Hyderabad'],
   'Asia/Riyadh': ['Jeddah', 'Mecca'],
   'Asia/Seoul': ['Busan'],
   'Asia/Shanghai': ['Beijing', 'Shenzhen', 'Guangzhou', 'Chengdu'],
@@ -128,7 +139,7 @@ const CITIES: Record<string, string[]> = {
   'Europe/Amsterdam': ['Rotterdam', 'The Hague'],
   'Europe/Berlin': ['Munich', 'Hamburg', 'Frankfurt', 'Cologne'],
   'Europe/Istanbul': ['Ankara', 'Izmir'],
-  'Europe/London': ['Manchester', 'Birmingham', 'Edinburgh', 'Glasgow', 'Cardiff', 'Belfast'],
+  'Europe/London': ['British Summer Time', 'Manchester', 'Birmingham', 'Edinburgh', 'Glasgow', 'Cardiff', 'Belfast'],
   'Europe/Madrid': ['Barcelona', 'Valencia', 'Seville'],
   'Europe/Moscow': ['Saint Petersburg'],
   'Europe/Paris': ['Lyon', 'Marseille'],
@@ -297,30 +308,38 @@ function othersOf(zone: string, locale: string, name: string) {
   const key = `${locale} ${zone}`
   const had = others.get(key)
   if (had) return had
-  const english = nameOf(zone, 'en', zone === 'UTC' ? 'long' : 'longGeneric')
-  const places = countriesOf(zone).flatMap((code) => [countryNames(locale), countryNames('en')].map((names) => names.of(code) ?? code))
-  const names = [...(CITIES[zone] ?? NONE), ...places, name, english, zone, ...before(zone)].map(plainName)
-  const all = { letters: LETTERS[english.replace(/ \(.*/, '')]?.toLowerCase().split(' ') ?? NONE, names }
+  const english = nameOf(zone, 'en', zone === 'UTC' ? 'long' : 'longGeneric').replace(/ \(.*/, '')
+  // (`Pacific Time` is said with Standard, Daylight or Summer in it as well, and `Moscow Standard Time` without.)
+  const spoken = english.endsWith(' Time') ? ['', ' Standard', ' Daylight', ' Summer'].map((season) => english.replace(/( Standard)? Time$/, `${season} Time`)) : [english]
+  const seasons = /^en\b/.test(locale) ? NONE : ['2026-01-01', '2026-07-01'].map((day) => nameOf(zone, locale, 'long', new Date(day)))
+  const places = countriesOf(zone).flatMap((code) => [countryNames(locale).of(code) ?? code, ...alsoCalled(code)])
+  const names = [...(CITIES[zone] ?? NONE), ...places, name, ...spoken, ...seasons, zone, ...before(zone)].map(plainName)
+  const all = { letters: LETTERS[english]?.toLowerCase().split(' ') ?? NONE, names }
   others.set(key, all)
   return all
 }
 
-/** `+4`, `-3:30`, `UTC+5:30`, `gmt +0530`: a distance, in minutes, and whether its minutes are said. */
-const DISTANCE = /^(?:gmt|utc)?\s*([+\-\u2212])\s*(\d{1,2})(?::?(\d\d))?$/i
+/**
+ * How a distance that is typed fits one in minutes: whole (`+4`, `utc+5:30`, `-0330`) 5, on its way there
+ * (`+`, `+5:`, `+5:3`) 3, not at all 0; undefined where it is no distance.
+ */
+function distanceOf(typed: string, minutes: number) {
+  const [, asked] = typed.replace(/\s/g, '').replace('\u2212', '-').match(/^(?:gmt|utc)?([+-][\d:]*)$/i) ?? NONE
+  if (!asked) return undefined
+  const [hours, rest] = [Math.floor(Math.abs(minutes) / 60), String(Math.abs(minutes) % 60).padStart(2, '0')]
+  const written = [String(hours), String(hours).padStart(2, '0')].flatMap((h) => (minutes < 0 ? ['-'] : minutes ? ['+'] : ['+', '-']).flatMap((sign) => [...(rest === '00' ? [`${sign}${h}`] : NONE), `${sign}${h}:${rest}`, `${sign}${h}${rest}`]))
+  return written.includes(asked) ? 5 : written.some((one) => one.startsWith(asked)) ? 3 : 0
+}
 /** A distance or letters are exact. Then what is written whole, a city that begins so, and what has it somewhere. */
 const found: GlassFieldFilter = ({ label = '', keywords }, typed) => {
   const query = plainName(typed)
-  if (!query || !keywords) return true
+  if (!query || !keywords?.length) return true
   // (What follows them in the list is its second line again, and its heading, by which no zone is found.)
   const [zone, minutes, locale, name] = keywords
   // The ones most people mean come first among their like.
   const more = zone in CITIES || zone === 'UTC' ? 0.5 : 0
-  const distance = typed.trim().match(DISTANCE)
-  if (distance) {
-    const asked = minutesOf(typed)
-    if (asked === Number(minutes)) return 5 + more
-    return !distance[3] && asked && Math.sign(asked) === Math.sign(Number(minutes)) && Math.trunc(Number(minutes) / 60) === asked / 60 ? 3 + more : 0
-  }
+  const distance = distanceOf(typed, Number(minutes))
+  if (distance !== undefined) return distance && distance + more
   const { letters, names } = othersOf(zone, locale, name)
   const city = plainName(label)
   if (letters.includes(query) || names.includes(query) || city === query) return 5 + more
@@ -335,30 +354,38 @@ function useZones({ zones: only, suggested, suggestedLabel = suggested ? 'Sugges
   const day = date && !Number.isNaN(Date.parse(`${date.slice(0, 10)}T12:00:00Z`)) ? date.slice(0, 10) : today
   const keys = [only?.join(' '), suggested?.join(' '), chosen.join(' ')]
   return useMemo(() => {
-    const held = chosen.filter((zone): zone is string => !!zone)
-    if (!today || !day || !wanted) return [...new Set(held)].map((zone): GlassFieldOption => ({ value: zone, label: cityOf(zone) }))
+    const given = [...new Set(chosen.filter((zone): zone is string => !!zone))]
+    if (!today || !day || !wanted) return given.map((zone): GlassFieldOption => ({ value: zone, label: cityOf(zoneOf(zone, !!today)) }))
     const first = (suggested ?? ['local']).map((zone) => (zone === 'local' ? localZone() : zoneOf(zone, true)))
-    return arranged(zonesIn(locale, day), { only: only?.map((zone) => zoneOf(zone, true)), suggested: first, suggestedLabel, allLabel, held })
+    const held = new Map(given.map((zone) => [zoneOf(zone, true), zone]))
+    // (One that is held under an old name goes on under it: with the name of today it would be there twice.)
+    return arranged(zonesIn(locale, day), { only: only?.map((zone) => zoneOf(zone, true)), suggested: first, suggestedLabel, allLabel, held: [...held.keys()] }).map((option) => (held.has(option.value) ? { ...option, value: held.get(option.value)! } : option))
   }, [locale, today, day, wanted, suggestedLabel, allLabel, ...keys])
 }
 
 /** The zones as another field takes them: `<GlassMultiSelect {...useTimeZoneOptions()} />`. */
-export function useTimeZoneOptions({ chosen = NONE, ...options }: GlassTimeZoneOptions & { /** The zones that are chosen: the server writes their cities, and they keep them where `zones` has them no more. */ chosen?: readonly string[] } = {}) {
+export function useTimeZoneOptions({ chosen = NONE, ...options }: GlassTimeZoneOptions & { /** The zones that are chosen: the server writes their cities, they keep them where `zones` has them no more, and one that is held under an old name (`Asia/Calcutta`) is known by it. */ chosen?: readonly string[] } = {}) {
   return { options: useZones(options, useToday(), true, chosen), filter: found }
 }
 
-export function GlassTimeZonePicker({ zones, suggested, suggestedLabel, allLabel, date, locale, value, defaultValue, placeholder = 'Time zone', empty = 'No time zone found', start, onFocus, ...rest }: GlassTimeZonePickerProps) {
+export function GlassTimeZonePicker({ zones, suggested, suggestedLabel, allLabel, date, locale, value, defaultValue, placeholder = 'Time zone', empty = 'No time zone found', start, onFocus, onValueChange, ...rest }: GlassTimeZonePickerProps) {
   const today = useToday()
   const [wanted, setWanted] = useState(false)
   // (An empty text, as a server says that there is none, is none.)
   const tidy = (zone: string | null | undefined) => (zone === undefined ? undefined : zone ? zoneOf(zone, !!today) : null)
-  const local = defaultValue === 'local'
-  const [now, first] = [tidy(value), local ? today && localZone() : tidy(defaultValue)]
+  // The visitor's own zone is known once the page is alive. Until something else is chosen it is held here, and a reset goes back to it.
+  const local = defaultValue === 'local' && value === undefined
+  const [own, setOwn] = useState<string | null>()
+  const field = useRef<HTMLElement | null>(null)
+  // (Somebody may be in the field already when the page comes alive.)
+  useEffect(() => {
+    if (field.current?.contains(document.activeElement)) setWanted(true)
+  }, [])
+  useReset(field, local ? () => setOwn(undefined) : null)
+  const [now, first] = local ? [own === undefined ? today && localZone() : own] : [tidy(value), tidy(defaultValue)]
   const options = useZones({ zones, suggested, suggestedLabel, allLabel, date, locale }, today, wanted, [now, first])
   return (
     <GlassCombobox
-      // (The visitor's own zone is known once the page is alive: the field begins anew with it, and a reset goes back to it.)
-      key={local && today ? 'local' : ''}
       {...rest}
       options={options}
       filter={found}
@@ -366,7 +393,15 @@ export function GlassTimeZonePicker({ zones, suggested, suggestedLabel, allLabel
       defaultValue={first}
       placeholder={placeholder}
       empty={empty}
-      start={start ?? <Glyph name="clock" className="opacity-60" />}
+      onValueChange={(zone) => {
+        setOwn(zone)
+        onValueChange?.(zone)
+      }}
+      start={
+        <span ref={(icon) => void (field.current = icon?.parentElement ?? null)} className="contents">
+          {start ?? <Glyph name="clock" className="opacity-60" />}
+        </span>
+      }
       onFocus={(event) => {
         setWanted(true)
         onFocus?.(event)
