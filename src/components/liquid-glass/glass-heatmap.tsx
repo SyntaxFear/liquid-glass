@@ -173,18 +173,20 @@ const cellPath = (x: number, y: number, w: number, h: number, r: number) =>
 const Legend = memo(function Legend({ scale, inks, say }: { scale: Scale; inks: [Ink, Ink]; say: (value: number) => string }) {
   const { low, high, middle, steps } = scale
   const up = Array.from({ length: steps }, (_, i) => i + 1)
-  const all = [...(middle !== null ? up.map((i) => -i).reverse() : []), ...(middle !== null || low === 0 ? [0] : []), ...up]
+  // (All of them alike: one colour and one number.)
+  const one = low === high && middle === null
+  const all = one ? [stepOf(low, scale)] : [...(middle !== null ? up.map((i) => -i).reverse() : []), ...(middle !== null || low === 0 ? [0] : []), ...up]
   const reach = middle === null ? 0 : Math.max(high - middle, middle - low)
   return (
     <div aria-hidden className={`mt-3 flex flex-wrap items-center justify-end gap-x-2 text-xs leading-4 tabular-nums ${QUIET}`}>
-      <span>{say(middle === null ? low : middle - reach)}</span>
+      {!one && <bdi>{say(middle === null ? low : middle - reach)}</bdi>}
       <span className="flex gap-0.5">
         {all.map((step) => {
           const ink = inks[step < 0 ? 1 : 0]
           return <span key={step} style={{ ...ink.style, opacity: strength(Math.abs(step), steps) }} className={`size-2.5 rounded-[3px] bg-(--glass-chart-ink) [print-color-adjust:exact] forced-color-adjust-none ${ink.className}`} />
         })}
       </span>
-      <span>{say(middle === null ? high : middle + reach)}</span>
+      <bdi>{say(middle === null ? high : middle + reach)}</bdi>
     </div>
   )
 })
