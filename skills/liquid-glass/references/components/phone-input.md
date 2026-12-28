@@ -52,7 +52,7 @@ export default function Demo() {
 **Not for**
 
 - Making sure that a number is real: send it a code, and take that with OTP Input.
-- Choosing a country and nothing else: use Combobox.
+- Choosing a country and nothing else: use Country Picker.
 
 ```bash
 npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/phone-input.json

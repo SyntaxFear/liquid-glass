@@ -27,7 +27,7 @@ import { useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNo
 import { tellForm } from './controls/shared'
 import { GlassCounter } from './glass-counter'
 import { usePageLocale } from './glass-dates'
-import { hugs, INK, QUIET, SPRING, useInputShake, useValue, type GlassTone } from './glass-parts'
+import { FULL, hugs, INK, QUIET, SPRING, SWELL, useInputShake, useValue, type GlassTone } from './glass-parts'
 
 export type GlassRatingSize = 'sm' | 'md' | 'lg'
 
@@ -78,22 +78,6 @@ const SIZE: Record<GlassRatingSize, { star: number; read: number; press: number;
   md: { star: 24, read: 4, press: 8, box: '[&_svg]:size-6', text: 'gap-2 text-[15px] leading-5' },
   lg: { star: 32, read: 4, press: 8, box: '[&_svg]:size-8', text: 'gap-2.5 text-[17px] leading-6' },
 }
-
-/**
- * The colour of a full star, and of the line round it: darker than the fill on a light page, where yellow on
- * its own is 1.5:1 (the line is 3.9:1 or more), and the fill's own on a dark one.
- */
-const FULL: Record<GlassTone | 'yellow', string> = {
-  yellow: 'text-[#a36a00] dark:text-[#ffd60a] [[data-glass-tone=light]_&]:text-[#a36a00] [[data-glass-tone=dark]_&]:text-[#ffd60a] [&_svg_*]:fill-[#ffcc00] dark:[&_svg_*]:fill-[#ffd60a]',
-  orange: 'text-[#b34d00] dark:text-[#ff9230] [[data-glass-tone=light]_&]:text-[#b34d00] [[data-glass-tone=dark]_&]:text-[#ff9230] [&_svg_*]:fill-[#ff8d28] dark:[&_svg_*]:fill-[#ff9230]',
-  red: 'text-[#c4161c] dark:text-[#ff4245] [[data-glass-tone=light]_&]:text-[#c4161c] [[data-glass-tone=dark]_&]:text-[#ff4245] [&_svg_*]:fill-[#ff383c] dark:[&_svg_*]:fill-[#ff4245]',
-  green: 'text-[#1d7a35] dark:text-[#30d158] [[data-glass-tone=light]_&]:text-[#1d7a35] [[data-glass-tone=dark]_&]:text-[#30d158] [&_svg_*]:fill-[#34c759] dark:[&_svg_*]:fill-[#30d158]',
-  blue: 'text-[#0062c4] dark:text-[#0091ff] [[data-glass-tone=light]_&]:text-[#0062c4] [[data-glass-tone=dark]_&]:text-[#0091ff] [&_svg_*]:fill-[#0088ff] dark:[&_svg_*]:fill-[#0091ff]',
-  neutral: `${INK} [&_svg_*]:fill-current`,
-}
-
-/** The chosen star grows by this much in the time of a press and comes back on the spring. */
-const SWELL = { by: 1.25, up: 150, ms: 750 }
 
 /** (As wide as its box: a fraction of the box is a fraction of the star.) */
 const STAR = (

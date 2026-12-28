@@ -39,7 +39,7 @@ import { getGlassEngine, stepSpring, type Spring } from './engine'
 import { GlassCard, type GlassCardProps } from './glass-card'
 import { followGlass, joined } from './glass-layer'
 import { GlassLens } from './glass-lens'
-import { FOCUS_INSIDE, SETTLE, TONE, giveWay, softButton, goesWith, useScrolledDown, ownWidth, onlyChild } from './glass-parts'
+import { FOCUS_INSIDE, SETTLE, TONE, giveWay, softButton, goesWith, STAYS, useScrolledDown, useStays, ownWidth, onlyChild } from './glass-parts'
 import { GlassSheet, GlassSheetBody, GlassSheetContent, GlassSheetTitle, GlassSheetTrigger } from './glass-sheet'
 import { GlassSoftButton } from './glass-soft-button'
 
@@ -255,6 +255,7 @@ function goPast(to: string) {
 export function GlassNavbar({ children, variant = 'pill', hideOnScroll = false, skipTo = '#main', skipLabel = 'Skip to content', surface, className = '', ...rest }: GlassNavbarProps) {
   const root = useRef<HTMLElement>(null)
   const { depth, down } = useDepth(root)
+  useStays(root)
   const away = hideOnScroll && down && depth === 2
   // CSS takes it away and back, and the glass goes with it.
   useLayoutEffect(() => {
@@ -281,7 +282,7 @@ export function GlassNavbar({ children, variant = 'pill', hideOnScroll = false, 
       {/* What goes out of the way, a little further than it is tall, shadow and all. It is there for whoever comes to it with Tab, and while something of it is open. (Not the header itself: where that is says which page goes by under it.) */}
       <div
         data-away={away ? '' : undefined}
-        className="relative [transition:translate_.25s_cubic-bezier(0.2,0.8,0.2,1)] motion-safe:data-away:not-has-[:focus-visible,[aria-expanded=true]]:-translate-y-[calc(100%+2.5rem)] motion-reduce:[transition:opacity_.15s_ease-out] motion-reduce:data-away:not-has-[:focus-visible,[aria-expanded=true]]:opacity-0"
+        className={`relative [transition:translate_.25s_cubic-bezier(0.2,0.8,0.2,1)] motion-safe:data-away:not-has-[:focus-visible,[aria-expanded=true]]:-translate-y-[calc(100%+2.5rem)] motion-reduce:[transition:opacity_.15s_ease-out] motion-reduce:data-away:not-has-[:focus-visible,[aria-expanded=true]]:opacity-0 ${STAYS}`}
       >
         {skipTo !== null && (
           <a href={skipTo} onClick={() => goPast(skipTo)} className={`absolute start-2 top-2 z-10 flex h-10 items-center rounded-full px-4 text-sm font-semibold not-focus-visible:sr-only ${TONE.neutral.solid} ${FOCUS_INSIDE}`}>

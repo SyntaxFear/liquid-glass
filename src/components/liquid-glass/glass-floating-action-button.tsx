@@ -87,6 +87,12 @@ const PLACE: Record<Position, string> = {
   'bottom-center': 'inset-x-0 mx-auto w-fit',
   'bottom-end': 'end-[max(1rem,env(safe-area-inset-left),env(safe-area-inset-right))]',
 }
+/** Over the page at the foot of it, wherever your `className` does not say otherwise: GlassBackToTop's too. */
+export const floats = (className: string, position: Position) => {
+  const placed = /(^|\s)!?(absolute|relative|sticky|static)(\s|$)/.test(className) ? '' : 'fixed'
+  const has = (side: string) => new RegExp(`(^|\\s)!?-?${side}-`).test(className)
+  return `${has('z') ? '' : 'z-40'} ${placed} ${has('bottom') || has('top') ? '' : EDGE} ${has('start') || has('end') || has('left') || has('right') || has('inset') ? '' : PLACE[position]}`
+}
 const LIST: Record<Position, string> = { 'bottom-start': 'start-0 items-start', 'bottom-center': 'start-1/2 -translate-x-1/2 items-center rtl:translate-x-1/2', 'bottom-end': 'end-0 items-end' }
 /** In a low window they stand in several columns (`fitIn`): the first over the button, the next beside it, or with the button in the middle all of them about it. */
 const COLUMNS: Record<Position, string> = {
@@ -112,7 +118,7 @@ function fitIn(list: HTMLElement) {
   list.dataset.columns = ''
 }
 /** The page goes by under it: it reads from one picture of it for this long a way (px), and so do its droplets. */
-const SLACK = { y: 256 }
+export const SLACK = { y: 256 }
 /** The one that goes furthest sets off first, so that none passes another, and the next this long after it (s). A droplet's word opens over the end of its way, from here on (0–1). */
 const DROPLETS = { stagger: 0.035, opens: 0.45 }
 /**
@@ -310,15 +316,13 @@ export function GlassFloatingActionButton({
     action.onSelect?.()
   }
 
-  const placed = /(^|\s)!?(absolute|relative|sticky|static)(\s|$)/.test(className) ? '' : 'fixed'
-  const has = (side: string) => new RegExp(`(^|\\s)!?-?${side}-`).test(className)
   return (
     <div
       ref={root}
       data-glass-skip=""
       onKeyDown={keys}
       onBlur={(event: FocusEvent) => open && event.relatedTarget && !root.current?.contains(event.relatedTarget) && setOpen(false)}
-      className={`isolate ${has('z') ? '' : 'z-40'} ${placed} ${has('bottom') || has('top') ? '' : EDGE} ${has('start') || has('end') || has('left') || has('right') || has('inset') ? '' : PLACE[position]} ${className}`}
+      className={`isolate ${floats(className, position)} ${className}`}
     >
       <Shown.Provider value={{ icon, label, word, open }}>
         <GlassButton
