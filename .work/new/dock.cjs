@@ -137,6 +137,23 @@ module.exports = async ({ open, ok, settle }) => {
     const m = await q.evaluate((s) => [...document.querySelectorAll(s)].map((e) => { const i = e.querySelector('svg').getBoundingClientRect(), b = e.lastElementChild.getBoundingClientRect(), row = e.closest('[role=toolbar]').firstElementChild.nextElementSibling ?? e; return { over: Math.max(0, i.right - b.left) * Math.max(0, b.bottom - i.top) / (i.width * i.height), top: b.top - e.closest('[role=toolbar]').getBoundingClientRect().top } }), TILE)
     ok('a count or a word leaves the icon to be seen, and is not cut at the top', m.every((x) => x.over < 0.2 && x.top >= -0.5), JSON.stringify(m)); await q.done()
   }
+  const comes = async () => {
+    const p = await open('dock/Changing'); const at = await boxes(p); const wide = async () => Math.max(...(await boxes(p)).map((b) => b.w))
+    // (It stands near the edge of the page: they grow by a fifth there.)
+    await p.mouse.move(at[1].m, at[1].y + 20); await settle(p, 1500)
+    for (const n of [4, 2, 5]) {
+      const least = await p.evaluate(async ([n, q]) => { window.put(n); let least = 99; for (let i = 0; i < 12; i++) { await new Promise(requestAnimationFrame); least = Math.min(least, Math.max(...[...document.querySelectorAll(q)].map((e) => e.getBoundingClientRect().width))) } return least }, [n, TILE])
+      await settle(p, 300); const over = await p.evaluate(() => getComputedStyle(document.querySelector('[role=toolbar] > div')).overflowX)
+      ok(`while it is grown the row becomes ${n}: it stays grown`, least > 54 && (await wide()) > 54 && over === 'visible', [least, await wide(), over])
+      const now = await boxes(p); ok('and no two lie on each other', now.length === n && now.every((b, i) => !i || b.x >= now[i - 1].x + now[i - 1].w - 0.5), JSON.stringify(now))
+    }
+    await p.mouse.move(5, 700); await rested(p); const rest = await boxes(p); await p.mouse.move(rest[2].m, rest[2].y + 20); await settle(p, 1500)
+    ok('and it grows again afterwards', (await wide()) > 54, await wide()); await p.done()
+  }
+  const ring = async () => {
+    const p = await open('dock/Basic', { nogl: true }); await p.keyboard.press('Tab'); await settle(p, 300)
+    ok('the ring of the keys leaves the dot under the icon alone', await p.evaluate((q) => { const e = document.querySelector(q), s = getComputedStyle(e); return s.outlineStyle === 'solid' && parseFloat(s.outlineOffset) + parseFloat(s.outlineWidth) <= 1 }, TILE)); await p.done()
+  }
   // (One page with glass at a time, beside one without.)
-  await Promise.all([mouse().then(quick).then(keys).then(finger).then(beside), parts().then(work)])
+  await Promise.all([mouse().then(quick).then(keys).then(finger).then(beside).then(comes), parts().then(work).then(ring)])
 }

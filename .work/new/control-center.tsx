@@ -3,6 +3,7 @@ import { Calendar03Icon, Mail01Icon, MusicNote03Icon, Note01Icon } from '@hugeic
 import { useState } from 'react'
 
 import { GlassControlButton, GlassControlCenter, GlassControlGroup, GlassControlSlider, GlassControlTile, GlassControlToggle } from '@/components/liquid-glass/glass-control-center'
+import { GlassDialog, GlassDialogContent, GlassDialogTitle } from '@/components/liquid-glass/glass-dialog'
 
 const mail = <HugeiconsIcon icon={Mail01Icon} />
 const days = <HugeiconsIcon icon={Calendar03Icon} />
@@ -103,8 +104,10 @@ export function InForm() {
         <GlassControlButton label="Torch" icon={note} />
         <GlassControlSlider label="Light" name="light" icon={mail} defaultValue={50} />
       </GlassControlCenter>
-      <button type="reset">Reset</button>
-      <button type="submit">Send</button>
+      <GlassControlCenter aria-label="Ends">
+        <GlassControlButton columns={2} label="Reset" icon={note} type="reset" />
+        <GlassControlButton columns={2} label="Send" icon={note} type="submit" />
+      </GlassControlCenter>
     </form>
   )
 }
@@ -157,4 +160,56 @@ export function Around() {
       <GlassControlToggle key="f" columns={2} label="Focus" description="Until 6 pm" icon={days} defaultPressed />
     </GlassControlCenter>
   ) : null
+}
+/** The icons are made while it renders, so each time they are others: nothing may move. */
+export function Drawn() {
+  const [n, setN] = useState(0)
+  ;(w as unknown as { again: () => void }).again = () => setN((now) => now + 1)
+  return (
+    <GlassControlCenter aria-label="Controls" data-n={n}>
+      <GlassControlButton label="Timer" icon={<HugeiconsIcon icon={Mail01Icon} />} />
+      <GlassControlButton label="Link" icon={<HugeiconsIcon icon={Note01Icon} />} asChild>
+        <a href="#there" />
+      </GlassControlButton>
+      <GlassControlButton columns={2} label="Notes" description={<b>{'Two'}</b>} icon={<HugeiconsIcon icon={Note01Icon} />} />
+      <GlassControlToggle label="Wi-Fi" icon={<HugeiconsIcon icon={Mail01Icon} />} />
+      <GlassControlToggle columns={2} rows={2} label="Focus" description={<b>{'Until 6'}</b>} icon={<HugeiconsIcon icon={Note01Icon} />} defaultPressed />
+      <GlassControlSlider label="Light" icon={<HugeiconsIcon icon={MusicNote03Icon} />} defaultValue={50} />
+    </GlassControlCenter>
+  )
+}
+/** Sliders in a form, whose parents answer late, at once, never. */
+export function Late() {
+  const [late, setLate] = useState(50)
+  const [now, setNow] = useState(50)
+  return (
+    <form
+      ref={(form) => {
+        if (!form || form.dataset.heard) return
+        form.dataset.heard = 'yes'
+        for (const type of ['input', 'change'] as const) form.addEventListener(type, (event) => say(`${type} ${(event.target as HTMLInputElement).name} ${new FormData(form).get((event.target as HTMLInputElement).name)}`))
+      }}
+    >
+      <GlassControlCenter aria-label="Controls">
+        <GlassControlSlider label="Late" name="late" icon={mail} value={late} onValueChange={(next) => void setTimeout(() => setLate(next), 80)} onValueCommit={(next) => say(`left late ${next}`)} />
+        <GlassControlSlider label="Now" name="now" icon={mail} value={now} onValueChange={setNow} onValueCommit={(next) => say(`left now ${next}`)} />
+        <GlassControlSlider label="Own" name="own" icon={mail} defaultValue={50} onValueCommit={(next) => say(`left own ${next}`)} />
+        <GlassControlSlider label="Never" name="never" icon={mail} value={50} onValueChange={() => {}} onValueCommit={(next) => say(`left never ${next}`)} />
+      </GlassControlCenter>
+      <button type="reset">Reset</button>
+    </form>
+  )
+}
+/** In a dialog: Escape is for what is in the hand first. */
+export function InDialog() {
+  return (
+    <GlassDialog defaultOpen>
+      <GlassDialogContent>
+        <GlassDialogTitle>Quick controls</GlassDialogTitle>
+        <GlassControlCenter aria-label="Controls" variant="bare">
+          <GlassControlSlider label="Light" icon={mail} defaultValue={50} onValueCommit={(next) => say(`left ${next}`)} />
+        </GlassControlCenter>
+      </GlassDialogContent>
+    </GlassDialog>
+  )
 }

@@ -31,8 +31,9 @@ Open and decided: no lens on a slider and no glass on a tile (no glass on glass)
   signature: 'A tile fills with colour from where it is pressed, and a slider is pulled from anywhere on it.',
   hero: 'glass-control-center-basic',
   blocks: [
-    { type: 'when', use: ['The quick settings of an app, a device or a house: a handful of switches and levels in one place', 'They are changed often, at a glance and with a thumb'], avoid: ['Settings that need words to explain them: GlassField with GlassSwitch', 'Two to five modes of one thing: GlassToggleGroup', 'Tools for what is on the page: GlassToolbar'] },
+    { type: 'when', use: ['The quick settings of an app, a device or a house: a handful of switches and levels in one place', 'They are changed often, at a glance and with a thumb'], avoid: ['Settings that need words to explain them: GlassField with Switch', 'Two to five modes of one thing: GlassToggleGroup', 'Tools for what is on the page: GlassToolbar'] },
     { type: 'install', item: 'control-center' },
+    { type: 'note', text: 'The behaviour (the switches, the keys of a slider, forms, the names, ARIA) comes from UI SDK\'s Toggle, Slider and Tooltip, so Control Center needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.' },
     h('Usage'),
     { type: 'code', title: 'app.tsx', code: `import { GlassControlButton, GlassControlCenter, GlassControlGroup, GlassControlSlider, GlassControlToggle } from '@/components/liquid-glass/glass-control-center'
 
@@ -46,10 +47,10 @@ Open and decided: no lens on a slider and no glass on a tile (no glass on glass)
   <GlassControlButton label="Torch" icon={<TorchIcon />} onClick={light} />
 </GlassControlCenter>` },
     h('Behaviour'),
-    { type: 'p', text: 'The pane is a grid of square cells: four across, six or eight where it is wider. Each part says how many it takes with `columns` and `rows`. One of a single cell shows its icon and has its `label` in a tooltip; from two columns on it shows its words, beside the icon or, with two rows, under it.' },
-    { type: 'p', text: 'The whole of a slider is its handle. Pull it from anywhere, and it goes on from where it is; press it without pulling, and it goes to that place. A finger that moves the other way scrolls the page.' },
+    { type: 'p', text: 'The pane is a grid of square cells: four across, six or eight where it is wider. Each part says how many it takes with `columns` and `rows`. One of a single cell shows its icon and has its `label` in a tooltip; from two columns on a toggle or a button shows its words, beside the icon or, with two rows, under it. A slider always shows its icon alone.' },
+    { type: 'p', text: 'A touch screen shows no tooltip: give a control whose icon does not speak for itself two columns.' },
+    { type: 'p', text: 'The whole of a slider is its handle. Pull it from anywhere, and it goes on from where it is; press it without pulling, and it goes to that place. Escape in the middle of a pull puts it back. A finger that moves the other way scrolls the page.' },
     { type: 'p', text: 'By itself it rests on the page. `variant="glass"` floats over what is behind it, and `variant="bare"` has no pane, for the inside of a GlassPopover or a GlassSheet, whose glass it then lies on.' },
-    { type: 'p', text: 'The behaviour (the switches, the keys of a slider, forms, the names, ARIA) comes from UI SDK\'s Toggle, Slider and Tooltip, so Control Center needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.' },
     h('Examples'),
     { type: 'demo', id: 'glass-control-center-popover', title: 'Out of a button' },
     { type: 'p', text: 'With `bare` in a popover. A lamp\'s slider and its switch show one value, kept by the page.' },
@@ -83,7 +84,7 @@ Open and decided: no lens on a slider and no glass on a tile (no glass on glass)
       { name: 'value', type: 'number', description: 'The value, when it is yours to keep.' },
       { name: 'defaultValue', type: 'number', default: '`min`', description: 'The value at first.' },
       { name: 'onValueChange', type: '(value: number) => void', description: 'Runs all the while it moves.' },
-      { name: 'onValueCommit', type: '(value: number) => void', description: 'Runs once, with the value it is left at.' },
+      { name: 'onValueCommit', type: '(value: number) => void', description: 'Runs once, with the value it is left at. One you keep that comes back late is waited for; one you refuse is not told.' },
       { name: 'min, max, step', type: 'number', default: '0, 100, 1', description: 'Its range, and the least it moves by.' },
       { name: 'orientation', type: "'vertical' | 'horizontal'", default: "'vertical'", description: 'Fills from the foot, or from where the text starts.' },
       { name: 'tone', type: "'blue' | 'green' | 'orange' | 'red' | 'neutral'", default: "'blue'", description: 'The colour of what is filled.' },
@@ -121,7 +122,7 @@ quick settings|settings panel|smart home|device controls|brightness|volume tile|
 ## imports
 | `GlassControlCenter` | `glass-control-center` | `variant`; `GlassControlToggle` (`label`, `icon`, `description`, `tone`, `pressed`), `GlassControlSlider` (`value`, `orientation`, `min`, `max`), `GlassControlButton`, `GlassControlGroup`, `GlassControlTile`; `columns` and `rows` on each |
 ## agents
-- `glass-control-center.tsx` (control): one pane and nothing on it is glass. The cells are square in CSS alone: the pane is a size container, and a row is as tall as `100cqw` less the gaps is wide (`GRID`: change its gap and the sums together, for four, six and eight columns). `Face` is what a toggle and a button show; what is on fills with GlassToggle's `useFlood`, on the disc or, in a tile of one cell, on the whole of it. A slider is filled by one `clip-path` over a second copy of the icon, so the icon changes colour at the edge (`--glass-rest`, from UI SDK's own state, so a refused value is never seen). Its hand is ours: it writes through UI SDK's controller, goes on from where the value is, and only takes a finger once it goes along the slider; `data-follows` takes the transition away while it is held, unless its steps are large enough to be seen. `disabled` is `aria-disabled` on toggles and buttons, so that their names can still be read.
+- `glass-control-center.tsx` (control): one pane and nothing on it is glass. The cells are square in CSS alone: the pane is a size container, and a row is as tall as `100cqw` less the gaps is wide (`GRID`: change its gap and the sums together, for four, six and eight columns). `Face` is what a toggle and a button show; what is on fills with GlassToggle's `useFlood`, on the disc or, in a tile of one cell, on the whole of it. A slider is filled by one `clip-path` over a second copy of the icon, so the icon changes colour at the edge (`--glass-rest`, from UI SDK's own state, so a refused value is never seen). Its hand is ours: it writes through UI SDK's controller, goes on from where the value is, and only takes a finger once it goes along the slider; `data-follows` takes the transition away while it is held, unless its steps are large enough to be seen. `disabled` is `aria-disabled` on toggles and buttons, so that their names can still be read. A slider shows the value the hand gave it until yours has answered (`useAnswers`), tells the form of the hand (`tellForm`; UI SDK does of the keys) and commits in `hear`, once the value stands with you too. A button is always `asChild`: as its own content GlassSoftButton would swap the face for every new icon element. Room between and around the cells is px, so that larger text does not eat them.
 ## index
 export { GlassControlButton, GlassControlCenter, GlassControlGroup, GlassControlSlider, GlassControlTile, GlassControlToggle, type GlassControlButtonProps, type GlassControlCenterProps, type GlassControlGroupProps, type GlassControlSliderProps, type GlassControlSpan, type GlassControlTileProps, type GlassControlToggleProps } from './glass-control-center'
 ## shared
@@ -138,5 +139,6 @@ none
 - Others that come and go beside the one in the hand or in focus, all of it there and on in one update, sizes of the type, the page's width while things move at 500 and 320 px (Around).
 - Motion: reduced motion by machine.
 - React and the server: StrictMode, server and browser the same, twenty mounts.
+- After the judging: icons made in render with a parent that renders again, measured frame by frame (Drawn); parents that answer 80 ms late, at once and never, for a drag, a press and five quick keys, and what the form hears (Late); Escape in the middle of a pull in a dialog (InDialog); text twice as large at 320 px.
 ## results
-check.cjs PASS, consistent.cjs CONSISTENT, hooks PASS, tsc only the 2 known errors, shoot ALL PASS (2 demos, looked at in light and dark), edges.cjs ALL PASS (all parts), scenes.cjs ALL PASS (11 scenes). In development UI SDK writes a note for a tile of one cell in a fieldset that is off (its tooltip is out of the keyboard's reach); it does so for every tooltip of the kit. Not tried: Safari, Firefox, a real phone, a real screen reader, real smoothness.
+After the first judging: check.cjs PASS, consistent.cjs CONSISTENT, hooks PASS, tsc only the 2 known errors, shoot ALL PASS (2 demos, looked at in light and dark), edges.cjs ALL PASS (all parts), scenes.cjs ALL PASS (14 scenes). The new cases failed on the version before. Kept on purpose: the hand of a slider carries the name as an attribute without a role, because UI SDK's tooltip asks for one on what it stands on; the browser gives it no role, so only the slider itself is announced. In development UI SDK writes a note for a tile of one cell in a fieldset that is off (its tooltip is out of the keyboard's reach); it does so for every tooltip of the kit. Not tried: Safari, Firefox, a real phone, a real screen reader, real smoothness.
