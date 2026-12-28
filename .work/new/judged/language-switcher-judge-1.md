@@ -1,3 +1,27 @@
+# Language Switcher, judge-1, second time: 99, passes
+Commit 22659681. No A, no B left.
+
+| | of | points | |
+| --- | --- | --- | --- |
+| the kit's own parts | 20 | 20 |  |
+| surface and light | 20 | 20 |  |
+| sizes, spacing, corners, type | 15 | 14 | 1 |
+| greys, colours, contrast | 15 | 15 |  |
+| hover, press, focus (and what the keys do) | 10 | 10 |  |
+| opening, closing, moving | 15 | 15 |  |
+| the demos and the page | 5 | 5 |  |
+
+1. In `w-24` only `D.` of `Deutsch` is left, so little that `display="code"` says more. No repair needed; a word on the page beside `className` would do.
+
+## Tried again and right
+- `w-24`: both icons inside the padding, the name cut. The other widths and looks by the builder's own case.
+- A press with Ctrl and with Shift, and a middle press: a new tab, and the switcher of this page stays `English`.
+- No languages: the button is off.
+- The diff read: tags with extensions, `no` and `nb`, a tag without a country before one of another country.
+Run: `scenes`, `edges`, `shoot` ALL PASS, `check` PASS, `consistent` CONSISTENT, `hooks` PASS.
+Not seen: Safari, Firefox, a real phone, a screen reader.
+
+---
 # Language Switcher, judge-1, first time: 95
 Commit b76fdf95. 1 A.
 
