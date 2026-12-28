@@ -401,6 +401,13 @@ const ITEMS: RegistryItem[] = [
     dependencies: ['@ui-sdk/core'],
   },
   {
+    name: 'wheel-picker',
+    title: 'GlassWheelPicker',
+    description: 'Roll: a list of anything on a wheel that glides on when flicked and lands on an entry, one wheel or several under one band, each a listbox to the keyboard and a field to the form. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-wheel-picker.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
+  {
     name: 'calendar',
     title: 'GlassCalendar',
     description: 'Date: a month of days on a pane of glass, one, several or a range of them on a blue disc that travels to the next day; the months slide by, and the title opens the months and the years (GlassCard and the kit\'s date helpers included). Needs @ui-sdk/core and @ui-sdk/react.',
@@ -7212,6 +7219,97 @@ const [folder, setFolder] = useState<string | null>('inbox')
     ],
   },
   {
+    slug: 'wheel-picker',
+    group: 'components',
+    title: 'Wheel Picker',
+    name: 'GlassWheelPicker',
+    description: 'A list of anything on a wheel that turns through a band: sizes, minutes, countries. Flick it and it glides on and lands on an entry; drag it past its end and it stretches and comes back. One wheel, or several under one band.',
+    verb: 'Roll',
+    signature: 'Flick a wheel of anything: it glides on and lands on an entry, and several share one band.',
+    hero: 'glass-wheel-picker-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'One of a list whose order people know: sizes, minutes, amounts, years.',
+          'Two or three parts of one thing side by side: hours and minutes, feet and inches.',
+          'A touch screen, where turning a wheel is quicker than opening a list.',
+        ],
+        avoid: [
+          'A date or a time of day: use Date Reel, which knows the calendar and the clock.',
+          'Entries in no order that people know, or that have to be compared: use Listbox or Select, where they are seen together.',
+          'Hundreds of names: use Combobox, where one types.',
+        ],
+      },
+      { type: 'install', item: 'wheel-picker' },
+      {
+        type: 'note',
+        text: 'The letters that go to an entry and the Field it stands in are UI SDK\'s, so Wheel Picker needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassWheel, GlassWheelPicker } from '@/components/liquid-glass/glass-wheel-picker'
+
+<GlassWheelPicker aria-label="Size" options={['Small', 'Medium', 'Large']} defaultValue="Medium" onValueChange={setSize} />
+
+// Several wheels under one band:
+<GlassWheelPicker aria-label="Cook for">
+  <GlassWheel aria-label="Hours" unit="hours" options={hours} value={hour} onValueChange={setHour} />
+  <GlassWheel aria-label="Minutes" unit="min" loop options={minutes} value={minute} onValueChange={setMinute} />
+</GlassWheelPicker>`,
+      },
+      {
+        type: 'p',
+        text: 'An option is a word, a number, or `{ value, label, disabled }`. Like a native select, a wheel always holds something: with no value it begins at its first entry. `null` is nothing chosen yet: the entry in the band is quiet, a form gets nothing, and a turn, a tap on it or Enter takes it.',
+      },
+      {
+        type: 'p',
+        text: '`onValueChange` runs once a new entry stands in the band, not while the wheel turns by, and at once for a key. A value you set turns the wheel to it, and one your code refuses turns it back.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-wheel-picker-options', title: 'Words that go round' },
+      {
+        type: 'p',
+        text: 'With `loop`, the first entry comes after the last. An entry that can\'t be chosen is fainter, and the wheel comes to rest beside it.',
+      },
+      { type: 'demo', id: 'glass-wheel-picker-form', title: 'In a form' },
+      {
+        type: 'p',
+        text: 'With `defaultValue={null}` and `required` the form asks for a choice before it is sent. In a Field, the label names the wheel and its name is what is sent.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'children', type: 'GlassWheel, …', description: 'Several wheels under one band. For one wheel leave it out and give the picker all that a GlassWheel takes.' },
+          { name: 'intro', type: 'boolean', default: 'true', description: 'The wheels turn in one after another the first time the picker is seen.' },
+          { name: 'disabled / readOnly', type: 'boolean', default: 'false', description: 'For every wheel in it.' },
+          { name: 'aria-label / aria-labelledby', type: 'string', description: 'What is chosen here, unless a Field names it.' },
+          { name: 'className', type: 'string', description: 'On the picker: its width. By default it is as wide as its wheels; wider, they share the room.' },
+          { name: 'GlassWheel options', type: '(string | number | { value, label?, disabled? })[]', description: 'The entries, in order.' },
+          { name: 'GlassWheel value / defaultValue / onValueChange', type: 'string | number | null', description: 'The value chosen, `null` for none. Left out, the wheel begins at its first entry.' },
+          { name: 'GlassWheel loop', type: 'boolean', default: 'false', description: 'The wheel goes round: after the last entry comes the first.' },
+          { name: 'GlassWheel unit', type: 'string', description: 'A word that stands in the band after the entry, and is read out with it.' },
+          { name: 'GlassWheel name / form / required', type: 'string / string / boolean', description: 'Submits the value under `name`; with `required`, the form asks for a choice while there is none.' },
+          { name: 'GlassWheel disabled / readOnly', type: 'boolean', default: 'false', description: 'Can\'t be turned; read-only, it can still be focused and read.' },
+          { name: 'GlassWheel aria-label', type: 'string', description: 'What this wheel is, for a screen reader.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'Each wheel is a listbox with one tab stop. The arrow keys go from entry to entry, Page Up and Page Down by five, Home and End to the first and the last, and letters to the entry that begins with them.',
+          'Left and Right go to the wheel beside it, turned round in right to left.',
+          'Of a long list only the entries near the band are in the page; each says which of how many it is.',
+          'With reduced motion the wheel goes to its entry at once and only fades in.',
+        ],
+      },
+    ],
+  },
+  {
     slug: 'sortable-list',
     group: 'components',
     title: 'Sortable List',
@@ -13735,6 +13833,7 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'new', page: 'dynamic-island', text: 'Dynamic Island: what is going on right now in a pill that is as wide as its words, with a second activity as a droplet beside it.' },
       { kind: 'new', page: 'control-center', text: 'Control Center: toggles, sliders and buttons as large tiles on one pane of glass, pulled and pressed anywhere on them.' },
       { kind: 'new', page: 'notification-center', text: 'Notification Center: what toasts said, kept in groups until it is read or cleared, with a bell that counts and opens into it.' },
+      { kind: 'new', page: 'wheel-picker', text: 'Wheel Picker: a list of anything on the Date Reel\'s wheel, one wheel or several under one band.' },
     ],
   },
   {

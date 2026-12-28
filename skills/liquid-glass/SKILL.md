@@ -159,6 +159,7 @@ One need, one component. They never overlap.
 | Swell | what is going on right now, at the top of every page | `GlassDynamicIsland` | `dynamic-island` |
 | Control | switches and levels one reaches for all day, as tiles | `GlassControlCenter` | `control-center` |
 | Remember | news kept until it is read or cleared, with a bell | `GlassNotificationCenter` | `notification-center` |
+| Roll | One of a list whose order people know (sizes, minutes, amounts), on a wheel, or several wheels side by side | `GlassWheelPicker` | `wheel-picker` |
 
 ### When two come close
 

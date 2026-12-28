@@ -51,6 +51,7 @@ const ALSO: Record<string, string> = {
   combobox: 'searchable dropdown|autocomplete|typeahead|searchable select|async select|autosuggest',
   'multi-select': 'pick several|choose several|multiple select|select several|assign people',
   listbox: 'selectable list|two-pane picker|folders list',
+  'wheel-picker': 'wheel|spinner|drum picker|scroll picker|roller|slot',
   'tree-view': 'file tree|file explorer|folder tree|hierarchy|nested list',
   slider: 'range|volume|brightness|range slider|price range',
   knob: 'dial|rotary|gain|potentiometer',
