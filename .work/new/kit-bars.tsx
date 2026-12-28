@@ -4,6 +4,7 @@ import { GlassActionBar } from '@/components/liquid-glass/glass-action-bar'
 import { GlassBanner, GlassBannerAction } from '@/components/liquid-glass/glass-banner'
 import { GlassBreadcrumb, GlassBreadcrumbItem } from '@/components/liquid-glass/glass-breadcrumb'
 import { GlassFloatingActionButton } from '@/components/liquid-glass/glass-floating-action-button'
+import { GlassMenu, GlassMenuContent, GlassMenuItem, GlassMenuTrigger } from '@/components/liquid-glass/glass-menu'
 import { GlassNavbar, GlassNavbarAction, GlassNavbarActions, GlassNavbarBrand } from '@/components/liquid-glass/glass-navbar'
 import { GlassPageHeader, GlassPageHeaderBack } from '@/components/liquid-glass/glass-page-header'
 import {
@@ -142,6 +143,29 @@ const Side = ({ variant }: { variant?: 'glass' }) => (
 )
 export const Sidebar = () => <Side />
 export const SidebarGlass = () => <Side variant="glass" />
+/** A long menu that opens out of the bar. */
+export const MenuOut = () => (
+  <Tall
+    bar={
+      <GlassPageHeader
+        data-bar=""
+        title="Svaneti"
+        actions={
+          <GlassMenu>
+            <GlassMenuTrigger asChild>
+              <GlassSoftButton size="lg">More</GlassSoftButton>
+            </GlassMenuTrigger>
+            <GlassMenuContent className="max-h-60">
+              {Array.from({ length: 30 }, (_, i) => (
+                <GlassMenuItem key={i}>Thing {i}</GlassMenuItem>
+              ))}
+            </GlassMenuContent>
+          </GlassMenu>
+        }
+      />
+    }
+  />
+)
 /** A trail as the way back, on a phone. */
 export const Trail = () => (
   <GlassPageHeader
