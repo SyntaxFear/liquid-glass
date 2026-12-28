@@ -171,3 +171,14 @@ export { GlassPdfViewer, type GlassPdfDocument, type GlassPdfPage, type GlassPdf
 - `public/guide.pdf` (80 kB, six pages, made here): what the demos show. Nothing fetches it but them.
 - `.work/tools/lib.cjs`, `scenes.cjs`: their pages have the site's `public` folder; and the test server knows the types of `.mjs` (a worker with another type is refused) and `.pdf`.
 - `.work/tools/shoot.cjs`: words that are written clear on purpose have no contrast to measure: here they lie over a picture of themselves.
+## edges
+- The value: `page` and `zoom` of the parent's, changed from outside and by hand; a zoom that is refused goes back; a sheet number too large, no number, in other digits: tested. A `page` that is refused is not fought: the reader has scrolled there.
+- Data: none, one sheet, a thousand (four drawn at most), sheets of another size met while scrolling up (nothing jumps), Arabic, very long words, a file that is not there, one that never comes, one that comes at the third try, a password, a wrong one, another file while one is open (the first is closed): tested.
+- In a form: nothing in it is a form or sends one: tested.
+- Pointer and finger: Ctrl and wheel with the place under the pointer kept, pinch, the page itself not zoomed; links inside and away; a link that would run a script is left out: tested. A pen, a trackpad in Safari: not tried.
+- Keyboard and screen reader: Home, `+`, `-`, `0`, Ctrl F, Enter, Shift Enter, Escape; the words lie on their ink from end to end, are read and can be selected; every link has a name; matches are said.
+- Open and close: the search; in a dialog Escape closes the search alone.
+- Where it stands: `edges.cjs`, all nine places; both bars whole at 320 px, also right to left.
+- Glass and theme: light, dark, no WebGL2, forced colours: pictures. Paper is white in the dark too.
+- Motion: with reduced motion the next sheet is there at once.
+- React and the server: `edges.cjs`; a `load` made anew at every render loads nothing anew; taken away, it closes its file; sheets passed by quickly are not drawn to their end.
