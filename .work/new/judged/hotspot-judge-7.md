@@ -1,3 +1,12 @@
+# Hotspot at 42e22301, judge-7: 98, passed, no A open
+Parts 20 · surface and light 20 · sizes 15 · greys and contrast 15 · hover, press, focus 10 · motion 14 · demos and page 4.
+Ran afresh: CHECK PASS, CONSISTENT, edges, shoot and scenes ALL PASS, and mine again.
+Both are gone. Dark and without WebGL2 the numbers stand on the ground of a field, on the houses as on white, black and red (white itself gives (93 93 93) under a white mark, 6.6:1); with glass nothing changed. A card opened from outside has no ring, nor after it closes.
+Nothing new to repair.
+
+---
+The first time:
+
 # Hotspot at c3546b85, judge-7: 95, one A open
 Parts 20 · surface and light 19 · sizes 15 · greys and contrast 12 · hover, press, focus 10 · motion 14 · demos and page 5.
 Ran: CHECK PASS, CONSISTENT, edges, shoot and scenes ALL PASS, and scenes of my own (the hero open with glass, light, and dark right to left; points on white, black and red, at a corner, one near another, one that is off; the list by keys; a card opened from outside; the numbers of the list demo measured with and without glass in both themes). Lines in `glass-hotspot.tsx`.
