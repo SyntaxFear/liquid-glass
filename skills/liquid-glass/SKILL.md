@@ -246,6 +246,7 @@ One need, one component. They never overlap.
 | Capture | A code that is printed on something | `GlassBarcodeScanner` | `barcode-scanner` |
 | Vouch | words of a customer | `GlassTestimonial` | `testimonial` |
 | Vote | one question to many people | `GlassPoll` | `poll` |
+| Echo | which words are said most | `GlassWordCloud` | `word-cloud` |
 
 ### When two come close
 
