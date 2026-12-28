@@ -210,6 +210,7 @@ One need, one component. They never overlap.
 | Tune | several levels read together, as bass to treble | `GlassEqualizer` | `equalizer` |
 | Fall | What time it is, in large digits that fall over | `GlassFlipClock` | `flip-clock` |
 | Blend | a gradient made by hand, as CSS | `GlassGradientPicker`, `GlassGradientPanel` | `gradient-picker` |
+| Steer | a push in any direction for as long as it is held | `GlassJoystick` | `joystick` |
 
 ### When two come close
 

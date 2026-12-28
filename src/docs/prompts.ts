@@ -86,6 +86,7 @@ const TASKS: Record<string, string> = {
   'tree-view': 'Show the files of the project as a tree with folders that open, where a file can be chosen and renamed.',
   slider: 'Add a volume slider from 0 to 100 to my player.',
   knob: 'Add knobs for gain, bass and treble to my audio settings, side by side.',
+  joystick: 'Let people move the camera with a joystick that springs back when they let go.',
   'color-picker': 'Let people choose a colour for a label, from my swatches or any other, and keep it as hex.',
   'gradient-picker': 'Let people make the background of their page with a gradient picker.',
   'font-picker': 'Add a font picker for the headings of my editor, with the fonts of my own server.',

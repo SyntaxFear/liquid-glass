@@ -748,6 +748,7 @@ const ITEMS: RegistryItem[] = [
     entries: [liquid('glass-knob.tsx')],
     dependencies: ['@ui-sdk/core'],
   },
+  { name: 'joystick', title: 'GlassJoystick', description: 'Steer: a stick that is pushed in any direction and springs back when it is let go, clear glass while it is held, with a ring that takes colour on the side it leans to.', entries: [liquid('glass-joystick.tsx')], dependencies: ['@ui-sdk/core'] },
   {
     name: 'filters',
     title: 'GlassFilters',
@@ -7987,6 +7988,92 @@ const [gain, setGain] = useState(40)
           'The wheel turns it only while it has the focus and the pointer is on it; otherwise the page scrolls.',
           'On a touch screen the page does not scroll under a finger that turns it: leave room beside the knobs.',
           'With reduced motion it follows at once, and neither gives at its ends nor nudges. Without WebGL2 it is a plain white disc in the same ring.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'joystick',
+    group: 'components',
+    title: 'Joystick',
+    name: 'GlassJoystick',
+    description: 'A stick that is pushed in any direction and springs back when it is let go. Held, it turns from white to clear glass, and the ring takes colour on the side it leans to.',
+    verb: 'Steer',
+    signature: 'The rim of the held stick gathers the colour of the ring, and let go it swings back through the middle.',
+    hero: 'glass-joystick-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'Something that moves for as long as it is held: a camera, a crane, a figure in a game.',
+          'Speed and direction in one move, under a thumb.',
+          'Two hands at once: two sticks work side by side on a touch screen.',
+        ],
+        avoid: [
+          'Two values that stay where they are put: use XY Pad.',
+          'One value that stays: use Slider or Knob.',
+          'A single step to one side: use a Button Group with arrows.',
+        ],
+      },
+      { type: 'install', item: 'joystick' },
+      {
+        type: 'note',
+        text: 'Joystick is drawn by the renderer of Slider, Switch and Checkbox, in plain WebGL2. Its label comes from UI SDK\'s Field, so it needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassJoystick } from '@/components/liquid-glass/glass-joystick'
+
+<GlassJoystick
+  label="Camera"
+  onHold={({ x, y }, seconds) => camera.move(x * 200 * seconds, y * 200 * seconds)}
+/>`,
+      },
+      {
+        type: 'p',
+        text: '`x` and `y` go from −1 to 1. Right and up are more, and a slant is never longer than 1. `onHold` runs on every frame while the stick is out of the middle, with the seconds since the last one: multiply by them and the speed is the same on every screen. `onValueChange` runs only when the stick moves, and with 0 and 0 as it is let go.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-joystick-two', title: 'Two thumbs' },
+      {
+        type: 'p',
+        text: 'Each stick has a finger of its own. With `axis="y"` one goes up and down alone, with `axis="x"` left and right.',
+      },
+      { type: 'demo', id: 'glass-joystick-directions', title: 'Four directions' },
+      {
+        type: 'p',
+        text: '`directions` lets it lean only 4 or 8 ways. `deadZone` is how far out it still counts as the middle; from its edge on the value begins at 0, so nothing starts with a jump.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'onValueChange', type: '(value: { x, y }) => void', description: 'Called when the stick leans another way or further, and with `{ x: 0, y: 0 }` as it is let go.' },
+          { name: 'onHold', type: '(value: { x, y }, seconds: number) => void', description: 'Called on every frame while it is out of the middle, with the seconds since the last one.' },
+          { name: 'axis', type: "'both' | 'x' | 'y'", default: "'both'", description: 'Which ways it goes.' },
+          { name: 'directions', type: '4 | 8', description: 'It leans only that many ways. By default any.' },
+          { name: 'deadZone', type: 'number', default: '0.1', description: 'How far out, from 0 to 1, it still counts as the middle.' },
+          { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: '96, 132 or 176 px across, with a stick of 40, 56 or 80.' },
+          { name: 'label', type: 'ReactNode', description: 'Its name, under it. Without one, name it with an `aria-label` or a GlassField.' },
+          { name: 'format', type: '(value: { x, y }) => string', description: 'How a screen reader says where it is. By default both as a percentage.' },
+          { name: 'locale', type: 'string', description: 'The language of those figures. By default the page\'s.' },
+          { name: 'color', type: 'string', default: "'#3291FF'", description: 'The ring where it leans: a hex, `rgb()` or named colour, not a CSS variable.' },
+          { name: 'disabled', type: 'boolean', default: 'false', description: 'It cannot be pushed, and is dimmed. A disabled Field or fieldset does the same. Turned off while it is held, it lets go.' },
+          { name: 'className', type: 'string', description: 'On the whole of it: its place.' },
+          { name: '…', type: 'div props', description: 'Every other native prop goes to the whole of it: `id`, `ref`, `title`, `data-*`…' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'With the keyboard an arrow key pushes it all the way for as long as it is held, two arrows push it at a slant, and Shift makes it half the way. Escape lets go, and closes nothing around it.',
+          'It lets go by itself when the focus or the window is left, when it is turned off and when it is taken away: nothing runs on that nobody holds.',
+          'It is a slider for a screen reader, whose value is how far out it is and whose words say where to. A push needs a held key or finger, so give whatever it steers buttons as well where someone has to be able to do it without.',
+          'On a touch screen the page does not scroll under a finger that pushes it.',
+          'With reduced motion it follows at once and is back at once. Without WebGL2 it is a plain white disc in the same ring.',
         ],
       },
     ],
@@ -18258,6 +18345,7 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'new', page: 'equalizer', text: 'Equalizer: a slider for each band and one curve through them all, with bands, a range and a format of your own.' },
       { kind: 'new', page: 'flip-clock', text: 'Flip Clock: what time it is in large digits that fall over, here or anywhere, now or at a moment of yours.' },
       { kind: 'new', page: 'gradient-picker', text: 'Gradient Picker: colours on a bar, an angle, three kinds. The value is CSS, going in and coming out. `GlassGradientPanel` is the same, always open.' },
+      { kind: 'new', page: 'joystick', text: 'Joystick: a stick that is pushed in any direction, by hand or with the arrow keys, and springs back. `onHold` moves things for as long as it is held.' },
     ],
   },
   {
