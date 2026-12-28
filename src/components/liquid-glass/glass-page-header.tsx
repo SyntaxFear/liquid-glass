@@ -184,6 +184,8 @@ export function GlassPageHeader({ title, description, back, actions, children, l
   const own = all.filter((one) => !isTop(one)).join(' ')
   // With nothing in it the bar takes no room of the page.
   const empty = !back && !actions
+  // Nor is there one where nothing stays: what can be done stands beside the name then.
+  const beside = !sticky && !back
   return (
     <header
       ref={hold}
@@ -195,7 +197,7 @@ export function GlassPageHeader({ title, description, back, actions, children, l
       {...rest}
     >
       {/* (Empty it is in nobody's way.) */}
-      <div ref={bar} className={`z-10 h-14 ${sticky ? `sticky ${top || 'top-[max(0.5rem,env(safe-area-inset-top))]'}` : 'relative'} ${empty ? `pointer-events-none! ${sticky ? '-mb-14' : 'hidden'}` : ''}`}>
+      <div ref={bar} className={`z-10 h-14 ${sticky ? `sticky ${top || 'top-[max(0.5rem,env(safe-area-inset-top))]'}` : 'relative'} ${empty ? `pointer-events-none! -mb-14` : ''} ${beside ? 'hidden' : ''}`}>
         {sticky && <Pane shown={small} surface={surface} tells={inside} />}
         <div ref={inside} className={`relative flex h-full items-center gap-3 ${INK}`}>
           <div className={`flex min-w-0 shrink-0 items-center transition-[translate] ${EASE} group-data-small/page-header:translate-x-2 rtl:group-data-small/page-header:-translate-x-2`}>{back}</div>
@@ -203,14 +205,15 @@ export function GlassPageHeader({ title, description, back, actions, children, l
           <div inert className={`min-w-0 flex-1 truncate px-2 text-center text-[15px] leading-6 font-semibold opacity-0 transition-[opacity,translate] ${EASE} motion-safe:translate-y-1 motion-reduce:[transition:opacity_.15s_ease-out]! group-data-small/page-header:translate-y-0 group-data-small/page-header:opacity-100`}>
             {sticky && title}
           </div>
-          <div className={`flex shrink-0 items-center gap-1 transition-[translate] ${EASE} group-data-small/page-header:-translate-x-2 rtl:group-data-small/page-header:translate-x-2`}>{actions}</div>
+          <div className={`flex shrink-0 items-center gap-1 transition-[translate] ${EASE} group-data-small/page-header:-translate-x-2 rtl:group-data-small/page-header:translate-x-2`}>{!beside && actions}</div>
         </div>
       </div>
-      <div onFocus={goBack} className={empty ? '' : 'pt-2'}>
-        <div ref={name} className="transition-opacity duration-150 group-data-small/page-header:opacity-0">
-          <GlassHeading level={level} size="xl">
+      <div onFocus={goBack} className={empty || beside ? '' : 'pt-2'}>
+        <div ref={name} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 transition-opacity duration-150 group-data-small/page-header:opacity-0">
+          <GlassHeading level={level} size="xl" className="min-w-0">
             {title}
           </GlassHeading>
+          {beside && actions && <div className="flex items-center gap-1">{actions}</div>}
         </div>
         {description && <div className={`transition-opacity duration-150 data-gone:opacity-0 mt-1 max-w-[65ch] text-[15px] leading-6 text-pretty wrap-anywhere ${QUIET}`}>{description}</div>}
         {children && <div className="mt-4 transition-opacity duration-150 data-gone:opacity-0">{children}</div>}
