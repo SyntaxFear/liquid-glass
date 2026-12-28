@@ -594,7 +594,7 @@ export function GlassViewer360({
               turn.current.speed = 0
               setPlaying(!playing)
             }}
-            className="absolute! top-1/2 left-1/2 -translate-1/2 disabled:opacity-40"
+            className={`absolute! top-1/2 left-1/2 -translate-1/2 ${disabled ? 'disabled:opacity-100' : 'disabled:opacity-40'}`}
           >
             {near && !all && !playing ? <GlassSpinner key="waits" size="sm" label="" /> : playing ? <Glyph key="pause" name="pause" /> : <Glyph key="play" name="play" className="translate-x-[4%]" />}
           </GlassSoftButton>
