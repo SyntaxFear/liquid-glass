@@ -1,4 +1,27 @@
-# Sankey Chart, judge-5: 97. Passed.
+# Sankey Chart, judge-5: 100. Passed.
+Judged afresh at `17f341d5` (`claude/project-thread-99y7vn`). A: none. B: none.
+The first time, at `273931cf`: 97, two B, below.
+
+| | points |
+| --- | --- |
+| the kit's own parts | 20 of 20 |
+| surface and light | 20 of 20 |
+| sizes, spacing, corners, type | 15 of 15 |
+| greys, colours, contrast | 15 of 15 |
+| hover, press, focus | 10 of 10 |
+| opening, closing, moving; reduced motion | 15 of 15 |
+| the demos and the page | 5 of 5 |
+
+## What was open, tried again
+1. No rest of a name stands beside the pane any more: on Rent, on Budget to Home, on Food on a white card, light and dark, on panels and right to left at 360 px. The name of what is read goes, for a band both.
+2. A thing with no known amount has its name alone, and one with zero says 0: right.
+
+## What else changed, looked at
+- The pane stands level with its lens (`level` on `ReadingGlass`, off for every other chart), and says "Share".
+- The builder's own at this commit: scenes and edges ALL PASS; CHECK PASS, CONSISTENT, HOOKS PASS.
+
+---
+# The first time: 97
 Judged at `273931cf` (`claude/project-thread-99y7vn`). A: none. B: 2.
 
 | | points |
