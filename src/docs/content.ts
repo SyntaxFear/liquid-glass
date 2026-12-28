@@ -156,6 +156,7 @@ const ITEMS: RegistryItem[] = [
   { name: 'tilt-card', title: 'GlassTiltCard', description: 'Tilt Card: a card that leans under the pointer, with layers that float above it.', entries: [liquid('glass-tilt-card.tsx')] },
   { name: 'spotlight-card', title: 'GlassSpotlightCard', description: 'Spotlight Card: a card, or a group of them, with a soft light where the pointer is.', entries: [liquid('glass-spotlight-card.tsx')] },
   { name: 'bento-grid', title: 'GlassBentoGrid', description: 'Bento Grid: a board of tiles of different sizes that close up without a gap, by the room it has.', entries: [liquid('glass-bento-grid.tsx')] },
+  { name: 'masonry-grid', title: 'GlassMasonryGrid', description: 'Masonry Grid: things of one width and any height, in columns without gaps between them.', entries: [liquid('glass-masonry-grid.tsx')] },
   { name: 'card-stack', title: 'GlassCardStack', description: 'Flick: cards in a pile, one on top of the other, flicked away to either side by hand, by buttons or by the arrow keys.', entries: [liquid('glass-card-stack.tsx')], dependencies: ['@ui-sdk/core'] },
   {
     name: 'button-group',
@@ -4230,6 +4231,77 @@ import { GlassScrollArea } from '@/components/liquid-glass/glass-scroll-area'
           'Tab and a screen reader go through the tiles in the order you write them, also where a later one has moved up into a gap: let the order carry no meaning.',
           'Give the titles a heading of the right level, so that one can go from tile to tile.',
           'Nothing moves, so there is nothing to reduce.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'masonry-grid',
+    group: 'components',
+    title: 'Masonry Grid',
+    name: 'GlassMasonryGrid',
+    description: 'Things of one width and any height, in columns without gaps between them.',
+    verb: 'Stack up',
+    signature: 'Each one goes under the shortest column, and all close up when one grows.',
+    hero: 'glass-masonry-grid-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'Pictures of different shapes, none of them cut.',
+          'Letters, notes or cards with a little or a lot in them.',
+        ],
+        avoid: [
+          'Things that are compared, or looked for by their order: use a List or a Table.',
+          'Things that are all as high as each other: a plain grid does that.',
+          'A few different things whose size you choose: use Bento Grid.',
+        ],
+      },
+      { type: 'install', item: 'masonry-grid' },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassMasonryGrid } from '@/components/liquid-glass/glass-masonry-grid'
+import { GlassPanel } from '@/components/liquid-glass/glass-panel'
+
+<GlassMasonryGrid>
+  {letters.map((letter) => (
+    <GlassPanel key={letter.id} className="p-5">{letter.text}</GlassPanel>
+  ))}
+</GlassMasonryGrid>`,
+      },
+      {
+        type: 'p',
+        text: 'It is the arrangement alone: what stands in it is yours. There are as many columns as fit in the room the grid has, whatever the window. Pictures that load late, a text that is unfolded and things that come or go need nothing from you. What grows under the pointer, or with the focus in it, stays in its column.',
+      },
+      {
+        type: 'p',
+        text: 'The grid writes the column and the upper margin of each thing itself: give them no margin of their own, and use `gap-*` on the grid.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-masonry-grid-pictures', title: 'Pictures, and more of them' },
+      {
+        type: 'p',
+        text: '`columnWidth` is the least width of a column, `columns` the most there are.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'children', type: 'ReactNode', description: 'What stands in it, one element for each. Give each a `key`.' },
+          { name: 'columnWidth', type: 'number', default: '220', description: 'The least width of a column, in px. They share what is left.' },
+          { name: 'columns', type: 'number', description: 'The most columns there are, however much room. By default as many as fit.' },
+          { name: 'className', type: 'string', description: 'On the grid: its `gap-*`, its width.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'Tab and a screen reader go through the things in the order you write them, which is nearly the order they are seen in.',
+          'Where they are a list, say so: `role="list"` on the grid and `role="listitem"` on each.',
+          'Before the script of the page runs they stand in rows, in the same columns. Nothing is hidden, and nothing moves by itself.',
         ],
       },
     ],
@@ -17454,6 +17526,7 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'new', page: 'shortcut-recorder', text: 'Shortcut Recorder: a field that takes a shortcut by hearing it pressed. No key reaches the page while it listens.' },
       { kind: 'new', page: 'spotlight-card', text: 'Spotlight Card: a soft light where the pointer is, one for a whole group of cards.' },
       { kind: 'new', page: 'bento-grid', text: 'Bento Grid: a board of tiles of different sizes that close up without a gap, on a phone too.' },
+      { kind: 'new', page: 'masonry-grid', text: 'Masonry Grid: things of one width and any height, in columns without gaps between them.' },
     ],
   },
   {
