@@ -389,6 +389,8 @@ export function GlassOrgChart({
           <Tree
             aria-label={label}
             aria-labelledby={labelledBy}
+            // (The whole tree, so that a level is known before the ones over it are drawn: as a page of the server's wakes up they are not.)
+            items={given}
             mode="single"
             value={value}
             onValueChange={(next: string | null) => setValue(next)}
