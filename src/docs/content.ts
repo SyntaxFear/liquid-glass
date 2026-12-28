@@ -244,6 +244,7 @@ const ITEMS: RegistryItem[] = [
     entries: [liquid('glass-toast.tsx')],
     dependencies: ['@ui-sdk/core'],
   },
+  { name: 'notification-center', title: 'GlassNotificationCenter', description: 'Remember: what toasts said, kept in groups that fold, on the page or behind a bell with a count of what is unread. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('glass-notification-center.tsx')], dependencies: ['@ui-sdk/core'] },
   {
     name: 'date-reel',
     title: 'GlassDateReel',
@@ -12516,6 +12517,89 @@ page?.end()`,
     ],
   },
   {
+    slug: 'notification-center',
+    group: 'components',
+    title: 'Notification Center',
+    name: 'GlassNotificationCenter',
+    description: 'The news that has gone off the screen, kept until one has seen to it: newest first, in groups that fold behind their latest, on the page or behind a bell with a count.',
+    verb: 'Remember',
+    signature: 'A toast leaves, and its news waits here in its group.',
+    hero: 'glass-notification-center-basic',
+    blocks: [
+      { type: 'when', use: ['What a toast said must be found again after it has gone', 'Many small events from several places that one goes through and clears: mail, builds, mentions'], avoid: ['News that is over once it is read: GlassToast alone', 'One thing that is going on right now: GlassDynamicIsland', 'The history of one record: GlassTimeline'] },
+      { type: 'install', item: 'notification-center' },
+      { type: 'note', text: 'The behaviour (the scrolling, the menus, the popover, the queue of toasts, focus and ARIA) comes from UI SDK\'s Scroll Area, Menu, Popover and Toast, so Notification Center needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.' },
+      h('Usage'),
+      { type: 'code', title: 'app.tsx', code: `import { GlassNotificationBell, useToastNotifications } from '@/components/liquid-glass/glass-notification-center'
+import { GlassToaster } from '@/components/liquid-glass/glass-toast'
+
+export function Header() {
+  const [news, setNews] = useToastNotifications()
+  return (
+    <header>
+      <GlassNotificationBell items={news} onItemsChange={setNews} />
+      <GlassToaster />
+    </header>
+  )
+}` },
+      { type: 'p', text: 'Now everything `toast()` says is kept. For news from a server, give `items` of your own; `onItemsChange` runs with what is left, or with one that is read now. Change your list at once and tell the server after it, or what was cleared shows again until the server has answered.' },
+      h('Behaviour'),
+      { type: 'p', text: 'Items are shown in the order you give them, newest first, and those with the same `group` stand together under its name, the group with the newest on top. A group shows `maxVisible` of them; the rest unfolds. While the pointer or the focus is in it, groups keep their places, so nothing moves away from under a hand.' },
+      { type: 'p', text: 'Each one is cleared, marked as read or as unread from its menu, or drawn aside under a finger. A cross clears a group, and Clear everything. Pressing one that has an `href` or an `onSelect` reads it.' },
+      { type: 'p', text: 'By itself it rests on the page. `variant="glass"` floats over what is behind it, and `variant="bare"` has no pane, for the inside of a GlassSheet. `GlassNotificationBell` is a button that opens into it: all of it is read once it closes.' },
+      h('Examples'),
+      { type: 'demo', id: 'glass-notification-center-toasts', title: 'With toasts' },
+      { type: 'p', text: 'A toast tells the news, and the bell keeps it. One that is read or cleared in the bell leaves the screen too.' },
+      h('API reference'),
+      { type: 'props', rows: [
+        { name: 'items', type: 'readonly GlassNotification[]', description: 'The notifications, newest first, when they are yours to keep.' },
+        { name: 'defaultItems', type: 'readonly GlassNotification[]', default: '[]', description: 'The notifications at first, when it keeps them itself.' },
+        { name: 'onItemsChange', type: '(items: readonly GlassNotification[]) => void', description: 'Runs with what is left, or with one that is read or unread now.' },
+        { name: 'variant', type: "'panel' | 'glass' | 'bare'", default: "'panel'", description: 'Rests on the page, floats over it, or has no pane.' },
+        { name: 'title', type: 'ReactNode', default: "'Notifications'", description: 'Its heading, and its name.' },
+        { name: 'maxVisible', type: 'number', default: '3', description: 'How many of a group show before the rest folds behind them. Those without a group all show.' },
+        { name: 'empty', type: 'ReactNode', default: 'a GlassEmptyState', description: 'What is there with nothing to show.' },
+        { name: 'labels', type: 'Partial<GlassNotificationLabels>', default: 'English', description: 'Its words: `clear`, `clearGroup(group)`, `more(count)`, `less`, `unread(count)`, `isUnread`, `remove`, `markRead`, `markUnread`, `options`, `empty`.' },
+        { name: 'locale', type: 'string', default: 'the page\'s', description: 'The language of the times.' },
+        { name: 'className', type: 'string', description: 'On the whole of it: its width (22rem by default) and how tall it may be (32rem by default). Other attributes go to the same element.' },
+      ] },
+      h('GlassNotification'),
+      { type: 'props', rows: [
+        { name: 'id', type: 'string', description: 'Its own, among all of them. Required.' },
+        { name: 'title', type: 'ReactNode', description: 'What happened, or who it is from. Required.' },
+        { name: 'description', type: 'ReactNode', description: 'More of it, under the title.' },
+        { name: 'group', type: 'string', description: 'What it belongs to: Mail, a project.' },
+        { name: 'media', type: 'ReactNode', default: 'the mark of its `type`', description: 'Before the words: a GlassAvatar, an icon.' },
+        { name: 'type', type: "'info' | 'success' | 'warning' | 'error'", description: 'What it is about, for its mark.' },
+        { name: 'time', type: 'Date | number | string', description: 'When it was, told as long ago as it is.' },
+        { name: 'read', type: 'boolean', default: 'false', description: 'Whether it has been seen.' },
+        { name: 'actions', type: 'ReactNode', description: 'Buttons of its own at the end of the row: a GlassItemAction.' },
+        { name: 'href', type: 'string', description: 'Where it leads: the row is a link.' },
+        { name: 'onSelect', type: '(event) => void', description: 'Runs when it is pressed. `event.preventDefault()` keeps a link from being followed, for a router of yours.' },
+      ] },
+      h('GlassNotificationBell'),
+      { type: 'p', text: 'It takes `items`, `defaultItems`, `onItemsChange`, `title`, `maxVisible`, `empty`, `labels` and `locale` as above, and `open`, `defaultOpen`, `onOpenChange`, `tempo` and `surface` as GlassPopover does.' },
+      { type: 'props', rows: [
+        { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: 'The button: 32, 40 or 48 px.' },
+        { name: 'icon', type: 'ReactNode', default: 'a bell', description: 'An icon of yours in its place.' },
+        { name: 'label', type: 'string', default: "'Notifications'", description: 'What a screen reader says for the button, before how many are unread.' },
+        { name: 'readOnClose', type: 'boolean', default: 'true', description: 'Whether all of it is read once it closes.' },
+        { name: 'align', type: "'start' | 'center' | 'end'", default: "'end'", description: 'Which edge of the button it is in line with.' },
+        { name: 'className', type: 'string', description: 'On the button.' },
+      ] },
+      h('useToastNotifications'),
+      { type: 'p', text: 'Gives the notifications and the function that changes them: `const [items, setItems] = useToastNotifications(options)`. Everything is optional. They last as long as the page is open; keep them on your server if they must last longer.' },
+      { type: 'props', rows: [
+        { name: 'toaster', type: 'Toaster', default: '`toast`', description: 'The queue it listens to, for one of your own from `createToaster()`.' },
+        { name: 'defaultItems', type: 'readonly GlassNotification[]', default: '[]', description: 'The notifications at first.' },
+        { name: 'limit', type: 'number', default: '50', description: 'How many are kept; the oldest go.' },
+        { name: 'from', type: '(toast) => Partial<GlassNotification> | null', description: 'What a toast does not say: its group, its picture, where it leads. `null` keeps none of that toast.' },
+      ] },
+      h('Accessibility'),
+      { type: 'list', items: ['Each group is a named list, and a row says its time and whether it is unread.', 'Everything a finger does by drawing a row aside is in the row\'s menu, for the keyboard and a screen reader.', 'The focus goes on to the next row, the next group or the whole as what had it is cleared.', 'Nothing is announced as it arrives here: a toast says it once.', 'The bell says how many are unread. It opens with the focus on the pane, so a second Enter clears nothing.', 'With reduced motion rows and groups only fade.'] },
+    ],
+  },
+  {
     slug: 'alert',
     group: 'components',
     title: 'Alert',
@@ -13650,6 +13734,7 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'new', page: 'dock', text: 'Dock: a row of icons that grow under the pointer, with counts, dots for what is open and a hop while something starts.' },
       { kind: 'new', page: 'dynamic-island', text: 'Dynamic Island: what is going on right now in a pill that is as wide as its words, with a second activity as a droplet beside it.' },
       { kind: 'new', page: 'control-center', text: 'Control Center: toggles, sliders and buttons as large tiles on one pane of glass, pulled and pressed anywhere on them.' },
+      { kind: 'new', page: 'notification-center', text: 'Notification Center: what toasts said, kept in groups until it is read or cleared, with a bell that counts and opens into it.' },
     ],
   },
   {

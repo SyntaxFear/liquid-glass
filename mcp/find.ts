@@ -79,6 +79,7 @@ const ALSO: Record<string, string> = {
   lightbox: 'zoom a picture|zoom picture|image gallery|photo viewer|zoom image|fullscreen image|enlarge photo',
   tour: 'product tour|walkthrough|coach marks|spotlight tour|feature guide|intro',
   toast: 'snackbar|notification|undo message|saved message|sonner',
+  'notification-center': 'inbox|notification bell|alerts list|unread count|activity inbox|notification drawer|notification list',
   alert: 'payment failed|went wrong|callout|inline message|warning box|error box|info box|notice',
   banner: 'announcement|cookie banner|site-wide message|maintenance notice',
   'empty-state': 'no results|nothing here|zero state|blank slate|empty list',

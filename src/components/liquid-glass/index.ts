@@ -39,6 +39,7 @@ export { setGlassTempo, glassTempo, QUICK, type GlassTempo } from './engine'
 export { GlassDock, GlassDockItem, GlassDockSeparator, type GlassDockItemProps, type GlassDockProps, type GlassDockSize } from './glass-dock'
 export { GlassDynamicIsland, type GlassActivity, type GlassDynamicIslandProps, type GlassDynamicIslandSize } from './glass-dynamic-island'
 export { GlassControlButton, GlassControlCenter, GlassControlGroup, GlassControlSlider, GlassControlTile, GlassControlToggle, type GlassControlButtonProps, type GlassControlCenterProps, type GlassControlGroupProps, type GlassControlSliderProps, type GlassControlSpan, type GlassControlTileProps, type GlassControlToggleProps } from './glass-control-center'
+export { GlassNotificationBell, GlassNotificationCenter, useToastNotifications, type GlassNotification, type GlassNotificationBellProps, type GlassNotificationCenterProps, type GlassNotificationLabels, type GlassToastNotificationsOptions } from './glass-notification-center'
 // GlassCounter is a number whose digits roll to their new value on drums (the value beside a RangeSlider's label); not glass.
 export { GlassCounter, REEL, type GlassCounterProps } from './glass-counter'
 // Which glass everything is made of: the kit's own `liquid`, the milky `frosted` or `hybrid`, per component or for all inside a provider.

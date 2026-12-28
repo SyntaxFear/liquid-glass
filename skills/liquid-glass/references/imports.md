@@ -126,3 +126,4 @@ Each row: the component, its file under `@/components/liquid-glass/`, and its pa
 | `GlassDock` | `glass-dock` | `size`, `magnify`; `GlassDockItem` (`label`, `icon`, `color`, `badge`, `running`, `onSelect`, `asChild`), `GlassDockSeparator` |
 | `GlassDynamicIsland` | `glass-dynamic-island` | `activities` (`id`, `label`, `leading`, `trailing`, `minimal`, `content`), `expanded`, `onExpandedChange`, `size` |
 | `GlassControlCenter` | `glass-control-center` | `variant`; `GlassControlToggle` (`label`, `icon`, `description`, `tone`, `pressed`), `GlassControlSlider` (`value`, `orientation`, `min`, `max`), `GlassControlButton`, `GlassControlGroup`, `GlassControlTile`; `columns` and `rows` on each |
+| `GlassNotificationCenter` | `glass-notification-center` | `items`, `defaultItems`, `onItemsChange`, `variant`, `maxVisible`, `labels`; `GlassNotificationBell` (`size`, `readOnClose`), `useToastNotifications(options)` |
