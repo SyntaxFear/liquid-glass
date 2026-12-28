@@ -139,6 +139,13 @@ const ITEMS: RegistryItem[] = [
     dependencies: ['@ui-sdk/core'],
   },
   {
+    name: 'hold-button',
+    title: 'GlassHoldButton',
+    description: 'Confirm: a button that has to be held. A colour runs over it, the words change where it passes them, and the action runs only at the end; let go sooner and it runs back. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-hold-button.tsx')],
+    dependencies: ['@ui-sdk/core', '@ui-sdk/react'],
+  },
+  {
     name: 'card',
     title: 'GlassCard',
     description: 'Hold: a glass card, frosted or clear, that holds your content and adapts to what is behind it, and GlassPanel, the quiet glass a table, a list or a whole part of a page rests on.',
@@ -3391,6 +3398,96 @@ import { GlassAvatarGroup } from '@/components/liquid-glass/glass-avatar-group'
           'A `role="status"` region announces the pending, success and error labels. While pending or confirmed the slider keeps the focus and is `aria-readonly`.',
           'Success is never colour alone: the chevron becomes a check and the label is written beside it.',
           'Vertical page scroll still works over the control on touch. With reduced motion each state shows at once.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'hold-button',
+    group: 'components',
+    title: 'Hold Button',
+    name: 'GlassHoldButton',
+    description: 'A button that has to be held. A colour runs over it for as long as it is, the words change where it passes them, and what cannot be undone happens only at the end. Let go sooner, and it runs back.',
+    verb: 'Confirm',
+    signature: 'Hold it: red glass runs over the button, and only at the end does it happen.',
+    hero: 'glass-hold-button-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'What cannot be undone, where a dialog would be too much: deleting, leaving, stopping.',
+          'Actions in a row or a panel, where Slide to Confirm has no room.',
+          'What one could set off by accident with a tap.',
+        ],
+        avoid: [
+          'What can be undone: do it at once, and offer Undo in a Toast.',
+          'A choice that needs explaining first: use Alert Dialog, or Popconfirm beside the button.',
+          'The one large step at the end, such as paying: use Slide to Confirm.',
+        ],
+      },
+      { type: 'install', item: 'hold-button' },
+      {
+        type: 'note',
+        text: 'The press is UI SDK\'s, so it needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassHoldButton } from '@/components/liquid-glass/glass-hold-button'
+
+<GlassHoldButton
+  pendingLabel="Deleting"
+  successLabel="Deleted"
+  onConfirm={() => deleteProject(project.id)}
+>
+  Hold to delete
+</GlassHoldButton>`,
+      },
+      {
+        type: 'p',
+        text: 'Say in the words that it is held. `onConfirm` runs once the colour has reached the end, with the finger still down. Return a promise, and the button waits for it: a spinner, then a check. It stays done; `resetAfter` opens it again.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-hold-button-panel', title: 'In a panel' },
+      {
+        type: 'p',
+        text: 'On a panel, a card or in a dialog use `variant="soft"`: it has no glass of its own. The second one here fails: the colour runs back, the button shakes, and `errorLabel` stands there until it is held again.',
+      },
+      { type: 'demo', id: 'glass-hold-button-tones', title: 'Tones and time' },
+      {
+        type: 'p',
+        text: '`tone` is the colour that runs and `duration` how long it takes, 1200 ms unless you say otherwise. The longer, the heavier the step feels; over two seconds it is a test of patience.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'children', type: 'string', description: 'The words, and its name: Hold to delete.' },
+          { name: 'onConfirm', type: '() => unknown', description: 'Runs once it has been held to the end. Return a promise to stay pending until it settles.' },
+          { name: 'onConfirmError', type: '(error: unknown) => void', description: 'Runs with the reason when `onConfirm` throws or rejects.' },
+          { name: 'duration', type: 'number', default: '1200', description: 'How long it is held, in milliseconds.' },
+          { name: 'pendingLabel / successLabel', type: 'string', description: 'What it says while it waits and once it is done. Without them the words stay.' },
+          { name: 'errorLabel', type: 'string', description: 'Takes the place of the words after a failure, until the next press.' },
+          { name: 'againLabel', type: 'string', default: "'Press again'", description: 'What it says to someone who sent a click and cannot hold. A second click confirms.' },
+          { name: 'resetAfter', type: 'number', default: '0', description: 'Milliseconds after a success before it can be held again. 0: it stays done.' },
+          { name: 'icon / iconOnly', type: 'ReactNode / boolean', description: 'An icon before the words, or alone in a circle; the words are its name then.' },
+          { name: 'tone', type: "'red' | 'blue' | 'green' | 'orange' | 'neutral'", default: "'red'", description: 'The colour that runs over it.' },
+          { name: 'variant', type: "'glass' | 'soft'", default: "'glass'", description: '`soft` stands on a panel or in a list and has no glass of its own.' },
+          { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: '32, 40 or 48 px tall; `soft` is 28, 32 or 40.' },
+          { name: 'disabled', type: 'boolean', default: 'false', description: 'Dimmed, and it cannot be held. A hold under way counts no more.' },
+          { name: 'surface / tint / pull', type: 'GlassSurfaceOptions / string / boolean', description: 'Button\'s own, for the `glass` variant.' },
+          { name: 'className', type: 'string', description: 'On the button.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'Space and Enter hold it as a finger does. Escape lets go, and leaves a dialog around it open.',
+          'A screen reader, a switch or a voice sends a click and cannot hold: it is asked to press again, and the second click confirms.',
+          'What it waits for, what is done and what failed are said aloud.',
+          'With reduced motion the colour comes up all over instead of running, in the same time.',
         ],
       },
     ],
@@ -15121,6 +15218,7 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'new', page: 'font-picker', text: 'Font Picker: a list of fonts that show themselves, in the list and in the field. `loadFont` fetches each when its name comes in sight.' },
       { kind: 'new', page: 'footer', text: 'Footer: whose site it is, groups of links and the small print. Where there is little room each group folds.' },
       { kind: 'new', page: 'funnel-chart', text: 'Funnel Chart: how many are left after each step, with their share of the first and of the one before, read with the lens of Chart.' },
+      { kind: 'new', page: 'hold-button', text: 'Hold Button: a colour runs over it for as long as it is held, and what cannot be undone happens only at the end.' },
     ],
   },
   {

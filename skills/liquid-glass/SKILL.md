@@ -174,6 +174,7 @@ One need, one component. They never overlap.
 | Typeset | One font out of many, each name in its own letters, fetched as it is seen | `GlassFontPicker` | `font-picker` |
 | End | all the places of a site and the small print, last in the page | `GlassFooter` | `footer` |
 | Sift | how many are left after each step | `GlassFunnelChart` | `funnel-chart` |
+| Confirm | One button for what cannot be undone, held until its colour is full | `GlassHoldButton` | `hold-button` |
 
 ### When two come close
 

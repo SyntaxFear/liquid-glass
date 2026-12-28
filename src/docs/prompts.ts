@@ -16,6 +16,7 @@ const TASKS: Record<string, string> = {
   button: 'Add a "Get started" glass button to the hero of my home page that links to my sign-up page.',
   'action-button': 'Add a Deploy button that shows "Deploying" while my deploy function runs and "Deployed" with a check once it is done.',
   'slide-to-confirm': 'Put a "Slide to pay" control at the end of my checkout that runs my payment, and lets people try again if it fails.',
+  'hold-button': 'Make people hold the delete button for a second before the project is deleted.',
   'button-group': 'Put Reply, Archive and Delete for the open message into one group of glass icon buttons, each with a name for screen readers.',
   toggle: 'Add a Mute button to my call screen that stays pressed while the microphone is off.',
   'toggle-group': 'Add bold, italic and underline toggles over my text field, where any of them can be on together.',
