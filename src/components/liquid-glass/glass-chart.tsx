@@ -198,7 +198,7 @@ const INKS: Record<GlassChartTone, string> = {
 }
 const SIX: GlassChartTone[] = ['blue', 'orange', 'teal', 'purple', 'pink', 'gold']
 /** Lines beside each other have a dash each, in the same order. (Their ends are round, which adds 2 px to every stroke.) */
-const DASHES = [undefined, '7 6', '0 5', '14 6', '10 6 0 6', '3 5']
+export const DASHES = [undefined, '7 6', '0 5', '14 6', '10 6 0 6', '3 5']
 export const INK = 'var(--glass-chart-ink)'
 
 export type Ink = { className: string; style?: CSSProperties }
@@ -221,7 +221,7 @@ export const LENS = { round: 56, slim: 32, beside: 12, over: 10, under: 6 }
  * ring would be there twice, and a dash be a line, so a pane bends at a narrow rim only and shows the
  * rest as it is; on a ring it shows that a fifth larger.
  */
-const RIM: GlassOptics = { bendMode: 'bezel', bendDepth: 0.22, refraction: 0.8, rimShine: 0.8, dispersion: 0.4, light: 0.35, fresnel: 0.4, inner: 0, shadow: 0.6 }
+export const RIM: GlassOptics = { bendMode: 'bezel', bendDepth: 0.22, refraction: 0.8, rimShine: 0.8, dispersion: 0.4, light: 0.35, fresnel: 0.4, inner: 0, shadow: 0.6 }
 export const LOUPE: GlassOptics = { ...RIM, bendDepth: 0.35, refraction: 1, zoom: 1.2 }
 /** (There are no words on it, so it need not answer what is behind it.) */
 const PLAIN = { adaptive: false }
@@ -302,14 +302,14 @@ export function useSeen(ref: RefObject<HTMLElement | null>) {
 }
 
 /** Lists of numbers by name, in px or in turns: where the marks are, or should be. */
-type Tracks = Record<string, number[]>
+export type Tracks = Record<string, number[]>
 
 /**
  * The marks on their way: what is painted goes from where it is to `goal` on a spring, whatever it was
  * doing. A list that has more or fewer numbers than before starts from the shape the last one had, a new
  * one from `born`. (`look` is what else changes the outlines.) A new `place` (the chart is wider now), reduced motion and no engine put them there at once.
  */
-function useMoves(goal: Tracks | null, born: Tracks | null, look: string, place: unknown, seen: boolean, paint: (now: Tracks) => void, landed: () => void) {
+export function useMoves(goal: Tracks | null, born: Tracks | null, look: string, place: unknown, seen: boolean, paint: (now: Tracks) => void, landed: () => void) {
   const own = useRef({ springs: {} as Record<string, Spring[]>, place: undefined as unknown, seen: false, release: null as (() => void) | null })
   const latest = useRef({ goal, paint, landed })
   latest.current = { goal, paint, landed }
@@ -372,7 +372,7 @@ function useMoves(goal: Tracks | null, born: Tracks | null, look: string, place:
  * The lines of the scale and the names on it go with the marks: with other numbers the ones that stay slide
  * to where they are now, and a new one fades in. (What it is told is the layout: a new `place` puts them there at once, as the marks.)
  */
-function useAxis(axis: RefObject<HTMLElement | null>, layout: unknown, place: unknown, lying: boolean, landed: () => void) {
+export function useAxis(axis: RefObject<HTMLElement | null>, layout: unknown, place: unknown, lying: boolean, landed: () => void) {
   const own = useRef<{ place: unknown; lying: boolean; spots: Map<HTMLElement, { x: number; y: number; run?: Animation }> } | null>(null)
   const latest = useRef(landed)
   latest.current = landed
@@ -534,7 +534,8 @@ export function useReading(root: RefObject<HTMLElement | null>, { active: given,
   }
 }
 
-export type Spot = { x: number; y: number; dots?: number[] }
+/** Where the lens is, and how high the points in it are (`dots`), or where they are both ways (with `xs`). With a size it is as large as that, and goes to it on its spring. */
+export type Spot = { x: number; y: number; dots?: number[]; xs?: number[]; width?: number; height?: number }
 
 /**
  * The reading glass: a clear lens at `where(at)`, and beside it the values on the glass of every small
@@ -588,7 +589,7 @@ export function ReadingGlass({
 }) {
   const lens = useRef<HTMLDivElement>(null)
   const card = useRef<HTMLDivElement>(null)
-  const own = useRef({ at: null as Spring | null, across: { x: across, v: 0 }, x: { x: 0, v: 0 }, y: { x: 0, v: 0 }, side: rtl ? -1 : 1, spare: 0, release: null as (() => void) | null })
+  const own = useRef({ at: null as Spring | null, across: { x: across, v: 0 }, x: { x: 0, v: 0 }, y: { x: 0, v: 0 }, wide: { x: width, v: 0 }, tall: { x: height, v: 0 }, side: rtl ? -1 : 1, spare: 0, release: null as (() => void) | null })
   const latest = useRef({ at, across, where, width, height, room, lying, rtl })
   latest.current = { at, across, where, width, height, room, lying, rtl }
 
@@ -607,8 +608,8 @@ export function ReadingGlass({
     const me = own.current
     /** Where the pane with the values goes: beside the lens, on the side it was on while there is room; level with a round lens, and at the top beside a tall one. */
     const beside = () => {
-      const { at, across, where, width, height, room, lying, rtl } = latest.current
-      const { x, y } = where(at, across)
+      const { at, across, where, room, lying, rtl } = latest.current
+      const { x, y, width = latest.current.width, height = latest.current.height } = where(at, across)
       const w = card.current?.offsetWidth ?? 0
       const h = card.current?.offsetHeight ?? 0
       if (lying) {
@@ -620,17 +621,21 @@ export function ReadingGlass({
       const left = Math.max(x - width / 2 - BESIDE - w, -me.spare)
       // (Its width is told in whole px, so one that just fits may be said to be a px too wide.)
       if (me.side > 0 ? right < x + width / 2 + CLOSE - 1 : left + w > x - width / 2 - CLOSE + 1) me.side = -me.side
-      return { x: me.side > 0 ? right : left, y: height > width ? 0 : clamp(y - h / 2, 0, Math.max(0, room.height - h)) }
+      return { x: me.side > 0 ? right : left, y: latest.current.height > latest.current.width ? 0 : clamp(y - h / 2, 0, Math.max(0, room.height - h)) }
     }
     const put = () => {
-      const { at, where, width, height } = latest.current
+      const { at, where } = latest.current
       const spot = where(me.at?.x ?? at, me.across.x)
+      const [width, height] = [me.wide.x, me.tall.x]
       if (lens.current) {
+        const host = lens.current.firstElementChild as HTMLElement | null
+        if (host && spot.width) Object.assign(host.style, { width: `${width.toFixed(2)}px`, height: `${height.toFixed(2)}px` })
         lens.current.style.transform = `translate3d(${(spot.x - width / 2).toFixed(2)}px,${(spot.y - height / 2).toFixed(2)}px,0)`
         lens.current.querySelectorAll<HTMLElement>('[data-dot]').forEach((dot, i) => {
           const y = spot.dots?.[i] ?? NaN
-          dot.style.opacity = y === y ? '' : '0'
-          if (y === y) dot.style.transform = `translateY(${(y - spot.y).toFixed(2)}px)`
+          const x = spot.xs ? (spot.xs[i] ?? NaN) - spot.x : 0
+          dot.style.opacity = y === y && x === x ? '' : '0'
+          if (y === y && x === x) dot.style.transform = x ? `translate(${x.toFixed(2)}px, ${(y - spot.y).toFixed(2)}px)` : `translateY(${(y - spot.y).toFixed(2)}px)`
         })
       }
       if (card.current) card.current.style.transform = `translate3d(${me.x.x.toFixed(2)}px,${me.y.x.toFixed(2)}px,0)`
@@ -641,6 +646,19 @@ export function ReadingGlass({
     me.at ??= { x: at, v: 0 }
     if (ring) me.at.x = at + ((((me.at.x - at + 0.5) % 1) + 1) % 1) - 0.5
     const aim = beside()
+    /** How large it is to be. */
+    const size = () => {
+      const { at, across, where } = latest.current
+      const { width = latest.current.width, height = latest.current.height } = where(at, across)
+      return { width, height }
+    }
+    const resize = () => {
+      const { width, height } = size()
+      me.wide = { x: width, v: 0 }
+      me.tall = { x: height, v: 0 }
+    }
+    // (One size for all places: it has it at once.)
+    if (first || !engine || still() || !where(at, across).width) resize()
     if (first || !engine || still()) {
       me.release?.()
       me.release = null
@@ -651,7 +669,7 @@ export function ReadingGlass({
         const spring = keyed.current ? SPRINGS.slide : SPRINGS.drag
         const to = beside()
         const each = Math.min(dt, 1 / 30)
-        const moving = [stepSpring(me.at, latest.current.at, spring, each), stepSpring(me.across, latest.current.across, spring, each), stepSpring(me.x, to.x, spring, each), stepSpring(me.y, to.y, spring, each)].some(Boolean)
+        const moving = [stepSpring(me.at, latest.current.at, spring, each), stepSpring(me.across, latest.current.across, spring, each), stepSpring(me.x, to.x, spring, each), stepSpring(me.y, to.y, spring, each), stepSpring(me.wide, size().width, spring, each), stepSpring(me.tall, size().height, spring, each)].some(Boolean)
         put()
         if (!moving) me.release = null
         return moving
@@ -662,6 +680,7 @@ export function ReadingGlass({
         const to = beside()
         me.x.x = to.x
         me.y.x = to.y
+        resize()
       }
       put()
     }
@@ -679,8 +698,9 @@ export function ReadingGlass({
 
   const leaves = open ? undefined : ''
   // (Half of the chart is what the pane has beside a lens in the middle, and so everywhere, for it is not to change its width under the pointer. On a phone that cuts names: there it takes what the wider side has.)
-  const half = (room.width - width) / 2
-  const most = Math.max(half, Math.min(PANE, half + Math.abs(where(at, across).x - room.width / 2)))
+  const spot = where(at, across)
+  const half = (room.width - (spot.width ?? width)) / 2
+  const most = Math.max(half, Math.min(PANE, half + Math.abs(spot.x - room.width / 2)))
   return (
     <div ref={wrap} aria-hidden data-glass-skip="" className="pointer-events-none absolute inset-0 z-1 -mx-(--glass-chart-reach) overflow-x-clip px-(--glass-chart-reach) select-none">
       <div className="relative h-full">
@@ -733,7 +753,7 @@ export function useLinger(active: number | null) {
 }
 
 /** What a series looks like, beside its name: a piece of its line, or a spot of its colour. */
-const Sample = ({ ink, dash, line }: { ink: Ink; dash?: string; line: boolean }) =>
+export const Sample = ({ ink, dash, line }: { ink: Ink; dash?: string; line: boolean }) =>
   line ? (
     <svg aria-hidden viewBox="0 0 22 8" style={ink.style} className={`me-2 h-2 w-[22px] shrink-0 ${ink.className}`}>
       <path d="M1.5 4h19" fill="none" stroke={INK} strokeWidth={2} strokeLinecap="round" strokeDasharray={dash} />
@@ -835,13 +855,17 @@ type Rows = {
   /** The rows that begin a month or a day, and its name. */
   turns: TimeWords['turns']
 }
-type Shape = Required<Pick<GlassChartProps<object>, 'stacked' | 'horizontal' | 'height'>> & Pick<GlassChartProps<object>, 'mark' | 'min' | 'max'>
+type Shape = Required<Pick<GlassChartProps<object>, 'stacked' | 'horizontal' | 'height'>> &
+  Pick<GlassChartProps<object>, 'mark' | 'min' | 'max'> & {
+    /** Each row has a band of its own, as bars have, though the scale need not begin at zero. */
+    bands?: boolean
+  }
 
 /** Without decimals, whatever was asked for. */
 const WHOLE: Intl.NumberFormatOptions = { minimumFractionDigits: 0, maximumFractionDigits: 0, minimumSignificantDigits: undefined, maximumSignificantDigits: undefined }
 
 /** Where everything is, in px. (The axis the rows stand along is `x`, the values' is `y`: a `horizontal` chart lies on its side.) */
-function layOut({ keys, values, names, places, turns }: Rows, { mark, stacked, horizontal, height, min, max }: Shape, { width, rtl, font }: Place, { say, options }: ReturnType<typeof useNumbers>, locale: string) {
+export function layOut({ keys, values, names, places, turns }: Rows, { mark, bands = mark === 'bar', stacked, horizontal, height, min, max }: Shape, { width, rtl, font }: Place, { say, options }: ReturnType<typeof useNumbers>, locale: string) {
   // What stands on what: a value on zero, or in a pile on the ones before it, up or down.
   const piles = names.map(() => [0, 0])
   const spans = values.map((list) =>
@@ -882,13 +906,13 @@ function layOut({ keys, values, names, places, turns }: Rows, { mark, stacked, h
   // The room at the start for what is written there, and the drawing beside it.
   const widest = (texts: string[]) => texts.reduce((most, text) => Math.max(most, widthOf(text, font)), 0)
   const start = horizontal ? Math.min(width * 0.36, widest(names) + 1) + 12 : widest(lines.map(({ text }) => text)) + 10
-  const end = mark === 'bar' && !horizontal ? 0 : ROOM.end
+  const end = bands && !horizontal ? 0 : ROOM.end
   const left = rtl ? end : start
   const right = Math.max(left + 1, width - (rtl ? start : end))
   const top = horizontal ? 0 : ROOM.top
   // (Under bars, names too long for one line take two, if the longest word has room: none is cut in the middle.)
   const wide = (right - left) / names.length
-  const twice = mark === 'bar' && !horizontal && wide >= 44 && widest(names) + 10 > wide && widest(names.flatMap((name) => name.split(/\s+/))) <= wide - 2
+  const twice = bands && !horizontal && wide >= 44 && widest(names) + 10 > wide && widest(names.flatMap((name) => name.split(/\s+/))) <= wide - 2
   const bottom = Math.max(top + 1, height - ROOM.names - (twice ? 14 : 0))
 
   const y = (value: number) => {
@@ -901,7 +925,7 @@ function layOut({ keys, values, names, places, turns }: Rows, { mark, stacked, h
   const from = places ? Math.min(...places) : 0
   const span = places ? Math.max(...places) - from : names.length - 1
   const xs = names.map((_, i) => {
-    const along = mark === 'bar' ? (i + 0.5) * band : span > 0 ? (((places ? places[i] : i) - from) / span) * long : long / 2
+    const along = bands ? (i + 0.5) * band : span > 0 ? (((places ? places[i] : i) - from) / span) * long : long / 2
     return horizontal ? top + along : rtl ? right - along : left + along
   })
 
@@ -938,6 +962,45 @@ function layOut({ keys, values, names, places, turns }: Rows, { mark, stacked, h
   }
   return { width, height, rtl, font, left, right, top, bottom, start, lines, labels, column: twice ? wide - 2 : undefined, y, xs, goal, born, outer, band, thick, gap, group: thick * beside + gap * (beside - 1) }
 }
+
+type AxisLayout = Pick<ReturnType<typeof layOut>, 'width' | 'rtl' | 'top' | 'bottom' | 'start' | 'lines' | 'labels' | 'column' | 'y'>
+/** The lines of the scale with their numbers, and the names under them. */
+export const Axis = ({ of, layout, horizontal = false }: { of: RefObject<HTMLDivElement | null>; layout: AxisLayout; horizontal?: boolean }) => (
+  <div ref={of} aria-hidden className="absolute inset-0 text-xs leading-4 whitespace-nowrap tabular-nums">
+    {layout.lines.map(({ value, text }) => {
+      const at = Math.round(layout.y(value))
+      // With values on both sides of it, nought has to be told from the lines around it
+      const line = value === 0 && layout.lines.some((one) => one.value < 0) ? 'bg-current/30' : LINE
+      // (Fragments: glass does not look for a line inside an element that has no size.)
+      return horizontal ? (
+        <Fragment key={value}>
+          <span className={`absolute w-px ${line}`} style={{ left: at, top: layout.top, height: layout.bottom - layout.top }} />
+          <span className={`absolute -translate-x-1/2 ${QUIET}`} style={{ left: at, top: layout.bottom + 8 }}>
+            {text}
+          </span>
+        </Fragment>
+      ) : (
+        <Fragment key={value}>
+          <span className={`absolute h-px ${line}`} style={{ top: at, left: layout.rtl ? 0 : layout.start, width: layout.width - layout.start }} />
+          <span className={`absolute start-0 -translate-y-1/2 text-end ${QUIET}`} style={{ top: at, width: layout.start - 10 }}>
+            {text}
+          </span>
+        </Fragment>
+      )
+    })}
+    {layout.labels.map(({ i, text, at }) =>
+      horizontal ? (
+        <span key={i} className="absolute start-0 -translate-y-1/2 truncate" style={{ top: at, width: layout.start - 12 }}>
+          {text}
+        </span>
+      ) : (
+        <span key={i} className={`absolute -translate-x-1/2 ${QUIET} ${layout.column ? 'line-clamp-2 text-center leading-[14px] whitespace-normal wrap-break-word' : ''}`} style={{ left: at, top: layout.bottom + 8, width: layout.column }}>
+          {text}
+        </span>
+      ),
+    )}
+  </div>
+)
 
 export function GlassChart<Row extends object>({
   data,
@@ -1108,40 +1171,7 @@ export function GlassChart<Row extends object>({
         {!some && <div className="grid h-full place-items-center">{typeof empty === 'string' ? <GlassEmptyState size="sm" title={empty} /> : empty}</div>}
         {layout && (
           <>
-            <div ref={axis} aria-hidden className="absolute inset-0 text-xs leading-4 whitespace-nowrap tabular-nums">
-              {layout.lines.map(({ value, text }) => {
-                const at = Math.round(layout.y(value))
-                // With values on both sides of it, nought has to be told from the lines around it
-                const line = value === 0 && layout.lines.some((one) => one.value < 0) ? 'bg-current/30' : LINE
-                // (Fragments: glass does not look for a line inside an element that has no size.)
-                return horizontal ? (
-                  <Fragment key={value}>
-                    <span className={`absolute w-px ${line}`} style={{ left: at, top: layout.top, height: layout.bottom - layout.top }} />
-                    <span className={`absolute -translate-x-1/2 ${QUIET}`} style={{ left: at, top: layout.bottom + 8 }}>
-                      {text}
-                    </span>
-                  </Fragment>
-                ) : (
-                  <Fragment key={value}>
-                    <span className={`absolute h-px ${line}`} style={{ top: at, left: layout.rtl ? 0 : layout.start, width: layout.width - layout.start }} />
-                    <span className={`absolute start-0 -translate-y-1/2 text-end ${QUIET}`} style={{ top: at, width: layout.start - 10 }}>
-                      {text}
-                    </span>
-                  </Fragment>
-                )
-              })}
-              {layout.labels.map(({ i, text, at }) =>
-                horizontal ? (
-                  <span key={i} className="absolute start-0 -translate-y-1/2 truncate" style={{ top: at, width: layout.start - 12 }}>
-                    {text}
-                  </span>
-                ) : (
-                  <span key={i} className={`absolute -translate-x-1/2 ${QUIET} ${layout.column ? 'line-clamp-2 text-center leading-[14px] whitespace-normal wrap-break-word' : ''}`} style={{ left: at, top: layout.bottom + 8, width: layout.column }}>
-                    {text}
-                  </span>
-                ),
-              )}
-            </div>
+            <Axis of={axis} layout={layout} horizontal={horizontal} />
             <svg ref={svg} aria-hidden width={layout.width} height={height} fontSize={12} className="absolute inset-0 overflow-visible print:opacity-100!" style={{ opacity: ready ? undefined : 0, fontFamily: layout.font }}>
               {/* (Its font is written on it: the glass over it draws the words of an SVG in no other.) */}
               {mark &&
