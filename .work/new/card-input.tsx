@@ -71,3 +71,5 @@ export const Narrow = () => (
     {[248, 256, 288, 320].flatMap((width) => ['4242424242424242', '5555555555554444', '378282246310005', '6200000000000005'].flatMap((number) => (['sm', 'md', 'lg'] as const).map((size) => <div key={width + number + size} data-at={`${width} ${number[0]} ${size}`} style={{ width }}><GlassCardInput size={size} defaultValue={{ ...whole, number }} className="w-full" /></div>)))}
   </div>
 )
+/** Each size at the width it has of itself. */
+export const Itself = () => <div className="grid gap-3">{(['sm', 'md', 'lg'] as const).map((size) => <GlassCardInput key={size} size={size} defaultValue={{ ...whole, number: '6212345678900000003' }} />)}</div>
