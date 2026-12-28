@@ -51,3 +51,5 @@ export function Going() {
   return <div className="grid min-h-80 w-full place-items-center">{on && <Said />}</div>
 }
 export const Bright = () => <div className="grid min-h-80 w-full place-items-center bg-[#f1cf76]"><Said items={some(4)} /><GlassRadialMenu label="Tinted" material="tinted" items={some(2)} buttonClassName="bg-[#1e6ef4] text-white" /></div>
+export const Scrolled = () => <div className="h-[1800px] w-full pt-60 text-center"><Said items={some(5)} /></div>
+export const Below = () => <div className="h-[2400px] w-full pt-[1200px] text-center"><Said items={some(5)} defaultOpen /></div>
