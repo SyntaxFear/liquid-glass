@@ -24,7 +24,7 @@
 // useTimeZoneOptions is the same list for another field of the kit.
 //
 // It is GlassCombobox (the field, the list, the keys, the form, ARIA) with the zones in it, and takes the
-// rest of its props: `size`, `clearable`, `clearLabel`, `announcement`, `shake`, `tempo`, `surface`,
+// rest of its props: `required`, `size`, `clearable`, `clearLabel`, `announcement`, `shake`, `tempo`, `surface`,
 // `inputClassName`… Needs @ui-sdk/core and @ui-sdk/react. Without WebGL2 it is a plain frosted field and list.
 // COPY VERBATIM. MIT, see LICENSE.
 
@@ -347,7 +347,7 @@ export function useTimeZoneOptions({ chosen = NONE, ...options }: GlassTimeZoneO
   return { options: useZones(options, useToday(), true, chosen), filter: found }
 }
 
-export function GlassTimeZonePicker({ zones, suggested, suggestedLabel, allLabel, date, locale, value, defaultValue, placeholder = 'Time zone', empty = 'No time zone found', start = <Glyph name="clock" className="opacity-60" />, onFocus, ...rest }: GlassTimeZonePickerProps) {
+export function GlassTimeZonePicker({ zones, suggested, suggestedLabel, allLabel, date, locale, value, defaultValue, placeholder = 'Time zone', empty = 'No time zone found', start, onFocus, ...rest }: GlassTimeZonePickerProps) {
   const today = useToday()
   const [wanted, setWanted] = useState(false)
   // (An empty text, as a server says that there is none, is none.)
@@ -366,7 +366,7 @@ export function GlassTimeZonePicker({ zones, suggested, suggestedLabel, allLabel
       defaultValue={first}
       placeholder={placeholder}
       empty={empty}
-      start={start}
+      start={start ?? <Glyph name="clock" className="opacity-60" />}
       onFocus={(event) => {
         setWanted(true)
         onFocus?.(event)
