@@ -1,26 +1,25 @@
-# Share Sheet, judge-8: 97 at d6b82504, no A
-Lines in `glass-share-sheet.tsx`.
+# Share Sheet, judge-8, second time: 99 at 15bbadeb, no A
+First time: 97 at d6b82504, no A, four B. All four are done.
 
 | | |
 | --- | --- |
 | kit's own parts | 20 of 20 |
 | surface and light | 20 of 20 |
-| sizes, spacing, corners, type | 13 of 15 (B1, B2) |
-| greys, colours, contrast | 15 of 15 |
+| sizes, spacing, corners, type | 15 of 15 |
+| greys, colours, contrast | 14 of 15 (B1) |
 | hover, press, focus | 10 of 10 |
-| opening, closing, moving | 14 of 15 (B3) |
+| opening, closing, moving | 15 of 15 |
 | demos | 5 of 5 |
+
+## The four B of the first time
+The cross stands on the middle of the head (44 of 44 px). The rows at the foot are 15 px from the sides and the foot, with corners that run with the pane's. The name stays over "Not sent". The page says when the address is shown.
 
 ## A
 None.
 
 ## B
-1. The cross stands 5 px lower than the middle of the head, with a picture (53 against 48 px from the pane's top) and without (49 against 44). 239: `thumb ? 'top-8' : 'top-7'` → `thumb ? 'top-7' : 'top-6'`, which leaves 1 px; `top-[27px]` and `top-[23px]` are exact.
-2. The rows at the foot stand 23 px from the sides of the pane and 15 from its foot. In the kit's panes words begin 22 px in and what is a ground of its own 14 (Sheet's buttons, Questionnaire's rows). 405: `mt-1 shrink-0` → `mt-1 -mx-2 w-auto shrink-0 rounded-3xl` (15 on all three sides, and 38 less 15 is 23, so its corners run with the pane's). Look that the row of a scrolled sheet is not cut by the body.
-3. "Not sent" takes the place of the name (338 to 345), and with initials two who failed cannot be told apart. The page ("says `errorLabel` under its name") and the comment of the second demo say otherwise. There is room for two lines: the name on one (`truncate`), the error on the other.
-4. The page: `description` "default: the address" is true only where `url` is given; with neither there is no line. Say "the address, where you give one".
+1. While one is under way all others are at 40%, also a "Not sent" from before, which is then hardly read. Nothing needs to be done if it is meant so.
 
 ## Ran
-check, consistent, shoot (2 demos), scenes, edges: all pass. Own scenes: open in light, dark, over dark and strong colours, beside a plain Sheet; two failures, copied, and a slow one, with a finger at 390; ring by the arrow keys; right to left at 390 and 320; distances measured.
-Read and found right: `turn` and `held`, More asked for after the first render, the link that is off.
-Not seen: Safari, Firefox, a real phone and its own share sheet, a screen reader.
+check, consistent, shoot (all demos), its scenes, edges: all pass. Own scene on a phone and wide in the dark: one that fails, one that never answers, distances measured. The change read whole, with `PRINT` and the refs.
+Not seen: Safari, Firefox, a real phone and its own share sheet, a screen reader, paper.
