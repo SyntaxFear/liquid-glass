@@ -3,7 +3,7 @@
 // Behaviour (roles, one tab stop, the arrow keys, the hidden radios a form reads, the label)
 // comes from UI SDK's radio. Needs @ui-sdk/core and @ui-sdk/react.
 
-import { Field, FieldLabel } from '@ui-sdk/react/field'
+import { Field, FieldLabel, useFieldControl } from '@ui-sdk/react/field'
 import { Radio, RadioGroup as RadioGroupControl } from '@ui-sdk/react/radio'
 import { useId, useRef } from 'react'
 
@@ -106,11 +106,14 @@ export function RadioGroup({
   color,
   direction = 'vertical',
   size = 'md',
-  disabled = false,
+  disabled: ownOff = false,
   name,
   required,
   swell = 1.18,
 }: RadioGroupProps) {
+  // (Asked out here: a field of its own, which a `label` brings, keeps the one around it from it.)
+  const around = useFieldControl()
+  const disabled = ownOff || !!around?.disabled
   const root = useRef<HTMLDivElement>(null)
   const [selected, setSelected] = useSyncedState(value ?? options[0]?.value ?? '', onChange, root, value !== undefined)
   useInputShake(root, true)
