@@ -157,6 +157,8 @@ const PAPER = { w: 595 * POINT, h: 842 * POINT }
 const MOST = 16e6
 /** Round the sheets (px), and under the last one, where the bar lies. */
 const ROOM = { side: 16, top: 16, foot: 84 }
+/** Before the glass draws, and without WebGL2, a bar in the dark has a ground of its own: paper is white there too. */
+const OVER_PAPER = 'dark:[&>[data-glass-host]:not([data-glass-ready])]:bg-neutral-900/85'
 const STEPS = [0.5, 0.75, 1, 1.25, 1.5, 2, 3]
 /** Following the wheel or a button: Lightbox's. And its wheel. */
 const FOLLOW = { omega: 24, zeta: 1 }
@@ -352,7 +354,8 @@ function Sheet({ document: doc, number, size, near, scale, name, errorLabel, lin
 
   const percent = ([x, y, w, h]: number[]) => ({ left: `${x * 100}%`, top: `${y * 100}%`, width: `${w * 100}%`, height: `${h * 100}%` })
   return (
-    <section
+    <div
+      role="group"
       data-sheet={number}
       aria-label={name}
       style={{ width: `calc(${size.w}px * var(--glass-pdf-zoom, 1))`, height: `calc(${size.h}px * var(--glass-pdf-zoom, 1))` }}
@@ -382,7 +385,7 @@ function Sheet({ document: doc, number, size, near, scale, name, errorLabel, lin
         />
       ))}
       {failed && <GlassEmptyState size="sm" kind="error" title={errorLabel} className="absolute inset-0" />}
-    </section>
+    </div>
   )
 }
 /** The words that lie under a link: what it is called. Of a longer line only those that do. */
@@ -916,7 +919,7 @@ export function GlassPdfViewer<S = string>({
           </div>
           <GlassScrollBar />
           {controls && (
-            <GlassToolbar aria-label={words.bar} slack={{ y: 64 }} className="absolute inset-x-3 bottom-3 w-auto justify-items-center">
+            <GlassToolbar aria-label={words.bar} slack={{ y: 64 }} className={`absolute inset-x-3 bottom-3 w-auto justify-items-center ${OVER_PAPER}`}>
               <GlassToolbarGroup label={words.page} priority={Infinity}>
                 <GlassToolbarButton label={words.previous} icon={<Glyph name="chevron-up" />} disabled={number <= 1} onSelect={() => goTo(at.current - 1)} />
                 <GlassToolbarButton label={words.next} icon={<Glyph name="chevron-down" />} disabled={number >= count} onSelect={() => goTo(at.current + 1)} />
@@ -943,7 +946,7 @@ export function GlassPdfViewer<S = string>({
             </GlassToolbar>
           )}
           {finding && (
-            <GlassToolbar aria-label={words.find} slack={{ y: 64 }} className="@container absolute inset-x-3 top-3 w-auto justify-items-end">
+            <GlassToolbar aria-label={words.find} slack={{ y: 64 }} className={`@container absolute inset-x-3 top-3 w-auto justify-items-end ${OVER_PAPER}`}>
               <div className="flex min-w-0 flex-1 items-center gap-2 ps-3 @max-xs:w-36">
                 <Glyph name="search" className="opacity-60 @max-xs:hidden" />
                 <input
