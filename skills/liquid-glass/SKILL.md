@@ -225,6 +225,7 @@ One need, one component. They never overlap.
 | Skim | A list of thousands, or one that goes on | `GlassVirtualList` | `virtual-list` |
 | Switch | from one workspace, team or project to another | `GlassWorkspaceSwitcher` | `workspace-switcher` |
 | Place | two values set in one move | `GlassXYPad` | `xy-pad` |
+| Redeem | a discount, its code and its last day | `GlassCoupon` | `coupon` |
 
 ### When two come close
 

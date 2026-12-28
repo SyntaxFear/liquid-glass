@@ -155,6 +155,7 @@ const ITEMS: RegistryItem[] = [
   },
   { name: 'product-card', title: 'GlassProductCard', description: 'Sell: a thing that is for sale, with its picture, its price and a button that puts it in the cart and says so.', entries: [liquid('glass-product-card.tsx')], dependencies: ['@ui-sdk/core'] },
   { name: 'shopping-cart', title: 'GlassShoppingCart', description: 'Check out: what somebody is about to buy, how many of each, and what it comes to; the sums roll and a row that is taken out folds.', entries: [liquid('glass-shopping-cart.tsx')], dependencies: ['@ui-sdk/core'] },
+  { name: 'coupon', title: 'GlassCoupon', description: 'Redeem: something off, with a code that is copied or taken at once and a last day after which it says that it has expired.', entries: [liquid('glass-coupon.tsx')], dependencies: ['@ui-sdk/core'] },
   { name: 'flip-card', title: 'GlassFlipCard', description: 'Flip Card: a card with two sides that turns over in its place, by a press, a button or the keys.', entries: [liquid('glass-flip-card.tsx')] },
   { name: 'tilt-card', title: 'GlassTiltCard', description: 'Tilt Card: a card that leans under the pointer, with layers that float above it.', entries: [liquid('glass-tilt-card.tsx')] },
   { name: 'spotlight-card', title: 'GlassSpotlightCard', description: 'Spotlight Card: a card, or a group of them, with a soft light where the pointer is.', entries: [liquid('glass-spotlight-card.tsx')] },
@@ -4432,6 +4433,89 @@ const [items, setItems] = useState([
           'The new total is announced once, when it has come to rest.',
           'A finger can draw a row aside; the bin does the same for everyone.',
           'With reduced motion the figures are simply there and rows go without folding.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'coupon',
+    group: 'components',
+    title: 'Coupon',
+    name: 'GlassCoupon',
+    description: 'Something off: how much, for what and until when, with a code to copy or to take at once.',
+    verb: 'Redeem',
+    signature: 'Copy the code, or take it: the button waits, says Applied and stays so.',
+    hero: 'glass-coupon-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: ['A code for a discount, in a cart, an account or a letter to a customer.', 'An offer with a last day, which says by itself when it is over.'],
+        avoid: ['The thing that is sold: use Product Card.', 'News for everybody at the top of the page: use Banner.', 'What is shown at a door: use Ticket.'],
+      },
+      { type: 'install', item: 'coupon' },
+      {
+        type: 'note',
+        text: 'The copy button is UI SDK\'s, so Coupon needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassCoupon } from '@/components/liquid-glass/glass-coupon'
+
+<GlassCoupon
+  offer="20% off"
+  title="Your first order"
+  description="On everything but gift cards"
+  code="HELLO20"
+  expires="2027-01-31"
+  onApply={(code) => cart.apply(code)}
+/>`,
+      },
+      {
+        type: 'p',
+        text: 'Return a Promise from `onApply` and the button waits for it. Answer `false`, or let it fail, and it says that the code is not valid and can be pressed again. Once it is taken it stays so; to keep that yourself, give `applied` and listen to `onAppliedChange`.',
+      },
+      {
+        type: 'p',
+        text: 'The last day still counts, by the clock of whoever looks at it. After it the coupon says that it has expired and can no longer be taken. Your server has the last word, of course.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-coupon-glass', title: 'Over a picture' },
+      {
+        type: 'p',
+        text: 'With `variant="glass"` it is a card of glass, and the picture is seen in its notches. Without a `code` and without `onApply` it is only read. Where it is narrower than 400 px, what one gets stands over the rest.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'offer', type: 'ReactNode', description: 'What one gets, in a few large words: "20% off", "Free delivery".' },
+          { name: 'title', type: 'ReactNode', description: 'What it is for: the name of the coupon.' },
+          { name: 'description', type: 'ReactNode', description: 'A quieter line: what it does not go for.' },
+          { name: 'code', type: 'string', description: 'The code, with a button that copies it.' },
+          { name: 'expires', type: 'string | null', description: 'Its last day, as `2027-01-31`. After it the coupon has expired.' },
+          { name: 'onApply', type: '(code: string) => unknown', description: 'Runs when it is to be taken. Return a Promise and the button waits; `false` or a failure means that it was not. Without it there is no button.' },
+          { name: 'applied / defaultApplied', type: 'boolean', default: 'false', description: 'Whether it is taken: yours to keep, or only at first.' },
+          { name: 'onAppliedChange', type: '(applied: boolean) => void', description: 'Runs when it has been taken.' },
+          { name: 'variant', type: "'plain' | 'glass'", default: "'plain'", description: '`plain` is a plate, for many. `glass` is a card of glass, for one over a picture.' },
+          { name: 'applyLabel', type: 'string', default: "'Apply'", description: 'What the button says.' },
+          { name: 'pendingLabel / successLabel / errorLabel', type: 'string', default: "'Checking' / 'Applied' / 'Not valid'", description: 'What it says while a Promise runs, once the coupon is taken, and when it was not.' },
+          { name: 'expiredLabel', type: 'string', default: "'Expired'", description: 'In place of the date, and on the button, after the last day.' },
+          { name: 'expiresLabel', type: '(date: string) => string', description: 'The words of the last day. "Until January 31" by default, with the year where it is another.' },
+          { name: 'copyLabel / copiedLabel', type: 'string', default: "'Copy' / 'Copied'", description: 'The name of the button that copies the code, and what is said once it is copied.' },
+          { name: 'locale', type: 'string', description: 'The language of the date. By default the page\'s (`<html lang>`).' },
+          { name: 'className', type: 'string', description: 'On the coupon: its width (that of its place by default), its corners.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'A group named after the offer and the title: "20% off Your first order". The button is named after the title too: "Apply Your first order".',
+          'While it waits, once it is taken and when it was not, the word is announced, and the focus stays on the button.',
+          'What has expired says so in words, not only by its colour.',
+          'The stitches and the notches are only seen.',
         ],
       },
     ],
@@ -19692,6 +19776,7 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'new', page: 'virtual-list', text: 'Virtual List: a list of thousands, as quick as one of ten, with more loaded as the end comes near.' },
       { kind: 'new', page: 'workspace-switcher', text: 'Workspace Switcher: a button that says which workspace is open and grows into the list of all of them.' },
       { kind: 'new', page: 'xy-pad', text: 'XY Pad: two values set in one move, by hand or with the arrow keys. Ranges through zero, steps, formats, and a form name for each.' },
+      { kind: 'new', page: 'coupon', text: 'Coupon: something off, for what and until when. Copy its code or take it at once; after its last day it says so.' },
     ],
   },
   {

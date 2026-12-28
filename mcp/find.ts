@@ -159,6 +159,7 @@ const ALSO: Record<string, string> = {
   card: 'widget|weather card|now playing|glass panel over image|tile|container',
   'product-card': 'shop card|store item|product tile|ecommerce card|item for sale|add to cart|product grid',
   'shopping-cart': 'cart|basket|bag|checkout summary|order summary|minicart|line items',
+  coupon: 'voucher|promo code|discount code|promotion|gift voucher|offer',
   'flip-card': 'flip cards|flashcard|flash card|two-sided card|double-sided card|card flip|turn over card',
   'tilt-card': '3d card|tilting card|parallax card|hover tilt|perspective card|holographic card',
   'spotlight-card': 'glow card|hover glow|cursor light|mouse follow card|magic card|feature cards',
