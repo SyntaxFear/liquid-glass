@@ -61,6 +61,7 @@ const ALSO: Record<string, string> = {
   slider: 'range|volume|brightness|range slider|price range',
   knob: 'dial|rotary|gain|potentiometer',
   'color-picker': 'colour picker|hex|swatches|eyedropper|palette',
+  'font-picker': 'typeface|font family|font select|google fonts|typography picker',
   rating: 'stars|star rating|review score|feedback score',
   'emoji-picker': 'emoji|reactions|emoticon',
   calendar: 'month view|pick days|availability|days off',
