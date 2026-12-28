@@ -17,3 +17,6 @@ Demos in light, dark, phone, no WebGL2 (ALL PASS, looked at). My own: panel and 
 
 ## Not seen
 Safari, Firefox, a real phone, a screen reader, smoothness. Its own swipe test was read, not repeated by hand.
+
+## Again, at 91aa6cd5: 99
+The A is closed: list and bell hold what was asked last (`useAnswers`, read; its scenes, `soon` among them, pass here). The B is closed: the page says it. No A open.

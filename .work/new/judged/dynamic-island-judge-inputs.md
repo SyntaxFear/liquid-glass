@@ -19,3 +19,6 @@ Demos in light, dark, phone, no WebGL2 (ALL PASS, looked at). My own: three size
 
 ## Not seen
 Safari, Firefox, a real phone, a screen reader, smoothness.
+
+## Again, at 6b47a6cf: 99
+The A is closed: it opens downwards, and `falls` watches every frame. The B is closed: the ref is kept. Its scenes pass here. No A open.
