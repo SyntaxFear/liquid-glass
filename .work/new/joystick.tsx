@@ -72,6 +72,9 @@ export const Fields = () => (
     <fieldset id="set">
       <GlassJoystick label="In a set" onValueChange={say('S')} />
     </fieldset>
+    <GlassField disabled>
+      <GlassJoystick label="Its own" onValueChange={say('O')} />
+    </GlassField>
   </div>
 )
 export const InDialog = () => (

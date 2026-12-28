@@ -106,12 +106,19 @@ const chevron = (x: number, y: number, size: number) => {
   return [at(-out, -side), at(out, 0), at(-out, side)]
 }
 
+/** `deadZone`, whatever was given. */
+const deadOf = (deadZone: number) => Math.min(0.9, Math.max(0, deadZone || 0))
+/** How much a push that goes `far` out of 1 comes to: from the edge of the dead zone on it counts from 0, or it would start with a jump. */
+const forceOf = (far: number, dead: number) => Math.max(0, (Math.min(1, far) - dead) / (1 - dead))
+
 // ── The look ────────────────────────────────────────────────────────────────
 
 type Hand = { held: boolean }
 
-function Stick({ size, axis, lean, held, hand, wake, color }: Required<Pick<GlassJoystickProps, 'axis'>> & Pick<GlassJoystickProps, 'color'> & {
+function Stick({ size, axis, dead, lean, held, hand, wake, color }: Required<Pick<GlassJoystickProps, 'axis'>> & Pick<GlassJoystickProps, 'color'> & {
   size: GlassJoystickSize
+  /** So far out the ring takes no colour, for nothing is said. */
+  dead: number
   /** Where it is shown to lean, and whether a hand or a key has it: for the plain one. */
   lean: GlassJoystickValue
   held: boolean
@@ -160,7 +167,7 @@ function Stick({ size, axis, lean, held, hand, wake, color }: Required<Pick<Glas
       bg.lineCap = 'round'
       bg.strokeStyle = tokens.track
       bg.stroke()
-      const out = Math.min(1, Math.hypot(now.x.x, now.y.x))
+      const out = forceOf(Math.hypot(now.x.x, now.y.x), dead)
       if (out > 0.02) {
         const angle = Math.atan2(-now.y.x, now.x.x)
         circle(radius, angle - LEAN * out, angle + LEAN * out)
@@ -198,7 +205,7 @@ function Stick({ size, axis, lean, held, hand, wake, color }: Required<Pick<Glas
     wake.current = invalidate
   }, [wake, invalidate])
 
-  const out = Math.min(1, Math.hypot(lean.x, lean.y))
+  const out = forceOf(Math.hypot(lean.x, lean.y), dead)
   const angle = (Math.atan2(-lean.y, lean.x) * 180) / Math.PI
   return (
     <>
@@ -245,9 +252,7 @@ function leaning(x: number, y: number, axis: 'both' | 'x' | 'y', directions: 4 |
   let angle = Math.atan2(y, x)
   if (directions) angle = Math.round((angle / (2 * Math.PI)) * directions) * ((2 * Math.PI) / directions)
   const [cos, sin] = [Math.cos(angle), Math.sin(angle)]
-  // From the edge of the dead zone on it counts from 0, or it would start with a jump.
-  const dead = Math.min(0.9, Math.max(0, deadZone || 0))
-  const force = far <= dead ? 0 : (far - dead) / (1 - dead)
+  const force = forceOf(far, deadOf(deadZone))
   return { lean: { x: cos * far, y: sin * far }, value: { x: tidy(cos * force), y: tidy(sin * force) } }
 }
 
@@ -368,7 +373,7 @@ function Pad({ onValueChange, onHold, axis, directions, deadZone, size, format, 
     if (axis === 'y') x = 0
     const far = Math.hypot(x, y)
     // (Shift is half of what it says, wherever the dead zone ends.)
-    const dead = Math.min(0.9, Math.max(0, deadZone || 0))
+    const dead = deadOf(deadZone)
     const force = keys.current.half ? dead + (1 - dead) * HALF : 1
     push(far ? (x / far) * force : 0, far ? (y / far) * force : 0, keys.current.down.size > 0)
   }
@@ -404,6 +409,8 @@ function Pad({ onValueChange, onHold, axis, directions, deadZone, size, format, 
   }
 
   const percent = new Intl.NumberFormat(locale, { style: 'percent' })
+  // (Of one that goes only one way, only that way.)
+  const words = (axis === 'both' ? (['x', 'y'] as const) : [axis]).map((way) => percent.format(shown.value[way])).join(', ')
   const props = {
     ...names,
     // (A slider, as a colour's area is one: a screen reader then hands the arrow keys on. What it is worth is how far out it is, and the words say where to.)
@@ -411,7 +418,7 @@ function Pad({ onValueChange, onHold, axis, directions, deadZone, size, format, 
     'aria-valuemin': 0,
     'aria-valuemax': 100,
     'aria-valuenow': Math.round(Math.min(1, Math.hypot(shown.value.x, shown.value.y)) * 100),
-    'aria-valuetext': format ? format(shown.value) : `${percent.format(shown.value.x)}, ${percent.format(shown.value.y)}`,
+    'aria-valuetext': format ? format(shown.value) : words,
     'aria-keyshortcuts': marks(axis).map(([x, y]) => Object.keys(KEYS).find((key) => KEYS[key][0] === x && KEYS[key][1] === y)).join(' '),
   }
   return (
@@ -438,7 +445,7 @@ function Pad({ onValueChange, onHold, axis, directions, deadZone, size, format, 
       className="relative block shrink-0 cursor-grab touch-none rounded-full outline-none select-none [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] active:cursor-grabbing disabled:cursor-not-allowed disabled:opacity-40 not-data-by-hand:focus-visible:outline-2 not-data-by-hand:focus-visible:outline-offset-2 not-data-by-hand:focus-visible:outline-[#3291FF] not-data-by-hand:focus-visible:outline-solid"
       style={{ width: s.box, height: s.box }}
     >
-      <Stick size={size} axis={axis} lean={shown.lean} held={shown.held} hand={hand} wake={wake} color={color} />
+      <Stick size={size} axis={axis} dead={deadOf(deadZone)} lean={shown.lean} held={shown.held} hand={hand} wake={wake} color={color} />
     </button>
   )
 }
@@ -461,14 +468,17 @@ export function GlassJoystick({
   className = '',
   ...others
 }: GlassJoystickProps) {
-  const pad = <Pad {...{ onValueChange, onHold, axis, directions, deadZone, size, format, locale, color, disabled }} aria-label={ariaLabel} aria-labelledby={labelledBy} aria-describedby={describedBy} />
+  // (Asked out here, for a field of its own keeps the one around it from it.)
+  const around = useFieldControl()
+  const off = disabled || !!around?.disabled
+  const pad = <Pad {...{ onValueChange, onHold, axis, directions, deadZone, size, format, locale, color, disabled: off }} aria-label={ariaLabel} aria-labelledby={labelledBy} aria-describedby={describedBy} />
   const frame = `inline-flex ${noWider(className)} min-w-min shrink-0 flex-col items-center gap-1.5 ${className}`
   // (In a field of yours it has none of its own, which would keep that one's name from it.)
   if (label === undefined) return <div {...others} className={frame}>{pad}</div>
   return (
-    <Field {...others} disabled={disabled} className={frame}>
+    <Field {...others} disabled={off} className={frame}>
       {pad}
-      <FieldLabel className={`text-center font-medium text-balance select-none ${disabled ? 'opacity-40' : OFF_AROUND} ${INK} ${SIZES[size].label}`}>{label}</FieldLabel>
+      <FieldLabel className={`text-center font-medium text-balance select-none ${off ? 'opacity-40' : OFF_AROUND} ${INK} ${SIZES[size].label}`}>{label}</FieldLabel>
     </Field>
   )
 }

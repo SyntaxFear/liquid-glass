@@ -51,11 +51,13 @@ module.exports = async ({ open, ok, settle }) => {
   const use = (o) => p.evaluate((o) => window.use(o), o)
   const pull = async (dx, dy) => { await clear(p); await mouse.move(c.x, c.y); await mouse.down(); await mouse.move(c.x + dx, c.y + dy); const v = await last(p); await mouse.up(); return v }
   await use({ axis: 'x' }); let v = await pull(30, 200); ok('axis x: only sideways', /^0\.\d+,0$/.test(v), v)
-  r = await read(p); ok('and only those keys are named', r.keys === 'ArrowRight ArrowLeft', r.keys)
+  r = await read(p); ok('and only those keys are named, and only that half is said', r.keys === 'ArrowRight ArrowLeft' && r.text === '0%', JSON.stringify(r))
   await clear(p); await kb.press('ArrowUp'); ok('and listened to', !(await said(p)).length)
   await use({ axis: 'y' }); v = await pull(200, -30); ok('axis y: only up and down', /^0,0\.\d+$/.test(v), v)
   await use({ directions: 4 }); v = await pull(200, -80); ok('4 directions: straight', v === '1,0', v); v = await pull(-80, -200); ok('and the nearest', v === '0,1', v)
   await use({ directions: 8 }); v = await pull(200, 120); ok('8 directions: slanted', v === '0.71,-0.71', v)
+  const arc = () => p.evaluate(() => getComputedStyle(document.querySelectorAll('[role=slider] svg circle')[1]).opacity)
+  await use({ deadZone: 0.4 }); await clear(p); await mouse.move(c.x, c.y); await mouse.down(); await mouse.move(c.x + 16, c.y); await settle(p, 300); ok('inside the dead zone the ring takes no colour', !(await said(p)).length && (await arc()) === '0', await arc()); await mouse.move(c.x + 40, c.y); await settle(p, 300); ok('and beyond it does', (await arc()) === '1', await arc()); await mouse.up()
   await use({ deadZone: 0 }); v = await pull(2, 0); ok('no dead zone: the smallest push', v === '0.04,0', v)
   for (const d of [NaN, 5, -3]) { await p.evaluate((d) => window.use({ deadZone: d }), d); v = await pull(200, 0); ok(`a dead zone of ${d}: still 1 at the end`, v === '1,0', v) }
   await use({ locale: 'ar-EG' }); await mouse.move(c.x, c.y); await mouse.down(); await mouse.move(c.x + 200, c.y); r = await read(p); ok('digits of another script', /١٠٠/.test(r.text), r.text)
@@ -70,7 +72,7 @@ module.exports = async ({ open, ok, settle }) => {
   // ── A field, a set
   p = await open('joystick/Fields', { nogl: true })
   r = await p.evaluate(() => [...document.querySelectorAll('[role=slider]')].map((e) => ({ name: [...(e.labels ?? [])].map((l) => l.textContent).join() || (e.getAttribute('aria-labelledby') ?? '').split(' ').map((i) => document.getElementById(i)?.textContent).join(), hint: (e.getAttribute('aria-describedby') ?? '').split(' ').map((i) => document.getElementById(i)?.textContent).join(), off: e.matches(':disabled') })))
-  ok('named and described by its field, off by it', r[0].name === 'Crane' && r[0].hint === 'Slowly' && !r[0].off && r[1].off && r[2].name === 'In a set', JSON.stringify(r))
+  ok('named and described by its field, off by it', r[0].name === 'Crane' && r[0].hint === 'Slowly' && !r[0].off && r[1].off && r[2].name === 'In a set' && r[3].name === 'Its own' && r[3].off, JSON.stringify(r))
   c = await at(p, '#set [role=slider]'); await p.mouse.move(c.x, c.y); await p.mouse.down(); await p.mouse.move(c.x + 60, c.y); await p.evaluate(() => (document.getElementById('set').disabled = true)); await settle(p, 100)
   ok('a fieldset that goes off in the middle: let go', (await last(p)) === 'S0,0', await last(p)); await p.mouse.up(); await p.evaluate(() => ((window.said = []), (document.getElementById('set').disabled = false))); await p.mouse.move(c.x, c.y); await p.mouse.down(); await p.mouse.move(c.x + 60, c.y); ok('and taken again afterwards', (await last(p)) === 'S1,0', await last(p)); await p.mouse.up()
   await p.done()
