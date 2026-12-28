@@ -67,6 +67,9 @@ module.exports = async ({ open, ok, settle }) => {
   await p.evaluate(() => { window.codes = [] }); await settle(p, 250); ok('for a moment the frame waits', (await frame(p)).on === 'code'); ok('then it goes home', await until(p, async () => (await frame(p)).on === 'rest'))
   await settle(p, 1300); await p.evaluate(() => { window.codes = [['one', 280, 200, 80, 80]] }); ok('away and back it counts again', await until(p, async () => (await count(p, 'codes_read')) === 3))
   await p.evaluate(() => { window.codes = [] }); ok('what was read goes after a while', await until(p, async () => (await p.getByRole('status').textContent()) === 'Hold a code in the frame'))
+  // An `onScan` that fails once.
+  await p.evaluate(() => { window.addEventListener('unhandledrejection', (e) => e.reason.message === 'the page' && e.preventDefault()); window.throws = true; window.codes = [['bad', 280, 200, 80, 80]] }); await until(p, async () => (await count(p, 'codes_read')) === 4)
+  await p.evaluate(() => { window.throws = false; window.codes = [['good', 280, 200, 80, 80]] }); ok('a page that fails with one code gets the next', await until(p, async () => (await w(p, 'codes_read')).at(-1).value === 'good')); await p.evaluate(() => { window.codes = [] })
   // Light, another camera, a mirror.
   await p.getByRole('button', { name: 'Light' }).click(); ok('the light is on', (await p.getByRole('button', { name: 'Light' }).getAttribute('aria-pressed')) === 'true' && String(await w(p, 'lights')) === 'true')
   await p.evaluate(() => { window.dark = true }); await p.getByRole('button', { name: 'Light' }).click(); await settle(p, 60); ok('one that does not go off stays on', (await p.getByRole('button', { name: 'Light' }).getAttribute('aria-pressed')) === 'true')
