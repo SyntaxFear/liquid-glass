@@ -67,12 +67,12 @@ export function GlassTear({ children, stub, side = 'end', stubWidth, variant, cl
   const style = { ...STYLE, '--tear-stub': stubWidth, '--tear-far': `calc(100% - ${stubWidth})` } as CSSProperties
 
   // (The edge of a notch: a ring round it, of which only what lies on the sheet is seen.)
-  const ring = `absolute size-4 rounded-full ring-1 ${variant === 'glass' ? 'ring-white/50 dark:ring-white/25' : 'ring-black/8 dark:ring-white/8'} ${side === 'end' ? '@min-[25rem]/tear:end-[calc(var(--tear-stub)-8px)]' : '@min-[25rem]/tear:start-[calc(var(--tear-stub)-8px)]'} top-[calc(var(--tear,-99px)-8px)]`
+  const ring = `absolute size-[16px] rounded-full ring-1 ${variant === 'glass' ? 'ring-white/50 dark:ring-white/25' : 'ring-black/8 dark:ring-white/8'} ${side === 'end' ? '@min-[25rem]/tear:end-[calc(var(--tear-stub)-8px)]' : '@min-[25rem]/tear:start-[calc(var(--tear-stub)-8px)]'} top-[calc(var(--tear,-99px)-8px)]`
   const inside = (
     <>
       <span aria-hidden className="pointer-events-none absolute inset-0 overflow-clip rounded-[inherit]">
-        <span className={`${ring} -start-2 @min-[25rem]/tear:-top-2 ${side === 'end' ? '@min-[25rem]/tear:start-auto' : ''}`} />
-        <span className={`${ring} -end-2 @min-[25rem]/tear:top-auto @min-[25rem]/tear:-bottom-2 ${side === 'end' ? '' : '@min-[25rem]/tear:end-auto'}`} />
+        <span className={`${ring} -start-[8px] @min-[25rem]/tear:-top-[8px] ${side === 'end' ? '@min-[25rem]/tear:start-auto' : ''}`} />
+        <span className={`${ring} -end-[8px] @min-[25rem]/tear:top-auto @min-[25rem]/tear:-bottom-[8px] ${side === 'end' ? '' : '@min-[25rem]/tear:end-auto'}`} />
       </span>
       {side === 'start' && <Stub>{stub}</Stub>}
       {side === 'end' && <div className="flex min-w-0 flex-1 flex-col">{children}</div>}
