@@ -33,7 +33,7 @@ import { getGlassEngine } from './engine'
 import { DRAW, INK as LINE_INK, inkOf, pictureAgain, ReadingGlass, RIM, Sheet, useLinger, useMoves, usePlace, useReading, useSame, useSeen, type Spot, type Tracks } from './glass-chart'
 import { GlassEmptyState } from './glass-empty-state'
 import { align, circles, columnsOf, untangle, type Pair } from './glass-graph'
-import { fills, FOCUS_INSIDE, INK, PLATE, QUIET, SHAPED, still, TONE, useValue, type GlassTone } from './glass-parts'
+import { fills, INK, PLATE, QUIET, SHAPED, still, TONE, useValue, type GlassTone } from './glass-parts'
 import { GlassScrollArea } from './glass-scroll-area'
 
 export type GlassFlowWay = {
@@ -321,6 +321,26 @@ function loopPath(track: number[]) {
   return `${path}L${px(end[0])} ${px(end[1])}`
 }
 
+/**
+ * For a lens over a thing that is itself on its way (new data, a branch that folds): it goes from thing to thing on its own
+ * springs, and along with the one it is on, without a frame between them. `now` is where that one is seen. Gives where the lens
+ * is to go and, for every place on that way, how far it is off by then.
+ */
+export function useRide(key: unknown, goal: { x: number; y: number } | null, now: (key: unknown) => { x: number; y: number } | null) {
+  const own = useRef({ key: null as unknown, base: { x: 0, y: 0 }, off: { x: 0, y: 0 } })
+  const shift = () => {
+    const { key, base, off } = own.current
+    const at = now(key) ?? base
+    return { x: off.x + at.x - base.x, y: off.y + at.y - base.y }
+  }
+  if (goal && key !== own.current.key) {
+    const off = own.current.key === null ? { x: 0, y: 0 } : shift()
+    own.current = { key, base: now(key) ?? goal, off }
+  } else if (!goal && own.current.key !== null) own.current = { key: null, base: { x: 0, y: 0 }, off: { x: 0, y: 0 } }
+  const { base, off } = own.current
+  return { at: base.x - off.x, across: base.y - off.y, shift }
+}
+
 export function GlassFlowDiagram({
   data,
   nodes,
@@ -421,7 +441,7 @@ export function GlassFlowDiagram({
     })
     return index < 0 ? null : index
   }
-  const reading = useReading(root, { active: at < 0 ? null : at, onActiveChange: (index) => setActive(index === null ? null : ids[items[index]]) }, stops, false, find, (i) => {
+  const reading = useReading(root, { active: at < 0 ? null : at, onActiveChange: (index) => setActive(index === null ? null : ids[items[index]]) }, stops, !across, find, (i) => {
     const leads = leadsOf(items[i])
     const description = said.get(ids[items[i]])?.description
     return `${nameOf(ids[items[i]])}${description ? `, ${description}` : ''}${leads ? `. ${leadsToLabel} ${leads}` : ''}`
@@ -438,6 +458,12 @@ export function GlassFlowDiagram({
   const box = read !== null ? measured?.boxes[read] : null
   /** The pane rather stands on the side where it lies on no step. */
   const free = (side: 1 | -1) => box && !measured!.boxes.some((other) => other && (other.x - box.x) * side > 0 && other.y < box.y + box.h && other.y + other.h > box.y)
+  const tracks = useRef<Tracks>({})
+  const ride = useRide(read !== null && box ? ids[read] : null, box ? { x: box.x + box.w / 2, y: box.y + box.h / 2 } : null, (id) => {
+    const track = tracks.current[`step ${id}`]
+    const size = measured?.boxes[ids.indexOf(String(id))]
+    return track && size ? { x: track[0] + size.w / 2, y: track[1] + size.h / 2 } : null
+  })
   const spot = box && { x: box.x + box.w / 2, y: box.y + box.h / 2, width: box.w + 2 * OVER, height: box.h + 2 * OVER, side: free(1) ? (1 as const) : free(-1) ? (-1 as const) : undefined }
   useLayoutEffect(() => {
     const [box, el] = [now !== null ? measured?.boxes[now] : null, view()]
@@ -449,6 +475,7 @@ export function GlassFlowDiagram({
 
   // ── Moving ──
   const paint = (now: Tracks) => {
+    tracks.current = now
     const el = grid.current
     if (!el || !layout) return
     for (const child of el.children) {
@@ -503,7 +530,7 @@ export function GlassFlowDiagram({
 
   return (
     <div ref={root} className={`not-prose relative min-w-0 ${fills(className)} ${className}`} {...rest}>
-      <div ref={room} className="relative isolate">
+      <div ref={room} className="relative isolate rounded-[14px] has-[[role=slider]:focus-visible]:outline-2 has-[[role=slider]:focus-visible]:outline-offset-2 has-[[role=slider]:focus-visible]:outline-[#3291FF] has-[[role=slider]:focus-visible]:outline-solid">
         {!some && <div className="grid min-h-40 place-items-center">{typeof empty === 'string' ? <GlassEmptyState size="sm" title={empty} /> : empty}</div>}
         {some && (
           <GlassScrollArea orientation="horizontal" className="w-full" contentClassName="w-full!" onScroll={() => follow.current?.()}>
@@ -560,22 +587,20 @@ export function GlassFlowDiagram({
                   </span>
                 ) : null,
               )}
-              <div {...reading.props} data-drawer-no-drag="" data-carousel-no-drag="" aria-label={caption} aria-labelledby={labelledBy} className={`absolute inset-0 z-1 rounded-[14px] select-none [-webkit-touch-callout:none] ${wider ? '[touch-action:pan-x_pan-y]' : 'touch-pan-y'} ${FOCUS_INSIDE}`} />
+              <div {...reading.props} data-drawer-no-drag="" data-carousel-no-drag="" aria-label={caption} aria-labelledby={labelledBy} className={`absolute inset-0 z-1 outline-none select-none [-webkit-touch-callout:none] ${wider ? '[touch-action:pan-x_pan-y]' : 'touch-pan-y'}`} />
             </div>
           </GlassScrollArea>
         )}
         {spot && place && measured && (
-          <ReadingGlass open={reading.active !== null} at={spot.x} across={spot.y} where={(x, y): Spot => ({ ...spot, x: start() + x, y })} width={spot.width} height={spot.height} corners="rounded-[20px]" room={{ width: place.width, height: measured.height }} rtl={rtl} level optics={RIM} keyed={reading.keyed} follow={follow}>
-            {described && read !== null && (
+          <ReadingGlass open={reading.active !== null} at={ride.at} across={ride.across} where={(x, y): Spot => ({ ...spot, x: start() + x + ride.shift().x, y: y + ride.shift().y })} width={spot.width} height={spot.height} corners="rounded-[20px]" room={{ width: place.width, height: measured.height }} rtl={rtl} level least={100} optics={RIM} keyed={reading.keyed} follow={follow}>
+            {read !== null && reads?.description && (
               <>
-                <p dir="auto" className={`wrap-anywhere ${reads?.description ? 'text-xs leading-4 opacity-70' : ''}`}>
+                <p dir="auto" className="text-xs leading-4 wrap-anywhere opacity-70">
                   {nameOf(ids[read])}
                 </p>
-                {reads?.description && (
-                  <p dir="auto" className="mt-0.5 wrap-anywhere">
-                    {reads.description}
-                  </p>
-                )}
+                <p dir="auto" className="mt-0.5 wrap-anywhere">
+                  {reads.description}
+                </p>
               </>
             )}
           </ReadingGlass>
