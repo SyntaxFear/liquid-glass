@@ -119,6 +119,19 @@ module.exports = async ({ open, ok, settle }) => {
 
   p = await open(at('ReadOnly'), { nogl: true })
   await area(p).focus(); await p.keyboard.type('x'); await p.keyboard.press('Control+/'); ok('read only stays', (await value(p)) === 'if (a) {}'); await p.keyboard.press('Tab'); ok('and Tab goes on', await area(p).evaluate((e) => e !== document.activeElement))
+  ok('and nobody hears that Tab indents', !(await area(p).evaluate((e) => (e.getAttribute('aria-describedby') ?? '').split(' ').map((i) => document.getElementById(i)?.textContent).join())).includes('Tab'))
+  await p.done()
+  p = await open(at('Gone'), { nogl: true })
+  ok('a problem in a line that is not there marks none', (await p.locator('pre [data-wrong]').count()) === 0); await p.getByRole('button', { name: /Too much/ }).click(); await settle(p, 60); ok('and leads to the last', (await caret(p)) === 'a\n  |b', await caret(p))
+  await p.done()
+  // A keyboard that composes: the letters under way are seen, a bracket in them brings nothing.
+  p = await open(at('Plain'), { nogl: true })
+  await area(p).focus(); const cdp = await p.context().newCDPSession(p)
+  await cdp.send('Input.imeSetComposition', { text: 'に', selectionStart: 1, selectionEnd: 1 }); await cdp.send('Input.imeSetComposition', { text: 'にほ(', selectionStart: 3, selectionEnd: 3 }); await settle(p, 60); await same(p, 'composing'); ok('it is seen while it is composed', (await seen(p)) === 'にほ(', await seen(p))
+  await cdp.send('Input.insertText', { text: '日本' }); await settle(p, 60); ok('and written once', (await value(p)) === '日本', await value(p)); await same(p, 'composed')
+  // Pasted, with breaks of another system and a tab.
+  await area(p).evaluate((e) => { e.setSelectionRange(0, 9); document.execCommand('insertText', false, 'one (\r\n\ttwo') }); await settle(p, 60)
+  ok('more than a letter at once is left as it is', (await value(p)) === 'one (\n\ttwo', JSON.stringify(await value(p))); await same(p, 'pasted')
   await p.done()
   p = await open(at('Reader'), { nogl: true }); await same(p, 'a reader that leaves lines out'); ok('its colours', (await p.locator('pre code [class*=text-blue]').count()) === 2); await p.done()
   p = await open(at('Own'), { nogl: true })
