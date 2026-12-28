@@ -727,6 +727,15 @@ function createMap({ root, ground, layer, canvas, probe }: Parts, rules: () => R
       return grab()
     }
     const thrown = held && event.type === 'pointerup' ? speed() : undefined
+    // The page has taken the finger for a scroll: as it was, and the page keeps the next one too.
+    if (held && event.type === 'pointercancel' && before) {
+      const to = before
+      letGo()
+      if (Math.abs(z - to.z) < 1e-4) return slideTo(to, PACE.back, true)
+      flyTo(toView(to.x, to.y, to.z), true)
+      if (!motion) rest()
+      return
+    }
     if (held) {
       settle(thrown)
       // (It is the map's from now on, as after a press.)
@@ -1000,13 +1009,16 @@ export function GlassMap({
   const viewFrom = (view: Partial<GlassMapView> | undefined, or: GlassMapView): GlassMapView => ({ lat: number(view?.lat, or.lat), lng: number(view?.lng, or.lng), zoom: number(view?.zoom, or.zoom) })
 
   // What the map asks for as it goes: always this render's.
+  /** Nothing to look at yet, and nobody has said where to look: the first places that come are looked at. */
+  const waits = useRef(true)
   const banded = useRef({ zoom: NaN, pins, selected, cluster, all: [] as Mark[] })
   const answer = useRef(0)
   const speaks = useRef(false)
-  const latest = useRef<{ rules: Rules; does: Does; value?: GlassMapView; back: () => void }>(null!)
+  const latest = useRef<{ everything: () => Point[]; rules: Rules; does: Does; value?: GlassMapView; back: () => void }>(null!)
   latest.current = {
     rules: { minZoom, maxZoom, fixed, tiles, darkTiles, tileSize: tileSize > 0 ? tileSize : 256, maxTileZoom },
     value,
+    everything,
     /** The map goes to the `value` it has been given, where that is not where it is. */
     back: () => {
       const map = live.current
@@ -1020,6 +1032,7 @@ export function GlassMap({
       },
       rest: (view, mine) => {
         if (!mine) return
+        waits.current = false
         onValueCommit?.(view)
         clearTimeout(answer.current)
         answer.current = window.setTimeout(() => {
@@ -1055,7 +1068,7 @@ export function GlassMap({
     if (!root.current || !ground.current || !layer.current || !canvas.current || !probe.current) return
     const map = createMap({ root: root.current, ground: ground.current, layer: layer.current, canvas: canvas.current, probe: probe.current }, () => latest.current.rules, () => latest.current.does)
     live.current = map
-    map.begin(() => viewFrom(latest.current.value ?? defaultValue, map.viewOf(everything())))
+    map.begin(() => viewFrom(latest.current.value ?? defaultValue, map.viewOf(latest.current.everything())))
     return () => {
       clearTimeout(answer.current)
       map.destroy()
@@ -1075,6 +1088,12 @@ export function GlassMap({
   useLayoutEffect(() => live.current?.shapes(lines), [lines, shapes])
   useLayoutEffect(() => live.current?.limits(), [minZoom, maxZoom])
   useLayoutEffect(() => latest.current.does.marks(), [pins, selected, cluster])
+  useLayoutEffect(() => {
+    if (!waits.current || value || defaultValue || !everything().length) return
+    waits.current = false
+    const map = live.current
+    if (map?.ready() && !map.busy()) map.flyTo(map.viewOf(everything()), false, true)
+  }, [pins, lines])
   const { lat, lng, zoom } = value ?? {}
   useEffect(() => {
     const map = live.current
@@ -1086,7 +1105,10 @@ export function GlassMap({
     if (!same(to, at)) map.flyTo(to, false)
   }, [lat, lng, zoom])
 
-  const goTo = (to: Partial<GlassMapView>) => live.current?.flyTo(viewFrom(to, live.current.now()), true)
+  const goTo = (to: Partial<GlassMapView>) => {
+    waits.current = false
+    live.current?.flyTo(viewFrom(to, live.current.now()), true)
+  }
   const fit = (ids?: string[]) => {
     const map = live.current
     if (map?.ready()) map.flyTo(map.viewOf(ids ? pins.filter((pin) => ids.includes(pin.id)) : everything()), true)
@@ -1104,6 +1126,10 @@ export function GlassMap({
     if (open) return
     const timer = setTimeout(() => setShown(null), 200)
     return () => clearTimeout(timer)
+  }, [open])
+  // (Its place was taken away while somebody was in it: the map has the focus then, and not nobody.)
+  useLayoutEffect(() => {
+    if (!open && card.current?.parentElement?.contains(document.activeElement)) stage.current?.focus({ preventScroll: true })
   }, [open])
   const opener = useRef<string | null>(null)
   const begun = useRef(false)
