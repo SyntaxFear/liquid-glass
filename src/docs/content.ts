@@ -1064,6 +1064,13 @@ const ITEMS: RegistryItem[] = [
     dependencies: ['@ui-sdk/core'],
   },
   {
+    name: 'activity-feed',
+    title: 'GlassActivityFeed',
+    description: 'Recap: who did what, newest first, under the days it was on. The same thing done by many is told once, with the others behind a number, and what arrives can wait behind a button. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-activity-feed.tsx')],
+    dependencies: ['@ui-sdk/core', '@ui-sdk/react'],
+  },
+  {
     name: 'comment-thread',
     title: 'GlassCommentThread',
     description: 'Discuss: comments and the answers to them, each on a line from the one it answers, with the fields to write, answer and change, likes, folding and a menu. The comments stay yours. Needs @ui-sdk/core and @ui-sdk/react.',
@@ -5913,6 +5920,107 @@ const [list] = useState(createVirtualListController)
           'The active event is announced as the current step. Say in words what else a colour or an icon says.',
           'When the button for more goes, the first event it brought has the focus.',
           'With reduced motion the line is simply there. It needs no WebGL2.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'activity-feed',
+    group: 'components',
+    title: 'Activity Feed',
+    name: 'GlassActivityFeed',
+    description: 'Who did what, the newest first, under the days it was on. The same thing done by many is told once, and what arrives while one reads can wait behind a button.',
+    verb: 'Recap',
+    signature: 'Five people like one plan: one line, with the others behind a number.',
+    hero: 'glass-activity-feed-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'What people do in a project, a team or a shared folder.',
+          'Things keep arriving while somebody reads.',
+        ],
+        avoid: [
+          'The steps of one thing, an order or a plan: use Timeline.',
+          'People who answer each other: use Comment Thread.',
+          'Rows that are sorted and compared: use Data Table.',
+        ],
+      },
+      { type: 'install', item: 'activity-feed' },
+      {
+        type: 'note',
+        text: 'The unfolding and the tooltip come from UI SDK, so Activity Feed needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassActivityFeed } from '@/components/liquid-glass/glass-activity-feed'
+
+<GlassActivityFeed
+  aria-label="Activity"
+  items={[
+    {
+      id: '2',
+      people: [{ name: 'Yuki Ono', src: '/people/yuki.jpg', href: '/people/yuki' }],
+      action: <>moved <a href="/boats">Boat list</a> to Done</>,
+      time: '2026-12-24T08:02',
+    },
+    { id: '1', people: [{ name: 'Ana Beridze' }], action: 'liked Harbour plan', group: 'like harbour', time: '2026-12-24T07:40' },
+  ]}
+/>`,
+      },
+      {
+        type: 'p',
+        text: 'Give the entries with the newest first. `time` is an ISO string, milliseconds or a Date. Days and hours are said in the language of the page, and the whole date is in a tooltip.',
+      },
+      {
+        type: 'p',
+        text: 'Entries next to each other with the same `group` are told as one, in the words of the newest, with everybody who did it. Up to three are named; of more, two are, and the others are a number that unfolds them all.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-activity-feed-hold', title: 'What is new waits' },
+      {
+        type: 'p',
+        text: 'With `hold` what arrives on top does not push away what one is reading. A button says how many there are, stays in sight while the page scrolls, and brings them. Older ones that `onLoadMore` adds at the end are simply there. `groupByDay={false}` leaves out the days, and each entry says how long ago it was.',
+      },
+      h('Languages'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `<GlassActivityFeed
+  labels={{ fresh: (n) => \`\${n} neu\`, others: (n) => \`\${n} weitere\`, unread: 'Neu', empty: 'Noch nichts passiert.', loadMore: 'Mehr laden' }}
+  items={items.map((item) => ({ ...item, action: ({ who, count }) => <>{who} haben {count} Fotos hinzugefügt</> }))}
+/>`,
+      },
+      {
+        type: 'p',
+        text: 'Where a sentence does not begin with the names, `action` is a function: it gets them as `who`, joined as the language does it, and in how many entries it was done as `count`.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'items', type: 'GlassActivityEntry[]', description: 'The entries, newest first. Of each: `id`, `people` (`name`, `src`, `href`) and `action`; `time`, `icon` and its `tone`, `body` (more, under the sentence), `unread` (a blue dot), `group`.' },
+          { name: 'hold', type: 'boolean', default: 'false', description: 'What arrives on top waits behind a button that counts it.' },
+          { name: 'groupByDay', type: 'boolean', default: 'true', description: 'The entries stand under their days, and say the hour.' },
+          { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: 'Text of 13, 15 or 17 px beside pictures of 24, 32 or 40.' },
+          { name: 'onLoadMore', type: '() => unknown', description: 'Puts a button under the entries that asks for more. A Promise is waited for. Leave it out when there is no more.' },
+          { name: 'labels', type: 'Partial<GlassActivityLabels>', description: 'The words it brings itself: `fresh`, `others`, `unread`, `empty`, `loadMore`.' },
+          { name: 'locale', type: 'string', description: 'The language of the times and of the names\' list. Default the page\'s (`<html lang>`).' },
+          { name: 'className', type: 'string', description: 'Its width and margins. By default it is as wide as what it stands in.' },
+          { name: '…', type: 'section props', description: 'Every other native prop goes to the `<section>`: `aria-label`, `id`…' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'A list for each day, named by it; each entry is an `<article>` named by its sentence.',
+          'That something new waits is announced. Pressing the button takes the focus to the newest entry.',
+          'The number of others is a button that says whether they are unfolded.',
+          'An unread entry says New, not only by its dot.',
+          'With reduced motion the others are there and gone at once; without WebGL2 the button is a plain frosted one.',
         ],
       },
     ],
@@ -21936,6 +22044,7 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'new', page: 'word-cloud', text: 'Word Cloud: words, each as large as it is often said, always in the same places for the same words.' },
       { kind: 'new', page: 'address-input', text: 'Address Input: a postal address in the fields and the order its country has. Your own suggestions stand under the street, and one that is chosen fills in the rest.' },
       { kind: 'new', page: 'comment-thread', text: 'Comment Thread: comments and the answers to them, on lines that show who answers whom. An answer is written where it will stand, and nothing written is lost when sending fails.' },
+      { kind: 'new', page: 'activity-feed', text: 'Activity Feed: who did what, under the days it was on. The same thing done by many is told once, and what is new waits behind a button while you read.' },
     ],
   },
   {
