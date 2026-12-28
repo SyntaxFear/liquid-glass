@@ -13,12 +13,13 @@
 // It writes where the caret is: in the field that has the focus, or had it last, or in the one you name
 // (`target`). To that field it is a keyboard: it hears `keydown`, `beforeinput` and `input`, may refuse a key, and
 // what was written can be undone. Return sends a form as it does on a real one. A press never takes the focus
-// away from the field. `inputMode="none"` on the field keeps a phone's own keyboard away.
+// away from the field, and is none outside a list or a pane that is open there. `inputMode="none"` on the field keeps a phone's own keyboard away.
 //
 // The pane is GlassPanel's, how the keys are pressed stands in glass-keys.tsx. Digits alone are
 // GlassNumberKeypad's, a shortcut that is shown GlassKbd's. Needs @ui-sdk/core and @ui-sdk/react.
 // COPY VERBATIM. MIT, see LICENSE.
 
+import { bindPersistentLayer } from '@ui-sdk/core'
 import { useEffect, useImperativeHandle, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode, type RefObject } from 'react'
 
 import { usePageLocale } from './glass-dates'
@@ -39,15 +40,17 @@ export type GlassVirtualKeyboardLabels = {
   space: string
   /** On the key that ends a line or sends the form. */
   enter: string
+  /** The key `#+=`, for a screen reader. */
+  more: string
 }
-const LABELS: GlassVirtualKeyboardLabels = { keyboard: 'Keyboard', shift: 'Shift', capsLock: 'Caps lock', delete: 'Delete', space: 'space', enter: 'return' }
+const LABELS: GlassVirtualKeyboardLabels = { keyboard: 'Keyboard', shift: 'Shift', capsLock: 'Caps lock', delete: 'Delete', space: 'space', enter: 'return', more: 'More signs' }
 
 export type GlassVirtualKeyboardProps = {
   /** The field it writes in. Without it, the one that has the focus, or had it last. */
   target?: RefObject<HTMLElement | null>
   /** Its letters: a layout by name, or rows of your own for another alphabet. Default `qwerty`. */
   layout?: 'qwerty' | 'azerty' | 'qwertz' | GlassVirtualKeyboardLayout
-  /** Keys of yours beside the space bar, each with the text it writes: `['@', '.com']`. */
+  /** Keys of yours beside the space bar, each with the text it writes: `['@', '.com']`. Five have room, of four letters each at the most. */
   extra?: readonly string[]
   /** A key goes down as its real one does, while somebody types in the field. Default false. */
   listen?: boolean
@@ -62,8 +65,9 @@ export type GlassVirtualKeyboardProps = {
 
 const LAYOUTS: Record<'qwerty' | 'azerty' | 'qwertz', GlassVirtualKeyboardLayout> = {
   qwerty: { rows: ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'] },
-  azerty: { rows: ['azertyuiop', 'qsdfghjklm', 'wxcvbn'] },
-  qwertz: { rows: ['qwertzuiopü', 'asdfghjklöä', 'yxcvbnm'] },
+  azerty: { rows: ['éèêëàâçîôû', 'azertyuiop', 'qsdfghjklm', 'wxcvbn'] },
+  // (The capital of ß is SS to a browser: that is two letters.)
+  qwertz: { rows: ['qwertzuiopü', 'asdfghjklöä', 'yxcvbnmß'], shifted: ['QWERTZUIOPÜ', 'ASDFGHJKLÖÄ', 'YXCVBNMẞ'] },
 }
 const SIGNS = {
   signs: ['1234567890', '-/:;()$&@"', ".,?!'"],
@@ -71,6 +75,8 @@ const SIGNS = {
 }
 /** What a key does that writes nothing. */
 const [SHIFT, DELETE, ENTER, LETTERS, DIGITS, MORE] = ['Shift', 'Backspace', 'Enter', 'to:letters', 'to:signs', 'to:more']
+/** So many columns, two letters, the space bar keeps. */
+const LEAST = 4
 /** A second press of Shift within this (ms) locks it. */
 const TWICE = 350
 
@@ -86,22 +92,34 @@ const takes = (el: HTMLElement) => el.isConnected && (isField(el) ? !el.readOnly
 /** The last whole character of a text: an emoji is several of a text's units. */
 const lastOf = (text: string) => ('Segmenter' in Intl ? ([...new Intl.Segmenter().segment(text)].at(-1)?.segment ?? '') : ([...text].at(-1) ?? ''))
 
+/** What stands in a number that is none yet (`1.`, `-`): its field is asked for its value and says nothing. */
+const drafts = new WeakMap<Field, { text: string; shown: string }>()
+const NUMBER = /^(-?(\d+(\.\d+)?|\.\d+)(e[+-]?\d+)?)?$/i
+
 /** Writes without the focus: the keys have it, for somebody who goes from one to the next with the arrows. */
 function writeAside(el: Field, text: string | null) {
+  const draft = drafts.get(el)
+  const was = draft?.shown === el.value ? draft.text : el.value
   // (An `email` or a `number` does not say where its caret is: there it is written at the end.)
-  const from = el.selectionStart ?? el.value.length
-  const to = el.selectionEnd ?? el.value.length
+  const from = el.selectionStart ?? was.length
+  const to = el.selectionEnd ?? was.length
   const inputType = text === null ? 'deleteContentBackward' : text === '\n' ? 'insertLineBreak' : 'insertText'
   const what = { bubbles: true, inputType, data: text }
   if (!el.dispatchEvent(new InputEvent('beforeinput', { ...what, cancelable: true }))) return
-  const begin = text === null && from === to ? from - lastOf(el.value.slice(0, from)).length : from
-  const room = el.maxLength < 0 ? Infinity : el.maxLength - (el.value.length - (to - begin))
+  const begin = text === null && from === to ? from - lastOf(was.slice(0, from)).length : from
+  const room = el.maxLength < 0 ? Infinity : el.maxLength - (was.length - (to - begin))
   const next = (text ?? '').slice(0, Math.max(0, room))
   if (begin === to && !next) return
   if (el.selectionStart === null) {
+    const whole = was.slice(0, begin) + next + was.slice(to)
+    if (el.type === 'number') {
+      if (/[^\d.e+-]/i.test(next)) return
+      drafts.set(el, { text: whole, shown: NUMBER.test(whole) ? whole : el.value })
+      if (!NUMBER.test(whole)) return
+    }
     // (Past React, which would otherwise not hear of it.)
     const { set } = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!
-    set!.call(el, el.value.slice(0, begin) + next + el.value.slice(to))
+    set!.call(el, whole)
   } else el.setRangeText(next, begin, to, 'end')
   el.dispatchEvent(new InputEvent('input', what))
 }
@@ -118,6 +136,7 @@ function send(el: HTMLInputElement) {
 
 /** One key into the field, as a keyboard's: the field hears of it first and may keep it for itself. */
 function strike(el: HTMLElement, key: string, aside: boolean) {
+  const had = document.activeElement
   const tell = (type: string) => el.dispatchEvent(new KeyboardEvent(type, { key, bubbles: true, cancelable: true, composed: true }))
   const goes = tell('keydown')
   if (goes && takes(el)) {
@@ -131,6 +150,8 @@ function strike(el: HTMLElement, key: string, aside: boolean) {
       const done = key === DELETE ? command('delete') : key !== ENTER ? command('insertText', key) : isField(el) ? command('insertText', '\n') : command('insertParagraph')
       // (Nothing to delete says no, too.)
       if (!done && key !== DELETE && isField(el)) writeAside(el, key === ENTER ? '\n' : key)
+      // (Text of yours that is written in takes the focus as it is.)
+      if (aside && had instanceof HTMLElement) had.focus({ preventScroll: true })
     }
   }
   tell('keyup')
@@ -202,6 +223,9 @@ export function GlassVirtualKeyboard({
     return () => document.removeEventListener('focusin', onFocus)
   }, [])
 
+  // Somebody writes with it in what is open: to UI SDK a press on it is none outside of that, and a modal pane does not shut it off.
+  useEffect(() => bindPersistentLayer(root.current!), [])
+
   // Shift: when it was pressed last, and whether something was written while a finger was on it.
   const pressed = useRef({ at: -Infinity, used: false })
   const press = (key: string) => {
@@ -240,7 +264,11 @@ export function GlassVirtualKeyboard({
   const large = page === 'letters' && shift !== 'off'
   const lines = useMemo(() => {
     const split = (row: string) => ('Segmenter' in Intl ? [...new Intl.Segmenter().segment(row)].map((one) => one.segment) : [...row])
-    if (page !== 'letters') return SIGNS[page].map(split)
+    if (page !== 'letters') {
+      // (Beside four rows of letters the first signs of the other page stand here too, and nothing jumps.)
+      const [first, ...others] = SIGNS[page]
+      return [first, ...(rows.length > 3 ? [SIGNS[page === 'signs' ? 'more' : 'signs'][0]] : []), ...others].map(split)
+    }
     if (large && shifted) return shifted.map(split)
     return rows.map((row) => split(row).map((char) => (large ? char.toLocaleUpperCase(locale) : char)))
     // (Rows that you write in place are others on every render.)
@@ -255,8 +283,11 @@ export function GlassVirtualKeyboard({
       {content}
     </PadKey>
   )
-  const side = extra.length ? 4 : 5
-  const beside = extra.map((text) => Math.max(2, Math.min(4, [...text].length)))
+  // Keys of yours share what the space bar can spare, the widest gives way first. (What has no room is not shown.)
+  const side = extra.length > 2 ? 3 : extra.length ? 4 : 5
+  const spare = cols - 2 * side - LEAST
+  const beside = extra.slice(0, Math.floor(spare / 2)).map((text) => Math.max(2, Math.min(4, [...text].length)))
+  while (beside.reduce((sum, n) => sum + n, 0) > spare) beside[beside.lastIndexOf(Math.max(...beside))]--
   const bar = cols - 2 * side - beside.reduce((sum, n) => sum + n, 0)
   return (
     <GlassPanel
@@ -271,6 +302,7 @@ export function GlassVirtualKeyboard({
         ref={pad}
         dir="ltr"
         data-drawer-no-drag=""
+        data-carousel-no-drag=""
         style={{ gridTemplateColumns: `repeat(${cols},minmax(0,1fr))` }}
         className={`grid min-h-0 flex-1 gap-x-1 gap-y-1.5 @md:gap-x-1.5 ${ownHeight(className) ? 'auto-rows-[minmax(0,1fr)]' : s.rows}`}
         {...handlers}
@@ -286,14 +318,14 @@ export function GlassVirtualKeyboard({
             end &&
               (page === 'letters'
                 ? key(SHIFT, 'shift', `1 / span ${wide}`, <Glyph name={shift === 'lock' ? 'caps-lock' : 'shift'} className={`${s.icon} ${shift === 'off' ? '' : 'fill-current'}`} />, { label: shift === 'lock' ? labels.capsLock : labels.shift, bare: shift === 'off', pressed: shift !== 'off' })
-                : key(page === 'signs' ? MORE : DIGITS, 'shift', `1 / span ${first}`, page === 'signs' ? '#+=' : '123', { bare: true, word: true })),
+                : key(page === 'signs' ? MORE : DIGITS, 'shift', `1 / span ${first}`, page === 'signs' ? '#+=' : '123', { label: page === 'signs' ? labels.more : undefined, bare: true, word: true })),
             ...line.map((char, i) => key(char, `${row}-${i}`, `${first + 1 + i * each} / span ${each}`, char)),
             end && key(DELETE, 'delete', `${first + 1 + each * line.length} / -1`, <Glyph name="backspace" className={s.icon} />, { label: labels.delete, bare: true }),
           ]
         })}
         {key(page === 'letters' ? DIGITS : LETTERS, 'page', `1 / span ${side}`, page === 'letters' ? '123' : 'ABC', { bare: true, word: true })}
         {key(' ', 'space', `span ${bar}`, labels.space, { word: true })}
-        {extra.map((text, i) => key(text, `extra-${i}`, `span ${beside[i]}`, text, { word: [...text].length > 1 }))}
+        {extra.slice(0, beside.length).map((text, i) => key(text, `extra-${i}`, `span ${beside[i]}`, text, { word: [...text].length > 1 }))}
         {key(ENTER, 'enter', `span ${side}`, labels.enter, { word: true })}
       </div>
     </GlassPanel>
