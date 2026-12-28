@@ -57,9 +57,9 @@ Left open and decided: `files` is a list and not found on the page, as Lightbox 
         code: `import { GlassQuickLook, GlassQuickLookItem } from '@/components/liquid-glass/glass-quick-look'
 
 const files = [
-  { name: 'Harbour.jpg', size: 2_480_000, src: '/files/harbour.jpg', thumbnail: '/files/harbour-128.jpg' },
-  { name: 'Contract.pdf', size: 312_000, src: '/files/contract.pdf' },
-  { name: 'Costs.csv', size: 1_240, src: '/files/costs.csv' },
+  { src: '/files/harbour.jpg', name: 'Harbour.jpg', size: 2_480_000, thumbnail: '/files/harbour-128.jpg' },
+  { src: '/files/contract.pdf', name: 'Contract.pdf', size: 312_000 },
+  { src: '/files/costs.csv', name: 'Costs.csv', size: 1_240 },
 ]
 
 <GlassQuickLook files={files}>
@@ -84,18 +84,19 @@ const files = [
         rows: [
           { name: 'files', type: '(File | GlassQuickLookFile)[]', description: 'The files, in the order they are looked through.' },
           { name: 'index / defaultIndex / onIndexChange', type: 'number / number / (index: number) => void', description: 'Which one is shown, from 0: yours to keep, where it begins, and what runs as another is gone to.' },
-          { name: 'open / defaultOpen / onOpenChange', type: 'boolean / boolean / (open: boolean, details) => void', description: 'As on Dialog.' },
+          { name: 'onOpenChange / defaultOpen / open', type: '(open: boolean, details) => void / boolean / boolean', description: 'As on Dialog.' },
           { name: 'controller', type: 'DialogController', description: 'From `createDialogController()`, in the same file: opens it from anywhere.' },
           { name: 'actions', type: 'ReactNode | (file, index) => ReactNode', description: 'Beside the arrows: GlassSoftButtons of size `lg`, `bare`.' },
           { name: 'labels', type: 'Partial<GlassQuickLookLabels>', description: 'Its words: `close`, `previous`, `next`, `count`, `loading`, `unknown`, `error`, `download`, `cut`.' },
+          { name: 'locale', type: 'string', default: 'the browser\'s', description: 'The language the sizes and the times are written in.' },
           { name: 'dim / tint / blur', type: 'number / number / number', default: '0.3 / 0.85 / 10.25', description: 'The page behind it and the pane\'s glass, as on Dialog.' },
           { name: 'className', type: 'string', default: '52rem by 44rem', description: 'On the pane: its width and its height. It is never larger than the window.' },
-          { name: 'file.name', type: 'string', description: 'With its ending: what it is goes by that.' },
-          { name: 'file.src', type: 'string | Blob', description: 'Where it is: an address, or the File itself.' },
-          { name: 'file.size / file.type', type: 'number / string', description: 'Its bytes, and its type where the name has no ending.' },
-          { name: 'file.thumbnail', type: 'string', description: 'A small picture of it for the page, and the still of a video.' },
-          { name: 'file.description', type: 'ReactNode', default: 'its kind and its size', description: 'The line under its name.' },
-          { name: 'file.content', type: 'ReactNode', description: 'A view of your own, in place of the one it would have.' },
+          { name: 'GlassQuickLookFile name', type: 'string', description: 'With its ending: what it is goes by that.' },
+          { name: 'GlassQuickLookFile src', type: 'string | Blob', description: 'Where it is: an address, or the File itself.' },
+          { name: 'GlassQuickLookFile size / type', type: 'number / string', description: 'Its bytes, and its type where the name has no ending.' },
+          { name: 'GlassQuickLookFile thumbnail', type: 'string', description: 'A small picture of it for the page, and the still of a video.' },
+          { name: 'GlassQuickLookFile description', type: 'ReactNode', default: 'its kind and its size', description: 'The line under its name.' },
+          { name: 'GlassQuickLookFile content', type: 'ReactNode', description: 'A view of your own, in place of the one it would have.' },
           { name: 'GlassQuickLookItem index', type: 'number', description: 'Which of the files it is, from 0.' },
           { name: 'GlassQuickLookItem children / asChild', type: 'ReactNode / boolean', description: 'What stands there in place of its mark and its name, or a button of your own that opens it.' },
         ],
@@ -155,4 +156,6 @@ Nothing.
 - Motion: Dialog's; reduced motion measured.
 - React and the server: by machine.
 ## results
-RESULTS
+check: PASS. consistent: CONSISTENT. tsc: the known errors only. hooks: PASS. shoot: ALL PASS (light, dark, phone, no WebGL), and each view looked at open. edges: ALL PASS. scenes: ALL PASS; three parts broken on purpose failed their own cases.
+Not tried: Safari, Firefox, a real phone, a screen reader; a real PDF in the browser's viewer (the test browser has none, so its frame is tested and not its pages); a film that plays in it (Video Player's own tests do that).
+Unsure: in Safari on a phone a PDF in a frame shows its first page only.
