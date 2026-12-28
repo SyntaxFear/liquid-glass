@@ -13,6 +13,7 @@ module.exports = async ({ open, ok, settle }) => {
       p = await open('leaderboard/Podium', { nogl: true }); ok('three on steps, one under them, and you', (await rows(p)) === 'a b,c,b,d,e' && (await p.locator('ol [data-glass-leader]').count()) === 3, await rows(p))
       const at = await p.evaluate(() => [...document.querySelectorAll('ol [data-glass-leader]')].map((e) => ({ x: e.getBoundingClientRect().x, y: e.nextElementSibling.getBoundingClientRect().y }))); ok('the first in the middle and highest, the second before it', at[1].x < at[0].x && at[0].x < at[2].x && at[0].y < at[1].y && at[1].y < at[2].y, JSON.stringify(at)); ok('a step says the place, also a shared one', (await places(p)) === '1,2,2,4,5', await places(p))
       await p.locator('ol [data-glass-leader=c]').click({ position: { x: 8, y: 12 } }); ok('pressed anywhere on a step', (await p.evaluate(() => JSON.stringify(window.said))) === '[["c"]]')
+      ok('right after the last: no dots', (await p.locator('li[aria-hidden]').count()) === 0); await p.evaluate(() => window.set((all) => [...all, { id: 'y', name: 'Yan', score: 20 }])); await settle(p, 100); ok('somebody between: dots', (await p.locator('li[aria-hidden]').count()) === 1 && (await places(p)) === '1,2,2,4,6', await places(p))
       await p.evaluate(() => window.set((all) => all.filter((x) => x.id !== 'e'))); await settle(p, 100); ok('without you nothing more', (await rows(p)) === 'a b,c,b,d' && (await p.locator('li[aria-hidden]').count()) === 0); await p.done()
     },
     async (p) => {

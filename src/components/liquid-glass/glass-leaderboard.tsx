@@ -310,12 +310,18 @@ export function GlassLeaderboard({ items, podium = false, max, goodWhen = 'up', 
       {rows.length + others.length > 0 && (
         <GlassItemGroup variant={variant} size={size}>
           {rows.map(row)}
-          {others.length > 0 && (
-            <li key="gap" aria-hidden className="grid h-6 place-items-center opacity-60">
-              <Glyph name="more" className="size-4" />
-            </li>
-          )}
-          {others.map(row)}
+          {others.map((one) => {
+            // (Dots only where somebody stands between.)
+            const before = all[all.indexOf(one) - 1]
+            return [
+              before && !first.includes(before) && !before.me && (
+                <li key={`${one.id} gap`} aria-hidden className="grid h-6 place-items-center opacity-60">
+                  <Glyph name="more" className="size-4" />
+                </li>
+              ),
+              row(one),
+            ]
+          })}
         </GlassItemGroup>
       )}
       {!all.length && <p className="py-6 text-center text-sm opacity-60">{words.empty}</p>}
