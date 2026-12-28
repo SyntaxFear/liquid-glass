@@ -93,6 +93,8 @@ const HALF = 0.5
 const MIDDLE: GlassJoystickValue = { x: 0, y: 0 }
 const KEYS: Record<string, readonly [number, number]> = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }
 
+/** The marks: a grey on the page, and on glass its own ink, whatever is behind it. */
+const MARKS = 'text-neutral-600 dark:text-neutral-400 in-data-[glass-tone]:text-inherit!'
 /** How far the disc's middle goes from the middle (px): its edge then lies over the ring's outer one. */
 const travel = ({ box, disc }: { box: number; disc: number }) => (box - disc) / 2
 /** The four marks, and where each is: as chevrons that point outwards. */
@@ -131,6 +133,7 @@ function Stick({ size, axis, dead, lean, held, hand, wake, color }: Required<Pic
   const unit = disc / DISC
   const middle = box / 2
   const radius = (box - ring) / 2
+  const words = useRef<HTMLSpanElement>(null)
   const sim = useRef({ x: { x: 0, v: 0 } as Spring, y: { x: 0, v: 0 } as Spring, press: { x: 0, v: 0 } as Spring })
   const canvas = { width: box + MARGIN.x * 2 * unit, height: box + (MARGIN.top + MARGIN.bottom) * unit }
 
@@ -179,7 +182,8 @@ function Stick({ size, axis, dead, lean, held, hand, wake, color }: Required<Pic
       }
       bg.lineWidth = 2
       bg.lineJoin = 'round'
-      bg.strokeStyle = tokens.textMuted
+      // (As the words around it: on glass they go by what is behind that, and not by the page.)
+      bg.strokeStyle = words.current ? getComputedStyle(words.current).color : tokens.textMuted
       for (const [x, y] of marks(axis)) {
         bg.beginPath()
         for (const [i, [dx, dy]] of chevron(x, y, s.mark).entries()) bg[i ? 'lineTo' : 'moveTo'](cx + x * markAt(s) + dx, cy - y * markAt(s) + dy)
@@ -204,11 +208,19 @@ function Stick({ size, axis, dead, lean, held, hand, wake, color }: Required<Pic
   useLayoutEffect(() => {
     wake.current = invalidate
   }, [wake, invalidate])
+  // (The glass around it finds out only once it draws whether it is light or dark, and may change its mind.)
+  useEffect(() => {
+    const host = words.current?.closest('[data-glass-host]')
+    if (!host) return
+    const watch = new MutationObserver(invalidate)
+    watch.observe(host, { attributeFilter: ['data-glass-tone'] })
+    return () => watch.disconnect()
+  }, [invalidate])
 
   const out = forceOf(Math.hypot(lean.x, lean.y), dead)
   const angle = (Math.atan2(-lean.y, lean.x) * 180) / Math.PI
   return (
-    <>
+    <span ref={words} className={MARKS}>
       <ControlCanvas ref={canvasRef} aria-hidden="true" className="pointer-events-none absolute" style={{ left: -MARGIN.x * unit, top: -MARGIN.top * unit, ...canvas, visibility: failed ? 'hidden' : undefined }} />
       {/* Without WebGL2: the same in plain SVG. */}
       {failed && (
@@ -224,7 +236,7 @@ function Stick({ size, axis, dead, lean, held, hand, wake, color }: Required<Pic
             className={`transition-opacity duration-150 forced-colors:stroke-[Highlight] ${out > 0.02 ? '' : 'opacity-0'}`}
           />
           {marks(axis).map(([x, y]) => (
-            <path key={`${x}${y}`} d={`M${chevron(x, y, s.mark).map(([dx, dy]) => `${x * markAt(s) + dx} ${-y * markAt(s) + dy}`).join('L')}`} strokeWidth={2} className="stroke-neutral-600 dark:stroke-neutral-400 forced-colors:stroke-[ButtonText]" />
+            <path key={`${x}${y}`} d={`M${chevron(x, y, s.mark).map(([dx, dy]) => `${x * markAt(s) + dx} ${-y * markAt(s) + dy}`).join('L')}`} strokeWidth={2} className="stroke-current forced-colors:stroke-[ButtonText]" />
           ))}
           <circle
             r={disc / 2 - 0.5}
@@ -233,7 +245,7 @@ function Stick({ size, axis, dead, lean, held, hand, wake, color }: Required<Pic
           />
         </svg>
       )}
-    </>
+    </span>
   )
 }
 
@@ -287,6 +299,8 @@ function Pad({ onValueChange, onHold, axis, directions, deadZone, size, format, 
     if (held && !loop.current) loop.current = requestAnimationFrame(run)
     if (other) latest.current.onValueChange?.(next.value)
   }
+  /** What it is pushed to by the hand, before the axis and the directions have their say. */
+  const by = useRef(MIDDLE)
   const letGo = () => {
     drag.current = null
     keys.current.down.clear()
@@ -351,13 +365,15 @@ function Pad({ onValueChange, onHold, axis, directions, deadZone, size, format, 
     // Taken by the disc, it stays under the finger where it was taken. Beside it, it comes there.
     const on = Math.hypot(x, y) * travel(s) <= s.disc / 2
     drag.current = { id: event.pointerId, dx: on ? x : 0, dy: on ? y : 0 }
-    push(on ? 0 : x, on ? 0 : y, true)
+    by.current = on ? MIDDLE : { x, y }
+    push(by.current.x, by.current.y, true)
   }
   const onPointerMove = (event: PointerEvent<HTMLButtonElement>) => {
     const d = drag.current
     if (!d || event.pointerId !== d.id) return
     const { x, y } = from(event)
-    push(x - d.dx, y - d.dy, true)
+    by.current = { x: x - d.dx, y: y - d.dy }
+    push(by.current.x, by.current.y, true)
   }
   const onPointerUp = (event: PointerEvent<HTMLButtonElement>) => {
     if (event.pointerId === drag.current?.id) letGo()
@@ -377,6 +393,13 @@ function Pad({ onValueChange, onHold, axis, directions, deadZone, size, format, 
     const force = keys.current.half ? dead + (1 - dead) * HALF : 1
     push(far ? (x / far) * force : 0, far ? (y / far) * force : 0, keys.current.down.size > 0)
   }
+  // Told to go other ways while it is held: it leans anew.
+  const again = useRef(() => {})
+  again.current = () => {
+    if (drag.current) push(by.current.x, by.current.y, true)
+    else if (keys.current.down.size) byKeys()
+  }
+  useEffect(() => again.current(), [axis, directions, deadZone])
   const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
     const { down } = keys.current
     delete event.currentTarget.dataset.byHand
@@ -388,7 +411,11 @@ function Pad({ onValueChange, onHold, axis, directions, deadZone, size, format, 
     }
     // (With one of these held a browser does not say that an arrow has come up.)
     if (event.metaKey || event.ctrlKey || event.altKey) return down.size ? letGo() : undefined
-    if (drag.current) return
+    if (drag.current) {
+      // (The page does not scroll under a hand that has it.)
+      if (KEYS[event.key]) event.preventDefault()
+      return
+    }
     if (event.key === 'Shift' && down.size) {
       keys.current.half = true
       return byKeys()

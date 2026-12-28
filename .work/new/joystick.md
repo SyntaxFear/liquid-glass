@@ -143,7 +143,8 @@ none
 - Glass and theme: light, dark, plain; the ring's colour read from the drawn picture.
 - Motion: the swing back sampled; reduced motion.
 - React and the server: taken away while held, twenty times on and off, server against browser, ref, id, style, class, data and handlers of the user's.
+- After the judges (each a case that failed before): no colour inside the dead zone; off with a disabled Field around its own label; only the half that can change is said; the marks in the ink of the glass, 4.3:1 and more on cards over green, red, white and black in both themes; arrows under a held stick; axis and directions changed while held.
 ## results
-CHECK PASS, CONSISTENT, HOOKS PASS, tsc clean but for the two known. scenes: ALL PASS (64 lines). edges: ALL PASS (Basic, Many, Long). shoot: ALL PASS for the three demos, pictures looked at, also beside Knob in both themes, at rest, held, part of the way and all of it.
+CHECK PASS, CONSISTENT, HOOKS PASS, tsc clean but for the two known. scenes: ALL PASS (75 lines). edges: ALL PASS (Basic, Many, Long). shoot: ALL PASS for the three demos, pictures looked at, also beside Knob in both themes, at rest, held, part of the way and all of it.
 Broken on purpose, and caught: a window that is left, taken away while held, a fieldset that goes off while it is held, the axis.
 Not tried, for it cannot be here: Safari, Firefox, a real phone, a real screen reader, smoothness on a real screen. Unsure: how each screen reader hands on a held arrow key.
