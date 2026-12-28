@@ -14,7 +14,7 @@ module.exports = async ({ open, ok, settle }) => {
       await at(p).click(); await settle(p, 500)
       let r = await rows(p); ok('all of them, by name', r.length === 250 && r[0] === 'Afghanistan' && r.at(-1) === 'Zimbabwe' && r[1] === 'Åland Islands', `${r.length} ${r.slice(0, 3)}`)
       ok('no headings where none is suggested', (await heads(p)).length === 0)
-      for (const [typed, first] of [['uk', 'United Kingdom'], ['holl', 'Netherlands'], ['jp', 'Japan'], ['USA', 'United States'], ['ivory', 'Côte d’Ivoire'], ['cote', 'Côte d’Ivoire'], ['aland', 'Åland Islands'], ['guinea', 'Guinea'], ['turk', 'Türkiye'], ['geo', 'Georgia'], ['kingdom', 'United Kingdom'], ['land is', 'Åland Islands'], [' france ', 'France']]) {
+      for (const [typed, first] of [['uk', 'United Kingdom'], ['holl', 'Netherlands'], ['jp', 'Japan'], ['USA', 'United States'], ['ivory', 'Côte d’Ivoire'], ['cote', 'Côte d’Ivoire'], ['aland', 'Åland Islands'], ['guinea', 'Guinea'], ['turk', 'Türkiye'], ['geo', 'Georgia'], ['kingdom', 'United Kingdom'], ['land is', 'Åland Islands'], ['trinidad and tobago', 'Trinidad & Tobago'], ['antigua and', 'Antigua & Barbuda'], ['bosnia and', 'Bosnia & Herzegovina'], ['sao tome and', 'São Tomé & Príncipe'], ["cote d'iv", 'Côte d’Ivoire'], ['saint lucia', 'St. Lucia'], ['st lucia', 'St. Lucia'], ['st. lucia', 'St. Lucia'], ['guinea bissau', 'Guinea-Bissau'], ['timor leste', 'Timor-Leste'], ['u.k.', 'United Kingdom'], ['u.s.a.', 'United States'], ['the netherlands', 'Netherlands'], ['the gambia', 'Gambia'], ['viet nam', 'Vietnam'], ['macau', 'Macao'], ['hong kong', 'Hong Kong'], ['ıtaly', 'Italy'], [' france ', 'France']]) {
         await at(p).fill(typed); await settle(p, 120); const l = await lit(p); ok(`“${typed}” → ${first}`, (l === first || (typed === 'turk' && /^T(ü|u)rk/.test(l))), `${l}; ${(await rows(p)).slice(0, 4)}`)
       }
       await at(p).fill('land'); await settle(p, 120); r = await rows(p); ok('one that begins so before one that has it inside', r.length > 5 && !r.includes('Germany'), r.slice(0, 6).join())
@@ -28,9 +28,10 @@ module.exports = async ({ open, ok, settle }) => {
       ok('the words stand where they stood', Math.abs(x - (await p.evaluate(() => document.querySelector('input[role=combobox]').getBoundingClientRect().x))) < 1)
       await at(p).fill('spain'); await p.keyboard.press('Tab'); await settle(p, 400); ok('a whole name is taken as the field is left', (await said(p)) === '["FR",null,"ES"]', await said(p))
       await at(p).fill('xx'); await p.keyboard.press('Tab'); await settle(p, 400); ok('a half one goes back', (await at(p).inputValue()) === 'Spain')
+      for (const [text, name] of [['uk', 'United Kingdom'], ['USA', 'United States'], ['fr', 'France'], ['Holland', 'Netherlands'], ['saint lucia', 'St. Lucia'], ['congo', 'St. Lucia']]) { await at(p).fill(text); await p.keyboard.press('Tab'); await settle(p, 300); ok(`“${text}”, then Tab: ${name}`, (await at(p).inputValue()) === name, await at(p).inputValue()) }
       // What the browser fills in: a name, or a code.
       await p.evaluate(() => document.activeElement.blur())
-      for (const [text, name, code] of [['Italy', 'Italy', 'IT'], ['PT', 'Portugal', 'PT']]) { await p.evaluate((t) => { const i = document.querySelector('input[role=combobox]'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, t); i.dispatchEvent(new Event('input', { bubbles: true })) }, text); await settle(p, 300); ok(`filled in by the browser: ${text}`, (await at(p).inputValue()) === name && JSON.parse(await said(p)).at(-1) === code && (await shut(p)), await said(p)) }
+      for (const [text, name, code] of [['Italy', 'Italy', 'IT'], ['PT', 'Portugal', 'PT'], ['USA', 'United States', 'US'], ['Czech Republic', 'Czechia', 'CZ'], ['United States of America', 'United States', 'US'], ["Cote d'Ivoire", 'Côte d’Ivoire', 'CI'], ['Trinidad and Tobago', 'Trinidad & Tobago', 'TT']]) { await p.evaluate((t) => { const i = document.querySelector('input[role=combobox]'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, t); i.dispatchEvent(new Event('input', { bubbles: true })) }, text); await settle(p, 300); ok(`filled in by the browser: ${text}`, (await at(p).inputValue()) === name && JSON.parse(await said(p)).at(-1) === code && (await shut(p)), await said(p)) }
       await p.done()
     },
     async (p) => {
@@ -45,7 +46,7 @@ module.exports = async ({ open, ok, settle }) => {
       p = await open('country-picker/Empty', { nogl: true }); await at(p).click(); await settle(p, 400); ok('none at all: your words', await p.getByText('None to choose').isVisible()); await p.done()
       p = await open('country-picker/German', { nogl: true }); ok('in German', (await at(p).inputValue()) === 'Österreich')
       await at(p).click(); await settle(p, 400); r = await rows(p); ok('sorted as German has it', r[0] === 'Deutschland' && r.indexOf('Österreich') < r.indexOf('Polen') && r.indexOf('Ägypten') < r.indexOf('Belgien')); ok('your headings', (await heads(p)).join() === 'Oft gewählt,Alle Länder')
-      await at(p).fill('germany'); await settle(p, 150); ok('found by its English name too', (await lit(p)) === 'Deutschland'); await at(p).fill('spanien'); await settle(p, 150); ok('and by its own', (await lit(p)) === 'Spanien'); await p.done()
+      await at(p).fill('germany'); await settle(p, 150); ok('found by its English name too', (await lit(p)) === 'Deutschland'); await at(p).fill('spanien'); await settle(p, 150); ok('and by its own', (await lit(p)) === 'Spanien'); await at(p).fill('Germany'); await p.keyboard.press('Tab'); await settle(p, 300); ok('its English name, then Tab', (await at(p).inputValue()) === 'Deutschland'); await p.done()
     },
     async (p) => {
       p = await open('country-picker/Odd', { nogl: true })

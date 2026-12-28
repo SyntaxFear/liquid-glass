@@ -8,11 +8,11 @@ const w = (typeof window === 'undefined' ? {} : window) as any
 const log = (name: string) => (v: unknown) => void (w[name] = [...(w[name] ?? []), v])
 
 export const Basic = () => <GlassCountryPicker aria-label="Country" onValueChange={log('said')} />
-export const Chosen = () => <GlassCountryPicker aria-label="Country" defaultValue="FR" suggested={['GE', 'TR', 'GE', 'QQ']} onValueChange={log('said')} />
+export const Chosen = () => <GlassCountryPicker aria-label="Country" defaultValue="FR" suggested={['ge', 'TR', 'GE', 'QQ']} onValueChange={log('said')} />
 export const Empty = () => <GlassCountryPicker aria-label="Country" countries={[]} empty="None to choose" />
 export const Long = () => <GlassCountryPicker aria-label="Country" defaultValue="GS" className="w-40" />
 export const German = () => <GlassCountryPicker aria-label="Land" locale="de" defaultValue="AT" suggested={['DE']} suggestedLabel="Oft gewählt" allLabel="Alle Länder" />
-export const Several = () => <GlassMultiSelect aria-label="Countries" {...useCountryOptions({ countries: ['FR', 'DE', 'JP', 'GB'] })} defaultValue={['JP']} onValueChange={log('said')} />
+export const Several = () => <GlassMultiSelect aria-label="Countries" {...useCountryOptions({ countries: ['fr', 'DE', 'JP', 'GB'], chosen: ['JP'] })} defaultValue={['JP']} onValueChange={log('said')} />
 /** `value` in small letters, an empty one, one that is not served any more, one that is no country. */
 export const Odd = () => (
   <div className="flex flex-col gap-3">

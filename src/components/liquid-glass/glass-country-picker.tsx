@@ -20,56 +20,54 @@
 // only ones you want, `suggested` the ones that stand first. The names are the browser's own, the flags its
 // emoji: there is no list of names here to keep up.
 //
-//   <GlassMultiSelect aria-label="Ships to" {...useCountryOptions()} />
+//   <GlassMultiSelect aria-label="Ships to" {...useCountryOptions({ chosen: value })} value={value} … />
 //
 // useCountryOptions is the same list for another field of the kit.
 //
-// It is GlassCombobox (the field, the list, the keys, the form, ARIA) with the countries in it. Needs
-// @ui-sdk/core and @ui-sdk/react. Without WebGL2 it is a plain frosted field and list.
+// It is GlassCombobox (the field, the list, the keys, the form, ARIA) with the countries in it, and takes the
+// rest of its props: `size`, `clearable`, `clearLabel`, `announcement`, `shake`, `tempo`, `surface`,
+// `inputClassName`… Needs @ui-sdk/core and @ui-sdk/react. Without WebGL2 it is a plain frosted field and list.
 // COPY VERBATIM. MIT, see LICENSE.
 
-import { matchRanges } from '@ui-sdk/react/text-match'
 import { useMemo } from 'react'
 
 import { GlassCombobox, type GlassComboboxProps } from './glass-combobox'
-import { CountryFlag, countryNames, Globe } from './glass-countries'
+import { COUNTRIES, CountryFlag, countryNames, Globe } from './glass-countries'
 import { usePageLocale } from './glass-dates'
-import type { GlassFieldFilter, GlassFieldOption } from './glass-field-list'
+import { arranged, placeOf, plainName, type GlassFieldFilter, type GlassFieldOption } from './glass-field-list'
 import { useWritten } from './glass-parts'
 
-/** Every country and territory of ISO 3166-1, and Kosovo under the code that is used for it. */
-export const COUNTRIES: readonly string[] = (
-  'AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ ' +
-  'DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP ' +
-  'KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ ' +
-  'OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ ' +
-  'UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW'
-).split(' ')
+export { COUNTRIES }
 
 /** What people write, and no name or code says. */
 const ALSO: Record<string, string[]> = {
   AE: ['UAE', 'Emirates'],
-  BA: ['Bosnia and Herzegovina'],
+  BQ: ['Bonaire'],
   CD: ['DRC', 'DR Congo', 'Democratic Republic of the Congo'],
+  CG: ['Republic of the Congo'],
   CI: ['Ivory Coast'],
   CV: ['Cape Verde'],
   CZ: ['Czech Republic'],
   GB: ['UK', 'Great Britain', 'England', 'Scotland', 'Wales', 'Northern Ireland'],
+  HK: ['Hong Kong'],
   KP: ['DPRK'],
   KR: ['Republic of Korea'],
   MK: ['Macedonia'],
-  MM: ['Burma'],
+  MM: ['Myanmar', 'Burma'],
+  MO: ['Macau', 'Macao'],
   NL: ['Holland'],
+  PS: ['Palestine'],
   RU: ['Russian Federation'],
   SZ: ['Swaziland'],
   TL: ['East Timor'],
   TR: ['Turkey', 'Türkiye'],
   US: ['USA', 'America', 'United States of America'],
-  VA: ['Holy See'],
+  VA: ['Vatican', 'Holy See'],
+  VN: ['Viet Nam'],
 }
 
 export type GlassCountryOptions = {
-  /** Only these countries, by their ISO codes, in any order. Default: all. */
+  /** Only these countries, by their ISO codes, in any order; a code that is no country's is passed over. Default: all. */
   countries?: readonly string[]
   /** The ones that stand first, in your order: where you are, where most of your visitors are. Default: none. */
   suggested?: readonly string[]
@@ -94,11 +92,19 @@ export type GlassCountryPickerProps = GlassCountryOptions &
 const NONE: never[] = []
 const lists = new Map<string, GlassFieldOption[]>()
 const alsoCalled = (code: string) => [countryNames('en').of(code) ?? code, ...(ALSO[code] ?? NONE)]
+const plain = new Map<string, string[]>()
+/** The same as they are compared. Kept: they are asked for with every letter. */
+const plainCalled = (code: string) => {
+  const names = plain.get(code) ?? alsoCalled(code).map(plainName)
+  plain.set(code, names)
+  return names
+}
 const optionOf = (code: string, locale: string): GlassFieldOption => ({
   value: code,
   label: countryNames(locale).of(code) ?? code,
   icon: <CountryFlag code={code} />,
-  keywords: [code, ...alsoCalled(code)],
+  keywords: [code],
+  names: [code, ...alsoCalled(code)],
 })
 /** Every country under its name in a language, in that language's order. Kept: each name is asked for by itself. */
 function countriesIn(locale: string) {
@@ -110,49 +116,35 @@ function countriesIn(locale: string) {
   return list
 }
 
-const isLetter = (letter: string | undefined) => !!letter && /\p{L}/u.test(letter)
-/** Where a text has what is typed: at its start 3, at the start of a word 2, inside one 1. */
-const placeOf = (text: string, query: string) => {
-  const [at] = matchRanges(text, query, 'contains')
-  return !at ? 0 : at.start === 0 ? 3 : isLetter(text[at.start - 1]) ? 1 : 2
-}
 /** A code or another name, whole, before a name that begins so, and that before one which has it somewhere. */
 const found: GlassFieldFilter = ({ label, keywords }, typed) => {
-  const query = typed.trim()
+  const query = plainName(typed)
   if (!query || !keywords) return true
   // (The words of the list end with its heading, by which no country is found.)
   const [code] = keywords
-  const names = alsoCalled(code)
-  const own = placeOf(label ?? '', query)
-  if (code === query.toUpperCase() || names.some((name) => name.toUpperCase() === query.toUpperCase())) return 5
+  const names = plainCalled(code)
+  const own = placeOf(plainName(label ?? ''), query)
+  if (code.toLowerCase() === query || names.includes(query)) return 5
   // (Another name counts for less than the one that is seen, and only from the start of a word: `land` is not to find Finland by its English name on a page in French.)
   return own ? own + 1 : Math.max(0, ...names.map((name) => placeOf(name, query) - 1))
 }
 
-function useCountries({ countries = COUNTRIES, suggested = NONE, suggestedLabel = 'Suggested', allLabel = 'All countries', locale: own }: GlassCountryOptions, chosen: (string | null | undefined)[]) {
+function useCountries({ countries = COUNTRIES, suggested = NONE, suggestedLabel = 'Suggested', allLabel = 'All countries', locale: own }: GlassCountryOptions, chosen: readonly (string | null | undefined)[]) {
   const locale = usePageLocale(own)
+  const [only, first] = [countries, suggested].map((codes) => codes.map((code) => code.toUpperCase()))
   // The first render is the server's, whose names may be spelled otherwise: it has the one that is seen, and no more.
   const written = useWritten()
-  const keys = [countries.join(' '), suggested.join(' '), chosen.join(' ')]
+  const keys = [only.join(' '), first.join(' '), chosen.join(' ')]
   return useMemo(() => {
     const seen = chosen.filter((code): code is string => !!code && COUNTRIES.includes(code))
     if (written) return [...new Set(seen)].map((code) => optionOf(code, locale))
-    const all = countriesIn(locale)
-    const mine = all.filter(({ value }) => countries.includes(value))
-    const first = [...new Set(suggested)].flatMap((code) => mine.find(({ value }) => value === code) ?? NONE)
-    const rest = mine.filter((country) => !first.includes(country))
-    return [
-      ...first.map((country) => ({ ...country, group: suggestedLabel })),
-      ...(first.length ? rest.map((country) => ({ ...country, group: allLabel })) : rest),
-      // (One that is held and cannot be chosen any more still has its name.)
-      ...all.filter((country) => seen.includes(country.value) && !mine.includes(country)).map((country) => ({ ...country, disabled: true, ...(first.length ? { group: allLabel } : null) })),
-    ]
+    return arranged(countriesIn(locale), { only, suggested: first, suggestedLabel, allLabel, held: seen })
   }, [locale, written, suggestedLabel, allLabel, ...keys])
 }
 
 /** The countries as another field takes them: `<GlassMultiSelect {...useCountryOptions()} />`. */
-export function useCountryOptions(options: GlassCountryOptions = {}) {
-  return { options: useCountries(options, NONE), filter: found }
+export function useCountryOptions({ chosen = NONE, ...options }: GlassCountryOptions & { /** The codes that are chosen: the server writes their names, and they keep them where `countries` has them no more. */ chosen?: readonly string[] } = {}) {
+  return { options: useCountries(options, chosen), filter: found }
 }
 
 /** A code as it is written in the list, whatever its capitals; an empty text, as a server says that there is none, is none. */
