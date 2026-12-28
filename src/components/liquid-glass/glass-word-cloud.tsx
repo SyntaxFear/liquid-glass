@@ -57,9 +57,9 @@ export type GlassWordCloudProps = {
 
 /** The least and the most a word is tall, and the part of the height it may take. The largest is never made lower than `largest` for others to have room, or all would be as large as each other (px). */
 const SIZE = { least: 12, most: 64, part: 0.28, largest: 18 }
-/** A line of words against their size, what stays free beside them, and at the edges, for the rim of the lens (px). */
+/** A line of words against their size, what stays free beside them: this part of their size, or two would read as one name, and no less than so many px; and at the edges, for the rim of the lens (px). */
 const LINE = 1.2
-const FREE = 5
+const FREE = { part: 0.5, least: 5 }
 const EDGE = 6
 /** The places that are tried are so far apart (px), and no more words than this are drawn. */
 const STEP = 4
@@ -98,7 +98,7 @@ function lay(words: { wide: number; share: number }[], top: number, width: numbe
   for (const { wide, share } of words) {
     const size = Math.max(SIZE.least, top * share)
     const [w, h] = [Math.min(width, wide * size), size * LINE]
-    const [across, down] = [Math.min(cols, Math.ceil((w + FREE) / STEP)), Math.min(rows, Math.ceil(h / STEP))]
+    const [across, down] = [Math.min(cols, Math.ceil((w + Math.max(FREE.least, size * FREE.part)) / STEP)), Math.min(rows, Math.ceil(h / STEP))]
     const free = (col: number, row: number) => {
       for (let r = row; r < row + down; r++) for (let c = r * cols + col, to = c + across; c < to; c++) if (taken[c]) return false
       return true
@@ -170,7 +170,7 @@ export function GlassWordCloud({
     const list = drawn.map((i, k) => ({ wide: widths[k], share: Math.sqrt(words[i].value / most) }))
     // The size of the largest: what its place lets it have, and what leaves room for the others.
     const limit = Math.min(SIZE.most, tall * SIZE.part, ...list.map(({ wide: w, share }) => (w * SIZE.least < wide ? wide / (w * share) : Infinity)))
-    const needs = (top: number) => list.reduce((sum, { wide, share }) => sum + wide * LINE * Math.max(SIZE.least, top * share) ** 2, 0)
+    const needs = (top: number) => list.reduce((sum, { wide, share }) => sum + (wide + FREE.part) * LINE * Math.max(SIZE.least, top * share) ** 2, 0)
     const low = Math.max(SIZE.least, Math.min(limit, SIZE.largest))
     let top = Math.max(low, limit)
     while (top > low && needs(top) > FULL * wide * tall) top = Math.max(low, top * SMALLER)
@@ -245,7 +245,7 @@ export function GlassWordCloud({
                     key={words[i].id}
                     data-word={i}
                     dir="auto"
-                    className={`absolute top-0 left-0 truncate font-semibold whitespace-nowrap ${tone && tone !== 'neutral' ? TONE[tone].text : size < 16 ? QUIET : ''} ${seen ? 'transition-opacity duration-[250ms] starting:opacity-0' : ''}`}
+                    className={`absolute top-0 left-0 truncate font-semibold whitespace-nowrap ${tone && tone !== 'neutral' ? (TONE[tone]?.text ?? '') : size < 16 ? QUIET : ''} ${seen ? 'transition-opacity duration-[250ms] starting:opacity-0' : ''}`}
                     style={{ fontSize: px(size), lineHeight: LINE, maxWidth: Math.ceil(w) + 2 }}
                   >
                     {words[i].text}
