@@ -43,6 +43,16 @@ export function Driven() {
   )
 }
 export const Rests = () => <GlassMagnifier className={SIZE} rest={{ x: 25, y: 75 }}>{pic}</GlassMagnifier>
+/** On white and on sand, with nothing under it: the shadow of each size has to run out by itself. */
+export const Shadows = () => (
+  <div className="flex w-[1100px]">
+    {(['sm', 'md', 'lg'] as const).map((size) => (
+      <GlassMagnifier key={size} size={size} rest={{ x: 50, y: 35 }} className="h-[560px] w-1/3 rounded-none">
+        <div className={`h-[560px] ${size === 'md' ? 'bg-[#ece4d6]' : 'bg-white'}`} />
+      </GlassMagnifier>
+    ))}
+  </div>
+)
 /** The larger picture is blue; it is the lens's alone. */
 export const Detail = () => <GlassMagnifier className={SIZE} detail={grid(20, 255)}>{pic}</GlassMagnifier>
 /** The picture that is asked for is not there; and one from another address that may not be read. */
