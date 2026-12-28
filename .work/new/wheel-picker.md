@@ -122,7 +122,7 @@ Left open and decided: `options` on the picker for one wheel, `GlassWheel` child
     title: 'GlassWheelPicker',
     description: 'Roll: a list of anything on a wheel that glides on when flicked and lands on an entry, one wheel or several under one band, each a listbox to the keyboard and a field to the form. Needs @ui-sdk/core and @ui-sdk/react.',
     entries: [liquid('glass-wheel-picker.tsx')],
-    dependencies: ['@ui-sdk/core', '@ui-sdk/react'],
+    dependencies: ['@ui-sdk/core'],
   },
 ```
 ## change
