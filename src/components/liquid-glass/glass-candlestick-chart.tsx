@@ -59,6 +59,9 @@ const BODY = { fill: 0.66, most: 16, corner: 3, line: 1.5 }
 /** A body that is thinner than this has no room to be hollow (px). */
 const HOLLOW = 5
 
+/** What the pane keeps of a price's name where it is short of room (px). */
+const NAME = 64
+
 const KEYS = ['open', 'high', 'low', 'close'] as const
 const px = (v: number) => Math.round(v * 100) / 100
 
@@ -230,7 +233,7 @@ export function GlassCandlestickChart<Row extends GlassCandle>({
                 optics={RIM}
                 keyed={reading.keyed}
                 follow={follow}
-                least={roomy.value + roomy.label}
+                least={roomy.value + Math.min(roomy.label, NAME)}
               >
                 <p className="text-xs leading-4 opacity-70" style={{ minWidth: Math.min(roomy.name, layout.width / 2 - 80) }}>
                   {long[read]}
