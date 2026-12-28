@@ -186,6 +186,7 @@ const ALSO: Record<string, string> = {
   'video-player': 'video|movie|youtube|captions|fullscreen video',
   'audio-player': 'audio|podcast|music player|voice note playback|waveform|song',
   playlist: 'music player|album|queue|track list|tracklist|songs|up next|podcast episodes',
+  lyrics: 'karaoke|synced lyrics|transcript|lrc|song text|captions list|follow along',
   equalizer: 'eq|graphic equalizer|audio equalizer|band sliders|vertical sliders|mixer|tone control',
   'voice-input': 'record voice|microphone|dictation|voice message|speech to text',
   'call-controls': 'video call|mute button|hang up|end call|meeting controls|answer call|decline|phone call|call bar',

@@ -195,3 +195,4 @@ Each row: the component, its file under `@/components/liquid-glass/`, and its pa
 | `GlassXYPad` | `glass-xy-pad` | `value`, `defaultValue`, `onValueChange`, `onValueCommit`, `x`, `y`, `showValue`, `color`, `readOnly` |
 | `GlassCoupon` | `glass-coupon` | `offer`, `title`, `description`, `code`, `expires`, `onApply`, `applied`, `variant` |
 | `GlassFlowDiagram` | `glass-flow-diagram` | `data`, `nodes`, `orientation`, `leadsToLabel`, `active`, `empty` |
+| `GlassLyrics`, `parseLyrics` | `glass-lyrics` | `lines`, `media`, `value`, `onValueChange`, `size`, `variant` |

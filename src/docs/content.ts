@@ -1083,6 +1083,13 @@ const ITEMS: RegistryItem[] = [
     entries: [liquid('glass-playlist.tsx')],
     dependencies: ['@ui-sdk/core', '@ui-sdk/react'],
   },
+  {
+    name: 'lyrics',
+    title: 'GlassLyrics',
+    description: 'Sing along: the words of a song or a talk, line by line with the music. The line that is heard is lit and stays in sight, and a press goes there. Reads .lrc files. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-lyrics.tsx')],
+    dependencies: ['@ui-sdk/core', '@ui-sdk/react'],
+  },
   { name: 'equalizer', title: 'GlassEqualizer', description: 'Tune: one upright slider for each band of a sound, with the curve they make and a drop that turns to clear glass while it is held.', entries: [liquid('glass-equalizer.tsx')], dependencies: ['@ui-sdk/core'] },
   {
     name: 'voice-input',
@@ -8313,6 +8320,97 @@ const tracks = [
           'The bars are a slider: the arrow keys go a second on or back, and k plays and stops, as in Audio Player.',
           'Shuffle and Repeat say whether they are on, and Repeat when it is one song.',
           'The list follows the song by itself, but not while your focus is in it.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'lyrics',
+    group: 'components',
+    title: 'Lyrics',
+    name: 'GlassLyrics',
+    description: 'The words of a song, line by line with the music. The line that is sung is lit and stays in sight, and a press on a line takes the music there.',
+    verb: 'Sing along',
+    signature: 'Play the song: line after line lights up and the words go by. Press a later line, and the music is there.',
+    hero: 'glass-lyrics-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'Lyrics beside a player.',
+          'The transcript of a talk, a podcast or a film, to follow and to find a place in.',
+          'A song in another language, with what it means under each line.',
+        ],
+        avoid: [
+          'Subtitles over a film: use Video Player and its tracks.',
+          'Steps with their times that are not heard: use Timeline.',
+          'A long text to read: plain paragraphs, in a Scroll Area if need be.',
+        ],
+      },
+      { type: 'install', item: 'lyrics' },
+      {
+        type: 'note',
+        text: 'It scrolls in Scroll Area, which is built on UI SDK, so it needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'song.tsx',
+        code: `import { GlassAudioPlayer } from '@/components/liquid-glass/glass-audio-player'
+import { GlassLyrics } from '@/components/liquid-glass/glass-lyrics'
+
+const audio = useRef<HTMLAudioElement>(null)
+
+<GlassAudioPlayer ref={audio} variant="card" src="/tram.mp3" title="Night Tram" />
+<GlassLyrics
+  media={audio}
+  lines={[
+    { time: 0.5, text: 'The last tram leaves at two' },
+    { time: 4.2, text: 'With nobody but you' },
+  ]}
+/>`,
+      },
+      {
+        type: 'p',
+        text: '`media` is the `ref` of what is heard: Audio Player, Playlist, Video Player, or an `<audio>` or `<video>` of yours. For any other clock give `value`, in seconds, and hear a press with `onValueChange`.',
+      },
+      {
+        type: 'code',
+        title: 'From an .lrc file',
+        code: `import { GlassLyrics, parseLyrics } from '@/components/liquid-glass/glass-lyrics'
+
+<GlassLyrics media={audio} lines={parseLyrics(text)} />`,
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-lyrics-translation', title: 'From a file, with a translation' },
+      {
+        type: 'p',
+        text: 'A line without words is a stretch of music: three dots that light up one by one. Lines without any `time` are a text to read, all of it lit.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'lines', type: 'GlassLyricsLine[]', description: 'The lines, in order: `text`, `time` in seconds, and a `translation` if you like.' },
+          { name: 'media', type: 'RefObject<HTMLMediaElement | null>', description: 'What is heard. It may come to the page later than the words.' },
+          { name: 'value', type: 'number', description: 'Where the music is, in seconds, when there is no `media`.' },
+          { name: 'onValueChange', type: '(time: number) => void', description: 'Runs with the time of a line that is pressed. With neither this nor `media` the lines are only read.' },
+          { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: 'Lines of 15, 20 or 28 px.' },
+          { name: 'variant', type: "'panel' | 'bare'", default: "'panel'", description: 'On a pane of glass, or with nothing under it.' },
+          { name: 'label', type: 'string', default: "'Lyrics'", description: 'What a screen reader calls it.' },
+          { name: 'pauseLabel', type: 'string', default: "'Music'", description: 'What it says for a line without words.' },
+          { name: 'className', type: 'string', description: 'On the whole of it: its width and its height, `h-80` by default.' },
+          { name: 'parseLyrics', type: '(text: string) => GlassLyricsLine[]', description: 'The lines of an .lrc file, in the order of their times.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'The lines are one tab stop, at the one that is sung. The arrow keys, Home and End go along them, and Enter goes there.',
+          'The line that is sung is the current one to a screen reader. It is not read aloud by itself: the song is.',
+          'Scrolled by hand or with the keys it stays where it is for four seconds, and goes on with the music then.',
+          'With reduced motion the lines jump into place and are only lit.',
         ],
       },
     ],
@@ -19854,6 +19952,7 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'new', page: 'xy-pad', text: 'XY Pad: two values set in one move, by hand or with the arrow keys. Ranges through zero, steps, formats, and a form name for each.' },
       { kind: 'new', page: 'coupon', text: 'Coupon: something off, for what and until when. Copy its code or take it at once; after its last day it says so.' },
       { kind: 'new', page: 'flow-diagram', text: 'Flow Diagram: steps, ways and questions in a drawing that places itself, downwards or across.' },
+      { kind: 'new', page: 'lyrics', text: 'Lyrics: the words of a song, line by line with the music. A press on a line goes there.' },
     ],
   },
   {
