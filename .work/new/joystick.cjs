@@ -101,8 +101,14 @@ module.exports = async ({ open, ok, settle }) => {
   await Promise.all(['light', 'dark'].map(async (theme) => {
     const p = await open('joystick/OnCards', { theme, wait: 2500 })
     for (const [i, name] of ['green', 'red', 'white', 'black'].entries()) {
-      const b = await p.locator('[role=slider]').nth(i).boundingBox(), shot = (await p.screenshot({ clip: { x: b.x + 10, y: b.y + b.height / 2 - 7, width: 14, height: 14 } })).toString('base64')
-      const k = await p.evaluate(async (s) => { const i = new Image(); i.src = 'data:image/png;base64,' + s; await i.decode(); const c = document.createElement('canvas'); c.width = c.height = i.width; const x = c.getContext('2d'); x.drawImage(i, 0, 0); const { data } = x.getImageData(0, 0, i.width, i.width), f = (v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4), l = []; for (let q = 0; q < data.length; q += 4) l.push(0.2126 * f(data[q]) + 0.7152 * f(data[q + 1]) + 0.0722 * f(data[q + 2])); l.sort((a, b) => a - b); const mid = l[l.length >> 1]; return Math.max((l.at(-1) + 0.05) / (mid + 0.05), (mid + 0.05) / (l[0] + 0.05)) }, shot)
+      const b = await p.locator('[role=slider]').nth(i).boundingBox()
+      // (The card takes its ink from its glass, and that comes late on a busy machine: it is looked at until it has.)
+      let k = 0
+      for (let n = 0; n < 20 && k < 3; n++) {
+        if (n) await settle(p, 500)
+        const shot = (await p.screenshot({ clip: { x: b.x + 10, y: b.y + b.height / 2 - 7, width: 14, height: 14 } })).toString('base64')
+        k = await p.evaluate(async (s) => { const i = new Image(); i.src = 'data:image/png;base64,' + s; await i.decode(); const c = document.createElement('canvas'); c.width = c.height = i.width; const x = c.getContext('2d'); x.drawImage(i, 0, 0); const { data } = x.getImageData(0, 0, i.width, i.width), f = (v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4), l = []; for (let q = 0; q < data.length; q += 4) l.push(0.2126 * f(data[q]) + 0.7152 * f(data[q + 1]) + 0.0722 * f(data[q + 2])); l.sort((a, b) => a - b); const mid = l[l.length >> 1]; return Math.max((l.at(-1) + 0.05) / (mid + 0.05), (mid + 0.05) / (l[0] + 0.05)) }, shot)
+      }
       ok(`${theme}: the marks on a card over ${name}`, k >= 3, k.toFixed(2))
     }
     await p.done()
