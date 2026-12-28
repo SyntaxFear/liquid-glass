@@ -169,6 +169,7 @@ What the components share in looks, so that none of it is drawn twice:
 - `glass-reels.ts`: where a reel's rows stand and how they move, without React and without glass; the loop is its own ("raf-ok").
 - `glass-user-menu.tsx` (greet): GlassMenu with GlassAvatar on its button; it has no motion, glass or keys of its own, so repair those in `glass-menu.tsx`. The picture is `aria-hidden` everywhere, since the button's `aria-label` and the group's label say who it is, and so letters find an account by its name and not by its initials. The head is a `MenuGroupLabel`, never an item. On glass it is `variant="plain"`.
 - `glass-gauge.tsx` (gauge): a reading on a scale, on UI SDK's Meter. Its tube, track, colours and spring are imported from `glass-progress-circle.tsx`, its three quarters and sizes are Knob's: change them there or not at all. `null`, `undefined` and NaN are no reading and never zero. The zone's word stands with its colour, always. The line of the zone is kept while there is none, so that nothing under it moves.
+- `glass-heatmap.tsx` (shade): numbers on a grid. Everything it is read with comes from `glass-chart.tsx` (`useReading`, `ReadingGlass`, `INKS`, `useNumbers`): change it there. One path a step and no element a cell, whatever is asked for. Missing (NaN inside) is a frame and never zero. The order of `stops` for days is by date, so that the first and the last of them are the first and the last day.
 
 ## Rules
 

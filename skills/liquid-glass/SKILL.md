@@ -162,6 +162,7 @@ One need, one component. They never overlap.
 | Roll | One of a list whose order people know (sizes, minutes, amounts), on a wheel, or several wheels side by side | `GlassWheelPicker` | `wheel-picker` |
 | Greet | Who is signed in, with settings, accounts and signing out behind their picture | `GlassUserMenu` | `user-menu` |
 | Gauge | a measured value on a scale, with zones | `GlassGauge` | `gauge` |
+| Shade | many numbers on two axes, or a year of days | `GlassHeatmap` | `heatmap` |
 
 ### When two come close
 
