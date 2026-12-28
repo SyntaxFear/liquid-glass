@@ -69,7 +69,7 @@ function Face() {
         </span>
       </span>
       {/* (Unseen: the width of all it says when it goes well, so that nothing beside it moves.) */}
-      {[words.idle, words.busy, words.done].map((word, i) => (
+      {[words.idle, words.busy, words.done, words.failed].map((word, i) => (
         <span key={i} aria-hidden className="invisible flex h-0 min-w-0 items-center gap-[inherit] overflow-clip">
           <span className="size-4 shrink-0" />
           {word}
