@@ -67,7 +67,7 @@ export type GlassPollProps<Multiple extends boolean = false> = {
   voters?: number
   /** After the number of votes: "2 days left". */
   note?: ReactNode
-  /** How the number of votes is written. Default `1 vote`, `33 votes`. */
+  /** How the number of votes is written. Default `1 vote`, `33 votes`, with `voters` `33 people`. */
   votesLabel?: (votes: number) => string
   /** What a screen reader hears after the visitor's own answer once it has ended. Default `Your vote`. */
   ownLabel?: string
@@ -208,6 +208,8 @@ export function GlassPoll<Multiple extends boolean = false>({
 
   // (In a radio group an arrow chooses, and here every answer on the way would be a vote.)
   const move = (event: KeyboardEvent<HTMLDivElement>) => {
+    // (The one place for Tab stays where it was: from there it leaves the answers, both ways.)
+    if (event.key === 'Tab') return event.currentTarget.querySelector<HTMLElement>('[data-poll-well][tabindex="0"]')?.focus()
     const step = { ArrowDown: 1, ArrowUp: -1, ArrowRight: 1, ArrowLeft: -1 }[event.key]
     if (!step || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return
     const wells = [...event.currentTarget.querySelectorAll<HTMLElement>('[data-poll-well]:not([aria-disabled=true], :disabled)')]
@@ -230,7 +232,8 @@ export function GlassPoll<Multiple extends boolean = false>({
   const write = (share: number) => (share > 0 && share < 0.005 ? `<${percent.format(0.01)}` : percent.format(share < 1 ? Math.min(0.99, share) : share))
   const shares = votes.map((n) => (all ? n / all : 0))
   const amount = new Intl.NumberFormat(locale).format(all)
-  const counted = votesLabel ? votesLabel(all) : `${amount} ${all === 1 ? 'vote' : 'votes'}`
+  const [one, many] = multiple && voters !== undefined ? ['person', 'people'] : ['vote', 'votes']
+  const counted = votesLabel ? votesLabel(all) : `${amount} ${all === 1 ? one : many}`
 
   // As they come after a vote they are said once, all of them.
   const [said, say] = useState('')
@@ -281,13 +284,16 @@ export function GlassPoll<Multiple extends boolean = false>({
           {answers}
         </RadioGroup>
       )}
-      <p className={`flex flex-wrap gap-x-1.5 px-1 text-[13px] leading-5 ${QUIET}`}>
+      {/* (The dot stands before the note, and is cut off where that has a line of its own.) */}
+      <p className={`flex flex-wrap gap-x-4 overflow-x-clip px-1 text-[13px] leading-5 ${QUIET}`}>
         <span className="tabular-nums">{counted}</span>
         {note != null && note !== '' && typeof note !== 'boolean' && (
-          <>
-            <span aria-hidden>·</span>
-            <span className="min-w-0 wrap-anywhere">{note}</span>
-          </>
+          <span className="relative min-w-0 wrap-anywhere">
+            <span aria-hidden data-poll-dot="" className="absolute -start-2.5">
+              ·
+            </span>
+            {note}
+          </span>
         )}
       </p>
       <span role="status" className="sr-only fixed!">
