@@ -1,4 +1,32 @@
-# Flow Diagram, judge-5: 93. Not passed yet.
+# Flow Diagram, judge-5: 100. Passed.
+Judged afresh at `64eb8f42` (`claude/project-thread-99y7vn`). A: none. B: none. The first time, at `45ae97f8`: 93, below.
+
+| | points |
+| --- | --- |
+| the kit's own parts | 20 of 20 |
+| surface and light | 20 of 20 |
+| sizes, spacing, corners, type | 15 of 15 |
+| greys, colours, contrast | 15 of 15 |
+| hover, press, focus | 10 of 10 |
+| opening, closing, moving; reduced motion | 15 of 15 |
+| the demos and the page | 5 of 5 |
+
+## What was open, tried again
+1. The arrow keys: from the first step ↓ goes through all seven in the order of the rows and stops at the last; the page does not scroll.
+2. The pane at 120 px: at least as wide as its words need, over the lens.
+3. The ring stands round what is seen, whole on all four sides, also in a Dialog where the drawing scrolls.
+
+## What else changed, looked at
+- No pane where a step has nothing to say; `useRide`: the lens goes along with a step that is on its way. Seen frame by frame when the data changes.
+- Sankey Chart came along (a name in two lines gives way to one that comes towards it): its scenes run again, ALL PASS; its 100 stands.
+- The builder's own: scenes, edges, shoot ALL PASS; CHECK PASS, CONSISTENT, HOOKS PASS. All my own of the first time run again.
+
+## Not seen
+Safari, Firefox, a real phone, a screen reader.
+
+---
+
+# The first time: 93
 Judged at `45ae97f8` (`claude/project-thread-99y7vn`). A: 1. B: 2.
 
 | | points |

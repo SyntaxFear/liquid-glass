@@ -1,4 +1,31 @@
-# Battery, judge-5: 98. Passed.
+# Battery, judge-5: 100. Passed.
+Judged afresh at `2de4ac81` (`claude/project-thread-0ce1ia`). A: none. B: none. The first time, at `8d9efa57`: 98, below.
+
+| | points |
+| --- | --- |
+| the kit's own parts | 20 of 20 |
+| surface and light | 20 of 20 |
+| sizes, spacing, corners, type | 15 of 15 |
+| greys, colours, contrast | 15 of 15 |
+| hover, press, focus | 10 of 10 |
+| opening, closing, moving; reduced motion | 15 of 15 |
+| the demos and the page | 5 of 5 |
+
+## What was open, tried again
+1. The bolt on glass: in dark, white, green and red places, in both pages, it is the same in all three sizes, and goes with the track under it. Forced colours and no WebGL2: right.
+2. Line 5 no longer offers it in a line of text.
+
+## What else changed, looked at
+- Flip Clock came along in the same commit: AM and PM without the 0.7. Looked at: right, its 100 stands.
+- The builder's own: scenes and edges ALL PASS; CHECK PASS, CONSISTENT, HOOKS PASS. My own pictures of the first time were made again.
+- Two spaces too many at the end of line 5; no point for it.
+
+## Not seen
+Safari, Firefox, a real phone, a screen reader.
+
+---
+
+# The first time: 98
 Judged at `8d9efa57` (`claude/project-thread-0ce1ia`). A: none. B: 2.
 
 | | points |
