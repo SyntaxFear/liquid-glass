@@ -1,4 +1,6 @@
-# Shopping Cart, judge-8: 96 at 0e27afc1, no A
+# Shopping Cart, judge-8: 99 at 6968c3cb, no A
+(96 at 0e27afc1, no A; what follows is that first time.) All four B are repaired, the change read whole: the total stops at nought, quantities are whole everywhere, the list is `inert` while the button waits, and the page says whose a quantity past `max` is. check, consistent, scenes and edges pass again, and Product Card's scenes too, since `glass-ask-button.tsx` changed (`done`, and `false` is a failure).
+
 Lines in `glass-shopping-cart.tsx`, found by their words.
 
 | | |
