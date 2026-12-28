@@ -6,9 +6,10 @@ const [tree = 'main', ...asked] = process.argv.slice(2), [part, parts] = (proces
 const KEEPS = {
   // (It follows the page.)
   'glass-table-of-contents-basic': /./,
-  // (They are drawn: a crop, a wheel of days, a window by whatever part of it, a signature.)
+  // (They are drawn: a crop, a wheel of days or of hours, a window by whatever part of it, a signature.)
   'glass-image-cropper-basic': /^slider/,
   'glass-date-reel-basic': /^spinbutton/,
+  'glass-wheel-picker-basic': /^listbox/,
   'glass-floating-window-basic': /./,
   'glass-signature-pad-basic': /^img/,
   'glass-carousel-vertical': /./,
