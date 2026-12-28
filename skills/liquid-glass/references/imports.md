@@ -163,3 +163,4 @@ Each row: the component, its file under `@/components/liquid-glass/`, and its pa
 | `GlassWorldClock` | `glass-world-clock` | `cities` (`{ timeZone, name? }`), `at`, `home`, `seconds`, `hour12`, `onRemove`, `variant` |
 | `GlassBookingSlots` | `glass-booking-slots` | `slots` (`"2026-10-16T09:00"` or `{ value, label, disabled }`), `value` / `defaultValue` / `onValueChange`, `loading`, `onMonthChange`, `name` |
 | `GlassCalculator` | `glass-calculator` | `value` / `defaultValue` / `onValueChange`, `onResult`, `size`, `locale`, `labels` |
+| `GlassFollowButton` | `glass-follow-button` | `pressed` / `defaultPressed` / `onPressedChange` (a failed promise takes it back), `label`, `pressedLabel`, `undoLabel`, `aria-label`, `icon`, `iconOnly`, `tone`, `variant`, `size` |

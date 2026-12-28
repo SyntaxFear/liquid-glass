@@ -591,6 +591,13 @@ const ITEMS: RegistryItem[] = [
     dependencies: ['@ui-sdk/core', '@ui-sdk/react'],
   },
   {
+    name: 'follow-button',
+    title: 'GlassFollowButton',
+    description: 'Subscribe: Follow in blue glass that runs out when it is pressed and leaves clear glass that says Following, and Unfollow in red to whoever comes back to it. It goes back by itself if the press cannot be saved. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-follow-button.tsx')],
+    dependencies: ['@ui-sdk/core', '@ui-sdk/react'],
+  },
+  {
     name: 'toggle-group',
     title: 'GlassToggleGroup',
     description: 'Mode: toggles that belong together in one body of glass, one or none (align) or several at once (bold and italic); two pressed side by side are one shape. Needs @ui-sdk/core and @ui-sdk/react.',
@@ -9919,6 +9926,97 @@ const [pinned, setPinned] = useState(false)
     ],
   },
   {
+    slug: 'follow-button',
+    group: 'components',
+    title: 'Follow Button',
+    name: 'GlassFollowButton',
+    description: 'Follow in blue glass. Pressed, the blue runs out and clear glass is left that says Following; come back to it, and it says Unfollow in red. It keeps its width, and goes back by itself if the press cannot be saved.',
+    verb: 'Subscribe',
+    signature: 'Press Follow: the blue runs out to the point of the press, and clear glass is left that says Following.',
+    hero: 'glass-follow-button-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'Following a person, a team or a topic.',
+          'Join and Leave, Subscribe and Unsubscribe, Connect and Remove, with words of your own.',
+          'Lists of people, with `variant="soft"`.',
+        ],
+        avoid: [
+          'A like, a star or a bookmark with a number: use Like Button.',
+          'A setting that is on or off: use Toggle, or Switch in a form.',
+          'One press that is done and over, such as Send: use Action Button.',
+        ],
+      },
+      { type: 'install', item: 'follow-button' },
+      {
+        type: 'note',
+        text: 'Its behaviour is UI SDK\'s Toggle, so it needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassFollowButton } from '@/components/liquid-glass/glass-follow-button'
+
+<GlassFollowButton
+  aria-label={\`Follow \${person.name}\`}
+  defaultPressed={person.followed}
+  onPressedChange={(followed) => saveFollow(person.id, followed)}
+/>`,
+      },
+      {
+        type: 'p',
+        text: 'The press is shown at once. Return a promise from `onPressedChange`, and if it fails the button goes back and shakes. Under the mouse it says Unfollow only once you have left it and come back, so a press is not answered with its opposite.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-follow-button-people', title: 'In a list' },
+      {
+        type: 'p',
+        text: 'On a panel or a card, and in long lists, use `variant="soft"`: it has no glass of its own. Give each one an `aria-label` that says whom. For somebody who lets people in one by one, `pressedLabel` is Requested. The last one here cannot be saved, so its press is taken back.',
+      },
+      { type: 'demo', id: 'glass-follow-button-words', title: 'Words, icons and tones' },
+      {
+        type: 'p',
+        text: '`label`, `pressedLabel` and `undoLabel` are the three words, and the button is as wide as the longest from the start. `icon={null}` leaves the icons out; `tone` is the glass it has before it is pressed.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'pressed / defaultPressed', type: 'boolean', default: 'false', description: 'Whether it is followed. With `pressed` that is yours to keep.' },
+          { name: 'onPressedChange', type: '(pressed: boolean, details) => void | Promise<unknown>', description: 'Runs with the new state. `details.cancel()` leaves it as it was. A promise that fails takes the press back.' },
+          { name: 'onPressError', type: '(error: unknown) => void', description: 'Runs with the reason when that promise fails.' },
+          { name: 'label', type: 'string', default: "'Follow'", description: 'What it says before, and its name for a screen reader.' },
+          { name: 'pressedLabel', type: 'string', default: "'Following'", description: 'What it says once pressed.' },
+          { name: 'undoLabel', type: 'string', default: "'Unfollow'", description: 'What it says then under the mouse or the keyboard\'s focus, in red.' },
+          { name: 'aria-label', type: 'string', description: 'A fuller name, such as Follow Ana Beridze. Begin it with the label.' },
+          { name: 'errorLabel', type: 'string', default: "'Not saved'", description: 'What a screen reader hears when a press is taken back.' },
+          { name: 'icon / pressedIcon', type: 'ReactNode', description: 'A plus and a check. `icon={null}` leaves both out.' },
+          { name: 'iconOnly', type: 'boolean', default: 'false', description: 'The icon alone, in a circle.' },
+          { name: 'tone', type: "'blue' | 'neutral' | 'green' | 'orange' | 'red'", default: "'blue'", description: 'The glass it is before it is pressed.' },
+          { name: 'variant', type: "'glass' | 'soft'", default: "'glass'", description: '`soft` stands on a panel or in a list and has no glass of its own.' },
+          { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: '32, 40 or 48 px tall; `soft` is 28, 32 or 40.' },
+          { name: 'disabled', type: 'boolean', default: 'false', description: 'Dimmed, and it keeps its state.' },
+          { name: 'controller', type: 'ToggleController', description: 'Presses it from anywhere. Made with `createToggleController()`.' },
+          { name: 'surface / tint / pull', type: 'GlassSurfaceOptions / string / boolean', description: 'Button\'s own, for the `glass` variant.' },
+          { name: 'className', type: 'string', description: 'On the button.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'It is a button with `aria-pressed`: its name stays the same, and a screen reader says whether it is pressed.',
+          'Enter and Space press it. Coming to it by key shows Unfollow, as the mouse does.',
+          'A finger sees Following: there is nothing it would have to hover for.',
+          'A press that is taken back is said aloud, and shaken.',
+          'With reduced motion the blue fades, and nothing shakes.',
+        ],
+      },
+    ],
+  },
+  {
     slug: 'toggle-group',
     group: 'components',
     title: 'Toggle Group',
@@ -17030,6 +17128,7 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'new', page: 'world-clock', text: 'World Clock: what time it is in several places at once, now or at a moment of yours.' },
       { kind: 'new', page: 'booking-slots', text: 'Booking Slots: an appointment out of the free ones, a month of free days with the times of each beside it.' },
       { kind: 'new', page: 'calculator', text: 'Calculator: the four sums, a percentage and a sign. The sum stands over its result, and a real keyboard writes, copies and pastes.' },
+      { kind: 'new', page: 'follow-button', text: 'Follow Button: blue glass that runs out when it is pressed and says Following, then Unfollow when you come back to it.' },
     ],
   },
   {
