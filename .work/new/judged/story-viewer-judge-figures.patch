@@ -1,0 +1,51 @@
+diff --git a/src/components/liquid-glass/glass-story-viewer.tsx b/src/components/liquid-glass/glass-story-viewer.tsx
+index 895f61ee..963301fc 100644
+--- a/src/components/liquid-glass/glass-story-viewer.tsx
++++ b/src/components/liquid-glass/glass-story-viewer.tsx
+@@ -365,7 +365,7 @@ function Part({ person, at, round, duration, open, front, runs, onEnd, onLook, .
+       <div className="pointer-events-none absolute inset-x-3 top-[max(0.75rem,env(safe-area-inset-top))] transition-opacity duration-200 group-data-[quiet]/stories:opacity-0">
+         <div aria-hidden className={`flex h-[3px] drop-shadow-[0_0_1px_rgb(0_0_0/0.7)] ${stories.length > 24 ? 'gap-px' : 'gap-1'}`}>
+           {stories.map((one, i) => (
+-            <span key={`${idOf(one)} ${i}`} className="relative min-w-0 flex-1 overflow-clip rounded-full bg-white/40 forced-colors:outline-1 forced-colors:outline-solid">
++            <span key={`${idOf(one)} ${i}`} className="relative min-w-0 flex-1 overflow-clip rounded-full bg-neutral-500/80 forced-colors:outline-1 forced-colors:outline-solid">
+               {i < at ? (
+                 // kit-ok: a line over a picture, white in both themes
+                 <span className="absolute inset-0 bg-white forced-colors:bg-[Highlight]" />
+@@ -479,6 +479,9 @@ function Viewer({ people, index, setPerson, seen, onShown, open, away, buttonOf,
+       el.removeEventListener('focusout', later)
+     }
+   }, [])
++  // (A menu shuts before the press that shuts it is told here.)
++  const freed = useRef(0)
++  useLayoutEffect(() => (busy ? () => void (freed.current = performance.now()) : undefined), [busy])
+   const runs = !paused && !held && !busy && !hidden
+ 
+   const shown = useRef(onShown)
+@@ -536,7 +539,7 @@ function Viewer({ people, index, setPerson, seen, onShown, open, away, buttonOf,
+   }, [open])
+ 
+   // ── A finger on it ──
+-  const drag = useRef<{ id: number; x: number; y: number; t: number; what: 'press' | 'turn' | 'pull'; rtl: number } | null>(null)
++  const drag = useRef<{ id: number; x: number; y: number; t: number; what: 'press' | 'turn' | 'pull'; rtl: number; busy: boolean } | null>(null)
+   const trail = useRef<{ x: number; y: number; t: number }[]>([])
+   const calm = useRef(0)
+   useEffect(() => () => clearTimeout(calm.current), [])
+@@ -559,7 +562,7 @@ function Viewer({ people, index, setPerson, seen, onShown, open, away, buttonOf,
+     // (A second finger: neither a press nor a pull.)
+     if (drag.current) return letGo()
+     if (!open || event.button !== 0 || (event.target as Element).closest('a, button, input, textarea, select')) return
+-    drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY, t: event.timeStamp, what: 'press', rtl: getComputedStyle(event.currentTarget).direction === 'rtl' ? -1 : 1 }
++    drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY, t: event.timeStamp, what: 'press', rtl: getComputedStyle(event.currentTarget).direction === 'rtl' ? -1 : 1, busy: busy || performance.now() - freed.current < 50 }
+     trail.current = []
+     setHeld(true)
+     clearTimeout(calm.current)
+@@ -600,7 +603,8 @@ function Viewer({ people, index, setPerson, seen, onShown, open, away, buttonOf,
+     // (What lies there next, or the page behind, is not pressed with the same finger.)
+     if (track.current) ownsTap(track.current)()
+     if (now.what === 'press') {
+-      if (event.timeStamp - now.t > TAP) return
++      // (It took the focus out of a field, or shut a menu: that was all it was for.)
++      if (now.busy || event.timeStamp - now.t > TAP) return
+       const { left } = frame.current!.getBoundingClientRect()
+       const share = (event.clientX - left) / width
+       step((now.rtl > 0 ? share : 1 - share) < BACK ? -1 : 1, event.nativeEvent)
