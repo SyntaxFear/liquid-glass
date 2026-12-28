@@ -42,6 +42,17 @@ export function Driven() {
     </div>
   )
 }
+export const Narrow = () => (
+  <div className="flex flex-wrap items-start gap-4">
+    {[160, 180, 200, 224, 240, 340].map((width) => (
+      <div key={width} style={{ width }} data-narrow={width}>
+        <GlassTestimonial name="Ana Beridze" description="Bakery owner, Tbilisi" trailing="12 May 2026" rating={5}>
+          We were open again by noon.
+        </GlassTestimonial>
+      </div>
+    ))}
+  </div>
+)
 export const Row = () => (
   <div className="grid w-full grid-cols-3 gap-4" data-row="">
     <GlassTestimonial name="A">Good.</GlassTestimonial>
