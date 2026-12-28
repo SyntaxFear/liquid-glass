@@ -78,6 +78,8 @@ module.exports = async ({ open, ok, settle }) => {
   await q.locator(S).focus(); await key('Home', ' '); ok('one that is locked is not lifted', !/^x lifted/.test(await said(q)))
   await key('End', ' ', 'ArrowRight'); await q.evaluate(() => window.use({ tasks: [{ value: 'x', label: 'x', start: '2026-10-12' }] })); await settle(q, 100); d = await drawn(q)
   ok('it goes away while it is held', Object.keys(d.bars).join() === 'x' && !d.bad)
+  await q.evaluate(() => window.use({ tasks: [{ value: 'x', label: 'x', start: '2026-10-12' }, { value: 'y', label: 'y', start: '2026-10-13' }] })); await settle(q, 150); await q.locator(S).focus(); await key('End'); ok('it comes back, and nobody holds it', (await text(q)).startsWith('y, Oct 13'), await text(q))
+  await key(' ', 'ArrowRight'); const y2 = [{ value: 'x', label: 'x', start: '2026-10-12' }, { value: 'y', label: 'y', start: '2026-10-13' }]; for (const readOnly of [true, false]) { await q.evaluate((o) => window.use(o), { tasks: y2, readOnly }); await settle(q, 150) } ok('nothing may be moved any more: what is held is put back, and stays', (await text(q)).startsWith('y, Oct 13'), await text(q))
   await q.done()
 
   // A parent that says no, one that is late, one that renders all the time.
@@ -111,6 +113,11 @@ module.exports = async ({ open, ok, settle }) => {
     const inside = Object.values(d.bars).every((r) => r.l >= 0 && r.r <= d.w && r.r > r.l) && d.days.every((r) => r.l >= 0 && r.r <= d.w + 1)
     ok(`${name}: drawn, inside, named`, !d.bad && !empty && inside && d.days.length > 0 && d.days.length < 60, JSON.stringify([d.bars, d.days.length, d.bad]))
   }
+  await use({ tasks: undefined, defaultTasks: undefined }); await use({ tasks: T(['a', '2026-10-12', '2026-10-13'], ['b', '2026-10-14', '2026-10-15', 'a'], ['c', '2026-10-16', '2026-10-17', 'b'], ['d', '2026-10-25']) }); await p.evaluate(() => { window.all = undefined }); d = await drawn(p); await drag(p, d.bars.a, (3 * (d.bars.a.r - d.bars.a.l + 1)) / 2)
+  ok('a row of three is pushed on to its end', (await all(p)) === 'a 2026-10-15 2026-10-16, b 2026-10-17 2026-10-18, c 2026-10-19 2026-10-20, d 2026-10-25 ', await all(p))
+  await use({ tasks: T(['a', '2026-10-12', '2026-10-16', undefined, { progress: 20 }]) }); d = await drawn(p); await p.mouse.move(...at(d.bars.a.x, d.bars.a.y)); await settle(p, 200)
+  const grip = await p.evaluate(() => { const g = document.querySelector('[data-mark=grip]').getBoundingClientRect(), b = document.querySelector('[data-mark=bar]').getBoundingClientRect(); return b.right - g.right }); ok('the grip is at the end of its bar', grip > 2 && grip < 10, grip)
+  await use({ tasks: T(['a', '2026-10-12', '2026-10-16', undefined, { progress: 80 }]) }); d = await drawn(p); ok('more is done, though nothing moves', near(d.done.a.r - d.done.a.l, 0.8 * (d.bars.a.r - d.bars.a.l), 2), JSON.stringify(d.done))
   await use({ tasks: cases.hours, defaultTasks: undefined }); d = await drawn(p); await p.mouse.move(...at(d.bars.a.x, d.bars.a.y)); await settle(p, 100); ok('hours are said', /9:00.*5:00/.test(await text(p)), await text(p))
   await use({ tasks: cases.progress }); d = await drawn(p); ok('more than all is all, and less than nothing is nothing', near(d.done.b.r, d.bars.b.r) && !d.done.c && !d.done.e)
   await use({ tasks: [] }, 300); ok('emptied', (await p.locator(S).count()) === 0 && (await p.evaluate(() => /Nothing planned/.test(document.body.innerText))))
