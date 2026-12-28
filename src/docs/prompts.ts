@@ -128,6 +128,7 @@ const TASKS: Record<string, string> = {
   'onboarding-checklist': 'Greet new people on my dashboard with a list of four first steps: make an account, choose a home station, invite friends, plan a trip. Show how many are done, open the next one by itself, and let them put the list away.',
   progress: 'Show how far my export has come, and that it is running while the length is not known yet.',
   'progress-circle': 'Show today\'s steps against the goal as a ring, with the number in its middle.',
+  battery: 'Show the battery of each of my four sensors at the end of its row, with a bolt on the one that is charging.',
   'top-loading-bar': 'Show a loading line at the top of the page whenever my router goes from one page to the next.',
   spinner: 'Show a small spinner beside "Searching" while my search runs, but not when it is done in an instant.',
   skeleton: 'Stand in for my product cards while they load, in their shape, so that nothing jumps.',
