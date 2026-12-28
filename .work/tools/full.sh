@@ -10,6 +10,8 @@ for p in 1 2 3 4 5; do PART=$p node $W/tools/sizes.cjs $T; done > $O/sizes.txt 2
 node $W/tools/ground.cjs $T > $O/ground.txt 2>&1; say ground "$(tail -1 $O/ground.txt)"
 (cd $W/out/hunt/r9-2; PROD=1 SCENES=ways node lab.cjs $T ways.cjs > $O/ways.txt 2>&1); say ways "$(tail -1 $O/ways.txt)"
 (cd $W/out/hunt/r9-2; PROD=1 SCENES=found node lab.cjs $T found.cjs > $O/found.txt 2>&1); say found "$(tail -1 $O/found.txt)"
+node $W/tools/scenes.cjs $T all > $O/scenes.txt 2>&1; say scenes "$(tail -1 $O/scenes.txt)"; grep '^FAIL' $O/scenes.txt | cut -c1-200
+node $W/tools/edges.cjs $T all > $O/edges.txt 2>&1; say edges "$(tail -1 $O/edges.txt)"; grep '^FAIL' $O/edges.txt | cut -c1-200
 say props "$(node $W/tools/props.cjs $T | tail -1)"
 (cd $W/out/hunt/r9-2; for g in hold,swipe mouse,lines,more; do STEP=18 G=$g PROD=1 SCENES=box node lab.cjs $T carry.cjs; done > $O/carry.txt 2>&1); say carry "$(grep -c 'ALL PASS' $O/carry.txt) of 2 parts pass"
 (cd $W/out/hunt/r8-2; node lab.cjs $T s4.cjs > $O/forms.txt 2>&1); say forms "$(tail -1 $O/forms.txt)"
