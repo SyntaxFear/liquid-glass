@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 
 import { GlassGauge } from '@/components/liquid-glass/glass-gauge'
+import { GlassProgressCircle } from '@/components/liquid-glass/glass-progress-circle'
 
 type W = Window & { set?: (v: number | null | undefined) => void; use?: (o: object) => void; ref?: HTMLElement | null }
 const w = () => window as W
@@ -40,3 +41,16 @@ export const Own = () => (
     </GlassGauge>
   </div>
 )
+export const Words = () => (
+  <div className="flex gap-4">
+    <GlassGauge size="sm" value={50} label="Way" format={(value) => `${value} kilometres`} />
+    <GlassGauge value={50} label="Way" format={(value) => `${value} kilometres in all`} />
+    <GlassGauge value={50} label="Way" format={(value) => `${value}.12 km`} />
+  </div>
+)
+/** The ring the Gauge borrows from, in steps. */
+export function Steps() {
+  const [value, set] = useState(1)
+  useEffect(() => void Object.assign(w(), { set }), [])
+  return <GlassProgressCircle size="lg" tube={false} value={value} max={5} segments={5} showValue={false} aria-label="Steps" />
+}
