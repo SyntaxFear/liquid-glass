@@ -8,7 +8,7 @@ pnpm install --frozen-lockfile
 for d in lint axe; do (cd .work/deps/$d && npm install --no-audit --no-fund > /dev/null); done
 git cat-file -e 581f1af 2> /dev/null || git fetch -q --unshallow origin || true
 mkdir -p .work/trees .work/out/every
-add() { [ -d .work/trees/$1 ] || { git worktree add -q $3 .work/trees/$1 $2; ln -sfn "$R/node_modules" .work/trees/$1/node_modules; }; }
+add() { [ -e .work/trees/$1/package.json ] || { git worktree add -q $3 .work/trees/$1 $2; ln -sfn "$R/node_modules" .work/trees/$1/node_modules; }; }
 add old 581f1af2263540e73761f977de39040ace2179f3 --detach            # the original kit
 add o8 "$(git log --format=%H --grep='^The skill.s reference follows Calendar, Slide to Confirm and Status Dot' -1)" --detach   # before round 10
 add docs3 HEAD "-B fix-docs3"                                        # the copy that is built and fully checked
