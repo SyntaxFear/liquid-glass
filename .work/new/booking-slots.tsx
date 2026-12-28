@@ -43,6 +43,30 @@ export const Loading = () => {
   w.arrive = (list: string[]) => (set(list), setLoading(false))
   return <GlassBookingSlots aria-label="Visit" today={T} slots={slots} loading={loading} onMonthChange={log('months')} />
 }
+/** As the page says: `add` keeps the months there are, else only the one that is shown is there. */
+const Fetching = ({ add }: { add: boolean }) => {
+  const [slots, set] = useState(at('10-19', '09:00', '13:00'))
+  const [loading, setLoading] = useState(false)
+  return (
+    <GlassBookingSlots
+      aria-label="Visit"
+      today={T}
+      slots={slots}
+      loading={loading}
+      onMonthChange={(month) => {
+        log('months')(month)
+        setLoading(true)
+        if (!add) set([])
+        setTimeout(() => {
+          set((all) => [...(add ? all : []), `${month}-09T09:00`, `${month}-09T10:00`])
+          setLoading(false)
+        }, 500)
+      }}
+    />
+  )
+}
+export const FetchingMore = () => <Fetching add />
+export const FetchingOne = () => <Fetching add={false} />
 export const InForm = () => {
   const [off, setOff] = useState(false)
   w.off = setOff
