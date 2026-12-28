@@ -1,0 +1,55 @@
+diff --git a/src/components/liquid-glass/glass-playlist.tsx b/src/components/liquid-glass/glass-playlist.tsx
+index 37e587d7..bd43212e 100644
+--- a/src/components/liquid-glass/glass-playlist.tsx
++++ b/src/components/liquid-glass/glass-playlist.tsx
+@@ -258,11 +258,16 @@ function Songs({
+   }
+   /** The song that was pressed, or whose turn it is: it plays as soon as it is on. */
+   const wanted = useRef<{ id: string; until: number }>(undefined)
++  /** Somebody is listening, though the file of this one does not come; and how many have not come one after another. */
++  const listens = useRef(false)
++  const missed = useRef<number | null>(null)
+   const put = (id: string, plays: boolean) => {
++    listens.current = plays || media.playing
+     wanted.current = plays ? { id, until: performance.now() + WANTED } : undefined
+     song.ask(id)
+   }
+   const step = (by: 1 | -1, plays: boolean, round: boolean) => {
++    if (media.failed && listens.current) plays = true
+     const now = song.next() ?? track.id
+     const at = tracks.findIndex((one) => one.id === now)
+     // (Gone from the list, it stood before the one that has its place now.)
+@@ -278,6 +283,7 @@ function Songs({
+     if (!el) return
+     if (id !== track.id) {
+       order.pick(id, track.id)
++      missed.current = null
+       return put(id, true)
+     }
+     // (One that did not come is asked for again.)
+@@ -286,6 +292,13 @@ function Songs({
+     else el.pause()
+   }
+ 
++  // One whose turn it was and that does not come is passed over: once round at most. (One that was pressed says so and stays.)
++  useEffect(() => {
++    if (media.playing && !media.waiting && (audio.current?.readyState ?? 0) > 2) missed.current = null
++    if (!media.failed || missed.current === null || ++missed.current > tracks.length) return
++    step(1, true, repeats.next() === 'all')
++  }, [media.failed, media.playing, media.waiting, track.id])
++
+   const before = useRef(track)
+   useLayoutEffect(() => {
+     const was = before.current
+@@ -327,7 +340,10 @@ function Songs({
+         onPrevious={() => step(-1, false, repeats.next() === 'all') || (audio.current && (audio.current.currentTime = 0))}
+         onNext={() => step(1, false, true)}
+         onPlay={() => none && song.next() === null && song.ask(track.id)}
+-        onEnded={() => step(1, true, repeats.next() === 'all')}
++        onEnded={() => {
++          missed.current = 0
++          step(1, true, repeats.next() === 'all')
++        }}
+         className="w-full shrink-0 rounded-none bg-transparent text-inherit"
+       />
+       <div className="flex shrink-0 items-center gap-1 ps-5 pe-3">
