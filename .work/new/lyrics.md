@@ -96,7 +96,7 @@ const audio = useRef<HTMLAudioElement>(null)
           { name: 'label', type: 'string', default: "'Lyrics'", description: 'What a screen reader calls it.' },
           { name: 'pauseLabel', type: 'string', default: "'Music'", description: 'What it says for a line without words.' },
           { name: 'className', type: 'string', description: 'On the whole of it: its width and its height, `h-80` by default.' },
-          { name: 'parseLyrics(text)', type: 'GlassLyricsLine[]', description: 'The lines of an .lrc file, in the order of their times.' },
+          { name: 'parseLyrics', type: '(text: string) => GlassLyricsLine[]', description: 'The lines of an .lrc file, in the order of their times.' },
         ],
       },
       h('Accessibility'),

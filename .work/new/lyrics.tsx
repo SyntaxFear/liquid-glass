@@ -18,7 +18,7 @@ export const Song = () => { const r = useRef<HTMLAudioElement>(null); return <di
 export const Later = () => { const r = useRef<HTMLAudioElement>(null); const [there, set] = useState(false); w().come = set; return <><GlassLyrics media={r} lines={lines(20, 0.5)} className="h-60" />{there && <audio ref={r} src={quiet(12)} />}</> }
 export const Text = () => <GlassLyrics lines={parseLyrics('First verse\nSecond verse\n\nThird'.repeat(9))} label="The words" />
 export const Read = () => <GlassLyrics lines={lines(20)} value={5} />
-export const Together = () => <GlassLyrics lines={[{ time: 1, text: 'One' }, { time: 1, text: 'Two' }, { time: 9, text: 'Three' }, { time: 4, text: '' }]} value={5} onValueChange={say} />
+export const Together = () => { const [at, set] = useState(5); w().at = set; return <GlassLyrics lines={[{ time: 1, text: 'One' }, { time: 4, text: '' }, { time: 1, text: 'Two' }, { time: 9, text: 'Three' }]} value={at} onValueChange={say} /> }
 export const Refusing = () => <GlassLyrics lines={lines(20)} value={0} onValueChange={say} />
 export const Own = () => <GlassLyrics id="own" data-x="1" className="h-40 w-64 rounded-xl" lines={lines(9)} value={2} onValueChange={say} />
 export const Bare = () => <GlassLyrics variant="bare" size="sm" className="h-40" lines={lines(9)} value={2} onValueChange={say} />
