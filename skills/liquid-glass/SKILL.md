@@ -221,6 +221,7 @@ One need, one component. They never overlap.
 | Check out | what is bought, how many, and the total | `GlassShoppingCart` | `shopping-cart` |
 | Store | what takes the room there is, and how much is left | `GlassStorageMeter` | `storage-meter` |
 | Allocate | Take a good number from many, and see what was taken by itself | `GlassTransferList` | `transfer-list` |
+| Nest | Rows that hold rows, with figures in columns | `GlassTreeTable` | `tree-table` |
 
 ### When two come close
 

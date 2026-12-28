@@ -147,6 +147,7 @@ const TASKS: Record<string, string> = {
   // Lists and figures
   table: 'Show my invoices in a table with number, date, customer and amount, that reads well on a phone.',
   'data-table': 'Build the orders page: a table that sorts, searches, picks rows and pages through my data.',
+  'tree-table': 'Show our budget as a table where I can open each department and see what its total is made of.',
   filters: 'Let people narrow the orders by status, amount and date, and keep the conditions in the address.',
   item: 'Show my messages as a list of rows with sender, first line and time, where a row can be archived or deleted.',
   'description-list': 'Show the details of an order: number, customer, address, delivery and total, with the number easy to copy.',

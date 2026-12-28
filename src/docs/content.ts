@@ -511,6 +511,13 @@ const ITEMS: RegistryItem[] = [
     dependencies: ['@ui-sdk/core'],
   },
   {
+    name: 'tree-table',
+    title: 'GlassTreeTable',
+    description: 'Nest: a table whose rows hold rows, with their figures in columns, boxes that stand for all that is in a row, and rows fetched as one opens, on one pane of glass.',
+    entries: [liquid('glass-tree-table.tsx')],
+    dependencies: [],
+  },
+  {
     name: 'color-picker',
     title: 'GlassColorPicker',
     description: 'Mix: a colour chosen by hand, in a pane that swells out of a button (GlassColorPicker) or stands in the page (GlassColorPanel): an area, a hue and an opacity track with drops of clear glass for thumbs, a field in hex, rgb or hsl, the browser\'s pipette and swatches of your own. Needs @ui-sdk/core and @ui-sdk/react.',
@@ -5671,6 +5678,96 @@ const columns: GlassDataTableColumn<Order>[] = [
           'A screen reader hears how many rows are chosen and how many the filter leaves. When the bar goes, the focus that was in it goes to the checkbox in the header.',
           'A column\'s edge is a separator: the arrow keys move it by 10 px, with Shift by 50, and Escape puts back one that is being pulled.',
           'With reduced motion rows change places at once and the bar only fades; without WebGL2 the glass parts are plain frosted ones.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'tree-table',
+    group: 'components',
+    title: 'Tree Table',
+    name: 'GlassTreeTable',
+    description: 'A table whose rows hold rows: a budget and what it is made of, folders and their sizes. A press opens a row, and the figures keep their columns.',
+    verb: 'Nest',
+    signature: 'Rows in rows, and every figure still in its column.',
+    hero: 'glass-tree-table-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'Totals and what they are made of: a budget, hours, stock.',
+          'Folders or parts with a size, a date, a state beside each.',
+        ],
+        avoid: [
+          'Names alone: use Tree View, where they can be moved and renamed too.',
+          'Rows that are all alike, to sort and to filter: use Data Table.',
+          'A few rows that open on a text: use Accordion.',
+          'More than a few hundred rows open at once: let them come with `loadChildren`, or use the pages of Data Table.',
+        ],
+      },
+      { type: 'install', item: 'tree-table' },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassTreeTable, type GlassTreeTableColumn } from '@/components/liquid-glass/glass-tree-table'
+
+const columns: GlassTreeTableColumn<Post>[] = [
+  { accessor: 'name', header: 'Name' },
+  { accessor: 'spent', header: 'Spent', align: 'end', cell: (post) => money(post.spent) },
+]
+
+<GlassTreeTable
+  aria-label="Budget"
+  columns={columns}
+  data={[{ id: 'travel', name: 'Travel', spent: 1080, children: [{ id: 'trains', name: 'Trains', spent: 284 }] }]}
+  defaultExpanded={['travel']}
+/>`,
+      },
+      {
+        type: 'p',
+        text: 'What is in a row is its `children`; yours are called something else: say so with `childRows`. A row is known by its `id`, or by what `rowId` gives. The first column holds the names and has the room that the others leave; give the others a `width`, and they stay as wide when longer figures come out.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-tree-table-files', title: 'Files that are fetched, and boxes to tick' },
+      {
+        type: 'p',
+        text: 'With `loadChildren` an empty list is asked for the first time it opens. With `selectable` a row that holds others stands for all of them: `selected` lists the ticked rows that hold no others.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'columns', type: 'GlassTreeTableColumn<Row>[]', required: true, description: '`accessor` and `header`, and if you like `cell`, `align`, `width` (at least, in px) and `id`. The first holds the names. Keep the array the same between renders.' },
+          { name: 'data', type: 'Row[]', required: true, description: 'The rows, each with what is in it.' },
+          { name: 'childRows', type: '(row) => Row[] | undefined', description: 'What is in a row. A list makes it one that opens. By default its `children`.' },
+          { name: 'rowId', type: '(row) => string', description: 'What tells a row from all the others. By default its `id`, else its place.' },
+          { name: 'icon', type: '(row, open) => ReactNode', description: 'An icon before the name.' },
+          { name: 'expanded / defaultExpanded', type: 'string[]', description: 'The rows that are open.' },
+          { name: 'onExpandedChange', type: '(expanded: string[]) => void', description: 'Runs with the rows that are open.' },
+          { name: 'loadChildren', type: '(row, { signal }) => Promise<Row[] | void>', description: 'Fetches what is in an empty row, the first time it opens. If it fails the row shuts, and the next press tries again.' },
+          { name: 'selectable', type: 'boolean', default: 'false', description: 'A box to tick before each row, and one in the header for all.' },
+          { name: 'selected / defaultSelected', type: 'string[]', description: 'The ticked rows that hold no others.' },
+          { name: 'onSelectedChange', type: '(selected: string[]) => void', description: 'Runs with them.' },
+          { name: 'density', type: '\'compact\' | \'default\' | \'relaxed\'', default: '\'default\'', description: 'Rows of 36, 44 or 52 px.' },
+          { name: 'stickyHeader / stickyColumn', type: 'boolean', default: 'false', description: 'The header, or the names, stay while the rest goes by under them. For the header give it a height.' },
+          { name: 'variant', type: '\'panel\' | \'bare\'', default: '\'panel\'', description: '`bare` has nothing under it, for a card or a panel of your own.' },
+          { name: 'empty', type: 'ReactNode', default: '\'Nothing here\'', description: 'In an open row with nothing in it, and in a table with no rows.' },
+          { name: 'selectLabel / selectAllLabel', type: 'string', default: '\'Select\' / \'Select all\'', description: 'The accessible names of the boxes.' },
+          { name: 'loadingLabel / errorLabel', type: 'string', default: '\'Loading\' / \'Not loaded\'', description: 'What is read out while a row\'s own are fetched, and what stands beside one where that failed.' },
+          { name: 'className', type: 'string', description: 'On the whole: its width (that of its place by default) and its height, in which the rows scroll.' },
+          { name: '…', type: 'table props', description: 'Every other native prop goes to the table: `aria-label`, `id`, `data-*`…' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'It is a tree of rows (`treegrid`): each says its level, its place among its own, and whether it is open.',
+          'It is one stop of the Tab key. Up and down go from row to row, right opens and goes in, left goes out and shuts, Home and End go to the ends, letters to a name. Right to left the two change places.',
+          'Enter opens and shuts, and so does Space; with `selectable`, Space ticks.',
+          'Shut a row with the focus in it, or take that row away, and the one around it has the focus.',
+          'With reduced motion rows are at their places at once. Without WebGL2 the pane is a frosted one.',
         ],
       },
     ],
@@ -19333,6 +19430,7 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'new', page: 'shopping-cart', text: 'Shopping Cart: what somebody is about to buy. Change a number and the sums roll; take one out and its row folds.' },
       { kind: 'new', page: 'storage-meter', text: 'Storage Meter: what a disk is full of, a piece for each thing on it, their sizes and the room that is left.' },
       { kind: 'new', page: 'transfer-list', text: 'Transfer List: what there is and what has been taken from it, in two lists side by side.' },
+      { kind: 'new', page: 'tree-table', text: 'Tree Table: rows that hold rows, with their figures in columns.' },
     ],
   },
   {
