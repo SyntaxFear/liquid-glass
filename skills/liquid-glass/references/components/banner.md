@@ -73,10 +73,10 @@ export default function Demo() {
 npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/banner.json
 ```
 
-The code on this page also uses Button and Dropdown Menu:
+The code on this page also uses Button and Seat Picker:
 
 ```bash
-npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/button.json https://liquidglasskit.vercel.app/r/dropdown-menu.json
+npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/button.json https://liquidglasskit.vercel.app/r/seat-picker.json
 ```
 
 ## Usage

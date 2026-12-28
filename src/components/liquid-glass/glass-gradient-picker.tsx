@@ -20,8 +20,9 @@
 // places in percent, as angles or none; `parseGradient` and `formatGradient` do the same for you. It is one gradient,
 // not a stack of them, and does not repeat; places go from 0 to 100 %. What cannot be read (places in px, `calc()`,
 // `currentColor`) is shown as the default, and `parseGradient` gives `undefined` for it.
-// The colours are chosen in GlassColorPicker's own mixer, so its `swatches`, its field, its pipette and its words are
-// taken here too. UI SDK owns that and the pane's popover; the bar with its drops is the controls' own
+// The colours are chosen in GlassColorPicker's own mixer, so its `swatches`, its field, its pipette and its words
+// (`areaLabel`, `valueLabel`, `hueLabel`, `alphaLabel`, `formatLabel`, `pickLabel`, `swatchesLabel`) are taken here
+// too. UI SDK owns that and the pane's popover; the bar with its drops is the controls' own
 // renderer (controls/glass), the pane the kit's engine. Needs @ui-sdk/core and @ui-sdk/react.
 // Without WebGL2 the drops are plain rings and the pane is frosted.
 // COPY VERBATIM. MIT, see LICENSE.
