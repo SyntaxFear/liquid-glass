@@ -12,7 +12,7 @@ Judged at `a1c9c3c0` (`new100/w2-charts`). A: none. B: 2.
 | the demos and the page | 5 of 5 |
 
 ## To change
-1. **B.** With one, two or three steps the pane has no room over or under the row, and stands up to 44 px over the top of the chart: on the heading, and cut where the chart is at the top of a page or of something that scrolls (three steps of 168 px, the middle one, its name and half its number gone). The first example of the page has three steps. `glass-funnel-chart.tsx:125`: the least height by default from `n * ROW.height` to `Math.max(n, 4) * ROW.height` helps two and three (one step has nothing to compare); or in `ReadingGlass` (shared): where neither side fits, the one with more room in the window.
+1. **B.** With one, two or three steps the pane has no room over or under the row, and stands up to 44 px over the top of the chart: on the heading, and cut where the chart is at the top of a page or of something that scrolls (three steps of 168 px, the middle one, its name and half its number gone). The first example of the page has three steps. `glass-funnel-chart.tsx:125`: the least height by default from `n * ROW.height` to `Math.max(n * ROW.height, n > 1 ? 260 : 0)`, about what the lens, the pane and the gaps need for the middle one of three (reckoned, not tried); or in `ReadingGlass` (shared): where neither side fits, the one with more room in the window.
 2. **B.** Under 1,000 the numbers take up to three places by themselves (333.333 beside 1,000 and 200), as in Chart. People are counted whole. Say in the page's row for `format` that `{ maximumFractionDigits: 0 }` does it.
 
 ## Run

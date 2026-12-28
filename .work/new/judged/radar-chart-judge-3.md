@@ -17,7 +17,7 @@ Judged afresh at `a1c9c3c0` (`new100/w2-charts`); 97 at `374790be`. A: none. B: 
 3. `dir="auto"` on the names, in the pane and over the chart. Repaired.
 
 ## To change
-1. **B.** At 320 px with two shapes and one long name the drawing is 62 px high in a box of 280: the names at the sides may take 64 px each, or 30% of the width. Nothing is wrong or cut in it, and Chart has no better way; only if you touch it again: `NAMES.share` 0.3 to 0.24 under 360 px, since a name may take two lines.
+1. **B.** At 320 px a name of the pane is still cut by its last letters: "Lakeside ho…", 92 px of the 97 it needs, while the pane has room to be wider. `glass-radar-chart.tsx:50`: `BEFORE.name` from 56 to 64. Only if you touch it again.
 
 ## Run
 - The builder's own, at `a1c9c3c0`: CHECK PASS, CONSISTENT, HOOKS PASS, scenes ALL PASS (with the finger that has rested and goes round downwards, and the quick swipe that scrolls). Edges and shoot were not run again for it. `tsc` by itself was not run.
