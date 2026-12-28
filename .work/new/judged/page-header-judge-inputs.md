@@ -26,3 +26,6 @@ Both A of before are closed: the page stays at every stop, the trail folds. All 
 
 ### B
 Older than this change and not Page Header's: with that menu in the bar the page itself drifts, 6 px as it opens and about 35 px while one goes through it (from 1500 to 1459; at 74d0f0a8 from 1246 to 1205). Not traced.
+
+## Again, at f584a031 (with 69258a8f): 99, no A
+The A is closed: `kit-bars` has the long menu, going up as well, and passes here with the scenes and both demos. With no room the bar has no stump of a name. That UI SDK itself moves the page with the lit item is not this part's.
