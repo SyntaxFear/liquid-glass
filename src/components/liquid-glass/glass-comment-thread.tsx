@@ -292,7 +292,7 @@ function Like({ comment, label, locale, onLike }: { comment: GlassComment; label
       <svg aria-hidden viewBox="0 0 24 24" fill={liked ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinejoin="round" className="size-4!">
         <path d={HEART} />
       </svg>
-      <span className="sr-only">{label}</span>
+      <span className="sr-only fixed!">{label}</span>
       {likes > 0 && <GlassCounter value={likes} locales={locale} follow />}
     </>
   )
