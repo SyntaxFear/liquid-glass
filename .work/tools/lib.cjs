@@ -10,7 +10,7 @@ const GL = mac ? ['--use-angle=metal'] : ['--use-angle=swiftshader', '--enable-u
 exports.launch = (name = 'chromium') => name === 'chromium'
   ? pw.chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), headless: true, args: ['--headless=new', ...GL, '--ignore-gpu-blocklist', '--mute-audio', ...(process.env.BARS ? [] : ['--hide-scrollbars'])], ...(process.env.BARS ? { ignoreDefaultArgs: ['--hide-scrollbars'] } : {}) })
   : pw[name].launch()
-const T = { html: 'text/html; charset=utf-8', js: 'text/javascript', css: 'text/css', png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', svg: 'image/svg+xml', mp4: 'video/mp4', mp3: 'audio/mpeg', wav: 'audio/wav' }
+const T = { html: 'text/html; charset=utf-8', js: 'text/javascript', mjs: 'text/javascript', pdf: 'application/pdf', css: 'text/css', png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', svg: 'image/svg+xml', mp4: 'video/mp4', mp3: 'audio/mpeg', wav: 'audio/wav' }
 exports.serve = (dir) => new Promise((ok) => { const s = http.createServer((q, r) => { const f = path.join(dir, decodeURIComponent(q.url.split('?')[0])); fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); return r.end() } r.writeHead(200, { 'content-type': T[f.split('.').pop()] ?? 'application/octet-stream', 'content-length': d.length }); r.end(d) }) }).listen(0, '127.0.0.1', () => ok({ url: `http://127.0.0.1:${s.address().port}/`, close: () => s.close() })) })
 /** Builds the lab: every demo of the worktree, one at a time on the docs' stage (`?d=<demo id>&theme=dark`). About two seconds. */
 exports.build = (t) => {
