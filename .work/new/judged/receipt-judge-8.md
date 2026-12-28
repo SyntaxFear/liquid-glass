@@ -1,4 +1,6 @@
-# Receipt, judge-8: 98 at 635f90a9, no A
+# Receipt, judge-8: 99 at bf2994b9, no A
+(98 at 635f90a9, no A; what follows is that first time.) The price no longer breaks inside its figures. Lines are rounded before they are added: read, and its scenes pass.
+
 Lines in `glass-receipt.tsx`.
 
 | | |
