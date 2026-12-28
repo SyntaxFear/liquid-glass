@@ -142,3 +142,9 @@ export const InDialog = () => (
     </GlassDialogContent>
   </GlassDialog>
 )
+export const InForm = () => (
+  <form onSubmit={(event) => (event.preventDefault(), count('sent'))}>
+    <GlassPdfViewer src="a" load={made(() => paper(9))} aria-label="In a form" className="w-[600px]" />
+    <button type="submit">Send</button>
+  </form>
+)
