@@ -61,7 +61,7 @@ export const KINDS: { id: string; title: string; pages: string[] }[] = [
   {
     id: 'media',
     title: 'Media and conversation',
-    pages: ['video-player', 'audio-player', 'voice-input', 'message-scroller', 'message', 'marker', 'attachment', 'prompt-input', 'questionnaire', 'trace'],
+    pages: ['video-player', 'audio-player', 'voice-input', 'call-controls', 'message-scroller', 'message', 'marker', 'attachment', 'prompt-input', 'questionnaire', 'trace'],
   },
 ]
 

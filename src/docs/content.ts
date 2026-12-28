@@ -1023,6 +1023,13 @@ const ITEMS: RegistryItem[] = [
     dependencies: ['@ui-sdk/core'],
   },
   {
+    name: 'call-controls',
+    title: 'GlassCallControls',
+    description: 'Talk: the buttons of a video or voice call as round discs of glass, with microphone, camera, screen, hand, answer, decline and leave, a ring for the voice and the time of the call. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-call-controls.tsx')],
+    dependencies: ['@ui-sdk/core', '@ui-sdk/react'],
+  },
+  {
     name: 'message',
     title: 'GlassMessage',
     description: 'Say: one turn of a conversation, as a bubble or as an assistant\'s plain answer; runs by one author join by themselves, words fade in while it streams, three dots before that; status with retry, reactions, attachments and actions. Needs @ui-sdk/core and @ui-sdk/react.',
@@ -7463,6 +7470,94 @@ import { GlassScrollArea } from '@/components/liquid-glass/glass-scroll-area'
           'A screen reader is told that it is recording, and why it cannot. The bars are for the eye only; the time is there as text.',
           'Holding and sliding are never the only way: a tap, a key and the two buttons do all of it.',
           'With reduced motion it is open at once, and the level is shown by how many of the bars are lit. Without WebGL2 it is a frosted pill.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'call-controls',
+    group: 'components',
+    title: 'Call Controls',
+    name: 'GlassCallControls',
+    description: 'The buttons of a call: microphone, camera, screen, and the red one that ends it. Round discs of glass over the picture, with the time of the call above them.',
+    verb: 'Talk',
+    signature: 'Press the microphone: red glass floods the disc and a line goes through the icon. While you speak a green ring stands round it.',
+    hero: 'glass-call-controls-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'A video or voice call, over the picture of who is there.',
+          'A call that comes in: Answer and Decline.',
+          'A room to listen in, a live lesson, a recording with people in it.',
+        ],
+        avoid: [
+          'Recording a voice note: use Voice Input.',
+          'Playing a film or a song: use Video Player or Audio Player.',
+          'The tools of an editor: use Toolbar, which folds.',
+        ],
+      },
+      { type: 'install', item: 'call-controls' },
+      {
+        type: 'note',
+        text: 'Its buttons and tooltips are built on UI SDK, so it needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'call.tsx',
+        code: `import { GlassCallAction, GlassCallControl, GlassCallControls } from '@/components/liquid-glass/glass-call-controls'
+
+<GlassCallControls startedAt={call.startedAt} className="absolute inset-x-0 bottom-6">
+  <GlassCallControl kind="microphone" pressed={muted} onPressedChange={setMuted} />
+  <GlassCallControl kind="camera" pressed={hidden} onPressedChange={setHidden} />
+  <GlassCallControl kind="screen" pressed={shares} onPressedChange={setShares} />
+  <GlassCallAction kind="leave" onAction={hangUp} />
+</GlassCallControls>`,
+      },
+      {
+        type: 'p',
+        text: 'It draws the buttons and tells you of a press. The call, the microphone and the camera are yours: nothing here listens or looks. `level` takes how loud the voice is, from 0 to 1, as your call measures it.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-call-controls-incoming', title: 'A call that comes in' },
+      {
+        type: 'p',
+        text: 'Return a Promise from `onAction` and the button waits until it settles. `status` puts words where the time is, and `showLabels` writes the names under the discs.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'children', type: 'ReactNode', description: 'GlassCallControls and GlassCallActions, in order.' },
+          { name: 'startedAt', type: 'Date | number | null', description: 'When the call began: over the buttons stands how long it has been.' },
+          { name: 'status', type: 'ReactNode', description: 'Words in place of that time.' },
+          { name: 'size', type: "'md' | 'lg' | 'xl'", default: "'lg'", description: 'Discs of 40, 48 or 64 px.' },
+          { name: 'showLabels', type: 'boolean', default: 'false', description: 'The names stand under the discs, not in a tooltip.' },
+          { name: 'locale', type: 'string', description: "The language the time is written in. Default: the page's." },
+          { name: 'className', type: 'string', description: 'On the whole of it: its place, its width.' },
+          { name: 'GlassCallControl kind', type: "'microphone' | 'camera' | 'speaker' | 'screen' | 'hand' | 'captions'", description: 'What it turns on and off: it brings the icon, the name and the colour.' },
+          { name: 'GlassCallControl label', type: 'string', description: 'Its name. Default: that of the `kind`, in English.' },
+          { name: 'GlassCallControl icon / pressedIcon', type: 'ReactNode', description: 'Icons of your own.' },
+          { name: 'GlassCallControl pressed', type: 'boolean', default: 'false', description: 'Whether it is pressed (muted, stopped, shared), when that is yours to keep; else `defaultPressed`.' },
+          { name: 'GlassCallControl onPressedChange', type: '(pressed, details) => void', description: 'Runs with the new state.' },
+          { name: 'GlassCallControl level', type: 'number', description: 'How loud the voice is, 0 to 1: a ring round the disc.' },
+          { name: 'GlassCallControl shortcut', type: 'string', description: 'The keys that do the same (`mod+d`), written in the tooltip. Bind them yourself.' },
+          { name: 'GlassCallControl tone', type: "'red' | 'blue' | 'green' | 'orange' | 'neutral'", description: 'The colour while it is pressed.' },
+          { name: 'GlassCallAction kind', type: "'leave' | 'decline' | 'answer'", default: "'leave'", description: 'Red, red or green.' },
+          { name: 'GlassCallAction label', type: 'string', description: 'Its name. Default: `Leave`, `Decline` or `Answer`.' },
+          { name: 'GlassCallAction onAction', type: '() => unknown', description: 'Runs when it is pressed. Return a Promise and it waits until that settles.' },
+          { name: 'GlassCallAction onActionError', type: '(error) => void', description: 'Runs when that fails: it can be pressed again.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'The row is a toolbar: one tab stop, the arrow keys, Home and End.',
+          'Each button has a name that stays the same, and says whether it is pressed. The line through the icon says it too, besides the colour.',
+          '`status` is read out when it changes. The time is not.',
+          'With reduced motion the ring of the voice gets brighter and does not grow.',
         ],
       },
     ],
@@ -17818,6 +17913,7 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'new', page: 'app-switcher', text: 'App Switcher: a button of nine dots that opens into a grid of your apps.' },
       { kind: 'new', page: 'battery', text: 'Battery: how much charge is left, red when it is low and with a bolt while it charges, from 25 px in a row to a large one of glass.' },
       { kind: 'new', page: 'browser-tabs', text: 'Browser Tabs: the pages or files that are open, in one bar, to close, to drag to another place and to add to.' },
+      { kind: 'new', page: 'call-controls', text: 'Call Controls: microphone, camera, screen and the red button, as discs of glass over a call.' },
     ],
   },
   {
