@@ -1127,6 +1127,7 @@ const ITEMS: RegistryItem[] = [
     entries: [liquid('glass-qr-code.tsx')],
     dependencies: ['@ui-sdk/core'],
   },
+  { name: 'map', title: 'GlassMap', description: 'Roam: a map to drag, throw and pinch, with places, lines and areas on it, glass buttons and a glass card for the place that is pressed. Tiles from any server you name, no map library. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('glass-map.tsx')], dependencies: ['@ui-sdk/core', '@ui-sdk/react'] },
   {
     name: 'marquee',
     title: 'GlassMarquee',
@@ -8781,6 +8782,124 @@ const code = useRef<HTMLDivElement>(null)
           'To a screen reader it is an image with the name you give it (`label`). It does not read the link out: write that beside it, as a link.',
           'It keeps its own colours in a dark theme, with forced colours and on paper: changed, a camera could not read it.',
           'With reduced motion it fades in, and nothing in it moves. Without WebGL2 only the button changes: it is a plain frosted one.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'map',
+    group: 'components',
+    title: 'Map',
+    name: 'GlassMap',
+    description: 'A map to drag, throw and pinch, with places on it and glass on top: its buttons, and a card that says what is there. The ground comes from your own tile server, or is drawn from your own lines and areas.',
+    verb: 'Roam',
+    signature: 'The ground goes by under the glass, and is thrown on by hand like a thing with weight.',
+    hero: 'glass-map-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'Where things are, when that matters: shops, stops, places to stay.',
+          'A list and a map side by side, with one choice between them.',
+          'A way or an area, drawn from its points.',
+        ],
+        avoid: [
+          'One address: write it down, with a link to the reader\'s own maps app.',
+          'Numbers by region, to be compared: use Chart with bars.',
+          'One picture to look at closely: use Lightbox.',
+        ],
+      },
+      { type: 'install', item: 'map' },
+      {
+        type: 'note',
+        text: 'The buttons are a Button Group, which is UI SDK\'s Toolbar, so Map needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them. It needs no map library, no key and no account.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassMap } from '@/components/liquid-glass/glass-map'
+
+const places = [
+  { id: 'old-town', label: 'Old Town', lat: 41.6934, lng: 44.8015, detail: 'Open until 20:00' },
+  { id: 'station', label: 'Main Station', lat: 41.7215, lng: 44.7985, detail: 'Open day and night' },
+]
+
+<GlassMap
+  aria-label="Our shops"
+  tiles="https://tiles.example.com/{z}/{x}/{y}{r}.png"
+  attribution={<a href="https://example.com/copyright">© Example Maps</a>}
+  places={places}
+  className="h-96"
+/>`,
+      },
+      {
+        type: 'p',
+        text: 'The ground is laid out of square pictures, the tiles, as nearly every map server has them. `tiles` is their address, with `{z}`, `{x}` and `{y}` where the numbers go, or a function that gives the address of each. There is no server by default: until you name one, nothing is asked for. Read the terms of the one you choose. Most want a key and all want to be named, which is what `attribution` is for. For the glass to show the map that server must send CORS headers, as most do: without them the map is there, and the glass over it is plain.',
+      },
+      {
+        type: 'p',
+        text: 'With no `value` and no `defaultValue` it shows all its places. It has the width of its place, and a height of 20rem until you give it one.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-map-list', title: 'Beside a list' },
+      {
+        type: 'p',
+        text: 'One state for both: the list sets it with `onValueChange`, the map with `onSelectedChange`. A place that is chosen elsewhere is brought to where it is seen, and no further than it has to be.',
+      },
+      { type: 'demo', id: 'glass-map-route', title: 'A way, on a plain ground' },
+      {
+        type: 'p',
+        text: '`shapes` are lines and areas, each by its points as `[lat, lng]`. They lie over the tiles, or on a plain ground where there are none.',
+      },
+      h('Where it looks'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `const map = useRef<GlassMapHandle>(null)
+const [view, setView] = useState({ lat: 41.7, lng: 44.8, zoom: 13 })
+
+<GlassMap ref={map} value={view} onValueChange={setView} />
+
+map.current?.goTo({ lat: 48.2, lng: 16.37, zoom: 11 })
+map.current?.fit(['old-town', 'station'])`,
+      },
+      {
+        type: 'p',
+        text: 'A view is its middle and its zoom. At zoom 0 the world is 256 px wide, and every step makes it twice as wide: 5 is a country, 11 a city, 16 a street. `goTo` and a new `value` fly there: out until both ends are in sight, along, and in again. `onValueChange` runs on every step of the way, `onValueCommit` once it has come to rest.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'tiles', type: 'string | (tile) => string', description: 'The address of the pictures, with `{z}`, `{x}`, `{y}`, and `{r}` for `@2x` on a sharp screen; or a function of `{ z, x, y, dark }`. None by default: the ground is plain.' },
+          { name: 'darkTiles', type: 'string | (tile) => string', default: 'tiles', description: 'The same for a dark page.' },
+          { name: 'tileSize, maxTileZoom', type: 'number', default: '256, 19', description: 'How wide a picture is, in px, and the last zoom there are pictures for. Nearer than that they are enlarged.' },
+          { name: 'attribution', type: 'ReactNode', description: 'Whose the ground is, in the corner.' },
+          { name: 'places', type: 'GlassMapPlace[]', description: 'Each with `lat`, `lng` and a `label`, and with `id`, `detail` (on its card), `color` and `icon` (on its disc) if you like.' },
+          { name: 'shapes', type: 'GlassMapShape[]', description: 'Each with `points`, a `kind` (`line` or `area`), a `color`, a `width` in px, and a `label` for a screen reader.' },
+          { name: 'selected', type: 'string | null', description: 'The `id` of the place whose card is open. `defaultSelected` for the first one, `onSelectedChange` to know. Without an `id` it is the number of the place in the list, from `0`, as text.' },
+          { name: 'value', type: 'GlassMapView', description: 'Where it looks: `{ lat, lng, zoom }`. `defaultValue` to begin with; `onValueChange` as it moves, `onValueCommit` once it rests.' },
+          { name: 'minZoom, maxZoom', type: 'number', default: '0, 19', description: 'How far out and how near it goes. The world is never narrower than the map.' },
+          { name: 'cluster', type: 'boolean', default: 'true', description: 'Places too near each other are one disc with their number.' },
+          { name: 'controls', type: 'boolean', default: 'true', description: 'The buttons that zoom.' },
+          { name: 'actions', type: 'ReactNode', description: 'More GlassButtonGroupItems under them: where I am, all places.' },
+          { name: 'fixed', type: 'boolean', default: 'false', description: 'No hand moves it. Its places can still be pressed.' },
+          { name: 'labels', type: 'GlassMapLabels', description: 'Its words: `zoomIn`, `zoomOut`, `close`, `cluster`, `position`, `error`, `retry`.' },
+          { name: 'locale', type: 'string', default: '<html lang>', description: 'The language of numbers.' },
+          { name: 'ref', type: 'Ref<GlassMapHandle>', description: '`goTo(view)` and `fit(ids?)`.' },
+          { name: 'className', type: 'string', description: 'On the whole: its width, its height (`h-80` by default) and its corners.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'Give it an `aria-label` that says what is on it. With a list of the same places beside it nobody has to use the map.',
+          'It is one stop for Tab: the arrow keys move it (with Shift further), `+` and `-` zoom, `0` shows all of it. Where it is then is read out.',
+          'The places are the next stop, with the arrow keys between them. One at the edge is brought in. Enter opens its card, Escape closes it, and the focus goes back to the place.',
+          'The page keeps its wheel, and a finger that goes up or down, until the map has been pressed. With Ctrl or Cmd the wheel zooms at once, and two fingers always do. In a dialog, or where nothing scrolls, it has them from the start.',
+          'With reduced motion it is at its new place at once, and is not thrown. Without WebGL2 buttons and card are plain frosted panes.',
         ],
       },
     ],
@@ -22259,6 +22378,14 @@ export type Release = {
 }
 
 const EVERY_RELEASE: Release[] = [
+  {
+    version: '4.34.0',
+    date: '2026-12-28',
+    title: 'A map, and a viewer for PDFs.',
+    changes: [
+      { kind: 'new', page: 'map', text: 'Map: places, ways and areas on a map to drag, throw and pinch, with a card of glass for the place that is pressed.' },
+    ],
+  },
   {
     version: '4.33.0',
     date: '2026-12-28',
