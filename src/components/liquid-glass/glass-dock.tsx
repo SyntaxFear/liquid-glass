@@ -13,9 +13,12 @@
 //
 // Each item is its icon, and its `label` comes in a tooltip and is read out. `running` puts a dot under
 // it, `badge` a count or a short word on its corner. `color` makes the tile that colour under a white
-// icon, and `children` is a face of your own (an app's picture), as large as the tile. A finger
-// and reduced motion change no sizes, and where the row has no room it scrolls sideways instead. UI SDK's Toolbar owns the behaviour (one tab stop for the row, the arrow keys, Home
-// and End) and its Tooltip the names; the kit's engine owns the glass and the motion.
+// icon, and `children` is a face of your own (an app's picture), as large as the tile. A finger and
+// reduced motion change no sizes. Where there is little room beside the row the icons grow less, and
+// where the row itself has none it scrolls sideways.
+//
+// UI SDK's Toolbar owns the behaviour (one tab stop for the row, the arrow keys, Home and End) and its
+// Tooltip the names; the kit's engine owns the glass and the motion.
 // Needs @ui-sdk/core and @ui-sdk/react. Without WebGL2 it is a plain frosted row, whose icons keep their size.
 // COPY VERBATIM. MIT, see LICENSE.
 
@@ -80,9 +83,9 @@ export type GlassDockItemProps = {
 /** One look, three sizes. The dock's corner is the tile's and the room between them: the two run round one centre. */
 const SIZES = {
   // kit-ok: corners that grow with the tile, a quarter of it and more: an app's icon, which no control of the kit is.
-  sm: { soft: 'md', tile: 'rounded-[10px]! [&_svg]:size-4!', row: 'gap-1.5 p-1.5', body: 'rounded-[16px]', before: 'before:-inset-x-[3px]!' },
-  md: { soft: 'lg', tile: 'rounded-[12px]! [&_svg]:size-5!', row: 'gap-2 p-2', body: 'rounded-[20px]', before: 'before:-inset-x-1' },
-  lg: { soft: 'xl', tile: 'rounded-[14px]! [&_svg]:size-6!', row: 'gap-2 p-2', body: 'rounded-[22px]', before: 'before:-inset-x-1' },
+  sm: { soft: 'md', tile: 'rounded-[10px]! [&_svg]:size-4!', row: 'gap-1.5 p-1.5', body: 'rounded-[16px]', badge: '-end-1.5 -top-1.5 h-4 min-w-4 px-1 text-[10px] leading-4', before: 'before:-inset-x-[3px]!' },
+  md: { soft: 'lg', tile: 'rounded-[12px]! [&_svg]:size-5!', row: 'gap-2 p-2', body: 'rounded-[20px]', badge: '-end-2 -top-2 h-5 min-w-5 px-1.5 text-xs leading-5', before: 'before:-inset-x-1' },
+  lg: { soft: 'xl', tile: 'rounded-[14px]! [&_svg]:size-6!', row: 'gap-2 p-2', body: 'rounded-[22px]', badge: '-end-1.5 -top-1.5 h-5 min-w-5 px-1.5 text-xs leading-5', before: 'before:-inset-x-1' },
 } as const
 
 /** The icon under the pointer is half as large again, and two and a half places to each side grow with it, less and less. */
@@ -98,6 +101,22 @@ const HOP: Keyframe[] = [
 const BREATHE: Keyframe[] = [{ opacity: 1 }, { opacity: 0.5 }, { opacity: 1 }]
 
 const DockContext = createContext<{ size: GlassDockSize; tips?: ReturnType<typeof createTooltipController> }>({ size: 'lg' })
+
+/** How far a row may reach out of its place to each side before a box around it cuts it, or the window does. */
+function roomBeside(el: HTMLElement) {
+  const box = el.getBoundingClientRect()
+  let [left, right] = [0, document.documentElement.clientWidth]
+  for (let at = el; getComputedStyle(at).position !== 'fixed' && at.parentElement && at.parentElement !== document.body; ) {
+    at = at.parentElement
+    const { overflowX, contain } = getComputedStyle(at)
+    if (overflowX === 'visible' && !/paint|strict|content/.test(contain)) continue
+    const start = at.getBoundingClientRect().left + at.clientLeft
+    left = Math.max(left, start)
+    right = Math.min(right, start + at.clientWidth)
+  }
+  // (Less 2 px: the spring goes a little past its goal.)
+  return [box.left - left - 2, right - box.right - 2].map((free) => Math.max(0, free))
+}
 
 /**
  * The growing. The row is a stretch of rubber held at the pointer: every place on it moves away from
@@ -119,6 +138,8 @@ function useMagnify(root: RefObject<HTMLDivElement | null>, host: RefObject<HTML
     let release: (() => void) | undefined
     let parts: { el: HTMLElement; tile: HTMLElement | null; middle: number }[] = []
     let reach = 0
+    let free = [0, 0]
+    let by: number = MAGNIFY.by
 
     const measure = () => {
       parts = Array.from(line.children, (child) => {
@@ -127,17 +148,22 @@ function useMagnify(root: RefObject<HTMLDivElement | null>, host: RefObject<HTML
       })
       const tile = parts.find((part) => part.tile)?.el.offsetWidth ?? 0
       reach = MAGNIFY.reach * (tile + parseFloat(getComputedStyle(line).columnGap || '0'))
+      free = roomBeside(frame)
     }
-    /** How far a place `u` px from the pointer is pushed away from it. */
-    const pushed = (u: number) => {
+    /** All that has grown between the pointer and a place `u` px from it, for tiles that grow to twice their size. */
+    const between = (u: number) => {
       const c = clamp(u, -reach, reach)
-      return reach ? ((much.x * MAGNIFY.by) / 2) * (c + (reach / Math.PI) * Math.sin((Math.PI * c) / reach)) : 0
+      return reach ? (c + (reach / Math.PI) * Math.sin((Math.PI * c) / reach)) / 2 : 0
     }
+    /** How far that place is pushed away. */
+    const pushed = (u: number) => much.x * by * between(u)
     const write = () => {
       const none = much.x === 0
+      // (No more than the free room takes at that end.)
+      by = Math.min(MAGNIFY.by, free[0] / Math.max(1, between(at.x)), free[1] / Math.max(1, between(line.offsetWidth - at.x)))
       for (const { el, tile, middle } of parts) {
         const u = middle - at.x
-        const grown = Math.abs(u) < reach ? (much.x * MAGNIFY.by * (1 + Math.cos((Math.PI * u) / reach))) / 2 : 0
+        const grown = Math.abs(u) < reach ? (much.x * by * (1 + Math.cos((Math.PI * u) / reach))) / 2 : 0
         el.style.transform = none ? '' : `translateX(${pushed(u).toFixed(2)}px)`
         if (tile) tile.style.transform = none ? '' : `scale(${(1 + grown).toFixed(4)})`
       }
@@ -323,7 +349,7 @@ export function GlassDockItem({ label, icon, color, children, badge, badgeLabel,
       </span>
       {marked && (
         // (`contain`: what the counter says unseen stays in here, or far along a row that scrolls it would make the page wider.)
-        <span aria-hidden className={`absolute -end-1.5 -top-1.5 grid h-5 contain-layout max-w-[calc(100%+0.5rem)] min-w-5 place-items-center rounded-full px-1.5 text-xs leading-5 font-semibold tabular-nums ${PICKED_RED}`}>
+        <span aria-hidden className={`absolute grid contain-layout max-w-[calc(100%+0.5rem)] place-items-center rounded-full ${s.badge} font-semibold tabular-nums ${PICKED_RED}`}>
           {word ? <span className="max-w-full truncate">{word}</span> : <GlassCounter value={Math.min(count, 99)} text={count > 99 ? '99+' : undefined} />}
         </span>
       )}
