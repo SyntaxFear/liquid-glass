@@ -208,6 +208,7 @@ One need, one component. They never overlap.
 | Talk | The buttons of a voice or video call | `GlassCallControls` | `call-controls` |
 | Celebrate | something rare that went well | `GlassConfetti` | `confetti` |
 | Tune | several levels read together, as bass to treble | `GlassEqualizer` | `equalizer` |
+| Fall | What time it is, in large digits that fall over | `GlassFlipClock` | `flip-clock` |
 
 ### When two come close
 

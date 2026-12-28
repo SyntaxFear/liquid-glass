@@ -158,6 +158,7 @@ const TASKS: Record<string, string> = {
   stopwatch: 'Add a stopwatch to my running page that keeps the laps and saves them when I stop.',
   'world-clock': 'Show on our contact page what time it is in our three offices and whether that is today or tomorrow there.',
   'analog-clock': 'Put a clock with a second hand on our welcome screen, and under it two small ones for Tokyo and New York.',
+  'flip-clock': 'Make a full-width clock with seconds for the screen in our lobby, over a photo.',
   // Content and layout
   card: 'Put a weather card over the photo on my home screen, with the city, the temperature and a line for today.',
   'flip-card': 'Show the word of the day on a card that turns over to its meaning.',

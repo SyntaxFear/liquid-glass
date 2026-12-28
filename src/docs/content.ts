@@ -920,6 +920,13 @@ const ITEMS: RegistryItem[] = [
     dependencies: ['@ui-sdk/core'],
   },
   {
+    name: 'flip-clock',
+    title: 'GlassFlipClock',
+    description: 'Fall: what time it is in large digits on plates whose upper half falls over and brings the new number down, here or in any time zone, now or at a moment of yours. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-flip-clock.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
+  {
     name: 'collapsible',
     title: 'GlassCollapsible',
     description: 'Fold: one part of a page that is shown or put away, a plain row whose chevron turns and content that opens to its own height and is still found by the browser; and GlassReadMore, a text cut after a few lines with a button for the rest. Needs @ui-sdk/core and @ui-sdk/react.',
@@ -6692,6 +6699,86 @@ import { GlassStat, GlassStatGroup } from '@/components/liquid-glass/glass-stat'
           'The time is there in words, in the page\'s language. The hands and the marks are passed over.',
           'It does not speak up when time goes by.',
           'With reduced motion the hands are simply where they belong. Without WebGL2 the face is a frosted one.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'flip-clock',
+    group: 'components',
+    title: 'Flip Clock',
+    name: 'GlassFlipClock',
+    description: 'What time it is, in large digits that fall over: here or anywhere, now or at a moment of yours.',
+    verb: 'Fall',
+    signature: 'The upper half falls over the middle and brings the new number down.',
+    hero: 'glass-flip-clock-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'A screen on a wall, a stand or a desk that is read from afar.',
+          'A lock or a welcome screen, over a picture.',
+          'The time to the second (`seconds`).',
+        ],
+        avoid: [
+          'The time until something: use Number Ticker with `until`.',
+          'A face with hands: use Analog Clock.',
+          'Several places in a list: use World Clock.',
+          'Measuring a time: use Stopwatch.',
+        ],
+      },
+      { type: 'install', item: 'flip-clock' },
+      {
+        type: 'note',
+        text: 'The page\'s language comes from UI SDK\'s dates, so Flip Clock needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassFlipClock } from '@/components/liquid-glass/glass-flip-clock'
+
+<GlassFlipClock seconds aria-label="Local time" />
+
+// Somewhere else, in twenty-four hours, with its name under it:
+<GlassFlipClock label="Tokyo" timeZone="Asia/Tokyo" hour12={false} />
+
+// As wide as its place, and as large as that makes it:
+<GlassFlipClock className="w-full" />`,
+      },
+      {
+        type: 'p',
+        text: 'The server does not know what time it is where the visitor sits, so a page made there has the plates without their numbers until it is awake. With `at` and `timeZone` they are there from the start.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-flip-clock-wall', title: 'Over a picture' },
+      {
+        type: 'p',
+        text: 'The plates are clear by half. Over a picture put the clock on a GlassCard, and it takes the light or dark tone of that.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'at', type: 'Date | number | string', description: 'The moment it shows. By default now, and it goes on. Give a string its zone: `2026-10-16T09:00Z`.' },
+          { name: 'timeZone', type: 'string', description: 'Where the clock stands: an IANA name, `Asia/Tokyo`. By default the visitor\'s own time zone.' },
+          { name: 'seconds', type: 'boolean', default: 'false', description: 'Whether it has a plate for the seconds.' },
+          { name: 'hour12', type: 'boolean', description: 'Twelve hours twice, or twenty-four. By default as the language has it.' },
+          { name: 'size', type: '\'sm\' | \'md\' | \'lg\'', default: '\'md\'', description: 'Plates of 56, 80 or 120 px. A width in `className` wins.' },
+          { name: 'label', type: 'ReactNode', description: 'Its name, under it: a city, a person.' },
+          { name: 'emptyLabel', type: 'string', default: '\'No time\'', description: 'What a screen reader hears where `at` is no moment or the browser does not know the zone. The plates then have a dash.' },
+          { name: 'locale', type: 'string', description: 'The language of the digits and of the half of the day. By default the page\'s.' },
+          { name: 'className', type: 'string', description: 'On the whole: its width, with which all of it grows, and its place.' },
+          { name: '…', type: 'div props', description: 'Every other native prop goes to the root: `aria-label`, `id`, `data-*`…' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'The time is there in words, in the page\'s language. The plates are passed over.',
+          'It does not speak up when time goes by.',
+          'With reduced motion nothing falls: the new number is simply there.',
         ],
       },
     ],
@@ -18078,6 +18165,7 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'new', page: 'call-controls', text: 'Call Controls: microphone, camera, screen and the red button, as discs of glass over a call.' },
       { kind: 'new', page: 'confetti', text: 'Confetti: a handful of bright paper out of whatever went well, by a prop or from your own code.' },
       { kind: 'new', page: 'equalizer', text: 'Equalizer: a slider for each band and one curve through them all, with bands, a range and a format of your own.' },
+      { kind: 'new', page: 'flip-clock', text: 'Flip Clock: what time it is in large digits that fall over, here or anywhere, now or at a moment of yours.' },
     ],
   },
   {
