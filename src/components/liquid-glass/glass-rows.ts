@@ -247,7 +247,7 @@ export function createRows(first: number) {
         if ((key !== 'Home' && key !== 'End') || defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return
         const el = target as HTMLElement
         // (A field has its own use for them, and so has a list or a layer of yours in a row.)
-        if (el.isContentEditable || el.closest('input,textarea,select,[role=menu],[role=listbox],[role=tablist],[role=radiogroup],[role=slider]') || el.closest('[popover],dialog') !== to.closest('[popover],dialog')) return
+        if (el.isContentEditable || el.closest('input,textarea,select,[role=menu],[role=listbox],[role=tablist],[role=radiogroup],[role=slider],[role=tree]') || el.closest('[popover],dialog') !== to.closest('[popover],dialog')) return
         event.preventDefault()
         go(key === 'End' ? plan.keys.length - 1 : 0, 'nearest')
       }
