@@ -1,24 +1,21 @@
-# Icon Picker: judge-2, 92 (at b56ad983). Goes back.
+# Icon Picker, second time: judge-2, 98 (at b76fdf95). Passed.
+First judging: 92 at b56ad983 (this file's history). The A and the four B were tried again and are gone.
 
 | | |
 | --- | --- |
-| the kit's own parts | 16 of 20 (A1, B1) |
+| the kit's own parts | 19 of 20 (B1) |
 | surface and light | 20 of 20 |
-| sizes, spacing, corners, type | 12 of 15 (B1, B2) |
+| sizes, spacing, corners, type | 15 of 15 |
 | greys, colours, contrast | 15 of 15 |
 | hover, press, focus | 10 of 10 |
-| opening, closing, moving | 15 of 15 |
-| demos and page | 4 of 5 (A1 is in the page's words, B4) |
+| opening, closing, moving | 14 of 15 |
+| demos and page | 5 of 5 |
 
-## A
-1. **With `asChild` the button knows nothing of its field.** `glass-icon-picker.tsx`, the `asChild` return: `<PopoverTrigger disabled={off} render={…} />` gets none of `said`. In a GlassField with `required`: a press on the label "Folder icon" does nothing (without `asChild` it opens the picker), the button is read as "Choose" with no word of the label, and after a send without an icon it has no `aria-invalid` and no message tied to it, though the message is there. `id` and `aria-label` given to the picker are dropped as well, and the page promises both ("On the button … a GlassField's label names it too"). Hand the trigger the field's props, the id and the name; your own button's words can stay in the name after the label's. Test: label, `aria-invalid`, `aria-describedby`, `id` and `aria-label`, each with `asChild`.
+No A.
 
-## B
-1. More than nine kinds: the row scrolls sideways with neither fade nor bar. At first exactly nine stand there and nothing says that there are more; further on an icon is cut in two at the pane's edge (seen at 14 kinds, dark, right to left). `useSideFade` is the kit's way for whatever scrolls sideways.
-2. Only an `svg` is brought to the size of its place. An `<img>` of 64 px fills its cell from edge to edge and is as wide as the round button. `[&_img]:size-5` beside `[&_svg]:size-5`, on the button too, and the word in the type.
-3. A digit after a letter is no word of its own: `Trash2` is not found by "trash 2", nor `Grid3x3Icon` by "3x3". Most sets have such names (`Home01Icon`). Let `spelled` part them as it parts capitals, and keep the joined word that is there.
-4. "or turn the pages" in the description: there are no pages; "or go through its kinds".
+## B (no new judging needed)
+1. With `asChild` in a field, `aria-labelledby` names the button's own id twice (`…-label …-control …-control`). It is read once in Chromium; one is enough.
 
 ## Ran
-`check`, `consistent` (the board and Emoji Picker too), `scenes`, `edges`, `eye` pass. Mine: 8000 icons of one group open in 0.25 s and answer a letter in 0.08 s; thirteen names of several sets; `suggested` with the chosen one in it; the bin by keyboard; a GlassField with and without `asChild`; dark, right to left, 14 kinds.
+`check`, `consistent`, `scenes`, `edges` pass. Mine: with `asChild` in a GlassField the label opens the pane, and after a send without an icon the button has the focus, `aria-invalid` and its message; `id`, `aria-label` and the button's own name each by themselves; fourteen kinds fade at the end of their row.
 Not seen: Safari, Firefox, a real phone, a screen reader.
