@@ -16,7 +16,7 @@ Who works with whom. Tree View is a list of things inside things; here each stan
 | a plate | `PLATE`, brighter under the pointer as Kanban's cards |
 | a face | `GlassAvatar`; for a team or a free post `rounded` with your icon |
 | the disc that folds | `DISC` with the kit's chevron; it says how many are folded in |
-| the glass over the chosen one | Chart's `ReadingGlass`, without a pane; `useRide` of Flow Diagram keeps it on a plate that moves |
+| the glass over the chosen one | Chart's `ReadingGlass`, without a pane; `useRide` keeps it on a plate that moves |
 | going to other places | Chart's `useMoves`: plates, lines and glass on one spring |
 | the empty state | `GlassEmptyState` |
 
@@ -118,7 +118,7 @@ organization chart|organigram|company chart|team tree|hierarchy
 ## index
 export { GlassOrgChart, type GlassOrgChartProps, type GlassOrgItem } from './glass-org-chart'
 ## shared
-none
+- `glass-chart.tsx`: a new `useRide`, which keeps a lens on a thing that is itself on its way. Nothing else changes.
 ## edges
 - The value: refused, 80 ms late, nobody, who is not there, folded in while chosen, `expanded` refused and late: tested.
 - Data: nobody, one, a chain of eight, nine under one, three at the top, an empty team, uneven branches, names of the language's own (`__proto__`), a thousand, others that come and go while one is chosen, long German and Arabic names, an emoji: tested, each for nobody on anybody and every line from plate to plate.

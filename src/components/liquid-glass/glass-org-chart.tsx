@@ -27,10 +27,9 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperti
 
 import { getGlassEngine } from './engine'
 import { GlassAvatar } from './glass-avatar'
-import { DRAW, INK as LINE_INK, inkOf, pictureAgain, ReadingGlass, RIM, useLinger, useMoves, usePlace, useSame, useSeen, type Spot, type Tracks } from './glass-chart'
+import { DRAW, INK as LINE_INK, inkOf, pictureAgain, ReadingGlass, RIM, useLinger, useMoves, usePlace, useRide, useSame, useSeen, type Spot, type Tracks } from './glass-chart'
 import { usePageLocale } from './glass-dates'
 import { GlassEmptyState } from './glass-empty-state'
-import { useRide } from './glass-flow-diagram'
 import { DISC, fills, Glyph, INK, PLATE, QUIET, SHAPED, still, useValue } from './glass-parts'
 
 export type GlassOrgItem = {
@@ -379,7 +378,9 @@ export function GlassOrgChart({
     )
   }
 
-  const size = box && { width: box[2] + 2 * OVER, height: box[3] + 2 * OVER }
+  // (The disc under somebody hangs over the rim, and is not crossed by it: there the glass ends with the plate.)
+  const foot = lensOn !== undefined && people.get(lensOn)?.item.children?.length ? 0 : OVER
+  const size = box && { width: box[2] + 2 * OVER, height: box[3] + OVER + foot }
   return (
     <div ref={root} className={`not-prose min-w-0 ${fills(className)} ${place ? '' : 'overflow-x-auto'} ${className}`} {...rest}>
       {!given.length && <div className="grid min-h-40 place-items-center">{typeof empty === 'string' ? <GlassEmptyState size="sm" title={empty} /> : empty}</div>}
@@ -401,7 +402,7 @@ export function GlassOrgChart({
             {given.map((item, i) => node(item, 0, i === given.length - 1))}
           </Tree>
           {box && size && place && (
-            <ReadingGlass open={chosen !== null && inSight(chosen)} at={ride.at} across={ride.across} where={(x, y): Spot => ({ x: x + ride.shift().x, y: y + ride.shift().y, ...size })} width={size.width} height={size.height} corners="rounded-[20px]" room={{ width: place.width, height: chart.current?.clientHeight ?? 0 }} rtl={rtl} optics={RIM} keyed={keyed} follow={follow} />
+            <ReadingGlass open={chosen !== null && inSight(chosen)} at={ride.at} across={ride.across} where={(x, y): Spot => ({ x: x + ride.shift().x, y: y + ride.shift().y + (foot - OVER) / 2, ...size })} width={size.width} height={size.height} corners="rounded-[20px]" room={{ width: place.width, height: chart.current?.clientHeight ?? 0 }} rtl={rtl} optics={RIM} keyed={keyed} follow={follow} />
           )}
         </div>
       )}
