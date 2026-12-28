@@ -24,7 +24,7 @@
 // UI SDK owns the behaviour (the scrolling, the menus, the popover, the toaster's queue). Needs
 // @ui-sdk/core and @ui-sdk/react. COPY VERBATIM. MIT, see LICENSE.
 
-import { createPopoverController } from '@ui-sdk/react/popover'
+import { PopoverTrigger, createPopoverController } from '@ui-sdk/react/popover'
 import { toast as pageToaster } from '@ui-sdk/react/toast'
 import { Component, createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentProps, type FocusEvent, type MouseEvent, type PointerEvent, type ReactNode, type RefObject } from 'react'
 
@@ -36,8 +36,9 @@ import { GlassEmptyState } from './glass-empty-state'
 import { GlassItem, GlassItemGroup, type GlassItemSwipeAction } from './glass-item'
 import { followGlass } from './glass-layer'
 import { GlassPanel } from './glass-panel'
-import { FILLED, FOCUS, Glyph, INK, PICKED, PICKED_RED, QUIET, SLIDE, TONE, TURNS, still, upTo, useAnswers, useValue, type GlassTone } from './glass-parts'
+import { FILLED, FOCUS, Glyph, INK, PICKED, PICKED_RED, QUIET, SLIDE, TONE, TURNS, softButton, still, upTo, useAnswers, useValue, type GlassTone } from './glass-parts'
 import { GlassPopover, GlassPopoverContent, GlassPopoverTrigger, type GlassPopoverContentProps, type GlassPopoverProps } from './glass-popover'
+import { GlassPopupAnchor, GlassPopupContext } from './glass-popup'
 import { GlassScrollArea } from './glass-scroll-area'
 import { GlassSoftButton } from './glass-soft-button'
 import { SURFACE_CARD } from './glass-surface'
@@ -117,6 +118,8 @@ export type GlassNotificationCenterProps = {
 export type GlassNotificationBellProps = {
   /** The button's size: 32, 40 or 48 px. Default `md`. */
   size?: 'sm' | 'md' | 'lg'
+  /** `plain`: no glass of its own, for a bar or a panel that is glass already (GlassNavbar). Default `glass`. */
+  variant?: 'glass' | 'plain'
   /** An icon of yours in place of the bell. */
   icon?: ReactNode
   /** What a screen reader says for the button, before how many are unread. Default `Notifications`. */
@@ -602,9 +605,27 @@ const BELL = 'M6 10a6 6 0 0 1 12 0c0 4.5 2 5.5 2 7H4c0-1.5 2-2.5 2-7M10 20.2a2.2
 
 /** The count is centred on the button's round edge, and a long one grows outwards. (Placed from the icon: what holds that may be moved, by the glass as it opens.) */
 const BELL_SIZES = {
-  sm: { button: 'size-8', icon: '[&_svg]:size-4', badge: 'start-[calc(50%+3px)] -top-[11px] h-4 min-w-4 px-1 text-[10px] leading-4' },
-  md: { button: 'size-10', icon: '[&_svg]:size-5', badge: 'start-[calc(50%+4px)] -top-3.5 h-5 min-w-5 px-1.5 text-xs leading-5' },
-  lg: { button: 'size-12', icon: '[&_svg]:size-6', badge: 'start-[calc(50%+7px)] -top-[15px] h-5 min-w-5 px-1.5 text-xs leading-5' },
+  sm: { button: 'size-8', soft: 'md', icon: '[&_svg]:size-4', badge: 'start-[calc(50%+3px)] -top-[11px] h-4 min-w-4 px-1 text-[10px] leading-4' },
+  md: { button: 'size-10', soft: 'lg', icon: '[&_svg]:size-5', badge: 'start-[calc(50%+4px)] -top-3.5 h-5 min-w-5 px-1.5 text-xs leading-5' },
+  lg: { button: 'size-12', soft: 'xl', icon: '[&_svg]:size-6!', badge: 'start-[calc(50%+7px)] -top-[15px] h-5 min-w-5 px-1.5 text-xs leading-5' },
+} as const
+
+/** Glass that becomes the pane, or in glass GlassSoftButton's look, out of which the pane swells. */
+function BellButton({ plain, size, className, children, ...rest }: { plain: boolean; size: 'sm' | 'md' | 'lg'; children: ReactNode } & Omit<ComponentProps<typeof GlassPopoverTrigger>, 'children'>) {
+  const popup = useContext(GlassPopupContext)
+  const s = BELL_SIZES[size]
+  if (!plain)
+    return (
+      <GlassPopoverTrigger className={`${s.button} px-0! ${className}`} {...rest}>
+        {children}
+      </GlassPopoverTrigger>
+    )
+  return (
+    <PopoverTrigger data-glass-host="" data-glass-pick="" className={`${softButton(s.soft, 'quiet', true)} ${className}`} {...rest}>
+      {popup && <GlassPopupAnchor popup={popup} bare />}
+      {children}
+    </PopoverTrigger>
+  )
 }
 
 /** A button with a bell and the count of what is unread, that opens into the notifications. */
@@ -613,6 +634,7 @@ export function GlassNotificationBell({
   defaultItems = [],
   onItemsChange,
   size = 'md',
+  variant = 'glass',
   icon,
   label = 'Notifications',
   readOnClose = true,
@@ -650,7 +672,7 @@ export function GlassNotificationBell({
         if (!details.canceled) setOpen(next)
       }}
     >
-      <GlassPopoverTrigger aria-label={said} className={`${s.button} px-0! ${s.icon} ${className}`}>
+      <BellButton plain={variant === 'plain'} size={size} aria-label={said} className={`${s.icon} ${className}`}>
         <span className="relative grid place-items-center">
           {icon ?? (
             <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round">
@@ -664,7 +686,7 @@ export function GlassNotificationBell({
             </span>
           )}
         </span>
-      </GlassPopoverTrigger>
+      </BellButton>
       <GlassPopoverContent over="edge" align={align} initialFocus="content" aria-label={typeof title === 'string' ? title : label} className="w-88 rounded-[22px] p-0">
         <Chosen value={() => controller.close()}>
           <GlassNotificationCenter variant="bare" items={items} onItemsChange={change} title={title} maxVisible={maxVisible} empty={empty} labels={labels} locale={locale} className="max-h-[min(28rem,100dvh-6rem)]" />
