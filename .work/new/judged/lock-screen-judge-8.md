@@ -1,3 +1,8 @@
+# Lock Screen, judge-8, second time: 99 at dfbfae8b, no A
+(94 with one A at d7088e90; that first time follows.) A1 is repaired: the ground of the pane is the same colour to the last digit on a light and a dark page, as it comes and when it is locked again, and with reduced motion; its quiet words are read. B1 is repaired: a right code that the parent refuses leaves a field that takes the next one. New, and right: the focus of something in the box goes to the slide and comes back to it; one outside of the box stays where it was. The change is read whole. check, consistent, shoot, scenes, edges: all pass.
+
+B: one point stays off for motion: the pane is seen in another grey for the quarter of a second of the fade, and then turns (it looks again only at its end). Leave it, unless the kit's glass gets a way to wait.
+
 # Lock Screen, judge-8: 94 at d7088e90, one A
 Lines in `glass-lock-screen.tsx`, found by their words.
 
