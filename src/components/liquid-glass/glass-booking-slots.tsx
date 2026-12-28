@@ -347,9 +347,9 @@ export function GlassBookingSlots({
                             disabled={off || slot.disabled}
                             onFocus={() => setAt(slot.value)}
                             onClick={() => choose(slot)}
-                            className={`${softButton('lg')} px-2! tabular-nums ${readOnly ? 'cursor-default!' : ''} ${on ? `bg-[#1e6ef4]! text-white! ${FRAMED}` : ''} ${slot.disabled ? 'line-through' : ''}`}
+                            className={`${softButton('lg')} ${slot.label ? 'h-auto! min-h-10 rounded-[20px]! px-3! py-2 whitespace-normal!' : 'px-2!'} tabular-nums ${readOnly ? 'cursor-default!' : ''} ${on ? `bg-[#1e6ef4]! text-white! ${FRAMED}` : ''} ${slot.disabled ? 'line-through' : ''}`}
                           >
-                            <span className="truncate">{slot.label ?? clock.time(minuteOf(slot.clock))}</span>
+                            <span className="min-w-0 text-balance wrap-anywhere">{slot.label ?? clock.time(minuteOf(slot.clock))}</span>
                           </button>
                         )
                       })}
