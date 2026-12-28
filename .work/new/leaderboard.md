@@ -75,7 +75,7 @@ Left open and decided: `goodWhen` is GlassStat's word and means the same. The pl
       { type: 'demo', id: 'glass-leaderboard-times', title: 'The shortest time is first' },
       {
         type: 'p',
-        text: '`goodWhen="down"` puts the lowest first. `format` writes the score: the options of Intl.NumberFormat, or a function of yours. Under a step there is room for nine digits on a phone; for more, `format={{ notation: \'compact\' }}` writes 1.2B. `variant="bare"` has no pane, for a GlassCard.',
+        text: '`goodWhen="down"` puts the lowest first. `format` writes the score: the options of Intl.NumberFormat, or a function of yours. On a step there is room for nine digits on a phone; for more, `format={{ notation: \'compact\' }}` writes 1.2B. `variant="bare"` has no pane, for a GlassCard.',
       },
       h('Languages'),
       {
