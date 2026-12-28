@@ -119,6 +119,7 @@ none
 - Glass and theme: light, dark, over colour, no WebGL2, forced colours.
 - Motion: interrupted growing, at rest nothing is left on any element; reduced motion.
 - React and the server: StrictMode throughout, server and browser the same, twenty mounts, taken away in the middle of a promise, a promise that fails.
+- A face of its own beside an icon and a colour, tops and heights alike at three sizes (Faces).
 - Icons that come and go while the row is grown, filmed frame by frame, and grown again afterwards; the ring of the keys beside the dot of an open app.
 ## results
-After the second judging: check.cjs PASS, consistent.cjs CONSISTENT, hooks PASS, tsc only the 2 known errors, shoot ALL PASS (2 demos), edges.cjs ALL PASS (all parts), scenes.cjs ALL PASS (13 scenes). The new cases failed on the version before (all icons fell from 72 to 48 px as one came, and nothing grew again). Not tried: Safari, Firefox, a real phone, a real screen reader, real smoothness (this machine draws WebGL in software).
+After the second judging: check.cjs PASS, consistent.cjs CONSISTENT, hooks PASS, tsc only the 2 known errors, shoot ALL PASS (2 demos), edges.cjs ALL PASS (all parts), scenes.cjs ALL PASS (14 scenes). The new cases failed on the version before (all icons fell from 72 to 48 px as one came, and nothing grew again). Not tried: Safari, Firefox, a real phone, a real screen reader, real smoothness (this machine draws WebGL in software).

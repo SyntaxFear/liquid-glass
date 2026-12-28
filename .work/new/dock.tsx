@@ -68,6 +68,22 @@ export function Own() {
     </GlassDock>
   )
 }
+/** A face of its own, an icon and a colour beside each other. */
+export function Faces() {
+  return (
+    <div className="flex flex-col items-start gap-6">
+      {(['sm', 'md', 'lg'] as const).map((size) => (
+        <GlassDock key={size} aria-label={size} size={size}>
+          <GlassDockItem label="Mail" icon={mail} running />
+          <GlassDockItem label="Face" running>
+            <img alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='9'%3E%3Crect width='9' height='9' fill='red'/%3E%3C/svg%3E" />
+          </GlassDockItem>
+          <GlassDockItem label="Colour" color="#0a84ff" icon={note} />
+        </GlassDock>
+      ))}
+    </div>
+  )
+}
 export function Links() {
   return (
     <GlassDock aria-label="Pages">
