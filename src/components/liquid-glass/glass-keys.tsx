@@ -18,12 +18,12 @@ import { useRoving } from './glass-roving'
 
 export type PadSize = 'sm' | 'md' | 'lg'
 
-/** 40, 48 or 64 px: GlassButton's heights. A figure on it is as large as in an OTP Input of the size. */
-export const PAD_SIZES: Record<PadSize, { text: string; icon: string; rows: string }> = {
-  sm: { text: 'text-[17px]!', icon: 'size-[18px]!', rows: 'auto-rows-[minmax(40px,1fr)]' },
-  md: { text: 'text-xl!', icon: 'size-5!', rows: 'auto-rows-[minmax(48px,1fr)]' },
+/** 40, 48 or 64 px: GlassButton's heights. A figure on it is as large as in an OTP Input of the size. The pane's corners run round those of the keys: half a key and the 8 px around it. */
+export const PAD_SIZES: Record<PadSize, { text: string; word: string; icon: string; rows: string; pane: string }> = {
+  sm: { text: 'text-[17px]!', word: 'text-sm!', icon: 'size-[18px]!', rows: 'auto-rows-[minmax(40px,1fr)]', pane: 'rounded-[28px]' },
+  md: { text: 'text-xl!', word: 'text-[15px]!', icon: 'size-5!', rows: 'auto-rows-[minmax(48px,1fr)]', pane: 'rounded-[32px]' },
   // kit-ok: 26 px is GlassOtpInput's large figure
-  lg: { text: 'text-[26px]!', icon: 'size-6!', rows: 'auto-rows-[minmax(64px,1fr)]' },
+  lg: { text: 'text-[26px]!', word: 'text-lg!', icon: 'size-6!', rows: 'auto-rows-[minmax(64px,1fr)]', pane: 'rounded-[40px]' },
 }
 
 export type PadKeyProps = {
@@ -35,11 +35,13 @@ export type PadKeyProps = {
   down?: boolean
   /** It can do nothing now, and keeps the focus. */
   off?: boolean
+  /** It carries a word and not a figure: GlassButton's size for one. */
+  word?: boolean
 } & Omit<ComponentProps<'button'>, 'value'>
 
 /** One key: as wide and as high as its place in the grid. */
-export function PadKey({ value, size, variant = 'quiet', down = false, off = false, className = '', ...rest }: PadKeyProps) {
-  const pressed = variant === 'quiet' ? 'data-down:bg-current/15' : 'data-down:opacity-100'
+export function PadKey({ value, size, variant = 'quiet', down = false, off = false, word = false, className = '', ...rest }: PadKeyProps) {
+  const pressed = variant === 'quiet' ? 'data-down:bg-current/15 data-held:bg-current/15' : 'data-down:opacity-100 data-held:opacity-100'
   return (
     // kit-ok: softButton() itself: a key's figure stands still and may have a second line, and GlassSoftButton has its words roll
     <button
@@ -48,7 +50,7 @@ export function PadKey({ value, size, variant = 'quiet', down = false, off = fal
       data-glass-pick=""
       data-down={down && !off ? '' : undefined}
       aria-disabled={off || undefined}
-      className={`${giveWay('h-full w-full p-0', softButton('xl', variant))} h-full w-full min-w-0 touch-manipulation data-down:scale-[0.97] motion-reduce:data-down:scale-100 ${pressed} ${PAD_SIZES[size].text} ${className}`}
+      className={`${giveWay('h-full w-full p-0', softButton('xl', variant))} h-full w-full min-w-0 touch-manipulation data-down:scale-[0.97] data-held:scale-[0.97] motion-reduce:data-down:scale-100 motion-reduce:data-held:scale-100 ${pressed} ${word ? PAD_SIZES[size].word : PAD_SIZES[size].text} ${className}`}
       {...rest}
     />
   )
@@ -61,12 +63,28 @@ const CLICK = 700
 
 const isField = (el: Element | null) => el instanceof HTMLElement && (el.matches('input,textarea,select') || el.isContentEditable)
 const keyAt = (el: EventTarget | null) => (el instanceof Element ? el.closest<HTMLElement>('[data-glass-key]') : null)
+const middle = (el: Element) => {
+  const box = el.getBoundingClientRect()
+  return { x: box.left + box.width / 2, y: box.top + box.height / 2 }
+}
+type Finger = { key: HTMLElement; timer?: number; /** It has written already. */ ran?: boolean; /** Where it came down, and where the key was. */ from: { x: number; y: number }; stood: { x: number; y: number } }
+/**
+ * Whether the finger pulls what the pad lies on (a sheet, a carousel): the key goes along under it, and that is no press.
+ * (A thumb that rolls on its key is one, and so is one that keeps still while the page moves the key: a field over it that has got taller.)
+ */
+const pulls = ({ key, from, stood }: Finger, { clientX, clientY }: { clientX: number; clientY: number }) => {
+  const now = middle(key)
+  return Math.hypot(clientX - from.x, clientY - from.y) > 6 && Math.hypot(now.x - stood.x, now.y - stood.y) > 4
+}
 const isOff = (key: HTMLElement) => key.matches(':disabled,[aria-disabled=true]')
 
 export function usePad({
   press,
   read,
   runs = [],
+  early = [],
+  lifted,
+  leavesFocus = false,
   off = false,
 }: {
   /** A key was pressed. */
@@ -75,6 +93,11 @@ export function usePad({
   read: (event: KeyboardEvent) => string | undefined
   /** The keys that run while they are held. */
   runs?: readonly string[]
+  /** The keys that answer as a finger comes down on them, and are told when it is lifted: what is held while another is pressed. */
+  early?: readonly string[]
+  lifted?: (key: string) => unknown
+  /** A press never takes the focus: it stays in the field that is written in. */
+  leavesFocus?: boolean
   /** The whole pad is off: the focus comes back to it afterwards. */
   off?: boolean
 }) {
@@ -82,8 +105,8 @@ export function usePad({
   const [down, setDown] = useState<string | null>(null)
   const latest = useRef(press)
   latest.current = press
-  /** The keys under a finger, by the finger; `ran`: it has run already. */
-  const fingers = useRef(new Map<number, { key: HTMLElement; timer?: number; ran?: boolean }>())
+  /** The keys under a finger, by the finger. */
+  const fingers = useRef(new Map<number, Finger>())
   const answered = useRef(-Infinity)
 
   useRoving(ref, '[data-glass-key]:not(:disabled)')
@@ -94,6 +117,9 @@ export function usePad({
     const finger = fingers.current.get(id)
     clearTimeout(finger?.timer)
     fingers.current.delete(id)
+    // (By hand and not by `:active`: Firefox has none where the press is kept from taking the focus.)
+    finger?.key.removeAttribute('data-held')
+    if (finger && early.includes(finger.key.dataset.glassKey ?? '')) lifted?.(finger.key.dataset.glassKey ?? '')
     return finger
   }
 
@@ -120,8 +146,13 @@ export function usePad({
     onPointerDown(event: PointerEvent<HTMLElement>) {
       const key = keyAt(event.target)
       if (!key || event.button !== 0) return
-      const finger: { key: HTMLElement; timer?: number; ran?: boolean } = { key }
+      const finger: Finger = { key, from: { x: event.clientX, y: event.clientY }, stood: middle(key) }
       fingers.current.set(event.pointerId, finger)
+      if (!isOff(key)) key.setAttribute('data-held', '')
+      if (early.includes(key.dataset.glassKey ?? '')) {
+        finger.ran = true
+        fire(key)
+      }
       if (!runs.includes(key.dataset.glassKey ?? '')) return
       const run = () => {
         finger.ran = true
@@ -132,23 +163,35 @@ export function usePad({
     },
     onPointerUp(event: PointerEvent<HTMLElement>) {
       const finger = lift(event.pointerId)
-      if (!finger) return
+      if (!finger || pulls(finger, event)) return
       answered.current = event.timeStamp
       // (Lifted somewhere else: no press. A finger's events stay with the key it began on.)
       const at = document.elementFromPoint(event.clientX, event.clientY)
       if (!at || !finger.key.contains(at)) return
       // Safari gives a button no focus: with it what is typed goes on from there. Whoever is writing in a field stays in it.
-      if (!isField(document.activeElement) && !finger.key.matches(':disabled')) finger.key.focus({ preventScroll: true, focusVisible: false } as FocusOptions)
+      if (!leavesFocus && !isField(document.activeElement) && !finger.key.matches(':disabled')) finger.key.focus({ preventScroll: true, focusVisible: false } as FocusOptions)
       if (!finger.ran) fire(finger.key)
     },
     onPointerCancel: (event: PointerEvent<HTMLElement>) => void lift(event.pointerId),
-    onPointerOut(event: PointerEvent<HTMLElement>) {
-      // Off the key: it runs no longer.
+    onPointerMove(event: PointerEvent<HTMLElement>) {
+      // Off the key, or the key off its place: it runs no longer. (Asked for here, for a finger's `pointerout` only comes as it is lifted.)
       const finger = fingers.current.get(event.pointerId)
-      if (finger && !(event.relatedTarget instanceof Node && finger.key.contains(event.relatedTarget))) clearTimeout(finger.timer)
+      if (!finger) return
+      const box = finger.key.getBoundingClientRect()
+      const on = event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom
+      if (on && !pulls(finger, event)) return
+      clearTimeout(finger.timer)
+      finger.key.removeAttribute('data-held')
+    },
+    // (A mouse is not captured: once it is off the pad nothing moves here.)
+    onPointerLeave(event: PointerEvent<HTMLElement>) {
+      const finger = fingers.current.get(event.pointerId)
+      if (!finger || event.pointerType !== 'mouse') return
+      clearTimeout(finger.timer)
+      finger.key.removeAttribute('data-held')
     },
     onMouseDown(event: MouseEvent<HTMLElement>) {
-      if (keyAt(event.target) && isField(document.activeElement)) event.preventDefault()
+      if (keyAt(event.target) && (leavesFocus || isField(document.activeElement))) event.preventDefault()
     },
     onClick(event: MouseEvent<HTMLElement>) {
       const key = keyAt(event.target)
@@ -166,7 +209,8 @@ export function usePad({
       if (value === undefined) return
       event.preventDefault()
       const key = [...(ref.current?.querySelectorAll<HTMLElement>('[data-glass-key]') ?? [])].find((one) => one.dataset.glassKey === value)
-      if (!key) return
+      // (One that is not on the pad now, a letter while it shows signs, is written all the same.)
+      if (!key) return void latest.current(value)
       setDown(value)
       fire(key)
     },
@@ -183,10 +227,6 @@ export function usePad({
 
 /** The key over or under this one: in the next row, the one whose middle is nearest. */
 function next(pad: HTMLElement | null, from: HTMLElement, way: 1 | -1) {
-  const middle = (el: HTMLElement) => {
-    const box = el.getBoundingClientRect()
-    return { x: box.left + box.width / 2, y: box.top + box.height / 2 }
-  }
   const at = middle(from)
   let best: { key: HTMLElement; x: number; y: number } | undefined
   for (const key of pad?.querySelectorAll<HTMLElement>('[data-glass-key]:not(:disabled)') ?? []) {

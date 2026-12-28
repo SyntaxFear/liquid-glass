@@ -73,12 +73,7 @@ export type GlassNumberKeypadProps = {
 const ROWS = ['1', '2', '3', '4', '5', '6', '7', '8', '9']
 const LETTERS: Record<string, string> = { 2: 'ABC', 3: 'DEF', 4: 'GHI', 5: 'JKL', 6: 'MNO', 7: 'PQRS', 8: 'TUV', 9: 'WXYZ' }
 const DELETE = 'Backspace'
-/** Its corners run round those of the keys: half a key and the room around it. */
-const PANE: Record<PadSize, { width: string; corners: string }> = {
-  sm: { width: 'w-56', corners: 'rounded-[28px]' },
-  md: { width: 'w-72', corners: 'rounded-[32px]' },
-  lg: { width: 'w-80', corners: 'rounded-[40px]' },
-}
+const WIDTH: Record<PadSize, string> = { sm: 'w-56', md: 'w-72', lg: 'w-80' }
 
 /** `text` with `key` after it; the same text where that key has no place. */
 function write(text: string, key: string, type: GlassNumberKeypadType, most: number, places: number) {
@@ -210,7 +205,7 @@ export function GlassNumberKeypad({
       aria-label={props['aria-labelledby'] ? undefined : labels.pad}
       {...props}
       ref={root}
-      className={`flex flex-col p-2 ${upTo(className, PANE[size].width)} ${/(^|\s)!?rounded-/.test(className) ? '' : PANE[size].corners} ${className}`}
+      className={`flex flex-col p-2 ${upTo(className, WIDTH[size])} ${/(^|\s)!?rounded-/.test(className) ? '' : s.pane} ${className}`}
     >
       {/* What a form reads and checks, and where the browser points if nothing is written. */}
       <input
@@ -231,7 +226,7 @@ export function GlassNumberKeypad({
       {/* (A keypad reads from the left in every language.) */}
       <div ref={pad} dir="ltr" className={`grid min-h-0 flex-1 grid-cols-3 gap-2 ${ownHeight(className) ? 'auto-rows-[minmax(0,1fr)]' : s.rows}`} {...handlers}>
         {ROWS.map(digit)}
-        {type === 'decimal' && places > 0 ? key('.', point, labels.decimal, true) : type === 'phone' ? key('+', '+', labels.plus, true) : <div className="grid min-w-0 place-items-center">{corner}</div>}
+        {type === 'decimal' && places > 0 ? key('.', point, labels.decimal, true) : type === 'phone' ? key('+', '+', labels.plus, true) : <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] place-items-center overflow-clip [overflow-clip-margin:4px]">{corner}</div>}
         {digit('0')}
         {key(DELETE, <Glyph name="backspace" className={s.icon} />, labels.delete, true)}
       </div>

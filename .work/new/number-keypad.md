@@ -5,7 +5,7 @@ name: GlassNumberKeypad
 file: glass-number-keypad.tsx
 kind: forms
 after: otp-input
-sdk: none
+sdk: Field
 ---
 ## decided
 Ten digits as keys for a thumb: a PIN, an amount, a telephone number. Number Input is a field one types in, OTP Input a row of cells; this one brings the keys themselves, and shows nothing of what is written: that stands where the page has it.
@@ -83,7 +83,7 @@ const [pin, setPin] = useState('')
           { name: 'onComplete', type: '(value: string) => void', description: 'Runs as the last of `maxLength` digits is pressed. Not for an amount.' },
           { name: 'letters', type: 'boolean', default: 'false', description: 'The letters of a telephone under the digits.' },
           { name: 'corner', type: 'ReactNode', description: 'Something of yours at the bottom left of a pad for digits, such as a bare GlassSoftButton.' },
-          { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: 'Keys of 40, 48 or 64 px. With a height of yours (`h-96`) they share it.' },
+          { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: 'Keys of 40, 48 or 64 px. With a height of yours (`h-96`) they share it: let each row have 40 px at least, 64 with `letters` at `lg`.' },
           { name: 'locale', type: 'string', description: 'The language of the digits and the point. Without it, the page\'s.' },
           { name: 'name, form, required', type: 'string, string, boolean', description: 'In a form it is a control of its own. A GlassField brings its name, label and errors.' },
           { name: 'disabled', type: 'boolean', default: 'false', description: 'Nothing can be pressed, and nothing is sent. Afterwards the focus is where it was.' },
@@ -143,4 +143,5 @@ export { GlassNumberKeypad, type GlassNumberKeypadLabels, type GlassNumberKeypad
 - `scenes.cjs main number-keypad`: ALL PASS. `edges.cjs main number-keypad`: ALL PASS. `shoot.cjs` with the three demos: ALL PASS, 12 of 12, looked at light and dark beside OTP Input and GlassButton.
 - `check.cjs`: CHECK PASS. `consistent.cjs main number-keypad glass-keys`: CONSISTENT, with one `kit-ok` for the key's `<button>`. `hooks.sh`: HOOKS PASS. `tsc`: the 2 known errors only.
 - The test itself: six faults put in on purpose (keys that wait for the click, the click after the pad has gone, no waiting for a parent, the focus after it was off, the focus taken from a field, delete that runs on off its key) were each found.
+- Repaired after the first judging (93): a pull on a sheet under the pad wrote the digit it began on, and held delete ran on under a finger that had left it.
 - Not tried here: Safari, Firefox, real thumbs on a real phone, a screen reader.
