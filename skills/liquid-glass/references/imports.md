@@ -151,3 +151,4 @@ Each row: the component, its file under `@/components/liquid-glass/`, and its pa
 | `GlassNumberKeypad` | `glass-number-keypad` | `value` / `defaultValue` / `onValueChange`, `type`, `maxLength`, `places`, `onComplete`, `letters`, `corner`, `size` |
 | `GlassPageHeader`, `GlassPageHeaderBack` | `glass-page-header` | `title`, `description`, `back`, `actions`, `level`, `sticky`, `surface`; `asChild` |
 | `GlassRadarChart` | `glass-radar-chart` | `data`, `x`, `series`, `min`, `max`, `height`, `format`, `legend`, `active` |
+| `GlassResultPage`, `GlassResultPageAction` | `glass-result-page` | `kind` (`done`, `pending`, `warning`, `error`), `title`, `details`, `actions`, `size` (`md` on glass), `autoFocus`; `variant`, `asChild` |
