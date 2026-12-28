@@ -70,6 +70,16 @@ function Parents({ how }: { how: string }) {
 export const Late = () => <Parents how="late" />
 export const Slow = () => <Parents how="slow" />
 export const Refuses = () => <Parents how="no" />
+export const Narrow = () => (
+  <div className="flex flex-col gap-4">
+    <div style={{ width: 200 }}>
+      <GlassGradientPanel aria-label="Narrow" />
+    </div>
+    <div id="small" style={{ width: 160 }}>
+      <GlassGradientPicker aria-label="Long word" typeNames={{ linear: 'Geradlinig verlaufend', radial: 'Kreis', conic: 'Kegel' }} />
+    </div>
+  </div>
+)
 export const Fields = () => (
   <form>
     <GlassField name="cover">
