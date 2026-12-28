@@ -1,3 +1,30 @@
+# Virtual Keyboard, judge-1, second time: 98, passes
+Commit 37a1ed2d, looked at in 4e19e70a. No A.
+
+| | of | points | |
+| --- | --- | --- | --- |
+| the kit's own parts | 20 | 20 |  |
+| surface and light | 20 | 20 |  |
+| sizes, spacing, corners, type | 15 | 14 | B1 |
+| greys, colours, contrast | 15 | 15 |  |
+| hover, press, focus (and what the keys do) | 10 | 9 | B2 |
+| opening, closing, moving | 15 | 15 |  |
+| the demos and the page | 5 | 5 |  |
+
+## B
+1. In `w-80`, `sm`, with three `extra` keys, the word `return` fills its key from edge to edge (about 1 px left on each side). Two columns' worth less for the longest extra, or a smaller type for that word there.
+2. The case "light: a key goes down under the pointer and comes up" (`virtual-keyboard.cjs:53`) failed here three times of four, and only in light: it asks 200 ms after the key is let go, and with glass on a busy machine one frame can take longer. The component is right: held it is 0.97, let go it is `none` with no `data-held`. Let the case wait for it as it does on the way down.
+
+## Tried again and right
+- Combobox and Multi Select: `a`, `p`, `r`, return, by mouse and by touch: Apricot is chosen each time. A press beside the pad still shuts the list.
+- `Hélène`, `ß`, `ẞ` written on `azerty` and `qwertz`.
+- A native number: `12`, then `x`: stays `12`; `.` and `5`: `12.5`; `-` changes nothing; Delete goes back.
+- A `contenteditable` with the focus on a key: `x`, `y`, return, `z`, and the focus stays on the key.
+- Number Keypad, on the same parts: `scenes` ALL PASS, it still passes.
+Run: `scenes` (but for B2), `edges`, `shoot` ALL PASS, `check` PASS, `consistent` CONSISTENT, `hooks` PASS.
+Not seen: Safari, Firefox, a real phone, a screen reader.
+
+---
 # Virtual Keyboard, judge-1, first time: 90
 Commit 918c103b. 2 A.
 
