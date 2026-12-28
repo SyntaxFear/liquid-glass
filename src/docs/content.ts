@@ -699,6 +699,7 @@ const ITEMS: RegistryItem[] = [
   { name: 'number-keypad', title: 'GlassNumberKeypad', description: 'Tap: the ten digits as large keys for a PIN, an amount or a telephone number, for two thumbs and a real keyboard.', entries: [liquid('glass-number-keypad.tsx')], dependencies: ['@ui-sdk/core', '@ui-sdk/react'] },
   { name: 'virtual-keyboard', title: 'GlassVirtualKeyboard', description: 'Spell: a keyboard on the screen that writes in whichever field has the focus, with Shift, signs and alphabets of your own.', entries: [liquid('glass-virtual-keyboard.tsx')], dependencies: ['@ui-sdk/core', '@ui-sdk/react'] },
   { name: 'calculator', title: 'GlassCalculator', description: 'Reckon: the four sums, a percentage and a sign on one pane, with the sum over its result.', entries: [liquid('glass-calculator.tsx')], dependencies: ['@ui-sdk/core', '@ui-sdk/react'] },
+  { name: 'shortcut-recorder', title: 'GlassShortcutRecorder', description: 'Bind: a field that takes a keyboard shortcut by hearing it pressed, for settings where people choose their own.', entries: [liquid('glass-shortcut-recorder.tsx')], dependencies: ['@ui-sdk/core', '@ui-sdk/react'] },
   {
     name: 'tags-input',
     title: 'GlassTagsInput',
@@ -12992,6 +12993,84 @@ import { GlassVirtualKeyboard } from '@/components/liquid-glass/glass-virtual-ke
     ],
   },
   {
+    slug: 'shortcut-recorder',
+    group: 'components',
+    title: 'Shortcut Recorder',
+    name: 'GlassShortcutRecorder',
+    description: 'A field that takes a keyboard shortcut by hearing it pressed. While it listens no key reaches the page, and what it holds can be bound as it is.',
+    verb: 'Bind',
+    signature: 'Press the field, then the keys.',
+    hero: 'glass-shortcut-recorder-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: ['Settings where people choose their own shortcuts.', 'A player, an editor or a game with keys to assign.'],
+        avoid: [
+          'Showing a shortcut that is fixed: use Kbd.',
+          'A page for phones alone: there is no key to press.',
+          'A text of any kind: use Input.',
+        ],
+      },
+      { type: 'install', item: 'shortcut-recorder' },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { useShortcut } from '@ui-sdk/react/shortcuts'
+import { GlassShortcutRecorder } from '@/components/liquid-glass/glass-shortcut-recorder'
+
+const [keys, setKeys] = useState('mod+k')
+useShortcut(keys, openSearch)
+
+<GlassShortcutRecorder aria-label="Open search" value={keys} onValueChange={setKeys} />`,
+      },
+      {
+        type: 'p',
+        text: 'The value is a text such as `mod+shift+k`, as `useShortcut`, GlassKbd and GlassTooltip take it. `mod` is ⌘ on a Mac and Ctrl elsewhere, so one that was recorded on one machine is right on the other. Empty is none.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-shortcut-recorder-settings', title: 'A page of shortcuts' },
+      {
+        type: 'p',
+        text: '`refuse` is asked before a shortcut is taken. Return why it cannot be had, and the field says so and goes on listening. Some keys no page ever hears of, such as ⌘ Q or Ctrl W: they belong to the browser or the system.',
+      },
+      { type: 'demo', id: 'glass-shortcut-recorder-bare', title: 'Single keys' },
+      {
+        type: 'p',
+        text: 'A letter alone would run while somebody writes, so it is not taken, except F1 to F24. `bare` allows it.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'value / defaultValue', type: 'string', description: 'The shortcut, when it is yours to keep, or at first: `mod+shift+k`. Empty: none.' },
+          { name: 'onValueChange', type: '(keys: string) => void', description: 'Runs as another one was recorded, and with an empty text as it was cleared.' },
+          { name: 'refuse', type: '(keys: string) => string | null', description: 'Why a shortcut cannot be had, or nothing where it can.' },
+          { name: 'bare', type: 'boolean', default: 'false', description: 'Takes a key without a modifier too.' },
+          { name: 'onRecordingChange', type: '(recording: boolean) => void', description: 'Runs as it begins and ends to listen.' },
+          { name: 'placeholder', type: 'string', default: "'Record a shortcut'", description: 'What stands in it while it is empty.' },
+          { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: '32, 40 or 48 px tall, as Input.' },
+          { name: 'name, form, required', type: 'string, string, boolean', description: 'In a form it is a control of its own. A GlassField brings its name, label and errors.' },
+          { name: 'disabled', type: 'boolean', default: 'false', description: 'Nothing can be recorded, and nothing is sent.' },
+          { name: 'labels', type: '{ press, modifier, cannot, clear }', description: 'Its words: while it listens, to a letter alone, to a key that no shortcut can have, and the name of the cross.' },
+          { name: 'className', type: 'string', description: 'On the glass: its width (18rem by default; from 12rem five keys can still be read), its corners.' },
+          { name: 'ref', type: 'Ref<HTMLButtonElement>', description: 'The button in it, to give it the focus.' },
+          { name: '…', type: 'GlassInputGroup props', description: 'Its glass (`material`, `surface`), its `shake`, and every other native prop.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'It is a button by its label and by what it holds: "Open search, Command K". Enter and Space begin to listen.',
+          'While it listens Escape leaves it as it was, Tab goes on to the next field, Backspace empties it. A press elsewhere ends it too.',
+          'That it listens, what it took and why it did not are read out.',
+          'A shortcut never is the only way: whoever cannot press several keys at once needs a button for the same thing.',
+        ],
+      },
+    ],
+  },
+  {
     slug: 'tags-input',
     tempo: true,
     group: 'components',
@@ -17225,6 +17304,7 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'new', page: 'calculator', text: 'Calculator: the four sums, a percentage and a sign. The sum stands over its result, and a real keyboard writes, copies and pastes.' },
       { kind: 'new', page: 'follow-button', text: 'Follow Button: blue glass that runs out when it is pressed and says Following, then Unfollow when you come back to it.' },
       { kind: 'new', page: 'onboarding-checklist', text: 'Onboarding Checklist: the first things to do in an app, in any order, with a ring that shows how many are done. As one gets done the next opens.' },
+      { kind: 'new', page: 'shortcut-recorder', text: 'Shortcut Recorder: a field that takes a shortcut by hearing it pressed. No key reaches the page while it listens.' },
     ],
   },
   {

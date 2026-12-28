@@ -197,6 +197,7 @@ One need, one component. They never overlap.
 | Reckon | A sum somebody does on the page | `GlassCalculator` | `calculator` |
 | Subscribe | Following a person, a team or a topic; join and leave, subscribe and unsubscribe | `GlassFollowButton` | `follow-button` |
 | Welcome | the first things to do in an app, in any order | `GlassOnboardingChecklist` | `onboarding-checklist` |
+| Bind | A shortcut somebody chooses | `GlassShortcutRecorder` | `shortcut-recorder` |
 
 ### When two come close
 
