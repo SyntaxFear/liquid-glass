@@ -299,3 +299,6 @@ map: `darkTiles` of GlassMap: default tiles, the code names none
 map: `places` of GlassMap: no default told, the code has NO_PLACES
 map: `shapes` of GlassMap: no default told, the code has NO_SHAPES
 map: `locale` of GlassMap: default <html lang>, the code names none
+pdf-viewer: `zoom` of GlassPdfViewer: default 'width', the code names none
+pdf-viewer: `locale` of GlassPdfViewer: default <html lang>, the code names none
+pdf-viewer: `aria-label` of GlassPdfViewer: default 'Document', the code names none
