@@ -170,6 +170,7 @@ One need, one component. They never overlap.
 | Settle | One country out of all of them, with flags, found by name, code or nickname | `GlassCountryPicker` | `country-picker` |
 | Fetch | Downloading a file with its progress, a stop and a retry | `GlassDownloadButton` | `download-button` |
 | Allot | How long something takes, in hours and minutes or other units | `GlassDurationPicker` | `duration-picker` |
+| Flip Card | a card with something on its back | `GlassFlipCard` | `flip-card` |
 
 ### When two come close
 
