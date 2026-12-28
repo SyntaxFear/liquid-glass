@@ -209,6 +209,7 @@ One need, one component. They never overlap.
 | Celebrate | something rare that went well | `GlassConfetti` | `confetti` |
 | Tune | several levels read together, as bass to treble | `GlassEqualizer` | `equalizer` |
 | Fall | What time it is, in large digits that fall over | `GlassFlipClock` | `flip-clock` |
+| Blend | a gradient made by hand, as CSS | `GlassGradientPicker`, `GlassGradientPanel` | `gradient-picker` |
 
 ### When two come close
 
