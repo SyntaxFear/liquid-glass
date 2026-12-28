@@ -5,6 +5,8 @@ const boxOf = (p) => p.locator('[data-glass-map]').first().boundingBox()
 const near = (a, b, by) => !!a && !!b && Math.abs(a.lat - b.lat) < by && Math.abs(a.lng - b.lng) < by && Math.abs(a.zoom - b.zoom) < 0.05
 const at = { lat: 41.7, lng: 44.8, zoom: 13 }
 /** Where each disc is seen: its name and its middle on the page. */
+/** Every tile and where it lies. */
+const laid = (p) => p.locator('[data-glass-map] img').evaluateAll((all) => all.map((img) => { const b = img.getBoundingClientRect(); return [img.src, b.x, b.y] }))
 const marks = (p) => p.locator('[data-mark]').evaluateAll((all) => all.map((el) => { const b = el.getBoundingClientRect(); return { name: el.getAttribute('aria-label'), x: b.x + b.width / 2, y: b.y + b.height / 2, z: b.width } }))
 /** A finger, or two, by the browser's own events: scrolling is the browser's to do, as on a phone. */
 const touch = async (p) => { const cdp = await p.context().newCDPSession(p); return (type, ...points) => cdp.send('Input.dispatchTouchEvent', { type: 'touch' + type, touchPoints: points.map(([x, y], id) => ({ x, y, id })) }) }
@@ -132,10 +134,10 @@ module.exports = async ({ open, ok, settle }) => {
 
   // ── A parent that keeps the view ──
   for (const [name, says] of [['Controlled', 'yes'], ['Late', 'yes, later'], ['Refusing', 'no'], ['Rounding', 'about']]) {
-    p = await open(`map/${name}`, quick); b = await boxOf(p); was = await marks(p)
+    p = await open(`map/${name}`, quick); b = await boxOf(p); was = await laid(p)
     await drag(p, [b.x + 60, b.y + 60], [b.x + 200, b.y + 100], { rest: 150 }); await settle(p, 900); await calm(p)
-    let [value, told] = [await fact(p, 'value'), await fact(p, 'told')]
-    if (name === 'Refusing') ok('a parent that says no: it goes back', !!told && near(value, at, 1e-9) && (await p.evaluate(() => { const i = document.querySelector('[data-glass-map] img').getBoundingClientRect(); return i.width > 0 })), JSON.stringify([value, told]))
+    let now = [], [value, told] = [await fact(p, 'value'), await fact(p, 'told')]
+    if (name === 'Refusing') ok('a parent that says no: it goes back', !!told && near(value, at, 1e-9) && (now = await laid(p)).length > 0 && now.filter(([src, x, y]) => was.some((one) => one[0] === src && Math.hypot(one[1] - x, one[2] - y) < 2.5)).length >= was.length, JSON.stringify([value, told, was[0], now[0]].map((one) => JSON.stringify(one).slice(-90))))
     else ok(`a parent that says ${says}: it has what is shown`, !near(value, at, 1e-3) && near(value, told, name === 'Rounding' ? 0.006 : 1e-6), JSON.stringify([value, told]))
     let n = await fact(p, 'changes'); await settle(p, 500); ok(`${name}: nothing goes on by itself`, (await fact(p, 'changes')) === n)
     await p.getByRole('button', { name: 'Vienna' }).click(); await settle(p, 2600); let told2 = await fact(p, 'changes'), asked = await p.evaluate(() => window.asked.slice(-1)[0])
@@ -150,6 +152,7 @@ module.exports = async ({ open, ok, settle }) => {
   let close = 0; discs.forEach((a, i) => discs.forEach((b, j) => { if (i < j && Math.hypot(a.x - b.x, a.y - b.y) < 24) close++ })); ok('no disc lies on another', close < discs.length * 0.05, close)
   let big = await p.locator('[data-mark^="+"]').first(), n = await big.getAttribute('aria-label'); await big.click({ force: true }); await calm(p); ok('a disc of several takes them apart', (await marks(p)).every((m) => m.name !== n) && (await cards(p).count()) === 0, n)
   await p.done()
+  p = await open('map/ManyOne', quick); discs = await marks(p); t = discs.reduce((sum, { name }) => sum + (/places/.test(name) ? Number(name.replace(/\D/g, '')) : 1), 0); ok('the one that is read stands alone beside them, and is not counted twice', t === 1000 && (await p.locator('[data-mark][aria-expanded=true]').count()) === 1, t); await p.done()
   p = await open('map/Spot', quick); ok('three in one spot are one disc', (await marks(p)).map((m) => m.name).join() === '3 places'); await p.locator('[data-mark]').click(); await settle(p, 400)
   ok('and that is a list', (await cards(p).getByRole('listitem').count()) === 3); await cards(p).getByRole('button', { name: 'Lawyer' }).click(); await settle(p, 500); ok('from which one is chosen', (await fact(p, 'selected')) === 'c' && /Third floor/.test(await cards(p).innerText())); await p.done()
   p = await open('map/Bad', quick); ok('what has no place is left out, and wrong numbers do no harm', (await marks(p)).length === 2 && (await marks(p)).every((m) => Number.isFinite(m.x)), JSON.stringify(await marks(p))); await p.done()

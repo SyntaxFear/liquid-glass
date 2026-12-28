@@ -158,9 +158,26 @@ Show our shops on a map beside a list of them, with one choice between the two, 
 maps|places|locations|markers|pins|slippy map|store finder|geo|route|directions
 ## skill
 | Roam | places, ways and areas on a map | `GlassMap` | `map` |
+## imports
+| `GlassMap` | `glass-map` | `tiles`, `darkTiles`, `attribution`, `places`, `shapes`, `selected`, `value`, `minZoom`, `maxZoom`, `cluster`, `controls`, `actions`, `fixed`, `labels`, `locale`, `ref` (`goTo`, `fit`) |
 ## agents
 - `glass-map.tsx` (roam): a map of picture tiles in Web Mercator, no library. Where things are is a number from 0 to 1 each way (`toWorld`); the view is `x`, `y`, `z` in `createMap`, which writes tiles, lines and discs itself on the engine's frame, and React only says which discs there are. Three ways to move (`slide`, `zoom` round a point that stays, `fly` along a way worked out before). No tile server by default, ever: a visitor's page asks nobody the app has not named, and the demos draw their tiles. The page keeps the wheel and a finger that goes up or down until the map has the focus. Its boxes are `overflow-clip`: a browser would scroll `hidden` ones to a disc that has the focus.
 ## index
 export { GlassMap, type GlassMapHandle, type GlassMapLabels, type GlassMapPlace, type GlassMapProps, type GlassMapShape, type GlassMapTile, type GlassMapView } from './glass-map'
 ## shared
 None.
+## edges
+- The value: a parent that refuses (it goes back), rounds, answers 80 ms late; a new one while it moves; told as it goes and once at rest; a selection that is refused: tested.
+- Data: none, one, a thousand (none lost, none counted twice, the chosen one alone beside them), three in one spot, no place or wrong numbers, both sides of the date line, over the pole, words that change and places that go under an open card, long words: tested.
+- In a form: does not apply, it sets nothing; its buttons are `type="button"`.
+- Pointer and finger: drag, throw, let go outside, Escape in the middle, a second finger, pinch, double press, two taps, the wheel with and without Ctrl; the page's own scroll by wheel and by finger until the map is pressed; a drag that begins on a disc presses nothing: tested. A pen: not tried.
+- Keyboard and screen reader: arrows, three quick ones, `+`, `-`, `0`, the places as one stop, one past the edge brought in, Enter, on into the card and back; where it is is read out: tested.
+- Open and close: the card by Escape, its cross, the ground; the focus goes back; in a dialog Escape closes the card alone.
+- Where it stands: `edges.cjs`, all nine places; 390 and 320 px, the card whole in a small map.
+- Glass and theme: light, dark, turned while it is open (the ground is laid anew), no WebGL2, forced colours: pictures and tests.
+- Motion: turned round on its way, at once with reduced motion, no work at rest, taken away on its way.
+- React and the server: `edges.cjs`; a `tiles` function made anew at every render lays nothing anew.
+## results
+CHECK PASS, CONSISTENT, HOOKS PASS, tsc clean but for dialog-lab. scenes: ALL PASS. edges: ALL PASS. shoot: ALL PASS for the three demos, pictures looked at.
+Fifteen breaks put in on purpose: thirteen make a line fail, two of them by lines that were added or made stricter for it (a parent that refuses, the chosen one of a crowd). The other two change nothing that can be seen here: the click after a drag, which Chromium already gives to the whole map and other browsers do not, and Escape on the card not going on to a listener of yours.
+Not tried, for it cannot be here: Safari, Firefox, a real phone, a real screen reader, a real tile server, smoothness on a real screen.
