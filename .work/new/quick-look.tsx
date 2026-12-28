@@ -83,7 +83,7 @@ export const Late = () => {
 }
 export const Changing = () => {
   const [files, setFiles] = useState(three)
-  w().files = (how: string) => setFiles((now) => (how === 'before' ? [{ name: 'New.txt', src: text('new') }, ...now] : how === 'anew' ? now.map((one) => ({ ...one })) : how === 'none' ? [] : now.filter((one) => one.name !== how)))
+  w().files = (how: string) => setFiles((now) => (how === 'before' ? [{ name: 'New.txt', src: text('new') }, ...now] : how === 'address' ? [{ name: 'New.txt', src: text('new') }, ...now.map((one) => ({ ...one, src: `${one.src}#1` }))] : how === 'anew' ? now.map((one) => ({ ...one })) : how === 'none' ? [] : now.filter((one) => one.name !== how)))
   return <Set files={files} />
 }
 export const InForm = () => (
@@ -103,9 +103,9 @@ export const InDialog = () => (
 export const Put = () => (
   <GlassQuickLook files={three} onOpenChange={told}>
     <GlassQuickLookItem index={0} asChild>
-      <button onClick={() => say('mine')}>Look</button>
+      <button ref={(el) => void (w().child = el?.textContent)} onClick={() => say('mine')}>Look</button>
     </GlassQuickLookItem>
-    <GlassQuickLookItem index={1} onClick={(e) => (say('held'), e.preventDefault())}>
+    <GlassQuickLookItem index={1} ref={(el) => void (w().item = el?.textContent)} onClick={(e) => (say('held'), e.preventDefault())}>
       Held
     </GlassQuickLookItem>
     <GlassQuickLookItem index={2} disabled>
@@ -128,6 +128,17 @@ export const Long = () => (
       { name: '👩‍👩‍👧.zip' },
     ]}
     actions={<button>Mine</button>}
+  />
+)
+export const Words = () => (
+  <Set
+    files={[
+      { name: 'Arabic.txt', src: text('ثم إلى Batumi.\n\nThen home.') },
+      { name: 'Sound.mp3', src: '/files/gone.mp3' },
+      { name: 'Film.mkv', src: '/files/film.mkv', thumbnail: '/files/broken.png' },
+      { name: 'Good.svg', size: 2_480_000, src: svg('red') },
+    ]}
+    actions={<><button className="size-10">A</button><button className="size-10">B</button></>}
   />
 )
 export const Many = () => <Set files={Array.from({ length: 200 }, (_, i) => ({ name: `File ${i}.txt`, src: text(`${i}`) }))} />
