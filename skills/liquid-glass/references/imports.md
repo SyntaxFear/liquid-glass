@@ -160,3 +160,4 @@ Each row: the component, its file under `@/components/liquid-glass/`, and its pa
 | `GlassTimeZonePicker`, `useTimeZoneOptions` | `glass-time-zone-picker` | `value` / `defaultValue` (`local`) / `onValueChange` (IANA names), `date`, `zones`, `suggested`, and all of `GlassCombobox`'s field props |
 | `GlassTreemap` | `glass-treemap` | `data` (`label`, `value`, `children`, `tone`), `tone`, `height`, `format`, `ofAllLabel`, `ofGroupLabel`, `active` |
 | `GlassVirtualKeyboard` | `glass-virtual-keyboard` | `target`, `layout`, `extra`, `listen`, `size`, `labels` |
+| `GlassWorldClock` | `glass-world-clock` | `cities` (`{ timeZone, name? }`), `at`, `home`, `seconds`, `hour12`, `onRemove`, `variant` |

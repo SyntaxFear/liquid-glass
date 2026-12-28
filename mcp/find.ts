@@ -131,6 +131,7 @@ const ALSO: Record<string, string> = {
   gauge: 'meter|dial|speedometer|thermometer|radial gauge|battery level',
   'number-ticker': 'countdown|count up|animated number|counter animation|odometer',
   stopwatch: 'timer|chronometer|laps|time tracker|elapsed time',
+  'world-clock': 'time zones|city clock|clocks|local time|meeting planner',
   card: 'widget|weather card|now playing|glass panel over image|tile|container',
   'flip-card': 'flip cards|flashcard|flash card|two-sided card|double-sided card|card flip|turn over card',
   'tilt-card': '3d card|tilting card|parallax card|hover tilt|perspective card|holographic card',

@@ -192,6 +192,7 @@ One need, one component. They never overlap.
 | Sync | One time zone, found by city, country, letters or offset, the visitor's own first | `GlassTimeZonePicker` | `time-zone-picker` |
 | Pack | many parts of one whole, in groups | `GlassTreemap` | `treemap` |
 | Spell | A keyboard on a screen that has none | `GlassVirtualKeyboard` | `virtual-keyboard` |
+| Tell | What time it is in several places at once, now or at a moment of yours | `GlassWorldClock` | `world-clock` |
 
 ### When two come close
 
