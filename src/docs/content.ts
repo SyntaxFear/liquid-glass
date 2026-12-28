@@ -155,6 +155,7 @@ const ITEMS: RegistryItem[] = [
   { name: 'flip-card', title: 'GlassFlipCard', description: 'Flip Card: a card with two sides that turns over in its place, by a press, a button or the keys.', entries: [liquid('glass-flip-card.tsx')] },
   { name: 'tilt-card', title: 'GlassTiltCard', description: 'Tilt Card: a card that leans under the pointer, with layers that float above it.', entries: [liquid('glass-tilt-card.tsx')] },
   { name: 'spotlight-card', title: 'GlassSpotlightCard', description: 'Spotlight Card: a card, or a group of them, with a soft light where the pointer is.', entries: [liquid('glass-spotlight-card.tsx')] },
+  { name: 'bento-grid', title: 'GlassBentoGrid', description: 'Bento Grid: a board of tiles of different sizes that close up without a gap, by the room it has.', entries: [liquid('glass-bento-grid.tsx')] },
   { name: 'card-stack', title: 'GlassCardStack', description: 'Flick: cards in a pile, one on top of the other, flicked away to either side by hand, by buttons or by the arrow keys.', entries: [liquid('glass-card-stack.tsx')], dependencies: ['@ui-sdk/core'] },
   {
     name: 'button-group',
@@ -4151,6 +4152,84 @@ import { GlassScrollArea } from '@/components/liquid-glass/glass-scroll-area'
           'A finger has it as long as it touches.',
           'With reduced motion nothing goes along with the pointer: the card under it has a fill, evenly.',
           'In forced colours there is none.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'bento-grid',
+    group: 'components',
+    title: 'Bento Grid',
+    name: 'GlassBentoGrid',
+    description: 'A board of tiles of different sizes that close up without a gap, on a phone too.',
+    verb: 'Pack',
+    signature: 'Every tile has its size, and where the room gets narrow the last ones stretch to fill it.',
+    hero: 'glass-bento-grid-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'What a product can do, with the main thing larger than the rest.',
+          'A dashboard of a few different things: a picture, a figure, a chart.',
+        ],
+        avoid: [
+          'Many things of one kind: use a List, a Table or Masonry Grid.',
+          'Steps, or anything with an order: a later tile may stand before an earlier one.',
+          'A row of figures: use a Stat group.',
+        ],
+      },
+      { type: 'install', item: 'bento-grid' },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassBentoGrid, GlassBentoTile } from '@/components/liquid-glass/glass-bento-grid'
+
+<GlassBentoGrid columns={4}>
+  <GlassBentoTile across={2} down={2} title={<h3>The house</h3>} media={<img src="/house.jpg" alt="" />} />
+  <GlassBentoTile title={<h3>Tonight</h3>}>…</GlassBentoTile>
+  <GlassBentoTile title={<h3>Rating</h3>}>…</GlassBentoTile>
+  <GlassBentoTile across={2} title={<h3>Bookings</h3>}>…</GlassBentoTile>
+</GlassBentoGrid>`,
+      },
+      {
+        type: 'p',
+        text: 'The columns go by the room the board has, not by the window: `columns` where there is enough, two from 420 px on, one below. With two columns a tile beside a gap stretches over it, so the board always ends in a straight line. With three or four the sizes are as you say.',
+      },
+      {
+        type: 'p',
+        text: '`media` reaches from edge to edge and takes the room the words leave; an `img` or a `video` in it is cut to fit. Without a title or a description the tile is yours: put anything in it. A tile gets taller with what is in it, and its row with it.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-bento-grid-glass', title: 'Over a picture' },
+      {
+        type: 'p',
+        text: 'With `variant="glass"` the tiles are GlassCards. `rowHeight` is the least height of a row.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'GlassBentoGrid columns', type: '2 | 3 | 4', default: '4', description: 'The columns where there is room for them: two from 420 px on, three from 560, four from 640.' },
+          { name: 'GlassBentoGrid rowHeight', type: 'number', default: '176', description: 'The least height of a row, in px.' },
+          { name: 'GlassBentoGrid variant', type: "'plain' | 'glass'", default: "'plain'", description: '`plain` tiles are GlassPanels; `glass` ones are GlassCards, for over a picture.' },
+          { name: 'GlassBentoGrid className', type: 'string', description: 'On the board: its `gap-*`, its width.' },
+          { name: 'GlassBentoTile across', type: '1 | 2 | 3 | 4', default: '1', description: 'How many columns wide, as far as there are so many.' },
+          { name: 'GlassBentoTile down', type: '1 | 2 | 3', default: '1', description: 'How many rows high; two at most where a board of three or four columns is narrow, and in one column only for a picture.' },
+          { name: 'GlassBentoTile title', type: 'ReactNode', description: 'What the tile is about. Give it a heading where it is one.' },
+          { name: 'GlassBentoTile description', type: 'ReactNode', description: 'What the title cannot say.' },
+          { name: 'GlassBentoTile media', type: 'ReactNode', description: 'A picture over the words, from edge to edge.' },
+          { name: 'GlassBentoTile children', type: 'ReactNode', description: 'Anything more, under the words.' },
+          { name: 'GlassBentoTile className', type: 'string', description: 'On the tile: its room at the edges, its corners.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'Tab and a screen reader go through the tiles in the order you write them, also where a later one has moved up into a gap: let the order carry no meaning.',
+          'Give the titles a heading of the right level, so that one can go from tile to tile.',
+          'Nothing moves, so there is nothing to reduce.',
         ],
       },
     ],
@@ -17374,6 +17453,7 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'new', page: 'onboarding-checklist', text: 'Onboarding Checklist: the first things to do in an app, in any order, with a ring that shows how many are done. As one gets done the next opens.' },
       { kind: 'new', page: 'shortcut-recorder', text: 'Shortcut Recorder: a field that takes a shortcut by hearing it pressed. No key reaches the page while it listens.' },
       { kind: 'new', page: 'spotlight-card', text: 'Spotlight Card: a soft light where the pointer is, one for a whole group of cards.' },
+      { kind: 'new', page: 'bento-grid', text: 'Bento Grid: a board of tiles of different sizes that close up without a gap, on a phone too.' },
     ],
   },
   {

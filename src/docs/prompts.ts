@@ -158,6 +158,7 @@ const TASKS: Record<string, string> = {
   'flip-card': 'Show the word of the day on a card that turns over to its meaning.',
   'tilt-card': 'Show a concert ticket on a card that leans under the pointer, with its title floating above it.',
   'spotlight-card': 'Show four features side by side, with one soft light that follows the pointer across the cards.',
+  'bento-grid': 'Show what our product can do as a board of tiles, with the main feature twice as large as the rest.',
   'card-stack': 'Show today\'s tips as a pile of cards that people flick through.',
   avatar: 'Show the signed-in person\'s picture in the header, with their initials until it is there.',
   'avatar-group': 'Show who is in each project: four faces and a number for the rest.',
