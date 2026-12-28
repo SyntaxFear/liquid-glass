@@ -1,0 +1,94 @@
+PASS [desktop x1 none] older ones come, at the very start (3 times) :: at 116: 0 at most, 0 in the end | at 56: 0 at most, 0 in the end | at 56: 0 at most, 0 in the end
+PASS [desktop x1 none] older ones come, 100 px from the start :: at 16: 0 at most, 0 in the end
+PASS [desktop x1 none] older ones come whose pictures load late :: at 116: 0 at most, 0 in the end
+PASS [desktop x1 none] a picture above loads :: at 70: 0 at most, 0 in the end
+PASS [desktop x1 none] a picture in the message at the edge loads, over its text :: at -22: 0 at most, 0 in the end
+PASS [desktop x1 none] a picture in view loads: what is over it stays :: at 30: 0 at most, 0 in the end
+PASS [desktop x1 none] one above shorter by what one below is taller :: at 70: 0 at most, 0 in the end
+PASS [desktop x1 none] one above is edited, longer and shorter :: at 70: 0 at most, 0 in the end
+PASS [desktop x1 none] a reaction above :: at 30: 0 at most, 0 in the end
+PASS [desktop x1 none] a reaction to the one at the edge: it stays, or its next does :: itself 0, its next at 30: 22 at most, 22 in the end
+PASS [desktop x1 none] several above are deleted :: at 70: 0 at most, 0 in the end
+PASS [desktop x1 none] the one at the edge is deleted :: at 78: 0 at most, 0 in the end
+PASS [desktop x1 none] the one at the edge is deleted, it is long :: at 198: 0 at most, 0 in the end
+PASS [desktop x1 none] the one at the edge is deleted, a photo; its next is far down :: at 300: 0 at most, 0 in the end
+PASS [desktop x1 none] the one at the edge becomes “was deleted” :: at 198: 0 at most, 0 in the end
+PASS [desktop x1 none] the edge and eleven above it go :: at 30: 0 at most, 0 in the end
+PASS [desktop x1 none] one below is deleted :: at 30: 0 at most, 0 in the end
+PASS [desktop x1 none] only the newest are kept: one goes, one comes (6 times) :: at 70: 0 at most, 0 in the end
+PASS [desktop x1 none] only the newest are kept, five at a time :: at 70: 0 at most, 0 in the end
+PASS [desktop x1 none] a Trace that goes out over the edge folds :: at 170: 0 at most, 0 in the end
+PASS [desktop x1 none] a Trace in the answer one reads folds :: at 112: 0 at most, 0 in the end
+PASS [desktop x1 none] a Trace in the short answer at the foot folds :: 0 at most; from the end 214 > 214 (its actions come: 24 allowed)
+PASS [desktop x1 none] a Trace in view folds: what is over it stays :: at -42: 0 at most, 0 in the end
+PASS [desktop x1 none] near the end, several above are deleted :: at 422: 0 at most, 0 in the end
+PASS [desktop x1 none] near the end, a Trace whose head is at the top folds :: its head 230, 0 from the end
+PASS [desktop x1 none] near the end, a Trace that goes out over the edge folds :: at 360: -1 at most, 0 in the end
+PASS [desktop x1 none] a new message comes :: at 70: 0 at most, 0 in the end
+PASS [desktop x1 none] an answer is written further down :: at 70: 0 at most, 0 in the end
+PASS [desktop x1 none] in the middle of an answer that is being written :: at 350: 0 at most, 0 in the end
+PASS [desktop x1 none] in the middle of an answer that is HTML from a string :: at 350: 0 at most, 0 in the end
+PASS [desktop x1 none] a finger gets away from the end of such an answer :: 0 from where it was let go, 920 from the end
+PASS [desktop x1 none] the same as one long text, with a message under it :: at -1812: 0 at most, 0 in the end
+PASS [desktop x1 none] Read more is pressed in the message at the edge :: at -40: 0 at most, 0 in the end
+PASS [desktop x1 none] something is opened in the message at the edge :: at -10: 0 at most, 0 in the end
+PASS [desktop x1 none] Show less at the foot of a long text :: its first line at 32, the button at 100 (it was at 200)
+PASS [desktop x1 none] larger type, and back :: at 30: 0 at most, 0 in the end
+PASS [desktop x1 none] a narrower column :: at 30: 0 at most, 0 in the end
+PASS [desktop x1 none] the keyboard of a phone, up and down :: at 30: 0 at most, 0 in the end
+PASS [desktop x1 none] a list of your own elements: above it grows, goes :: at 71: 0 at most, 0 in the end
+PASS [desktop x1 none] your code goes to a message in the same step as older ones come :: it stands at 173
+PASS [desktop x1 none] the same, before anything has seen them :: it stands at 173
+PASS [desktop x1 none] a long text one is in the middle of, a narrower column :: letter 1007 at the top, then 1007
+PASS [desktop x1 none] your code goes to a message while the box is on its way to the end :: it stands at 40
+PASS [desktop x1 none] your own message goes to the end :: 0 from the end
+PASS [desktop x1 none] 1,000 messages: 20 come above, 3 under :: at 132: 0 at most, 0 in the end
+PASS [desktop x1 none] wheel: nothing else happens :: went 600, 0 back at most
+PASS [desktop x1 none] wheel: older ones come :: went 600 (alone 600), 0 back at most, 1 loads
+PASS [desktop x1 none] wheel: a picture above loads :: went 600 (alone 600), 0 back at most
+PASS [desktop x1 none] wheel: one above is deleted :: went 600 (alone 600), 0 back at most
+PASS [desktop x1 none] wheel: one under it comes :: went 600 (alone 600), 0 back at most
+PASS [desktop x1 none] Page Up: nothing else happens :: went 556, 0 back at most
+PASS [desktop x1 none] Page Up: older ones come :: went 556 (alone 556), 0 back at most, 1 loads
+PASS [desktop x1 none] Page Up: a picture above loads :: went 556 (alone 556), 0 back at most
+PASS [desktop x1 none] Page Up: one above is deleted :: went 556 (alone 556), 0 back at most
+PASS [desktop x1 none] finger: nothing else happens :: went 615, 0 back at most
+PASS [desktop x1 none] finger: older ones come :: went 615 (alone 615), 0 back at most, 1 loads
+PASS [desktop x1 none] finger: a picture above loads :: went 615 (alone 615), 0 back at most
+PASS [desktop x1 none] finger: one above is deleted :: went 615 (alone 615), 0 back at most
+PASS [desktop x1 none] a flick: nothing else happens :: went 595, 0 back at most
+PASS [desktop x1 none] a flick: older ones come :: went 516, 0 back at most, 1 loads
+PASS [desktop x1 none] a flick: a picture above loads :: went 598, 0 back at most
+PASS [desktop x1 none] the bar is taken by hand while a Trace folds at the end (5 times) :: 1440 → 1120 → 1120 | 1429 → 1114 → 1114 | 1440 → 1123 → 1123 | 1458 → 1142 → 1142 | 1479 → 1159 → 1159
+PASS [desktop x1 none] Home on a message, older ones come on the way :: it stands at 40
+PASS [desktop x1 none] Home on a message while an answer is written :: it stands at 40
+PASS [desktop x1 none] Home on a message, a picture above it loads on the way :: it stands at 40
+PASS [desktop x1 none] the button is pressed, one above grows on the way :: 0 from the end
+PASS [desktop x1 none] end: older ones come above :: 0 at most, 0 from the end
+PASS [desktop x1 none] end: a conversation of five opens and loads what is older :: 1 loads, 0 at most, 0 from the end
+PASS [desktop x1 none] end: one far above grows, and shrinks :: 0 at most, 0 from the end
+PASS [desktop x1 none] end: a picture above loads :: 0 at most, 0 from the end
+PASS [desktop x1 none] end: several above are deleted :: 0 at most, 0 from the end
+PASS [desktop x1 none] end: the keyboard of a phone, up and down :: 0 at most, 0 from the end
+PASS [desktop x1 none] end: larger type, a narrower column :: 0, 0 from the end
+PASS [desktop x1 none] end: a message comes, smoothly :: moved -158, -32 at once at most, 0 back, 0 from the end
+PASS [desktop x1 none] end: one comes and the oldest goes, smoothly :: moved -70, -14 at once at most, 0 back, 0 from the end
+PASS [desktop x1 none] end: five times one comes and the oldest goes :: moved -318, -22 at once at most, 0 back, 0 from the end
+PASS [desktop x1 none] end: a message comes while one above grows :: moved -158, -32 at once at most, 0 back, 0 from the end
+PASS [desktop x1 none] end: an answer is written, its Trace folds :: 0 from the end
+PASS [desktop x1 none] end: words go on after the Trace has folded, 14 every 40 ms (5 times) :: 0 | 0 | 0 | 0 | 0
+PASS [desktop x1 none] end: words go on after the Trace has folded, 5 every 25 ms (12 times) :: 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0
+PASS [desktop x1 none] end: words go on after the Trace has folded, 60 every 200 ms (5 times) :: 0 | 0 | 0 | 0 | 0
+PASS [desktop x1 none] end: the same after Retry: the old answer goes (5 times) :: 0 | 0 | 0 | 0 | 0
+PASS [desktop x1 none] end: at rest one above folds and words come at once (8 times) :: 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0
+PASS [desktop x1 none] end: gliding there one above folds and words come at once (8 times) :: 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0
+PASS [desktop x1 none] end: your code scrolls up a little, right after one above folded :: 0 from where it was put
+PASS [desktop x1 none] your code goes to a message from a timer while words come (10 times) :: 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0
+PASS [desktop x1 none] end: three questions in a row :: 0 | 0 | 0
+PASS [desktop x1 none] hidden while one reads, two come, shown again :: at 30 (30 before), 0 loads, the button says 2 new messages
+PASS [desktop x1 none] hidden while one reads, one above grows, shown again :: at 30 (30 before)
+PASS [desktop x1 none] a list of your own elements: hidden, one comes, shown; one above grows :: at -10: 0 at most, 0 in the end
+PASS [desktop x1 none] end: hidden, two come, shown again :: 0 from the end, 0 loads
+PASS [desktop x1 none] end: hidden from the first, shown :: 0 from the end, 0 loads
+PASS [desktop x1 none] the panel is folded to no width, and opened :: at 30 (30 before)
+ALL PASS

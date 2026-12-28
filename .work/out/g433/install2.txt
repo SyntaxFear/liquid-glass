@@ -1,0 +1,5 @@
+PASS next-base-nova-whole (274 s, 282 files, 225 demos, 552 examples on server pages; 47 pages opened (start 49 s, dev 85 s))
+PASS vite-base-nova-whole (5 s, 282 files, 225 demos)
+PASS next-ago-base-nova-whole (227 s, 282 files, 225 demos, 552 examples on server pages; 47 pages opened (start 46 s, dev 100 s))
+PASS vite-ago-base-nova-whole (57 s, 282 files, 225 demos)
+g1: ALL PASS
