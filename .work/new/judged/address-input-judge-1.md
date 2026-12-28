@@ -1,22 +1,23 @@
-# Address Input, judge-1, first time: 95
+# Address Input, judge-1, first time: 96
 Commit 35f3e843. 1 A.
 
 | | of | points | |
 | --- | --- | --- | --- |
 | the kit's own parts | 20 | 20 | |
 | surface and light | 20 | 20 | |
-| sizes, spacing, corners, type | 15 | 14 | B1 |
+| sizes, spacing, corners, type | 15 | 15 | |
 | greys, colours, contrast | 15 | 15 | |
 | hover, press, focus (and what the fields do) | 10 | 7 | A1 |
 | opening, closing, moving | 15 | 15 | |
-| the demos and the page | 5 | 4 | B2 |
+| the demos and the page | 5 | 4 | B1 |
 
 ## A
 1. **The same country chosen again empties the state.** `US`, `Reno`, `NV`: empty the country field, write `united states` and take it: the country is the same, the state is gone, and nothing says so. On the way it was still in the value (`country: null, region: "NV"`). `move`: `if (was && country)` also holds where `was` is `country`. Repair: `was && country && was !== country`. Case: a country emptied and chosen again: state, city and code stay; another one: the state goes, as now.
 
 ## B
-1. In a row of messages each one touches the label under it (0 px; in a GlassForm, whose fields stand 24 px apart, 4 px). `gap-y-5` to `gap-y-6`, as GlassForm has it.
-2. The page says "the order its country has". In Hungary the town stands before the street (town, street, code), and `HU` is in the row of `s a z c`. `c s a z`, or its own row.
+1. The page says "the order its country has". In Hungary the town stands before the street (town, street, code), and `HU` is in the row of `s a z c`. `c s a z`, or its own row.
+
+Not counted: with every message shown each touches the label under it (0 px). It is GlassFieldset's own 20 px, so it is the kit's, not this component's.
 
 ## Tried and right
 - Sixty suggestions in a low window: beside the field, never over it, as wide as it; ↑ goes to the last, Enter takes it, a region by its name becomes its code. The arrow asks again for what stands there; an emptied street shuts the list and leaves the rest.
