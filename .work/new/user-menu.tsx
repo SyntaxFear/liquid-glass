@@ -37,7 +37,7 @@ export const Accounts = () => {
   const [at, set] = useState('a')
   const [n, setN] = useState(3)
   w.many = setN
-  const all = [{ value: 'a', ...ana }, { value: 'b', name: 'Ana Beridze', email: 'ana@work.example' }, { value: 'c', name: 'Club' }, ...Array.from({ length: 60 }, (_, i) => ({ value: `n${i}`, ...(i ? { name: `Person ${i}`, email: `p${i}@example.com` } : long) }))].slice(0, n)
+  const all = [{ value: 'a', ...ana }, { value: 'b', name: 'Ana Beridze', email: 'ana@work.example' }, { value: 'c', name: 'Club' }, ...Array.from({ length: 60 }, (_, i) => ({ value: `n${i}`, ...(i ? { name: `Person ${i}`, email: `p${i}@example.com`, disabled: i === 1 } : long) }))].slice(0, n)
   return (
     <GlassUserMenu user={all.find((one) => one.value === at)}>
       <GlassUserMenuAccounts accounts={all} value={at} onValueChange={(v) => { log('went')(v); if (v !== 'c') set(v) }} />
