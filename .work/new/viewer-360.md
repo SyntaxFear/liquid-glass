@@ -3,7 +3,7 @@ slug: viewer-360
 title: 360 Viewer
 name: GlassViewer360
 file: glass-viewer-360.tsx
-kind: media
+kind: content
 after: compare-slider
 sdk: none
 ---
