@@ -506,6 +506,7 @@ const ITEMS: RegistryItem[] = [
     entries: [liquid('glass-chart.tsx')],
     dependencies: ['@ui-sdk/core'],
   },
+  { name: 'funnel-chart', title: 'GlassFunnelChart', description: 'Sift: how many are left after each step, as bars on one middle line with their shares, read with a pane of clear glass. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('glass-funnel-chart.tsx')], dependencies: ['@ui-sdk/core'] },
   { name: 'candlestick-chart', title: 'GlassCandlestickChart', description: 'Trade: a price over time as candles, hollow for up and filled for down, on the scale of GlassChart and read with its lens. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('glass-candlestick-chart.tsx')], dependencies: ['@ui-sdk/core'] },
   { name: 'heatmap', title: 'GlassHeatmap', description: 'Shade: numbers on a grid as steps of one colour, or a year of days, read with a clear lens and a pane beside it.', entries: [liquid('glass-heatmap.tsx')], dependencies: ['@ui-sdk/core'] },
   {
@@ -4760,6 +4761,87 @@ const months = [
           'The six colours are told apart with the common kinds of colour blindness, in light and dark, and never stand alone. What you draw in `children` is only for the eye: say it in words too.',
           'A sparkline without an `aria-label` is not read out: the number beside it says it.',
           'With reduced motion the marks fade in and the lens is at each point at once. Without WebGL2 the lens is a plain ring, and the pane beside it a frosted one.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'funnel-chart',
+    group: 'components',
+    title: 'Funnel Chart',
+    name: 'GlassFunnelChart',
+    description: 'How many are left after each step, from the first visit to the booking. A pane of clear glass lies over a step and says its share of the first one and of the one before.',
+    verb: 'Sift',
+    signature: 'Bars that open from one middle line, and what is lost between two of them as a pale piece.',
+    hero: 'glass-funnel-chart-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'People or things that go through steps in one order, and get fewer: a visit, a choice, a booking.',
+          'Where most of them are lost, at a glance.',
+          'Three to eight steps.',
+        ],
+        avoid: [
+          'Things of which none comes from the other: use Chart with bars.',
+          'The parts of a whole: use the ring of Chart.',
+          'Which step someone is at now: use Stepper.',
+        ],
+      },
+      { type: 'install', item: 'funnel-chart' },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassFunnelChart } from '@/components/liquid-glass/glass-funnel-chart'
+
+<GlassFunnelChart
+  aria-label="From a visit to a booking"
+  data={[
+    { label: 'Opened the page', value: 12400 },
+    { label: 'Picked dates', value: 5180 },
+    { label: 'Booked', value: 1240 },
+  ]}
+/>`,
+      },
+      {
+        type: 'p',
+        text: 'The steps stand in your order and are not sorted. The widest bar is the largest number, which need not be the first. A step whose number is missing (`null`) is a dash with no bar. Needs UI SDK\'s packages (`@ui-sdk/core` and `@ui-sdk/react`).',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-funnel-chart-weeks', title: 'A step that stands out, and new numbers' },
+      {
+        type: 'p',
+        text: 'All steps have one colour, for they are the same people. A `tone` on one of them points at it. New numbers go to their places on a spring.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'data', type: '{ label, value, tone?, color? }[]', description: 'The steps, from the first to the last. `value` may be `null`; `tone` and `color` are for a step that is to stand out.' },
+          { name: 'tone', type: 'GlassChartTone', default: "'blue'", description: 'The colour of all steps, one of Chart\'s nine. `color` is one of your own.' },
+          { name: 'height', type: 'number', description: 'How tall it is, in px. By default 56 a step. The width is that of its place.' },
+          { name: 'shares', type: 'boolean', default: 'true', description: 'The share of the first step beside each number. In a narrow place it is only on the pane.' },
+          { name: 'ofFirstLabel', type: 'string', default: "'Of the first'", description: 'What a step\'s share of the first one is called, on the pane and in the table.' },
+          { name: 'ofPreviousLabel', type: 'string', default: "'Of the one before'", description: 'What its share of the step before is called.' },
+          { name: 'valueLabel', type: 'string', default: "'Value'", description: 'What the numbers are (`Guests`), over their column in the table a screen reader has.' },
+          { name: 'xLabel', type: 'string', description: 'What the steps are (`Step`), over the first column of that table.' },
+          { name: 'format', type: 'NumberFormatOptions | (value) => string', description: 'How the numbers are written: `{ maximumFractionDigits: 0 }` for people, where they may come with a fraction. Shares are always per cent.' },
+          { name: 'locale', type: 'string', default: '<html lang>', description: 'The language of the numbers.' },
+          { name: 'empty', type: 'ReactNode', default: "'Nothing here'", description: 'What is said when no step has a number.' },
+          { name: 'active', type: 'number | null', description: 'The step that is read, by its place in `data`; `defaultActive` for the first one, `onActiveChange` to know.' },
+          { name: 'className', type: 'string', description: 'On the whole: its width.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'It brings its numbers and both shares as a table for screen readers. Give it an `aria-label`: it names the table and the chart.',
+          'It is one stop for Tab and is read as a slider: the arrow keys go from step to step and say its number and its shares, Home and End to the first and the last, and Escape puts the glass away.',
+          'On a touch screen a tap reads and stays; a finger that goes up or down scrolls the page.',
+          'A step in a colour of its own should say why in words too.',
+          'With reduced motion the bars fade in and the glass is at each step at once. Without WebGL2 the lens is a plain ring, and the pane beside it a frosted one.',
         ],
       },
     ],
@@ -15038,6 +15120,7 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'new', page: 'flip-card', text: 'Flip Card: a card with two sides. Press it and it turns over in its place.' },
       { kind: 'new', page: 'font-picker', text: 'Font Picker: a list of fonts that show themselves, in the list and in the field. `loadFont` fetches each when its name comes in sight.' },
       { kind: 'new', page: 'footer', text: 'Footer: whose site it is, groups of links and the small print. Where there is little room each group folds.' },
+      { kind: 'new', page: 'funnel-chart', text: 'Funnel Chart: how many are left after each step, with their share of the first and of the one before, read with the lens of Chart.' },
     ],
   },
   {
