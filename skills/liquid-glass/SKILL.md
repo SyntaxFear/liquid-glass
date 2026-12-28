@@ -212,6 +212,7 @@ One need, one component. They never overlap.
 | Blend | a gradient made by hand, as CSS | `GlassGradientPicker`, `GlassGradientPanel` | `gradient-picker` |
 | Steer | a push in any direction for as long as it is held | `GlassJoystick` | `joystick` |
 | Unlock | A page put away behind the time, slid open again (a look, no protection) | `GlassLockScreen` | `lock-screen` |
+| Queue | Songs or recordings one after another | `GlassPlaylist` | `playlist` |
 
 ### When two come close
 

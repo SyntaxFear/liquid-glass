@@ -1032,6 +1032,13 @@ const ITEMS: RegistryItem[] = [
     entries: [liquid('glass-audio-player.tsx')],
     dependencies: ['@ui-sdk/core'],
   },
+  {
+    name: 'playlist',
+    title: 'GlassPlaylist',
+    description: 'Queue: songs one after another, with the player of the one that is on and the list of them all, shuffle, repeat and what can be done with a song. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-playlist.tsx')],
+    dependencies: ['@ui-sdk/core', '@ui-sdk/react'],
+  },
   { name: 'equalizer', title: 'GlassEqualizer', description: 'Tune: one upright slider for each band of a sound, with the curve they make and a drop that turns to clear glass while it is held.', entries: [liquid('glass-equalizer.tsx')], dependencies: ['@ui-sdk/core'] },
   {
     name: 'voice-input',
@@ -7480,6 +7487,96 @@ import { GlassScrollArea } from '@/components/liquid-glass/glass-scroll-area'
           'A file that does not come says so in words. For a recording of speech, give its text beside it.',
           'On a touch screen the page still scrolls under a finger that goes up or down. Time runs from the left in every language.',
           'With reduced motion the drop is where it is put at once. Without WebGL2 it is a plain dot, and the song\'s panel a frosted one.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'playlist',
+    group: 'components',
+    title: 'Playlist',
+    name: 'GlassPlaylist',
+    description: 'Songs one after another: the player of the one that is on, and under it the list of them all. With shuffle, repeat, and what you like to do with a song.',
+    verb: 'Queue',
+    signature: 'Press a song in the list: the ground slides to it, and the player above is that song’s.',
+    hero: 'glass-playlist-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'An album, a mix, the parts of a talk: what is heard one after another.',
+          'A queue people change while they listen.',
+          'A course or a podcast with its parts under the player.',
+        ],
+        avoid: [
+          'One recording: use Audio Player.',
+          'Voice notes in a chat: use Audio Player in its compact form, one in each message.',
+          'Films: use Video Player.',
+        ],
+      },
+      { type: 'install', item: 'playlist' },
+      {
+        type: 'note',
+        text: 'The player and the menus inside are built on UI SDK, so it needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'album.tsx',
+        code: `import { GlassPlaylist } from '@/components/liquid-glass/glass-playlist'
+
+const tracks = [
+  { id: 'tram', title: 'Night Tram', artist: 'Loma & Co', src: '/tram.mp3', cover: <img src="/tram.jpg" alt="" />, duration: 214 },
+  { id: 'rain', title: 'Rain on Rustaveli', artist: 'Loma & Co', src: '/rain.mp3', duration: 187 },
+]
+
+<GlassPlaylist tracks={tracks} title="Harbour Evenings" />`,
+      },
+      {
+        type: 'p',
+        text: 'It keeps which song is on by itself. With `value` and `onValueChange` that is yours, and a song begins once you have agreed. `ref` is the `<audio>` element.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-playlist-queue', title: 'A queue one can change' },
+      {
+        type: 'p',
+        text: 'A song whose file does not come when its turn does is passed over. One that is pressed stays, and says that it cannot be played.',
+      },
+      {
+        type: 'p',
+        text: '`trackActions` says what can be done with a song. The song that is on plays to its end, also when it is taken off the list; then comes the one that stands in its place.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'tracks', type: 'GlassPlaylistTrack[]', description: 'The songs, in order: `id`, `title`, `src`, and if you like `artist`, `cover`, `duration`, `peaks` and `disabled`.' },
+          { name: 'value', type: 'string | null', description: 'The `id` of the song that is on, when that is yours to keep. `null` for none yet.' },
+          { name: 'defaultValue', type: 'string | null', default: 'null', description: 'The song that is on at first. With none the first one stands ready.' },
+          { name: 'onValueChange', type: '(id: string) => void', description: 'Runs with the song that comes on.' },
+          { name: 'shuffle / defaultShuffle', type: 'boolean', default: 'false', description: 'Any order: each song once before one comes twice.' },
+          { name: 'onShuffleChange', type: '(shuffle: boolean) => void', description: 'Runs when that is turned on or off.' },
+          { name: 'repeat / defaultRepeat', type: "'off' | 'all' | 'one'", default: "'off'", description: 'What comes after the end.' },
+          { name: 'onRepeatChange', type: '(repeat) => void', description: 'Runs when that changes.' },
+          { name: 'title', type: 'ReactNode', default: "'Songs'", description: 'Over the list, and its name.' },
+          { name: 'trackActions', type: '(track) => GlassItemSwipeAction[]', description: "What one can do with a song: a menu at the row's end, buttons under a swipe on a phone." },
+          { name: 'moreLabel', type: 'string', default: "'More'", description: "What a screen reader says for that menu's button, before the song." },
+          { name: 'speeds', type: 'number[]', default: '[]', description: 'What the button of the speed goes round. Without any there is no such button.' },
+          { name: 'tone', type: "'blue' | 'green' | 'orange' | 'red' | 'neutral'", default: "'blue'", description: 'Colour of what has been played, and of the buttons.' },
+          { name: 'labels', type: 'Partial<GlassPlaylistLabels>', description: 'Its words: those of Audio Player, and `shuffle`, `repeat`, `repeatOne`, `empty`, `untitled`.' },
+          { name: 'locale', type: 'string', description: "The language the times are written in. Default: the page's." },
+          { name: 'ref', type: 'Ref<HTMLAudioElement>', description: 'The `<audio>` itself.' },
+          { name: 'className', type: 'string', description: 'On the panel: its width, its corners, or a height, in which the list scrolls.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'Each song is a button with its title as its name; the one that is on is pressed. Enter and Space play it and stop it.',
+          'The bars are a slider: the arrow keys go a second on or back, and k plays and stops, as in Audio Player.',
+          'Shuffle and Repeat say whether they are on, and Repeat when it is one song.',
+          'The list follows the song by itself, but not while your focus is in it.',
         ],
       },
     ],
@@ -18440,6 +18537,7 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'new', page: 'gradient-picker', text: 'Gradient Picker: colours on a bar, an angle, three kinds. The value is CSS, going in and coming out. `GlassGradientPanel` is the same, always open.' },
       { kind: 'new', page: 'joystick', text: 'Joystick: a stick that is pushed in any direction, by hand or with the arrow keys, and springs back. `onHold` moves things for as long as it is held.' },
       { kind: 'new', page: 'lock-screen', text: 'Lock Screen: a page put away behind the time, slid open again, with a code if you ask for one.' },
+      { kind: 'new', page: 'playlist', text: 'Playlist: songs one after another, with the player of the one that is on, shuffle and repeat.' },
     ],
   },
   {
