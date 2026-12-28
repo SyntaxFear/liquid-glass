@@ -1,3 +1,20 @@
+# Map, judge-4, second time: 99, no A. Passed (commit 39984293).
+
+20, 20, 15, 15, 10, 14 (B1), 5.
+
+## B
+1. In StrictMode, which is on while one develops, a map with a place chosen from the start does not keep the parent's `value`: it flies to the place, tells 87 steps of `onValueChange` and an `onValueCommit` that nobody's hand made, and goes there with a flight where it should be there at once. React runs the effects twice, and `begun` is still true at the second run. In production it is right. Repair, line 1062, in the cleanup where the map is made: after `live.current = null` add `begun.current = false`. Tried and taken back: 0 steps told, the view is kept, and the map's scenes pass. `begun` stands further down in the file, which does no harm.
+
+## Seen again
+- All six of the first time are repaired: the disc at 161 over a card that begins at 220; `1+0-20` stays in the field and 0 on the map shows all; an Arabic name beside the cross and an English one on a page from right to left; a press shuts the card of a `fixed` map; a flight that is stopped is told, and a plain press tells nothing; the page speaks of CORS.
+- New: at 320 px all places are shown larger, and nothing is cut off; the attribution runs its own way.
+- Again: a throw, Tab, a Dialog in the dark, another size, pressed from one place to the next, with and without WebGL.
+- check, consistent, its scenes, the three demos: pass.
+
+Not run by me: edges, hooks, tsc. Not seen: Safari, Firefox, a real phone, a screen reader, a real tile server, a pen.
+
+---
+
 # Map, judge-4, first time: 91, two A. Not passed (commit 8e472868).
 
 | | points |
