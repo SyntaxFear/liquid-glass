@@ -220,3 +220,4 @@ Each row: the component, its file under `@/components/liquid-glass/`, and its pa
 | `GlassActivityFeed` | `glass-activity-feed` | `items` (`{ id, people: [{ name, src, href }], action, time, icon, tone, body, unread, group }`), `hold`, `groupByDay`, `size`, `onLoadMore`, `labels` |
 | `GlassLeaderboard` | `glass-leaderboard` | `items` (`{ id, name, score, src, description, change, me, href, onSelect }`), `podium`, `max`, `goodWhen`, `format`, `variant`, `size`, `labels` |
 | `GlassMagnifier` | `glass-magnifier` | `children`, `zoom`, `size`, `rest`, `detail`, `live`, `label`, `disabled` |
+| `GlassViewer360` | `glass-viewer-360` | `images`, `alt`, `value`, `defaultValue`, `onValueChange`, `onValueCommit`, `reverse`, `autoPlay`, `duration`, `ring`, `ratio`, `fit` |

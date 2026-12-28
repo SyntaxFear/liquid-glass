@@ -896,6 +896,7 @@ const ITEMS: RegistryItem[] = [
     entries: [liquid('glass-compare-slider.tsx')],
     dependencies: ['@ui-sdk/core'],
   },
+  { name: 'viewer-360', title: 'GlassViewer360', description: 'Rotate: a thing seen from every side, from photos taken all round it, turned by hand, by its ring or by itself.', entries: [liquid('glass-viewer-360.tsx')], dependencies: ['@ui-sdk/core'] },
   { name: 'magnifier', title: 'GlassMagnifier', description: 'Magnify: a round lens of clear glass over a picture or small print, that shows what is under it larger.', entries: [liquid('glass-magnifier.tsx')] },
   {
     name: 'navbar',
@@ -18823,6 +18824,91 @@ const files = [
     ],
   },
   {
+    slug: 'viewer-360',
+    group: 'components',
+    title: '360 Viewer',
+    name: 'GlassViewer360',
+    description: 'A thing seen from every side: photos taken all round it, turned by hand. Let go in the middle of a turn and it runs on a little.',
+    verb: 'Rotate',
+    signature: 'The ring is the floor it stands on, and the drop on it is where the front looks.',
+    hero: 'glass-viewer-360-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'A shoe, a chair, a car: what people walk round before they buy it.',
+          'An object in a museum or a collection.',
+          'When the back matters as much as the front.',
+        ],
+        avoid: [
+          'Pictures of different things: use Lightbox or Carousel.',
+          'Two versions of one thing: use Compare Slider.',
+          'A video that is only watched: use Video Player.',
+        ],
+      },
+      { type: 'install', item: 'viewer-360' },
+      {
+        type: 'note',
+        text: 'The kit owns the turning: UI SDK\'s slider has two ends, and a turn has none. The frame says when a photo does not come with an Empty State, so it needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassViewer360 } from '@/components/liquid-glass/glass-viewer-360'
+
+const photos = Array.from({ length: 36 }, (_, i) => \`/chair/\${i + 1}.jpg\`)
+
+<GlassViewer360 alt="A chair of oak" images={photos} />`,
+      },
+      {
+        type: 'p',
+        text: '`images` are the photos in the order they were taken, once round, the front first. 24 make it turn, 36 to 72 make it smooth. Taken the other way round they need `reverse`. The first is in the page from the start; the others are fetched when it comes near the window, a few from all round first.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-viewer-360-sides', title: 'Turning by itself, and to a side' },
+      {
+        type: 'p',
+        text: 'With `autoPlay` it turns until somebody takes it, one turn in `duration` seconds. The value is an angle: 0 is the first photo, 90 has the front to the right. Set it, and it turns there the shorter way round.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'images', type: 'string[]', description: 'The addresses of the photos, once round, the front first.' },
+          { name: 'alt', type: 'string', description: 'What it is, for who does not see it.' },
+          { name: 'value', type: 'number', description: 'The side that is seen, in degrees from 0 to 360, when it is yours to keep.' },
+          { name: 'defaultValue', type: 'number', default: '0', description: 'The side that is seen at first.' },
+          { name: 'onValueChange', type: '(value: number) => void', description: 'Called with the new angle, photo by photo, whoever turns it.' },
+          { name: 'onValueCommit', type: '(value: number) => void', description: 'Called once it has come to rest after a hand or a key.' },
+          { name: 'reverse', type: 'boolean', default: 'false', description: 'The photos were taken the other way round: the front goes to the left from one to the next.' },
+          { name: 'autoPlay', type: 'boolean', default: 'false', description: 'It turns by itself until somebody takes it, and not under reduced motion.' },
+          { name: 'duration', type: 'number', default: '8', description: 'How long a turn by itself takes, in seconds.' },
+          { name: 'ring', type: 'boolean', default: 'true', description: 'The ring under it, with the button that turns it. Keep it with `autoPlay`: what moves by itself needs a way to stop it.' },
+          { name: 'ratio', type: 'number | string', default: '1', description: 'The shape of the picture, width over height.' },
+          { name: 'fit', type: "'contain' | 'cover'", default: "'contain'", description: 'Whether a photo of another shape is shown whole or fills the frame.' },
+          { name: 'disabled', type: 'boolean', default: 'false', description: 'It cannot be turned. A disabled fieldset does the same.' },
+          { name: 'label', type: 'string', default: "'Turn'", description: 'What a screen reader calls the turning of it.' },
+          { name: 'playLabel, pauseLabel', type: 'string', default: "'Turn by itself', 'Stop turning'", description: 'The names of the button.' },
+          { name: 'locale', type: 'string', description: 'The language of the angle, for a screen reader. By default the page\'s.' },
+          { name: 'className', type: 'string', description: 'On the whole of it: its width and place. With a height of its own the picture takes what the ring leaves.' },
+          { name: '…', type: 'div props', description: 'Every other native prop goes to the whole of it: `id`, `ref`, `style`, `data-*`…' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'With the keyboard ← and → turn it photo by photo, Page Up and Page Down, or Shift with an arrow, by 45 degrees. Home is the front.',
+          'For a screen reader the picture has its `alt`, and the turning is a slider that says the angle: “90 degrees”.',
+          'What turns by itself has a button that stops it, and stops for a hand or a key.',
+          'A finger to the side turns it, up or down scrolls the page. Escape while it is held puts it back.',
+          'With reduced motion it does not run on and does not begin to turn by itself. Without WebGL2 the ring is drawn in plain CSS.',
+        ],
+      },
+    ],
+  },
+  {
     slug: 'magnifier',
     group: 'components',
     title: 'Magnifier',
@@ -22231,6 +22317,7 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'new', page: 'activity-feed', text: 'Activity Feed: who did what, under the days it was on. The same thing done by many is told once, and what is new waits behind a button while you read.' },
       { kind: 'new', page: 'leaderboard', text: 'Leaderboard: names in the order of their scores, with the first three on steps. A new score rolls in, and whoever is ahead moves past the others.' },
       { kind: 'new', page: 'magnifier', text: 'Magnifier: a round lens of clear glass over a picture or small print, that shows what is under it larger. For a mouse, a finger and the keys.' },
+      { kind: 'new', page: 'viewer-360', text: '360 Viewer: photos taken all round a thing, turned by hand. A ring under it shows where the front looks, and a button turns it by itself.' },
     ],
   },
   {
