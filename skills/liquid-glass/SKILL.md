@@ -224,6 +224,7 @@ One need, one component. They never overlap.
 | Nest | Rows that hold rows, with figures in columns | `GlassTreeTable` | `tree-table` |
 | Skim | A list of thousands, or one that goes on | `GlassVirtualList` | `virtual-list` |
 | Switch | from one workspace, team or project to another | `GlassWorkspaceSwitcher` | `workspace-switcher` |
+| Place | two values set in one move | `GlassXYPad` | `xy-pad` |
 
 ### When two come close
 

@@ -77,6 +77,7 @@ const ALSO: Record<string, string> = {
   slider: 'range|volume|brightness|range slider|price range',
   knob: 'dial|rotary|gain|potentiometer',
   joystick: 'thumbstick|analog stick|d-pad|direction pad|virtual stick|game controller|gamepad',
+  'xy-pad': 'xy controller|2d slider|two-axis slider|touchpad|kaoss pad|position picker',
   'color-picker': 'colour picker|hex|swatches|eyedropper|palette',
   'gradient-picker': 'gradient editor|gradient generator|color stops|background picker|css gradient',
   'seat-picker': 'seat map|seating chart|seat selector|cinema seats|seatmap|seating plan|table picker',
