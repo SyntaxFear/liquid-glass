@@ -1127,6 +1127,8 @@ const ITEMS: RegistryItem[] = [
     entries: [liquid('glass-qr-code.tsx')],
     dependencies: ['@ui-sdk/core'],
   },
+  { name: 'map', title: 'GlassMap', description: 'Roam: a map to drag, throw and pinch, with places, lines and areas on it, glass buttons and a glass card for the place that is pressed. Tiles from any server you name, no map library. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('glass-map.tsx')], dependencies: ['@ui-sdk/core', '@ui-sdk/react'] },
+  { name: 'pdf-viewer', title: 'GlassPdfViewer', description: 'Leaf: a PDF to read on the page, its sheets under a bar of glass that turns pages, zooms and finds, with words to select and links that work. Your app installs pdfjs-dist and hands it over in `load`. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('glass-pdf-viewer.tsx')], dependencies: ['@ui-sdk/core', '@ui-sdk/react'] },
   {
     name: 'marquee',
     title: 'GlassMarquee',
@@ -8781,6 +8783,245 @@ const code = useRef<HTMLDivElement>(null)
           'To a screen reader it is an image with the name you give it (`label`). It does not read the link out: write that beside it, as a link.',
           'It keeps its own colours in a dark theme, with forced colours and on paper: changed, a camera could not read it.',
           'With reduced motion it fades in, and nothing in it moves. Without WebGL2 only the button changes: it is a plain frosted one.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'map',
+    group: 'components',
+    title: 'Map',
+    name: 'GlassMap',
+    description: 'A map to drag, throw and pinch, with places on it and glass on top: its buttons, and a card that says what is there. The ground comes from your own tile server, or is drawn from your own lines and areas.',
+    verb: 'Roam',
+    signature: 'The ground goes by under the glass, and is thrown on by hand like a thing with weight.',
+    hero: 'glass-map-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'Where things are, when that matters: shops, stops, places to stay.',
+          'A list and a map side by side, with one choice between them.',
+          'A way or an area, drawn from its points.',
+        ],
+        avoid: [
+          'One address: write it down, with a link to the reader\'s own maps app.',
+          'Numbers by region, to be compared: use Chart with bars.',
+          'One picture to look at closely: use Lightbox.',
+        ],
+      },
+      { type: 'install', item: 'map' },
+      {
+        type: 'note',
+        text: 'The buttons are a Button Group, which is UI SDK\'s Toolbar, so Map needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them. It needs no map library, no key and no account.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassMap } from '@/components/liquid-glass/glass-map'
+
+const places = [
+  { id: 'old-town', label: 'Old Town', lat: 41.6934, lng: 44.8015, detail: 'Open until 20:00' },
+  { id: 'station', label: 'Main Station', lat: 41.7215, lng: 44.7985, detail: 'Open day and night' },
+]
+
+<GlassMap
+  aria-label="Our shops"
+  tiles="https://tiles.example.com/{z}/{x}/{y}{r}.png"
+  attribution={<a href="https://example.com/copyright">© Example Maps</a>}
+  places={places}
+  className="h-96"
+/>`,
+      },
+      {
+        type: 'p',
+        text: 'The ground is laid out of square pictures, the tiles, as nearly every map server has them. `tiles` is their address, with `{z}`, `{x}` and `{y}` where the numbers go, or a function that gives the address of each. There is no server by default: until you name one, nothing is asked for. Read the terms of the one you choose. Most want a key and all want to be named, which is what `attribution` is for. For the glass to show the map that server must send CORS headers, as most do: without them the map is there, and the glass over it is plain.',
+      },
+      {
+        type: 'p',
+        text: 'With no `value` and no `defaultValue` it shows all its places. It has the width of its place, and a height of 20rem until you give it one.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-map-list', title: 'Beside a list' },
+      {
+        type: 'p',
+        text: 'One state for both: the list sets it with `onValueChange`, the map with `onSelectedChange`. A place that is chosen elsewhere is brought to where it is seen, and no further than it has to be.',
+      },
+      { type: 'demo', id: 'glass-map-route', title: 'A way, on a plain ground' },
+      {
+        type: 'p',
+        text: '`shapes` are lines and areas, each by its points as `[lat, lng]`. They lie over the tiles, or on a plain ground where there are none.',
+      },
+      h('Where it looks'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassMap, type GlassMapHandle } from '@/components/liquid-glass/glass-map'
+
+const map = useRef<GlassMapHandle>(null)
+const [view, setView] = useState({ lat: 41.7, lng: 44.8, zoom: 13 })
+
+<GlassMap ref={map} value={view} onValueChange={setView} />
+
+map.current?.goTo({ lat: 48.2, lng: 16.37, zoom: 11 })
+map.current?.fit(['old-town', 'station'])`,
+      },
+      {
+        type: 'p',
+        text: 'A view is its middle and its zoom. At zoom 0 the world is 256 px wide, and every step makes it twice as wide: 5 is a country, 11 a city, 16 a street. `goTo` and a new `value` fly there: out until both ends are in sight, along, and in again. `onValueChange` runs on every step of the way, `onValueCommit` once it has come to rest.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'tiles', type: 'string | (tile) => string', description: 'The address of the pictures, with `{z}`, `{x}`, `{y}`, and `{r}` for `@2x` on a sharp screen; or a function of `{ z, x, y, dark }`. None by default: the ground is plain.' },
+          { name: 'darkTiles', type: 'string | (tile) => string', default: 'tiles', description: 'The same for a dark page.' },
+          { name: 'tileSize, maxTileZoom', type: 'number', default: '256, 19', description: 'How wide a picture is, in px, and the last zoom there are pictures for. Nearer than that they are enlarged.' },
+          { name: 'attribution', type: 'ReactNode', description: 'Whose the ground is, in the corner.' },
+          { name: 'places', type: 'GlassMapPlace[]', description: 'Each with `lat`, `lng` and a `label`, and with `id`, `detail` (on its card), `color` and `icon` (on its disc) if you like.' },
+          { name: 'shapes', type: 'GlassMapShape[]', description: 'Each with `points`, a `kind` (`line` or `area`), a `color`, a `width` in px, and a `label` for a screen reader.' },
+          { name: 'selected', type: 'string | null', description: 'The `id` of the place whose card is open. `defaultSelected` for the first one, `onSelectedChange` to know. Without an `id` it is the number of the place in the list, from `0`, as text.' },
+          { name: 'value', type: 'GlassMapView', description: 'Where it looks: `{ lat, lng, zoom }`. `defaultValue` to begin with; `onValueChange` as it moves, `onValueCommit` once it rests.' },
+          { name: 'minZoom, maxZoom', type: 'number', default: '0, 19', description: 'How far out and how near it goes. The world is never narrower than the map.' },
+          { name: 'cluster', type: 'boolean', default: 'true', description: 'Places too near each other are one disc with their number.' },
+          { name: 'controls', type: 'boolean', default: 'true', description: 'The buttons that zoom.' },
+          { name: 'actions', type: 'ReactNode', description: 'More GlassButtonGroupItems under them: where I am, all places.' },
+          { name: 'fixed', type: 'boolean', default: 'false', description: 'No hand moves it. Its places can still be pressed.' },
+          { name: 'labels', type: 'GlassMapLabels', description: 'Its words: `zoomIn`, `zoomOut`, `close`, `cluster`, `position`, `error`, `retry`.' },
+          { name: 'locale', type: 'string', default: '<html lang>', description: 'The language of numbers.' },
+          { name: 'ref', type: 'Ref<GlassMapHandle>', description: '`goTo(view)` and `fit(ids?)`.' },
+          { name: 'className', type: 'string', description: 'On the whole: its width, its height (`h-80` by default) and its corners.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'Give it an `aria-label` that says what is on it. With a list of the same places beside it nobody has to use the map.',
+          'It is one stop for Tab: the arrow keys move it (with Shift further), `+` and `-` zoom, `0` shows all of it. Where it is then is read out.',
+          'The places are the next stop, with the arrow keys between them. One at the edge is brought in. Enter opens its card, Escape closes it, and the focus goes back to the place.',
+          'The page keeps its wheel, and a finger that goes up or down, until the map has been pressed. With Ctrl or Cmd the wheel zooms at once, and two fingers always do. In a dialog, or where nothing scrolls, it has them from the start.',
+          'With reduced motion it is at its new place at once, and is not thrown. Without WebGL2 buttons and card are plain frosted panes.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'pdf-viewer',
+    group: 'components',
+    title: 'PDF Viewer',
+    name: 'GlassPdfViewer',
+    description: 'A PDF to read on your page: its sheets go by under a bar of glass that turns pages, zooms and finds. Its words can be selected and its links work.',
+    verb: 'Leaf',
+    signature: 'The sheets go by under the glass, and grow under the hand where it is.',
+    hero: 'glass-pdf-viewer-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'A document that is there as a PDF and is to be read here: a guide, a contract, an invoice.',
+          'Reading beside something else: a form, a list of chapters, a conversation.',
+        ],
+        avoid: [
+          'Words you have as words: show them as a page. That is easier to read on a phone and for a screen reader.',
+          'A file to take away only: a link with File Card is enough.',
+          'Pictures to look at closely: use Lightbox.',
+        ],
+      },
+      { type: 'install', item: 'pdf-viewer' },
+      {
+        type: 'note',
+        text: 'It does not read PDFs by itself: your app installs pdf.js for that, with `pnpm add pdfjs-dist@6.5.438`, the version it is tested with, and hands it over in `load`. pdf.js is about 136 kB, and its worker 378 kB, both compressed. They are only fetched when a document is opened. The bars are UI SDK\'s Toolbar, so it needs `@ui-sdk/core` and `@ui-sdk/react` too, which the install command adds.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'open-pdf.ts',
+        code: `import type { GlassPdfRequest } from '@/components/liquid-glass/glass-pdf-viewer'
+
+export async function openPdf({ src, password }: GlassPdfRequest) {
+  const pdf = await import('pdfjs-dist')
+  pdf.GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url).href
+  return pdf.getDocument({ url: src, password }).promise
+}`,
+      },
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassPdfViewer } from '@/components/liquid-glass/glass-pdf-viewer'
+import { openPdf } from './open-pdf'
+
+<GlassPdfViewer src="/guide.pdf" load={openPdf} aria-label="The guide" className="h-[36rem]" />`,
+      },
+      {
+        type: 'p',
+        text: 'The worker is a file of your own site: the line with `workerSrc` puts it there, in Vite, Next.js and most others, and nothing is fetched from another server.',
+      },
+      {
+        type: 'p',
+        text: 'It has the width of its place, and a height of 32rem until you give it one. Only the sheets in sight and the next ones are drawn, so a long document costs no more than a short one.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-pdf-viewer-actions', title: 'With a download' },
+      {
+        type: 'p',
+        text: '`actions` are more of Toolbar\'s parts, after its own. What has no room in the bar is in the menu of its dots.',
+      },
+      { type: 'demo', id: 'glass-pdf-viewer-contents', title: 'Beside its chapters' },
+      {
+        type: 'p',
+        text: 'One number for both. `onPageChange` runs as another sheet comes to be read, by scrolling too, and a new `page` is gone to.',
+      },
+      h('Passwords, and files from elsewhere'),
+      {
+        type: 'p',
+        text: 'A document with a password asks for it, and `load` runs again with what was written. `src` is whatever your `load` takes: an address, or a file that was just chosen. Another `src` is another document, and `null` is none yet. `load` is also given a `signal`, which is aborted when nobody waits for the document any more.',
+      },
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `<GlassPdfViewer
+  src={file}
+  load={async ({ src, password }) => {
+    const pdf = await import('pdfjs-dist')
+    pdf.GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url).href
+    return pdf.getDocument({ data: await src.arrayBuffer(), password }).promise
+  }}
+/>`,
+      },
+      {
+        type: 'note',
+        text: 'A PDF from another address is fetched by the reader\'s browser, so that server has to allow your site (CORS). For fonts that are not in the file, and for Chinese, Japanese and Korean, give pdf.js its `standardFontDataUrl` and `cMapUrl`, copied from the package to your own site.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'src', type: 'S | null', description: 'The document: its address, or whatever your `load` takes.' },
+          { name: 'load', type: '(request) => Promise<GlassPdfDocument>', description: 'Opens it with pdf.js. Gets `src`, the `password` that was written, and a `signal`.' },
+          { name: 'page', type: 'number', description: 'The sheet that is read, from 1. `defaultPage` to begin with, `onPageChange` to know.' },
+          { name: 'zoom', type: '\'width\' | \'page\' | number', default: '\'width\'', description: 'As wide as there is room, a whole sheet, or a number: 1 is its size on paper. The first two go by the sheet that is read when they are chosen. `defaultZoom` to begin with, `onZoomChange` to know.' },
+          { name: 'minZoom, maxZoom', type: 'number', default: '0.25, 5', description: 'How far out and how near it goes.' },
+          { name: 'controls', type: 'boolean', default: 'true', description: 'The bar over the sheets.' },
+          { name: 'actions', type: 'ReactNode', description: 'More of Toolbar\'s parts in that bar.' },
+          { name: 'onLoad', type: '(document) => void', description: 'Runs once it is open, with pdf.js\'s document: its number of pages, its title, its outline.' },
+          { name: 'onError', type: '(error) => void', description: 'Runs when it cannot be opened. The reader says so and offers another try.' },
+          { name: 'labels', type: 'GlassPdfViewerLabels', description: 'Its words, all of them.' },
+          { name: 'locale', type: 'string', default: '<html lang>', description: 'The language of numbers.' },
+          { name: 'aria-label', type: 'string', default: '\'Document\'', description: 'What it is, for a screen reader.' },
+          { name: 'className', type: 'string', description: 'On the whole: its width, its height (`h-[32rem]` by default) and its corners.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'The words of a sheet are there as words, over its picture: a screen reader reads them, and they can be selected and copied. A scan is only a picture: it has none.',
+          'The reader is one stop for Tab, and the browser\'s own keys scroll it. In it `+` and `-` zoom, `0` fits the width.',
+          'Ctrl F or Cmd F in the reader opens its own search, for the browser\'s finds only sheets that are drawn. Enter goes to the next match, Shift Enter to the one before, Escape closes it. Capitals and accents make no difference.',
+          'Links in the document are links: one inside it goes to its sheet, one that leads away opens a new tab.',
+          'With reduced motion it is at its new place at once. Without WebGL2 the bars are plain frosted ones.',
         ],
       },
     ],
@@ -22259,6 +22500,16 @@ export type Release = {
 }
 
 const EVERY_RELEASE: Release[] = [
+  {
+    version: '4.34.0',
+    date: '2026-12-29',
+    title: 'A map, and a viewer for PDFs.',
+    changes: [
+      { kind: 'new', page: 'map', text: 'Map: places, ways and areas on a map to drag, throw and pinch, with a card of glass for the place that is pressed.' },
+      { kind: 'fixed', page: 'sheet', text: 'Sheet: a press on a button that is cut by the edge of the list in it counts every time. The list used to move away under the hand, and the press could be lost.' },
+      { kind: 'new', page: 'pdf-viewer', text: 'PDF Viewer: a document to read on the page, under a bar of glass that turns pages, zooms and finds. Your app installs pdf.js for it.' },
+    ],
+  },
   {
     version: '4.33.0',
     date: '2026-12-29',

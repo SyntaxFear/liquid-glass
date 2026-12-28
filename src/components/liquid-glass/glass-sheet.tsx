@@ -178,7 +178,8 @@ function Moving() {
  * The pane, at its edge of the screen, and the dim behind it. It is never a scroll box itself (the
  * glass is drawn a little past its edge): what is long goes in a GlassSheetBody.
  */
-export function GlassSheetContent({ children, className = '', grabber, grabberLabel = 'Resize', dim = PANE_GLASS.dim, tint = PANE_GLASS.tint, blur = PANE_GLASS.blur, optics, onFocus, onClickCapture, ...rest }: GlassSheetContentProps) {
+export function GlassSheetContent({ children, className = '', grabber, grabberLabel = 'Resize', dim = PANE_GLASS.dim, tint = PANE_GLASS.tint, blur = PANE_GLASS.blur, optics, onFocus, onPointerDownCapture, onPointerCancelCapture, onKeyDownCapture, onClickCapture, ...rest }: GlassSheetContentProps) {
+  const pressed = useRef<[Element, number][]>([])
   const { side, steps, dimmed } = useContext(Sheet)
   const glass = usePaneGlass(optics)
   const opener = useOpener()
@@ -203,11 +204,29 @@ export function GlassSheetContent({ children, className = '', grabber, grabberLa
       <DrawerContent
         data-glass-skip=""
         finalFocus={opener.finalFocus}
+        // (UI SDK brings what gets the focus into sight, for the keyboard of a phone. Under a press the button would go
+        // away from the hand and the press be lost, so what has scrolled goes back. A field that is written in keeps the help.)
+        onPointerDownCapture={(event) => {
+          pressed.current = []
+          onPointerDownCapture?.(event)
+          if ((event.target as Element).closest('input:not([type=checkbox], [type=radio]), textarea, select, [contenteditable]')) return
+          for (let el = event.target as Element | null; el && el !== event.currentTarget; el = el.parentElement) if (el.scrollHeight > el.clientHeight) pressed.current.push([el, el.scrollTop])
+        }}
+        onPointerCancelCapture={(event) => {
+          pressed.current = []
+          onPointerCancelCapture?.(event)
+        }}
+        onKeyDownCapture={(event) => {
+          pressed.current = []
+          onKeyDownCapture?.(event)
+        }}
         onFocus={(event) => {
+          for (const [el, top] of pressed.current) el.scrollTo({ top, behavior: 'instant' })
           opener.seen(event)
           onFocus?.(event)
         }}
         onClickCapture={(event) => {
+          pressed.current = []
           heedlessClick(event)
           onClickCapture?.(event)
         }}
