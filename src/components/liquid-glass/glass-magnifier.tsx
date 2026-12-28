@@ -48,10 +48,10 @@ export type GlassMagnifierProps = {
 
 // ── The numbers ─────────────────────────────────────────────────────────────
 
-/** Half of the lens (px), how much of the shorter side it may take, and the room round it in its canvas, for its shadow. */
+/** Half of the lens (px), how much of the shorter side it may take, and half of its canvas in halves of the lens: the shadow grows with it. */
 const HALF = { sm: 48, md: 72, lg: 100 }
 const MOST = 0.42
-const ROOM = 26
+const ROOM = 2.25
 /** How small it is as it comes. */
 const SMALL = 0.7
 /** Flat glass with a round rim: how wide the rim is (a share of the lens's half) and how far it bends; Compare Slider's colours and line of light. */
@@ -198,7 +198,7 @@ function createLens(root: HTMLElement, content: HTMLElement, handle: HTMLElement
       if (!size.w || here.x <= 0 || blocked) return null
       const r = radius()
       const z = zoom()
-      const reach = half() * 1.1 + ROOM
+      const reach = half() * ROOM
       const box = root.getBoundingClientRect()
       const [boxX, boxY] = [box.left + root.clientLeft, box.top + root.clientTop]
       const { x, y, seeX, seeY } = place()
