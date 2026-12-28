@@ -1062,6 +1062,13 @@ const ITEMS: RegistryItem[] = [
     dependencies: ['@ui-sdk/core'],
   },
   {
+    name: 'json-viewer',
+    title: 'GlassJsonViewer',
+    description: 'Inspect: data as rows that open, each with its own copy button, a search through names and values, and a hundred thousand rows as quick as ten, on one pane of glass.',
+    entries: [liquid('glass-json-viewer.tsx')],
+    dependencies: [],
+  },
+  {
     name: 'event-calendar',
     title: 'GlassEventCalendar',
     description: 'Plan: a day, a week, a month or a list of appointments that are moved, stretched and drawn by mouse, touch or keyboard; the held one is a pane of glass and the others make room, overlaps stand side by side, whole days lie over the hours, and a press opens the details (GlassCalendar, GlassTabs and GlassButtonGroup included). Needs @ui-sdk/core and @ui-sdk/react.',
@@ -6077,6 +6084,90 @@ const [list] = useState(createVirtualListController)
           'Every colour is 4.5:1 on the panel and on a marked, an added and a removed line, on either page.',
           'Code runs from left to right on a page that runs the other way too.',
           'With reduced motion it unfolds at once; without WebGL2 only the tabs look another way.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'json-viewer',
+    group: 'components',
+    title: 'JSON Viewer',
+    name: 'GlassJsonViewer',
+    description: 'Data to look through: the answer of a server, a log, a settings file. Each value is a row that opens, can be found and can be copied by itself.',
+    verb: 'Inspect',
+    signature: 'Open what you need, copy what you point at.',
+    hero: 'glass-json-viewer-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'The answer of a server, an event in a log, a file of settings, for people who work with them.',
+          'Data too long to read as a text: a hundred thousand rows are as quick as ten.',
+        ],
+        avoid: [
+          'Code, or a short piece of JSON to be copied whole: use Code Block.',
+          'Facts for everybody: use Description List or Table, with names in plain words.',
+          'Folders, or a menu of pages: use Tree View.',
+          'To change the data: use a form.',
+        ],
+      },
+      { type: 'install', item: 'json-viewer' },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassJsonViewer } from '@/components/liquid-glass/glass-json-viewer'
+
+<GlassJsonViewer
+  title="order.json"
+  data={{ id: 4120, status: 'paid', items: [{ sku: 'LAMP-02', price: 48.5 }] }}
+/>`,
+      },
+      {
+        type: 'p',
+        text: '`data` is a value, not a text: call `JSON.parse` first. It may hold what JSON does not know, such as a Date, a Map, a Set, a bigint or `undefined`. What holds itself is said and not followed. Keep the same `data` between renders: a new object is read again.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-json-viewer-log', title: 'Twenty thousand events, with a search' },
+      {
+        type: 'p',
+        text: 'With `search` a field stands over the rows. It looks through names and values, in what is shut too, and leaves what matches and the way to it. Empty it, or press Escape, and all is open as it was.',
+      },
+      {
+        type: 'p',
+        text: 'A row is known by the way to it, as a JSON Pointer: `/items/0/sku`. In a name, `/` is written `~1` and `~` is written `~0`. That is what `expanded` and `defaultExpanded` take.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'data', type: 'unknown', description: 'What is shown: any value.' },
+          { name: 'title', type: 'ReactNode', description: 'Over it: a file\'s name, an address. It is its accessible name too.' },
+          { name: 'expanded', type: 'string[]', description: 'The rows that are open, when they are yours to keep.' },
+          { name: 'defaultExpanded', type: 'number | string[]', default: '1', description: 'What is open at first: so many levels, or the rows by their pointers. `Infinity`: everything.' },
+          { name: 'onExpandedChange', type: '(expanded: string[]) => void', description: 'Runs with the rows that are open. What is opened and shut while something is searched is not told.' },
+          { name: 'search', type: 'string', description: 'A field over the rows that finds a name or a value. This is its placeholder and its name.' },
+          { name: 'copy', type: 'boolean', default: 'true', description: 'A button that copies all of it, beside the title or the search, and one at the end of the row the pointer is on.' },
+          { name: 'size', type: '\'sm\' | \'md\' | \'lg\'', default: '\'md\'', description: 'Rows of 28, 32 or 40 px, letters of 12, 13 or 14.' },
+          { name: 'variant', type: '\'panel\' | \'bare\'', default: '\'panel\'', description: '`bare` has nothing under it, for a card or a panel of your own.' },
+          { name: 'countLabel', type: '(count, kind) => string', default: '`3 items`, `4 keys`', description: 'What stands beside a row that holds others. `kind` is `array` or `object`.' },
+          { name: 'foundLabel', type: '(count: number) => string', default: '`2 found`', description: 'Beside the search: how many rows match.' },
+          { name: 'noMatchLabel', type: 'ReactNode', default: '\'No results\'', description: 'Shown when nothing matches.' },
+          { name: 'circularLabel', type: 'string', default: '\'Circular\'', description: 'What stands for a value that holds itself.' },
+          { name: 'copyLabel / copyRowLabel', type: 'string', default: '\'Copy all\' / \'Copy\'', description: 'The names of the two buttons.' },
+          { name: 'className', type: 'string', description: 'On the pane: its width, its height (`h-80`) in place of up to 24rem, its corners.' },
+          { name: '…', type: 'div props', description: 'Every other native prop goes to the pane; `aria-label` names the rows.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'It is a `tree`: each row says its level, its place among its own, and whether it is open. Give it a `title` or an `aria-label`.',
+          'It is one stop of the Tab key. Up and down go from row to row, right opens and goes in, left shuts and goes out, Home and End go to the ends, `*` opens all beside a row, letters go to a name.',
+          'Enter and Space open and shut. Ctrl or ⌘ and C copies the row one is on; words that are marked are copied as ever.',
+          'In the search, down goes to the rows and Escape empties it. How many match is read out.',
+          'With reduced motion rows are at their places at once. Without WebGL2 the pane is a frosted one.',
         ],
       },
     ],
@@ -20667,6 +20758,7 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'new', page: 'radial-menu', text: 'Radial Menu: a round button whose actions come out around it, chosen with a press or by pulling towards one.' },
       { kind: 'new', page: 'ticket', text: 'Ticket: what lets somebody in, with the code that is read at the door on its stub.' },
       { kind: 'new', page: 'pricing-table', text: 'Pricing Table: plans side by side, with prices that roll from the month to the year and a table that compares them.' },
+      { kind: 'new', page: 'json-viewer', text: 'JSON Viewer: data as rows that open, can be found and can be copied one by one.' },
     ],
   },
   {

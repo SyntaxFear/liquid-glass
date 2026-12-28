@@ -182,6 +182,7 @@ const ALSO: Record<string, string> = {
   separator: 'divider|hr|line between|or divider',
   typography: 'prose|markdown|article|blog post|blockquote|headings|cms content',
   'code-block': 'syntax highlighting|code snippet|terminal command|diff|source code',
+  'json-viewer': 'json tree|object inspector|data inspector|json explorer|payload viewer|response viewer|json formatter',
   'qr-code': 'qr|barcode|scan code|wifi code',
   marquee: 'logos|scroll by|logo cloud|ticker|scrolling logos|infinite scroll of logos|testimonials row',
   accordion: 'faq|questions and answers|expandable list|collapse group',
