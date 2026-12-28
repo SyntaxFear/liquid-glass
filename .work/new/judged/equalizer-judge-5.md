@@ -1,4 +1,29 @@
-# Equalizer, judge-5: 99. Passed.
+# Equalizer, judge-5: 100. Passed.
+Judged afresh at `91b77193` (`new100/w3-pads`). A: none. B: none. The first time, at `3e2bc01e`: 99, below.
+
+| | points |
+| --- | --- |
+| the kit's own parts | 20 of 20 |
+| surface and light | 20 of 20 |
+| sizes, spacing, corners, type | 15 of 15 |
+| greys, colours, contrast | 15 of 15 |
+| hover, press, focus | 10 of 10 |
+| opening, closing, moving; reduced motion | 15 of 15 |
+| the demos and the page | 5 of 5 |
+
+## What was open, tried again
+1. Without WebGL2 the wash lies between the curve and 0, over and under it; with one band, off, and from 0 to 100 without a curve it is right too.
+
+## What else changed, looked at
+- Nothing else changed.
+- The builder's own: scenes and edges ALL PASS; CHECK PASS, CONSISTENT, HOOKS PASS. All of my own of the first time were run again.
+
+## Not seen
+Safari, Firefox, a real phone, a screen reader.
+
+---
+
+# The first time: 99
 Judged at `3e2bc01e` (`new100/w3-pads`). A: none. B: 1.
 
 | | points |

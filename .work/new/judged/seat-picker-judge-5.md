@@ -1,4 +1,31 @@
-# Seat Picker, judge-5: 97. Passed.
+# Seat Picker, judge-5: 100. Passed.
+Judged afresh at `76618537` (`new100/w3-pads`). A: none. B: none. The first time, at `a94b8da6`: 97, below.
+
+| | points |
+| --- | --- |
+| the kit's own parts | 20 of 20 |
+| surface and light | 20 of 20 |
+| sizes, spacing, corners, type | 15 of 15 |
+| greys, colours, contrast | 15 of 15 |
+| hover, press, focus | 10 of 10 |
+| opening, closing, moving; reduced motion | 15 of 15 |
+| the demos and the page | 5 of 5 |
+
+## What was open, tried again
+1. Tab goes to the first picked seat, else to the first free one; where all are taken there is still one stop. A seat that is taken away under the focus keeps it, and the keys go on from there.
+2. "Wheelchair", "Table 12" and 1234 are cut inside their seat.
+3. Each tier has an edge in its own colour; on dark, green and red panels all four can be told apart now. The tier and its price come up as a title. In forced colours the title is the only sign to see; that will do.
+
+## What else changed, looked at
+- The stop for Tab is its own now and not `useRoving`: all keys, other rows, a seat less and the way back were tried again.
+- The builder's own: scenes and edges ALL PASS; CHECK PASS, CONSISTENT, HOOKS PASS.
+
+## Not seen
+Safari, Firefox, a real phone, a screen reader.
+
+---
+
+# The first time: 97
 Judged at `a94b8da6` (`new100/w3-pads`). A: none. B: 3.
 
 | | points |
