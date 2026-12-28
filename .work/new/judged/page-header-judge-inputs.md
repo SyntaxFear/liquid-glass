@@ -17,3 +17,12 @@ Its own scenes; demos in light, dark, phone, no WebGL2 (ALL PASS, looked at). My
 
 ## Not seen
 Safari, Firefox, a real phone, a screen reader, smoothness.
+
+## Again, at 0d43d435 (with 86e1f8a7): 95, one A
+Both A of before are closed: the page stays at every stop, the trail folds. All B are closed. `kit-bars` and the scenes pass here (ALL PASS); demos too.
+
+### A
+**A long menu opened out of the bar no longer shows the item one is on.** `STAYS` (`glass-parts.tsx:918`) reaches everything in the bar, and a menu lies in it (`[popover]`, a child of the `<header>`). Its items have the negative margin too, so the menu's own list does not scroll far enough: a menu of 30 items in `max-h-60`, `scroll-padding-top: 5rem` on the page, 16 times down, then up: from item 5 on the lit one is above the list's edge. The same in Navbar; at 74d0f0a8 it was seen. Tried: what opens over the page gives the room back, behind the class: ` [&_:is([popover],dialog)]:[--glass-stays-top:0px] [&_:is([popover],dialog)]:[--glass-stays-bottom:0px]`. All items are seen then, and `kit-bars` still passes. Case: that menu, in Page Header and Navbar, down 16 and up 16.
+
+### B
+Older than this change and not Page Header's: with that menu in the bar the page itself drifts, 6 px as it opens and about 35 px while one goes through it (from 1500 to 1459; at 74d0f0a8 from 1246 to 1205). Not traced.
