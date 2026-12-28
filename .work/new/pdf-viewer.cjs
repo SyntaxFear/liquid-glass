@@ -4,7 +4,7 @@ const reader = (p) => p.locator('[data-glass-pdf] [role=region]').first()
 const field = (p) => p.getByRole('textbox', { name: 'Page' })
 const tool = (p, name) => p.getByRole('button', { name, exact: true })
 /** Until nothing changes any more. */
-const calm = async (p) => { let was = ''; await p.waitForTimeout(250); for (let i = 0; i < 40; i++) { const now = await p.evaluate(() => { const b = document.querySelector('[data-glass-pdf] [role=region]'); return b ? [b.scrollTop, b.scrollLeft, b.style.cssText, b.querySelectorAll('canvas').length, b.querySelector('canvas')?.width].join() : '' }); if (now === was) return; was = now; await p.waitForTimeout(150) } }
+const calm = async (p) => { let was = '', same = 0; await p.waitForTimeout(250); for (let i = 0; i < 60; i++) { const now = await p.evaluate(() => { const b = document.querySelector('[data-glass-pdf] [role=region]'); return b ? [b.scrollTop, b.scrollLeft, b.style.cssText, b.querySelectorAll('canvas').length, b.querySelector('canvas')?.width].join() : '' }); if (now === was && ++same > 1) return; if (now !== was) same = 0; was = now; await p.waitForTimeout(100) } }
 const look = (p) => p.evaluate(() => { const b = document.querySelector('[data-glass-pdf] [role=region]'), o = b.getBoundingClientRect(); return { top: b.scrollTop, left: b.scrollLeft, zoom: Number(b.style.getPropertyValue('--glass-pdf-zoom')), drawn: [...b.querySelectorAll('canvas')].map((c) => Number(c.closest('[data-sheet]').dataset.sheet)), first: [...b.querySelectorAll('[data-sheet]')].map((s) => [Number(s.dataset.sheet), s.getBoundingClientRect()]).filter(([, r]) => r.bottom > o.top + 30)[0]?.[0], width: b.clientWidth, height: b.clientHeight } })
 
 module.exports = async ({ open, ok, settle }) => {
