@@ -109,7 +109,7 @@ glow card|hover glow|cursor light|mouse follow card|magic card|feature cards
 ## index
 export { GlassSpotlightCard, GlassSpotlightGroup, type GlassSpotlightCardProps, type GlassSpotlightGroupProps } from './glass-spotlight-card'
 ## shared
-none
+`AGENTS.md`, the rule on the light of a press. From: `A new component says what it is and never draws a light of its own.` To: `A new component says what it is and never draws a light of its own (Spotlight Card draws none either: its fill is the hover of a row, gathered round the pointer).` Why: both judges hold it to be within the rule, and whoever reads the rule next would ask again. Not made here; it changes no code.
 ## edges
 - Value: `reach` NaN, below 0, changed; it has no value and stands in no form. A field and a button on it work, and the light is in nobody's way.
 - Data: empty card and empty group, a long word, Arabic, a long text; twelve in a group; cards that go and come; 300 cards, a move measured.
