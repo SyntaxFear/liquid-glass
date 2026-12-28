@@ -57,6 +57,13 @@ module.exports = async ({ open, ok, settle }) => {
       ok('no year before: the arrow is off', (await back.getAttribute('aria-disabled')) === 'true' && (await next.getAttribute('aria-disabled')) === null)
       await next.click(); await settle(p, 400); ok('the last year', (await head(p)) === '2027' && (await next.getAttribute('aria-disabled')) === 'true'); ok('the arrow keeps the focus when it goes off', await p.evaluate(() => document.activeElement.getAttribute('aria-label')) === 'Next')
       await p.done()
+      p = await open('month-picker/Limits', { nogl: true }); await press(p); await key(p, 'j'); ok('a letter steps over months that are off', (await active(p)) === 'Jun', await active(p)); await p.done()
+      for (const way of ['disabled', 'readOnly']) for (const by of ['press', 'Enter']) {
+        p = await open('month-picker/Live', { nogl: true }); await press(p); await key(p, 'ArrowRight')
+        // (While it is still on its way shut.)
+        await p.evaluate(([way, by]) => { more({ [way]: true }); return new Promise((r) => setTimeout(() => { const c = document.activeElement.matches('[role=gridcell]') ? document.activeElement : document.querySelector('[role=gridcell]:nth-child(3)'); if (c) by === 'press' ? c.click() : (c.focus(), c.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })), c.click()); r() }, 50)) }, [way, by]); await settle(p, 500)
+        ok(`${way} while it is open, ${by}: nothing told, and it shuts`, (await log(p, 'said')).length === 0 && (await is(p, 'May 2026', '2026-05')) && !(await isOpen(p)), JSON.stringify([await now(p), await log(p, 'said'), await isOpen(p)])); await p.done()
+      }
       p = await open('month-picker/Backwards', { nogl: true }); await press(p)
       ok('max before min: it opens, nothing can be chosen', await p.evaluate(() => [...document.querySelectorAll('[role=gridcell]')].length === 12 && [...document.querySelectorAll('[role=gridcell]')].every((c) => c.getAttribute('aria-disabled') === 'true' || c.disabled))); await p.done()
       p = await open('month-picker/Outside', { nogl: true }); await press(p)

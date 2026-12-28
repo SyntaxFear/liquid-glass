@@ -41,7 +41,7 @@ Left open and decided: the field is pressed, not typed in: UI SDK's Date Input k
         avoid: [
           'A day: use Date Picker, or Date Range Picker for two.',
           'A month and a year that are typed from a card: use an Input.',
-          'A choice of the same few periods (this month, this quarter, this year): use Segmented Control or Select.',
+          'A choice of the same few periods (this month, this quarter, this year): use Tabs or Select.',
         ],
       },
       { type: 'install', item: 'month-picker' },
@@ -141,7 +141,7 @@ month|month field|billing month|year and month|period
 ## index
 export { GlassMonthPicker, type GlassMonthPickerProps } from './glass-month-picker'
 ## shared
-Done in the commit "Shared: Calendar lends its months and years to other pickers", `glass-calendar.tsx`: `Choices` gets the optional `now`, `find` and an optional `onBack`; it, `monthAt`, `numberOf`, `pageWith` and `Twelve` are exported (as `CalendarChoices` …). Calendar passes none of the new ones. Date Picker's page, `avoid`, could say: 'A whole month: use Month Picker.'
+Done in the commit "Shared: Calendar lends its months and years to other pickers", `glass-calendar.tsx`: `Choices` gets the optional `now`, `find` (a letter goes only to what can be chosen) and an optional `onBack`; it, `monthAt`, `numberOf`, `pageWith` and `Twelve` are exported (as `CalendarChoices` …). Calendar passes none of the new ones. Date Picker's page, `avoid`, could say: 'A whole month: use Month Picker.'
 ## edges
 - The value: refused, 300 ms late, `undefined` and another from outside, no month (`2026-13`), a whole day, year 1 and 9999, max before min, today outside.
 - Data: only months. Names in Arabic, Japanese, German; another language while it is open.

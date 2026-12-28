@@ -28,7 +28,7 @@ export default function Demo() {
       <div className="h-fit w-72 max-w-full">
         <GlassField name="month">
           <GlassFieldLabel>Billing month</GlassFieldLabel>
-          <GlassMonthPicker size="lg" className="w-full" />
+          <GlassMonthPicker size="lg" today="2026-10-16" defaultValue="2026-09" className="w-full" />
         </GlassField>
       </div>
     </div>
