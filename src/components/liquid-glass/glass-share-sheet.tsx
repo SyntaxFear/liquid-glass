@@ -32,7 +32,7 @@
 // reduced motion it fades. Without WebGL2 it is a plain frosted pane. COPY VERBATIM. MIT, see LICENSE.
 
 import { createDrawerController, DrawerClose, DrawerDescription } from '@ui-sdk/react/drawer'
-import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type HTMLAttributes, type MouseEvent, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type HTMLAttributes, type MouseEvent, type ReactNode, type Ref } from 'react'
 
 import { GlassAvatar, type GlassAvatarProps } from './glass-avatar'
 import { copy } from './glass-copy-button'
@@ -94,7 +94,8 @@ type Choice = {
   /** Default false. */
   disabled?: boolean
   className?: string
-}
+  ref?: Ref<HTMLElement>
+} & Omit<HTMLAttributes<HTMLElement>, 'onSelect' | 'onClick' | 'children' | 'className' | 'color' | 'title'>
 
 export type GlassShareSheetTargetProps = Choice & {
   /** Its picture: a face, the icon of an app. Until it is there, and without one, its initials. */
@@ -109,14 +110,14 @@ export type GlassShareSheetTargetProps = Choice & {
   badge?: ReactNode
 }
 
-export type GlassShareSheetMoreProps = Pick<Choice, 'errorLabel' | 'pendingLabel' | 'className'> & {
+export type GlassShareSheetMoreProps = Omit<Choice, 'label' | 'href' | 'onSelect' | 'disabled'> & {
   /** Default `More`. */
   label?: string
 }
 
 export type GlassShareSheetActionsProps = GlassItemGroupProps
 
-export type GlassShareSheetActionProps = Choice & {
+export type GlassShareSheetActionProps = Omit<Choice, 'ref'> & {
   /** Its mark, before the words. */
   icon?: ReactNode
   /** A quieter line under the name. */
@@ -135,7 +136,7 @@ export type GlassShareSheetCopyProps = {
   /** Runs with the text once it is copied. */
   onCopied?: (text: string) => void
   className?: string
-}
+} & Omit<HTMLAttributes<HTMLElement>, 'children' | 'className' | 'onClick' | 'title'>
 
 /** Work that takes longer than this (ms) shows that it runs. */
 const PATIENCE = 200
@@ -206,6 +207,9 @@ const wholeUrl = (url?: string) => {
   }
 }
 
+/** It is never what one prints, and a row may well be Print, which holds the page while it is open. */
+const PRINT = '@media print{[data-slot=drawer-viewport]:has([data-share-sheet]),:has(+[data-slot=drawer-viewport] [data-share-sheet]){display:none!important}}'
+
 type InsideProps = Omit<GlassShareSheetContentProps, keyof Omit<GlassSheetContentProps, 'children' | 'title'>>
 
 /** What the pane holds. (It keeps what is under way, and is new each time the sheet opens.) */
@@ -221,11 +225,15 @@ function Held({ title, description, image, preview, url, text, files, closeLabel
     timer.current = window.setTimeout(() => setWords(''), SAID)
   }, [])
   const inside = useMemo<Inside>(() => ({ shared: { title, text, url, files }, held, busy, setBusy, say }), [title, text, url, files, busy, say])
-  const about = description ?? url?.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')
+  // (An address is written from the left on every page.)
+  const about = description ?? (url && <bdi dir="ltr">{url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}</bdi>)
   const thumb = preview ?? (image && <GlassFileThumb file={{ name: title, type: 'image/*' }} src={image} className="size-12" />)
   return (
     <>
-      <div className="flex min-h-10 shrink-0 items-center gap-3 pe-9">
+      <style href="glass-share-sheet" precedence="default">
+        {PRINT}
+      </style>
+      <div data-share-sheet="" className="flex min-h-10 shrink-0 items-center gap-3 pe-9">
         {thumb && <span className="grid size-12 shrink-0 place-items-center">{thumb}</span>}
         <div className="min-w-0 flex-1">
           <GlassSheetTitle className="line-clamp-2">{title}</GlassSheetTitle>
@@ -236,7 +244,7 @@ function Held({ title, description, image, preview, url, text, files, closeLabel
         <Pane.Provider value={inside}>{children}</Pane.Provider>
       </GlassSheetBody>
       {/* (After the rows: whoever comes with the keyboard comes to those first.) */}
-      <DrawerClose data-glass-pick="" aria-label={closeLabel} className={`${softButton('lg', 'bare', true)} absolute! end-3 ${thumb ? 'top-8' : 'top-7'}`}>
+      <DrawerClose data-glass-pick="" aria-label={closeLabel} className={`${softButton('lg', 'bare', true)} absolute! end-3 ${thumb ? 'top-[27px]' : 'top-[23px]'}`}>
         <Glyph name="close" />
       </DrawerClose>
       <span role="status" className="sr-only fixed!">
@@ -309,7 +317,7 @@ export function GlassShareSheetRow({ label, children, className = '', ...rest }:
   useRoving(box, '[data-share-target]')
   return (
     <div className="relative -mx-[22px] shrink-0">
-      <div ref={box} role="group" aria-label={label} className={`scroll-px-8 overflow-x-auto overscroll-x-contain px-3.5 pt-1 pb-3 ${NO_BARS} ${className}`} {...rest}>
+      <div ref={box} role="group" aria-label={label} className={`scroll-px-8 overflow-x-auto overscroll-x-contain px-3 pt-1 pb-3 ${NO_BARS} ${className}`} {...rest}>
         <div className="flex w-max gap-1">{children}</div>
       </div>
       <GlassScrollBar axis="x" />
@@ -318,7 +326,7 @@ export function GlassShareSheetRow({ label, children, className = '', ...rest }:
 }
 
 /** A person or a place it can go to: a picture or a mark, and its name under it. */
-export function GlassShareSheetTarget({ label, src, icon, color, shape = 'rounded', badge, href, onSelect, errorLabel = 'Not sent', pendingLabel, disabled = false, className = '' }: GlassShareSheetTargetProps) {
+export function GlassShareSheetTarget({ label, src, icon, color, shape = 'rounded', badge, href, onSelect, errorLabel = 'Not sent', pendingLabel, disabled = false, className = '', ref, ...rest }: GlassShareSheetTargetProps) {
   const { state, press, off } = useChoice({ onSelect, errorLabel, pendingLabel, disabled })
   const face =
     icon != null && !color && !src ? (
@@ -332,37 +340,38 @@ export function GlassShareSheetTarget({ label, src, icon, color, shape = 'rounde
   const inside = (
     <>
       <span className="relative grid shrink-0 place-items-center">
-        <span className={`grid transition-opacity duration-150 ${state === 'busy' ? 'opacity-40' : ''}`}>{face}</span>
+        {/* kit-ok: at 40% its initials are still read through the spinner */}
+        <span className={`grid transition-opacity duration-150 ${state === 'busy' ? 'opacity-15' : ''}`}>{face}</span>
         {state === 'busy' && <GlassSpinner label="" className="absolute" />}
       </span>
-      {state === 'failed' ? (
-        <span className={`line-clamp-2 w-full ${TONE.red.text}`}>
-          <span className="sr-only fixed!">{label}, </span>
-          {errorLabel}
+      <span className="w-full">
+        {state === 'failed' && <span className="sr-only fixed!">{label}, </span>}
+        <span dir="auto" aria-hidden={state === 'failed' || undefined} className={state === 'failed' ? 'block truncate' : 'line-clamp-2 hyphens-auto'}>
+          {label}
         </span>
-      ) : (
-        <span className="line-clamp-2 w-full hyphens-auto">{label}</span>
-      )}
+        {state === 'failed' && <span className={`block truncate ${TONE.red.text}`}>{errorLabel}</span>}
+      </span>
     </>
   )
   const own = {
+    ...rest,
     'data-share-target': '',
     'data-glass-pick': '',
     'aria-busy': state === 'busy' || undefined,
     'aria-disabled': off || undefined,
     onClick: press,
-    className: `group/target relative flex w-18 shrink-0 cursor-pointer flex-col items-center gap-1.5 rounded-2xl py-1.5 text-center text-xs leading-4 wrap-break-word select-none aria-disabled:cursor-not-allowed aria-disabled:opacity-40 ${off ? '' : PRESS} ${FOCUS_INSIDE} ${className}`,
+    className: `group/target relative flex w-19 shrink-0 cursor-pointer flex-col items-center gap-1.5 rounded-2xl px-0.5 py-1.5 text-center text-xs leading-4 wrap-break-word select-none aria-disabled:cursor-not-allowed aria-disabled:opacity-40 ${off ? '' : PRESS} ${FOCUS_INSIDE} ${className}`,
   }
   // (A link that is off leads nowhere.)
   if (href !== undefined)
     return (
-      <a draggable={false} {...(disabled ? { role: 'link', tabIndex: -1 } : { href, ...beside(href) })} {...own}>
+      <a ref={ref as Ref<HTMLAnchorElement>} draggable={false} {...(disabled ? { role: 'link', tabIndex: -1 } : { href, ...beside(href) })} {...own}>
         {inside}
       </a>
     )
   return (
     // kit-ok: a picture over its name, which no button of the kit is
-    <button type="button" {...own}>
+    <button ref={ref as Ref<HTMLButtonElement>} type="button" {...own}>
       {inside}
     </button>
   )
@@ -402,13 +411,14 @@ export function GlassShareSheetMore({ label = 'More', ...rest }: GlassShareSheet
 
 /** What else can be done with it: rows on one quiet ground. */
 export function GlassShareSheetActions({ className = '', ...rest }: GlassShareSheetActionsProps) {
-  return <GlassItemGroup className={`mt-1 shrink-0 ${className}`} {...rest} />
+  return <GlassItemGroup className={`-mx-2 ${/(^|\s)!?(w|size)-/.test(className) ? '' : 'w-[calc(100%+1rem)]'} mt-1 shrink-0 ${/(^|\s)!?rounded-/.test(className) ? '' : 'rounded-3xl'} ${className}`} {...rest} />
 }
 
-export function GlassShareSheetAction({ label, icon, description, href, onSelect, errorLabel = 'Not done', pendingLabel = 'Working', disabled = false, className }: GlassShareSheetActionProps) {
+export function GlassShareSheetAction({ label, icon, description, href, onSelect, errorLabel = 'Not done', pendingLabel = 'Working', disabled = false, className, ...rest }: GlassShareSheetActionProps) {
   const { state, press, off } = useChoice({ onSelect, errorLabel, pendingLabel, disabled })
   return (
     <GlassItem
+      {...rest}
       title={label}
       media={icon}
       description={state === 'failed' ? <span className={TONE.red.text}>{errorLabel}</span> : description}
@@ -423,7 +433,7 @@ export function GlassShareSheetAction({ label, icon, description, href, onSelect
 }
 
 /** Copies the address of what is shared, and says so on itself. The sheet stays: one may want to send it, too. */
-export function GlassShareSheetCopy({ label = 'Copy link', successLabel = 'Copied', errorLabel = 'Not copied', value, onCopied, className }: GlassShareSheetCopyProps) {
+export function GlassShareSheetCopy({ label = 'Copy link', successLabel = 'Copied', errorLabel = 'Not copied', value, onCopied, className, ...rest }: GlassShareSheetCopyProps) {
   const { shared, held, busy, say } = useInside()
   const [said, setSaid] = useState<'idle' | 'copied' | 'failed'>('idle')
   const timer = useRef(0)
@@ -446,6 +456,7 @@ export function GlassShareSheetCopy({ label = 'Copy link', successLabel = 'Copie
   const words = said === 'idle' ? label : said === 'copied' ? successLabel : errorLabel
   return (
     <GlassItem
+      {...rest}
       disabled={busy}
       onClick={press}
       media={
