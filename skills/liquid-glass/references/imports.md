@@ -213,3 +213,4 @@ Each row: the component, its file under `@/components/liquid-glass/`, and its pa
 | `GlassCodeEditor` | `glass-code-editor` | `value` / `defaultValue` / `onValueChange`, `lang`, `highlight`, `problems`, `title`, `wrap`, `indent`, `rows` / `maxRows` |
 | `GlassBarcodeScanner` | `glass-barcode-scanner` | `onScan`, `continuous`, `formats`, `detector`, `active` / `defaultActive` / `onActiveChange`, `stream`, `manual` |
 | `GlassTestimonial` | `glass-testimonial` | `name`, `description`, `src`, `href`, `rating`, `trailing`, `lines`, `size`, `variant` |
+| `GlassPoll` | `glass-poll` | `question`, `options`, `multiple`, `value`, `onValueChange`, `results`, `ended`, `voters`, `note` |
