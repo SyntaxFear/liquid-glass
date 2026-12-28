@@ -79,6 +79,15 @@ module.exports = async ({ open, ok, settle }) => {
     const n = await open('download-button/Tinted', { nogl: true }); await n.locator(B).click(); await settle(n, 500); const ink = await n.evaluate(() => { const b = document.querySelector('[data-place] button'); return [getComputedStyle(b.querySelector('.bg-current')).backgroundColor, getComputedStyle([...b.querySelectorAll('[data-glass-spin] path')].at(-1)).stroke] }); ok('on a colour: the ring and its square are white, as the words', ink.every((c) => c === 'rgb(255, 255, 255)'), ink); await n.done()
     const de = await open('download-button/Yours', { nogl: true, lang: 'de', reduced: true }); await de.locator(B).click(); await settle(de, 300); await de.evaluate(() => window.d.progress(0.5)); await settle(de, 300); const t = await de.evaluate(() => [...document.querySelectorAll('[data-place] button span.invisible')].map((e) => e.textContent).join('|')); ok('in the page’s language', /100\s%/.test(t), t); await de.done()
   }
-  const jobs = [yours, link, rest, keys]
+  const other = async () => {
+    const p = await open('download-button/Other', { nogl: true, quiet: true }), files = saved(p); let hold; const held = new Promise((go) => (hold = go))
+    await answers(p, async (r) => { const name = r.request().url().split('/').pop(); if (name === 'slow') await held; return name === 'bad' ? r.fulfill({ status: 404, body: '' }) : r.fulfill({ body: name }) })
+    const b = p.locator(B), give = async (name) => { await p.evaluate((n) => window.file(n), name); await settle(p, 80) }
+    await b.click(); await till(p, 'success'); await give('bad'); ok('given another file: nothing is said of the one before', (await at(p)).state === 'idle', (await at(p)).state)
+    await b.click(); await till(p, 'failed'); await give('slow'); ok('nor of one that failed', (await at(p)).state === 'idle', (await at(p)).state)
+    await b.click(); await settle(p, 350); await give('b'); ok('given another while it runs: it goes on', (await at(p)).state === 'pending', (await at(p)).state)
+    hold(); await settle(p, 500); ok('and is saved, but not said to be the new one', files.at(-1).text === 'slow' && (await at(p)).state === 'idle', JSON.stringify([files, (await at(p)).state])); await p.done()
+  }
+  const jobs = [yours, link, rest, keys, other]
   await Promise.all([0, 1].map(async () => { for (let j; (j = jobs.shift()); ) await j() }))
 }
