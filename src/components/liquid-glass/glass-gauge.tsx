@@ -229,13 +229,13 @@ function useWords(format: NumberFormat | undefined, locale: string, partOf: (val
   const given = typeof format === 'function' ? format : JSON.stringify(format ?? {})
   const written = useMemo(() => {
     if (typeof given === 'function') return null
-    const options: Intl.NumberFormatOptions = JSON.parse(given)
+    // (`negative`: no "-0". TypeScript does not know the word yet.)
+    const options: Intl.NumberFormatOptions = { signDisplay: 'negative' as 'auto', ...JSON.parse(given) }
     return { share: options.style === 'percent', long: new Intl.NumberFormat(locale, options), short: new Intl.NumberFormat(locale, { ...options, notation: 'compact', minimumFractionDigits: 0, maximumFractionDigits: 1 }) }
   }, [given, locale])
   return (value: number, short = false) => {
     if (!written) return String((given as (value: number) => string)(value))
-    // (+ 0: no "-0".)
-    return written[short ? 'short' : 'long'].format((written.share ? partOf(value) : value) + 0)
+    return written[short ? 'short' : 'long'].format(written.share ? partOf(value) : value)
   }
 }
 
