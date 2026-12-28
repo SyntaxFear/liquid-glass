@@ -1,3 +1,12 @@
+# Radial Menu at acaae04b, judge-7: 98, passed, no A open
+Parts 20 · surface and light 20 · sizes 15 · greys and contrast 15 · hover, press, focus 10 · motion 14 · demos and page 4.
+Ran afresh: CHECK PASS, CONSISTENT, edges, shoot and scenes ALL PASS, and the corner again in both themes, with glass and without, and a tinted one on a dark page without glass.
+Both are gone. The icons are read on the blue and on the yellow; the tint, the light page and the glass are as they were. The page says what to do in a small box.
+Nothing new to repair.
+
+---
+The first time:
+
 # Radial Menu at 5b1f3c24, judge-7: 95, one A open
 Parts 20 · surface and light 18 · sizes 15 · greys and contrast 12 · hover, press, focus 10 · motion 15 · demos and page 5.
 Ran: CHECK PASS, CONSISTENT, edges, shoot and scenes ALL PASS, and scenes of my own (the hero with glass, light, and dark right to left; the corner in both themes, with glass and without; a tinted one; fourteen; eight in a box of 160 px; the page scrolled while they are out; pulled with a mouse; Space, End, Space; opened with the mouse and gone on by keys). Lines in `glass-radial-menu.tsx`.
