@@ -503,6 +503,7 @@ const ITEMS: RegistryItem[] = [
     dependencies: ['@ui-sdk/core'],
   },
   { name: 'gradient-picker', title: 'GlassGradientPicker', description: 'Blend: a gradient put together by hand in a pane that swells out of its button, with the colours on a bar and Color Picker\'s mixer for each.', entries: [liquid('glass-gradient-picker.tsx')], dependencies: ['@ui-sdk/core'] },
+  { name: 'seat-picker', title: 'GlassSeatPicker', description: 'Reserve: the seats of a hall, a train or a plane on a plan, to press the ones you want.', entries: [liquid('glass-seat-picker.tsx')], dependencies: ['@ui-sdk/core'] },
   {
     name: 'font-picker',
     title: 'GlassFontPicker',
@@ -8559,6 +8560,103 @@ const [cover, setCover] = useState('linear-gradient(90deg, #ff2d55, #6155f5)')
           'In the angle ↑ and ↓ turn by a degree, with Shift to the next 15. The first Enter takes what was written and does not send the form.',
           'Escape while a drop is held puts the gradient back and leaves the pane open. The next one shuts it, and the focus goes back to the button.',
           'On a touch screen the page does not scroll under a finger on the bar.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'seat-picker',
+    group: 'components',
+    title: 'Seat Picker',
+    name: 'GlassSeatPicker',
+    description: 'The seats of a hall, a train or a plane, seen from above. Press the ones you want, and press again to give them back.',
+    verb: 'Reserve',
+    signature: 'The plan is the control: rows, aisles and passages stand where they are in the place.',
+    hero: 'glass-seat-picker-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'Seats in a cinema, a theatre, a stadium block, a train or a plane.',
+          'Tables, desks, lockers or parking places on a plan.',
+          'When it matters what is next to what.',
+        ],
+        avoid: [
+          'A choice whose place says nothing: use Choice Cards or Checkbox.',
+          'A day or an hour: use Calendar or Time Picker.',
+          'Thousands of seats at once: let people pick a block first.',
+        ],
+      },
+      { type: 'install', item: 'seat-picker' },
+      {
+        type: 'note',
+        text: 'Seat Picker draws no glass of its own, so it can lie on a card or a panel, with hundreds of seats. The kit owns its behaviour. The Field around it comes from UI SDK, so it needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassSeatPicker } from '@/components/liquid-glass/glass-seat-picker'
+
+<GlassSeatPicker
+  aria-label="Seats"
+  rows={[
+    { label: 'A', seats: ['A1', 'A2', null, 'A3', 'A4'] },
+    { label: 'B', seats: ['B1', 'B2', null, 'B3', 'B4'] },
+  ]}
+  taken={['A3']}
+  max={4}
+  onValueChange={setSeats}
+/>`,
+      },
+      {
+        type: 'p',
+        text: 'A row is a list of seats from left to right, `null` where there is none. A seat is its id, or `{ id, label, tier, icon, detail }`. The value is the list of ids, in the order they were picked.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-seat-picker-tiers', title: 'Tiers and prices' },
+      {
+        type: 'p',
+        text: '`tiers` gives kinds of seats a name, a price and a colour, which the legend shows and a screen reader says. `gap` on a row leaves room for a passage before it.',
+      },
+      { type: 'demo', id: 'glass-seat-picker-plane', title: 'One seat' },
+      {
+        type: 'p',
+        text: 'With `max={1}` another seat takes the place of the picked one. `size="lg"` gives a thumb more room.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'rows', type: '{ label, seats, gap }[]', required: true, description: 'The seats, row by row, the first one next to the stage. A seat is an id, `{ id, label, tier, icon, detail }`, or `null` for none.' },
+          { name: 'value', type: 'string[]', description: 'The ids of the picked seats, when they are yours to keep.' },
+          { name: 'defaultValue', type: 'string[]', default: '[]', description: 'The picked seats at first, and those a form\'s reset goes back to.' },
+          { name: 'onValueChange', type: '(value: string[]) => void', description: 'Called with every picked seat, in the order they were picked.' },
+          { name: 'taken', type: 'string[]', default: '[]', description: 'Seats somebody else has. A picked one that comes to be taken is let go.' },
+          { name: 'max', type: 'number', description: 'The most that can be picked. With 1 another takes its place; with more, one too many gives a small shake.' },
+          { name: 'tiers', type: '{ id, label, price, tone }[]', description: 'Kinds of seats. `tone` is `neutral`, `green`, `orange`, `red` or `blue`.' },
+          { name: 'stage', type: 'string | false', default: "'Stage'", description: 'What everybody looks at, over the first row. `false` leaves it out.' },
+          { name: 'legend', type: 'boolean', default: 'true', description: 'What the colours mean, under the plan.' },
+          { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: 'Seats of 26, 32 or 40 pixels.' },
+          { name: 'name', type: 'string', description: 'Sends each picked seat with a form under this name.' },
+          { name: 'form', type: 'string', description: 'The id of a form elsewhere on the page.' },
+          { name: 'disabled', type: 'boolean', default: 'false', description: 'Nothing can be picked, and it is dimmed. A disabled Field or fieldset does the same.' },
+          { name: 'readOnly', type: 'boolean', default: 'false', description: 'It can be read and gone through, and not changed: for a ticket.' },
+          { name: 'freeLabel, takenLabel, pickedLabel', type: 'string', default: "'Free', 'Taken', 'Yours'", description: 'The words of the legend, for another language.' },
+          { name: 'maxLabel, goneLabel', type: 'string', default: "'You cannot pick more seats', 'is no longer free'", description: 'What a screen reader hears when there is one too many, and, after the name of the seat, when a picked one is taken.' },
+          { name: 'className', type: 'string', description: 'On the whole of it: its width and place. Wider than its room the plan scrolls sideways.' },
+          { name: '…', type: 'div props', description: 'Every other native prop goes to the whole of it: `id`, `ref`, `style`, `data-*`…' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'Tab stops once: first at a seat that is picked, or else at a free one. The arrow keys go in all four directions, past aisles and taken seats; Home and End to the ends of a row, with Ctrl to the first and the last seat. Space or Enter picks.',
+          'Each seat is a checkbox with its row, its number, its tier, its price and whether it is taken: “B 4, Balcony $32”.',
+          'A seat too many, and a picked seat that somebody else got, are said by themselves.',
+          'Name the whole with an `aria-label` or a GlassField. A taken seat has a cross as well as another colour.',
+          'The plan stays as the place is where the text runs from right to left. With reduced motion nothing shakes.',
         ],
       },
     ],
@@ -18827,6 +18925,7 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'new', page: 'product-card', text: 'Product Card: a thing that is for sale. Its button puts it in the cart and says so, and a new price rolls in.' },
       { kind: 'new', page: 'quick-look', text: 'Quick Look: a look at a file without opening it, whatever kind it is, and the next one a press away.' },
       { kind: 'new', page: 'sankey-chart', text: 'Sankey Chart: where an amount comes from and where it goes, as bands as wide as what flows in them, read with the lens of Chart.' },
+      { kind: 'new', page: 'seat-picker', text: 'Seat Picker: seats on a plan, with aisles, tiers, prices and a most. The arrow keys go in all four directions.' },
     ],
   },
   {

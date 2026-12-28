@@ -77,6 +77,7 @@ const ALSO: Record<string, string> = {
   joystick: 'thumbstick|analog stick|d-pad|direction pad|virtual stick|game controller|gamepad',
   'color-picker': 'colour picker|hex|swatches|eyedropper|palette',
   'gradient-picker': 'gradient editor|gradient generator|color stops|background picker|css gradient',
+  'seat-picker': 'seat map|seating chart|seat selector|cinema seats|seatmap|seating plan|table picker',
   'font-picker': 'typeface|font family|font select|google fonts|typography picker',
   rating: 'stars|star rating|review score|feedback score',
   'emoji-picker': 'emoji|reactions|emoticon',

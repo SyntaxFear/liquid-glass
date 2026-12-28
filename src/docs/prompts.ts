@@ -89,6 +89,7 @@ const TASKS: Record<string, string> = {
   joystick: 'Let people move the camera with a joystick that springs back when they let go.',
   'color-picker': 'Let people choose a colour for a label, from my swatches or any other, and keep it as hex.',
   'gradient-picker': 'Let people make the background of their page with a gradient picker.',
+  'seat-picker': 'Let people pick up to four seats for a show, with prices by tier.',
   'font-picker': 'Add a font picker for the headings of my editor, with the fonts of my own server.',
   rating: 'Ask for a rating of one to five stars after an order, and show the average beside the product\'s name.',
   'emoji-picker': 'Let people react to a post with an emoji, and show the reactions with their counts.',
