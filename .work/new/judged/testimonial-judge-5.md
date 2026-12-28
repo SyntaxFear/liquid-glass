@@ -1,4 +1,30 @@
-# Testimonial, judge-5: 93. Not passed yet.
+# Testimonial, judge-5: 100. Passed.
+Judged afresh at `2cc3eb0e` (`claude/project-thread-0ce1ia`). A: none. B: none. The first time, at `d350c302`: 93, below.
+
+| | points |
+| --- | --- |
+| the kit's own parts | 20 of 20 |
+| surface and light | 20 of 20 |
+| sizes, spacing, corners, type | 15 of 15 |
+| greys, colours, contrast | 15 of 15 |
+| hover, press, focus | 10 of 10 |
+| opening, closing, moving; reduced motion | 15 of 15 |
+| the demos and the page | 5 of 5 |
+
+## What was open, tried again
+1. At 180, 200, 224 and 260 px with "12 May 2026" the name stays whole and the date stands under it.
+2. The scene `Narrow` is there, from 160 to 340 px.
+
+## What else changed, looked at
+- The date is at the start of its own line now, and at the end beside the name where there is room.
+- The builder's own: scenes, edges, shoot ALL PASS; CHECK PASS, CONSISTENT, HOOKS PASS. `tsc` by itself was not run again.
+
+## Not seen
+Safari, Firefox, a real phone, a screen reader.
+
+---
+
+# The first time: 93
 Judged at `d350c302` (`claude/project-thread-0ce1ia`). A: 1. B: 1.
 
 | | points |
