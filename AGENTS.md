@@ -171,6 +171,9 @@ What the components share in looks, so that none of it is drawn twice:
 - `glass-gauge.tsx` (gauge): a reading on a scale, on UI SDK's Meter. Its tube, track, colours and spring are imported from `glass-progress-circle.tsx`, its three quarters and sizes are Knob's: change them there or not at all. `null`, `undefined` and NaN are no reading and never zero. The zone's word stands with its colour, always. The line of the zone is kept while there is none, so that nothing under it moves.
 - `glass-heatmap.tsx` (shade): numbers on a grid. Everything it is read with comes from `glass-chart.tsx` (`useReading`, `ReadingGlass`, `INKS`, `useNumbers`): change it there. One path a step and no element a cell, whatever is asked for. Missing (NaN inside) is a frame and never zero. The order of `stops` for days is by date, so that the first and the last of them are the first and the last day.
 
+- `glass-card-input.tsx` (pay): three inputs in one GlassInputGroup, each keeping its own text (as Phone Input's does), so that a late parent loses no digit. The number's input carries the message for all three; keep that, a GlassField looks at one control. It never sends the card by the Field's `name`, and it never logs, stores or requests anything: keep it so. Only published test numbers in demos and docs.
+- `glass-card-number.ts`: what it knows of cards, without React.
+
 ## Rules
 
 - Files under `src/components/liquid-glass/` are copied into users' projects: only relative imports between them (the build fails on `#/` or `@/` there), no site code, keep `"use client"` on React files.

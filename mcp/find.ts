@@ -36,6 +36,7 @@ const ALSO: Record<string, string> = {
   'number-input': 'quantity|spinbutton|increment|counter input|plus minus|guests',
   'password-input': 'show password|password strength|new password',
   'phone-input': 'telephone|country code|mobile number',
+  'card-input': 'payment|credit card|debit card|checkout|cvv|cvc|expiry',
   'otp-input': 'verification code|one-time code|2fa|pin code|two-factor|sms code',
   'tags-input': 'token input|keywords|add tags|email recipients',
   'editable-text': 'inline edit|edit in place|rename title|click to edit',
