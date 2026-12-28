@@ -53,6 +53,7 @@ const ALSO: Record<string, string> = {
   'native-select': 'system select|mobile select|country select',
   combobox: 'searchable dropdown|autocomplete|typeahead|searchable select|async select|autosuggest',
   'multi-select': 'pick several|choose several|multiple select|select several|assign people',
+  'country-picker': 'country select|country dropdown|country list|nationality|flag picker|region picker',
   listbox: 'selectable list|two-pane picker|folders list',
   'wheel-picker': 'wheel|spinner|drum picker|scroll picker|roller|slot',
   'tree-view': 'file tree|file explorer|folder tree|hierarchy|nested list',

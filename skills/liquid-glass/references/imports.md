@@ -135,3 +135,4 @@ Each row: the component, its file under `@/components/liquid-glass/`, and its pa
 | `GlassCardStack` | `glass-card-stack` | `value`, `defaultValue`, `onValueChange`, `loop`, `variant`, `controls`, `cardClassName` |
 | `GlassBackToTop` | `glass-back-to-top` | `after`, `showProgress`, `extended`, `label`, `position`, `size`, `className` (its place), `buttonClassName` |
 | `GlassCandlestickChart` | `glass-candlestick-chart` | `data` (`open`, `high`, `low`, `close`), `x`, `format`, `upTone`, `downTone`, `min`, `max`, `children`, `active` |
+| `GlassCountryPicker`, `useCountryOptions` | `glass-country-picker` | `value` / `defaultValue` / `onValueChange` (ISO codes), `countries`, `suggested`, `locale`, and all of `GlassCombobox`'s field props |

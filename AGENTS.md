@@ -177,6 +177,9 @@ What the components share in looks, so that none of it is drawn twice:
 - `glass-back-to-top.tsx` (return): GlassButton in GlassFloatingActionButton's place. It hears every scroll of the page and takes the outermost box that goes by under it (`boxOf`); do not have it told by a prop. The root is always there, empty, since its place is what is compared. The focus goes to what was scrolled, by a tab index that goes again with the focus. The way up is the browser's `scrollTo`.
 - `glass-candlestick-chart.tsx` (trade): candles on Chart's own scale and axis (`layOut` with `bands`, `Axis`). Four paths for all candles, whatever is asked for; up is hollow and down is filled, and that stays, for it is what tells them apart without colour. The lines stop at the body, or a hollow one would have a line through it.
 
+- `glass-country-picker.tsx` (settle): GlassCombobox with the countries in it. It holds codes and no names: `Intl.DisplayNames` has them, and `ALSO` only what people write and neither a name nor a code says. `found` gives points (UI SDK ranks by them): a code or another name written whole, then a name that begins so, then one that has it. The headings are in an option's keywords and must find nothing. The first render has only the country that is held (`useWritten`): the server may spell the others otherwise.
+- `glass-countries.tsx`: a country's flag, the globe that stands for none, and the names in a language. Phone Input and Country Picker share it.
+
 ## Rules
 
 - Files under `src/components/liquid-glass/` are copied into users' projects: only relative imports between them (the build fails on `#/` or `@/` there), no site code, keep `"use client"` on React files.

@@ -167,6 +167,7 @@ One need, one component. They never overlap.
 | Flick | things read one at a time, flicked away | `GlassCardStack` | `card-stack` |
 | Return | The way back up a long page | `GlassBackToTop` | `back-to-top` |
 | Trade | a price with where it opened, closed and how far it went | `GlassCandlestickChart` | `candlestick-chart` |
+| Settle | One country out of all of them, with flags, found by name, code or nickname | `GlassCountryPicker` | `country-picker` |
 
 ### When two come close
 
