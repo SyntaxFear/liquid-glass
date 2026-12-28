@@ -346,6 +346,14 @@ export function GlassViewer360({
   // `at` runs on without an end, 370 after 360, and in parts of a photo; the value is the photo it comes to.
   const turn = useRef({ at: angle, speed: 0, from: null as number | null, asked: place, stale: 0, was: place })
   const frame = useRef(0)
+  // (Another set, with more photos or fewer: the same sides have other places in it, and nobody has refused anything.)
+  const set = useRef({ count, step })
+  if (set.current.count !== count) {
+    const t = turn.current
+    const same = (at: number) => placeOf(at * set.current.step)
+    Object.assign(t, { asked: set.current.count ? same(t.asked) : place, from: t.from === null ? null : same(t.from), was: place, stale: 0 })
+    set.current = { count, step }
+  }
   if (!hand.current.held && !playing && !turn.current.speed && turn.current.from === null) {
     turn.current.at = angle
     turn.current.asked = place
