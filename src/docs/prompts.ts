@@ -91,6 +91,7 @@ const TASKS: Record<string, string> = {
   'date-picker': 'Add a due date to my task form that can be typed or picked, and cannot be in the past.',
   'date-range-picker': 'Add the dates of a stay to my booking form, arrival and departure, two nights at least.',
   'month-picker': 'Let people choose the month of the invoice on my billing page, from March 2025 to this month.',
+  'booking-slots': 'Let visitors of my clinic\'s site book a visit: show the free times of the next four weeks and send the one they press.',
   'time-picker': 'Add a pick-up time to my order form, every half hour from 09:00 to 18:00.',
   'time-zone-picker': 'Add a time zone field to my settings page that starts at the visitor\'s own time zone.',
   'date-reel': 'Add wheels for a day and a time to my "Send later" sheet, in steps of 5 minutes, never in the past.',
