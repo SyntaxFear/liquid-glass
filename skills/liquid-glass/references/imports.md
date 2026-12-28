@@ -190,3 +190,4 @@ Each row: the component, its file under `@/components/liquid-glass/`, and its pa
 | `GlassStorageMeter` | `glass-storage-meter` | `data`, `max`, `label`, `format`, `size`, `legend`, `freeLabel`, `valueLabel` |
 | `GlassTransferList` | `glass-transfer-list` | `options`, `value`, `onValueChange`, `fromLabel`, `toLabel`, `filterable`, `size` |
 | `GlassTreeTable` | `glass-tree-table` | `columns`, `data`, `childRows`, `rowId`, `expanded`, `loadChildren`, `selectable`, `selected`, `icon` |
+| `GlassVirtualList` | `glass-virtual-list` | `items`, `children` (`(item, index) =>`), `itemKey`, `estimatedSize`, `onReachEnd`, `controller` (`createVirtualListController`), `empty`, `variant` |

@@ -103,6 +103,7 @@ export { GlassShoppingCart, type GlassShoppingCartProps, type GlassShoppingCartI
 export { GlassStorageMeter, type GlassStorageMeterItem, type GlassStorageMeterProps } from './glass-storage-meter'
 export { GlassTransferList, type GlassTransferListProps } from './glass-transfer-list'
 export { GlassTreeTable, type GlassTreeTableColumn, type GlassTreeTableProps } from './glass-tree-table'
+export { createVirtualListController, GlassVirtualList, type GlassVirtualListController, type GlassVirtualListProps } from './glass-virtual-list'
 // GlassCounter is a number whose digits roll to their new value on drums (the value beside a RangeSlider's label); not glass.
 export { GlassCounter, REEL, type GlassCounterProps } from './glass-counter'
 // Which glass everything is made of: the kit's own `liquid`, the milky `frosted` or `hybrid`, per component or for all inside a provider.

@@ -1004,6 +1004,13 @@ const ITEMS: RegistryItem[] = [
     dependencies: ['@ui-sdk/core'],
   },
   {
+    name: 'virtual-list',
+    title: 'GlassVirtualList',
+    description: 'Skim: a list of thousands of which only the rows in sight are in the page, each as high as it is, with more loaded as the end comes near, on one pane of glass. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-virtual-list.tsx')],
+    dependencies: ['@ui-sdk/core', '@ui-sdk/react'],
+  },
+  {
     name: 'timeline',
     title: 'GlassTimeline',
     description: 'Recount: events in order along a hairline with dots, icons or avatars, their times in words that keep up, a line drawn to the active one as it comes into view; down a column, on both sides of it, in a row that scrolls, or by day; a button that loads more. Needs @ui-sdk/core and @ui-sdk/react.',
@@ -5024,6 +5031,98 @@ import { GlassItem, GlassItemAction, GlassItemGroup } from '@/components/liquid-
           'Nothing is only under a swipe: the menu has it all. On a touch screen its button is out of sight, and there for a screen reader and a keyboard.',
           'When a row goes with the focus in it, the row that takes its place has it. Escape, or a press anywhere else, closes a row that was drawn aside.',
           'With reduced motion the row follows the finger and is then simply where it goes; without WebGL2 the panel and the menu are plain frosted ones.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'virtual-list',
+    group: 'components',
+    title: 'Virtual List',
+    name: 'GlassVirtualList',
+    description: 'A list of thousands, as quick as one of ten: only the rows that are seen are in the page. Rows of any height, more loaded as the end comes near.',
+    verb: 'Skim',
+    signature: 'A hundred thousand rows, and a dozen of them in the page.',
+    hero: 'glass-virtual-list-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'A list of thousands: people, files, messages, a log.',
+          'One that goes on: more is loaded as the end comes near.',
+        ],
+        avoid: [
+          'Some hundreds of rows: use Item\'s group, which the browser can search and print.',
+          'Columns to sort and to turn the pages of: use Data Table.',
+          'Choosing one of them: use Listbox.',
+        ],
+      },
+      { type: 'install', item: 'virtual-list' },
+      {
+        type: 'note',
+        text: 'The scrolling comes from UI SDK, so Virtual List needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassItem } from '@/components/liquid-glass/glass-item'
+import { createVirtualListController, GlassVirtualList } from '@/components/liquid-glass/glass-virtual-list'
+
+<GlassVirtualList aria-label="Orders" items={orders} itemKey={(order) => order.id} className="h-96">
+  {(order) => <GlassItem title={order.name} meta={order.number} />}
+</GlassVirtualList>
+
+// To a row, by its place:
+const [list] = useState(createVirtualListController)
+
+<GlassVirtualList controller={list} …>…</GlassVirtualList>
+<GlassSoftButton onClick={() => list.scrollTo(4999, { align: 'center' })}>To number 5000</GlassSoftButton>`,
+      },
+      {
+        type: 'p',
+        text: 'A row may be as high as it likes, and may grow. Each is measured once it is in the page; until then it counts as `estimatedSize`, so that the bar is about right from the start. What one is looking at stays where it is while rows above it find their height, come or go.',
+      },
+      {
+        type: 'p',
+        text: 'A row that is scrolled away is taken out of the page, and what it kept to itself is gone with it. Keep what was typed, opened or chosen beside your items. The browser\'s own search, a print and "select all" find only the rows that are in the page.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-virtual-list-more', title: 'More as one goes on' },
+      {
+        type: 'p',
+        text: 'Return a promise from `onReachEnd` and a spinner turns until it settles; meanwhile it is not asked again. Leave the prop out once there are no more. If the promise fails, it is asked again when one has gone away from the end and come back.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'items', type: 'T[]', required: true, description: 'All of them, in order. A million is fine.' },
+          { name: 'children', type: '(item: T, index: number) => ReactNode', required: true, description: 'Draws a row. It is called only for those that are in the page.' },
+          { name: 'rowProps', type: '(item, index) => li props', description: 'Native props for the `<li>` a row stands in: a `role` where the list has one of yours, a `data-*`.' },
+          { name: 'itemKey', type: '(item: T, index: number) => string | number', description: 'What an item is known by, one of its own. By default its place, which is right for a list that only grows at its end.' },
+          { name: 'estimatedSize', type: 'number', default: '48', description: 'About how high a row is, in px, until it has been drawn.' },
+          { name: 'onReachEnd', type: '() => void | Promise<unknown>', description: 'Runs when the end comes near, to load more. With a promise a spinner turns until it settles.' },
+          { name: 'controller', type: 'GlassVirtualListController', description: 'From `createVirtualListController()`. `scrollTo(index, { align })` brings a row into sight: `nearest` (default), `start`, `center` or `end`.' },
+          { name: 'variant', type: '\'panel\' | \'bare\'', default: '\'panel\'', description: '`bare` has nothing under it, for a card or a panel of your own.' },
+          { name: 'edges', type: '\'fade\' | \'blur\' | \'line\' | \'none\'', default: '\'fade\'', description: 'How a side with more to show looks, as in Scroll Area.' },
+          { name: 'empty', type: 'ReactNode', default: '\'Nothing here\'', description: 'Shown while there are none: words, or an element of yours.' },
+          { name: 'loadingLabel', type: 'string', default: '\'Loading more\'', description: 'What a screen reader hears while more is on its way.' },
+          { name: 'className', type: 'string', description: 'On the pane: its size (`h-96`; by default as high as its rows, up to 24rem), its corners.' },
+          { name: 'contentClassName', type: 'string', description: 'On what is scrolled: its room, 6 px round the rows by default.' },
+          { name: 'ref', type: 'Ref<HTMLUListElement>', description: 'The list itself.' },
+          { name: '…', type: 'ul props', description: 'Every other native prop goes to the list: `aria-label`, `id`, `data-*`…' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'It is a list, and each row says which of how many it is, also those that are not in the page. While there may be more it says that the number is not known.',
+          'The row with the focus stays in the page wherever one scrolls to, and Tab goes on from it.',
+          'If that row is taken out of `items`, the one in its place has the focus.',
+          'Where no row has anything to press, the list itself takes the focus, for the arrow keys.',
+          'Without WebGL2 the pane is a frosted one.',
         ],
       },
     ],
@@ -19431,6 +19530,7 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'new', page: 'storage-meter', text: 'Storage Meter: what a disk is full of, a piece for each thing on it, their sizes and the room that is left.' },
       { kind: 'new', page: 'transfer-list', text: 'Transfer List: what there is and what has been taken from it, in two lists side by side.' },
       { kind: 'new', page: 'tree-table', text: 'Tree Table: rows that hold rows, with their figures in columns.' },
+      { kind: 'new', page: 'virtual-list', text: 'Virtual List: a list of thousands, as quick as one of ten, with more loaded as the end comes near.' },
     ],
   },
   {
