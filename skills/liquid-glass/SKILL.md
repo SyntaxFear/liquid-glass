@@ -231,6 +231,7 @@ One need, one component. They never overlap.
 | Report | who leads whom | `GlassOrgChart` | `org-chart` |
 | Print | what was paid, thing by thing | `GlassReceipt` | `receipt` |
 | Pinpoint | Points on a picture that say more when pressed | `GlassHotspot` | `hotspot` |
+| Descend | One choice that lies in lists in lists: a place, a category, a folder | `GlassCascader` | `cascader` |
 
 ### When two come close
 

@@ -199,3 +199,4 @@ Each row: the component, its file under `@/components/liquid-glass/`, and its pa
 | `GlassOrgChart` | `glass-org-chart` | `items` (`value`, `label`, `description`, `src`, `icon`, `children`), `value`, `expanded`, `defaultExpanded` |
 | `GlassReceipt` | `glass-receipt` | `title`, `details`, `items`, `adjustments`, `total`, `payments`, `code`, `variant`, `prints` |
 | `GlassHotspots`, `GlassHotspot` | `glass-hotspot` | `x`, `y`, `label`, `mark`, `pulse`, `children` (Popover's parts) |
+| `GlassCascader` | `glass-cascader` | `options`, `value`, `onValueChange`, `anyLevel`, `loadChildren`, `search`, `placeholder`, `size` |

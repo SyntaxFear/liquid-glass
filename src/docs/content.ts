@@ -458,6 +458,13 @@ const ITEMS: RegistryItem[] = [
     dependencies: ['@ui-sdk/core', '@ui-sdk/react'],
   },
   {
+    name: 'cascader',
+    title: 'GlassCascader',
+    description: 'Descend: one choice out of lists in lists, a country, its region, its city, each list beside the last, with a search, lists that are fetched and one form entry for each step. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-cascader.tsx')],
+    dependencies: ['@ui-sdk/core', '@ui-sdk/react'],
+  },
+  {
     name: 'wheel-picker',
     title: 'GlassWheelPicker',
     description: 'Roll: a list of anything on a wheel that glides on when flicked and lands on an entry, one wheel or several under one band, each a listbox to the keyboard and a field to the form. Needs @ui-sdk/core and @ui-sdk/react.',
@@ -11591,6 +11598,97 @@ const [folder, setFolder] = useState<string | null>('inbox')
     ],
   },
   {
+    slug: 'cascader',
+    group: 'components',
+    title: 'Cascader',
+    name: 'GlassCascader',
+    description: 'One choice out of lists in lists: a country, then its region, then its city. Each press opens the next list beside the last.',
+    verb: 'Descend',
+    signature: 'Each list opens the next one beside it, and the pane grows with them.',
+    hero: 'glass-cascader-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'Choices that lie in one another, two to four deep: a place, a category, a folder.',
+          'A form that would ask for a country, a region and a city one after the other.',
+        ],
+        avoid: [
+          'One list: use Select, or Combobox where it is long.',
+          'Something to look through and work in, always in view: use Tree View.',
+          'Commands: use Dropdown Menu, with its submenus.',
+        ],
+      },
+      { type: 'install', item: 'cascader' },
+      {
+        type: 'note',
+        text: 'What opens and the lists come from UI SDK, so Cascader needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassCascader } from '@/components/liquid-glass/glass-cascader'
+
+const places = [
+  { value: 'europe', label: 'Europe', children: [
+    { value: 'portugal', label: 'Portugal', children: [
+      { value: 'lisbon', label: 'Lisbon' },
+      { value: 'porto', label: 'Porto' },
+    ] },
+  ] },
+]
+
+<GlassCascader aria-label="Place" options={places} value={place} onValueChange={setPlace} />`,
+      },
+      {
+        type: 'p',
+        text: '`value` is the way to the choice from the first list on, `[\'europe\', \'portugal\', \'lisbon\']`, or `null`. `onValueChange` also gets the options on the way, for their names. A form gets one entry for each step: `data.getAll(\'place\')`.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-cascader-folders', title: 'Every step, fetched as it opens' },
+      {
+        type: 'p',
+        text: 'With `anyLevel` every option can be chosen, not only the last. An option whose `children` are an empty list is asked for with `loadChildren` as it is opened; if that fails the list says so and has a button to try again. `search` finds a choice by any words of its way, among the options that are here.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'options', type: 'GlassCascaderOption[]', description: 'The first list: `value`, `label`, and if you like `icon`, `disabled` and `children`, the options in it.' },
+          { name: 'value / defaultValue', type: 'string[] | null', description: 'The way to what is chosen.' },
+          { name: 'onValueChange', type: '(value, options) => void', description: 'Runs with the new way and the options on it; `null` when it is cleared.' },
+          { name: 'anyLevel', type: 'boolean', default: 'false', description: 'Every step can be chosen, and the lists stay open as you go.' },
+          { name: 'loadChildren', type: '(option, { signal }) => Promise<GlassCascaderOption[] | void>', description: 'Fetches what is in an option whose `children` are an empty list, once, as it is opened. Left meanwhile, `signal` aborts it.' },
+          { name: 'search', type: 'string', description: 'A field over the lists: this is its placeholder and its name.' },
+          { name: 'placeholder', type: 'string', default: '\'Choose\'', description: 'What the field says while nothing is chosen.' },
+          { name: 'size', type: '\'sm\' | \'md\' | \'lg\'', default: '\'md\'', description: 'A field of 32, 40 or 48 px.' },
+          { name: 'name / form / required', type: 'string / string / boolean', description: 'For a form, as on any field. By default the name of the Field around it.' },
+          { name: 'disabled / readOnly', type: 'boolean', default: 'false', description: 'Turned off, or only to be read.' },
+          { name: 'clearable / clearLabel', type: 'boolean / string', default: 'true / \'Clear\'', description: 'The cross at the field\'s end, and its accessible name.' },
+          { name: 'empty / noMatchLabel', type: 'ReactNode', default: '\'Nothing here\' / \'No results\'', description: 'In a list with nothing in it, and where the search finds nothing.' },
+          { name: 'loadingLabel / errorLabel / retryLabel', type: 'string', default: '\'Loading\' / \'Could not load\' / \'Retry\'', description: 'The words of a list that is fetched.' },
+          { name: 'open / defaultOpen / onOpenChange', type: 'boolean / boolean / (open: boolean) => void', description: 'Whether the lists are open.' },
+          { name: 'surface / tempo', type: 'GlassSurface / GlassTempo', description: 'The glass of the field, and how fast it opens, as on Select.' },
+          { name: 'className', type: 'string', description: 'Its width (`w-full`; 18rem by default) and its place.' },
+          { name: 'ref', type: 'Ref<HTMLDivElement>', description: 'The whole.' },
+          { name: '…', type: 'div props', description: '`id` and the `aria-*` names go to the button in the field, every other native prop to the whole.' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'The field is a button that says its label and the whole way. What opens is a dialog with a named list for each step.',
+          'In a list the arrow keys, Home, End and a letter move. The arrow to the end or Enter goes into the next list, the other arrow back out; right to left they are turned round.',
+          'It opens with the focus on what is chosen, or in the search. Escape shuts it and leaves the choice as it was.',
+          'While a list is fetched the focus waits on its row, and goes in once it is there.',
+          'With reduced motion the lists are simply there. Without WebGL2 field and pane are frosted.',
+        ],
+      },
+    ],
+  },
+  {
     slug: 'wheel-picker',
     group: 'components',
     title: 'Wheel Picker',
@@ -20220,6 +20318,7 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'improved', page: 'item', text: 'Item: `menu={false}` and `useGlassItemAction` for rows that have buttons of their own.' },
       { kind: 'fixed', page: 'knob', text: 'Knob, Slider and Radio Group with a label of their own are off with the Field around them.' },
       { kind: 'new', page: 'hotspot', text: 'Hotspot: points on a picture that say more, each with a card beside it.' },
+      { kind: 'new', page: 'cascader', text: 'Cascader: one choice out of lists in lists, each beside the last, in one field.' },
     ],
   },
   {
