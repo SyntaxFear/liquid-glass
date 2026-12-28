@@ -1,3 +1,15 @@
+# Browser Tabs again at 6d9fa5d7, judge-7: 97, no A open. Passed.
+Parts 20 · surface and light 20 · sizes 15 · greys and contrast 15 · hover, press, focus 10 · motion 13 · demos and page 4.
+Ran again: CHECK PASS, CONSISTENT, edges, shoot and scenes ALL PASS, and my own scenes from the first time, with the diff read. (One line of the scenes, "narrower, on the way and not at once", failed once while my own test ran beside it, and passed alone: it reads the width at one moment only.)
+- A1 is gone: from the first tab to the fourth the ground is seen at 9 places on its way, also after a close, and to and from a pinned one. A2 is gone: pinned 40 and four of 172 fill the 744 px, let go again all fit.
+- At 200% a tab is 256 px and shows its name; the last one closed by the unseen button leaves the focus on the plus.
+## B, no need to be judged again
+1. Right to left, between two tabs that are not as wide as each other (to or from a pinned one, or with a held width), the ground begins in the wrong place: it stood at 232 and is at 100 in the first frame; from a pinned one it begins at 892, outside the bar. It hangs by its right end there (`start-0`), and `far` is made of the left ends. Line 194: where the row runs from right to left, `(was.left + was.width) - (is.left + is.width)`.
+Not seen: Safari, Firefox, a real phone, a real screen reader.
+
+---
+The first time:
+
 # Browser Tabs at 088158a4, judge-7: 92, two A open
 Parts 20 · surface and light 20 · sizes 13 · greys and contrast 15 · hover, press, focus 9 · motion 10 · demos and page 5.
 Ran: CHECK PASS, CONSISTENT, scenes, edges and shoot ALL PASS, and scenes of my own (beside Button Group in three sizes, light, dark, plain on a panel, over colour, in the hand; tabs changed from outside; nine added; four closed at the end; the asking dialog by key and by mouse; Escape in a drag in a dialog; finger, forced colours, text at 200%). Lines in `glass-browser-tabs.tsx`.
