@@ -202,3 +202,4 @@ notification-center: `media` of GlassNotification: default the mark of its `type
 notification-center: `icon` of GlassNotificationBell: default a bell, the code names none
 gauge: `value` of GlassGauge: type number | null | undefined; not in the code: undefined 
 gauge: `color` of GlassGauge: default '#3291FF', the code names none
+card-stack: `countLabel` of GlassCardStack: no default told, the code has (card, count) => `${card} of ${count}`
