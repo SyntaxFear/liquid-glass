@@ -773,6 +773,7 @@ export function GlassPdfViewer<S = string>({
       if (event.type === 'gesturechange' && !from) hands.current.byHand((live.current.goal * to) / pinched, place(clientX, clientY))
       pinched = to
     }
+    let across = el.clientWidth
     const size = new ResizeObserver(() => {
       if (!el.clientWidth) return
       if (typeof hands.current.zoom !== 'number') {
@@ -785,6 +786,10 @@ export function GlassPdfViewer<S = string>({
           live.current.rest = window.setTimeout(rested, WHEEL.rest)
         }
       }
+      // (What is read stays in the middle of another width, beside wider ones too.)
+      const sheet = sheets()?.[at.current - 1]
+      if (sheet && el.clientWidth !== across) el.scrollLeft = typeof hands.current.zoom === 'number' ? middle(sheet, el) : sheet.offsetLeft - (el.clientWidth - sheet.offsetWidth) / 2
+      across = el.clientWidth
       if (missed.current) hands.current.goTo(at.current, 0, false)
       hands.current.see()
     })

@@ -75,6 +75,12 @@ module.exports = async ({ open, ok, settle }) => {
     const kept = await reader(p).evaluate((b) => b.scrollTop); await reader(p).hover(); await p.keyboard.down('Control'); await p.mouse.wheel(0, -60); await p.keyboard.up('Control'); await calm(p); await settle(p, 700); ok(`${dir}: a hand that zooms after it is not sent back`, (await field(p).inputValue()) === '8' && (await reader(p).evaluate((b) => b.scrollTop)) !== kept)
     await p.done()
   }
+  // Another width of the reader, narrower and back, across and in the other direction.
+  for (const [name, dir] of [['Resized', 'ltr'], ['Resized', 'rtl'], ['ResizedHeld', 'ltr']]) {
+    p = await open(`pdf-viewer/${name}`, { ...quick, dir, width: 844 }); await calm(p); await field(p).fill('4'); await field(p).press('Enter'); await calm(p); await settle(p, 300)
+    for (const width of [390, 700, 844]) { await p.setViewportSize({ width, height: 800 }); await calm(p); await settle(p, 400); v = await p.evaluate(() => { const s = document.querySelector('[data-sheet="4"]').getBoundingClientRect(), b = document.querySelector('[data-glass-pdf] [role=region]'), o = b.getBoundingClientRect(); return [Math.round(s.left - o.left), Math.round(o.left + b.clientWidth - s.right)] }); ok(`${name}, ${dir}: at ${width} px the sheet that is read is in the middle`, v[0] > 0 && Math.abs(v[0] - v[1]) < 3 && (await field(p).inputValue()) === '4', v.join()) }
+    await p.done()
+  }
   // The unseen words lie on the ink, from top to bottom too.
   p = await open('pdf-viewer/Many', quick); await calm(p); await p.waitForFunction(() => document.querySelectorAll('[data-sheet="1"] span').length > 1)
   let line = await p.evaluate(() => { const s = [...document.querySelectorAll('[data-sheet="1"] span')].find((e) => /harbour/.test(e.textContent)), c = document.querySelector('[data-sheet="1"] canvas'), o = c.getBoundingClientRect(), r = s.getBoundingClientRect(), size = 20 * o.width / 420, pen = document.createElement('canvas').getContext('2d'); pen.font = '100px sans-serif'; const m = pen.measureText('x'), base = r.top + size * (100 + m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 200; return (base - o.top) / o.width * 420 - 90 })
