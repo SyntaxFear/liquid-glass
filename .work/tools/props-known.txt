@@ -186,3 +186,20 @@ message-scroller: `contentClassName` of GlassMessageScroller: default 'p-4', the
 attachment: `alt` of GlassAttachment: no default told, the code has file.name
 questionnaire: `summary` of GlassQuestionnaire: no default told, the code has questions.length > 1
 questionnaire: `type` of GlassQuestion: default 'single', the code names none
+user-menu: `side` of GlassUserMenu: type 'top' | 'right' | 'bottom' | 'left';  not in the docs: 'end', 'start'
+dock: `badgeLabel` of GlassDockItem: default 'n new', the code names none
+field: GlassFieldError: not in the docs: onSaid
+input: GlassInputError: not in the docs: onSaid
+dynamic-island: `aria-label` of GlassDynamicIsland: default 'Live activities', the code names none
+dynamic-island: `contentClassName` of GlassDynamicIsland: default 'w-80', the code names none
+dynamic-island: `minimal` of GlassActivity: default `leading`, the code names none
+control-center: `defaultValue` of GlassControlSlider: default `min`, the code names none
+control-center: `format` of GlassControlSlider: default a percentage, the code names none
+notification-center: `empty` of GlassNotificationCenter: default a GlassEmptyState, the code names none
+notification-center: `labels` of GlassNotificationCenter: default English, the code names none
+notification-center: `locale` of GlassNotificationCenter: default the page's, the code names none
+notification-center: `media` of GlassNotification: default the mark of its `type`, the code names none
+notification-center: `icon` of GlassNotificationBell: default a bell, the code names none
+gauge: `value` of GlassGauge: type number | null | undefined; not in the code: undefined 
+gauge: `color` of GlassGauge: default '#3291FF', the code names none
+card-stack: `countLabel` of GlassCardStack: no default told, the code has (card, count) => `${card} of ${count}`
