@@ -3440,7 +3440,7 @@ import { GlassScrollArea } from '@/components/liquid-glass/glass-scroll-area'
           { name: 'controls', type: 'boolean', default: 'true', description: 'The two buttons and how far one is. Without them the pile itself is the stop for Tab.' },
           { name: 'previousLabel', type: 'string', default: "'Previous card'", description: 'The name of the button back.' },
           { name: 'nextLabel', type: 'string', default: "'Next card'", description: 'The name of the button on.' },
-          { name: 'countLabel', type: '(card, count) => string', default: "'2 of 5'", description: 'How far one is, for the eye and for a screen reader.' },
+          { name: 'countLabel', type: '(card, count) => string', description: 'How far one is, for the eye and for a screen reader. "2 of 5" by default.' },
           { name: 'empty', type: 'ReactNode', default: "'Nothing here'", description: 'What stands there when there are no cards.' },
           { name: 'cardClassName', type: 'string', description: 'On each GlassCard: its room at the edges, its corners.' },
           { name: 'className', type: 'string', description: 'On the pile: its size.' },
