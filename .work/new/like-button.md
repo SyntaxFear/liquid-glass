@@ -95,7 +95,7 @@ Left open and decided: `count` includes the visitor's own press, as servers send
           { name: 'format / locale', type: 'Intl.NumberFormatOptions / string', description: 'How the number is written. From a thousand on it is short, 1.2K, in the page\'s language.' },
           { name: 'disabled', type: 'boolean', default: 'false', description: 'Dimmed, and it keeps its state.' },
           { name: 'controller', type: 'ToggleController', description: 'Presses it from anywhere. Made with `createToggleController()`.' },
-          { name: 'surface / tint / pull', type: 'GlassSurfaceOptions / string / boolean', description: 'Button\'s own, for the `glass` variant.' },
+          { name: 'surface / tint / pull', type: 'GlassSurfaceOptions / number / boolean', description: 'Button\'s own, for the `glass` variant.' },
           { name: 'className', type: 'string', description: 'On the button.' },
         ],
       },

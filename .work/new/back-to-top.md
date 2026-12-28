@@ -79,6 +79,7 @@ Left open and decided: it is 48 px, smaller than the page's main action. It come
           { name: 'size', type: "'md' | 'lg'", default: "'lg'", description: '40 or 48 px.' },
           { name: 'position', type: "'bottom-start' | 'bottom-center' | 'bottom-end'", default: "'bottom-end'", description: 'Where it stands along the bottom edge.' },
           { name: 'onClick', type: '(event) => void', description: 'Runs on a press. `event.preventDefault()` leaves the way up to you.' },
+          { name: 'surface / tint / pull', type: 'GlassSurfaceOptions / number / boolean', description: 'As on Button.' },
           { name: 'className', type: 'string', description: 'On its place: `bottom-24`, `absolute`, `z-50`.' },
           { name: 'buttonClassName', type: 'string', description: 'On the glass: with Button\'s `material="tinted"`, its colour.' },
         ],

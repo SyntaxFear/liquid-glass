@@ -97,6 +97,7 @@ import { GlassResultPage, GlassResultPageAction } from '@/components/liquid-glas
           { name: 'autoFocus', type: 'boolean', default: 'false', description: 'Puts the focus on the title as it comes.' },
           { name: 'className', type: 'string', description: 'On the whole of it: its room (`py-*`), its height, its width.' },
           { name: 'GlassResultPageAction variant', type: "'solid' | 'quiet'", default: "'solid'", description: 'The main one, in blue, or another way.' },
+          { name: 'GlassResultPageAction onClick', type: '(event) => void', description: 'Runs on a press.' },
           { name: 'GlassResultPageAction asChild', type: 'boolean', default: 'false', description: 'Puts it on the single child element: a link.' },
         ],
       },
