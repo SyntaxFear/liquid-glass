@@ -61,6 +61,31 @@ module.exports = async ({ open, ok, settle }) => {
   await f('Start', [150, 200], [230, 200]); for (let i = 1; i <= 8; i++) { await f('Move', [150 - i * 5, 200], [230 + i * 5, 200]); await p.waitForTimeout(16) } await f('End'); await calm(p); ok('two fingers twice as far apart are twice the size', Math.abs((await look(p)).zoom / z0 - 2) < 0.1, (await look(p)).zoom / z0)
   ok('and the page itself is not zoomed', (await p.evaluate(() => visualViewport.scale)) === 1); await p.done()
 
+  // Sheets that are not all as wide.
+  for (const dir of ['ltr', 'rtl']) {
+    p = await open('pdf-viewer/Wide', { ...quick, dir }); await calm(p)
+    const stands = (n) => p.evaluate((n) => { const s = document.querySelector(`[data-sheet="${n}"]`).getBoundingClientRect(), b = document.querySelector('[data-glass-pdf] [role=region]'), o = b.getBoundingClientRect(); return { left: Math.round(s.left - o.left), right: Math.round(o.left + b.clientWidth - s.right), top: Math.round(s.top - o.top), foot: Math.round(o.bottom - s.bottom) } }, n), even = (s) => s.left > 0 && Math.abs(s.left - s.right) < 3
+    ok(`${dir}: beside one far wider, the first stands in the middle`, even(await stands(1)), JSON.stringify(await stands(1)))
+    await field(p).fill('4'); await field(p).press('Enter'); await calm(p); await settle(p, 300); v = await stands(4); ok(`${dir}: so does one that is gone to`, even(v) && Math.abs(v.top - 16) < 3 && (await field(p).inputValue()) === '4', JSON.stringify(v))
+    const choose = async (name) => { await p.getByRole('button', { name: /Zoom/ }).first().click(); await p.getByRole('menuitemradio', { name }).click(); await calm(p); await settle(p, 300) }
+    await field(p).fill('6'); await field(p).press('Enter'); await calm(p); await choose('Fit width'); v = await stands(6); ok(`${dir}: a turned one can be fitted, though the first one is already`, Math.abs(v.left - 16) < 2 && Math.abs(v.right - 16) < 2, JSON.stringify(v)); await field(p).fill('4'); await field(p).press('Enter'); await calm(p)
+    await reader(p).evaluate((b) => b.scrollBy({ top: 120, behavior: 'instant' })); await calm(p); await choose('Whole page'); v = await stands(4); ok(`${dir}: a whole page is the one that is read, whole`, even(v) && v.top >= 0 && v.foot >= 60, JSON.stringify(v))
+    await field(p).fill('6'); await field(p).press('Enter'); await calm(p); await choose('Fit width'); v = await stands(6); ok(`${dir}: Fit width goes by the sheet that is read`, Math.abs(v.left - 16) < 2 && Math.abs(v.right - 16) < 2, JSON.stringify(v))
+    await field(p).fill('8'); await field(p).press('Enter'); await calm(p); await reader(p).focus(); await p.keyboard.press('0'); await calm(p); await settle(p, 300); v = await stands(8); ok(`${dir}: and on another one again`, Math.abs(v.left - 16) < 2 && Math.abs(v.right - 16) < 2, JSON.stringify(v))
+    const kept = await reader(p).evaluate((b) => b.scrollTop); await reader(p).hover(); await p.keyboard.down('Control'); await p.mouse.wheel(0, -60); await p.keyboard.up('Control'); await calm(p); await settle(p, 700); ok(`${dir}: a hand that zooms after it is not sent back`, (await field(p).inputValue()) === '8' && (await reader(p).evaluate((b) => b.scrollTop)) !== kept)
+    await p.done()
+  }
+  // The unseen words lie on the ink, from top to bottom too.
+  p = await open('pdf-viewer/Many', quick); await calm(p); await p.waitForFunction(() => document.querySelectorAll('[data-sheet="1"] span').length > 1)
+  let line = await p.evaluate(() => { const s = [...document.querySelectorAll('[data-sheet="1"] span')].find((e) => /harbour/.test(e.textContent)), c = document.querySelector('[data-sheet="1"] canvas'), o = c.getBoundingClientRect(), r = s.getBoundingClientRect(), size = 20 * o.width / 420, pen = document.createElement('canvas').getContext('2d'); pen.font = '100px sans-serif'; const m = pen.measureText('x'), base = r.top + size * (100 + m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 200; return (base - o.top) / o.width * 420 - 90 })
+  ok('a font that is not in the file: the words stand on the line of the ink', Math.abs(line) < 0.8, line); await p.done()
+
+  // In a tab that is hidden and shown again.
+  p = await open('pdf-viewer/Tabbed', quick); await calm(p); { const press = async (name) => { await p.getByRole('button', { name, exact: true }).click(); await p.waitForTimeout(500) }, was = await look(p); await press('Tab'); await press('Tab'); await calm(p); let now = await look(p)
+    ok('hidden and shown again, it is where it was, and says nothing', now.first === 3 && Math.abs(now.top - was.top) < 2 && now.zoom === was.zoom && !(await fact(p, 'tells')), JSON.stringify([was, now, await fact(p, 'told')]))
+    await press('Tab'); await press('Five'); await press('Tab'); await calm(p); now = await look(p); ok('a page that is asked for meanwhile is gone to', now.first === 5 && !(await fact(p, 'tells')), JSON.stringify([now, await fact(p, 'told')])); await p.done() }
+  p = await open('pdf-viewer/TabbedAway', quick); await p.waitForTimeout(500); await p.getByRole('button', { name: 'Tab', exact: true }).click(); await p.waitForTimeout(500); await calm(p); v = await look(p); ok('one that opens in a hidden tab is at its page and its width once it is shown', v.first === 3 && Math.abs(v.zoom * 420 * 4 / 3 - (v.width - 32)) < 2 && !(await fact(p, 'tells')), JSON.stringify([v, await fact(p, 'told')])); await p.done()
+
   // ── Finding ──
   p = await open('pdf-viewer/Basic', quick); await p.waitForSelector('[data-sheet] canvas', { timeout: 20000 }); await calm(p); await reader(p).focus(); await p.keyboard.press('Control+f'); await settle(p, 300)
   ok('Ctrl F opens its search, with the focus in it', await p.evaluate(() => document.activeElement.getAttribute('role') === 'searchbox')); await p.keyboard.type('cafe'); await settle(p, 900); await calm(p)
