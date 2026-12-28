@@ -1,3 +1,10 @@
+# Lock Screen at ed5c4e37, judge-7: 98, still passed, no A open
+Changed after the pass: a refused code is taken out of the field. I had missed that a press on a cell after a wrong code made the right one fail; the hunter found it.
+Ran: CHECK PASS, CONSISTENT, edges, shoot and scenes ALL PASS, and the code demo with a mouse and with a finger: a wrong one, the same wrong one at once, a press on the third cell, the right one. Each wrong one leaves four empty cells in red, the words and the focus; the right one opens after the press; the focus is on "Lock the page", and locked a second time the field is empty and says nothing.
+
+---
+The time before:
+
 # Lock Screen at dfbfae8b, judge-7: 98, passed, no A open
 Parts 20 · surface and light 19 · sizes 15 · greys and contrast 15 · hover, press, focus 10 · motion 15 · demos and page 4.
 Ran afresh: CHECK PASS, CONSISTENT, edges, shoot and scenes ALL PASS, and the hero with glass on a light page, a dark one and with reduced motion, locked and opened by keys twice.
