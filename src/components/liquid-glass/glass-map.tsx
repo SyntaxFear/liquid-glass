@@ -1177,6 +1177,8 @@ export function GlassMap({
   }, [marks, selected])
 
   useRoving(pinRow, '[data-mark]')
+  /** The disc that has the focus, or had it when it was taken into another. */
+  const last = useRef<HTMLElement | null>(null)
 
   const speak = (does: () => void) => () => {
     speaks.current = true
@@ -1239,6 +1241,7 @@ export function GlassMap({
               key={mark.key}
               mark={mark}
               live={live}
+              last={last}
               selected={mark.pins.length === 1 && mark.pins[0].id === selected}
               open={open && (mark.pins.length === 1 ? mark.pins[0].id === selected : !chosen && opener.current === mark.key)}
               card={cardId}
@@ -1327,7 +1330,7 @@ export function GlassMap({
 /** Words that lie on the ground: on a strip of the page's own colour, or they are not read on every ground. */
 const PAPER = 'bg-white/85 text-neutral-700 dark:bg-neutral-900/85 dark:text-neutral-300'
 
-function MarkButton({ mark, live, selected, open, card, name, count, onPress }: { mark: Mark; live: { current: Live | null }; selected: boolean; open: boolean; card: string; name: string; count: string; onPress: () => void }) {
+function MarkButton({ mark, live, last, selected, open, card, name, count, onPress }: { mark: Mark; live: { current: Live | null }; last: { current: HTMLElement | null }; selected: boolean; open: boolean; card: string; name: string; count: string; onPress: () => void }) {
   const button = useRef<HTMLButtonElement>(null)
   useLayoutEffect(() => (button.current ? live.current?.mark(button.current, mark) : undefined), [mark, live])
   const several = mark.pins.length > 1
@@ -1343,7 +1346,13 @@ function MarkButton({ mark, live, selected, open, card, name, count, onPress }: 
       aria-controls={open ? card : undefined}
       onClick={onPress}
       // (Reached with the keys at the edge, it is brought to where it is seen. The map is no box that the browser could scroll.)
-      onFocus={(event) => event.currentTarget.matches(':focus-visible') && live.current?.reveal(mark, 0, false)}
+      // (But not when the one before went as the map moved, and left the focus to it: the map would stop short of where it was sent.)
+      onFocus={({ currentTarget: el }) => {
+        const left = !!last.current && !last.current.isConnected
+        last.current = el
+        if (!left && el.matches(':focus-visible')) live.current?.reveal(mark, 0, false)
+      }}
+      onBlur={({ currentTarget: el }) => void setTimeout(() => last.current === el && el.isConnected && (last.current = null))}
       className={`group/mark absolute -top-5.5 -left-5.5 grid size-11 cursor-pointer place-items-center rounded-full starting:opacity-0 transition-opacity duration-150 ${selected ? 'z-2' : 'z-1 focus-visible:z-3'} outline-none`}
     >
       <span
