@@ -1,3 +1,13 @@
+# User Menu, second time, at 8d6b4e51, judge-figures: 98, no A. Passed from me.
+| kit's parts | surface | sizes, type | colour | hover, focus | motion | demos |
+| --- | --- | --- | --- | --- | --- | --- |
+| 20 / 20 | 20 / 20 | 15 / 15 | 15 / 15 | 10 / 10 | 13 / 15 | 5 / 5 |
+
+The A and the B below are gone: the user goes and comes back while the menu is open, the focus stays on "Sign out" and the arrows go on; an account that is busy says so; the dot stands in line. `value={undefined}`: none is marked. Its scenes at 062dbd8d: ALL PASS (47). Looked at: three sizes, glass and plain, light and dark in a Panel, the menu on its way and open.
+No repair asked. Motion: I see it in software drawing only, a few frames, and give no more than that for it.
+
+---
+
 # User Menu at 7511251a, judge-figures: 95, one A open
 | kit's parts | surface | sizes, type | colour | hover, focus | motion | demos |
 | --- | --- | --- | --- | --- | --- | --- |

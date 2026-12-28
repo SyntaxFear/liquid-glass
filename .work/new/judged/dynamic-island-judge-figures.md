@@ -1,3 +1,8 @@
+# Dynamic Island, after its repairs, at 6b47a6cf, judge-figures: 98, no A. Still passed.
+The three B are repaired. `from="bottom"`: the pane opens below the pill's top edge and settles upwards into place, light and dark, inside the window on the three frames I looked at; shut, the ring is back on the pill.
+
+---
+
 # Dynamic Island at e1048fe5, judge-figures: 97, no A. Passed from me.
 | kit's parts | surface | sizes, type | colour | hover, focus | motion | demos |
 | --- | --- | --- | --- | --- | --- | --- |

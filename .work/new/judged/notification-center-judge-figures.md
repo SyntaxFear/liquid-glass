@@ -1,3 +1,15 @@
+# Notification Center, second time, at 91aa6cd5, judge-figures: 97, no A. Passed from me.
+| kit's parts | surface | sizes, type | colour | hover, focus | motion | demos |
+| --- | --- | --- | --- | --- | --- | --- |
+| 18 / 20 | 20 / 20 | 15 / 15 | 15 / 15 | 10 / 10 | 14 / 15 | 5 / 5 |
+
+The A is gone: two groups cleared at once, and a group cleared and the bell shut (Escape, or a press outside), at 0, 80 and 300 ms; also with a list the parent makes anew in every render, and a render in between.
+
+## B
+1. A parent that needs longer than `useAnswers` waits (300 ms; tried with one second): clear Mail in the bell, shut it 300 ms later, and Mail comes back once both answers are in. That wait is the kit's own rule, so no A. One sentence on the page: change your list at once, and tell the server after.
+
+---
+
 # Notification Center at 434024ae, judge-figures: 92. One A.
 | kit's parts | surface | sizes, type | colour | hover, focus | motion | demos |
 | --- | --- | --- | --- | --- | --- | --- |
