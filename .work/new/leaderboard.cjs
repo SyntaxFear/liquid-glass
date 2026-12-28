@@ -1,0 +1,41 @@
+// Leaderboard: the order, the places, who is always there, and how one passes another.
+module.exports = async ({ open, ok, settle }) => {
+  const rows = (p) => p.evaluate(() => [...document.querySelectorAll('[data-glass-leader]')].map((e) => e.dataset.glassLeader).join())
+  const row = (p, id) => p.locator(`[data-glass-leader="${id}"]`)
+  const places = (p) => p.evaluate(() => [...document.querySelectorAll('[data-slot=leaderboard] li:has([data-glass-leader]),li[data-glass-leader]')].map((e) => (e.innerText.match(/Place (\d+)/) ?? [])[1] ?? '-').join())
+  const parts = [
+    async (p) => {
+      p = await open('leaderboard/Basic', { nogl: true })
+      ok('the highest first, the same score in the order given, none at the end', (await rows(p)) === 'a b,c,b,d,e,f,g,n,x', await rows(p)); ok('the same score is the same place, and the next is left out', (await places(p)) === '1,2,2,4,5,6,7,-,-', await places(p))
+      ok('no score: a dash, and said', (await row(p, 'n').innerText()).includes('No score yet') && (await row(p, 'x').innerText()).includes('No score yet') && !(await row(p, 'f').innerText()).includes('No score')); ok('won, lost and the same are said', (await row(p, 'a b').innerText()).includes('Up 3') && (await row(p, 'd').innerText()).includes('Down 2') && (await row(p, 'c').innerText()).includes('Same place') && !/Up|Down|Same/.test(await row(p, 'b').innerText()))
+      ok('you are marked', (await row(p, 'e').innerText()).includes('You')); ok('a link, a button, a row that is read', (await p.getByRole('link', { name: 'Ana' }).getAttribute('href')) === '#ana' && (await p.getByRole('button').count()) === 1)
+      await row(p, 'c').click(); ok('pressed anywhere', (await p.evaluate(() => JSON.stringify(window.said))) === '[["c"]]'); await p.done()
+      p = await open('leaderboard/Podium', { nogl: true }); ok('three on steps, one under them, and you', (await rows(p)) === 'a b,c,b,d,e' && (await p.locator('ol [data-glass-leader]').count()) === 3, await rows(p))
+      const at = await p.evaluate(() => [...document.querySelectorAll('ol [data-glass-leader]')].map((e) => ({ x: e.getBoundingClientRect().x, y: e.nextElementSibling.getBoundingClientRect().y }))); ok('the first in the middle and highest, the second before it', at[1].x < at[0].x && at[0].x < at[2].x && at[0].y < at[1].y && at[1].y < at[2].y, JSON.stringify(at)); ok('a step says the place, also a shared one', (await places(p)) === '1,2,2,4,5', await places(p))
+      await p.locator('ol [data-glass-leader=c]').click({ position: { x: 8, y: 12 } }); ok('pressed anywhere on a step', (await p.evaluate(() => JSON.stringify(window.said))) === '[["c"]]')
+      await p.evaluate(() => window.set((all) => all.filter((x) => x.id !== 'e'))); await settle(p, 100); ok('without you nothing more', (await rows(p)) === 'a b,c,b,d' && (await p.locator('li[aria-hidden]').count()) === 0); await p.done()
+    },
+    async (p) => {
+      p = await open('leaderboard/Down', { nogl: true }); ok('the lowest first, written as you say', (await rows(p)) === 'g,f,e,d,c,b,a b,n,x' && (await row(p, 'd').innerText()).includes('40 s'), await rows(p)); await p.done()
+      p = await open('leaderboard/German', { nogl: true }); ok('another language; none of the first, you alone', (await rows(p)) === 'e' && /Platz 5/.test(await row(p, 'e').innerText()) && (await row(p, 'e').innerText()).includes('Du') && /10,00/.test((await row(p, 'e').innerText()).replace(/\s/g, '')), await row(p, 'e').innerText()); await p.done()
+      p = await open('leaderboard/Empty', { nogl: true }); ok('nobody: said', await p.getByText('Nobody has a score yet.').isVisible()); await p.evaluate(() => window.set([{ id: 'q', name: 'Quin', score: 1 }])); await settle(p, 200); ok('the first one comes', (await rows(p)) === 'q'); await p.done()
+      p = await open('leaderboard/One', { nogl: true }); ok('no step without a score', (await p.locator('ol').count()) === 0 && (await rows(p)) === 'n'); await p.done()
+      p = await open('leaderboard/Two', { nogl: true }); ok('two: two steps, no empty list', (await p.locator('ol [data-glass-leader]').count()) === 2 && (await p.locator('ul').count()) === 0); await p.done()
+      p = await open('leaderboard/Long', { nogl: true }); ok('the longest names and scores stay inside', await p.evaluate(() => { const r = document.querySelector('[data-slot=leaderboard]').getBoundingClientRect(); return [...document.querySelectorAll('[data-slot=leaderboard] *')].every((e) => e.closest('.sr-only,[class*=glass-counter],svg') || e.getBoundingClientRect().right <= r.right + 1) })); await p.done()
+    },
+    async (p) => {
+      p = await open('leaderboard/Podium', { nogl: true })
+      const y = (id) => row(p, id).evaluate((e) => Math.round(e.getBoundingClientRect().y)); const moves = () => p.evaluate(() => [...document.querySelectorAll('[data-glass-leader]')].filter((e) => e.getAnimations().length).map((e) => e.dataset.glassLeader).join())
+      const score = (id, n) => p.evaluate(([id, n]) => window.set((all) => all.map((x) => (x.id === id ? { ...x, score: n } : x))), [id, n])
+      await score('a b', 95); await settle(p, 60); ok('more, and still the first: nobody moves', (await moves()) === '', await moves())
+      const was = await y('d'); await p.evaluate(() => { const go = Element.prototype.animate; Element.prototype.animate = function (...a) { const it = go.apply(this, a); if (this.matches('[data-glass-leader]')) it.pause(); return it } }); const top = await y('a b'); await score('d', 100); await settle(p, 60)
+      ok('from the list onto the highest step: it fades in there', (await rows(p)) === 'd,a b,c,b,e' && (await y('d')) < was - 60 && (await row(p, 'd').evaluate((e) => getComputedStyle(e).opacity)) === '0', `${await rows(p)} ${was} ${await y('d')}`); ok('the passed make room, from where they were', (await moves()) === 'd,a b,c,b' && Math.abs((await y('a b')) - top) <= 2, `${await moves()} ${top} ${await y('a b')}`)
+      await p.evaluate(() => document.getAnimations().forEach((a) => (a.currentTime = 60))); const half = await y('a b'); await score('b', 97); await settle(p, 60); ok('another passes meanwhile: on from halfway, no jump', half > top + 2 && Math.abs((await y('a b')) - half) <= 2, `${top} ${half} ${await y('a b')}`)
+      await p.evaluate(() => document.getAnimations().forEach((a) => a.finish())); await settle(p, 60); ok('there', (await y('a b')) > half && (await moves()) === ''); await p.done()
+      p = await open('leaderboard/Podium', { nogl: true }); await p.getByRole('link', { name: 'Ana' }).focus(); const go = (n) => p.evaluate((n) => window.set((all) => all.map((x) => (x.id === 'a b' ? { ...x, score: n } : x))), n); const on = () => p.evaluate(() => `${document.activeElement.textContent}${document.activeElement.closest('ol') ? ' up' : ''}`); await go(50); await settle(p, 100); const third = await on(); await go(20); await settle(p, 100); const down = await on(); await go(99); await settle(p, 100); ok('the focus goes along, from step to step, off them and back', third === 'Ana up' && down === 'Ana' && (await on()) === 'Ana up', `${third}|${down}|${await on()}`); await p.evaluate(() => document.activeElement.blur()); await go(1); await settle(p, 100); ok('and is not taken when it is not there', (await on()).length > 9); await p.done()
+      p = await open('leaderboard/Basic', { nogl: true, reduced: true }); await p.evaluate(() => { const go = Element.prototype.animate; window.how = []; Element.prototype.animate = function (...a) { if (this.matches('[data-glass-leader]')) window.how.push(Object.keys(a[0]).join()); return go.apply(this, a) } }); await p.evaluate(() => window.set((all) => all.map((x) => (x.id === 'd' ? { ...x, score: 100 } : x)))); await settle(p, 100); ok('reduced motion: they only fade', (await p.evaluate(() => [...new Set(window.how)].join())) === 'opacity', await p.evaluate(() => window.how.join())); await p.done()
+      p = await open('leaderboard/Basic', { nogl: true }); await p.getByRole('link', { name: 'Ana' }).focus(); await p.evaluate(() => window.set((all) => all.map((x) => (x.id === 'a b' ? { ...x, score: 1 } : x)))); await settle(p, 400); ok('the focus goes along', await p.evaluate(() => document.activeElement.textContent.includes('Ana'))); await p.done()
+    },
+  ]
+  await Promise.all(parts.map((f) => f()))
+}
