@@ -278,7 +278,7 @@ function Inside({ open, check, codeLength = 4, wallpaper, dim = 0.5, time, timeZ
           <>
             <div className="relative my-4 flex min-h-0 w-full max-w-sm flex-1 flex-col">
               {/* (Its glass has room for its shadow at the sides.) */}
-              <div className={`-mx-5 flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-5 ${NO_BARS}`}>
+              <div className={`-mx-5 flex min-h-0 flex-1 flex-col overflow-y-auto px-5 ${NO_BARS}`}>
                 <div className="mt-auto">{children}</div>
               </div>
               <GlassScrollBar />

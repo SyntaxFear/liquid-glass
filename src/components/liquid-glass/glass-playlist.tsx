@@ -387,7 +387,7 @@ function Songs({
         </GlassSoftButton>
       </div>
       <div className={`relative flex min-h-0 flex-col ${fills ? 'flex-1' : ''}`}>
-        <div ref={list} className={`min-h-0 overflow-y-auto overscroll-contain rounded-b-[inherit] ${fills ? '' : 'max-h-72'} ${NO_BARS} ${FOCUS_INSIDE}`}>
+        <div ref={list} className={`min-h-0 overflow-y-auto rounded-b-[inherit] ${fills ? '' : 'max-h-72'} ${NO_BARS} ${FOCUS_INSIDE}`}>
           <GlassItemGroup variant="bare" aria-labelledby={`${id}-title`}>
             {tracks.map((one, i) => {
               const now = one.id === track.id
