@@ -161,6 +161,7 @@ const ALSO: Record<string, string> = {
   'analog-clock': 'clock face|clock widget|watch face|wall clock|hands',
   'flip-clock': 'split flap|digital clock|desk clock|flap display|big clock',
   card: 'widget|weather card|now playing|glass panel over image|tile|container',
+  'weather-card': 'forecast|temperature|weather widget|climate',
   'product-card': 'shop card|store item|product tile|ecommerce card|item for sale|add to cart|product grid',
   'shopping-cart': 'cart|basket|bag|checkout summary|order summary|minicart|line items',
   coupon: 'voucher|promo code|discount code|promotion|gift voucher|offer',

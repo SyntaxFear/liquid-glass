@@ -153,6 +153,7 @@ const ITEMS: RegistryItem[] = [
     description: 'Hold: a glass card, frosted or clear, that holds your content and adapts to what is behind it, and GlassPanel, the quiet glass a table, a list or a whole part of a page rests on.',
     entries: [liquid('glass-card.tsx'), liquid('glass-panel.tsx')],
   },
+  { name: 'weather-card', title: 'GlassWeatherCard', description: 'Forecast: the weather of one place on a card, how it is now, the hours that follow side by side, and the days with how cold and how warm they get.', entries: [liquid('glass-weather-card.tsx')], dependencies: ['@ui-sdk/core'] },
   { name: 'product-card', title: 'GlassProductCard', description: 'Sell: a thing that is for sale, with its picture, its price and a button that puts it in the cart and says so.', entries: [liquid('glass-product-card.tsx')], dependencies: ['@ui-sdk/core'] },
   { name: 'shopping-cart', title: 'GlassShoppingCart', description: 'Check out: what somebody is about to buy, how many of each, and what it comes to; the sums roll and a row that is taken out folds.', entries: [liquid('glass-shopping-cart.tsx')], dependencies: ['@ui-sdk/core'] },
   { name: 'coupon', title: 'GlassCoupon', description: 'Redeem: something off, with a code that is copied or taken at once and a last day after which it says that it has expired.', entries: [liquid('glass-coupon.tsx')], dependencies: ['@ui-sdk/core'] },
@@ -4253,6 +4254,104 @@ import { GlassScrollArea } from '@/components/liquid-glass/glass-scroll-area'
           'A plain `<div>`: when the card stands for one thing, name it (`role="group"` with an `aria-label`).',
           'The glass canvas is `aria-hidden`; only your content is read.',
           'Content that moves behind it should respect reduced motion: the rows above stop.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'weather-card',
+    group: 'components',
+    title: 'Weather Card',
+    name: 'GlassWeatherCard',
+    description: 'The weather of one place on a card: how it is now, the hours that follow side by side, and the days with how cold and how warm they get.',
+    verb: 'Forecast',
+    signature: 'Choose another place and the number rolls to the one of there.',
+    hero: 'glass-weather-card-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          'The weather beside a trip, an event or a place on a map.',
+          'A widget on a dashboard or a home screen.',
+          'Only how it is now, over a picture of the place.',
+        ],
+        avoid: [
+          'How something went over time: use Chart.',
+          'A single figure that is no weather: use Stat.',
+          'A warning of a storm: use Alert or Banner, which say it out loud.',
+        ],
+      },
+      { type: 'install', item: 'weather-card' },
+      {
+        type: 'note',
+        text: 'The hours scroll by UI SDK\'s Scroll Area, so Weather Card needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
+      h('Usage'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassWeatherCard } from '@/components/liquid-glass/glass-weather-card'
+
+<GlassWeatherCard
+  place="Lisbon"
+  temperature={16}
+  condition="cloudy"
+  high={19}
+  low={12}
+  hours={[{ time: '2026-10-16T15:00', temperature: 17, condition: 'rain', rain: 0.4 }]}
+  days={[{ date: '2026-10-17', condition: 'clear', high: 21, low: 13 }]}
+/>`,
+      },
+      {
+        type: 'p',
+        text: 'It asks no weather service: give it what yours sends. A `time` and a `date` are what the clocks and the calendar of that place say, so no time zone moves them. Words of yours, such as "Now" and "Today", stand as they are.',
+      },
+      {
+        type: 'p',
+        text: 'A `condition` is one of `clear`, `partly-cloudy`, `cloudy`, `fog`, `drizzle`, `rain`, `snow`, `storm` and `wind`. The numbers are written as they come: `unit` says what they are in and changes none.',
+      },
+      h('Examples'),
+      { type: 'demo', id: 'glass-weather-card-glass', title: 'Over a picture' },
+      {
+        type: 'p',
+        text: 'Leave out `hours` and `days` and it is a small card with the weather of now. `variant="glass"` lays it on a pane over what is behind it.',
+      },
+      h('API reference'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'place', type: 'ReactNode', description: 'Where it is. It names the card.' },
+          { name: 'temperature', type: 'number | null', description: 'How warm it is now; `null` while that is not known.' },
+          { name: 'condition', type: 'GlassWeather', description: 'What the sky does, one of nine words.' },
+          { name: 'night', type: 'boolean', description: 'A moon in place of the sun.' },
+          { name: 'high', type: 'number | null', description: 'The warmest of the day.' },
+          { name: 'low', type: 'number | null', description: 'The coldest of the day.' },
+          { name: 'hours', type: '{ time, temperature, condition, night?, rain? }[]', description: 'The hours that follow. `rain` is a share: 0.4 for 40%.' },
+          { name: 'days', type: '{ date, condition, high, low, rain? }[]', description: 'The days that follow.' },
+          { name: 'note', type: 'ReactNode', description: 'A line at the foot: when it was looked up, and by whom.' },
+          { name: 'unit', type: "'celsius' | 'fahrenheit'", default: "'celsius'", description: 'What your numbers are in, for a screen reader.' },
+          { name: 'hour12', type: 'boolean', description: 'By twelve or by twenty-four. By default as the language has it.' },
+          { name: 'conditionLabels', type: 'Partial<Record<GlassWeather, string>>', description: 'Words of yours for what the sky does.' },
+          { name: 'highLabel', type: 'string', default: "'High'", description: 'What a screen reader says before the warmest.' },
+          { name: 'lowLabel', type: 'string', default: "'Low'", description: 'The same before the coldest.' },
+          { name: 'rainLabel', type: 'string', default: "'Chance of rain'", description: 'The same before how likely rain is.' },
+          { name: 'hoursLabel', type: 'string', default: "'Hour by hour'", description: 'What it calls the hours.' },
+          { name: 'daysLabel', type: 'string', default: "'Day by day'", description: 'What it calls the days.' },
+          { name: 'emptyLabel', type: 'string', default: "'No data'", description: 'What it says where a number is missing.' },
+          { name: 'locale', type: 'string', description: 'The language of the numbers, hours and days. By default the page\'s.' },
+          { name: 'variant', type: "'plain' | 'glass'", default: "'plain'", description: 'On a panel, or a pane of glass over a picture.' },
+          { name: 'className', type: 'string', description: 'On the whole of it: its width, by default that of its place up to 20rem, and never under 11rem.' },
+          { name: '…', type: 'div props', description: 'Every other native prop goes to the root: `id`, `data-*`…' },
+        ],
+      },
+      h('Accessibility'),
+      {
+        type: 'list',
+        items: [
+          'The card is a group with the name of the place. The hours and the days are lists.',
+          'Every sky and every arrow is also said in words, and the degrees are said with their unit.',
+          'Hours that do not fit can be reached with Tab and scrolled with the arrow keys.',
+          'New weather is not announced by itself.',
         ],
       },
     ],
@@ -20319,6 +20418,7 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'fixed', page: 'knob', text: 'Knob, Slider and Radio Group with a label of their own are off with the Field around them.' },
       { kind: 'new', page: 'hotspot', text: 'Hotspot: points on a picture that say more, each with a card beside it.' },
       { kind: 'new', page: 'cascader', text: 'Cascader: one choice out of lists in lists, each beside the last, in one field.' },
+      { kind: 'new', page: 'weather-card', text: 'Weather Card: how it is now, the hours that follow, and the days with how cold and how warm they get.' },
     ],
   },
   {
