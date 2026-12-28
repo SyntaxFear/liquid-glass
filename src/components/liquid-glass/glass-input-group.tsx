@@ -65,6 +65,8 @@ export type GlassInputGroupProps = {
   shake?: boolean
   /** A clear button that pinches off the group's end as a droplet, as GlassInput's does: `out` while there is something to clear, and the button's own props (`onClick`, an `aria-label`; `as` for UI SDK's clear part). Default none. */
   droplet?: Omit<GlassInputDropletProps, 'size'>
+  /** `glass`: a field on the page. `soft`: a quiet fill with no glass of its own, for inside something that is glass or a panel already, a row of a list. (A list that opens out of the field needs `glass`.) Default `glass`. */
+  variant?: 'glass' | 'soft'
   /** Glass look. Default `clear`: frosts and bends what is behind. `tinted` takes the field's own `bg-*` class. */
   material?: GlassMaterial
   /** Which glass (clear): `hybrid`, the kit's own `liquid` or the milky `frosted` (see glass-surface.tsx). Default: the nearest GlassSurfaceProvider's, else `hybrid`. */
@@ -121,9 +123,10 @@ const LINES = 'has-[>[data-input-group-lines]]:h-auto!'
 /** The look of the text in it, for an input of another part of UI SDK (GlassCombobox's). */
 export const INPUT_TEXT = `min-w-0 bg-transparent font-medium outline-none placeholder:font-normal placeholder:text-current/50 disabled:cursor-not-allowed ${AUTOFILL}`
 
-export function GlassInputGroup({ children, size = 'md', disabled = false, shake = true, droplet, material = 'clear', surface, className = '', ref, ...rest }: GlassInputGroupProps) {
+export function GlassInputGroup({ children, size = 'md', disabled = false, shake = true, droplet, variant = 'glass', material = 'clear', surface, className = '', ref, ...rest }: GlassInputGroupProps) {
   const s = INPUT_SIZES[size]
   const made = useGlassSurface(surface, DEFAULT_SURFACE)
+  const soft = variant === 'soft'
   // Under a GlassDropdownMenu the field is the menu's anchor: the list swells out of its body.
   const popup = useContext(GlassPopupContext)
   const field = useFieldControl()
@@ -145,12 +148,12 @@ export function GlassInputGroup({ children, size = 'md', disabled = false, shake
   return (
     <InputGroup
       ref={host}
-      data-glass-host=""
-      className={`group/glass relative inline-flex ${ownHeight(className) ? 'shrink-0' : ''} cursor-text has-[:is(input,textarea):disabled]:cursor-not-allowed has-[:is(input,textarea):disabled]:opacity-40 ${corners} ${width} ${material === 'tinted' ? 'border border-transparent' : INPUT_GLASS.fallback.clear} ${className}`}
+      data-glass-host={soft ? undefined : ''}
+      className={`group/glass relative inline-flex ${ownHeight(className) ? 'shrink-0' : ''} cursor-text has-[:is(input,textarea):disabled]:cursor-not-allowed has-[:is(input,textarea):disabled]:opacity-40 ${corners} ${width} ${soft ? 'border border-transparent bg-current/5' : material === 'tinted' ? 'border border-transparent' : INPUT_GLASS.fallback.clear} ${className}`}
       {...rest}
     >
       {/* The glass must be the host's first child. Still under the pointer, as a field is. */}
-      {popup ? <GlassPopupAnchor popup={popup} field droplet={drop} glass={INPUT_GLASS} /> : <GlassLayer material={material} surface={made} tint={INPUT_GLASS.tint} blur={INPUT_GLASS.blur} swell={false} droplet={drop} optics={INPUT_GLASS.optics} />}
+      {soft ? null : popup ? <GlassPopupAnchor popup={popup} field droplet={drop} glass={INPUT_GLASS} /> : <GlassLayer material={material} surface={made} tint={INPUT_GLASS.tint} blur={INPUT_GLASS.blur} swell={false} droplet={drop} optics={INPUT_GLASS.optics} />}
       {/* The text is cut to the glass while its edge is on the way to a new line. (Not the host itself: its glass reaches past its edge.) */}
       <div className="h-full w-full min-w-0 overflow-clip rounded-[inherit]">
         <div ref={inside} style={{ height: s.h - 2, paddingInline: s.pad }} className={`${ROW} ${BLOCK} ${LINES} ${s.icon} ${TEXTAREA_SIZES[size].text}`}>

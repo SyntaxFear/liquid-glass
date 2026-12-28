@@ -50,7 +50,7 @@ export type GlassNumberInputProps = {
   /** On the native input inside. */
   inputClassName?: string
 } & Options &
-  Pick<GlassInputGroupProps, 'size' | 'material' | 'surface' | 'shake'> &
+  Pick<GlassInputGroupProps, 'size' | 'variant' | 'material' | 'surface' | 'shake'> &
   Omit<ComponentProps<typeof NumberInputControl>, keyof Options | 'className' | 'render' | 'size'>
 
 const widths: Record<GlassInputSize, string> = { sm: 'w-32', md: 'w-40', lg: 'w-48' }
@@ -101,6 +101,7 @@ export function GlassNumberInput({
   controller,
   size = 'md',
   layout = 'split',
+  variant,
   material,
   surface,
   shake,
@@ -197,7 +198,7 @@ export function GlassNumberInput({
     <NumberInput
       {...{ value, defaultValue, onValueCommit, min, max, step, largeStep, smallStep, format, locale: lang, wheel, disabled, readOnly, required, name, form, controller }}
       onValueChange={change}
-      render={<GlassInputGroup ref={host} size={size} disabled={disabled} material={material} surface={surface} shake={shake} className={`${width} ${className}`} />}
+      render={<GlassInputGroup ref={host} size={size} disabled={disabled} variant={variant} material={material} surface={surface} shake={shake} className={`${width} ${className}`} />}
     >
       {split && button('down', 'minus')}
       <NumberInputControl
