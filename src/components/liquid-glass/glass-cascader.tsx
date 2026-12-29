@@ -504,7 +504,9 @@ export function GlassCascader({
   useEffect(() => {
     if (!unknown || !asker.current || !last.current) return
     const way = new AbortController()
-    asker.current(last.current, { signal: way.signal }).then(
+    const [ask, option] = [asker.current, last.current]
+    // (One that throws at once has failed too.)
+    new Promise<GlassCascaderOption[] | void>((settle) => settle(ask(option, { signal: way.signal }))).then(
       (come) => way.signal.aborted || onFetched(known, come ?? []),
       () => way.signal.aborted || onFetched(known, 'error'),
     )
