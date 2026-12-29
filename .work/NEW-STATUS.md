@@ -26,3 +26,6 @@ Shared for the agents file: Spotlight Card's light, text in its handoff.
 Left over from group 1 (small): Credit Card Input cuts a number of 19 digits in windows of 456 to 639 px (perhaps `max-sm:w-lg`).
 Also in 4.31.0: Data Table's hidden words no longer widen the page (fixed), Progress Circle in steps fills as one length (fixed).
 In the charts branch: the lens over a chart in a Dialog is grey (existing fault, being repaired there).
+
+## Done
+All 100 are live: 4.31.0 (10), 4.32.0 (36), 4.33.0 (52), 4.34.0 (2, Map and PDF Viewer). Verdicts: `new/judged/`. Left, small: PDF Viewer, Enter for the next match in the first quarter of a second of a zoom can leave the match out of sight; Credit Card Input cuts 19 digits in windows of 456 to 639 px.

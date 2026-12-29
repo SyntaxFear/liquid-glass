@@ -1,10 +1,10 @@
-# respread.py <base> <old tip>: the same work once more, commits of many files cut into small ones by component, dates spread at random over three weeks. Prints the new tip. Touches no branch.
+# respread.py <base> <old tip> [<other tips>]: the same work once more, commits of many files cut into small ones by component, dates spread at random over three weeks. Prints the new tips, in that order. FROM=<date>: from that day on, not three weeks back. Touches no branch.
 import subprocess as sp, sys, os, re, random, time, tempfile
-base, tip = sys.argv[1:3]; MAX = 8; END = int(time.time()) - 60; START = END - 21*86400; TZ = '+0400'
+base, tip, *more = sys.argv[1:]; MAX = 8; END = int(time.time()) - 60; START = int(sp.run(['date', '-d', os.environ['FROM'], '+%s'], stdout=sp.PIPE).stdout) if 'FROM' in os.environ else END - 21*86400; TZ = '+0400'
 random.seed(int(os.environ.get('SEED', '20261225')))
 IDX = tempfile.mktemp(); ENV = {**os.environ, 'GIT_INDEX_FILE': IDX}
 def g(*a, inp=None, env=None): return sp.run(['git', *a], input=inp, env=env, check=True, stdout=sp.PIPE).stdout
-order = g('rev-list', '--topo-order', '--reverse', f'{base}..{tip}').decode().split()
+order = g('rev-list', '--topo-order', '--reverse', tip, *more, f'^{base}').decode().split()
 def key(p):
     b = os.path.basename(p); s = re.sub(r'\.(test\.)?[a-z]+$', '', b); s = re.sub(r'^glass-', '', s).lower()
     return s
@@ -51,4 +51,4 @@ for c, parents, tree, msg, chunks in plan:
         at = commit(t, [at], msg if i == 0 else f'{subject} ({what})\n\n{tail}\n')
     assert t == tree, c; new[c] = at
 if os.path.exists(IDX): os.remove(IDX)
-print(new[tip]); print(len(order), '->', total, file=sys.stderr)
+print(*(new[t] for t in [tip, *more])); print(len(order), '->', total, file=sys.stderr)
