@@ -191,8 +191,9 @@ export function GlassBackToTop({
               onClick={(event: MouseEvent<HTMLElement>, details) => {
                 const done = onClick?.(event, details)
                 if (event.defaultPrevented || !box.current) return done
-                box.current.scrollTo({ top: 0, behavior: still() ? 'instant' : 'smooth' })
+                // (The focus first: a Sheet scrolls to what gets it, and would call off the way up.)
                 focusOn(box.current)
+                box.current.scrollTo({ top: 0, behavior: still() ? 'instant' : 'smooth' })
                 return done
               }}
               className={`${!extended ? BUTTON_SQUARE[size] : !showProgress ? '' : size === 'lg' ? 'ps-2!' : 'ps-1!'} ${buttonClassName}`}
