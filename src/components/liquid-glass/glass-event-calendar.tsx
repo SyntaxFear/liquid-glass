@@ -1389,8 +1389,17 @@ function Hours<T extends GlassEventCalendarEvent>({ days, rows: [row], columns, 
     const el = scroller.current
     const body = el?.querySelector<HTMLElement>('[data-event-body]')
     if (!el || !body || opened.current === recall) return
-    el.scrollTo({ top: ((start - low) / (high - low)) * body.offsetHeight, behavior: opened.current === null || still() ? 'instant' : 'smooth' })
-    opened.current = recall
+    const show = () => {
+      if (!el.clientHeight) return false
+      el.scrollTo({ top: ((start - low) / (high - low)) * body.offsetHeight, behavior: opened.current === null || still() ? 'instant' : 'smooth' })
+      opened.current = recall
+      return true
+    }
+    if (show()) return
+    // (In a tab that is not shown it has no height yet.)
+    const seen = new ResizeObserver(() => show() && seen.disconnect())
+    seen.observe(el)
+    return () => seen.disconnect()
   })
 
   // (One list with the others: the element that was taken has to stay the one it was.)
