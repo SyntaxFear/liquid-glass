@@ -194,7 +194,7 @@ With `defaultValue={null}` and `required` the form asks for a choice before it i
 | `aria-label / aria-labelledby` | `string` | — | What is chosen here, unless a Field names it. |
 | `className` | `string` | — | On the picker: its width. By default it is as wide as its wheels; wider, they share the room. |
 | `GlassWheel options` | `(string \| number \| { value, label?, disabled? })[]` | — | The entries, in order. |
-| `GlassWheel value / defaultValue / onValueChange` | `string \| number \| null` | — | The value chosen, `null` for none. Left out, the wheel begins at its first entry. |
+| `GlassWheel value / defaultValue / onValueChange` | `string \| number \| null` | — | The value chosen, `null` for none. Left out, the wheel begins at its first entry. A `value` of yours that is no longer among the `options` (the 31st, in February) chooses nothing, and a form gets nothing: give another. |
 | `GlassWheel loop` | `boolean` | `false` | The wheel goes round: after the last entry comes the first. |
 | `GlassWheel unit` | `string` | — | A word that stands in the band after the entry, and is read out with it. Where there is too little room it goes and the entry stays; it is still read out. |
 | `GlassWheel name / form / required` | `string / string / boolean` | — | Submits the value under `name`; with `required`, the form asks for a choice while there is none. |

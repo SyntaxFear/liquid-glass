@@ -143,7 +143,7 @@ export default function Demo() {
 | `pending` | `string \| null` | — | The `value` of the one that is under way, where you know it better. |
 | `pendingLabel` | `string` | `'Signing in'` | What a screen reader is told meanwhile. |
 | `errorLabel` | `ReactNode \| ((error: unknown) => ReactNode)` | `'That did not work. Try again.'` | What stands under them when it failed. A function answers `null` for nothing. |
-| `error` | `ReactNode` | — | What went wrong, where you know it from elsewhere. It stands until the next press. |
+| `error` | `ReactNode` | — | What went wrong, where you know it from elsewhere. It is gone while a press runs, and stands again after it if you still give it. |
 | `disabled` | `boolean` | `false` | None of them can be pressed. |
 | `label` | `string` | `'Ways to sign in'` | What the group is called for a screen reader. |
 | `className` | `string` | — | On the group: how wide it is. |

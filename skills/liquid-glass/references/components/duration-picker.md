@@ -161,7 +161,7 @@ Without a value there is no time yet: the wheels are quiet, and with `required` 
 | `onValueChange` | `(value: number) => void` | — | Called when a wheel stands on a new entry, with the whole of it in ms. |
 | `units` | `('days' \| 'hours' \| 'minutes' \| 'seconds')[]` | `['hours', 'minutes']` | Which wheels there are, the largest first. |
 | `step` | `number` | `1` | How far apart the entries of the last wheel are, in its unit. |
-| `min / max` | `number` | — | The shortest and the longest, in ms. By default from nothing to under a day, or under 31 of them with `days`. |
+| `min / max` | `number` | — | The shortest and the longest, in ms. By default from nothing to as far as the largest wheel goes: under 31 days, a day, an hour or a minute. |
 | `name / form / required` | `string / string / boolean` | — | For a form: it gets the milliseconds under `name`, by default the name of the GlassField around it. |
 | `disabled / readOnly` | `boolean` | `false` | It cannot be turned; or it can only be read. |
 | `intro` | `boolean` | `true` | Whether the wheels turn in the first time they are seen. |

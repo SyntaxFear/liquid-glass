@@ -97,7 +97,7 @@ export default function Demo() {
 }
 ```
 
-With `variant="bare"` a child is the whole card, without glass: a picture with corners of its own. With `loop` the first one comes again after the last.
+With `variant="bare"` a child is the whole card, without glass: a picture with corners of its own. One that can be seen through shows the cards behind it. With `loop` the first one comes again after the last.
 
 ### Answered, and gone
 
