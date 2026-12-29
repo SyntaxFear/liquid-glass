@@ -577,7 +577,7 @@ export function GlassItem({
       <div className={`flex min-w-0 flex-1 items-center self-stretch rounded-[inherit] ${actions || isWord(meta) ? 'flex-wrap' : ''} ${s.body}`}>
         {group && <span aria-hidden className={`${HAIRLINE} ${s.line}`} />}
         {/* (Where the words would have less than 7rem beside the actions, or 5 beside `meta`, those stand under them. The three dots stay at the end of the row whatever wraps: they are not of that.) */}
-        <div className={swipes && menu ? `flex min-w-0 flex-1 items-center gap-[inherit] ${actions || isWord(meta) ? 'flex-wrap' : ''}` : 'contents'}>
+        <div className={`rounded-[inherit] ${swipes && menu ? `flex min-w-0 flex-1 items-center gap-[inherit] ${actions || isWord(meta) ? 'flex-wrap' : ''}` : 'contents'}`}>
         <div className={`${actions ? (swipes && menu ? 'min-w-[min(100%,3.5rem)]' : 'min-w-[min(100%,7rem)]') : isWord(meta) ? 'min-w-[min(100%,5rem)]' : 'min-w-0'} flex-1 rounded-[inherit] ${selected ? 'font-semibold' : 'font-medium'} text-pretty wrap-break-word ${dim}`}>
           {main}
           {isWord(description) && (
