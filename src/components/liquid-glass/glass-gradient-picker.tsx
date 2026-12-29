@@ -656,7 +656,7 @@ function Pane({ maker, className = '' }: { maker: Maker; className?: string }) {
   const still = off || readOnly
   return (
     <div className={`flex flex-col gap-3 ${className}`}>
-      <div ref={row} data-glass-list="" className={`flex flex-col gap-3 ${off ? 'opacity-40' : ''}`}>
+      <div ref={row} data-glass-list="" className={`flex flex-col gap-3 ${off ? 'opacity-40' : 'in-[fieldset:disabled]:opacity-40'}`}>
         <div data-glass-part="" className={TURN[0]}>
           <Bar {...{ value, now, ask, end, begin, picked, pick, off, readOnly, max }} stopLabel={words.stopLabel} />
         </div>
@@ -676,7 +676,7 @@ function Pane({ maker, className = '' }: { maker: Maker; className?: string }) {
               ask({ ...at, stops: put(at.stops, i, 1) })
               end()
             }}
-            className={off ? 'disabled:opacity-100!' : ''}
+            className={off ? 'disabled:opacity-100!' : 'in-[fieldset:disabled]:opacity-100!'}
           >
             <Glyph name="trash" />
           </GlassSoftButton>
@@ -698,7 +698,7 @@ function Pane({ maker, className = '' }: { maker: Maker; className?: string }) {
               ask({ ...at, stops: put(at.stops, b, 0, { color: between(at.stops, to), at: to }) })
               end()
             }}
-            className={off ? 'disabled:opacity-100!' : ''}
+            className={off ? 'disabled:opacity-100!' : 'in-[fieldset:disabled]:opacity-100!'}
           >
             <Glyph name="plus" />
           </GlassSoftButton>
@@ -711,7 +711,7 @@ function Pane({ maker, className = '' }: { maker: Maker; className?: string }) {
         </ColorPicker>
       </Field>
       {!!presets?.length && (
-        <div role="group" aria-label={words.presetsLabel} data-glass-part="" className={`${TURN[2]} grid grid-cols-[repeat(auto-fill,24px)] justify-between gap-x-1.5 gap-y-2 ${off ? 'opacity-40' : ''}`}>
+        <div role="group" aria-label={words.presetsLabel} data-glass-part="" className={`${TURN[2]} grid grid-cols-[repeat(auto-fill,24px)] justify-between gap-x-1.5 gap-y-2 ${off ? 'opacity-40' : 'in-[fieldset:disabled]:opacity-40'}`}>
           {presets.map((preset, i) => {
             const { value: given, label } = typeof preset === 'string' ? { value: preset, label: undefined } : preset
             if (!parseGradient(given)) return null
