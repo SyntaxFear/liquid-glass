@@ -1127,7 +1127,9 @@ export function GlassMap({
     // An answer to what the map has just said is no wish of the parent's; a place far from there is.
     const far = Math.abs(to.zoom - at.zoom) > 0.5 || !map.near(toWorld(to.lat, to.lng), 0)
     if (map.held() || ((map.busy() || answer.current) && !far)) return
-    if (!same(to, at)) map.flyTo(to, false)
+    // (A step of a few px is one of many, as of a car that is followed: a flight would leave out the next ones.)
+    const [a, b] = [toWorld(to.lat, to.lng), toWorld(at.lat, at.lng)]
+    if (!same(to, at)) map.flyTo(to, false, Math.abs(to.zoom - at.zoom) < 0.01 && Math.hypot(a.x - b.x, a.y - b.y) * WORLD * 2 ** at.zoom < 12)
   }, [lat, lng, zoom])
 
   const goTo = (to: Partial<GlassMapView>) => {

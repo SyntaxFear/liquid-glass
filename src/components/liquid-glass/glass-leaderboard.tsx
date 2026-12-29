@@ -108,7 +108,7 @@ const LABELS: GlassLeaderboardLabels = {
 
 /** The steps, by place: how high they are, the face on them, and where they stand from left to right. */
 const STEPS = [
-  { height: 'h-24', face: 'xl', order: 'order-2' },
+  { height: 'h-24', face: 'xl', order: 'order-2 col-start-2' },
   { height: 'h-16', face: 'lg', order: 'order-1' },
   { height: 'h-12', face: 'lg', order: 'order-3' },
 ] as const

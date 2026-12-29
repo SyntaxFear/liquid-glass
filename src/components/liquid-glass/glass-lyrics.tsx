@@ -208,7 +208,12 @@ export function GlassLyrics({ lines, media, value, onValueChange, size = 'md', v
   const first = useRef(true)
   // (Another song: a hand that was in the one before does not hold this one.)
   const song = lines.map(({ text }) => text).join('\n')
-  useLayoutEffect(() => void (free.current = 0), [song])
+  // (One more line at its end, as in a talk that is written down while it is held, is the same one.)
+  const before = useRef(song)
+  useLayoutEffect(() => {
+    if (!song.startsWith(before.current)) free.current = 0
+    before.current = song
+  }, [song])
   useLayoutEffect(() => {
     if (!timed) return
     follow(first.current ? 'instant' : 'smooth')
