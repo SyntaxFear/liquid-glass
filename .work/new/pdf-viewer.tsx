@@ -142,6 +142,13 @@ export function Both() {
   if (typeof window !== 'undefined') (window as any).both = (page: number, zoom: GlassPdfZoom) => ((window.facts.told = []), setZoom(zoom), setPage(page))
   return <GlassPdfViewer src="a" load={made(() => paper(12))} page={page} onPageChange={(next) => ((window.facts.told ??= []).push(next), setPage(next))} zoom={zoom} onZoomChange={setZoom} aria-label="Both" className="h-[30rem] w-[528px]" />
 }
+/** The next file, with its page and its zoom, in one go: `window.next(page, zoom)`. */
+export function NextFile() {
+  const [file, setFile] = useState({ src: 1, page: 1, zoom: 1.5 as GlassPdfZoom })
+  say('page', file.page)
+  if (typeof window !== 'undefined') (window as any).next = (page: number, zoom: GlassPdfZoom) => setFile({ src: file.src + 1, page, zoom })
+  return <GlassPdfViewer src={file.src} load={made(() => paper(12), 100)} page={file.page} onPageChange={(page) => setFile((old) => ({ ...old, page }))} zoom={file.zoom} onZoomChange={(zoom) => setFile((old) => ({ ...old, zoom }))} aria-label="Files" className="h-[30rem] w-[528px]" />
+}
 export const Refusing = () => <Held take={false} />
 export function Other() {
   const [file, setFile] = useState('a')
