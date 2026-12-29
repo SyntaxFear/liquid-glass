@@ -601,7 +601,7 @@ export function GlassWheel<V extends GlassWheelValue = GlassWheelValue>({
         up(e)
       }}
       // kit-ok: the focus ring is the Date Reel's, its corners with it
-      className={`relative flex min-w-11 grow justify-center rounded-xl px-1 text-lg before:w-1 before:shrink-[9999999] after:w-1 after:shrink-[9999999] ${unit || longest.some((label) => label.length > 4) ? '' : 'shrink-0'} tabular-nums outline-none focus-visible:not-data-pressed:outline-2 focus-visible:not-data-pressed:outline-solid focus-visible:not-data-pressed:outline-[#3291FF] ${fixed ? 'cursor-default' : 'cursor-grab touch-none data-dragging:cursor-grabbing'} ${disabled && !group.off ? 'opacity-40' : ''} ${className}`}
+      className={`relative flex min-w-11 grow justify-center overflow-y-clip rounded-xl px-1 text-lg before:w-1 before:shrink-[9999999] after:w-1 after:shrink-[9999999] ${unit || longest.some((label) => label.length > 4) ? '' : 'shrink-0'} tabular-nums outline-none focus-visible:not-data-pressed:outline-2 focus-visible:not-data-pressed:outline-solid focus-visible:not-data-pressed:outline-[#3291FF] ${fixed ? 'cursor-default' : 'cursor-grab touch-none data-dragging:cursor-grabbing'} ${disabled && !group.off ? 'opacity-40' : ''} ${className}`}
       style={{ height: HEIGHT, ...rest.style }}
     >
       <span aria-hidden className="relative block h-full min-w-0">
