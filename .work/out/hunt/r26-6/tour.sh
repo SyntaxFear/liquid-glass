@@ -1,0 +1,1 @@
+cd /home/user/liquid-glass; ONLY=$1 timeout 118 node .work/tools/try.cjs main .work/out/hunt/r26-6/tour.cjs > .work/out/hunt/r26-6/log.txt 2>&1; tail -20 .work/out/hunt/r26-6/log.txt | cut -c1-300; cd .work/out/hunt/r26-6; montage t-*.png -tile ${2:-4}x -geometry 480x600+4+4 m.png; rm -f t-*.png

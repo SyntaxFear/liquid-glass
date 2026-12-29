@@ -1,0 +1,14 @@
+sign-in-buttons A=0 B=0
+analog-clock A=0 B=0
+candlestick-chart A=0 B=0
+weather-card A=0 B=0
+result-page A=0 B=0
+wheel-picker A=0 B=0
+scatter-plot A=0 B=0
+product-card A=0 B=0
+onboarding-checklist A=0 B=0
+scroll-progress A=0 B=0
+icon-picker A=0 B=0
+lyrics A=0 B=0
+country-picker A=0 B=0
+number-keypad A=0 B=1

@@ -1,0 +1,14 @@
+sankey-chart A=0 B=0
+theme-switcher A=0 B=0
+tree-table A=0 B=0
+time-zone-picker A=0 B=1
+heatmap A=0 B=0
+like-button A=0 B=0
+page-header A=0 B=0
+font-picker A=0 B=0
+follow-button A=0 B=0
+poll A=0 B=0
+radar-chart A=0 B=0
+radial-menu A=0 B=0
+equalizer A=0 B=0
+pdf-viewer A=0 B=0

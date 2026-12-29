@@ -1,0 +1,3 @@
+A Item (every pressable Item, and what is made of it): round 25's wrapper has no `rounded-[inherit]`, so the press under it has square corners: the hover is a square on a rounded card, the focus ring loses its four corners. See item.cjs, plain.png, corner-ring.png (docs3 left, main right). Repair in patches.cjs.
+B Ask Button (Coupon with `applied` said early): a refusal is not said any more; docs3 said it. mix.cjs "coupon refused after an early yes".
+B Address Input: "washington" typed whole gives District of Columbia, where that has Washington as a keyword. mix.cjs "address washington". Older than round 25.

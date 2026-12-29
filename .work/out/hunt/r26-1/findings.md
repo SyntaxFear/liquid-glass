@@ -1,0 +1,2 @@
+# r26-1
+B number-keypad (glass-keys.tsx, so Virtual Keyboard and Calculator too): the pad is `disabled` while a PIN is asked for and comes back after a wrong one: on a phone the last digit pressed stands there with the blue focus ring, though only a finger was used (and it shows that digit of the PIN). glass-keys.tsx:142, the focus is given back without `focusVisible`. patches.cjs (2 lines), ring.cjs (1 fails now, all pass with it).

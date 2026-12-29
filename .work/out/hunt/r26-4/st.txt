@@ -1,0 +1,8 @@
+Round 5: 94 of 100 looked at (94%) · serious faults found 3 · small ones 6 · serious ones repaired 0
+
+✓ Rounds 1 to 4: all 100 looked at each time, everything found repaired
+✓ New GitHub front page pictures
+✱ Round 5: other testers go through all 100
+○ Check and repair what round 5 finds
+○ Repeat rounds until one finds no serious fault
+○ Full check, then put it online

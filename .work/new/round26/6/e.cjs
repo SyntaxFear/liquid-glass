@@ -1,0 +1,6 @@
+module.exports = async ({ open, ok, settle }) => {
+  const p = await open('e/Copy', { nogl: true }); const red = () => p.locator('[data-slot=field][data-invalid]').count()
+  await p.getByRole('button', { name: 'Save' }).click(); await settle(p, 500); ok('four are red', await red() === 4, await red()); await p.getByRole('button', { name: 'Copy' }).click(); await settle(p, 700); ok('filled by the page: no red', await red() === 0, `${await red()} left`); await p.getByRole('button', { name: 'Save' }).click(); await settle(p, 700); ok('sent, no red', await red() === 0 && await p.locator('#n').innerText() === '1', `${await red()} left, sent ${await p.locator('#n').innerText()}`)
+  await p.getByRole('textbox', { name: /city/i }).fill('Reno'); await settle(p, 200); ok('still written in', /Reno/.test(await p.locator('#v').innerText())); await p.done()
+  for (const s of ['Found', 'FoundTop']) { const q = await open('e/' + s, { nogl: true }); await q.getByRole('button', { name: 'Down' }).click(); await settle(q, 500); await q.getByLabel('Search').fill('49'); await settle(q, 500); const top = await q.evaluate(() => { let l = document.querySelector('ul[aria-label=Guests]'); while (!/auto|scroll/.test(getComputedStyle(l).overflowY)) l = l.parentElement; return l.scrollTop }); ok(s + ' (searched from far down): begins with the first', top === 0, top); await q.done() }
+}

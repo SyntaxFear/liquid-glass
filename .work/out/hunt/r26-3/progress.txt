@@ -1,0 +1,15 @@
+flip-clock A=0 B=0
+gantt-chart A=0 B=0
+testimonial A=0 B=0
+comment-thread A=0 B=0
+duration-picker A=0 B=0
+shopping-cart A=0 B=0
+activity-feed A=0 B=0
+month-picker A=0 B=0
+leaderboard A=0 B=1
+storage-meter A=0 B=1
+word-cloud A=0 B=0
+org-chart A=0 B=0
+workspace-switcher A=0 B=0
+code-editor A=0 B=0
+virtual-keyboard A=0 B=0

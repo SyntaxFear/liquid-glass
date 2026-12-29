@@ -1,0 +1,1 @@
+module.exports = async ({ open }) => { for (const T of [1500, 5000]) { const p = await open('glass-address-input-regions', { theme: 'dark', phone: true, deviceScaleFactor: 1 }); await p.waitForTimeout(T); await p.screenshot({ path: `${__dirname}/reg-${T}.png`, clip: { x: 0, y: 350, width: 390, height: 160 } }); await p.context().close() } }

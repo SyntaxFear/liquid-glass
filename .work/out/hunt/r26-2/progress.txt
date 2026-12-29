@@ -1,0 +1,14 @@
+barcode-scanner A=0 B=0
+flip-card A=0 B=1
+dock A=0 B=0
+calculator A=0 B=0
+call-controls A=0 B=0
+tilt-card A=0 B=0
+flow-diagram A=0 B=0
+shortcut-recorder A=0 B=0
+transfer-list A=0 B=0
+spotlight-card A=0 B=0
+masked-input A=1 B=0
+card-stack A=0 B=0
+funnel-chart A=0 B=0
+hold-button A=0 B=0
