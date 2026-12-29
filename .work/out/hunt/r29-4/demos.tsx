@@ -1,0 +1,43 @@
+import D0 from '@/docs/demos/glass-playlist-basic'
+import D1 from '@/docs/demos/glass-playlist-queue'
+import D2 from '@/docs/demos/glass-funnel-chart-basic'
+import D3 from '@/docs/demos/glass-funnel-chart-weeks'
+import D4 from '@/docs/demos/glass-coupon-basic'
+import D5 from '@/docs/demos/glass-coupon-glass'
+import D6 from '@/docs/demos/glass-card-stack-basic'
+import D7 from '@/docs/demos/glass-card-stack-photos'
+import D8 from '@/docs/demos/glass-card-stack-review'
+import D9 from '@/docs/demos/glass-notification-center-basic'
+import D10 from '@/docs/demos/glass-notification-center-toasts'
+import D11 from '@/docs/demos/glass-calculator-basic'
+import D12 from '@/docs/demos/glass-calculator-field'
+import D13 from '@/docs/demos/glass-calculator-tape'
+import D14 from '@/docs/demos/glass-card-input-basic'
+import D15 from '@/docs/demos/glass-card-input-form'
+import D16 from '@/docs/demos/glass-word-cloud-basic'
+import D17 from '@/docs/demos/glass-word-cloud-seasons'
+import D18 from '@/docs/demos/glass-xy-pad-basic'
+import D19 from '@/docs/demos/glass-xy-pad-shadow'
+import D20 from '@/docs/demos/glass-xy-pad-zero'
+import D21 from '@/docs/demos/glass-hotspot-basic'
+import D22 from '@/docs/demos/glass-hotspot-list'
+import D23 from '@/docs/demos/glass-comment-thread-basic'
+import D24 from '@/docs/demos/glass-comment-thread-flat'
+import D25 from '@/docs/demos/glass-theme-switcher-basic'
+import D26 from '@/docs/demos/glass-theme-switcher-settings'
+import D27 from '@/docs/demos/glass-storage-meter-basic'
+import D28 from '@/docs/demos/glass-storage-meter-seats'
+import D29 from '@/docs/demos/glass-radar-chart-basic'
+import D30 from '@/docs/demos/glass-radar-chart-compare'
+import { GlassDialog, GlassDialogContent, GlassDialogTitle, GlassDialogTrigger } from '@/components/liquid-glass/glass-dialog'
+import { GlassForm, GlassFormSubmit } from '@/components/liquid-glass/glass-form'
+import { GlassField, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
+import { GlassInput } from '@/components/liquid-glass/glass-input'
+import { GlassNavbar, GlassNavbarBrand } from '@/components/liquid-glass/glass-navbar'
+const q = new URLSearchParams(location.search)
+const all: any = {'glass-playlist-basic': D0, 'glass-playlist-queue': D1, 'glass-funnel-chart-basic': D2, 'glass-funnel-chart-weeks': D3, 'glass-coupon-basic': D4, 'glass-coupon-glass': D5, 'glass-card-stack-basic': D6, 'glass-card-stack-photos': D7, 'glass-card-stack-review': D8, 'glass-notification-center-basic': D9, 'glass-notification-center-toasts': D10, 'glass-calculator-basic': D11, 'glass-calculator-field': D12, 'glass-calculator-tape': D13, 'glass-card-input-basic': D14, 'glass-card-input-form': D15, 'glass-word-cloud-basic': D16, 'glass-word-cloud-seasons': D17, 'glass-xy-pad-basic': D18, 'glass-xy-pad-shadow': D19, 'glass-xy-pad-zero': D20, 'glass-hotspot-basic': D21, 'glass-hotspot-list': D22, 'glass-comment-thread-basic': D23, 'glass-comment-thread-flat': D24, 'glass-theme-switcher-basic': D25, 'glass-theme-switcher-settings': D26, 'glass-storage-meter-basic': D27, 'glass-storage-meter-seats': D28, 'glass-radar-chart-basic': D29, 'glass-radar-chart-compare': D30}
+const D = all[q.get('demo')!] ?? (() => null)
+export const Dlg = () => <GlassDialog><GlassDialogTrigger>Open</GlassDialogTrigger><GlassDialogContent><GlassDialogTitle>Demo</GlassDialogTitle><div data-part=""><D /></div></GlassDialogContent></GlassDialog>
+export const Form = () => <main className="p-4"><GlassForm onSubmit={() => { (window as any).sent = ((window as any).sent ?? 0) + 1 }}><GlassField name="a"><GlassFieldLabel>First</GlassFieldLabel><GlassInput id="before" /></GlassField><div data-part=""><D /></div><GlassField name="b"><GlassFieldLabel>Last</GlassFieldLabel><GlassInput id="after" /></GlassField><GlassFormSubmit>Send</GlassFormSubmit></GlassForm></main>
+export const Bar = () => <><GlassNavbar><GlassNavbarBrand href="#x">Harbour</GlassNavbarBrand></GlassNavbar><main className="flex min-h-[140vh] flex-col items-center p-6 pt-10"><D /></main></>
+export const Many = () => <main className="grid grid-cols-3 items-start gap-6 p-4">{(q.get('demo') ?? '').split('~').map((n) => { const X = all[n]; return <section key={n} className="flex min-w-0 justify-center">{X && <X />}</section> })}</main>

@@ -1,0 +1,19 @@
+module.exports = async ({ open, ok, settle }) => {
+  const at = (p) => p.evaluate(() => document.activeElement.dataset.slotTime ?? document.activeElement.tagName)
+  for (const s of ['Bare', 'InField']) {
+    const p = await open('bs/' + s, { nogl: true }); await p.locator('[data-slot-time="2026-10-19T12:15"]').click(); await settle(p, 200)
+    await p.evaluate(() => slots((a) => a.map((x) => x === '2026-10-19T12:15' ? { value: x, disabled: true } : x))); await settle(p, 300); ok(`${s}: the time with the focus is taken by another: a free one has it`, (await at(p)).startsWith('2026'), await at(p))
+    await p.getByRole('textbox', { name: 'Name' }).click(); await p.evaluate(() => slots((a) => a.slice(1))); await settle(p, 200); ok(`${s}: the next field keeps the focus`, (await at(p)) === 'INPUT', await at(p))
+    await p.locator('[data-slot-time="2026-10-19T18:30"]').click(); await p.mouse.click(900, 700); await p.evaluate(() => slots((a) => a.filter((x) => x !== '2026-10-19T18:30'))); await settle(p, 200); ok(`${s}: a press on the page lets go`, (await at(p)) === 'BODY', await at(p)); await p.done()
+    // The window is left (what a browser does then: `focusout` with nobody beside it, and the element stays the active one).
+    const q = await open('bs/' + s, { nogl: true }); await q.locator('[data-slot-time="2026-10-19T12:15"]').click(); await settle(q, 200)
+    await q.evaluate(() => { const has = document.hasFocus; document.hasFocus = () => false; document.activeElement.dispatchEvent(new FocusEvent('focusout', { bubbles: true })); document.hasFocus = has }); await settle(q, 100); await q.evaluate(() => slots((a) => a.filter((x) => x !== '2026-10-19T12:15'))); await settle(q, 300); ok(`${s}: the window was left and the time went meanwhile: a free one has the focus`, (await at(q)).startsWith('2026'), await at(q)); await q.done()
+  }
+  const data = async (p) => { await p.evaluate(() => document.querySelector('#data').click()); return p.evaluate(() => JSON.stringify(window.data)) }
+  const p = await open('bs/Otp', { nogl: true }); await p.locator('[name=code]').first().click(); await p.keyboard.type('1234'); await p.getByRole('button', { name: 'Reset' }).click(); await settle(p, 400); ok('OTP with a value of yours, reset: what is seen is sent', (await data(p)) === '[["code","1234"]]', `${await data(p)}, seen ${await p.evaluate(() => window.code)}`)
+  await p.evaluate(() => clear()); await settle(p, 200); ok('  emptied by the page', (await data(p)) === '[["code",""]]', await data(p)); await p.locator('[name=code]').first().click(); await p.keyboard.type('56'); ok('  and typed again', (await data(p)) === '[["code","56"]]', await data(p)); await p.done()
+  const c = await open('bs/Otp&clears=1', { nogl: true }); await c.locator('[name=code]').first().click(); await c.keyboard.type('1234'); await c.getByRole('button', { name: 'Reset' }).click(); await settle(c, 400); ok('OTP emptied at reset by the page', (await data(c)) === '[["code",""]]', await data(c)); await c.done()
+  const o = await open('bs/Own', { nogl: true }); await o.locator('[name=code]').first().click(); await o.keyboard.press('End'); await o.keyboard.type('34'); await o.getByRole('button', { name: 'Reset' }).click(); await settle(o, 400); ok('OTP of its own goes back', (await data(o)) === '[["code","12"]]', await data(o)); await o.done()
+  const k = await open('bs/Knob', { nogl: true }); const d = await data(k); ok('Knob with a label takes the name of the Field', d === '[["gain","40"],["bass","30"],["mid","20"],["poll","a"]]', d); await k.done()
+  const s = await open('bs/Seats', { nogl: true }); await s.getByRole('button', { name: 'Reset' }).click(); await settle(s, 400); const g = await s.evaluate(() => JSON.stringify(window.s)); ok('Seat Picker, value and defaultValue: a reset goes back; with a value alone it stays', g === '[["A2"],["A1"]]', g); await s.done()
+}

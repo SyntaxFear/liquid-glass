@@ -1,0 +1,6 @@
+— gl
+PASS workspace:InBar:700light 
+PASS workspace:InBar:700dark 
+PASS workspace:Popover:700light 
+PASS workspace:Popover:700dark 
+ALL PASS

@@ -1,0 +1,3 @@
+module.exports = async ({ open, ok }) => { for (const nogl of [false, true]) { const p = await open('demos/Dialog/product-card-grid', { width: 390, height: 780, wait: 2500, nogl })
+  console.log(await p.evaluate(() => { const out = []; for (let e = document.querySelector('input[aria-label=After]'); e; e = e.parentElement) { const b = e.getBoundingClientRect(), c = getComputedStyle(e); out.push([e.tagName, e.getAttribute('role') ?? '', Math.round(b.top), Math.round(b.bottom), c.overflowY, e.scrollHeight - e.clientHeight].join(' ')) } return out.join('\n') }))
+  await p.screenshot({ path: __dirname + `/s-clip${nogl}.png`, clip: { x: 0, y: 580, width: 390, height: 200 } }); await p.done() } }

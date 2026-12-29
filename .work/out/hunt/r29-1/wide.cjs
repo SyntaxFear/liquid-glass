@@ -1,0 +1,5 @@
+module.exports = async ({ open, ok }) => {
+    const p = await open('wide/Combo', { nogl: true, width: 390, height: 700, wait: 700 })
+    console.log(await p.evaluate(() => { const W = innerWidth, D = document.documentElement, out = []; for (const e of document.querySelectorAll('main *')) { e.style.setProperty('display', 'none', 'important'); const now = D.scrollWidth - W; e.style.removeProperty('display'); if (now < 99) out.push(`${e.tagName}.${String(e.className).slice(0, 160)} pos=${getComputedStyle(e).position} op=${getComputedStyle(e).position} ->${now}`) } return out.join('\n') }))
+    console.log(await p.evaluate(() => [...document.querySelectorAll('td:last-child *')].filter((e) => getComputedStyle(e).position !== 'static').map((e) => { let o = e.offsetParent; const b = e.getBoundingClientRect(); return `${e.tagName}.${String(e.className).slice(0, 90)} ${getComputedStyle(e).position} op=${o?.tagName}.${String(o?.className).slice(0, 30)} ${b.left}..${b.right}` }).slice(0, 14).join('\n'))); await p.done()
+}

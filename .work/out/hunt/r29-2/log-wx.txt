@@ -1,0 +1,10 @@
+— wx
+PASS Side: hours go along with the finger, the frame stands [{"left":0,"x":63,"y":271,"w":296,"open":1},{"left":211,"x":63,"y":271,"w":296,"open":1}]
+PASS Side: and back, the frame stands {"left":126,"x":63,"y":271,"w":296,"open":1}
+PASS Sheet: hours go along with the finger, the frame stands [{"left":0,"x":31,"y":295,"w":320,"open":1},{"left":235,"x":31,"y":295,"w":320,"open":1}]
+PASS Sheet: and back, the frame stands {"left":150,"x":31,"y":295,"w":320,"open":1}
+PASS Carousel: hours go along with the finger, the frame stands [{"left":0,"x":71,"y":241,"w":248,"open":0},{"left":163,"x":71,"y":241,"w":248,"open":0}]
+PASS Carousel: and back, the frame stands {"left":78,"x":71,"y":241,"w":248,"open":0}
+PASS Sidebar: hours go along with the finger, the frame stands [{"left":0,"x":21,"y":584,"w":294,"open":1},{"left":209,"x":21,"y":584,"w":294,"open":1}]
+PASS Sidebar: and back, the frame stands {"left":124,"x":21,"y":584,"w":294,"open":1}
+ALL PASS

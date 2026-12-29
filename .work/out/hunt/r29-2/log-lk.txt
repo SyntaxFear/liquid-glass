@@ -1,0 +1,15 @@
+(waiting for a free slot: another builder is testing)
+— lk
+PASS Resizable300 INPUT slider v=100 code=false Locked Tuesday, December 29 8:43 AM Slide to open Slide to open
+PASS Resizable700 INPUT slider v=100 code=false Locked Tuesday, December 29 8:43 AM Slide to open Slide to open
+PASS Resizable1000 INPUT null v= code=true Locked Tuesday, December 29 8:43 AM Enter your code Cancel
+PASS Resizable typed 300 BUTTON null v=2468 code=true Locked Tuesday, December 29 8:43 AM Enter your code Cancel
+PASS Resizable typed 700 BUTTON null v=undefined code=false undefined
+PASS Resizable typed 1500 BUTTON null v=undefined code=false undefined
+PASS Table300 INPUT slider v=100 code=false Locked Tuesday, December 29 8:43 AM Slide to open Slide to open
+PASS Table700 INPUT null v= code=true Locked Tuesday, December 29 8:43 AM Enter your code Cancel
+PASS Table1000 INPUT null v= code=true Locked Tuesday, December 29 8:43 AM Enter your code Cancel
+PASS Table typed 300 BUTTON null v=2468 code=true Locked Tuesday, December 29 8:43 AM Enter your code Cancel
+PASS Table typed 700 BUTTON null v=undefined code=false undefined
+PASS Table typed 1500 BUTTON null v=undefined code=false undefined
+ALL PASS

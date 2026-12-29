@@ -1,0 +1,6 @@
+module.exports = async ({ open, ok, settle }) => {
+  const who = (p) => p.evaluate(() => { const a = document.activeElement; return `${a.tagName} ${(a.getAttribute('aria-label') ?? a.innerText ?? '').slice(0, 30)}` }), cards = (p) => p.getByRole('dialog').evaluateAll((l) => l.map((e) => e.getAttribute('aria-label')))
+  for (const s of ['Spots', 'Pops']) for (const how of ['mouse', 'keys']) { const p = await open('two/' + s, { nogl: true, wait: 400 }); const add = async () => { if (how === 'mouse') await p.locator('#add').click(); else { await p.locator('#add').focus(); await p.keyboard.press('Enter') } await settle(p, 700) }
+    for (let i = 1; i < 4; i++) { await add(); console.log(s, how, i, await p.locator('output').innerText(), await cards(p), await who(p)) } await p.done() }
+  for (const o of [{}, { touch: true, width: 390, height: 844 }]) { const p = await open('two/List', { nogl: true, wait: 400, ...o }); for (const [r, n] of [['1. Bakery', 'Bakery'], ['2. Rooms', 'Rooms'], ['3. Books', 'Books'], ['1. Bakery', 'Bakery']]) { const l = p.getByRole('button', { name: new RegExp(r) }); await (o.touch ? l.tap() : l.click()); await settle(p, 700); const c = await cards(p); ok(`list ${o.touch ? 'finger' : 'mouse'}: ${n} opens`, c.join() === n, c.join() + ' | ' + await who(p)) } await p.done() }
+}

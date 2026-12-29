@@ -1,0 +1,8 @@
+— two
+PASS names the new one at once, busy Workspace: Personal
+PASS the page is it, focus on the button BUTTON Workspace: Personal P Personal
+PASS refused: back Workspace: Personal
+PASS new: dialog with the focus INPUT Its name 
+PASS made and gone to, focus kept BUTTON Workspace: Newest N Newest
+PASS Space: and on INPUT After 
+ALL PASS

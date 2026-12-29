@@ -1,0 +1,8 @@
+const fs = require('fs'), all = fs.readFileSync(__dirname + '/demos.txt', 'utf8').trim().split('\n').map((x) => x.slice(0, -4)), M = new RegExp(process.env.M || '.')
+module.exports = async ({ open, ok, settle }) => { for (const d of all.filter((x) => M.test(x))) for (const f of (process.env.FRAMES || 'Dialog,Form').split(',')) {
+  if (f === 'Form' && /form/.test(d)) continue
+  const p = await open('demos/Demo', { nogl: true, width: 390, height: 780, touch: true, lang: `en&part=${d}&f=${f}`, wait: 1300, quiet: f === 'Form' }), t = `${d} in ${f}`
+  const r = await p.evaluate(() => { const pane = document.querySelector('[role=dialog]')?.getBoundingClientRect(), out = [...document.querySelectorAll('button,input,[role=option],[role=slider]')].filter((e) => { const b = e.getBoundingClientRect(); return b.width > 2 && (b.right > innerWidth + 1 || b.left < -1) && !e.closest('[inert],[aria-hidden=true]') }).length; return { wide: document.documentElement.scrollWidth - innerWidth, out, pane: pane && [pane.x, pane.y, pane.right, pane.bottom].map(Math.round) } })
+  ok(`${t}: in the window`, r.wide <= 0 && !r.out, JSON.stringify(r)); await p.screenshot({ path: `${__dirname}/dm-${d.slice(6)}-${f}.png` })
+  if (f === 'Form') { const bs = p.locator('main form button:not([type=submit]):visible'); const n = Math.min(4, await bs.count()); for (let i = 0; i < n; i++) { await bs.nth(i).tap({ timeout: 1500 }).catch(() => {}); await settle(p, 350); await p.keyboard.press('Escape'); await settle(p, 300) } ok(`${t}: no press on it sends the form`, !(await p.evaluate(() => window.sent)), n) }
+  await p.done() } }

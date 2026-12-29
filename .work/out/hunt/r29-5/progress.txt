@@ -1,0 +1,14 @@
+result-page A=0 B=0
+gauge A=0 B=0
+call-controls A=0 B=0
+footer A=0 B=0
+lyrics A=0 B=0
+viewer-360 A=0 B=0
+candlestick-chart A=0 B=0
+treemap A=0 B=0
+number-keypad A=1 B=0
+month-picker A=0 B=0
+battery A=0 B=0
+activity-feed A=0 B=0
+control-center A=0 B=0
+code-editor A=0 B=1

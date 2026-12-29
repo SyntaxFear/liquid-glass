@@ -1,0 +1,1 @@
+B barcode-scanner: whoever types a code and presses the arrow beside it (mouse, finger, or Tab and Enter) loses the focus to the body, for the arrow goes off as the field is emptied; after a camera's code it goes to "Scan again". glass-barcode-scanner.tsx, `within` and its effect; patches.cjs 1-2; fr.cjs ONLY=barcode-scanner, fo.cjs ONLY=Scan.

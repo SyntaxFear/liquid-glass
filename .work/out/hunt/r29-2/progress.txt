@@ -1,0 +1,15 @@
+radial-menu A=0 B=0
+world-clock A=0 B=0
+tilt-card A=0 B=0
+user-menu A=0 B=0
+wheel-picker A=1 B=0
+confetti A=0 B=0
+transfer-list A=0 B=0
+language-switcher A=0 B=0
+receipt A=0 B=0
+json-viewer A=0 B=0
+lock-screen A=0 B=0
+app-switcher A=0 B=0
+weather-card A=0 B=0
+poll A=0 B=0
+workspace-switcher A=0 B=0

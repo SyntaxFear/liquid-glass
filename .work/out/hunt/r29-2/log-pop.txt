@@ -1,0 +1,9 @@
+(waiting for a free slot: another builder is testing)
+— pop
+PASS light with glass, after 1500: the rows for a screen reader are not seen 5 min:0:top: 25.2084px; height: 36px; || 10 min:0:top: 61.5892px; height: 36px;
+PASS light with glass, after 8000: the rows for a screen reader are not seen 5 min:0:top: 25.2084px; height: 36px; || 10 min:0:top: 61.5892px; height: 36px;
+PASS light without glass, after 1500: the rows for a screen reader are not seen 5 min:0:top: 25.2084px; height: 36px; || 10 min:0:top: 61.5892px; height: 36px;
+PASS light without glass, after 8000: the rows for a screen reader are not seen 5 min:0:top: 25.2084px; height: 36px; || 10 min:0:top: 61.5892px; height: 36px;
+PASS dark with glass, after 1500: the rows for a screen reader are not seen 5 min:0:top: 25.2084px; height: 36px; || 10 min:0:top: 61.5892px; height: 36px;
+PASS dark with glass, after 8000: the rows for a screen reader are not seen 5 min:0:top: 25.2084px; height: 36px; || 10 min:0:top: 61.5892px; height: 36px;
+ALL PASS

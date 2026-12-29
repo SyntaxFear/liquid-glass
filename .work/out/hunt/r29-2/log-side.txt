@@ -1,0 +1,16 @@
+(waiting for a free slot: another builder is testing)
+— side
+Clear {"x":0,"y":0,"width":0,"height":0,"top":0,"right":0,"bottom":0,"left":0}
+ {"x":0,"y":0,"width":0,"height":0,"top":0,"right":0,"bottom":0,"left":0}
+Add {"x":0,"y":0,"width":0,"height":0,"top":0,"right":0,"bottom":0,"left":0}
+Toggle sidebar {"x":40,"y":40,"width":40,"height":40,"top":40,"right":80,"bottom":80,"left":40}
+Clear {"x":310,"y":80,"width":40,"height":40,"top":80,"right":350,"bottom":120,"left":310}
+Clear {"x":0,"y":0,"width":0,"height":0,"top":0,"right":0,"bottom":0,"left":0}
+ {"x":0,"y":0,"width":0,"height":0,"top":0,"right":0,"bottom":0,"left":0}
+Add {"x":0,"y":0,"width":0,"height":0,"top":0,"right":0,"bottom":0,"left":0}
+Toggle sidebar {"x":40,"y":40,"width":40,"height":40,"top":40,"right":80,"bottom":80,"left":40}
+Clear {"x":310,"y":80,"width":40,"height":40,"top":80,"right":350,"bottom":120,"left":310}
+Clear {"x":275,"y":13,"width":40,"height":40,"top":13,"right":315,"bottom":53,"left":275}
+ {"x":21,"y":731,"width":294,"height":48,"top":731,"right":315,"bottom":779,"left":21}
+Add {"x":21,"y":731,"width":48,"height":48,"top":731,"right":69,"bottom":779,"left":21}
+ALL PASS

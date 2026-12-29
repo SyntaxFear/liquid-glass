@@ -1,0 +1,28 @@
+import { useEffect, useRef, useState } from 'react'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
+import { GlassField, GlassFieldError, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
+import { GlassForm, GlassFormSubmit } from '@/components/liquid-glass/glass-form'
+import { GlassInput } from '@/components/liquid-glass/glass-input'
+import { GlassNavbar, GlassNavbarBrand } from '@/components/liquid-glass/glass-navbar'
+import { GlassTabs } from '@/components/liquid-glass/glass-tabs'
+import { GlassCollapsible, GlassCollapsibleContent, GlassCollapsibleTrigger } from '@/components/liquid-glass/glass-collapsible'
+import { GlassSheet, GlassSheetBody, GlassSheetContent, GlassSheetTitle, GlassSheetTrigger } from '@/components/liquid-glass/glass-sheet'
+import { GlassAudioPlayer } from '@/components/liquid-glass/glass-audio-player'
+import { GlassToaster, toast } from '@/components/liquid-glass/glass-toast'
+import { GlassFooter, GlassFooterActions, GlassFooterBrand, GlassFooterEnd, GlassFooterGroup, GlassFooterLink, GlassFooterLinks } from '@/components/liquid-glass/glass-footer'
+import { GlassLyrics } from '@/components/liquid-glass/glass-lyrics'
+const w = window as any; w.log = []; const log = (...a: any[]) => w.log.push(a)
+// a site: one group open at a time, the page changes at each link, a newsletter in the footer
+export const Site = () => { const [at, go] = useState('rooms'); const [open, setOpen] = useState<string | null>(null); const [lang, setLang] = useState('en'); const G = { stay: ['rooms', 'breakfast', 'spa'], around: ['port', 'ferries', 'market'], us: ['jobs', 'press', 'crew'] }; return <><style>{'html{scroll-padding-top:5rem!important}'}</style><GlassToaster /><GlassNavbar><GlassNavbarBrand href="#">Harbour</GlassNavbarBrand></GlassNavbar><main className="p-4"><h1 className="h-[900px]">{at} {lang}</h1></main>
+  <GlassFooter key={lang}><GlassFooterBrand href="#h" description="A guest house.">Harbour House</GlassFooterBrand><GlassFooterLinks>{Object.entries(G).map(([g, l]) => <GlassFooterGroup key={g} title={g} open={open === g} onOpenChange={(o: boolean) => { log(g, o); setOpen(o ? g : null) }}>{l.map((x) => <GlassFooterLink key={x} href={'#' + x} current={at === x} onClick={() => { go(x); toast(x) }}>{x}</GlassFooterLink>)}</GlassFooterGroup>)}</GlassFooterLinks>
+  <GlassForm className="w-full max-w-sm" onSubmit={async (v: any) => { log('sent', v); return v.email === 'a@b.co' ? { email: 'You have it already.' } : undefined }}><GlassField name="email"><GlassFieldLabel>News</GlassFieldLabel><GlassInput type="email" required className="w-full" /><GlassFieldError match="valueMissing">Your address?</GlassFieldError><GlassFieldError /></GlassField><GlassFormSubmit>Join</GlassFormSubmit></GlassForm>
+  <GlassFooterEnd>© 2026<GlassFooterActions><GlassButton size="sm" onClick={() => setLang(lang === 'en' ? 'de' : 'en')}>Language</GlassButton></GlassFooterActions></GlassFooterEnd></GlassFooter></> }
+// words of a song: tabs that hide, a fold, a sheet, a page that keeps everything and draws anew
+function silent(s: number) { const rate = 8000, n = s * rate, v = new DataView(new ArrayBuffer(44 + n)); [0x52494646, 36 + n, 0x57415645, 0x666d7420, 16, 0x10001, rate, rate, 0x80001, 0x64617461, n].forEach((x, i) => v.setUint32(i * 4, x, x < 0x50000000)); for (let i = 0; i < n; i++) v.setUint8(44 + i, 128); return URL.createObjectURL(new Blob([v], { type: 'audio/wav' })) }
+const L = Array.from({ length: 40 }, (_, i) => ({ time: i * 2, text: `Line ${i} of this song` }))
+export const Song = () => { const a = useRef<HTMLAudioElement>(null); const [src, setSrc] = useState(''); const [tab, setTab] = useState('art'); const [at, setAt] = useState(0); const [star, setStar] = useState<number[]>([]); useEffect(() => setSrc(silent(90)), []); const lines = L.map((l, i) => ({ ...l, translation: star.includes(i) ? 'starred' : undefined })); return <main className="flex flex-col gap-4 p-4"><GlassToaster /><GlassAudioPlayer ref={a} src={src} label="Song" onTimeUpdate={(e: any) => setAt(e.currentTarget.currentTime)} /><p>{at.toFixed(1)}</p>
+  <GlassTabs aria-label="Views" value={tab} onValueChange={setTab} options={[{ value: 'art', label: 'Art' }, { value: 'words', label: 'Words' }]} />
+  <div data-tab="" style={{ display: tab === 'words' ? 'block' : 'none' }}><GlassLyrics media={a} lines={lines} className="h-60" onValueChange={(t) => { toast(`To ${t}`); log('to', t); setStar((s) => [...s, t / 2]) }} /></div>
+  <GlassCollapsible><GlassCollapsibleTrigger data-fold="">Fold</GlassCollapsibleTrigger><GlassCollapsibleContent><div data-folded=""><GlassLyrics media={a} lines={L} className="h-60" /></div></GlassCollapsibleContent></GlassCollapsible>
+  <GlassSheet><GlassSheetTrigger data-sheet="">Sheet</GlassSheetTrigger><GlassSheetContent><GlassSheetTitle>Words</GlassSheetTitle><GlassSheetBody><p className="h-40">Long</p><div data-sheeted=""><GlassLyrics variant="bare" media={a} lines={L} className="h-60" /></div><p className="h-[700px]">After</p><GlassButton data-after="">After</GlassButton></GlassSheetBody></GlassSheetContent></GlassSheet></main> }
+export const Glass = () => { const [t, set] = useState(20); return <main className="grid grid-cols-2 gap-4 bg-[#c96f3b] p-4"><GlassLyrics lines={L} value={t} onValueChange={set} className="h-72" /><GlassFooter variant="glass"><GlassFooterBrand href="#">Harbour</GlassFooterBrand><GlassFooterLinks><GlassFooterGroup title="Stay" defaultOpen><GlassFooterLink href="#">Rooms</GlassFooterLink></GlassFooterGroup><GlassFooterGroup title="Near"><GlassFooterLink href="#">Port</GlassFooterLink></GlassFooterGroup></GlassFooterLinks><GlassFooterEnd>© 2026</GlassFooterEnd></GlassFooter></main> }

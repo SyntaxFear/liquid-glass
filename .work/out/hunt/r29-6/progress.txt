@@ -1,0 +1,15 @@
+icon-picker A=0 B=1
+equalizer A=0 B=0
+magnifier A=0 B=0
+testimonial A=0 B=0
+product-card A=0 B=0
+dock A=0 B=0
+drawing-canvas A=0 B=1
+spotlight-card A=0 B=0
+back-to-top A=1 B=0
+cascader A=0 B=1
+shortcut-recorder A=0 B=1
+virtual-keyboard A=0 B=0
+font-picker A=0 B=0
+like-button A=0 B=0
+page-header A=0 B=0

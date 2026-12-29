@@ -1,0 +1,14 @@
+— demos
+PASS glass-poll-basic in Dialog: in the window {"wide":0,"out":0,"pane":[16,190,374,591]}
+PASS glass-poll-basic in Form: in the window {"wide":0,"out":0}
+PASS glass-poll-basic in Form: no press on it sends the form 4
+PASS glass-poll-multiple in Dialog: in the window {"wide":0,"out":0,"pane":[16,96,374,685]}
+PASS glass-poll-multiple in Form: in the window {"wide":0,"out":0}
+PASS glass-poll-multiple in Form: no press on it sends the form 4
+PASS glass-weather-card-basic in Dialog: in the window {"wide":0,"out":0,"pane":[16,180,374,601]}
+PASS glass-weather-card-basic in Form: in the window {"wide":0,"out":0}
+PASS glass-weather-card-basic in Form: no press on it sends the form 1
+PASS glass-weather-card-glass in Dialog: in the window {"wide":0,"out":0,"pane":[16,178,374,603]}
+PASS glass-weather-card-glass in Form: in the window {"wide":0,"out":0}
+PASS glass-weather-card-glass in Form: no press on it sends the form 4
+ALL PASS

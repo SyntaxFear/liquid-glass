@@ -1,0 +1,15 @@
+(waiting for a free slot: another builder is testing)
+— ans
+PASS empty: message, focus on the wheel DIV 5 10 15 20 25 30 5 10 15 20 25 30 min 5 
+PASS dragged: told once, the message goes, the sheet stands to 15
+PASS dragged down: back to 5, the sheet stands to 15 | to 5
+PASS sent as seen to 15 | to 5 | to 10 | to 15 | to 20 | sent {"minutes":"20","after":""}
+PASS reset leaves the page its value 
+PASS and on INPUT 
+PASS empty: message, focus on the wheel DIV 5 10 15 20 25 30 5 10 15 20 25 30 min 5 
+PASS dragged: told once, the message goes, the sheet stands to 15
+PASS dragged down: back to 5, the sheet stands to 15 | to 5
+PASS sent as seen to 15 | to 5 | to 10 | to 15 | to 20 | sent {"minutes":"20","after":""}
+PASS reset leaves the page its value 
+PASS and on INPUT 
+ALL PASS
