@@ -515,7 +515,7 @@ export function GlassItem({
       const aside = folds ? [{ part: row.current, what: 'translate' as const }, { part: tray.current, what: 'width' as const }].map((one) => ({ ...one, from: one.part ? getComputedStyle(one.part)[one.what] : '' })) : []
       queueMicrotask(() => {
         if (el.isConnected) return
-        if (el.contains(had) && next) handOn(next, had)
+        if (el.contains(had) && next && document.activeElement === document.body) handOn(next, had)
         // (Agreed to in a dialog: that gives the focus back to a menu that is gone, so the next row's has it.)
         const lost = () => document.activeElement === document.body || (!had?.closest('[data-glass-toast]') && !!document.activeElement?.closest('[data-glass-toast]'))
         const back = () => had !== document.body && lost() && next?.isConnected && handOn(next, null)
