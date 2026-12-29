@@ -926,6 +926,26 @@ export function ownsTap(el: HTMLElement, gone?: (touch: Touch) => boolean) {
   taps.set(el, spend)
   return spend
 }
+/** The key that has held it to the end is still down: whatever has the focus now (a dialog that shut gave it back) is not pressed by it. */
+export function spendKey(el: HTMLElement, code: string) {
+  const on = (event: KeyboardEvent) => {
+    if (event.type === 'keydown' && !event.repeat) return done()
+    if (event.target !== el) {
+      event.preventDefault()
+      event.stopImmediatePropagation()
+    }
+    if (event.type === 'keyup' && event.code === code) done()
+  }
+  const done = () => {
+    removeEventListener('keydown', on, true)
+    removeEventListener('keyup', on, true)
+    removeEventListener('blur', done)
+  }
+  addEventListener('keydown', on, true)
+  addEventListener('keyup', on, true)
+  addEventListener('blur', done)
+}
+
 /**
  * For a control that has answered by the time the finger is lifted, and has no use for the click: its page may have taken it away or
  * moved it for that (the last one of a row's count, a switch that opens something over itself). The click is only sent where the control still is.

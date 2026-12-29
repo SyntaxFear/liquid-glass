@@ -27,7 +27,7 @@ import { createContext, useContext, useEffect, useImperativeHandle, useLayoutEff
 
 import { BUTTON_SQUARE, GlassButton, type GlassButtonProps } from './glass-button'
 import { GlassLayer, GlassSwap } from './glass-layer'
-import { Glyph, ownWidth, still, type GlassTone } from './glass-parts'
+import { Glyph, ownWidth, spendKey, still, type GlassTone } from './glass-parts'
 import { useRefusal } from './glass-pressed'
 import { GlassSoftButton } from './glass-soft-button'
 import { GlassSpinner } from './glass-spinner'
@@ -158,26 +158,6 @@ function Face() {
 
 /** A click that no finger, mouse or key has made: a screen reader's, which some send with a pointer that has no size. */
 const isUnfelt = (event: Event) => event instanceof PointerEvent && ((event.width === 0 && event.height === 0) || (event.width === 1 && event.height === 1 && event.pressure === 0 && event.detail === 0 && event.pointerType === 'mouse'))
-
-/** The key that has held it to the end is still down: whatever has the focus now (a dialog that shut gave it back) is not pressed by it. */
-function spend(el: HTMLElement, code: string) {
-  const on = (event: KeyboardEvent) => {
-    if (event.type === 'keydown' && !event.repeat) return done()
-    if (event.target !== el) {
-      event.preventDefault()
-      event.stopImmediatePropagation()
-    }
-    if (event.type === 'keyup' && event.code === code) done()
-  }
-  const done = () => {
-    removeEventListener('keydown', on, true)
-    removeEventListener('keyup', on, true)
-    removeEventListener('blur', done)
-  }
-  addEventListener('keydown', on, true)
-  addEventListener('keyup', on, true)
-  addEventListener('blur', done)
-}
 
 export function GlassHoldButton({
   children,
@@ -319,7 +299,7 @@ export function GlassHoldButton({
       },
       onHold: ({ event }) => {
         if (spoilt.current) return false
-        if ('code' in event) spend(el, event.code)
+        if ('code' in event) spendKey(el, event.code)
         live.current.confirm()
       },
       onEnd: ({ held }) => {

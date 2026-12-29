@@ -150,8 +150,18 @@ function Ask({ check, length, words, open, back }: AskProps) {
     // (What was refused is gone, so that no digit of it is left in the next one. A right one stays to be seen as the pane fades.)
     const empty = () => setCode((now) => (now === code ? '' : now))
     if (right !== true) return empty()
+    // (Who ends a code with Enter finds it open by then: that key is not for what has the focus again, the button that locks it.)
+    const late = (event: KeyboardEvent) => {
+      if (event.key !== 'Enter') return
+      event.preventDefault()
+      event.stopImmediatePropagation()
+    }
+    addEventListener('keydown', late, true)
     open()
-    setTimeout(empty, 600)
+    setTimeout(() => {
+      removeEventListener('keydown', late, true)
+      empty()
+    }, 600)
   }
   return (
     <div

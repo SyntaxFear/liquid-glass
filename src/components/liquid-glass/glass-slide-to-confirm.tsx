@@ -42,7 +42,7 @@ import { Slider, SliderThumb } from '@ui-sdk/react/slider'
 
 import { drawAround, drawDom } from './dom-snapshot'
 import { GlassCanvas, GlassStyles } from './glass-layer'
-import { fills, SHAPED, ownsTap } from './glass-parts'
+import { fills, SHAPED, ownsTap, spendKey } from './glass-parts'
 import { DEFAULT_SURFACE, FROSTED, faceOf, useGlassSurface } from './glass-surface'
 import { SPRINGS, clamp, getGlassEngine, lerp, mixRgb, smooth, stepSpring, surfaceColorOf, type GlassView, type Rgb, type Spring } from './engine'
 
@@ -966,6 +966,7 @@ export function GlassSlideToConfirm({
       e.preventDefault()
       if (!usable() || input === 'drag' || e.repeat) return
       nudged = true
+      spendKey(e.target as HTMLElement, e.code)
       input = 'hold'
       hold = clamp(x.x / travel)
       startLens()
