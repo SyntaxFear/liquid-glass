@@ -165,6 +165,9 @@ const COMES =
 export function GlassCookieConsent({ categories, children, policy, onConsent, choice: yours, storageKey = KEY, version = 1, days = 180, align = 'start', labels, className = '' }: GlassCookieConsentProps) {
   const raw = useRaw(storageKey)
   const again = useSyncExternalStore(listen, () => asking.get(storageKey) ?? 0, () => 0)
+  // (Held as it goes, or it would leave at once and not fade.)
+  const [asked, setAsked] = useState(again)
+  if (again && again !== asked) setAsked(again)
   const kept = useMemo(() => answerIn(raw, version), [raw, version])
   const choice = yours === undefined ? kept : yours
   // (What came with a new category was never asked.)
@@ -212,7 +215,7 @@ export function GlassCookieConsent({ categories, children, policy, onConsent, ch
         )}
       <Dialog
         // (Asked for in a dialog that lies over it: it comes anew, on top.)
-        key={again}
+        key={asked}
         open={open}
         modal={false}
         dismissible={answered}
