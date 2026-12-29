@@ -113,7 +113,7 @@ const STEPS = [
   { height: 'h-12', face: 'lg', order: 'order-3' },
 ] as const
 
-const hasScore = (score: number | null): score is number => score !== null && !Number.isNaN(score)
+const hasScore = (score: number | null): score is number => typeof score === 'number' && !Number.isNaN(score)
 type Placed = GlassLeaderboardEntry & { place: number | null }
 
 /** In their order, each with a place. (Who is as good as another stays in the order they were given in.) */

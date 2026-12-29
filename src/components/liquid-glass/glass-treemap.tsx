@@ -175,7 +175,8 @@ export function GlassTreemap({
     const all = parts.reduce((sum, part) => sum + part, 0)
     return tiles.map(({ group }, i) => ({ part: parts[i], ofAll: parts[i] / all, ofGroup: parts[i] / inGroup[group] }))
   }, [tiles])
-  const inks = groups.length ? data.map(inkOf) : [inkOf({ tone }, 0)]
+  const own = !groups.length && data.some((node) => node.tone || node.color)
+  const inks = groups.length ? data.map(inkOf) : own ? data.map((node) => inkOf(node.tone || node.color ? node : { tone }, 0)) : [inkOf({ tone }, 0)]
 
   const layout = useMemo(() => {
     if (!place || !some) return null
@@ -244,10 +245,10 @@ export function GlassTreemap({
   const stops = useMemo(() => layout?.order ?? tiles.flatMap(({ value }, i) => (value > 0 ? i : [])), [layout, tiles])
   const drawn = useMemo(() => {
     const list = inks.map((): string[] => [])
-    layout?.order.forEach((i) => list[groups.length ? tiles[i].group : 0].push(tiles[i].id))
+    layout?.order.forEach((i) => list[groups.length || own ? tiles[i].group : 0].push(tiles[i].id))
     return list
     // (`inks` is as long as `groups`.)
-  }, [layout, tiles, groups])
+  }, [layout, tiles, groups, own])
   const paint = (now: Tracks) => {
     svg.current?.querySelectorAll<SVGElement>('[data-mark]').forEach((path) => {
       const list = drawn[Number(path.dataset.mark)] ?? []

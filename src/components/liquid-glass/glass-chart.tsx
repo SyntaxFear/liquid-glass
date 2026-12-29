@@ -35,7 +35,7 @@ import { Fragment, memo, useEffect, useLayoutEffect, useMemo, useRef, useState, 
 
 import { clamp, getGlassEngine, SPRINGS, stepSpring, type Spring } from './engine'
 import { GlassCard } from './glass-card'
-import { areaPath, barPath, dotsPath, heightAt, linePath, niceTicks, onRing, placeOf, slicePath, spaced, tickFormat, timeWords, type GlassChartCurve, type TimeWords } from './glass-chart-scale'
+import { areaPath, barPath, dotsPath, heightAt, isMoment, linePath, niceTicks, onRing, placeOf, slicePath, spaced, tickFormat, timeWords, type GlassChartCurve, type TimeWords } from './glass-chart-scale'
 import { GlassCounter } from './glass-counter'
 import { usePageLocale } from './glass-dates'
 import { GlassEmptyState } from './glass-empty-state'
@@ -936,7 +936,7 @@ export function useNames<Row extends object>(data: Row[], x: GlassChartProps<Row
       const moments = raw.map(placeOf)
       const told = moments.every((at): at is number => at !== null && at === at)
       const places = told && data.length > 0 && raw.every((at) => (typeof at === 'number') === (typeof raw[0] === 'number')) ? (moments as number[]) : null
-      const time = places && typeof raw[0] !== 'number' && !xFormat ? timeWords(places, locale, !(here && raw.some((at) => at instanceof Date))) : null
+      const time = places && typeof raw[0] !== 'number' && !xFormat ? timeWords(places, locale, !(here && raw.some(isMoment))) : null
       const write = xFormat ?? String
       return {
         names: time && places ? places.map(time.short) : raw.map(write),
