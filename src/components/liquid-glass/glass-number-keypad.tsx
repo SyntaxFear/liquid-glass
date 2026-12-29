@@ -146,6 +146,8 @@ export function GlassNumberKeypad({
     if (next === latest.current) return false
     // (Before the next render: two thumbs may be faster.)
     latest.current = next
+    // (Before the next render, too: `onComplete` may send the form.)
+    if (sent.current) sent.current.value = next.replace(/\.$|^\+$/, '')
     setText(next)
     tell(next)
     onValueChange?.(next)

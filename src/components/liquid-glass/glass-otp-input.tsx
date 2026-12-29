@@ -25,6 +25,7 @@
 import { OTPInput, OTPInputGroup, OTPInputSeparator, OTPInputSlot, createOTPInputController, type OTPInputOptions, type OTPInputState } from '@ui-sdk/react/otp-input'
 import { Fragment, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type ComponentProps, type RefObject } from 'react'
 
+import { useReset } from './controls/shared'
 import { INPUT_GLASS, INPUT_SIZES, useInputShake, type GlassInputSize } from './glass-input'
 import { GlassLayer, lightGlass } from './glass-layer'
 import { glide } from './glass-listbox'
@@ -151,6 +152,11 @@ export function GlassOtpInput({
   const [own] = useState(createOTPInputController)
   const code = controller ?? own
   useInputShake(root, shake)
+  // (The browser empties the input as its form resets. A value of yours stands, and is what is sent.)
+  useReset(root, value === undefined ? null : () => {
+    const input = root.current?.querySelector('input')
+    if (input && input.value !== value) input.value = value
+  })
   const cells = () => [...(root.current?.querySelectorAll<HTMLElement>('[data-glass-host]') ?? [])]
 
   // Wrong: the whole code is taken, and what is written next takes its place. One that was left by then (your
