@@ -150,6 +150,8 @@ export function GlassAskButton({ label, pendingLabel, successLabel, errorLabel, 
     void Promise.resolve(work).then(
       (answer) => say(answer === false ? 'failed' : 'done'),
       (error) => {
+        // (Called off, as the browser says it: nothing went wrong and nothing was done.)
+        if ((error as Error | undefined)?.name === 'AbortError') return say('idle')
         say('failed')
         throw error
       },
