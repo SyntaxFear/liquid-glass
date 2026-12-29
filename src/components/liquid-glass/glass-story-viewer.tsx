@@ -620,7 +620,7 @@ function Viewer({ people, index, setPerson, seen, onShown, open, away, buttonOf,
     const end = trail.current.at(-1)
     const time = first && end && event.timeStamp - end.t < 80 ? end.t - first.t : 0
     const [vx, vy] = time > 8 ? [((end!.x - first!.x) / time) * 1000, ((end!.y - first!.y) / time) * 1000] : [0, 0]
-    const width = track.current?.offsetWidth ?? 1
+    const width = frame.current?.offsetWidth ?? 1
     letGo()
     if (event.type !== 'pointerup') return
     // (What lies there next, or the page behind, is not pressed with the same finger.)
@@ -692,13 +692,13 @@ function Viewer({ people, index, setPerson, seen, onShown, open, away, buttonOf,
               onPointerUp={onPointerUp}
               onPointerCancel={onPointerUp}
               onContextMenu={(event) => drag.current && event.preventDefault()}
-              className={`absolute inset-0 cursor-pointer touch-none select-none [-webkit-touch-callout:none] [--story-way:-1] rtl:[--story-way:1] ${last.slides ? `transition-[translate] ${EASE}` : ''} group-data-[held]/stories:transition-none`}
-              style={{ translate: `calc(${index} * var(--story-way) * (100% + ${GAP}px) + var(--story-x,0px))` }}
+              className={`absolute inset-y-0 start-0 cursor-pointer touch-none select-none [-webkit-touch-callout:none] [--story-way:-1] rtl:[--story-way:1] ${last.slides ? `transition-[translate] ${EASE}` : ''} group-data-[held]/stories:transition-none`}
+              style={{ width: `calc(${people.length} * (100% + ${GAP}px))`, translate: `calc(${index / people.length} * var(--story-way) * 100% + var(--story-x,0px))` }}
             >
               {people.map(
                 (one, i) =>
                   Math.abs(i - index) < 2 && (
-                    <div key={one.id} inert={i !== index} className="absolute inset-y-0 w-full overflow-clip [@media(min-width:40rem)_and_(min-height:30rem)]:rounded-3xl" style={{ insetInlineStart: `calc(${i} * (100% + ${GAP}px))` }}>
+                    <div key={one.id} inert={i !== index} className="absolute inset-y-0 overflow-clip [@media(min-width:40rem)_and_(min-height:30rem)]:rounded-3xl" style={{ width: `calc(${100 / people.length}% - ${GAP - 0.01}px)`, insetInlineStart: `${(i / people.length) * 100}%` }}>
                       <Part
                         person={one}
                         at={placeOf(one)}
