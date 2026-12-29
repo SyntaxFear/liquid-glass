@@ -84,7 +84,7 @@ export function usePad({
   runs = [],
   early = [],
   lifted,
-  leavesFocus = false,
+  leavesFocus,
   off = false,
 }: {
   /** A key was pressed. */
@@ -171,7 +171,7 @@ export function usePad({
       const at = document.elementFromPoint(event.clientX, event.clientY)
       if (!at || !finger.key.contains(at)) return
       // Safari gives a button no focus: with it what is typed goes on from there. Whoever is writing in a field stays in it.
-      if (!leavesFocus && !isField(document.activeElement) && !finger.key.matches(':disabled')) finger.key.focus({ preventScroll: true, focusVisible: false } as FocusOptions)
+      if (!leavesFocus && (leavesFocus === false || !isField(document.activeElement)) && !finger.key.matches(':disabled')) finger.key.focus({ preventScroll: true, focusVisible: false } as FocusOptions)
       if (!finger.ran) fire(finger.key)
     },
     onPointerCancel: (event: PointerEvent<HTMLElement>) => void lift(event.pointerId),
@@ -193,7 +193,7 @@ export function usePad({
       finger.key.removeAttribute('data-held')
     },
     onMouseDown(event: MouseEvent<HTMLElement>) {
-      if (keyAt(event.target) && (leavesFocus || isField(document.activeElement))) event.preventDefault()
+      if (keyAt(event.target) && (leavesFocus ?? isField(document.activeElement))) event.preventDefault()
     },
     onClick(event: MouseEvent<HTMLElement>) {
       const key = keyAt(event.target)

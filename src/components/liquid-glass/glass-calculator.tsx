@@ -206,7 +206,7 @@ export function GlassCalculator({
     if (typed) walks.current = false
     return typed
   }
-  const { ref: pad, down, handlers } = usePad({ press, read, runs: ['delete'], off: disabled })
+  const { ref: pad, down, handlers } = usePad({ press, read, runs: ['delete'], leavesFocus: false, off: disabled })
 
   const root = useRef<HTMLDivElement>(null)
   useImperativeHandle(ref, () => root.current as HTMLDivElement, [])

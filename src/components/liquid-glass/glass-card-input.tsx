@@ -254,7 +254,7 @@ export function GlassCardInput({
     // (Whole and wrong is said at once, before anybody goes on.)
     blame(whole ? [part] : [], now)
     // (Not as the browser fills it in: that has the caret where it wants it.)
-    if (here && whole && !wrong[part] && at === shown.length && /^insert(Text|FromPaste|CompositionText)/.test(inputType) && keyOf(now) !== keyOf(had)) go(next(part), true)
+    if (here && whole && !wrong[part] && at === shown.length && /^insert(Text|FromPaste|CompositionText)/.test(inputType) && keyOf(now) !== keyOf(had)) (go(next(part), true), inputs.current[next(part)]?.select())
   }
   const paste = (part: Part, event: ClipboardEvent<HTMLInputElement>) => {
     const text = event.clipboardData.getData('text')
