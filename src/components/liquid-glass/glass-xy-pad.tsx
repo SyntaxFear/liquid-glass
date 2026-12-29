@@ -256,6 +256,7 @@ export function GlassXYPad({
   const { value, now, begin, ask, end } = useAsked<GlassXYPadValue>({
     given: given && { x: Number.isNaN(given.x) ? x.min : given.x, y: Number.isNaN(given.y) ? y.min : given.y },
     initial: first,
+    resets: defaultValue !== undefined,
     keyOf: same,
     onChange: onValueChange,
     onCommit: onValueCommit,

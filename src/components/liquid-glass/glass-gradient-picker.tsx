@@ -609,6 +609,7 @@ function useMaker(props: Shared, root: RefObject<HTMLDivElement | null>) {
   const asked = useAsked<GlassGradient>({
     given: given === undefined ? undefined : read(given),
     initial: read(defaultValue),
+    resets: defaultValue !== undefined,
     keyOf: formatGradient,
     onChange: (next) => onValueChange?.(formatGradient(next)),
     onCommit: (next) => onValueCommit?.(formatGradient(next)),

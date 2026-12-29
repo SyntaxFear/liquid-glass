@@ -18,6 +18,8 @@ type Asked<T> = {
   given: T | undefined
   /** The value at first, and after a form's reset. */
   initial: T
+  /** With a value of yours too, a form’s reset asks for `initial` again: you gave a `defaultValue` beside it. */
+  resets?: boolean
   /** Two values that say the same have the same key. */
   keyOf: (value: T) => string
   onChange?: (value: T) => void
@@ -27,7 +29,7 @@ type Asked<T> = {
   inputs: string
 }
 
-export function useAsked<T>({ given, initial, keyOf, onChange, onCommit, root, inputs }: Asked<T>) {
+export function useAsked<T>({ given, initial, resets, keyOf, onChange, onCommit, root, inputs }: Asked<T>) {
   const [own, setOwn] = useState(initial)
   const value = given === undefined ? own : given
   // (Yours until it is `undefined`: what is shown then stays.)
@@ -78,7 +80,7 @@ export function useAsked<T>({ given, initial, keyOf, onChange, onCommit, root, i
   // (No change by the visitor: nobody is told.)
   const first = useRef(initial)
   useReset(root, () => {
-    if (latest.current.yours) return
+    if (latest.current.yours) return void (resets && keyOf(first.current) !== keyOf(latest.current.value) && latest.current.onChange?.(first.current))
     asked.current = first.current
     Object.assign(state.current, { open: false, from: null, ends: false })
     setOwn(first.current)
