@@ -41,10 +41,10 @@ export function GlassLoadMore({ children, list, row, onLoadMore }: GlassLoadMore
     if (busy) return
     had.current = list.current?.querySelectorAll(row).length ?? 0
     const answer = onLoadMore()
-    if (!(answer instanceof Promise)) return
+    if (typeof (answer as PromiseLike<unknown> | undefined)?.then !== 'function') return
     setBusy(true)
     // (It failed: it can be pressed again. What to say of it is yours.)
-    await answer.catch(() => {})
+    await Promise.resolve(answer).catch(() => {})
     setBusy(false)
   }
   return (

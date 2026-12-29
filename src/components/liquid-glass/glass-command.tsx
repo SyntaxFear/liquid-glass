@@ -201,7 +201,7 @@ function score({ label, description, group, keywords = NONE, fetched }: Row, que
 
 /** Runs a command: its own `onSelect`, then yours. */
 function perform(item: GlassCommandItem, onAction?: Palette['onAction']) {
-  const waits = [item.onSelect?.(), onAction?.(item)].filter((result) => result instanceof Promise)
+  const waits = [item.onSelect?.(), onAction?.(item)].filter((result) => typeof (result as PromiseLike<unknown> | undefined)?.then === 'function')
   if (!waits.length) return undefined
   const work = Promise.all(waits)
   // (Whoever waits for it only stays open when it fails: your log hears of it here.)

@@ -619,9 +619,9 @@ export function GlassMessageScroller({
     if (at > NEAR || !onReachStart || loading || (asked.current && asked.current.first === first)) return
     asked.current = { first }
     const work = onReachStart()
-    if (!(work instanceof Promise)) return
+    if (typeof (work as PromiseLike<unknown> | undefined)?.then !== 'function') return
     setLoading(true)
-    work.then(
+    Promise.resolve(work).then(
       () => setLoading(false),
       () => {
         setLoading(false)

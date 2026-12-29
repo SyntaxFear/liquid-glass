@@ -438,7 +438,7 @@ export function GlassStepperNext({ children = 'Next', material = 'tinted', icon,
         onClick={(event, ...more) => {
           const go = (stay: unknown) => void (stay !== false && !event.defaultPrevented && stepper.go(to, stepper.index))
           const answer: unknown = onClick?.(event, ...more)
-          return answer instanceof Promise ? answer.then(go) : go(answer)
+          return typeof (answer as PromiseLike<unknown> | undefined)?.then === 'function' ? Promise.resolve(answer).then(go) : go(answer)
         }}
         {...rest}
       >
