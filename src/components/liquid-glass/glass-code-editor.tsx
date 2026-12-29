@@ -375,6 +375,23 @@ export function GlassCodeEditor({
     setAt({ start: edit.at[0], end: edit.at[1] })
     return true
   }
+  /** A page up or down, with the caret. The browser does not: to it the text area, as tall as its text, has only one. */
+  const turn = (way: 1 | -1, marks: boolean) => {
+    const [el, scroller, rows] = [area.current, box.current, code.current?.children as HTMLCollectionOf<HTMLElement> | undefined]
+    if (!el || !scroller || !rows?.length) return
+    const back = el.selectionDirection === 'backward'
+    const [fixed, at] = back ? [el.selectionEnd, el.selectionStart] : [el.selectionStart, el.selectionEnd]
+    const from = lineAt(at)
+    const far = scroller.clientHeight - rows[from].offsetHeight * 2
+    let to = from
+    while (rows[to + way] && Math.abs(rows[to].offsetTop - rows[from].offsetTop) < far) to += way
+    const next = Math.min(begins[to] + at - begins[from], (begins[to + 1] ?? text.length + 1) - 1)
+    const [start, end] = marks ? [Math.min(fixed, next), Math.max(fixed, next)] : [next, next]
+    el.setSelectionRange(start, end, marks && next < fixed ? 'backward' : 'forward')
+    scroller.scrollTop += rows[to].offsetTop - rows[from].offsetTop
+    byKey.current = true
+    setAt({ start, end })
+  }
   const still = off || readOnly
   /** Escape was pressed: the next Tab leaves. */
   const leaves = useRef(false)
@@ -383,6 +400,10 @@ export function GlassCodeEditor({
     onKeyDown?.(event)
     if (event.defaultPrevented || isComposing(event)) return
     byKey.current = !/^(Shift|Control|Alt|Meta)$/.test(event.key)
+    if ((event.key === 'PageDown' || event.key === 'PageUp') && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      event.preventDefault()
+      return turn(event.key === 'PageDown' ? 1 : -1, event.shiftKey)
+    }
     if (still) return
     const el = event.currentTarget
     const [start, end] = [el.selectionStart, el.selectionEnd]
