@@ -5106,6 +5106,10 @@ const [items, setItems] = useState([
         type: 'p',
         text: 'Both sides lie in the same box, which is as large as the larger one, so nothing around the card moves. `className` is the card\'s: its size, its room at the edges, its corners. Leave room for the button in the corner: `pe-8` on a title. A `transform` of yours is lost, for the card writes its own: use `translate`, `rotate` and `scale`, which are left alone.',
       },
+      {
+        type: 'p',
+        text: 'For the next card of a pile give it a `key`: it then lies with its front up at once. New words on a card that turns back are seen on their way.',
+      },
       h('Examples'),
       { type: 'demo', id: 'glass-flip-card-actions', title: 'Settings on the back' },
       {
@@ -5789,6 +5793,10 @@ const [list] = useState(createVirtualListController)
       {
         type: 'p',
         text: 'A row that is scrolled away is taken out of the page, and what it kept to itself is gone with it. Keep what was typed, opened or chosen beside your items. The browser\'s own search, a print and "select all" find only the rows that are in the page.',
+      },
+      {
+        type: 'p',
+        text: 'Other items, as after a search, stay where the list is scrolled to. To begin at the first one: `useEffect(() => list.scrollTo(0, { align: \'start\' }), [query])`.',
       },
       h('Examples'),
       { type: 'demo', id: 'glass-virtual-list-more', title: 'More as one goes on' },
@@ -8405,11 +8413,11 @@ import { GlassStat, GlassStatGroup } from '@/components/liquid-glass/glass-stat'
 <GlassStopwatch aria-label="Run" onLapsChange={setLaps} />
 
 // Whole seconds, no laps, on a surface of your own:
-<GlassStopwatch variant="plain" precision={0} lappable={false} defaultValue={spent} onRunningChange={(running, ms) => running || save(ms)} />`,
+<GlassStopwatch variant="plain" precision={0} lappable={false} defaultValue={spent} onRunningChange={(running, ms) => running || save(ms)} onReset={() => save(0)} />`,
       },
       {
         type: 'p',
-        text: 'Every length of time is a number of milliseconds. It goes by the clock, so a tab in the background or a phone that slept has lost nothing. To carry on after a reload, keep what `onRunningChange` tells you and give it back as `defaultValue`.',
+        text: 'Every length of time is a number of milliseconds. It goes by the clock, so a tab in the background or a phone that slept has lost nothing. To carry on after a reload, keep what `onRunningChange` tells you and give it back as `defaultValue`; `onReset` says when it is back at nothing.',
       },
       h('Examples'),
       { type: 'demo', id: 'glass-stopwatch-plain', title: 'The time in a task' },
@@ -13131,7 +13139,7 @@ const places = [
       { type: 'demo', id: 'glass-cascader-folders', title: 'Every step, fetched as it opens' },
       {
         type: 'p',
-        text: 'With `anyLevel` every option can be chosen, not only the last. An option whose `children` are an empty list is asked for with `loadChildren` as it is opened; if that fails the list says so and has a button to try again. `search` finds a choice by any words of its way, among the options that are here.',
+        text: 'With `anyLevel` every option can be chosen, not only the last. An option whose `children` are an empty list is asked for with `loadChildren` as it is opened; if that fails the list says so and has a button to try again. For a `value` you kept, the lists on its way are asked for at once, for their names. `search` finds a choice by any words of its way, among the options that are here.',
       },
       h('API reference'),
       {
@@ -13141,7 +13149,7 @@ const places = [
           { name: 'value / defaultValue', type: 'string[] | null', description: 'The way to what is chosen.' },
           { name: 'onValueChange', type: '(value, options) => void', description: 'Runs with the new way and the options on it; `null` when it is cleared.' },
           { name: 'anyLevel', type: 'boolean', default: 'false', description: 'Every step can be chosen, and the lists stay open as you go.' },
-          { name: 'loadChildren', type: '(option, { signal }) => Promise<GlassCascaderOption[] | void>', description: 'Fetches what is in an option whose `children` are an empty list, once, as it is opened. Left meanwhile, `signal` aborts it.' },
+          { name: 'loadChildren', type: '(option, { signal }) => Promise<GlassCascaderOption[] | void>', description: 'Fetches what is in an option whose `children` are an empty list, once, as it is opened, or at once for the names on the way of a `value`. Left meanwhile, `signal` aborts it.' },
           { name: 'search', type: 'string', description: 'A field over the lists: this is its placeholder and its name.' },
           { name: 'placeholder', type: 'string', default: '\'Choose\'', description: 'What the field says while nothing is chosen.' },
           { name: 'size', type: '\'sm\' | \'md\' | \'lg\'', default: '\'md\'', description: 'A field of 32, 40 or 48 px.' },
@@ -22547,7 +22555,9 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'fixed', page: 'ticket', text: 'Ticket, Call Controls, Receipt, Description List, Notification Center: long words are whole in narrow places and in other languages.' },
       { kind: 'fixed', page: 'browser-tabs', text: 'Browser Tabs: after one is closed the end of the row is no longer faded where there is room.' },
       { kind: 'fixed', page: 'data-table', text: 'Data Table: three rows ticked quickly are three, also when your server is slow.' },
-      { kind: 'fixed', text: 'Smaller things: Virtual List and JSON Viewer fill a column with `flex-1`; a size in Storage Meter keeps its order in Hebrew; "Linear" in Gradient Picker is whole in wider fonts; Cascader stands beside Select with the same chevron and hint; a missing score in Leaderboard is none. Scroll Progress measures what is added to a box; figures in Gauge, Funnel and Gantt Chart hold with large letters set in the browser; a dropped bar in Gantt Chart stays while it is saved; Barcode Scanner reads nothing in a shut tab; Load More, Command, Stepper and Comment Thread wait for any promise, a lazy query too; Flip Card breaks a long word; a comment or an entry that comes twice stands once. Tree Table counts quick ticks when your server is slow; Download Button is off until there is something to fetch; Ctrl or Cmd+A in Code Editor leaves the view where it is; Event Calendar and Floating Window begin at their place in a tab that is shown later; a score that rolls while its row moves rolls to its end. Poll in two columns on a phone keeps its words; long words in Org Chart, App Switcher, Flow Diagram and Control Center break with a hyphen; a coupon taken back no longer says Applied; another song in Lyrics begins at its line; Page Down goes on past a link in PDF Viewer; Dynamic Island has its width in a box as wide as its content; Heatmap writes weekdays by one letter where short names are long; a Popover that fits shows no scroll bar; System Mono in Font Picker is monospaced everywhere.' },
+      { kind: 'fixed', page: 'masked-input', text: 'Masked Input: after Delete, what is typed fills the empty place and no longer writes over what comes next.' },
+      { kind: 'fixed', page: 'cascader', text: 'Cascader: a choice you kept shows its names also where the lists on its way are still to be fetched.' },
+      { kind: 'fixed', text: 'Smaller things: Virtual List and JSON Viewer fill a column with `flex-1`; a size in Storage Meter keeps its order in Hebrew; "Linear" in Gradient Picker is whole in wider fonts; Cascader stands beside Select with the same chevron and hint; a missing score in Leaderboard is none. Scroll Progress measures what is added to a box; figures in Gauge, Funnel and Gantt Chart hold with large letters set in the browser; a dropped bar in Gantt Chart stays while it is saved; Barcode Scanner reads nothing in a shut tab; Load More, Command, Stepper and Comment Thread wait for any promise, a lazy query too; Flip Card breaks a long word; a comment or an entry that comes twice stands once. Tree Table counts quick ticks when your server is slow; Download Button is off until there is something to fetch; Ctrl or Cmd+A in Code Editor leaves the view where it is; Event Calendar and Floating Window begin at their place in a tab that is shown later; a score that rolls while its row moves rolls to its end. Poll in two columns on a phone keeps its words; long words in Org Chart, App Switcher, Flow Diagram and Control Center break with a hyphen; a coupon taken back no longer says Applied; another song in Lyrics begins at its line; Page Down goes on past a link in PDF Viewer; Dynamic Island has its width in a box as wide as its content; Heatmap writes weekdays by one letter where short names are long; a Popover that fits shows no scroll bar; System Mono in Font Picker is monospaced everywhere. Leaderboard and Storage Meter read a number that comes as text; Time Zone Picker finds "New York City" and "NYC"; Address Input takes the state that is typed out in full, and an address your page puts in clears the messages under it; a keypad or a map used by a finger shows no focus ring; Dynamic Island has its frost without WebGL2; long words in Footer break with a hyphen; Ask Button says that something failed also after a quick yes.' },
     ],
   },
   {
