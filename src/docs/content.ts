@@ -22261,7 +22261,7 @@ export type Release = {
 const EVERY_RELEASE: Release[] = [
   {
     version: '4.33.0',
-    date: '2026-12-28',
+    date: '2026-12-29',
     title: 'New diagrams, clocks, lists, shop parts, players and ways to move about.',
     changes: [
       { kind: 'new', page: 'analog-clock', text: 'Analog Clock: what time it is on a face with hands, here or anywhere, now or at a moment of yours.' },
