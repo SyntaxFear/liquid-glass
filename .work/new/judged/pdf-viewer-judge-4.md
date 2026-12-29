@@ -1,3 +1,32 @@
+# PDF Viewer, judge-4, second time: 94, one A. Not passed (commit e3b83043).
+
+20, 20, 15, 15, 10, 9 (A1), 5.
+
+The one A and all three B that were the builder's are repaired; `opacity-85` goes to the lead's `KNOWN.txt`.
+
+## A
+1. **A sheet that is asked for together with a zoom, or while it is still on its way, is lost.** The reader ends where it was and tells the parent its old page, so the parent's own `page` is overwritten.
+   - `setZoom('page'); setPage(6)` in one go, with sheet 2 being read: it ends at 2 and tells 6, then 2. So does `'width'` with 3. `rested` goes back to `measure.current`, the sheet from before.
+   - `setZoom(1.5); setPage(4)`: ends at 1. `setZoom(2); setPage(1)` from 2: stays at 2. Here the zoom's own writes stop the way to the sheet; this was so before 7b1aaf6d too, by the code, and I had not tried it the first time.
+   - By hand: "Whole page" in the bar, and a page number written while it still moves (80 ms after): it goes back to the sheet from before.
+
+   Repair, in `pdf-viewer-judge-4.diff` beside this file (against e3b83043, `git apply`; tried and taken back): `goTo` keeps the place in `aim` while the zoom's spring runs, and that sheet is then the one fitted; `rested` goes there; `byHand` forgets it. After it all eight pairs of zoom and page that I tried end with the sheet at 16 px from the top, and the page told last is the one asked for. `pdf-viewer.cjs`: ALL PASS with it.
+
+   Please put into `pdf-viewer.cjs`, without reduced motion: `'page'` with a later sheet, `'width'` with a later one, a number with a later and with an earlier one, each set in one go; and a page number written while the zoom moves.
+
+   Not tried with the repair: a turn of the wheel between the two. Whoever scrolls by hand then should not be taken to `aim` afterwards.
+
+## Seen again, and right
+- One sheet of 3000 pt among others: each one gone to stands in the middle, in both directions, and at 380, 560, 320 and 592 px one after the other.
+- "Whole page" and "Fit width" on sheets 2, 4, 5 and 2 again: each whole, or 16 px from both sides. The bar says 89 % on a sheet that is not the fitted one. `+`, then `0`.
+- Opened in a hidden tab with `zoom="page"` and `defaultPage={4}`: sheet 4, whole, once it is shown.
+- Selection, Tab, search and the narrow readers as before.
+- check PASS; scenes ALL PASS; consistent: only the two lines of `opacity-85`.
+
+Not run by me: edges, hooks, the three demos at this commit. Not seen: Safari, Firefox, a real phone, a screen reader.
+
+---
+
 # PDF Viewer, judge-4, first time: 91, one A. Not passed (commit 1375e474; begun at cd1e4c36, gone on at b24ef97a).
 
 | | points |
@@ -12,7 +41,7 @@
 
 The builder's message about the last commit named the other judge's score before this one was written. The faults here had been found, and their repairs tried, before it came.
 
-The repairs of A1, B1 and B3 are in `pdf-viewer-judge-4.diff` beside this file (against 1375e474, `git apply`). They were tried together and taken back: its scenes ALL PASS, no type error in the file. B2 and B4 were not tried.
+The repairs of A1, B1 and B3 went to the builder as a diff against 1375e474 (in this file's history). They were tried together and taken back: its scenes ALL PASS, no type error in the file. B2 and B4 were not tried.
 
 ## A
 1. **In a document whose sheets are not all as wide, one goes to a sheet and sees an empty reader.** The sheets stand on one middle line, which the widest one moves, and `scrollLeft` stays 0. Seen in a reader of 528 px at "Fit width" with one sheet of 3000 pt: "4" in the page field, and sheet 4 stands from 1539 to 2035 px, out of sight. A sheet that is only a little wider (a turned one) already pushes the others 103 px off the middle. In a page from right to left it is likewise.

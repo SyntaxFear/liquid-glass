@@ -1,104 +1,49 @@
 diff --git a/src/components/liquid-glass/glass-pdf-viewer.tsx b/src/components/liquid-glass/glass-pdf-viewer.tsx
-index 4996531a..9af59eb8 100644
+index b0fc0ab7..f03daed8 100644
 --- a/src/components/liquid-glass/glass-pdf-viewer.tsx
 +++ b/src/components/liquid-glass/glass-pdf-viewer.tsx
-@@ -181,7 +181,7 @@ const point = (m: Matrix, x: number, y: number) => ({ x: m[0] * x + m[2] * y + m
- type Item = { str: string; transform: Matrix; width: number; fontName: string; hasEOL?: boolean; dir: string }
- /** The words of a sheet, in the order they are written in. */
- async function wordsOf(page: GlassPdfPage): Promise<Run[]> {
--  const { items, styles } = await page.getTextContent()
-+  const { items } = await page.getTextContent()
-   const { transform } = page.getViewport({ scale: POINT })
-   let at = 0
-   return (items as Partial<Item>[]).flatMap((some): Run[] => {
-@@ -190,7 +190,7 @@ async function wordsOf(page: GlassPdfPage): Promise<Run[]> {
-     const m = times(transform, item.transform)
-     const size = Math.hypot(m[2], m[3])
-     const turn = Math.atan2(m[1], m[0])
--    const up = size * (styles[item.fontName]?.ascent || 0.8)
-+    const up = size * foot()
-     const run = { text: item.str, x: m[4] + up * Math.sin(turn), y: m[5] - up * Math.cos(turn), size, turn, width: item.width * POINT, eol: !!item.hasEOL, dir: item.dir, at }
-     at += item.str.length + (item.hasEOL ? 1 : 0)
-     return [run]
-@@ -229,6 +229,14 @@ const natural = (text: string, size: number) => {
-   return pen.measureText(text).width
- }
- 
-+/** Where the browser's own letters stand in a line as high as they are: there the paper's have to stand. */
-+const foot = () => {
-+  natural('x', 100)
-+  if (!pen) return 0.8
-+  const { fontBoundingBoxAscent: up, fontBoundingBoxDescent: down } = pen.measureText('x')
-+  return (100 + up - down) / 200
-+}
-+
- type SheetProps = {
-   document: GlassPdfDocument
-   number: number
-@@ -464,6 +472,7 @@ export function GlassPdfViewer<S = string>({
-       const first = await next.getPage(1)
-       if (life.signal.aborted) return
-       const { width, height } = first.getViewport({ scale: POINT })
-+      widest.current = 0
-       setSizes({ 1: { w: width, h: height } })
-       setDoc(next)
-       setState('there')
-@@ -553,9 +562,12 @@ export function GlassPdfViewer<S = string>({
-     live.current.release = null
-     live.current.spring = null
+@@ -568,13 +568,20 @@ export function GlassPdfViewer<S = string>({
    }
-+  const whole = useRef(false)
+   /** A sheet that was just fitted, to be put in its place once the zoom rests. */
+   const fitting = useRef<GlassPdfZoom | null>(null)
++  /** A place that was asked for while the zoom was still on its way: it is gone to once that rests. */
++  const aim = useRef<{ to: number; down: number } | null>(null)
    const rested = () => {
      setScale(live.current.scale)
      tell()
-+    if (whole.current) goTo(at.current)
-+    whole.current = false
+     const sheet = sheets()?.[measure.current - 1]
+-    if (fitting.current === 'page') goTo(measure.current)
++    const aimed = aim.current
++    if (aimed) {
++      live.current.spring = null
++      goTo(aimed.to, aimed.down, false)
++    } else if (fitting.current === 'page') goTo(measure.current)
+     else if (fitting.current && sheet && box.current) box.current.scrollLeft = middle(sheet, box.current)
+     fitting.current = null
++    aim.current = null
    }
    const zoomTo = (to: number, at?: { x: number; y: number }) => {
      const now = live.current
-@@ -611,6 +623,7 @@ export function GlassPdfViewer<S = string>({
-       box.current?.style.setProperty('--glass-pdf-zoom', String(to))
-       return setScale(to)
-     }
-+    whole.current = zoom === 'page'
-     if (Math.abs(to - live.current.goal) > 2e-3) zoomTo(to)
-   }, [doc, zoom, minZoom, maxZoom])
- 
-@@ -661,7 +674,7 @@ export function GlassPdfViewer<S = string>({
-       at.current = to
-       setPage(to)
-     }
--    el.scrollTo({ top, behavior: smooth && !still() && Math.abs(top - el.scrollTop) < el.clientHeight * 2.5 ? 'smooth' : 'instant' })
-+    el.scrollTo({ top, left: sheet.offsetWidth <= el.clientWidth ? sheet.offsetLeft - (el.clientWidth - sheet.offsetWidth) / 2 : el.scrollLeft, behavior: smooth && !still() && Math.abs(top - el.scrollTop) < el.clientHeight * 2.5 ? 'smooth' : 'instant' })
-     scrolled()
-   }
-   // A new `page` of yours, and the one it begins with.
-@@ -686,9 +699,19 @@ export function GlassPdfViewer<S = string>({
-     setSizes((all) => ({ ...all, [number]: size }))
-   }
-   const grown = useRef(0)
-+  const widest = useRef(0)
-   useLayoutEffect(() => {
-+    // (All of them stand on one middle line: a wider one moves it, and what is read goes with it.)
-+    const el = box.current
-+    const wide = Math.max(0, ...Object.values(sizes).map(({ w }) => w))
-+    const span = (w: number) => Math.max(el?.clientWidth ?? 0, w * live.current.scale + 2 * ROOM.side)
-+    const by = widest.current ? (span(wide) - span(widest.current)) / 2 : 0
-+    widest.current = wide
-+    if (el && by) el.scrollLeft += by
-     if (grown.current && box.current) box.current.scrollTop += grown.current
-     grown.current = 0
-+    // (That stopped a smooth way: it goes there at once.)
-+    if (by && going.current) goTo(at.current, 0, false)
-     see()
-   }, [sizes])
- 
-@@ -893,7 +916,7 @@ export function GlassPdfViewer<S = string>({
-     >
-       {doc && state === 'there' && (
-         <>
--          <div ref={box} role="region" aria-label={label} tabIndex={0} onScroll={scrolled} className={`absolute inset-0 touch-pan-x touch-pan-y overflow-auto overscroll-contain rounded-[inherit] [overflow-anchor:none] ${NO_BARS} ${FOCUS_INSIDE}`}>
-+          <div ref={box} dir="ltr" role="region" aria-label={label} tabIndex={0} onScroll={scrolled} className={`absolute inset-0 touch-pan-x touch-pan-y overflow-auto overscroll-contain rounded-[inherit] [overflow-anchor:none] ${NO_BARS} ${FOCUS_INSIDE}`}>
-             <div className="relative flex w-max min-w-full flex-col items-center gap-3" style={{ padding: `${ROOM.top}px ${ROOM.side}px ${controls ? ROOM.foot : ROOM.top}px` }}>
-               {Array.from({ length: count }, (_, i) => (
-                 <Sheet
+@@ -607,6 +614,7 @@ export function GlassPdfViewer<S = string>({
+   const byHand = (to: number, at?: { x: number; y: number }) => {
+     const now = live.current
+     fitting.current = null
++    aim.current = null
+     zoomTo(held(to), at)
+     clearTimeout(now.rest)
+     now.rest = window.setTimeout(() => {
+@@ -687,6 +695,14 @@ export function GlassPdfViewer<S = string>({
+     const to = clamp(Math.round(number), 1, Math.max(1, count))
+     const sheet = sheets()?.[to - 1]
+     if (!el || !sheet) return
++    if (live.current.spring) {
++      aim.current = { to, down }
++      // (It is this sheet that is fitted then.)
++      if (fitting.current && to !== measure.current) {
++        measure.current = to
++        live.current.goal = fit(fitting.current)
++      }
++    }
+     const top = sheet.offsetTop - ROOM.top + down * sheet.offsetHeight
+     going.current = !!el.clientHeight
+     sent.current = Math.min(top, el.scrollHeight - el.clientHeight)
