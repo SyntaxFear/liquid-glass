@@ -84,7 +84,7 @@ type Raw = Omit<Part, 'ink'> & { ink?: Ink }
 
 /** What is drawn and named: the first six (and every one with a colour of its own), then the rest as one. */
 function partsOf(data: readonly GlassStorageMeterItem[], restLabel: string): Raw[] {
-  const real = (value: number) => (value > 0 && Number.isFinite(value) ? value : 0)
+  const real = (value: number) => (value > 0 && Number.isFinite(+value) ? +value : 0)
   const own = ({ tone, color }: GlassStorageMeterItem) => !!(tone || color)
   let plain = 0
   const seen = new Map<string, number>()
@@ -260,7 +260,7 @@ function Tube(props: BarProps) {
 
 export function GlassStorageMeter({
   data,
-  max,
+  max: given,
   label,
   format,
   size = 'md',
@@ -279,6 +279,7 @@ export function GlassStorageMeter({
 }: GlassStorageMeterProps) {
   const locale = usePageLocale(ownLocale)
   const [bar, { width }] = useElementSize<HTMLSpanElement>()
+  const max = Number(given)
   const none = !(max > 0) || !Number.isFinite(max)
   const parts = partsOf(data, restLabel)
   const here = new Set(parts.map(({ key }) => key))

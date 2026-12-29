@@ -119,7 +119,7 @@ type Placed = GlassLeaderboardEntry & { place: number | null }
 /** In their order, each with a place. (Who is as good as another stays in the order they were given in.) */
 function placeAll(items: readonly GlassLeaderboardEntry[], goodWhen: 'up' | 'down'): Placed[] {
   const way = goodWhen === 'up' ? -1 : 1
-  const sorted = [...items].sort((a, b) => (hasScore(a.score) && hasScore(b.score) ? (a.score === b.score ? 0 : (a.score < b.score ? -1 : 1) * way) : Number(!hasScore(a.score)) - Number(!hasScore(b.score))))
+  const sorted = items.map((one) => (typeof one.score === 'string' ? { ...one, score: parseFloat(one.score) } : one)).sort((a, b) => (hasScore(a.score) && hasScore(b.score) ? (a.score === b.score ? 0 : (a.score < b.score ? -1 : 1) * way) : Number(!hasScore(a.score)) - Number(!hasScore(b.score))))
   let place = 0
   return sorted.map((item, i) => {
     if (!i || item.score !== sorted[i - 1].score) place = i + 1
