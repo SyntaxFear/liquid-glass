@@ -1,0 +1,17 @@
+const st = (p, q = '#page') => p.evaluate((q) => { const e = document.querySelector(q), s = [...e.querySelectorAll('[data-sung]')].map((x) => x.textContent.trim()); const l = e.querySelector('[data-sung]')?.getBoundingClientRect(), b = e.getBoundingClientRect(); return JSON.stringify({ sung: s, eye: l && +((l.y + l.height / 2 - b.y) / b.height).toFixed(2), t: document.querySelector('audio').currentTime.toFixed(2), n: e.querySelectorAll('[data-line]').length }) }, q)
+module.exports = async ({ open, ok, settle }) => {
+  let p = await open('lyr/Songs', { nogl: true, height: 800 }); await settle(p, 500); ok('start', 1, await st(p))
+  await p.locator('button[aria-label=Play]').click(); await settle(p, 1500); ok('plays', 1, await st(p))
+  await p.locator('#page [data-line="6"] button').click(); await settle(p, 900); ok('6', 1, await st(p)); await p.locator('#page [data-line="9"] button').click(); await settle(p, 900); ok('9', 1, await st(p))
+  await p.keyboard.press('ArrowDown'); await p.keyboard.press('ArrowDown'); await p.keyboard.press('Enter'); await settle(p, 900); ok('11', 1, await st(p))
+  await p.getByText('Words').first().click(); await settle(p, 900); ok('sheet', 1, await st(p, '[role=dialog]')); await p.screenshot({ path: __dirname + '/x1.png' })
+  await p.locator('[role=dialog] [data-line="13"] button').click(); await settle(p, 700); ok('sheet 13', 1, await st(p, '[role=dialog]')); await p.keyboard.press('Escape'); await settle(p, 700); ok('page after', 1, await st(p))
+  await p.click('#next'); await settle(p, 900); ok('next song', 1, await st(p)); await p.screenshot({ path: __dirname + '/x2.png' }); const b = p.locator('button[aria-label=Play]'); if (await b.count()) await b.click(); await settle(p, 3500); ok('second plays', 1, await st(p)); await p.done()
+  p = await open('lyr/Money', { nogl: true, height: 800 }); await settle(p, 700); const rd = () => p.evaluate(() => document.querySelector('#a').textContent + ' | ' + (document.querySelector('[data-reading], [data-glass-chart-reading]')?.textContent ?? '') + ' | ' + document.querySelector('[role=slider]')?.getAttribute('aria-valuetext'))
+  const b1 = await p.locator('[role=slider]').boundingBox(); const seen = []
+  for (const f of [0.01, 0.1, 0.33, 0.5, 0.66, 0.8, 0.98]) { await p.mouse.move(b1.x + b1.width * f, b1.y + b1.height * 0.5); await settle(p, 80); seen.push(await rd()) } ok('hover', 1, seen.join('\n'))
+  await p.mouse.click(b1.x + b1.width * 0.33, b1.y + b1.height * 0.5); ok('click', 1, await rd()); await settle(p, 300); await p.screenshot({ path: __dirname + '/x3.png' })
+  await p.getByText('December').click(); await settle(p, 1200); await p.mouse.move(b1.x + b1.width * 0.5, b1.y + b1.height * 0.5); await settle(p, 500); ok('dec', 1, await rd()); await p.screenshot({ path: __dirname + '/x4.png' })
+  await p.setViewportSize({ width: 390, height: 800 }); await p.evaluate(() => (document.documentElement.dataset.theme = 'dark')); await settle(p, 900); await p.screenshot({ path: __dirname + '/x5.png' })
+  await p.locator('[role=slider]').focus(); const k = []; await p.keyboard.press('Home'); for (let i = 0; i < 20; i++) { k.push(await p.evaluate(() => document.querySelector('[role=slider]').getAttribute('aria-valuenow') + ' ' + document.querySelector('[role=slider]').getAttribute('aria-valuetext'))); await p.keyboard.press('ArrowRight') } ok('keys', 1, k.join('\n')); await p.done()
+}

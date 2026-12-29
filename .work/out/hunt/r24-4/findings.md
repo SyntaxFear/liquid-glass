@@ -1,0 +1,3 @@
+# r24-4
+B activity-feed: hold with a filter of your own (Dee → All): entries never shown before are held as "2 new", though one asked to see them. z.cjs feed (Tabs3). Say: give it a key per filter. content.ts
+B leaderboard (glass-counter.tsx): under StrictMode in development only, a score that is still turning when its row or step is moved by the next change stops for good: 70 is the score, 45 is shown. Production shows it right (PROD=1). StrictMode runs the effects of what was moved again; the clean-up cancels the frame and nothing starts it again. patches.cjs, y.cjs (full, full2). Same for every GlassCounter in a list that is put in another order.

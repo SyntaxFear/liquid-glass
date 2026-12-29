@@ -1,0 +1,11 @@
+const L = require('/home/user/liquid-glass/.work/tools/lib.cjs')
+module.exports = async ({ open, ok, browser }) => { const f = []
+  const pic = async (p, n) => { const x = `/tmp/r247-d3${f.length}.png`; await p.screenshot({ path: x }); f.push([n, x]) }
+  const o = +process.env.I ? { theme: 'dark', phone: true, deviceScaleFactor: 1 } : { width: 760, height: 620 }
+  let p = await open('glass-flip-card-basic', o); await p.locator('[data-flip-card]').click({ position: { x: 60, y: 100 } }); await p.waitForTimeout(250); await pic(p, 'turning'); await p.waitForTimeout(1500); await pic(p, 'turned'); await p.context().close()
+  p = await open('glass-flip-card-actions', o); await p.getByRole('button', { name: 'Settings' }).click(); await p.waitForTimeout(1500); await p.getByRole('switch').first().click(); await p.waitForTimeout(600); await pic(p, 'settings'); await p.getByText('Done').first().click(); await p.waitForTimeout(1600); ok('fahrenheit', await p.getByText('75°').count()); await pic(p, 'done'); await p.context().close()
+  p = await open('glass-bento-grid-basic', o); await pic(p, 'bento'); await p.context().close(); p = await open('glass-bento-grid-glass', o); await pic(p, 'bento glass'); await p.context().close()
+  p = await open('glass-product-card-basic', o); await p.getByRole('button', { name: /Add to cart/ }).first().click(); await p.waitForTimeout(1500); await pic(p, 'product'); await p.context().close()
+  p = await open('glass-card-stack-basic', o); const b = await p.locator('[data-carousel-no-drag]').first().boundingBox(); await p.mouse.move(b.x + 150, b.y + 30); await p.mouse.down(); await p.mouse.move(b.x + 120, b.y + 30, { steps: 3 }); await p.mouse.move(b.x + 40, b.y + 34, { steps: 5 }); await p.waitForTimeout(300); await pic(p, 'stack dragged'); await p.mouse.move(b.x - 60, b.y + 34, { steps: 3 }); await p.mouse.up(); await p.waitForTimeout(1500); await pic(p, 'stack next'); await p.context().close()
+  p = await open('glass-wheel-picker-basic', o); await p.waitForTimeout(1200); await p.getByRole('listbox').first().focus(); await p.keyboard.press('ArrowDown'); await p.keyboard.press('ArrowRight'); await p.keyboard.press('PageDown'); await p.waitForTimeout(1800); await pic(p, 'wheel'); await p.context().close()
+  await L.montage(browser, `/tmp/r247-d3-${process.env.I}.png`, 5, 380, f) }

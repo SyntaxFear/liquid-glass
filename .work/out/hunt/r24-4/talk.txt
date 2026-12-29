@@ -1,0 +1,61 @@
+(waiting for a free slot: another builder is testing)
+— j
+[
+  'A Ana 2 hours ago First Like 0 1 2 3 4 5 6 7 8 9 2 Reply 2 r',
+  'M Me 2 hours ago Mine Like Reply 1 reply',
+  'T Tom 2 hours ago Deep Like Reply',
+  'L Lena 2 hours ago Second Like Reply',
+  'M Me now Hello all Like Reply'
+] "" Write a comment|
+two? 2
+[
+  'A Ana 2 hours ago First Like 0 1 2 3 4 5 6 7 8 9 2 Reply 3 r',
+  'M Me 2 hours ago Mine Like Reply 2 replies 2 replies',
+  'T Tom 2 hours ago Deep Like Reply',
+  'M Me now to mine Like Reply',
+  'L Lena 2 hours ago Second Like Reply',
+  'M Me now Hello all Like Reply'
+]
+draft [ '', 'An answer' ] Reply: Ana|
+failed fail this [ 'Could not send. Try again.' ]
+[
+  'Send',
+  'More',
+  'Like\n0\n1\n2\n3\n4\n5\n6\n7\n8\n9\n2',
+  'Reply',
+  '4 replies\n4 replies',
+  'More',
+  'Like',
+  'Reply',
+  '2 replies\n2 replies',
+  'More',
+  'Like',
+  'Reply',
+  'More',
+  'Like'
+]
+Edit| [ '', 'to mine' ]
+[
+  'A Ana 2 hours ago First Like 0 1 2 3 4 5 6 7 8 9 2 Reply 4 r',
+  'M Me 2 hours ago Mine Like Reply 2 replies 2 replies',
+  'T Tom 2 hours ago Deep Like Reply',
+  'M Me now Edited to mine now Like Reply',
+  'M Me now An answer Like Reply',
+  'L Lena 2 hours ago Second Like Reply',
+  'M Me now Hello all Like Reply'
+] More|
+[
+  'A Ana 2 hours ago First Like 0 1 2 3 4 5 6 7 8 9 3 Reply 3 r',
+  'M Me 2 hours ago Mine Like Reply 1 reply 1 reply',
+  'T Tom 2 hours ago Deep Like Reply',
+  'M Me now An answer Like Reply',
+  'L Lena 2 hours ago Second Like Reply',
+  'M Me now Hello all Like Reply'
+] |M
+Me
+now
+An answer
+Like
+Reply
+[["send","Hello all",null],["send","to mine","2"],["send","An answer","1"],["send","fail this",null],["edit","12","to mine now"],["like","1",true],["like","1",false],["like","1",true],["remove","12"]]
+ALL PASS

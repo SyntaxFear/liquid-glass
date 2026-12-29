@@ -1,0 +1,1 @@
+module.exports = async ({ open, settle }) => { const p = await open('h/Org', { theme: 'dark', width: 390, touch: true, timeout: 60000 }); await p.getByText('Mateo Silva', { exact: true }).first().tap(); await settle(p, 1500); await p.screenshot({ path: __dirname + '/g9.png', timeout: 60000 }); await p.done() }

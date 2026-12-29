@@ -1,0 +1,48 @@
+(waiting for a free slot: another builder is testing)
+— j
+PASS flow tap Two
+[
+  'status: "running"',
+  'n: 3',
+  'items 2 items',
+  '0 2 keys',
+  '1 3 keys',
+  'link: "https://example.com/a"',
+  'none: null'
+]
+[
+  'status: "done"',
+  'n: 5',
+  'items 2 items',
+  '0 2 keys',
+  '1 3 keys',
+  'sku: "B"',
+  'price: 5',
+  'tags 1 item',
+  'link: "https://example.com/a"',
+  'none: null'
+] ["/items,/items/1"]
+found [ 'items 2 items', '1 3 keys', 'tags 1 item' ]
+|1  3 keys
+[
+  'status: "done"',
+  'n: 8',
+  'items 2 items',
+  '0 2 keys',
+  '1 3 keys',
+  'sku: "B"',
+  'price: 8',
+  'tags 1 item',
+  'link: "https://example.com/a"',
+  'none: null'
+]
+{
+  "status": "done",
+  "n": 8,
+  "items": [
+    {
+      "sku": "A",
+      "price": 1
+    
+https://example.com/a
+ALL PASS

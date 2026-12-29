@@ -1,0 +1,3 @@
+module.exports = async ({ open, ok, settle }) => { const p = await open('mail/Demo', { nogl: true }), k = (v) => p.locator(`[data-glass-key="${v}"]`).click()
+  await p.locator('input').first().click(); await p.keyboard.press('End'); await k('Enter'); await settle(p, 1500); ok('half an address is not sent, the field says so', await p.getByText('That is not an address yet.').count() > 0 && !(await p.getByText('on its way').count()))
+  await k('@'); for (const c of 'pier') await k(c); await k('.com'); await k('Enter'); await settle(p, 1500); ok('a whole one is', (await p.getByText('on its way').count()) > 0, await p.locator('input').first().inputValue()); await p.done() }

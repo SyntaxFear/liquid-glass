@@ -1,0 +1,1 @@
+const s=require('fs').readFileSync('/home/user/liquid-glass/src/docs/content.ts','utf8');for(const g of process.argv.slice(2)){const i=s.search(new RegExp(`slug: ["']${g}["']`));const a=s.lastIndexOf('\n  {',i),b=s.indexOf('\n  },',i);console.log('#####',g,s.slice(a,b))}

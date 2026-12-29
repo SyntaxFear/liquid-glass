@@ -1,0 +1,3 @@
+B download-button: `href={invoice?.url}` while it is not there yet: a press says "Downloaded" (and calls onDownloaded), nothing is saved. a.tsx Down; patches.cjs.
+Seen (whole kit, GlassInput too, not of my list): in a GlassForm whose first try was held back, fields with an own `disabled={busy}` while it is sent and emptied by the page after it show "Enter your name." beside "Sent". Without the own `disabled` not. c.tsx Busy / InDialog (against Clear / NoBusy). UI SDK's Field looks again as `disabled` goes.
+B control-center, its popover demo: Kitchen and Hall off, the button says "1 lights on". src/docs/demos/glass-control-center-popover.tsx: `${lit} lights on` -> `${lit} ${lit === 1 ? 'light' : 'lights'} on`. d7.cjs.

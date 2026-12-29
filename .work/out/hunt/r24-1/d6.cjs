@@ -1,0 +1,8 @@
+const D=__dirname
+module.exports = async ({ open, ok }) => {
+  let p = await open('glass-booking-slots-basic',{theme:'dark'}); const t=p.locator('[data-slot-time]:not(:disabled)'); await t.nth(2).click(); await p.waitForTimeout(500); await p.screenshot({path:D+'/a.png'}); await p.getByRole('option',{selected:true}).focus(); await p.keyboard.press('ArrowDown'); await p.keyboard.press('ArrowRight'); await p.keyboard.press('Enter'); await p.waitForTimeout(300); await p.keyboard.press('Shift+Tab'); await p.keyboard.press('ArrowDown'); await p.keyboard.press('Enter'); await p.waitForTimeout(900); await p.screenshot({path:D+'/b.png'}); await p.context().close()
+  p = await open('glass-booking-slots-form',{phone:true,nogl:true}); await p.getByRole('button',{name:'Book',exact:true}).tap(); await p.waitForTimeout(500); await p.screenshot({path:D+'/c.png',fullPage:true}); await p.getByRole('option',{name:/18:30/}).tap(); await p.getByRole('button',{name:'Book',exact:true}).tap(); await p.waitForTimeout(500); await p.screenshot({path:D+'/d.png',fullPage:true}); await p.context().close()
+  p = await open('glass-receipt-basic',{theme:'dark',nogl:true}); await p.screenshot({path:D+'/e.png',fullPage:true}); await p.getByRole('button',{name:/Copy/}).click(); await p.waitForTimeout(400); await p.context().close()
+  const n=(await require('fs').promises.readdir('/home/user/liquid-glass/src/docs/demos')).filter(f=>/receipt|ticket|stopwatch/.test(f)).map(f=>f.slice(0,-4)); console.log(n.join())
+  p = await open(n.find(x=>/receipt-(?!basic)/.test(x)),{phone:true,nogl:true}); await p.getByRole('button').first().tap(); await p.waitForTimeout(800); await p.screenshot({path:D+'/f.png'}); await p.context().close()
+}

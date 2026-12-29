@@ -1,0 +1,15 @@
+const N = ['heat', 'days', 'radar', 'funnel', 'candle', 'scatter', 'sankey']
+const rd = (p, n) => p.evaluate((n) => { const e = document.getElementById(n), g = e.querySelector('[data-glass-reading]'); const o = g && [...g.querySelectorAll('*')].some((x) => x.textContent && getComputedStyle(x).visibility !== 'hidden'); return `${g ? g.innerText.replace(/\s+/g, ' ').replace(/(\d ){9,}/g, '') : '-'}  ## ${e.querySelector('[role=slider]')?.getAttribute('aria-valuetext')}  ## told ${JSON.stringify((window.told?.[n] ?? []).slice(-2))}` }, n)
+module.exports = async ({ open, ok, settle }) => {
+  let p = await open('charts/Dash', { nogl: true, width: 1200, height: 1500, wait: 1600 }); await p.screenshot({ path: __dirname + '/x1.png' })
+  for (const n of N) { const b = await p.locator(`#${n} [role=slider]`).boundingBox(); const out = []
+    for (const [x, y] of [[0.02, 0.5], [0.3, 0.4], [0.62, 0.55], [0.97, 0.5]]) { await p.mouse.move(b.x + b.width * x, b.y + b.height * y, { steps: 3 }); await settle(p, 350); out.push(await rd(p, n)) }
+    await p.mouse.move(5, 5); await settle(p, 350); out.push('left: ' + (await rd(p, n))); console.log(n + '\n  ' + out.join('\n  ')) }
+  // the pointer rests on one as the numbers change
+  const h = await p.locator('#radar [role=slider]').boundingBox(); await p.getByRole('radio', { name: 'Second' }).click(); await p.mouse.move(h.x + h.width * 0.62, h.y + h.height * 0.55); await settle(p, 1300); console.log('after change: ' + (await rd(p, 'radar'))); await p.screenshot({ path: __dirname + '/x2.png' }); await p.getByRole('radio', { name: 'First' }).click(); await settle(p, 100); await p.getByRole('radio', { name: 'Second' }).click(); await settle(p, 1200)
+  await p.setViewportSize({ width: 390, height: 844 }); await p.evaluate(() => (document.documentElement.dataset.theme = 'dark')); await settle(p, 900); await p.screenshot({ path: __dirname + '/x3.png', fullPage: true }); ok('no wider than the page', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); await p.done()
+  p = await open('charts/Dash', { nogl: true, touch: true, width: 390, height: 844, wait: 1500 })
+  for (const n of N) { const l = p.locator(`#${n} [role=slider]`); await l.scrollIntoViewIfNeeded(); const b = await l.boundingBox(); const out = []; for (const [x, y] of [[0.5, 0.45], [0.8, 0.4]]) { await p.touchscreen.tap(b.x + b.width * x, b.y + b.height * y); await settle(p, 400); out.push(await rd(p, n)) } await p.touchscreen.tap(b.x + 20, b.y - 14); await settle(p, 400); out.push('outside: ' + (await rd(p, n))); console.log('touch ' + n + '\n  ' + out.join('\n  ')) }
+  await p.done()
+  p = await open('charts/Live', { nogl: true, width: 700, wait: 1500 }); const b = await p.locator(`#candle [role=slider]`).boundingBox(); await p.mouse.move(b.x + b.width - 14, b.y + 90); const o = []; for (let i = 0; i < 4; i++) { await settle(p, 450); o.push(await rd(p, 'candle')) } console.log(o.join('\n')); await p.screenshot({ path: __dirname + '/x4.png' }); await p.done()
+}

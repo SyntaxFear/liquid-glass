@@ -1,0 +1,19 @@
+(waiting for a free slot: another builder is testing)
+— z
+[
+  'Long',     'Short',
+  'Previous', 'Play',
+  'Next',     'Shuffle',
+  'Repeat',   'Long one',
+  'Long two', 'Long three'
+]
+plays,0.7,30 Longtwo [ 'Long two' ]
+next plays,0.7,30 Longthree
+other album plays,1.7,30 Longthree []
+went on plays,1.0,2 Shorttwo ["Longtwo","Longthree","Shortone","Shorttwo"]
+end still,2.0,2 Shortthree [ 'Short three' ]
+again plays,0.6,2 Shortthree
+plays,0.7,2 [ 'Short one' ] ["Shortone"]
+one plays,1.3,2 [ 'Repeat one', 'Short one' ]
+prev plays,0.2,2 [ 'Repeat one', 'Short one' ]
+ALL PASS

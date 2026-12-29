@@ -1,0 +1,34 @@
+(waiting for a free slot: another builder is testing)
+— z
+[
+  'A Ana did 5 1:17 AM New',
+  'E Eli, Dee, and Chi liked it 12:22 AM',
+  'B Ben liked it 11:52 PM',
+  'A Ana did 0 11:22 PM'
+]
+held 4 [ 'all', 'Read all', 'New', '2 new\n2 new', 'Load more' ]
+[
+  'D Dee did 13 1:22 AM New',
+  'B Ben did 11 1:22 AM New',
+  'A Ana did 5 1:17 AM New'
+] |D
+
+Dee did 13 1:22 AM
+
+New
+unread [
+  'D Dee did 13 1:22 AM New',
+  'B Ben did 11 1:22 AM New',
+  'A Ana did 5 1:17 AM New'
+] [ 'unread', 'Read all', 'New', 'Load more' ]
+all 6 [ 'all', 'Read all', 'New', 'Load more' ]
+8 ["more"]
+All [ 'D Dee did 3 12:12 AM', 'C Chi did 2 12:02 AM' ] [ 'All', 'Dee', 'Chi', '2 new' ]
+Chi [ 'C Chi did 2 12:02 AM' ] [ 'All', 'Dee', 'Chi' ]
+Dee [ 'D Dee did 3 12:12 AM' ] [ 'All', 'Dee', 'Chi' ]
+All [ 'D Dee did 3 12:12 AM', 'C Chi did 2 12:02 AM' ] [ 'All', 'Dee', 'Chi', '2 new' ]
+[ 'A Ana, Ben, and 4 others liked it 1:22 AM' ]
+[
+  'A Ana, Ben, and 4 others liked it 1:22 AM A Ana 1:22 AM B Ben 1:22 AM C Chi 1:22 AM D Dee 1:22 AM E Eli 1:22 AM F Fay 1:22 AM'
+]
+ALL PASS
