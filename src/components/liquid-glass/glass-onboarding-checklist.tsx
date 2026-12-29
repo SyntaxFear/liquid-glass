@@ -143,6 +143,7 @@ export function GlassOnboardingChecklist<T extends string>({
   const [chosen, setChosen] = useState<T | null>()
   const at = chosen === null || steps.some((step) => step.value === chosen) ? (chosen as T | null) : (steps.find((step) => !known.includes(step.value))?.value ?? null)
   const was = useRef({ known, at })
+  const [, look] = useState({})
   const [said, setSaid] = useState(false)
   useLayoutEffect(() => {
     const before = was.current
@@ -154,6 +155,11 @@ export function GlassOnboardingChecklist<T extends string>({
     const from = steps.findIndex((step) => step.value === before.at)
     // (Another was chosen in the same moment: that one stays.)
     if (from < 0 || at !== before.at || before.known.includes(steps[from].value) || !known.includes(steps[from].value)) return
+    // (A dialog or a popover opened in the step still says something: the step waits until it has closed, see onFocus.)
+    if (root.current!.querySelectorAll('[data-onboarding-step]')[from].querySelector('[data-onboarding-more] [role=dialog]:not([data-closed])')) {
+      was.current = before
+      return
+    }
     const next = [...steps.slice(from + 1), ...steps.slice(0, from)].find((step) => !known.includes(step.value))
     // (The button that was pressed goes out of sight with its step.)
     const rows = root.current!.querySelectorAll<HTMLElement>('[data-onboarding-step]')
@@ -189,7 +195,7 @@ export function GlassOnboardingChecklist<T extends string>({
         )}
       </div>
       <GlassCollapsibleContent className="p-0 pt-1">
-        <ul>
+        <ul onFocus={() => keyOf(was.current.known) !== keyOf(known) && look({})}>
           {steps.map((step, i) => {
             const done = isDone(step.value)
             const name = `${id}-${i}`
