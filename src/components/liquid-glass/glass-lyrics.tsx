@@ -185,7 +185,7 @@ const Line = memo(
 export function GlassLyrics({ lines, media, value, onValueChange, size = 'md', variant = 'panel', label = 'Lyrics', pauseLabel = 'Music', className = '', ...rest }: GlassLyricsProps) {
   const element = useElement(media)
   const [clock, setClock] = useGlassMediaTime(element, GRAIN)
-  const now = (media ? clock : value) ?? 0
+  const now = (media ? clock || media.current?.currentTime : value) ?? 0
   const { begun, share } = useSung(lines, Number.isFinite(now) ? now : 0)
   const timed = lines.some(({ time }) => time !== undefined)
   const goes = !!media || !!onValueChange
