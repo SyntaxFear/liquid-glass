@@ -222,3 +222,4 @@ Each row: the component, its file under `@/components/liquid-glass/`, and its pa
 | `GlassMagnifier` | `glass-magnifier` | `children`, `zoom`, `size`, `rest`, `detail`, `live`, `label`, `disabled` |
 | `GlassViewer360` | `glass-viewer-360` | `images`, `alt`, `value`, `defaultValue`, `onValueChange`, `onValueCommit`, `reverse`, `autoPlay`, `duration`, `ring`, `ratio`, `fit` |
 | `GlassMap` | `glass-map` | `tiles`, `darkTiles`, `attribution`, `places`, `shapes`, `selected`, `value`, `minZoom`, `maxZoom`, `cluster`, `controls`, `actions`, `fixed`, `labels`, `locale`, `ref` (`goTo`, `fit`) |
+| `GlassPdfViewer` | `glass-pdf-viewer` | `src`, `load`, `page`, `zoom`, `minZoom`, `maxZoom`, `controls`, `actions`, `onLoad`, `onError`, `labels`, `locale` |
