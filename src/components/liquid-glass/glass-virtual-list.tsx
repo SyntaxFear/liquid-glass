@@ -165,7 +165,16 @@ export function GlassVirtualList<T>({
   const nameOf = useRef(itemKey)
   nameOf.current = itemKey
   // (`itemKey` is written in the call and new at every render: it is asked again when the items are others.)
-  const keys = useMemo(() => items.map((item, i) => nameOf.current?.(item, i) ?? i), [items])
+  // (One that comes a second time, as when two pages of a server overlap, is a row of its own.)
+  const keys = useMemo(() => {
+    const seen = new Map<RowKey, number>()
+    return items.map((item, i): RowKey => {
+      const key = nameOf.current?.(item, i) ?? i
+      const nth = (seen.get(key) ?? 0) + 1
+      seen.set(key, nth)
+      return nth > 1 ? `${key} (${nth})` : key
+    })
+  }, [items])
   const plan = useMemo(() => (keys === rows.current().keys ? null : rows.plan(keys)), [rows, keys])
   const { starts } = keys === rows.current().keys || !plan ? rows.current() : plan
   // (The box keeps its height until the new rows are in the page: a shorter one would be scrolled back before anyone has looked where it stood.)
@@ -180,7 +189,7 @@ export function GlassVirtualList<T>({
   const n = keys.length
   const [start, end] = [Math.min(view.start, Math.max(0, n - 1)), Math.min(view.end, n)]
   const drawn: number[] = []
-  for (let i = place - 1; i < Math.min(start, place + 2); i++) if (i >= 0) drawn.push(i)
+  for (let i = place - 1; i < Math.min(start, place + 2) && place >= 0; i++) if (i >= 0) drawn.push(i)
   for (let i = start; i < end; i++) drawn.push(i)
   for (let i = Math.max(end, place - 1); i < place + 2 && place >= 0; i++) if (i < n) drawn.push(i)
 
