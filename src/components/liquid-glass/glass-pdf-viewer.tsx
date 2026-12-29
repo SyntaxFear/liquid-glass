@@ -742,11 +742,14 @@ export function GlassPdfViewer<S = string>({
   useLayoutEffect(() => {
     if (!doc) return
     const first = begun.current !== doc
+    if (first && attempt.n && document.activeElement === document.body) box.current?.focus({ preventScroll: true })
+    const to = first && begun.current && givenPage === undefined ? defaultPage : page
     begun.current = doc
-    asked.current = page
+    asked.current = to
     if (first) at.current = 1
-    if (page !== at.current && Number.isFinite(page)) goTo(page, 0, !first)
-    else see()
+    if (to !== at.current && Number.isFinite(to)) return goTo(to, 0, !first)
+    if (to !== page) setPage(to)
+    see()
   }, [doc, page])
 
   /** A sheet that has another size than was thought: what is read stays where it is. */
