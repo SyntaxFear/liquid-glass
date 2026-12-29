@@ -188,3 +188,13 @@ export const InForm = () => (
   </form>
 )
 export const Small = () => <GlassPdfViewer src="a" defaultZoom={0.25} load={made(() => paper(40))} onPageChange={(page) => say('page', page)} aria-label="Small" />
+/** A list of files; the page is the viewer's own. */
+export const Files = () => {
+  const [file, set] = useState('a')
+  return (
+    <>
+      <GlassPdfViewer src={file} load={made(() => paper(file === 'a' ? 9 : 2))} aria-label="Files" />
+      <button type="button" onClick={() => set('b')}>file b</button>
+    </>
+  )
+}

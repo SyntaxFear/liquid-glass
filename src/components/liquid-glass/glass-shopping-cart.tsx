@@ -39,7 +39,7 @@ import { GlassItem, GlassItemGroup, useGlassItemAction } from './glass-item'
 import { GlassAmount, GlassPrice, isAmount, roundTo, useMoney, type GlassMoneyFormat } from './glass-money'
 import { GlassNumberInput } from './glass-number-input'
 import { GlassPanel } from './glass-panel'
-import { Glyph, INK, lowerThanContent, placed, QUIET } from './glass-parts'
+import { Glyph, INK, lowerThanContent, placed, QUIET, useHeld } from './glass-parts'
 import { GlassScrollArea } from './glass-scroll-area'
 import { GlassSoftButton } from './glass-soft-button'
 import { GlassSpinner } from './glass-spinner'
@@ -147,6 +147,8 @@ function Row({ item, write, round, words, locale, bare, onQuantityChange, onRemo
   const id = useId()
   const { title, description, media, price, originalPrice, min = 1, max, href, soldOut } = item
   const quantity = howMany(item)
+  // (Yours, but for the moment until you have answered: four quick presses are four, however late your server is.)
+  const [seen, change, now] = useHeld(quantity, quantity, (next) => onQuantityChange?.(item.id, next))
   const lang = usePageLocale(locale)
   const many = useMemo(() => new Intl.NumberFormat(lang).format, [lang])
   // While your server is asked about it, it is not asked again.
@@ -193,7 +195,7 @@ function Row({ item, write, round, words, locale, bare, onQuantityChange, onRemo
             variant="soft"
             className="w-28"
             aria-labelledby={`${id}-many ${id}-name`}
-            value={draft ? draft.value : quantity}
+            value={draft ? draft.value : seen}
             min={min}
             max={max}
             locale={locale}
@@ -201,7 +203,7 @@ function Row({ item, write, round, words, locale, bare, onQuantityChange, onRemo
             onValueChange={(next) => {
               const counts = isAmount(next) && Number.isInteger(next) && next >= min && next <= (max ?? Infinity)
               setDraft(counts ? null : { value: next })
-              if (counts && next !== quantity) onQuantityChange(item.id, next)
+              if (counts && next !== now.current) change(next)
             }}
             onBlur={() => setDraft(null)}
           />
