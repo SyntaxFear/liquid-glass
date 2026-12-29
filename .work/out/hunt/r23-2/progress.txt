@@ -1,0 +1,14 @@
+time-zone-picker A=0 B=0
+calculator A=0 B=0
+booking-slots A=0 B=0
+equalizer A=0 B=0
+funnel-chart A=0 B=1
+gantt-chart A=0 B=1
+notification-center A=0 B=0
+like-button A=0 B=1
+tilt-card A=0 B=0
+receipt A=0 B=0
+quick-look A=0 B=0
+sign-in-buttons A=1 B=0
+comment-thread A=0 B=2
+viewer-360 A=0 B=0

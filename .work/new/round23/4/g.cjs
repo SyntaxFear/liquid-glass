@@ -1,0 +1,6 @@
+// Page Down, Page Up, with wrap, readOnly, three lines and none: with the patches the caret is in sight and in the right line.
+module.exports = async ({ open, ok, settle }) => {
+  for (const s of ['Wrap', 'Read', 'Short', 'Empty']) { const p = await open('g/' + s, { nogl: true }); const t = p.getByRole('textbox'); await t.focus(); await t.evaluate((e) => e.setSelectionRange(0, 0)); const out = []
+    const at = () => t.evaluate((e) => { let b = e; while (b && !/auto|scroll/.test(getComputedStyle(b).overflowY)) b = b.parentElement; return [e.value.slice(0, e.selectionDirection === 'backward' ? e.selectionStart : e.selectionEnd).split('\n').length, e.selectionEnd - e.selectionStart, Math.round(b?.scrollTop ?? -1)] })
+    for (const k of ['PageDown', 'PageDown', 'Shift+PageDown', 'PageUp', 'PageUp', 'PageUp', 'PageUp']) { await p.keyboard.press(k); await settle(p, 200); out.push(k + ' ' + (await at()).join('/')) }
+    console.log(s, out.join(' | ')); const n = out.map((x) => +x.split(' ')[1].split('/')[0]); if (s === 'Wrap') ok('wrap: down moves on, up comes back to the first', n[1] > n[0] && n[0] > 1 && n[6] === 1, n.join()); if (s === 'Short') ok('short: last line, then first', n[0] === 3 && n[6] === 1, n.join()); await p.done() } }

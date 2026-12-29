@@ -1,0 +1,33 @@
+import { useEffect, useState } from 'react'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
+import { GlassCallAction, GlassCallControl, GlassCallControls } from '@/components/liquid-glass/glass-call-controls'
+import { GlassContextMenu, GlassContextMenuContent, GlassContextMenuTrigger } from '@/components/liquid-glass/glass-context-menu'
+import { GlassDock, GlassDockItem, GlassDockSeparator } from '@/components/liquid-glass/glass-dock'
+import { GlassDrawingCanvas, type GlassDrawing } from '@/components/liquid-glass/glass-drawing-canvas'
+import { GlassFlipClock } from '@/components/liquid-glass/glass-flip-clock'
+import { GlassGauge } from '@/components/liquid-glass/glass-gauge'
+import { GlassSankeyChart, type GlassSankeyFlow } from '@/components/liquid-glass/glass-sankey-chart'
+import { GlassTreeTable, type GlassTreeTableColumn } from '@/components/liquid-glass/glass-tree-table'
+import { GlassProductCard } from '@/components/liquid-glass/glass-product-card'
+import { GlassTestimonial } from '@/components/liquid-glass/glass-testimonial'
+import { GlassFooter, GlassFooterBrand, GlassFooterEnd, GlassFooterGroup, GlassFooterLink, GlassFooterLinks } from '@/components/liquid-glass/glass-footer'
+const w = (typeof window === 'undefined' ? {} : window) as any
+const log = (name: string) => (v?: unknown) => void (w[name] = [...(w[name] ?? []), v ?? 1])
+const useBusy = (ms = 100) => { const [n, set] = useState(0); useEffect(() => { const t = setInterval(() => set((k) => k + 1), ms); return () => clearInterval(t) }, []); return n }
+
+export const Gauges = () => <div className="flex flex-wrap gap-4">{(['sm', 'md', 'lg'] as const).map((s) => <span key={s} className="contents"><GlassGauge size={s} label="a" value={71} format={{ style: 'percent' }} /><GlassGauge size={s} label="b" value={120} max={250} format={(v) => `${v}°`} /><GlassGauge size={s} label="c" value={1234.5} max={5000} format={{ style: 'currency', currency: 'EUR' }} /></span>)}</div>
+export const GaugeBusy = () => { const n = useBusy(); return <GlassGauge label="Load" value={50 + (n % 20)} zones={[{ from: 60, label: 'Hot', tone: 'red' }]} /> }
+export const Clock = () => { useBusy(); return <><GlassFlipClock seconds aria-label="Now" /><GlassFlipClock at={new Date('2026-10-16T09:05:00Z')} timeZone="UTC" locale="de" /></> }
+export const Dock = () => { useBusy(); const [n, set] = useState(1); return <GlassDock aria-label="Apps">{['Mail', 'Files', 'Notes', 'Music'].map((l) => <GlassDockItem key={l} label={l} color="#08f" icon={<svg viewBox="0 0 24 24" />} badge={l === 'Mail' ? n : 0} running={l === 'Files'} onSelect={() => { set((k) => k + 1); log('dock')(l); return l === 'Notes' ? new Promise((d) => setTimeout(d, 900)) : undefined }} />)}<GlassDockSeparator /><GlassContextMenu><GlassContextMenuTrigger asChild><GlassDockItem label="Trash" icon={<b>T</b>} /></GlassContextMenuTrigger><GlassContextMenuContent>Empty it</GlassContextMenuContent></GlassContextMenu></GlassDock> }
+const flows = (k: number): GlassSankeyFlow[] => [{ from: 'Salary', to: 'Budget', value: 3000 + k }, { from: 'Side', to: 'Budget', value: 200 }, { from: 'Budget', to: 'Rent', value: 1400 }, { from: 'Budget', to: 'Food', value: 600 + k }]
+export const Sankey = () => { const n = useBusy(); return <GlassSankeyChart aria-label="Money" data={flows(n % 5)} nodes={[{ id: 'Budget', tone: 'green' }]} onActiveChange={log('sankey')} /> }
+export const SankeyLoad = () => { const [d, set] = useState<GlassSankeyFlow[]>([]); w.set = (k: number) => set(k ? flows(k) : []); return <GlassSankeyChart aria-label="Money" data={d} /> }
+type Row = { id: number; name: string; sum: number | null; children?: Row[] | null }
+const rows = (): Row[] => [{ id: 1, name: 'Travel', sum: 0, children: [{ id: 2, name: 'Flights', sum: 5, children: [] }, { id: 3, name: 'Taxi', sum: null, children: null }] }, { id: 4, name: 'Food', sum: -3 }]
+const cols: GlassTreeTableColumn<Row>[] = [{ accessor: 'name', header: 'Name' }, { accessor: 'sum', header: 'Sum', align: 'end' }]
+export const Tree = () => { useBusy(); const [e, setE] = useState<string[]>([]), [s, setS] = useState<string[]>([]); return <GlassTreeTable aria-label="Trips" columns={cols.map((c) => ({ ...c }))} data={rows()} expanded={[...e]} onExpandedChange={setE} selectable selected={[...s]} onSelectedChange={(v) => { setS(v); log('ticks')(v) }} loadChildren={async (r) => { log('load')(r.id); await new Promise((d) => setTimeout(d, 400)); return [{ id: r.id * 10, name: `In ${r.name}`, sum: 1 }] }} /> }
+export const Calls = () => { const n = useBusy(); const [m, set] = useState(false), [cam, setCam] = useState(true); return <form onSubmit={(e) => { e.preventDefault(); log('sent')() }}><GlassCallControls startedAt={new Date(1700000000000)}><GlassCallControl kind="microphone" pressed={m} onPressedChange={(p) => setTimeout(() => set(p), 80)} level={(n % 10) / 10} shortcut="mod+d" />{cam && <GlassCallControl kind="camera" onPressedChange={() => setCam(false)} />}<GlassCallControl kind="screen" disabled /><GlassCallAction onAction={() => { log('left')(); return new Promise((d) => setTimeout(d, 500)) }} /></GlassCallControls></form> }
+export const Draw = () => { useBusy(); const [d, set] = useState<GlassDrawing | null>(null); return <><GlassDrawingCanvas value={d ? JSON.parse(JSON.stringify(d)) : null} onValueChange={(v) => { set(v); log('draw')(v?.strokes.length ?? 0) }} colors={['#ff0000', { value: '#0000ff', label: 'Blue' }]} /><GlassButton onClick={() => set(null)}>Reset</GlassButton></> }
+export const Shop = () => { useBusy(); return <div className="grid w-[700px] grid-cols-3 gap-3">{[0, 1, 2].map((i) => <GlassProductCard key={i} href={`#p${i}`} title={['Mug', 'Donaudampfschifffahrtsgesellschaftskapitänsmütze', '日本語の長い商品名がここに入りますとても長い'][i]} price={[0, 1234567.5, null][i]} originalPrice={9} rating={[0, 4.5, null][i]} ratingCount={i} badge="New" onAdd={() => new Promise((d) => setTimeout(() => { log('add')(i); d(i === 1 ? false : 1) }, 500))} />)}</div> }
+export const Said = () => { useBusy(); return <div className="flex gap-3">{['Short.', 'Lorem ipsum dolor sit amet '.repeat(20)].map((t, i) => <GlassTestimonial key={i} name="Ana" src={i ? '/none.png' : undefined} rating={[0, 4.5][i]} lines={2} href="#x">{t}</GlassTestimonial>)}</div> }
+export const Foot = () => { useBusy(); return <GlassFooter><GlassFooterBrand>Way</GlassFooterBrand><GlassFooterLinks><GlassFooterGroup title="Trips"><GlassFooterLink href="#a">Walks</GlassFooterLink>{null}<GlassFooterLink href="#b">Rides</GlassFooterLink></GlassFooterGroup><GlassFooterGroup title="Us"><GlassFooterLink href="#c">Jobs</GlassFooterLink></GlassFooterGroup></GlassFooterLinks><GlassFooterEnd>© {2026} Way</GlassFooterEnd></GlassFooter> }

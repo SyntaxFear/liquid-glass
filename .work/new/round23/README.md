@@ -1,0 +1,2 @@
+The cases of hunt round 23, a folder for each hunter. Each failed before the repairs of that round and passes since.
+`DIR=.work/new/round23/<n> node .work/tools/scenes.cjs main <names>`: 1 fix key · 2 b f · 3 slide (four minutes) late · 4 a b c d f g (together) · 5 b e f, and `ONLY=ListTwice` a · 6 top three wheel two · 7 r g f · 8 one (its two warnings on `getKey` and `estimateSize` are the scene's own).

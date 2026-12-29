@@ -1,0 +1,1 @@
+{ "extends": "/home/user/liquid-glass/tsconfig.json", "compilerOptions": { "noEmit": true, "incremental": false, "strict": true, "paths": { "@/*": ["/home/user/liquid-glass/src/*"], "#/*": ["/home/user/liquid-glass/src/*"] }, "typeRoots": ["/home/user/liquid-glass/node_modules/@types"] }, "include": ["./t.tsx", "/home/user/liquid-glass/src/vite-env.d.ts"] }

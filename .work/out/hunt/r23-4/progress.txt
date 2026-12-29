@@ -1,0 +1,14 @@
+icon-picker A=0 B=1
+code-editor A=1 B=0
+world-clock A=0 B=0
+battery A=0 B=0
+scatter-plot A=0 B=0
+leaderboard A=0 B=0
+app-switcher A=0 B=0
+hold-button A=0 B=0
+bento-grid A=0 B=1
+pricing-table A=0 B=0
+hotspot A=0 B=0
+onboarding-checklist A=0 B=0
+playlist A=1 B=0
+pdf-viewer A=1 B=0

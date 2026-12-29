@@ -1,0 +1,3 @@
+// Real glass, light and dark, and the theme switched under it.
+module.exports = async ({ open, ok }) => { const all = require('fs').readFileSync(__dirname + '/demos.tsx', 'utf8').match(/as (\w+)/g).map((x) => x.slice(3)); const names = all.slice(+process.env.A, +process.env.B)
+  for (const n of names) { const p = await open('demos/' + n, { width: 760, height: 560, wait: 1200 }); await p.screenshot({ path: `${__dirname}/g-${n}-a.png` }); await p.evaluate(() => (document.documentElement.dataset.theme = 'dark')); await p.waitForTimeout(700); await p.screenshot({ path: `${__dirname}/g-${n}-b.png` }); ok(n, true); await p.done() } }

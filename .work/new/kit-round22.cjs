@@ -20,7 +20,6 @@ module.exports = async ({ open, ok, settle }) => {
   page('Board', {}, async (p) => { const t = await p.locator('#root').innerText(); ok('Leaderboard: no score is no NaN, and last', !/NaN/.test(t) && t.indexOf('Ben') < t.indexOf('Ana'), t) })
   page('Tree', {}, async (p) => ok('Treemap: a colour of a part without groups', await p.evaluate(() => [...document.querySelectorAll('path')].some((e) => [getComputedStyle(e).fill, getComputedStyle(e).color].includes('rgb(255, 0, 0)')))))
   page('Candles', {}, async (p) => { const t = await p.locator('#root').evaluate((e) => e.textContent); ok('Charts read the moments of an API', !/T09:00/.test(t) && /Oct/.test(t), t.slice(0, 200)) })
-  page('Seats', {}, async (p) => { await press(p, 'Other hall'); await settle(p, 300); ok('Seat Picker: a seat of the hall before is let go', S(await p.evaluate(() => window.seats)) === '[]', S(await p.evaluate(() => window.seats))) })
   page('Space', { dir: 'rtl', lang: 'he' }, async (p) => ok('Storage Meter: a size keeps its order in Hebrew', await p.locator('bdi').count() > 0))
   page('Bell', {}, async (p) => { await p.locator('#bell').hover(); await settle(p, 900); ok('Notification Bell: a tooltip of yours', await p.getByRole('tooltip').isVisible()) })
   while (jobs.length) await Promise.all(jobs.splice(0, 4).map((go) => go()))

@@ -1,0 +1,14 @@
+theme-switcher A=1 B=0
+country-picker A=0 B=0
+virtual-keyboard A=0 B=1
+month-picker A=0 B=0
+xy-pad A=0 B=0
+radar-chart A=0 B=1
+org-chart A=0 B=0
+control-center A=0 B=0
+flip-card A=0 B=1
+coupon A=0 B=0
+share-sheet A=0 B=0
+scroll-progress A=0 B=1
+json-viewer A=0 B=0
+magnifier A=0 B=0

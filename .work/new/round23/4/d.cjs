@@ -1,0 +1,11 @@
+module.exports = async ({ open, ok, settle }) => {
+  const said = (p) => p.evaluate(() => JSON.stringify(window.said ?? [])), drawn = (p) => p.waitForSelector('[data-sheet] canvas', { timeout: 15000, state: 'attached' })
+  for (const [n, reduced] of [['Late80'], ['Late'], ['Late', true], ['Prompt']]) {
+    const p = await open('d/' + n, { nogl: true, height: 900, reduced }); await drawn(p); const N = n + (reduced ? ' reduced' : ''), out = () => p.locator('output').textContent(), top = () => p.getByRole('region').evaluate((e) => Math.round(e.scrollTop))
+    const next = p.getByRole('button', { name: 'Next page' }); for (let i = 0; i < 3; i++) { await next.click(); await settle(p, 60) }
+    await settle(p, 2500); const s = JSON.parse(await said(p)); await settle(p, 1500); ok(`${N}: three quick Next: 4, and it rests`, (await out()) === '4' && JSON.parse(await said(p)).length === s.length, (await out()) + ' ' + (await said(p)))
+    await p.evaluate(() => (window.said = [])); await p.getByRole('region').hover(); for (let i = 0; i < 34; i++) { await p.mouse.wheel(0, -150); await settle(p, 40) } await settle(p, 2500); ok(`${N}: scrolled to the top by hand it stays there`, (await top()) === 0 && (await out()) === '1', [await top(), await out(), await said(p)].join(' ')); await p.done()
+  }
+  { const p = await open('d/Prompt', { nogl: true, height: 900 }); await drawn(p); for (const to of [3, 1, 3, 5, 2]) { await p.evaluate((n) => window.page(n), to); await settle(p, 900); const r = await p.evaluate((to) => document.querySelector(`[data-sheet="${to}"]`).getBoundingClientRect().top - document.querySelector('[role=region]').getBoundingClientRect().top, to); ok(`yours: goes to ${to}`, Math.abs(r - 16) < 3 || to >= 5, r) } await p.done() }
+  { const p = await open('d/Refuses', { nogl: true, height: 900 }); await drawn(p); await p.getByRole('button', { name: 'Next page' }).click(); await settle(p, 900); await p.evaluate(() => window.page(4)); await settle(p, 900); ok('refused, then sent on to 4', (await p.evaluate(() => document.querySelector('[data-sheet="4"]').getBoundingClientRect().top - document.querySelector('[role=region]').getBoundingClientRect().top)) < 20, await said(p)); await p.done() }
+}

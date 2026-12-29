@@ -1,0 +1,61 @@
+module.exports = async ({ open, ok, settle }) => {
+  let p
+  const act = (p) => p.evaluate(() => { const a = document.activeElement; return a?.tagName + ' ' + (a?.getAttribute('aria-label') ?? a?.textContent ?? '').slice(0, 40) })
+  p = await open('one/Font', { nogl: true })
+  await p.getByRole('combobox').click(); await settle(p, 500)
+  const lb = p.locator('[role=listbox]')
+  const scr = () => p.evaluate(() => { let l = document.querySelector('[role=listbox]'); const all = [l, ...(l?.querySelectorAll('*') ?? [])]; let e = l; while (e && !(e.scrollHeight > e.clientHeight + 5)) e = e.parentElement; return e?.scrollTop })
+  ok('font: open', await lb.count() === 1, await lb.count())
+  const s0 = await scr(); const b = await lb.boundingBox(); await p.mouse.move(b.x + 50, b.y + 100); await p.mouse.wheel(0, 600); await settle(p, 200); const s1 = await scr(); await settle(p, 900); const s2 = await scr()
+  ok('font: scroll is kept under a busy parent', s1 !== s0 && Math.abs(s1 - s2) < 3, [s0, s1, s2])
+  await p.keyboard.type('noto 20', { delay: 60 }); await settle(p, 400)
+  ok('font: typed', (await p.getByRole('combobox').inputValue()) === 'noto 20', await p.getByRole('combobox').inputValue())
+  await p.keyboard.press('ArrowDown'); await settle(p, 400); const ad = await p.getByRole('combobox').getAttribute('aria-activedescendant'); await settle(p, 400)
+  ok('font: highlight kept', ad && ad === await p.getByRole('combobox').getAttribute('aria-activedescendant'), ad)
+  await p.keyboard.press('Enter'); await settle(p, 400); console.log(await p.getByRole('combobox').inputValue(), await act(p), 'asked', await p.evaluate(() => [asked.length, new Set(asked).size]))
+  await p.done()
+  p = await open('one/FontLate', { nogl: true })
+  console.log('late before', await p.getByRole('combobox').inputValue()); await p.evaluate(() => fonts([{ family: 'lora', label: 'Lora', category: null }, { family: 'inter', label: 'Inter', category: null }])); await settle(p, 300)
+  ok('font late: its label', (await p.getByRole('combobox').inputValue()) === 'Lora', await p.getByRole('combobox').inputValue())
+  await p.getByRole('combobox').click(); await settle(p, 300); await p.evaluate(() => fonts([])); await settle(p, 300); await p.evaluate(() => fonts([{ family: 'lora', label: 'Lora' }, { family: 'inter', label: 'Inter' }])); await settle(p, 300)
+  console.log('options', await p.getByRole('option').allTextContents(), await act(p)); await p.done()
+
+  p = await open('one/Rec', { nogl: true })
+  await p.locator('[data-glass-recorder]').click(); await settle(p, 500)
+  ok('rec: listens under a busy parent', await p.locator('[data-recording]').count() === 1)
+  await p.keyboard.down('Control'); await settle(p, 300); await p.keyboard.press('j'); await settle(p, 300); console.log(await p.locator('[data-glass-recorder]').innerText()); await p.keyboard.press('Shift+L'); await p.keyboard.up('Control'); await settle(p, 300)
+  console.log('rec', await p.locator('[data-glass-recorder]').innerText(), await p.locator('[data-on]').getAttribute('data-on'))
+  await p.keyboard.press('Control+Shift+L'); ok('rec: runs then', await p.evaluate(() => window.ran) === 1, await p.evaluate(() => window.ran))
+  await p.locator('[data-glass-recorder]').click(); await settle(p, 200); await p.evaluate(() => hide(true)); await settle(p, 400); await p.keyboard.press('Control+Shift+L'); await settle(p, 200)
+  ok('rec: hidden while it listens, the page has its keys', await p.evaluate(() => window.ran) === 2, await p.evaluate(() => window.ran)); await p.evaluate(() => hide(false)); await settle(p, 200); ok('rec: shown again, listens no more', await p.locator('[data-recording]').count() === 0); await p.done()
+
+  p = await open('one/Watch', { nogl: true })
+  await p.getByRole('button', { name: 'Start' }).focus(); await p.keyboard.down('Enter'); for (let i = 0; i < 10; i++) { await p.keyboard.down('Enter'); await settle(p, 33) } await p.keyboard.up('Enter'); await settle(p, 100)
+  console.log('watch: Enter held', JSON.stringify(await p.evaluate(() => window.runs)))
+  if (await p.getByRole('button', { name: 'Start' }).count()) await p.getByRole('button', { name: 'Start' }).click()
+  for (let i = 0; i < 4; i++) { await settle(p, 250); await p.getByRole('button', { name: 'Lap' }).click() }
+  ok('watch: four laps', await p.evaluate(() => laps.length) === 4, await p.evaluate(() => laps))
+  await p.evaluate(() => hide(true)); await settle(p, 1000); const t0 = await p.evaluate(() => document.querySelector('[role=timer]').textContent); await p.evaluate(() => hide(false)); await settle(p, 200); const t1 = await p.evaluate(() => document.querySelector('[role=timer]').textContent)
+  console.log('hidden/shown', t0, t1); await p.done()
+  p = await open('one/Watch0', { nogl: true }); await settle(p, 5000); console.log('0:', (await p.locator('[role=group]').innerText()).replace(/\n+/g, '|')); await p.done()
+
+  p = await open('one/Seats', { nogl: true })
+  await p.locator('[data-seat=A1]').click(); await p.keyboard.press('ArrowRight'); await p.keyboard.press('Space'); await p.keyboard.press('ArrowDown'); await p.keyboard.press('Space'); await settle(p, 400)
+  ok('seats: three', JSON.stringify(await p.evaluate(() => window.v)) === '["A1","A2","B2"]', await p.evaluate(() => window.v))
+  await p.keyboard.press('End'); await settle(p, 500); const sc = await p.evaluate(() => [...document.querySelectorAll('[role=group] *')].find((e) => e.scrollLeft > 0)?.scrollLeft); await settle(p, 500); console.log('seats scroll', sc, await act(p))
+  await p.keyboard.down('Enter'); for (let i = 0; i < 6; i++) { await p.keyboard.down('Enter'); await settle(p, 30) } await p.keyboard.up('Enter'); console.log('seats: Enter held', await p.evaluate(() => window.v)); await p.done()
+
+  p = await open('one/Candle', { nogl: true })
+  const cb = await p.getByRole('slider').boundingBox(); await p.mouse.move(cb.x + 300, cb.y + 100); await settle(p, 1500); console.log('candle active', await p.evaluate(() => window.act), await p.getByRole('slider').getAttribute('aria-valuetext'))
+  await p.keyboard.press('Tab'); await p.keyboard.press('End'); await settle(p, 500); console.log(await p.getByRole('slider').getAttribute('aria-valuetext')); await p.done()
+  p = await open('one/CandleOdd', { nogl: true })
+  const mk = (t) => t.map((t, i) => ({ t, open: 5 + i, high: 9 + i, low: 1 + i, close: 7 }))
+  for (const [n, d] of Object.entries({ iso: mk(['2026-10-01T09:00:00Z', '2026-10-02T09:00:00Z', '2026-10-03T09:00:00Z']), offset: mk(['2026-10-01T09:00:00+02:00', '2026-10-01T10:00:00+02:00']), ms: mk([1790000000000, 1790086400000, 1790172800000]), secs: mk(['2026-10-01T09:00:00', '2026-10-01T09:01:00', '2026-10-01T09:02:00']), one: mk(['2026-10-01']), same: mk(['2026-10-01', '2026-10-01', '2026-10-02']), nul: [{ t: '2026-10-01', open: null, high: null, low: null, close: null }, ...mk(['2026-10-02'])], neg: [{ t: 'a', open: -5, high: 0, low: -37.6, close: -37 }], empty: [], tiny: [{ t: 'a', open: 1e-9, high: 3e-9, low: 1e-10, close: 2e-9 }], huge: [{ t: 'a', open: 1e13, high: 3e13, low: 1e12, close: 2e13 }] })) {
+    await p.evaluate((d) => data(d), d); await settle(p, 500); console.log(n, JSON.stringify((await p.locator('#root').innerText()).replace(/\s+/g, ' ').slice(0, 260)))
+  }
+  await p.done()
+  p = await open('one/Words', { nogl: true }); const wb = await p.getByRole('slider').boundingBox(); await p.mouse.move(wb.x + wb.width / 2, wb.y + wb.height / 2); await settle(p, 1200); console.log('words', await p.evaluate(() => window.act)); await p.done()
+  p = await open('one/WordsOdd', { nogl: true })
+  for (const [n, d] of Object.entries({ nul: [{ label: 'a', value: null }, { label: null, value: 3 }, { label: 'b', value: 2 }], long: [{ label: 'x'.repeat(60), value: 9 }, { label: 'ok', value: 2 }], emoji: [{ label: '🎉', value: 9 }, { label: '👩‍👩‍👧', value: 9 }], twice: [{ label: 'a', value: 5 }, { label: 'a', value: 5 }], none: [] })) { await p.evaluate((d) => data(d), d); await settle(p, 500); console.log(n, JSON.stringify((await p.locator('#root').innerText()).replace(/\s+/g, ' ').slice(0, 200))) }
+  await p.done()
+}

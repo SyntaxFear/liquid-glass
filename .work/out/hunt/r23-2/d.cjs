@@ -1,0 +1,5 @@
+module.exports = async ({ open, ok, settle }) => {
+  const m = (p) => p.evaluate(() => { const g = document.querySelector('[role=grid]'), c = [...g.querySelectorAll('[role=gridcell]')]; const r = (e) => Math.round(e.getBoundingClientRect().width); return `grid ${r(g)} cell ${r(c[8])} left-to-left ${Math.round(c[9].getBoundingClientRect().left - c[8].getBoundingClientRect().left)} card ${r(document.querySelector('[data-place] > *'))}` })
+  for (const s of ['Cal', 'Bk']) for (const w of [240, 280, 300, 320, 340, 360, 390]) { const p = await open('d/' + s, { nogl: true, width: w, wait: 250 }); console.log(s, w, await m(p)); if (w === 280 || w === 320) await p.screenshot({ path: `${__dirname}/d-${s}-${w}.png` }); await p.done() }
+  for (const s of ['Cal', 'Bk', 'Fun', 'Gan']) for (const w of [390]) { const p = await open('d/' + s, { nogl: true, width: w, wait: 100 }); await p.evaluate(() => { window.name = 'big' }); await p.reload(); await settle(p, 900); if (/Cal|Bk/.test(s)) console.log('big', s, w, await m(p)); await p.screenshot({ path: `${__dirname}/d-${s}-big.png` }); await p.done() }
+}

@@ -1,0 +1,6 @@
+# r23-7
+Seen, left (rare, no one-line repair): address-input: `regions` that come from a server while somebody writes in the state: the plain field becomes a Combobox and the focus falls to the body (a.cjs, AddrLate)
+B flow-diagram: `nodes` ids that are numbers (a database's, plain JS) match no way: each step stands twice, keys warn; the ways are made strings, the nodes are not. glass-flow-diagram.tsx:356, 361 (f.cjs, FlowOdd)
+A card-stack: a deck whose list loses the card that was swiped (`value={0}`, `onValueChange={() => setCards((c) => c.slice(1))}`): after each flick the card after the next shows for 300 ms, then falls back to the right one. Without `value` it is right. The asked-for place is kept as a number while the cards change. glass-card-stack.tsx, before `const index = within(` ; patches.cjs, g.cjs Deck
+B radial-menu: Enter held for half a second opens it and then runs the first action again and again (opened, chosen, opened…: 4 times). patches.cjs, g.cjs Rad. The kit's Menu (UI SDK) does the same: m.cjs
+A radial-menu: placed at a point of a map or a picture with `style={{ left, top }}` (`className="absolute"`): the place lands on the button inside, the ring stays at the box's corner: the actions come out 270 px away from the button. glass-radial-menu.tsx: `style` out of `rest`, onto the root. r.cjs, patches.cjs

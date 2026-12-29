@@ -1,0 +1,15 @@
+module.exports=async({open,ok,settle})=>{
+ let p=await open('c/Joy',{nogl:true});const j=p.getByRole('slider');const jb=await j.boundingBox();await p.mouse.move(jb.x+66,jb.y+66);await p.mouse.down();await p.mouse.move(jb.x+300,jb.y+66,{steps:5});await p.evaluate(()=>window.show(false));await settle(p,300);await p.mouse.up();await settle(p,200);const h=await p.evaluate(()=>window.holds);await settle(p,400);ok('ends once let go',h===await p.evaluate(()=>window.holds)&&(await p.evaluate(()=>window.joy.at(-1).x))===0);await p.done()
+ // finger: address in a scroller; keypad by touch: scroll starting on the pad
+ p=await open('c/Pad',{nogl:true,touch:true,width:390,height:500,in:'Scrolled'});const c=await p.context().newCDPSession(p);const v=()=>p.locator('[data-v]').innerText();const v0=await v()
+ const b=await p.getByRole('button',{name:'5',exact:true}).boundingBox();const T=(type,x,y)=>c.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y}]});const s0=await p.evaluate(()=>document.querySelector('[data-scroll]').scrollTop)
+ await T('touchStart',b.x+30,b.y+20);for(let i=1;i<10;i++){await T('touchMove',b.x+30,b.y+20-i*15);await settle(p,16)}await T('touchEnd');await settle(p,300);ok('scroll on the pad writes nothing',await v()===v0&&(await p.evaluate(()=>document.querySelector('[data-scroll]').scrollTop))>s0,await v());await p.done()
+ // right button, slide off
+ p=await open('c/Pad',{nogl:true});const v2=()=>p.locator('[data-v]').innerText();await p.keyboard.press('Tab');for(let i=0;i<10;i++)await p.keyboard.press('Backspace');const one=p.getByRole('button',{name:'1',exact:true});const a=await v2();await one.click({button:'right'});await one.hover();await p.mouse.down();await p.mouse.move(600,600);await p.mouse.up();ok('right and off',a===await v2(),await v2());await one.dblclick();ok('two quick',(await v2())===a+'11',await v2());
+ await p.keyboard.press('Tab');console.log(await p.evaluate(()=>document.activeElement.tagName));await p.done()
+ // typed out of dialog: form in Dialog, Escape while wheel is dragged
+ p=await open('c/Dur',{nogl:true,in:'Dialog'});const m=await p.getByRole('listbox',{name:/minutes/i}).boundingBox();await p.mouse.move(m.x+20,m.y+m.height/2);await p.mouse.down();await p.mouse.move(m.x+20,m.y+m.height/2-40,{steps:4});await p.keyboard.press('Escape');await settle(p,500);ok('escape in a turn',await p.getByRole('dialog').count()===1);await p.mouse.up();await p.keyboard.press('Escape');await settle(p,500);ok('then the dialog',await p.getByRole('dialog').count()===0);await p.done()
+ // flick then unmount then nothing
+ p=await open('c/Dur',{nogl:true,width:400,dir:'rtl'});await p.addStyleTag({content:'html{font-size:32px}'});await settle(p,300);await p.screenshot({path:__dirname+'/du.png'});await p.done()
+ p=await open('c/Joy',{nogl:true,in:'Dialog'});await p.getByRole('slider').focus();await p.keyboard.down('ArrowUp');await p.keyboard.press('Escape');await settle(p,300);ok('joy esc',await p.getByRole('dialog').count()===1&&(await p.evaluate(()=>window.joy.at(-1).y))===0);await p.keyboard.up('ArrowUp');await p.done()
+}

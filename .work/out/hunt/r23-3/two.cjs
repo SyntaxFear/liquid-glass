@@ -1,0 +1,53 @@
+const only = process.env.ONLY
+module.exports = async ({ open, ok, settle }) => {
+  let p; const go = async (n, f) => { if (only && !only.split(',').includes(n)) return; console.log('--', n); try { await f() } catch (e) { ok(n + ' ran', false, e.message.slice(0, 400)) } if (p) { console.log('errs', p.errs.map((e) => e.slice(0, 300))); await p.done().catch(() => {}); p = null } }
+  const act = () => p.evaluate(() => { const a = document.activeElement; return a?.tagName + '#' + a?.id + ' ' + (a?.getAttribute('aria-label') ?? a?.textContent ?? '').slice(0, 40) })
+  await go('Menu', async () => {
+    p = await open('two/Menu', { nogl: true }); await p.getByRole('button', { name: /Account/ }).focus(); await p.keyboard.press('Enter'); await settle(p, 500); await p.keyboard.press('ArrowDown'); await settle(p, 400); console.log(await act()); await p.keyboard.press('ArrowDown'); await settle(p, 400); console.log(await act())
+    ok('menu stays open', await p.getByRole('menu').count() === 1); await p.keyboard.press('Home'); await p.keyboard.press('Enter'); await settle(p, 400); ok('chosen', await p.evaluate(() => window.set) === 1); console.log(await act())
+  })
+  await go('SignOut', async () => {
+    p = await open('two/SignOut', { nogl: true }); await p.getByRole('button', { name: /Account/ }).click(); await settle(p, 400); await p.getByRole('menuitem', { name: 'Settings' }).click(); await settle(p, 600); console.log('dialog', await act()); ok('settings opens a dialog, and it has the focus', await p.evaluate(() => !!document.activeElement.closest('[role=dialog],dialog')))
+    await p.keyboard.press('Escape'); await settle(p, 500); console.log('after', await act()); await p.getByRole('button', { name: /Account/ }).click(); await settle(p, 400); await p.getByRole('menuitem', { name: 'Sign out' }).click(); await settle(p, 500); console.log('signed out', await act()); await p.locator('#after').click({ timeout: 2000 }); ok('the page can be used after', await p.evaluate(() => window.after) === 1); ok('sign in there', await p.getByRole('button', { name: 'Sign in' }).count() === 1)
+    console.log(await p.evaluate(() => [document.documentElement.style.cssText, document.body.style.cssText, document.querySelectorAll('[inert]').length]))
+  })
+  await go('Follow', async () => {
+    p = await open('two/Follow', { nogl: true }); await p.evaluate(() => load(true)); await settle(p, 300); ok('follow: loaded', await p.locator('#a').getAttribute('aria-pressed') === 'true'); await p.locator('#a').click(); await settle(p, 200); ok('undone', await p.locator('#a').getAttribute('aria-pressed') === 'false', await p.evaluate(() => said))
+    await p.locator('#b').click(); await settle(p, 100); console.log(await p.locator('#b').getAttribute('aria-pressed')); await settle(p, 700); ok('refused: back', await p.locator('#b').getAttribute('aria-pressed') === 'true')
+    await p.locator('#a').focus(); await p.mouse.move(500, 500); await p.keyboard.press('Tab'); await p.keyboard.press('Shift+Tab'); await settle(p, 300); console.log('focus', (await p.locator('#a').innerText()).slice(0, 80))
+  })
+  await go('Spot', async () => {
+    p = await open('two/Spot', { nogl: true }); const b = await p.locator('[data-spotlight-card]').nth(1).boundingBox(); await p.mouse.move(b.x + 20, b.y + 20); await settle(p, 700); ok('lit under a busy parent', await p.locator('[data-lit]').count() >= 1, await p.locator('[data-lit]').count())
+  })
+  await go('Tickets', async () => {
+    p = await open('two/Tickets', { nogl: true }); console.log('heights', await p.evaluate(() => ['t0', 't1', 't2'].map((i) => document.getElementById(i).offsetHeight)))
+    p.done(); p = await open('two/Tickets', { nogl: true, width: 390 }); console.log('heights 390', await p.evaluate(() => ['t0', 't1', 't2'].map((i) => document.getElementById(i).offsetHeight)))
+  })
+  await go('Lock', async () => {
+    p = await open('two/Lock', { nogl: true }); console.log(await act()); await p.mouse.move(500, 300); await p.mouse.wheel(0, 500); await settle(p, 300); ok('the page behind does not scroll', await p.evaluate(() => scrollY) === 0, await p.evaluate(() => scrollY))
+    const s = p.getByRole('slider'); const b = await p.locator('[data-glass-slide=bed]').boundingBox().catch(() => null); console.log('bed', b); const y = b.y + b.height / 2; await p.mouse.move(b.x + b.height / 2, y); await p.mouse.down(); for (let i = 1; i <= 20; i++) { await p.mouse.move(b.x + b.height / 2 + (b.width * i) / 20, y); await settle(p, 40) } await p.mouse.up(); await settle(p, 900); ok('slid open under a busy parent', JSON.stringify(await p.evaluate(() => window.said)) === '[false]', await p.evaluate(() => window.said))
+    await p.locator('#lock').focus(); await p.keyboard.press('Enter'); await settle(p, 600); console.log('locked', await act()); const slid = () => p.locator('[data-glass-lock] input').first().focus(); await slid(); for (const k of ['Enter', 'Space', 'End']) { await p.evaluate(() => { said.length = 0 }); await p.keyboard.down(k); await settle(p, 600); for (let i = 0; i < 20; i++) { await p.keyboard.down(k); await settle(p, 40) } await p.keyboard.up(k); await settle(p, 600); console.log(k, await p.evaluate(() => [window.said, window.locks, !!document.querySelector('[data-glass-lock]')]), await act()); if (!(await p.locator('[data-glass-lock]').count())) await p.keyboard.press('Enter'), await settle(p, 600), await slid() }
+    if (!(await p.locator('[data-glass-lock]').count())) await p.locator('#lock').click(); await settle(p, 500); await p.evaluate(() => there(false)); await settle(p, 500); await p.locator('#lock').click({ timeout: 2000 }); await p.mouse.wheel(0, 300); await settle(p, 300); ok('taken away while locked: the page is free', await p.evaluate(() => scrollY) > 0, await p.evaluate(() => scrollY))
+  })
+  for (const c of ['Code', 'Code2']) await go(c, async () => {
+    p = await open('two/' + c, { nogl: true }); await p.locator('#lock').focus(); await p.keyboard.press('Enter'); await settle(p, 600); await p.locator('[data-glass-lock] input').first().focus(); await p.keyboard.press('End'); await settle(p, 900); console.log(await act()); await p.keyboard.type('1234', { delay: 120 }); await settle(p, 90); await p.keyboard.press('Enter'); await settle(p, 1200)
+    ok(c + ': 1234 and Enter leaves it open', await p.locator('[data-glass-lock]').count() === 0, await p.evaluate(() => window.locks))
+  })
+  await go('Result', async () => {
+    p = await open('two/Result', { nogl: true }); await p.evaluate(() => { window.muts = 0; new MutationObserver((m) => (muts += m.length)).observe(document.querySelector('[aria-live]'), { subtree: true, childList: true, characterData: true }) }); await settle(p, 1000); ok('nothing said by a busy parent', await p.evaluate(() => muts) === 0, await p.evaluate(() => muts)); await p.evaluate(() => kind('done')); await settle(p, 800); console.log(await p.locator('[aria-live]').innerText()); await p.getByRole('button', { name: 'Again' }).click(); ok('pressed', await p.evaluate(() => window.q) === 1)
+  })
+  await go('Feed', async () => {
+    p = await open('two/Feed', { nogl: true }); await p.getByRole('button', { name: '3 others' }).click(); await settle(p, 600); ok('unfolded', (await p.getByText('Yuki').count()) === 1); await p.evaluate(() => more([{ id: 'n1', people: [{ name: 'New' }], action: 'came', time: Date.now() }])); await settle(p, 500); await p.getByRole('button', { name: '1 new' }).click(); await settle(p, 400); console.log(await act()); ok('still unfolded', (await p.getByText('Yuki').count()) === 1)
+    const t = p.locator('time').first(); await t.hover(); await settle(p, 1200); console.log('tip', await p.getByRole('tooltip').allTextContents()); await p.getByRole('button', { name: 'Load more' }).click(); await settle(p, 800); console.log(await act())
+  })
+  await go('FeedTwice', async () => {
+    p = await open('two/FeedTwice', { nogl: true, quiet: true }); await p.evaluate(() => items((o) => [...o, { ...o[2] }, { id: '4', people: [{ name: 'P4' }], action: 'did' }])); await settle(p, 300); console.log((await p.locator('#root').innerText()).replace(/\s+/g, ' ')); await p.evaluate(() => items((o) => [{ id: '5', people: [{ name: 'P5' }], action: 'did' }, ...o.slice(0, 2)])); await settle(p, 300); console.log((await p.locator('#root').innerText()).replace(/\s+/g, ' '))
+  })
+  await go('Maps', async () => {
+    p = await open('two/Maps', { nogl: true }); const imgs = () => p.evaluate(() => document.querySelectorAll('[data-glass-map] img').length); await p.evaluate(() => { window.added = 0; new MutationObserver((m) => m.forEach((x) => (added += [...x.addedNodes].filter((n) => n.tagName === 'IMG').length))).observe(document.querySelector('[data-glass-map]'), { subtree: true, childList: true }) }); await settle(p, 1000); ok('no tile laid anew', await p.evaluate(() => added) === 0, await p.evaluate(() => added))
+    const b = await p.locator('[data-glass-map]').boundingBox(); await p.mouse.move(b.x + 100, b.y + 300); await p.mouse.down(); for (let i = 0; i < 10; i++) { await p.mouse.move(b.x + 100 + i * 10, b.y + 300); await settle(p, 50) } await settle(p, 200); await p.mouse.up(); await settle(p, 800); console.log('dragged', await p.evaluate(() => [window.steps, window.v]))
+    await p.evaluate(() => map.current.fit()); await settle(p, 1200); await p.locator('[data-mark=a]').click(); await settle(p, 1200); await p.locator('#f').click(); await p.keyboard.type('hello 100', { delay: 40 }); ok('a field on the card keeps what is typed', await p.locator('#f').inputValue() === 'hello 100', await p.locator('#f').inputValue()); await p.keyboard.press('Escape'); await settle(p, 400); console.log('esc', await act())
+    await p.evaluate(() => hide(true)); await settle(p, 300); await p.evaluate(() => map.current.goTo({ lat: 41.72, lng: 44.75, zoom: 15 })); await settle(p, 500); await p.evaluate(() => hide(false)); await settle(p, 1200); console.log('shown', await imgs(), await p.evaluate(() => window.v))
+  })
+  await go('MapTwice', async () => { p = await open('two/MapTwice', { nogl: true, quiet: true }); console.log(await p.locator('[data-mark]').count()); await p.evaluate(() => 0); for (let i = 0; i < 4; i++) { await p.getByRole('button', { name: 'Zoom out' }).click(); await settle(p, 700) } console.log('out', await p.locator('[data-mark]').count()); await p.evaluate(() => map.current.goTo({ lat: 0, lng: 0, zoom: 6 })); await settle(p, 1500); console.log('elsewhere', await p.locator('[data-mark]').count()); await p.evaluate(() => map.current.fit()); await settle(p, 1500); console.log('back', await p.locator('[data-mark]').count()) })
+}

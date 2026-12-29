@@ -1,0 +1,16 @@
+module.exports = async ({ open, ok, settle }) => {
+  const S = JSON.stringify, q = { nogl: true, width: 1000 }
+  const at = async (s, o, fn) => { let p; try { p = await open('one/' + s, { ...q, ...o }); await fn(p) } catch (e) { ok(s + ' ran', false, e.message.slice(0, 300)) } finally { await p?.done() } }
+  await at('Rows', {}, async (p) => console.log(S(await p.evaluate(() => [...document.querySelectorAll('[data-row]')].map((r) => { const t = r.querySelector('.will-change-transform').children[1]; return [r.dataset.row, ...[...t.children].map((c) => { const b = c.getBoundingClientRect(); return Math.round(b.width) + '@' + Math.round(b.x) })] })))))
+  for (const s of ['Mine', 'Fire']) await at(s, {}, async (p) => { const b = p.getByRole('button').first(), said = () => p.locator('[role=alert]').textContent(); await b.click(); await settle(p, 500); const a = await said(); await b.click(); await settle(p, 100); const m = await said(); await settle(p, 500); const c = await said(); ok(s + ': the same error stands after the second failure', a && c === a, S([a, m, c])) })
+  await at('Blocks', {}, async (p) => { await p.getByRole('checkbox').nth(1).click(); await p.getByRole('checkbox').nth(2).click(); await settle(p, 200); const a = await p.locator('#seats').innerText(); await p.getByText('South', { exact: true }).first().click(); await settle(p, 500); const b = await p.locator('#seats').innerText(); ok('Blocks: seats of the first block are kept', a === b, S([a, b])) })
+  await at('Dates', {}, async (p) => { for (const i of ['py', 'us', 'pg', 'z']) console.log(i, (await p.locator('#' + i).evaluate((e) => e.textContent)).slice(0, 260)) })
+  await at('Scores', {}, async (p) => console.log('scores', S(await p.locator('#root').innerText())))
+  await at('Lang', {}, async (p) => { await p.getByRole('button').click(); await settle(p, 400); await p.getByRole('menuitemradio', { name: /Portugal/ }).click(); await settle(p, 600); console.log('lang', await p.getByRole('button').first().innerText()) })
+  await at('Stock', {}, async (p) => { for (let i = 0; i < 4; i++) await p.getByRole('button', { name: /^Increase/ }).click(); await settle(p, 1500); console.log('stock', await p.getByRole('textbox').inputValue()) })
+  await at('Lists', { height: 900 }, async (p) => console.log('lists', S(await p.evaluate(() => ['block', 'rowed', 'json', 'col'].map((i) => { const e = document.getElementById(i), b = e.firstElementChild.getBoundingClientRect(); return [i, Math.round(b.width), Math.round(b.height)] })))))
+  await at('Pics', {}, async (p) => console.log('pics', S(await p.evaluate(() => [...document.querySelectorAll('[id^=p] , #p1 > *')].map((e) => [Math.round(e.getBoundingClientRect().width), Math.round(e.getBoundingClientRect().height)])))))
+  await at('Bell', {}, async (p) => { await p.locator('#bell').click(); await settle(p, 700); console.log('bell', await p.locator('#n').innerText(), await p.getByRole('dialog').count(), await p.locator('#bell').getAttribute('data-x')) })
+  await at('Gauges', {}, async (p) => { await settle(p, 500); await p.screenshot({ path: __dirname + '/gauges.png' }) })
+  await at('Way', {}, async (p) => { await p.getByText('show').click(); await settle(p, 900); await p.screenshot({ path: __dirname + '/way.png' }) })
+}
