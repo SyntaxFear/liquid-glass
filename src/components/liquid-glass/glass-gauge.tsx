@@ -108,7 +108,7 @@ const FIGURES: [px: number, className: string][] = [
 ]
 const WIDE = 0.6
 /** How many figures wide it is: a point, a comma or a space is narrower. */
-const figuresOf = (text: string) => [...text].reduce((sum, one) => sum + (/[.,'’°\s٬٫]/.test(one) ? 0.4 : 1), 0)
+const figuresOf = (text: string) => [...text].reduce((sum, one) => sum + (/[.,'’\s٬٫]/.test(one) ? 0.4 : one === '°' ? 0.7 : /[MW%]/.test(one) ? 1.6 : /[mw]/.test(one) ? 1.4 : /\p{Lu}/u.test(one) ? 1.2 : 1), 0)
 /** Knob's ring: three quarters of the way round and open at the bottom, in shares of a turn from the top. */
 const START = 0.625
 const SWEEP = 0.75
