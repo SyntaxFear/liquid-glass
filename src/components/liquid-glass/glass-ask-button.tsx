@@ -97,7 +97,7 @@ export function GlassAskButton({ label, pendingLabel, successLabel, errorLabel, 
   const [was, setWas] = useState(done)
   if (was !== done) {
     setWas(done)
-    if (!done) setSaid('idle')
+    if (!done) setSaid((now) => (now === 'done' ? 'idle' : now))
   }
   useLayoutEffect(
     () => () => {

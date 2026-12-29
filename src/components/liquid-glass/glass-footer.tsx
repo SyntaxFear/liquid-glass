@@ -201,7 +201,7 @@ export function GlassFooterLink({ children, current = false, asChild = false, cl
     ...rest,
     'aria-current': current ? 'page' : undefined,
     // (44 px for a thumb where the groups fold.)
-    className: `-mx-1.5 inline-flex max-w-[calc(100%+0.75rem)] items-center gap-1.5 rounded-[14px] px-1.5 py-1 wrap-anywhere transition-[color] duration-150 [&_svg]:size-4 [&_svg]:shrink-0 ${inGroup ? 'min-h-11 text-sm leading-5 @2xl/footer:min-h-7' : ''} ${current ? `font-medium ${INK}` : `${QUIET} hover:text-neutral-900 dark:hover:text-white in-data-[glass-tone]:hover:text-inherit!`} ${FOCUS} ${className}`,
+    className: `-mx-1.5 inline-flex max-w-[calc(100%+0.75rem)] items-center gap-1.5 rounded-[14px] px-1.5 py-1 wrap-anywhere hyphens-auto transition-[color] duration-150 [&_svg]:size-4 [&_svg]:shrink-0 ${inGroup ? 'min-h-11 text-sm leading-5 @2xl/footer:min-h-7' : ''} ${current ? `font-medium ${INK}` : `${QUIET} hover:text-neutral-900 dark:hover:text-white in-data-[glass-tone]:hover:text-inherit!`} ${FOCUS} ${className}`,
   })
   return inGroup ? <li>{link}</li> : link
 }

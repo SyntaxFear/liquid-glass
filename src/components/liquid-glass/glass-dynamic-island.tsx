@@ -215,7 +215,7 @@ function Slot({ activity, open, onOpenChange, onClosed, round = false, beside = 
         onBlur={() => !open && setByHand(false)}
         // (Open, the pane lies over it: a ring would look out at its top, also where the focus rightly stays here.)
         // (One that opens as it comes never had its glass: what it wears before that must not stand under the pane.)
-        className={`max-w-full rounded-full tabular-nums *:min-w-0 data-open:ring-0! data-open:ring-offset-0! data-glass-morphing:border-transparent! data-glass-morphing:bg-transparent! data-glass-morphing:shadow-none! ${s.pill} ${round ? s.round : activity.trailing == null ? s.icon : s.words}`}
+        className={`max-w-full rounded-full tabular-nums backdrop-blur-md data-glass-morphing:backdrop-blur-none! *:min-w-0 data-open:ring-0! data-open:ring-offset-0! data-glass-morphing:border-transparent! data-glass-morphing:bg-transparent! data-glass-morphing:shadow-none! ${s.pill} ${round ? s.round : activity.trailing == null ? s.icon : s.words}`}
       >
         <span className="flex min-w-0 justify-center overflow-x-clip">
           {/* (Its width is what the pill goes to: one element, whatever it holds.) */}
