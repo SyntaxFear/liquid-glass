@@ -1,3 +1,9 @@
+# Map, judge-4, looked at once more at f308fc8b: stays 99 and passed.
+
+The B of the second time is repaired (nothing is told in StrictMode). A disc with the focus goes all the way it was sent. In the dark without WebGL2 the buttons and the card have a ground of their own over light tiles and can be read. Its scenes: ALL PASS, twice. check: PASS.
+
+---
+
 # Map, judge-4, second time: 99, no A. Passed (commit 39984293).
 
 20, 20, 15, 15, 10, 14 (B1), 5.
