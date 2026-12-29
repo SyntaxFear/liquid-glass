@@ -66,6 +66,8 @@ export const Wide = () => <GlassPdfViewer src="a" load={made(() => paper(12, { s
 const uneven = () => paper(12, { size: (n) => (n === 3 ? [900, 595] : n % 3 ? [420, 595] : [595, 420]) })
 export const Resized = () => <GlassPdfViewer src="a" load={made(uneven)} aria-label="Resized" />
 export const ResizedHeld = () => <GlassPdfViewer src="a" defaultZoom={0.5} load={made(uneven)} aria-label="Resized, at a zoom of its own" />
+const four = [[595, 842], [842, 595], [220, 700], [2000, 800], [595, 842], [595, 842]]
+export const Four = () => <GlassPdfViewer src="a" load={made(() => paper(6, { size: (n) => four[n - 1] }))} onPageChange={(page) => say('page', page)} aria-label="Four sizes" />
 export const One = () => <GlassPdfViewer src="a" load={made(() => paper(1))} aria-label="One" className="h-72 w-80 rounded-2xl" />
 export const Slow = () => <GlassPdfViewer src="a" load={made(() => paper(30, { wait: 200 }))} onPageChange={(page) => (say('page', page), count('pages'))} aria-label="Slow" className="w-96" />
 export const Never = () => <GlassPdfViewer src="a" load={() => new Promise(() => {})} aria-label="Never" />
@@ -132,6 +134,14 @@ export function Tabbed({ hidden = false }: { hidden?: boolean }) {
   )
 }
 export const TabbedAway = () => <Tabbed hidden />
+/** A page and a zoom in one go: `window.both(page, zoom)`. */
+export function Both() {
+  const [page, setPage] = useState(2)
+  const [zoom, setZoom] = useState<GlassPdfZoom>('width')
+  say('page', page)
+  if (typeof window !== 'undefined') (window as any).both = (page: number, zoom: GlassPdfZoom) => ((window.facts.told = []), setZoom(zoom), setPage(page))
+  return <GlassPdfViewer src="a" load={made(() => paper(12))} page={page} onPageChange={(next) => ((window.facts.told ??= []).push(next), setPage(next))} zoom={zoom} onZoomChange={setZoom} aria-label="Both" className="h-[30rem] w-[528px]" />
+}
 export const Refusing = () => <Held take={false} />
 export function Other() {
   const [file, setFile] = useState('a')
