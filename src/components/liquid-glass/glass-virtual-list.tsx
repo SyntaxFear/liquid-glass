@@ -28,7 +28,7 @@ import { useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, useSyn
 
 import { GlassEmptyState } from './glass-empty-state'
 import { GlassPanel } from './glass-panel'
-import { ItemGroup, ownHeight, placed } from './glass-parts'
+import { boardHeight, ItemGroup, ownHeight, placed } from './glass-parts'
 import { createRows, TALLEST, type RowKey, type Rows, type RowsAlign } from './glass-rows'
 import { GlassScrollArea, type GlassScrollAreaProps } from './glass-scroll-area'
 import { GlassSpinner } from './glass-spinner'
@@ -287,7 +287,7 @@ export function GlassVirtualList<T>({
       )}
     </GlassScrollArea>
   )
-  const look = `flex min-w-0 flex-col ${placed(className)} ${ownHeight(className) || /(^|\s)!?max-h-/.test(className) ? '' : 'max-h-96'} ${className}`
+  const look = `flex min-w-0 flex-col ${placed(className)} ${ownHeight(className) || /(^|\s)!?max-h-/.test(className) ? '' : boardHeight(className, 'max-h-96', '[contain-intrinsic-height:24rem]')} ${className}`
   return variant === 'panel' ? <GlassPanel className={look}>{body}</GlassPanel> : <div className={look}>{body}</div>
 }
 

@@ -328,7 +328,7 @@ const Name = ({ label, size, ink }: { label: string; size: string; ink?: Ink }) 
   <li className="flex max-w-full min-w-0 items-center">
     <span aria-hidden className={`me-2 size-2.5 shrink-0 rounded-[3px] forced-color-adjust-none [print-color-adjust:exact] ${ink ? ink.className : 'bg-[#c6c5c9] ring-1 ring-current/15 ring-inset dark:bg-[#34353b]'}`} style={ink && { background: CHART_INK, ...ink.style }} />
     <span className="min-w-0 truncate">{label}</span>
-    <span className={`ms-1.5 shrink-0 tabular-nums ${QUIET}`}>{size}</span>
+    <bdi className={`ms-1.5 shrink-0 tabular-nums ${QUIET}`}>{size}</bdi>
   </li>
 )
 

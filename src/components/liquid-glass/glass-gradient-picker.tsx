@@ -552,7 +552,7 @@ function How({ value, now, ask, end, off, readOnly, types, typeNames, typeLabel,
           disabled={off}
           autoComplete="off"
           dir="ltr"
-          className={`h-full w-0 min-w-9! tracking-tight tabular-nums disabled:cursor-not-allowed rtl:text-end ${FIELD_TEXT}`}
+          className={`h-full w-0 min-w-7! tracking-tight tabular-nums disabled:cursor-not-allowed rtl:text-end ${FIELD_TEXT}`}
         />
       )}
       {types.length > 1 && (

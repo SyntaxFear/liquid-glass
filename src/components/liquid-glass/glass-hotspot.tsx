@@ -98,6 +98,8 @@ export function GlassHotspot({ x, y, label, children, mark, side = 'bottom', ali
         <Popover
           {...{ open, defaultOpen, controller }}
           onOpenChange={(open, details) => {
+            // (The second half of a double click on the point: it does not take the card back.)
+            if (!open && details.reason === 'trigger-press' && (details.event as MouseEvent | undefined)?.detail === 2) return details.cancel()
             setSeen(true)
             onOpenChange?.(open, details)
           }}

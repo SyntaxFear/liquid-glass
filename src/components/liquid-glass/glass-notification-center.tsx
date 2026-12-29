@@ -131,7 +131,8 @@ export type GlassNotificationBellProps = {
   /** On the button. */
   className?: string
 } & Pick<GlassNotificationCenterProps, 'items' | 'defaultItems' | 'onItemsChange' | 'title' | 'maxVisible' | 'empty' | 'labels' | 'locale'> &
-  Pick<GlassPopoverProps, 'open' | 'defaultOpen' | 'onOpenChange' | 'tempo' | 'surface'>
+  Pick<GlassPopoverProps, 'open' | 'defaultOpen' | 'onOpenChange' | 'tempo' | 'surface'> &
+  Omit<ComponentProps<'button'>, 'children' | 'className' | 'title' | 'type'>
 
 type Items = readonly GlassNotification[]
 type News = { name: string; items: Items }
@@ -648,7 +649,9 @@ export function GlassNotificationBell({
   open: isOpen,
   defaultOpen = false,
   onOpenChange,
-  ...popover
+  tempo,
+  surface,
+  ...rest
 }: GlassNotificationBellProps) {
   const [items, change, now] = useItems(given, defaultItems, onItemsChange)
   const [open, setOpen] = useValue(isOpen, defaultOpen)
@@ -664,7 +667,8 @@ export function GlassNotificationBell({
   }, [open, readOnClose, change, now])
   return (
     <GlassPopover
-      {...popover}
+      tempo={tempo}
+      surface={surface}
       controller={controller}
       open={open}
       onOpenChange={(next, details) => {
@@ -672,7 +676,7 @@ export function GlassNotificationBell({
         if (!details.canceled) setOpen(next)
       }}
     >
-      <BellButton plain={variant === 'plain'} size={size} aria-label={said} className={`${s.icon} ${className}`}>
+      <BellButton plain={variant === 'plain'} size={size} aria-label={said} {...rest} className={`${s.icon} ${className}`}>
         <span className="relative grid place-items-center">
           {icon ?? (
             <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round">

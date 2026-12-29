@@ -549,10 +549,10 @@ export function GlassCascader({
               <span className="min-w-0 truncate">{names.at(-1)}</span>
             </>
           ) : (
-            <span className="truncate font-normal opacity-60">{placeholder}</span>
+            <span className="truncate font-normal text-current/50">{placeholder}</span>
           )}
         </span>
-        <Glyph name="chevron-down" className={`-me-1 size-4! ${readOnly ? 'opacity-40' : 'opacity-60'}`} />
+        <Glyph name="chevron-down" className={`size-4! ${readOnly ? 'opacity-40' : 'opacity-60'}`} />
       </>
     ),
   }
