@@ -190,6 +190,13 @@ export function GlassMaskedInput({
       }
       let one = takeOut(masks, had, from, to)
       at = forward && one.chars[from] === HOLE ? to : from
+      // (Written right behind open places, as Delete leaves the caret: it goes into the first of them, and not over what comes next.)
+      if (written && from === to) {
+        let open = at
+        while (one.chars[open - 1] === HOLE) open--
+        const [char] = charsOf(written, uppercase)
+        if (open < at && char && one.mask.slots[open](char)) at = open
+      }
       let ahead = false
       if (deletes && typed !== null) typed = after === 0 && to - from === 1 ? typed.replace(/[\p{L}\p{Nd}][^\p{L}\p{Nd}]*$/u, '') : null
       for (const char of charsOf(written, uppercase)) {
