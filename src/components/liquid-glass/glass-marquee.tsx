@@ -361,7 +361,7 @@ const onCalm = (listener: () => void) => {
 }
 
 /** A card that is as wide as its place (Testimonial, Product Card) has none in a row that has no end: it is as wide as a card is, until you say a width. */
-const CARDS = "[&>.w-full:not([class*=max-w-],[class*=':w-'])]:w-80 [&>.w-full[class*=':w-']]:max-w-[85vw]"
+const CARDS = "[&>.w-full:not([class*=max-w-],[class*=':w-']),&>.w-full[class*='100%']]:w-80 [&>.w-full[class*=':w-']]:max-w-[85vw]"
 
 export function GlassMarquee({
   children,

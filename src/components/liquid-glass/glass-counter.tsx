@@ -283,7 +283,7 @@ export function GlassCounter({ value, follow = false, locales, format, text: wri
   rested.current = onRest
   // What React itself puts in the reel, once: the number as plain text, there before any script. The drums take its place and React never writes there again.
   const first = useRef(text).current
-  const state = useRef<{ text: string; value: number; cols: Column[] | null; raf: number }>({ text, value, cols: null, raf: 0 })
+  const state = useRef<{ text: string; value: number; cols: Column[] | null; raf: number; go?: () => void }>({ text, value, cols: null, raf: 0 })
 
   useEffect(() => {
     const el = reel.current
@@ -353,10 +353,17 @@ export function GlassCounter({ value, follow = false, locales, format, text: wri
       if (running) s.raf = requestAnimationFrame(tick)
       else rested.current?.()
     }
+    s.go = tick
     tick()
   }, [text, value, follow, duration])
 
-  useEffect(() => () => cancelAnimationFrame(state.current.raf), [])
+  // (Taken out and put back, as StrictMode does with what has moved in a list, or an <Activity> that hides it: what was turning goes on.)
+  useEffect(() => {
+    const s = state.current
+    cancelAnimationFrame(s.raf)
+    if (s.cols?.some((c) => !c.done)) s.go?.()
+    return () => cancelAnimationFrame(s.raf)
+  }, [])
 
   return (
     <span className={className}>

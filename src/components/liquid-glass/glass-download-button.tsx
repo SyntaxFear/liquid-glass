@@ -333,6 +333,7 @@ export function GlassDownloadButton({
   const all = {
     ...rest,
     ref: button,
+    disabled: rest.disabled || (!href && !onDownload),
     onClick: press,
     'data-state': said,
     // (`aria-label` of yours says which file: it stands while a press downloads it.)

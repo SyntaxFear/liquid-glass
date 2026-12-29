@@ -349,7 +349,7 @@ export function GlassBookingSlots({
                     aria-disabled={off || undefined}
                     onKeyDown={keys}
                     onFocus={() => (within.current = true)}
-                    onBlur={() => setTimeout(() => (within.current = !!list.current?.contains(document.activeElement)))}
+                    onBlur={({ relatedTarget }) => (relatedTarget ? (within.current = !!list.current?.contains(relatedTarget)) : setTimeout(() => (within.current = !!list.current?.contains(document.activeElement))))}
                   >
                     {parts.map((part, i) => (
                       <div key={part.from} role="group" aria-labelledby={`${id}-${i}`}>
