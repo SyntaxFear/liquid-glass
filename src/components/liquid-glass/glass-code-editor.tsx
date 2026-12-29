@@ -399,8 +399,9 @@ export function GlassCodeEditor({
   const keys = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     onKeyDown?.(event)
     if (event.defaultPrevented || isComposing(event)) return
-    byKey.current = !/^(Shift|Control|Alt|Meta)$/.test(event.key)
-    if ((event.key === 'PageDown' || event.key === 'PageUp') && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    // (All of it is marked where one is: nothing goes to its end.)
+    byKey.current = !/^(Shift|Control|Alt|Meta)$/.test(event.key) && !((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'a')
+    if ((event.key === 'PageDown' || event.key === 'PageUp') && box.current && box.current.scrollHeight > box.current.clientHeight + 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
       event.preventDefault()
       return turn(event.key === 'PageDown' ? 1 : -1, event.shiftKey)
     }

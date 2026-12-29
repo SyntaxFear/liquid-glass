@@ -675,7 +675,7 @@ export function GlassPdfViewer<S = string>({
   const told = useRef<{ page: number; until: number }[]>([])
   const setPage = (to: number) => {
     // (What the parent has said itself needs no answer.)
-    if (to !== asked.current || told.current.length) told.current.push({ page: to, until: performance.now() + LATE })
+    if (onPageChange && (to !== asked.current || told.current.length)) told.current.push({ page: to, until: performance.now() + LATE })
     putPage(to)
   }
   const at = useRef(1)
