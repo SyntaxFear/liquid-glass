@@ -182,7 +182,7 @@ module.exports = async ({ open, ok, settle }) => {
 
   // ── The ground that does not come, or is another ──
   p = await open('map/Failing', { ...quick, quiet: true }); await settle(p, 400); ok('a ground that does not come says so', await p.getByText('The map did not load').isVisible()); await p.getByRole('button', { name: 'Mend' }).click(); await p.getByRole('button', { name: 'Try again' }).click(); await settle(p, 700); ok('and comes at the second try', (await p.getByText('The map did not load').count()) === 0 && (await p.locator('[data-glass-map] img[data-there]').count()) > 0); await p.done()
-  p = await open('map/Ground', { ...quick, quiet: true }); let had = await p.evaluate(() => window.asked.length); await p.getByRole('button', { name: 'Again' }).click(); await settle(p, 300); ok('a function made anew does not lay the ground anew', (await p.evaluate(() => window.asked.length)) === had)
+  p = await open('map/Ground', { ...quick, quiet: true }); await p.evaluate(() => { window.had = [...document.querySelectorAll('[data-glass-map] img')] }); await p.getByRole('button', { name: 'Again' }).click(); await settle(p, 300); ok('a function made anew does not lay the ground anew', await p.evaluate(() => window.had.length > 0 && window.had.every((e) => e.isConnected) && document.querySelectorAll('[data-glass-map] img').length === window.had.length))
   await p.getByRole('button', { name: 'Other' }).click(); await settle(p, 300); let src = await p.locator('[data-glass-map] img').first().getAttribute('src').catch(() => ''); ok('an address is filled in', /^\/other\/13\/\d+\/\d+\.png$/.test(src ?? ''), src); await p.done()
 
   // ── Dark, right to left, small, fixed, reduced motion ──

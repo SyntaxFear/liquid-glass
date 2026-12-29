@@ -900,6 +900,13 @@ function createMap({ root, ground, layer, canvas, probe }: Parts, rules: () => R
       draw()
     },
     /** Other pictures, or other limits. */
+    /** Whether a tile that lies here has another address by now. */
+    stale: () => {
+      const [tile] = tiles.values()
+      if (!tile) return false
+      const n = 2 ** tile.z
+      return (addressOf({ z: tile.z, x: ((tile.x % n) + n) % n, y: tile.y, dark }) ?? '') !== (tile.img.getAttribute('src') ?? '')
+    },
     relay: () => {
       clear()
       if (size.w) write(true)
@@ -1082,7 +1089,7 @@ export function GlassMap({
   const laid = useRef('')
   useLayoutEffect(() => {
     const key = [address(tiles), address(darkTiles), tileSize, maxTileZoom].join('\n')
-    if (laid.current && laid.current !== key) live.current?.relay()
+    if (laid.current && (laid.current !== key || live.current?.stale())) live.current?.relay()
     laid.current = key
   }, [tiles, darkTiles, tileSize, maxTileZoom])
   useLayoutEffect(() => live.current?.shapes(lines), [lines, shapes])
@@ -1107,11 +1114,15 @@ export function GlassMap({
 
   const goTo = (to: Partial<GlassMapView>) => {
     waits.current = false
-    live.current?.flyTo(viewFrom(to, live.current.now()), true)
+    const map = live.current
+    if (map?.ready()) map.flyTo(viewFrom(to, map.now()), true)
+    else map?.begin(() => viewFrom(to, viewFrom(value ?? defaultValue, map.viewOf(everything()))))
   }
   const fit = (ids?: string[]) => {
     const map = live.current
-    if (map?.ready()) map.flyTo(map.viewOf(ids ? pins.filter((pin) => ids.includes(pin.id)) : everything()), true)
+    const view = () => map!.viewOf(ids ? pins.filter((pin) => ids.includes(pin.id)) : everything())
+    if (map?.ready()) map.flyTo(view(), true)
+    else map?.begin(view)
   }
   useImperativeHandle(ref, () => ({ goTo, fit }))
 
@@ -1299,7 +1310,7 @@ export function GlassMap({
                 <ul className="mt-2 flex flex-wrap gap-1.5">
                   {shown.list.map((pin) => (
                     <li key={pin.id} className="max-w-full">
-                      <GlassSoftButton className="max-w-full" onClick={() => select(pin.id)}>
+                      <GlassSoftButton className="max-w-full" onClick={() => (stage.current?.focus({ preventScroll: true }), select(pin.id))}>
                         <span dir="auto" className="truncate">
                           {pin.place.label}
                         </span>
