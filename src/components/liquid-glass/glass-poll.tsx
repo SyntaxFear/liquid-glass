@@ -32,7 +32,7 @@ import { CheckWell, RadioWell } from './glass-choice-card'
 import { GlassCounter } from './glass-counter'
 import { usePageLocale } from './glass-dates'
 import { GlassPanel } from './glass-panel'
-import { EASE, fills, FILLED, Glyph, QUIET, TRACED, useInputShake } from './glass-parts'
+import { EASE, fills, FILLED, Glyph, QUIET, TRACED, useHeld, useInputShake } from './glass-parts'
 
 export type GlassPollOption = {
   /** What the value becomes. */
@@ -201,7 +201,12 @@ export function GlassPoll<Multiple extends boolean = false>({
   // (A form that resets is no vote.)
   useReset(group, given ? null : () => setOwn(listOf(first.current)))
 
-  const choose = (next: string[]) => {
+  // (Of several the next one goes on from what was asked for: a `value` of yours may come late.)
+  const [, hold, asked] = useHeld(given ? JSON.stringify(chosen) : undefined, '[]')
+  const choose = (picked: string[]) => {
+    const was: string[] = given && multiple ? JSON.parse(asked.current) : picked
+    const next = [...was.filter((one) => picked.includes(one) || !chosen.includes(one)), ...picked.filter((one) => !was.includes(one) && !chosen.includes(one))]
+    hold(JSON.stringify(next))
     if (!given) setOwn(next)
     onValueChange?.((multiple ? next : next[0]) as Multiple extends true ? string[] : string)
   }
