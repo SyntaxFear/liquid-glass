@@ -1,0 +1,23 @@
+const O = '/home/user/liquid-glass/.work/out/hunt/r27-7/'
+module.exports = async ({ open, ok, settle }) => {
+  let p = await open('a/Dash', { nogl: true, height: 1150, wait: 300 })
+  await p.screenshot({ path: O + 'w0.png' }); await settle(p, 1500); await p.screenshot({ path: O + 'w1.png' })
+  await p.click('#next'); await settle(p, 1200); await p.click('#unit'); await settle(p, 1300); await p.screenshot({ path: O + 'w2.png' })
+  console.log(await p.evaluate(() => [document.documentElement.scrollWidth, innerWidth, document.querySelector('[role=group]').innerText.replace(/\s+/g, ' ').slice(0, 400)]))
+  await p.keyboard.press('Tab'); await p.keyboard.press('Tab'); await p.keyboard.press('Tab'); await p.keyboard.press('ArrowRight'); await settle(p, 600)
+  console.log('focus', await p.evaluate(() => { const a = document.activeElement; return [a.getAttribute('aria-label'), a.scrollLeft, a.tagName] })); await p.done()
+  p = await open('a/Dash', { nogl: true, width: 390, height: 1500, touch: true, theme: 'dark', wait: 1800 }); await p.screenshot({ path: O + 'w3.png' }); console.log(await p.evaluate(() => document.documentElement.scrollWidth)); await p.done()
+  p = await open('a/Glassy', { height: 720, wait: 2500 }); await p.screenshot({ path: O + 'w4.png' }); await p.done()
+  p = await open('a/Glassy', { height: 720, wait: 2500, theme: 'dark' }); await p.screenshot({ path: O + 'w5.png' }); await p.done()
+  p = await open('a/Read', { nogl: true, height: 700 })
+  const s = (n) => p.evaluate((n) => { const e = document.querySelector(`[data-p=${n}]`), b = e.querySelector(':scope > div').getBoundingClientRect(); return [e.hasAttribute('data-shown'), e.style.getPropertyValue('--glass-scroll-progress'), Math.round(b.right), Math.round(e.getBoundingClientRect().top)] }, n)
+  console.log('top', await s('art'), await s('all'))
+  await p.mouse.move(400, 400); await p.mouse.wheel(0, 900); await settle(p, 400); console.log('900', await s('art'), await s('all'))
+  await p.click('#more'); await settle(p, 400); console.log('longer', await s('art'))
+  await p.evaluate(() => { const a = document.querySelector('article').getBoundingClientRect(); scrollBy(0, a.bottom - innerHeight) }); await settle(p, 300); console.log('end of text', await s('art'))
+  await p.keyboard.press('End'); await settle(p, 600); console.log('End', await s('art'), await s('all'))
+  await p.click('#go'); await settle(p, 500); console.log('next', await s('art'), await s('all')); await p.mouse.wheel(0, 500); await settle(p, 300); console.log('500', await s('art')); await p.done()
+  p = await open('a/Box', { nogl: true }); await p.mouse.move(200, 150); await p.mouse.wheel(0, 300); await settle(p, 400); console.log('box', await s('box'))
+  await p.click('text=Terms'); await settle(p, 900); await p.mouse.move(500, 400); await p.mouse.wheel(0, 300); await settle(p, 400); console.log('dlg', await s('dlg')); await p.done()
+  p = await open('a/Box', { wait: 1500 }); await p.mouse.move(200, 150); await p.mouse.wheel(0, 300); await settle(p, 900); await p.screenshot({ path: O + 'w6.png', clip: { x: 0, y: 0, width: 420, height: 330 } }); await p.done()
+}

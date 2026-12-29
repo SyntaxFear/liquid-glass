@@ -1,0 +1,14 @@
+candlestick-chart A=0 B=0
+number-keypad A=0 B=0
+dock A=0 B=0
+spotlight-card A=0 B=0
+testimonial A=0 B=0
+leaderboard A=0 B=1
+stopwatch A=0 B=0
+dynamic-island A=0 B=0
+quick-look A=0 B=0
+gradient-picker A=0 B=0
+seat-picker A=0 B=1
+address-input A=0 B=1
+tree-table A=0 B=0
+follow-button A=0 B=0

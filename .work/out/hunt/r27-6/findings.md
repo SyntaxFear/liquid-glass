@@ -1,0 +1,4 @@
+# r27-6
+No A in these 15.
+B language-switcher: links without a `value` (its page: "Pages that exist once in each language: give each an `href`"; "Without a `value` it shows the page's own `lang`"): Deutsch, then the browser's Back: the English page comes out of the browser's cache and its button says "Deutsch" (and names the menu so, and marks that row) until a reload. Both links still work. glass-language-switcher.tsx:229, the link's onClick. patches.cjs 1, back.cjs (twice in main; right with it).
+B shopping-cart: `onCheckout` goes to the payment service's own page and gives a Promise that never ends (what Sign-in Buttons' page tells one to do, and why it hears `pageshow`; the cart's page says nothing of it). Back from there: the button still waits and the list is inert until a reload. With a Promise that resolves all is well. glass-ask-button.tsx:111, glass-shopping-cart.tsx:299. patches.cjs 2-3, pay.cjs.

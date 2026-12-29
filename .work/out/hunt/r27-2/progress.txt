@@ -1,0 +1,15 @@
+result-page A=0 B=0
+icon-picker A=0 B=0
+flip-clock A=0 B=0
+duration-picker A=0 B=0
+ticket A=0 B=0
+gantt-chart A=0 B=0
+org-chart A=0 B=0
+playlist A=0 B=0
+cookie-consent A=0 B=0
+joystick A=0 B=0
+story-viewer A=0 B=1
+battery A=0 B=0
+app-switcher A=0 B=0
+poll A=0 B=0
+radial-menu A=0 B=0

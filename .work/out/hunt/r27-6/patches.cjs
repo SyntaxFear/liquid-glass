@@ -1,0 +1,7 @@
+module.exports = [
+  // 1. Language Switcher: a page that comes back out of the browser's cache says its own language again.
+  ['glass-language-switcher.tsx', 'event.altKey || setValue(one.value)}', "event.altKey || (setValue(one.value), addEventListener('pageshow', (back) => back.persisted && document.documentElement.lang === lang && setOwn(own), { once: true }))}"],
+  // 2 and 3. Shopping Cart: the page of the cart comes back from the payment service's page while its Promise never ended (Sign-in Buttons does the same). The button asks again, the list can be changed.
+  ['glass-ask-button.tsx', "    alive.current = true\n    return () => {\n", "    alive.current = true\n    // (A page the browser had kept, left for another with the answer still on its way.)\n    const back = (event: PageTransitionEvent) => {\n      if (!event.persisted || !running.current) return\n      turn.current++\n      running.current = false\n      clearTimeout(timer.current)\n      setSaid('idle')\n    }\n    window.addEventListener('pageshow', back)\n    return () => {\n      window.removeEventListener('pageshow', back)\n"],
+  ['glass-shopping-cart.tsx', "  const count = items.reduce(", "  useEffect(() => {\n    const back = (event: PageTransitionEvent) => event.persisted && setPaying(false)\n    window.addEventListener('pageshow', back)\n    return () => window.removeEventListener('pageshow', back)\n  }, [])\n  const count = items.reduce("],
+]

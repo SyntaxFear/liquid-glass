@@ -1,0 +1,2 @@
+import { GlassDownloadButton } from '@/components/liquid-glass/glass-download-button'
+export const Down = () => <div><GlassDownloadButton id="a" onDownload={async () => new Blob(['a,b'], { type: 'text/csv' })} /><GlassDownloadButton id="b" href="./files/Map%20one.txt?x=1" /><GlassDownloadButton id="c" href="./files/x" filename="Mine.txt" /><GlassDownloadButton id="d" onDownload={async () => new File(['a'], 'own.csv')} /></div>

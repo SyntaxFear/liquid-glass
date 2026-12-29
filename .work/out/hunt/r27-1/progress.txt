@@ -1,0 +1,14 @@
+barcode-scanner A=0 B=0
+flip-card A=0 B=0
+tilt-card A=0 B=0
+shortcut-recorder A=0 B=0
+word-cloud A=0 B=0
+activity-feed A=0 B=0
+virtual-keyboard A=0 B=0
+drawing-canvas A=0 B=0
+bento-grid A=0 B=0
+user-menu A=0 B=0
+lock-screen A=0 B=0
+back-to-top A=0 B=0
+time-zone-picker A=0 B=1
+font-picker A=0 B=0

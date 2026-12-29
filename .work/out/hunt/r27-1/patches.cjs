@@ -1,0 +1,2 @@
+// B time-zone-picker: a country of several zones finds an island first (Portugal: Azores, Chile: Easter Island, Ecuador: Galapagos)
+module.exports = [['glass-time-zone-picker.tsx', "  'Asia/Dubai': ['Abu Dhabi'],", "  'America/Guayaquil': ['Quito'],\n  'America/Santiago': [],\n  'Asia/Dubai': ['Abu Dhabi'],"], ['glass-time-zone-picker.tsx', "  'Europe/London': ['British", "  'Europe/Lisbon': ['Porto'],\n  'Europe/London': ['British"]]

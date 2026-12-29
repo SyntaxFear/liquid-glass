@@ -1,0 +1,3 @@
+# r27-8
+A address-input (round 26's repair "messages cleared"): a GlassForm with a controlled address that onSubmit empties or corrects (server's spelling): "Sent" and GlassFormMessage `sent` never appear, not for one frame, so the visitor thinks it was not sent. docs3 right, GlassInput alone right. sent.cjs (4 fail), patches.cjs 1-2. Also: with a value put right as it is typed (capitals), onValueChange runs twice a letter (up.cjs).
+B cascader (round 26): loadChildren that throws at once, or gives a list from a cache and no Promise: with a kept value the whole page goes white (docs3: words of the list / it works). casc.cjs Throws, Cache; patches.cjs 3

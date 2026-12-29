@@ -1,0 +1,6 @@
+// The country typed, and Enter: the zone most of its people live in.
+module.exports = async ({ open, ok, settle }) => { const p = await open('zone/Profile', { nogl: true }), c = p.getByRole('combobox', { name: 'Time zone' }); await c.click(); await settle(p, 1200)
+  const first = async (q) => { await c.fill(q); await settle(p, 250); return p.evaluate(() => [...document.querySelectorAll('[role=option]')].slice(0, 3).map((e) => e.textContent.replace(/\s+/g, ' ').slice(0, 24))) }
+  for (const [q, city] of [['portugal', 'Lisbon'], ['chile', 'Santiago'], ['ecuador', 'Guayaquil']]) { const r = await first(q); ok(`${q}: ${city}`, r[0].startsWith(city), r.join(' | ')) }
+  await c.fill('portugal'); await settle(p, 300); await p.keyboard.press('Enter'); await settle(p, 300); ok('Enter takes Lisbon', (await c.inputValue()) === 'Lisbon', await c.inputValue()); await c.click()
+  for (const q of ['london', 'uk', 'usa', 'new york', 'los angeles', 'pst', 'cet', 'ist', 'india', 'lisbon', 'porto', 'azores', 'new zealand', 'south africa', 'indonesia', 'kazakhstan', 'ukraine', 'russia', 'argentina', 'greenland', 'norway', 'cyprus', 'malaysia', 'vietnam', 'congo', 'mongolia', 'wet', 'western european', 'clt', 'santiago', 'quito', '-5', '-3', '+0', '+1', 's', 'g', 'l']) console.log(q, '→', (await first(q)).join(' | ') || 'NONE'); await p.done() }

@@ -1,0 +1,3 @@
+const L = require('/home/user/liquid-glass/.work/tools/lib.cjs'), fs = require('fs')
+L.run('main', async ({ open, ok, browser }) => { const pics = []; for (const d of ['duration-picker-basic', 'duration-picker-form', 'flow-diagram-horizontal', 'result-page-basic', 'receipt-basic', 'poll-basic', 'heatmap-days', 'sankey-chart-basic', 'candlestick-chart-range']) { const p = await open('glass-' + d, { width: 1280, height: 900 }); await p.waitForTimeout(4000); const f = `${__dirname}/.l-${d}.png`; await p.locator('main > section').first().screenshot({ path: f }); pics.push([d, f]); await p.context().close() }
+  await L.montage(browser, `${__dirname}/late.png`, 3, 640, pics); pics.forEach(([, f]) => fs.rmSync(f)) })

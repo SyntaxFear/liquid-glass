@@ -1,0 +1,15 @@
+sign-in-buttons A=0 B=0
+scatter-plot A=0 B=0
+country-picker A=0 B=0
+flow-diagram A=0 B=0
+hold-button A=0 B=0
+shopping-cart A=0 B=1
+workspace-switcher A=0 B=0
+world-clock A=0 B=0
+json-viewer A=0 B=0
+confetti A=0 B=0
+language-switcher A=0 B=1
+sankey-chart A=0 B=0
+heatmap A=0 B=0
+page-header A=0 B=0
+pdf-viewer A=0 B=0

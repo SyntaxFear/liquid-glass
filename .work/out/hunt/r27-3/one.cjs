@@ -1,0 +1,17 @@
+const S = require('path').join(__dirname)
+module.exports = async ({ open, ok, settle }) => {
+  const focus = (p) => p.evaluate(() => { const a = document.activeElement; return a === document.body ? 'BODY' : `${a.tagName} ${a.getAttribute('aria-label') || a.textContent.slice(0, 40)}` })
+  let p = await open('one/Clocks', { width: 390, nogl: true }); await p.screenshot({ path: S + '/a.png', fullPage: true })
+  const hands = () => p.$$eval('#c [data-clock-hand]', (e) => e.map((x) => getComputedStyle(x).rotate))
+  console.log(await hands()); await p.click('#z'); await settle(p, 500); console.log(await hands(), await p.textContent('#c time')); await p.click('#s'); await settle(p, 1500); console.log(await hands()); await p.click('#a'); await settle(p, 900); console.log(await hands(), await p.textContent('#c time')); await p.click('#n'); await settle(p, 900); console.log(await hands(), await p.textContent('#c time'))
+  await p.done()
+  p = await open('one/Welcome', { nogl: true })
+  await p.focus('text=Invite'); await p.keyboard.press('Enter'); await settle(p, 600); await p.focus('#send'); await p.keyboard.press('Enter'); await settle(p, 1200)
+  let f = await focus(p); ok('focus after a dialog that did the step', !/BODY/.test(f), f); console.log(f); await p.screenshot({ path: S + '/b.png' })
+  await p.done()
+  p = await open('one/Welcome', { nogl: true, touch: true, width: 390 })
+  await p.click('text=Invite'); await settle(p, 600); await p.click('#send'); await settle(p, 900); await p.click('text=I have'); await settle(p, 900); console.log(await focus(p)); await p.click('input[type=checkbox] >> nth=3'); await settle(p, 700); console.log(await p.innerText('main')); await p.screenshot({ path: S + '/c.png' }); await p.done()
+  p = await open('one/WelcomeLoads', { nogl: true }); await settle(p, 900); console.log(await p.innerText('main'), await p.$$eval('[data-onboarding-step] button', (b) => b.map((x) => x.getAttribute('aria-expanded')))); await p.done()
+  p = await open('one/Call', { width: 390 , touch: true}); await settle(p, 1500); await p.screenshot({ path: S + '/d.png' }); console.log(await p.innerText('main')); await p.done()
+  p = await open('one/Call', { theme: 'dark' }); await p.keyboard.press('Tab'); await settle(p, 700); await p.screenshot({ path: S + '/e.png' }); await p.keyboard.press('Space'); await p.keyboard.press('End'); await p.keyboard.press('Enter'); await settle(p, 900); console.log(await p.innerText('main'), await focus(p)); await p.keyboard.press('ArrowLeft'); await p.keyboard.press('Enter'); await settle(p, 400); console.log(await p.innerText('main')); await p.screenshot({ path: S + '/f.png' }); await p.done()
+}

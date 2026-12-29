@@ -1,0 +1,18 @@
+module.exports = async ({ open, ok, settle }) => {
+  const words = (p, i = 0) => p.locator('[data-slot=field] button[aria-haspopup], [data-slot=field] button[aria-expanded]').nth(i).innerText().then((t) => t.replace(/\s+/g, ' ').trim())
+  const asked = (p, n = 'asked') => p.evaluate((n) => (window[n] ?? []).join(), n)
+  const trig = (p, i = 0) => p.locator('[data-slot=field] button[aria-expanded]').nth(i)
+  const lists = (p) => p.evaluate(() => [...document.querySelectorAll('[data-cascader-list]')].map((l) => l.innerText.replace(/\s+/g, ' ')).join(' | '))
+  const see = async (s, o = {}) => open('casc/' + s, { nogl: true, wait: 700, ...o })
+  let p = await see('Kept'); ok('Kept', (await words(p)) === 'Clients / Acme / Invoices', `${await words(p)} asked ${await asked(p)}`)
+  await trig(p).click(); await settle(p, 500); console.log('  lists', await lists(p)); await p.click('[role=option]:has-text("Globex")'); await settle(p, 400); console.log('  ', await lists(p), await asked(p)); await p.click('[role=option]:has-text("Offers")'); await settle(p, 500)
+  ok('another', (await words(p)) === 'Clients / Globex / Offers', JSON.stringify(await p.evaluate(() => window.said))); await p.done()
+  p = await see('Slow', { wait: 100 }); console.log('while', await words(p)); await p.evaluate(() => window.set(['d', 'e1'])); await settle(p, 1500); ok('value changes meanwhile', (await words(p)) === 'Designs / Logos', `${await words(p)} ${await asked(p)}`); await p.done()
+  p = await see('Slow', { wait: 100 }); await trig(p).click(); await settle(p, 200); console.log('open meanwhile', await lists(p)); await settle(p, 1700); ok('opened meanwhile', /Invoices/.test(await lists(p)) && /Clients \/ Acme \/ Invoices/.test(await words(p)), `${await lists(p)} asked ${await asked(p)}`); await p.done()
+  p = await see('Slow', { wait: 100 }); await p.getByRole('button', { name: 'Clear' }).click(); await settle(p, 900); ok('cleared meanwhile', /Choose/.test(await words(p)), await words(p)); await p.done()
+  p = await see('Bad', { wait: 900 }); console.log('Bad', await words(p), await asked(p)); await trig(p).click(); await settle(p, 500); console.log('  ', await lists(p)); await p.click('text=Retry').catch(() => ok('Retry is there', false)); await settle(p, 700); ok('Retry', (await words(p)) === 'Clients / Acme / Invoices', `${await words(p)} | ${await lists(p)} | ${await asked(p)}`); await p.done()
+  for (const [s, want] of [['Any', 'Clients / Acme'], ['AnyDeep', 'Clients / Acme / Invoices'], ['Search', 'Clients / Acme / Invoices'], ['Gone', 'Clients / zz / yy'], ['Off', 'Clients / Acme / Invoices'], ['Own', 'Clients / Acme / Invoices']]) { p = await see(s, { wait: 1000 }); ok(s, (await words(p)) === want, `${await words(p)} asked ${await asked(p)}`); await p.done() }
+  p = await see('Two', { wait: 1000 }); ok('Two', (await words(p, 1)) === 'Clients / Globex / Offers', [await words(p), await words(p, 1), await asked(p), await asked(p, 'asked2')].join(' ; ')); await p.done()
+  p = await see('LateOptions'); console.log('late', await words(p)); await p.evaluate(() => window.opts()); await settle(p, 700); ok('late options', (await words(p)) === 'Clients / Acme / Invoices', await words(p)); await p.done()
+  for (const s of ['Throws', 'Cache']) { p = await open('casc/' + s, { nogl: true, wait: 700, quiet: true }).catch((e) => (ok(s + ': the page stands', false, e.message.slice(0, 80)), null)); if (p) { ok(s + ': the page stands', (await p.locator('#there').count()) === 1, p.errs.join().slice(0, 150)); if (await p.locator('#there').count()) console.log(s, await words(p)); await p.done() } }
+}

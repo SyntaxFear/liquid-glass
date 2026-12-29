@@ -1,0 +1,10 @@
+import B from '@/docs/demos/glass-booking-slots-basic'
+import C from '@/docs/demos/glass-cascader-basic'
+import M from '@/docs/demos/glass-month-picker-basic'
+import F from '@/docs/demos/glass-footer-glass'
+import V from '@/docs/demos/glass-viewer-360-basic'
+import L from '@/docs/demos/glass-virtual-list-basic'
+import E from '@/docs/demos/glass-code-editor-basic'
+import Q from '@/docs/demos/glass-equalizer-presets'
+import K from '@/docs/demos/glass-like-button-icons'
+export { B, C, M, F, V, L, E, Q, K }

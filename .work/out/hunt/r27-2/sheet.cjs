@@ -1,0 +1,3 @@
+// node sheet.cjs out cols name…
+const lib = require('../../../tools/lib.cjs')
+;(async () => { const [out, cols, ...n] = process.argv.slice(2); const b = await lib.launch(); await lib.montage(b, `${__dirname}/${out}.png`, +cols, 450, n.map((x) => [x, `${__dirname}/${x}.png`])); await b.close() })()

@@ -1,0 +1,24 @@
+import { useEffect, useState } from 'react'
+import { GlassQuickLook, GlassQuickLookItem, type GlassQuickLookFile } from '@/components/liquid-glass/glass-quick-look'
+import { GlassGradientPicker, GlassGradientPanel } from '@/components/liquid-glass/glass-gradient-picker'
+import { GlassColorPicker } from '@/components/liquid-glass/glass-color-picker'
+import { GlassSeatPicker } from '@/components/liquid-glass/glass-seat-picker'
+import { GlassAddressInput, type GlassAddress } from '@/components/liquid-glass/glass-address-input'
+import { GlassTreeTable, type GlassTreeTableColumn } from '@/components/liquid-glass/glass-tree-table'
+import { GlassInput } from '@/components/liquid-glass/glass-input'
+import { GlassSoftButton } from '@/components/liquid-glass/glass-soft-button'
+const w = window as any
+const log = (n: string) => (v: unknown) => void (w[n] = [...(w[n] ?? []), v])
+const pic = (c: string) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500"><path fill="${c}" d="M0 0h800v500H0z"/></svg>`)}`
+const F: GlassQuickLookFile[] = [{ name: 'One.svg', size: 2e6, src: pic('teal') }, { name: 'Two.txt', size: 40, src: 'data:text/plain,hello%20there' }, { name: 'Three.csv', src: new Blob(['a,b\n1,2']) }, { name: 'Four.zip', src: 'data:application/zip;base64,UEs=' }, { name: 'Five.png', src: 'data:image/png;base64,AAAA' }]
+export const Look = () => { const [files, set] = useState(F); return <GlassQuickLook files={files} onIndexChange={log('idx')} actions={(f, i) => <GlassSoftButton size="lg" iconOnly aria-label="Delete" onClick={() => { log('del')(f.name); set((a) => a.filter((_, n) => n !== i)) }}>x</GlassSoftButton>}><div className="flex">{files.map((f, i) => <GlassQuickLookItem key={f.name} index={i} />)}</div></GlassQuickLook> }
+export const Grad = () => { const [v, set] = useState('linear-gradient(45deg, #ff2d55, #6155f5)'); return <div className="flex gap-3"><GlassGradientPicker aria-label="Cover" value={v} onValueChange={(n) => { log('g')(n); set(n) }} onValueCommit={log('gc')} /><GlassGradientPicker aria-label="Own" defaultValue="linear-gradient(45deg, #ff2d55, #6155f5)" onValueChange={log('own')} /><GlassColorPicker aria-label="Ink" /></div> }
+const R = [{ label: 'A', seats: ['A1', 'A2', null, 'A3', 'A4'] }, { label: 'B', seats: ['B1', 'B2', null, 'B3', 'B4'] }]
+export const Seats = () => { const [v, set] = useState<string[]>([]); const [t, taken] = useState(['A3']); w.taken = taken; return <GlassSeatPicker aria-label="Seats" rows={R} taken={t} value={v} max={2} onValueChange={(x) => { log('s')(x); set(x) }} /> }
+/** A booking that is changed: its seats and the hall come from the server a moment later. */
+export const Booked = () => { const [d, set] = useState<{ mine: string[]; taken: string[] } | null>(null); const [v, pick] = useState<string[]>([]); useEffect(() => { const t = setTimeout(() => { set({ mine: ['A1', 'A2'], taken: ['A1', 'A2', 'A3'] }); pick(['A1', 'A2']) }, 200); return () => clearTimeout(t) }, []); return <GlassSeatPicker aria-label="Seats" rows={R} taken={d?.taken ?? []} value={v} onValueChange={(x) => { log('b')(x); pick(x) }} /> }
+export const Addr = () => { const [a, set] = useState<Partial<GlassAddress>>({ country: 'US' }); return <GlassAddressInput legend="Ship to" name="s" required value={a} onValueChange={(n) => { log('a')(n); set(n) }} loadOptions={async (q) => { await new Promise((r) => setTimeout(r, 60)); return [{ value: '1', label: '548 Market Street', description: 'San Francisco', address: async () => { await new Promise((r) => setTimeout(r, 900)); return { line1: '548 Market Street', city: 'San Francisco', region: 'CA', postalCode: '94104' } } }].filter((o) => o.label.toLowerCase().includes(q.toLowerCase())) }} /> }
+type Row = { id: string; name: string; spent: number; children?: Row[] }
+const D: Row[] = [{ id: 'travel', name: 'Travel', spent: 3910, children: [{ id: 'fl', name: 'Flights', spent: 2380 }, { id: 'tr', name: 'Trains', spent: 540, children: [{ id: 'n', name: 'Night', spent: 200 }, { id: 'd', name: 'Day', spent: 340 }] }] }, { id: 'food', name: 'Food', spent: 1120 }, { id: 'later', name: 'Later', spent: 0, children: [] }]
+const C: GlassTreeTableColumn<Row>[] = [{ accessor: 'name', header: 'Name' }, { accessor: 'spent', header: 'Spent', align: 'end' }, { id: 'do', header: 'Edit', cell: (r) => <GlassInput aria-label={'n ' + r.id} size="sm" className="w-24" /> }]
+export const Tree = () => { const [s, set] = useState<string[]>([]); const [q, setQ] = useState(''); return <div><input id="q" value={q} onChange={(e) => setQ(e.target.value)} /><GlassTreeTable aria-label="Budget" columns={C} data={D.filter((r) => r.name.toLowerCase().includes(q))} selectable selected={s} onSelectedChange={(x) => { log('t')(x); set(x) }} onExpandedChange={log('e')} loadChildren={async () => { await new Promise((r) => setTimeout(r, 300)); return [{ id: 'x', name: 'Xmas', spent: 1 }] }} /></div> }
