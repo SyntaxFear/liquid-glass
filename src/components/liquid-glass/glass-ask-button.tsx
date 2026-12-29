@@ -109,7 +109,17 @@ export function GlassAskButton({ label, pendingLabel, successLabel, errorLabel, 
   )
   useEffect(() => {
     alive.current = true
+    // (A page the browser had kept, left for another with the answer still on its way.)
+    const back = (event: PageTransitionEvent) => {
+      if (!event.persisted || !running.current) return
+      turn.current++
+      running.current = false
+      clearTimeout(timer.current)
+      setSaid('idle')
+    }
+    window.addEventListener('pageshow', back)
     return () => {
+      window.removeEventListener('pageshow', back)
       alive.current = false
       clearTimeout(timer.current)
     }

@@ -296,6 +296,11 @@ export function GlassShoppingCart({
     setPaying(true)
     return Promise.resolve(work).finally(() => setPaying(false))
   }
+  useEffect(() => {
+    const back = (event: PageTransitionEvent) => event.persisted && setPaying(false)
+    window.addEventListener('pageshow', back)
+    return () => window.removeEventListener('pageshow', back)
+  }, [])
   const count = items.reduce((sum, item) => sum + (item.soldOut ? 0 : howMany(item)), 0)
   const some = items.length > 0
   const scrolls = lowerThanContent(className)

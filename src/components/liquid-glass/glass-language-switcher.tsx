@@ -226,7 +226,7 @@ export function GlassLanguageSwitcher({ languages, value: given, defaultValue, o
                   hrefLang={one.value}
                   aria-current={one.value === tag ? 'true' : undefined}
                   // (With one of these keys it opens somewhere else, and this page stays in its language.)
-                  onClick={(event) => event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || setValue(one.value)}
+                  onClick={(event) => event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || (setValue(one.value), addEventListener('pageshow', (back) => back.persisted && document.documentElement.lang === lang && setOwn(own), { once: true }))}
                 >
                   {words}
                   {one.value === tag && (
