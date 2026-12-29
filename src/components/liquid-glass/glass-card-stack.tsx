@@ -127,6 +127,11 @@ export function GlassCardStack({
     all = echo < 0 ? [] : all.slice(echo + 1)
     setAsks({ given, all })
   }
+  // (The cards are other ones than when it was asked for, one that was swiped away has been taken out: your `value` says which is on top.)
+  if (all.length && keys[within(all.at(-1)!)] !== own.key) {
+    all = []
+    setAsks({ given, all })
+  }
   const index = within(all.at(-1) ?? given ?? (known < 0 ? own.index : known))
   const top = count ? keys[index] : null
   if (count && (own.key !== top || own.index !== index)) setOwn({ ...own, key: top, index })
