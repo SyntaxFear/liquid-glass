@@ -1,0 +1,23 @@
+(waiting for a free slot: another builder is testing)
+— bar
+PASS Navbar 1280: what is new can be seen and pressed {"hit":true,"y":92,"from":92,"s":900}
+PASS Navbar 1280: it brings it 140
+PASS Navbar 390: what is new can be seen and pressed {"hit":true,"y":92,"from":92,"s":900}
+PASS Navbar 390: it brings it 136
+PASS Header 1280: what is new can be seen and pressed {"hit":true,"y":92,"from":92,"s":900}
+PASS Header 1280: it brings it 164
+PASS Header 390: what is new can be seen and pressed {"hit":true,"y":92,"from":92,"s":900}
+PASS Header 390: it brings it 164
+PASS Alone 1280: what is new can be seen and pressed {"hit":true,"y":12,"from":12,"s":900}
+PASS Alone 1280: 12 px from the top, as before 12
+PASS Alone 1280: it brings it 72
+PASS Alone 390: what is new can be seen and pressed {"hit":true,"y":12,"from":12,"s":900}
+PASS Alone 390: 12 px from the top, as before 12
+PASS Alone 390: it brings it 72
+PASS Box 1280: what is new can be seen and pressed {"hit":true,"y":120,"from":12,"s":0}
+PASS Box 1280: 12 px from the top, as before 12
+PASS Box 1280: it brings it 140
+PASS Box 390: what is new can be seen and pressed {"hit":true,"y":116,"from":12,"s":0}
+PASS Box 390: 12 px from the top, as before 12
+PASS Box 390: it brings it 136
+ALL PASS

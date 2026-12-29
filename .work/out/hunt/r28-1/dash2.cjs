@@ -1,0 +1,5 @@
+const D = __dirname
+module.exports = async ({ open, ok, settle }) => {
+  for (const theme of ['light', 'dark']) { const p = await open('dash2/Hotel', { width: 1280, height: 900, theme, wait: 5000 }); console.log(JSON.stringify(await p.evaluate(() => [window.s, document.body.innerText.slice(0, 400)]))); await p.locator('[role=slider]').first().hover({ position: { x: 200, y: 90 }, timeout: 40000 }).catch((e) => console.log(e.message.slice(0, 200))); await settle(p, 2500); await p.screenshot({ path: `${D}/d-g-${theme}.png` }); await p.done() }
+  const p = await open('dash2/Hotel', { nogl: true, touch: true, width: 390, height: 844, wait: 1500 }); const s = p.getByRole('slider', { name: /From a visit/ }); await s.scrollIntoViewIfNeeded(); const b = await s.boundingBox(); await p.touchscreen.tap(b.x + b.width / 2, b.y + b.height * 0.9); for (const t of [300, 300, 600, 1500]) { await settle(p, t); console.log(await p.evaluate(() => [...document.querySelectorAll('[data-glass-counter], [class*=counter]')].map((e) => e.innerText).join('/'))) } await p.screenshot({ path: `${D}/d-tip.png` }); await p.done()
+}

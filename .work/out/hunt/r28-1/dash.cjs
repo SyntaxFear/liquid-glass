@@ -1,0 +1,16 @@
+const D = __dirname
+module.exports = async ({ open, ok, settle }) => {
+  const P = process.env.PART, st = (p) => p.evaluate(() => window.s)
+  const g = (p) => p.getByRole('meter').evaluateAll((l) => l.map((e) => `${e.getAttribute('aria-label') ?? document.getElementById(e.getAttribute('aria-labelledby'))?.textContent}: ${e.getAttribute('aria-valuetext')}`))
+  if (P === 'mouse' || P === 'finger') {
+    const touch = P === 'finger', width = touch ? 390 : 1280, p = await open('dash/Hotel', { nogl: true, touch, width, height: 844, wait: 100 }), hit = (l) => (touch ? l.tap() : l.click()); console.log('loading', await g(p)); await settle(p, 1500); console.log(await g(p))
+    const ch = p.getByRole('slider', { name: /From a visit/ }); console.log(await ch.count()); const b = await ch.first().boundingBox(); console.log(JSON.stringify(b)); const point = async (f) => { const x = b.x + b.width / 2, y = b.y + b.height * f; const now = await p.evaluate(() => scrollY); if (touch) await p.touchscreen.tap(x, y); else await p.mouse.move(x, y); await settle(p, 500) }
+    await ch.first().scrollIntoViewIfNeeded(); Object.assign(b, await ch.first().boundingBox())
+    for (const f of [0.1, 0.4, 0.9]) { await point(f); console.log(f, (await st(p)).at, await ch.first().getAttribute('aria-valuetext')) }
+    await p.screenshot({ path: `${D}/d-1-${width}.png`, fullPage: true })
+    await hit(p.getByRole('tab', { name: 'Month' }).or(p.getByRole('radio', { name: 'Month' })).first()); await settle(p, 1500); ok('five steps', (await st(p)).data.length === 5); await ch.first().focus(); await p.keyboard.press('End'); await settle(p, 200); console.log((await st(p)).at, await ch.first().getAttribute('aria-valuetext')); await p.screenshot({ path: `${D}/d-2-${width}.png`, fullPage: true })
+    await hit(p.getByRole('tab', { name: 'Today' }).or(p.getByRole('radio', { name: 'Today' })).first()); await settle(p, 1500); await ch.first().focus(); await p.keyboard.press('Home'); for (let i = 0; i < 4; i++) { await settle(p, 150); console.log((await st(p)).at, await ch.first().getAttribute('aria-valuetext')); await p.keyboard.press('ArrowRight') } await p.screenshot({ path: `${D}/d-3-${width}.png`, fullPage: true })
+    await hit(p.getByRole('tab', { name: 'Week' }).or(p.getByRole('radio', { name: 'Week' })).first()); await settle(p, 1200); await hit(p.getByRole('button', { name: 'Live' })); await ch.first().focus(); await p.keyboard.press('ArrowRight'); const a = (await st(p)).at; await settle(p, 1500); ok('what is read stays while the numbers go', (await st(p)).at === a && a !== null, `${a}`); await hit(p.getByRole('button', { name: 'Live' })); await hit(p.getByRole('button', { name: 'Goal' })); await settle(p, 900); await p.getByRole('dialog').getByRole('slider').focus(); await p.keyboard.press('ArrowLeft'); await settle(p, 900); console.log((await st(p)).goal, await g(p)); await p.screenshot({ path: `${D}/d-4-${width}.png` }); ok('not wide', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); await p.done()
+  }
+  if (P === 'glass') for (const theme of ['light', 'dark']) { const p = await open('dash/Hotel', { width: 1280, height: 900, theme, wait: 4000 }); await p.getByText('Picked dates').first().hover(); await settle(p, 2000); await p.screenshot({ path: `${D}/d-g-${theme}.png` }); await p.done() }
+}

@@ -1,0 +1,3 @@
+module.exports = async ({ open, ok, settle }) => {
+  const p = await open('dur/Book', { width: 1280, height: 900, wait: 3500, timeout: 60000 }); await p.evaluate(() => { document.querySelector('#book').scrollIntoView(); window.fr = 0; const f = () => { window.fr++; requestAnimationFrame(f) }; f() }); await settle(p, 1500); await p.locator('[data-slot-time]:not(:disabled)').first().click(); console.log('frames', await p.evaluate(() => fr)); await settle(p, 15000); console.log('frames', await p.evaluate(() => fr)); await p.screenshot({ path: __dirname + '/dur.png', clip: { x: 140, y: 190, width: 400, height: 300 } }); await p.done()
+}

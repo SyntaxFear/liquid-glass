@@ -1,0 +1,1 @@
+The cases of hunt round 28, a folder for each hunter. Each failed before the repairs of that round and passes since. `DIR=.work/new/round28/<n> node .work/tools/scenes.cjs main <name>`, one name at a time; `5/leave2.cjs` is run by `node .work/tools/try.cjs main`.

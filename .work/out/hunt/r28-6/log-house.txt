@@ -1,0 +1,4 @@
+— house
+PASS no wider 1280 
+PASS no wider 390 
+ALL PASS

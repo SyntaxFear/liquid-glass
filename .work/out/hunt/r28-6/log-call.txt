@@ -1,0 +1,17 @@
+(waiting for a free slot: another builder is testing)
+— call
+PASS distance goes by the day New York Eastern Time GMT-5 / New York Eastern Time GMT-4
+Los Angeles Pacific Time GMT-7 | Tbilisi Georgia Standard Time GMT+4 | Midway American Samoa Standard Time GMT-11
+Europe/Berlin: 17:00 | Europe/London: 16:00 | Asia/Seoul: 00:00
+PASS the long form 123-456-7
+PASS the short one 123-456
+PASS in the other mask (12) 34 56
+PASS and back 123-456
+PASS distance goes by the day New York Eastern Time GMT-5 / New York Eastern Time GMT-4
+Los Angeles Pacific Time GMT-7 | Tbilisi Georgia Standard Time GMT+4 | Midway American Samoa Standard Time GMT-11
+Europe/Berlin: 17:00 | Europe/London: 16:00 | Asia/Seoul: 00:00
+PASS the long form 123-456-7
+PASS the short one 123-456
+PASS in the other mask (12) 34 56
+PASS and back 123-456
+ALL PASS

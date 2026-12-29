@@ -1,0 +1,24 @@
+(waiting for a free slot: another builder is testing)
+— code
+PASS quick 0 open {"came":1351,"focus":"Enter your code","value":"1234","now":""}
+PASS quick 1 open {"came":819,"focus":"Enter your code","value":"1234","now":""}
+PASS quick 1 the sheet is there 
+PASS quick 2 wrong: said Not right. Try again.
+PASS quick 2 open {"came":805,"focus":"Enter your code","value":"9999","now":""}
+PASS quick 3 open {"came":1300,"focus":"Enter your code","value":"1234","now":""}
+PASS quick 3 the sheet is there 
+PASS usual 0 open {"came":1828,"focus":"Enter your code","value":"1234","now":""}
+PASS usual 1 open {"came":832,"focus":"Enter your code","value":"1234","now":""}
+PASS usual 1 the sheet is there 
+PASS usual 2 wrong: said Not right. Try again.
+PASS usual 2 open {"came":1308,"focus":"Enter your code","value":"9999","now":""}
+PASS usual 3 open {"came":1810,"focus":"Enter your code","value":"1234","now":""}
+PASS usual 3 the sheet is there 
+PASS slow 0 open {"came":866,"focus":"Enter your code","value":"1234","now":""}
+PASS slow 1 open {"came":1302,"focus":"Enter your code","value":"1234","now":""}
+PASS slow 1 the sheet is there 
+PASS slow 2 wrong: said Not right. Try again.
+PASS slow 2 open {"came":834,"focus":"Enter your code","value":"","now":""}
+PASS slow 3 open {"came":828,"focus":"Enter your code","value":"1234","now":""}
+PASS slow 3 the sheet is there 
+ALL PASS

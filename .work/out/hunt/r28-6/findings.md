@@ -1,0 +1,3 @@
+# r28-6
+A activity-feed: `hold` in a page with the kit's Navbar (sticky): scrolled down the feed, the "1 new" button sticks at 12 px, wholly under the bar (12 to 60 px, z-40): neither seen nor pressed. Its page: "A button says how many there are, stays in sight while the page scrolls". Twice in main, 1280 and 390 (bar.cjs Navbar; team.cjs bar in real glass). glass-activity-feed.tsx:273; repair patches.cjs 1-3: as much lower as the page keeps free (`scroll-pt-20`, what Navbar's page asks for), by the kit's own useStays.
+Seen, left: leaderboard: points given in a dialog, opened from a row, that lift that one onto the podium: the closed dialog gives the focus to the neighbour (UI SDK's rule for a trigger that is gone).

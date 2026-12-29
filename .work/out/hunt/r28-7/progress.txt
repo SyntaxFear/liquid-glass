@@ -1,0 +1,13 @@
+workspace-switcher A=0 B=0
+browser-tabs A=0 B=0
+code-editor A=0 B=0
+font-picker A=0 B=0
+shortcut-recorder A=0 B=0
+ticket A=0 B=0
+poll A=0 B=0
+radar-chart A=0 B=0
+like-button A=0 B=0
+follow-button A=0 B=0
+virtual-keyboard A=0 B=0
+stopwatch A=0 B=0
+page-header A=0 B=0

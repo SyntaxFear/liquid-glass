@@ -1,0 +1,12 @@
+const D = __dirname
+module.exports = async ({ open, ok, settle }) => {
+  const order = (p) => p.evaluate(() => [...document.querySelectorAll('[data-glass-leader]')].map((e) => e.dataset.glassLeader.split(' ')[0]).join())
+  const active = (p) => p.evaluate(() => document.activeElement.innerText?.slice(0, 30))
+  const neat = (p) => p.evaluate(() => { const r = [...document.querySelectorAll('ul [data-glass-leader]')].map((e) => e.getBoundingClientRect()); return r.every((a, i) => !i || a.top >= r[i - 1].bottom - 1) && !document.getAnimations().some((a) => a.playState === 'running' && a.effect?.target?.matches?.('[data-glass-leader]')) })
+  let p = await open('race/Race', { nogl: true, width: 1280, height: 900 }); console.log(await order(p))
+  await p.locator('[data-glass-leader^=Jonas] button').focus(); for (let i = 0; i < 6; i++) { await p.evaluate((i) => window.bump(4, 60), i); await settle(p, 90) } await settle(p, 900)
+  ok('Jonas went to the top with the focus', (await order(p)).startsWith('Jonas') && (await active(p)).startsWith('Jonas'), `${await order(p)} | ${await active(p)}`); ok('all in place', await neat(p))
+  await p.keyboard.press('Enter'); await settle(p, 700); ok('his sheet', (await p.getByRole('dialog').innerText()).startsWith('Jonas')); await p.evaluate(() => window.bump(0, 500)); await settle(p, 200); await p.keyboard.press('Escape'); await settle(p, 900); ok('focus on him still', (await active(p))?.startsWith('Jonas'), await active(p))
+  await p.getByRole('radio', { name: 'Red' }).click(); await settle(p, 800); console.log(await order(p)); await p.getByRole('radio', { name: 'Times' }).click(); await settle(p, 1000); console.log(await order(p), (await p.locator('[data-glass-leader^=Ingrid]').innerText()).replace(/\n/g, ' ').slice(-90)); ok('in place', await neat(p)); await p.getByRole('radio', { name: 'All' }).click(); await settle(p, 300); await p.getByRole('radio', { name: 'Points' }).click(); await settle(p, 1000); console.log(await order(p)); ok('in place again', await neat(p)); await p.done()
+  p = await open('race/Race', { theme: 'dark', width: 390, height: 844, touch: true, wait: 2500 }); await p.getByRole('radio', { name: 'Times' }).tap(); await settle(p, 1500); await p.locator('[data-glass-leader^=Ingrid]').first().tap({ position: { x: 200, y: 20 } }); await settle(p, 1500); ok('a tap on the row opens it', (await p.getByRole('dialog').innerText()).startsWith('Ingrid')); await p.keyboard.press('Escape'); await settle(p, 1500); await p.screenshot({ path: `${D}/race.png` }); await p.done()
+}

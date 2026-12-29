@@ -1,0 +1,5 @@
+# r28-4 (repairs: patches.cjs)
+A1 story-viewer: a page whose row puts whoever was seen at the end (as such rows do; `seen` kept from `onSeen`, sorted in render): press the first person, their last picture is seen, they go to the end of `people` while one looks, so nobody is after them: the viewer closes (reason `action`) after each person, by itself, by tap and by key. glass-story-viewer.tsx Viewer: keep the order it was opened with. Scene cine2/Sorted, script sorted.cjs (fails twice in main, passes with patches.cjs; standing test story-viewer ALL PASS with it).
+B number-keypad, docs: Usage as pasted (OTP Input + pad, `onComplete` on the pad alone): the PIN typed in the cells with a real keyboard, pasted or filled in unlocks nothing. content.ts:17130 add onComplete={unlock} to GlassOtpInput; tried: called once either way. cine2.cjs ONLY=pin.
+Seen, left: a page `grid` without columns is made wider by Story Viewer's row or Seat Picker inside a section (CSS's own).
+Seen, left: Map fits its places without regard to the open card, so with one chosen from the start another can lie under the card.

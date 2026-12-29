@@ -1,0 +1,13 @@
+— race
+Ana,Kwame,Yuki,Priya,Jonas,Amara,Ingrid
+PASS Jonas went to the top with the focus Jonas,Ana,Kwame,Yuki,Priya,Amara,Ingrid | Jonas Weber
+PASS all in place 
+PASS his sheet 
+PASS focus on him still Jonas Weber
+Kwame,Priya,Amara,Tomás,Ingrid,Joaquín
+Kwame,Priya,Amara,Tomás,Ingrid,Joaquín 0 1 2 3 4 5 6 7 8 9 : 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 . 0 1 2 3 4 5 6 7 8 9 2:11.0
+PASS in place 
+Ana,Jonas,Kwame,Yuki,Priya,Amara,Ingrid
+PASS in place again 
+PASS a tap on the row opens it 
+ALL PASS

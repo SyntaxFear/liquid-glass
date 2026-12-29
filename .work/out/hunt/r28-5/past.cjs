@@ -1,0 +1,1 @@
+module.exports = async ({ open, ok }) => { for (const s of ['Min', 'Fetched']) { const p = await open('past/' + s, { nogl: true }); const h = await p.evaluate(() => document.querySelector('[data-slot-time]').dataset.slotTime); ok(`${s}: it begins at the first time from \`min\` on`, h === '2027-01-06T09:00', h); await p.done() } }

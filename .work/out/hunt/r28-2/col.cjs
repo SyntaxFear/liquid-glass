@@ -1,0 +1,8 @@
+const D = __dirname
+module.exports = async ({ open, ok, settle }) => {
+  const sizes = (p) => p.evaluate(() => Object.fromEntries([...document.querySelectorAll('[data-n]')].map((e) => { const r = e.firstElementChild.getBoundingClientRect(); return [e.dataset.n, [Math.round(r.width), Math.round(r.height)]] })))
+  let p = await open('col/Short', { nogl: true, width: 390, height: 844, quiet: true }); const free = await sizes(p); await p.done()
+  p = await open('col/Sheet', { nogl: true, width: 390, height: 844, quiet: true }); const held = await sizes(p); await p.done(); for (const n in free) console.log(n, 'free', free[n].join('x'), 'in a sheet', held[n].join('x'))
+  for (const [s, o] of [['Product', { width: 390, height: 844 }], ['Product', { width: 1280, height: 720 }], ['Product', { width: 1280, height: 1000 }], ['Column', { width: 390, height: 844 }], ['Pane', { width: 390, height: 700 }]]) { p = await open('col/' + s, { nogl: true, ...o }); const r = (await sizes(p)).magnifier; ok(`${s} ${o.width}x${o.height}: three by two`, Math.abs(r[0] / r[1] - 1.5) < 0.05, r.join('x')); if (s === 'Product') await p.screenshot({ path: `${D}/col-${o.width}-${o.height}${process.env.PATCH ? '-patched' : ''}.png` }); await p.done() }
+  p = await open('col/Places', { nogl: true, width: 600, height: 900 }); console.log(JSON.stringify(await p.evaluate(() => [...document.querySelectorAll('.group\\/magnifier')].map((e) => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(Math.round) })))); console.log('page wider by', await p.evaluate(() => document.documentElement.scrollWidth - innerWidth)); await p.done()
+}

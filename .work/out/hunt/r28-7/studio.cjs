@@ -1,0 +1,57 @@
+const O = '/home/user/liquid-glass/.work/out/hunt/r28-7/'
+module.exports = async ({ open, ok, settle }) => {
+  const foc = (p) => p.evaluate(() => { const a = document.activeElement; return `${a.tagName} ${a.getAttribute('role') ?? ''} ${a.getAttribute('aria-label') ?? ''} ${(a.innerText ?? '').slice(0, 30)}`.replace(/\n/g, ' ') })
+  const tabs = (p) => p.locator('[role=tab]').evaluateAll((a) => a.map((t) => (t.getAttribute('aria-selected') === 'true' ? '*' : '') + t.innerText.replace(/\n/g, ' ') + (t.getAttribute('aria-label') ?? '')).join(' | '))
+  const S = async (n, f) => { if (process.env.ONLY && !process.env.ONLY.split(',').includes(n)) return; console.log('==', n); await f() }
+  await S('mouse', async () => {
+    const p = await open('studio/Studio', { nogl: true, width: 1280, height: 800 }); const log = () => p.evaluate(() => log.splice(0).join(' ; ')), ed = () => p.locator('textarea')
+    console.log(await tabs(p)); await p.screenshot({ path: O + 's1.png' })
+    await ed().click({ position: { x: 150, y: 40 } }); await p.keyboard.press('End'); await p.keyboard.type('x'); await settle(p, 200); console.log('typed', JSON.stringify(await ed().inputValue()), await tabs(p)); await p.screenshot({ path: O + 's2.png' })
+    await p.keyboard.press('Control+s'); await settle(p, 100); console.log(await log()); await settle(p, 900); console.log('saved', await tabs(p), await foc(p)); await p.keyboard.type('y'); await settle(p, 100)
+    await p.locator('[role=tab]').nth(1).click(); await settle(p, 300); await ed().evaluate((e) => console.log(e.value.length)); await p.mouse.move(700, 480); await p.mouse.wheel(0, 200); await settle(p, 300)
+    console.log('wheel over the editor: page', await p.evaluate(() => scrollY)); await p.screenshot({ path: O + 's3.png' }); await p.evaluate(() => scrollTo(0, 0))
+    await p.locator('[role=tab]').nth(0).click(); await settle(p, 300); console.log('back', JSON.stringify(await ed().inputValue()))
+    // close unsaved
+    const b = await p.locator('[role=tab]').nth(0).boundingBox(); await p.mouse.click(b.x + b.width / 2, b.y + 15, { button: 'middle' }); await settle(p, 700); console.log('asks', await p.locator('[role=alertdialog]').innerText().catch(() => 'none'), await foc(p)); await p.screenshot({ path: O + 's4.png' })
+    await p.keyboard.press('Escape'); await settle(p, 500); console.log('kept', await tabs(p), '|', await foc(p)); await p.mouse.click(b.x + b.width / 2, b.y + 15, { button: 'middle' }); await settle(p, 600); await p.click('text=Close it'); await settle(p, 800); console.log('closed', await tabs(p), '|', await foc(p)); await p.screenshot({ path: O + 's5.png' })
+    // another workspace
+    const sw = p.getByRole('button', { name: /^Workspace/ }); await sw.click(); await settle(p, 600); await p.screenshot({ path: O + 's6.png' }); await p.getByRole('menuitemradio', { name: /North/ }).click(); await settle(p, 300); await p.screenshot({ path: O + 's7.png' }); await settle(p, 1000); console.log('studio', await tabs(p), await p.locator('h1').innerText(), '|', await foc(p), await log())
+    await p.evaluate(() => (fail = true)); await sw.click(); await settle(p, 500); await p.getByRole('menuitemradio', { name: /Harbour/ }).click(); await settle(p, 1200); console.log('refused', await sw.innerText(), await tabs(p)); await p.screenshot({ path: O + 's8.png' }); await p.evaluate(() => (fail = false))
+    await sw.click(); await settle(p, 500); await p.getByRole('menuitemradio', { name: /Harbour/ }).click(); await settle(p, 1200); console.log('home', await tabs(p), await p.locator('textarea').inputValue().then((v) => v.length))
+    // Empty one
+    await sw.click(); await settle(p, 500); await p.getByRole('menuitemradio', { name: /Personal/ }).click(); await settle(p, 1200); console.log('empty', await tabs(p)); await p.screenshot({ path: O + 's9.png' }); await p.getByRole('button', { name: /new tab|add|open/i }).last().click(); await settle(p, 500); console.log('added', await tabs(p), '|', await foc(p)); await ed().click(); await p.keyboard.type('if (a) {'); await p.keyboard.press('Enter'); await p.keyboard.type('b("c"'); console.log(JSON.stringify(await ed().inputValue())); for (let i = 0; i < 9; i++) await p.getByRole('button', { name: /new tab|add|open/i }).last().click(); await settle(p, 600); console.log('many', await tabs(p)); await p.screenshot({ path: O + 's10.png' }); await p.done()
+  })
+
+  await S('phone', async () => {
+    const p = await open('studio/Studio', { nogl: true, width: 390, height: 780, touch: true }); const wide = () => p.evaluate(() => [document.documentElement.scrollWidth, scrollY]), T = (l) => l.tap()
+    await p.screenshot({ path: O + 'p1.png' }); console.log(await tabs(p), await wide())
+    await T(p.locator('[role=tab]').nth(3)); await settle(p, 500); console.log('last', await tabs(p), await p.locator('[role=tab]').nth(3).boundingBox()); await p.screenshot({ path: O + 'p2.png' })
+    await T(p.locator('textarea')); await p.keyboard.type('<p>'); await settle(p, 300); await T(p.getByRole('button', { name: 'Save' })); await settle(p, 1000); console.log('saved', await tabs(p), await foc(p))
+    await p.evaluate(() => scrollTo(0, 500)); await settle(p, 500); await p.screenshot({ path: O + 'p3.png' }); console.log(await wide())
+    await T(p.getByRole('button', { name: /sidebar/i }).first()); await settle(p, 800); await p.screenshot({ path: O + 'p4.png' }); await T(p.getByRole('button', { name: /^Workspace/ })); await settle(p, 700); await p.screenshot({ path: O + 'p5.png' }); await T(p.getByRole('menuitemradio', { name: /North/ })); await settle(p, 1500); await p.screenshot({ path: O + 'p6.png' }); console.log('space', await p.locator('h1').innerText(), await foc(p), await p.locator('dialog[open],[role=dialog]').count())
+    await p.keyboard.press('Escape'); await settle(p, 700); console.log(await foc(p), await wide()); await p.screenshot({ path: O + 'p7.png' })
+    await T(p.getByRole('button', { name: 'New tab' })); await settle(p, 500); const x = p.locator('[role=tab]').nth(1); const b = await x.boundingBox(); await p.touchscreen.tap(b.x + b.width - 18, b.y + b.height / 2); await settle(p, 600); console.log('cross', await tabs(p), await foc(p)); await p.done()
+  })
+  await S('keys', async () => {
+    const p = await open('studio/Studio', { nogl: true, width: 1280, height: 800 }), K = async (k, n = 1) => { for (let i = 0; i < n; i++) await p.keyboard.press(k); await settle(p, 250) }
+    const walk = []; for (let i = 0; i < 13; i++) { await K('Tab'); walk.push(await foc(p)) } console.log(walk.join('\n'))
+    await p.reload(); await settle(p, 900); await p.locator('[role=tab]').first().focus(); await K('ArrowRight', 2); console.log(await tabs(p)); await K('Shift+ArrowLeft'); await settle(p, 400); console.log('moved', await tabs(p), await foc(p)); await K('Delete'); await settle(p, 500); console.log('del', await tabs(p), await foc(p))
+    await K('Tab'); await K('Tab'); await K('Tab'); console.log(await foc(p)); await p.locator('textarea').focus(); await K('Control+End'); await K('Enter'); await p.keyboard.type('// hi'); await K('Control+/'); await K('Alt+ArrowUp'); console.log(JSON.stringify((await p.locator('textarea').inputValue()).slice(-70)));await K('Control+z', 3); console.log(JSON.stringify((await p.locator('textarea').inputValue()).slice(-70))); await K('Escape'); await K('Tab'); console.log('left', await foc(p))
+    await K('Shift+Tab'); await K('Control+b'); await settle(p, 500); await p.screenshot({ path: O + 'k1.png' }); console.log('folded', await foc(p)); await p.done()
+  })
+  await S('glass', async () => {
+    for (const theme of ['light', 'dark']) { const p = await open('studio/Studio', { theme, width: 1280, height: 800, wait: 2500 }); await p.evaluate(() => scrollTo(0, 60)); await p.getByRole('button', { name: /^Workspace/ }).click(); await settle(p, 1800); await p.screenshot({ path: O + `g-${theme}.png` }); await p.keyboard.press('Escape'); await p.locator('textarea').click({ position: { x: 150, y: 40 } }); await p.keyboard.type('x'); await p.evaluate(() => scrollTo(0, 230)); await settle(p, 1200); await p.screenshot({ path: O + `g2-${theme}.png` }); await p.done() }
+  })
+
+  await S('more', async () => {
+    const p = await open('studio/Studio', { nogl: true, width: 1000, height: 800 }); await p.context().grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {}); const box = (i) => p.locator('[role=tab]').nth(i).boundingBox(), ed = p.locator('textarea')
+    let a = await box(0), b = await box(2); await p.mouse.move(a.x + 60, a.y + 15); await p.mouse.down(); await p.mouse.move(b.x + 80, b.y + 18, { steps: 12 }); await settle(p, 200); await p.screenshot({ path: O + 'm1.png' }); await p.mouse.up(); await settle(p, 600); console.log('dragged', await tabs(p))
+    for (let i = 0; i < 3; i++) { const t = await box(0); await p.mouse.move(t.x + 40, t.y + 16); await settle(p, 200); const c = await p.locator('[role=tab]').nth(0).locator('[aria-hidden=true]').last().boundingBox(); console.log('cross', c && Math.round(c.x)); await p.mouse.click(c.x + c.width / 2, c.y + c.height / 2); await settle(p, 450); console.log(await tabs(p)) }
+    await p.mouse.move(600, 700); await settle(p, 500); const plus = p.getByRole('button', { name: 'New tab' }); await plus.dblclick(); await settle(p, 500); console.log('dbl', await tabs(p))
+    await ed.click(); await p.evaluate(() => navigator.clipboard.writeText('function a() {\r\n\tif (x) {\r\n\t\ty()\r\n\t}\r\n}')); await p.keyboard.press('Control+v'); await settle(p, 200); console.log(JSON.stringify(await ed.inputValue())); await p.keyboard.press('Control+a'); await p.keyboard.press('Tab'); await settle(p, 100); console.log(JSON.stringify(await ed.inputValue())); await p.keyboard.press('Shift+Tab'); await p.keyboard.press('Control+/'); await settle(p, 100); console.log(JSON.stringify(await ed.inputValue())); await p.screenshot({ path: O + 'm2.png' })
+    await p.getByRole('button', { name: /Copy/ }).click(); await settle(p, 200); console.log('clip', JSON.stringify(await p.evaluate(() => navigator.clipboard.readText())))
+    // away in the middle
+    const sw = p.getByRole('button', { name: /^Workspace/ }); await sw.focus(); await p.keyboard.press('Enter'); await settle(p, 500); await p.keyboard.type('per'); await settle(p, 200); console.log('typed', await foc(p)); await p.keyboard.press('Enter'); await settle(p, 100); await sw.click(); await settle(p, 300); await p.getByRole('menuitemradio', { name: /North/ }).click(); await settle(p, 1700); console.log('last wins', await sw.innerText(), await p.locator('h1').innerText(), await tabs(p)); await sw.click(); await settle(p, 500); await p.getByRole('menuitem', { name: 'New workspace' }).click(); await settle(p, 500); await sw.click(); await settle(p, 500); await p.getByRole('menuitemradio', { name: /New space/ }).click(); await settle(p, 1200); console.log('new', await p.locator('h1').innerText(), await tabs(p)); await sw.click(); await settle(p, 400); await p.getByRole('menuitemradio', { name: /Harbour/ }).click(); await settle(p, 1200); console.log('still there', await tabs(p), JSON.stringify(await ed.inputValue()).slice(0, 60)); await p.done()
+    for (const dir of ['rtl']) { const q = await open('studio/Studio', { nogl: true, width: 390, height: 800, dir, touch: true }); await q.locator('[role=tab]').nth(1).tap(); await settle(q, 400); await q.screenshot({ path: O + 'm3.png' }); await q.done() }
+  })
+}

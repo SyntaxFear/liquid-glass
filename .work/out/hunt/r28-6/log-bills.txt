@@ -1,0 +1,28 @@
+(waiting for a free slot: another builder is testing)
+[33m[PLUGIN_TIMINGS] [0mYour build spent 78% of 3.5s inside plugin hooks (2.7s).
+Measured inside the callback, so queue time is excluded and time the callback itself awaited is not:
+  - @tailwindcss/vite:generate:build transform (54%, 1.9s, 1 call)
+See https://rolldown.rs/reference/InputOptions.checks#plugintimings for more details.
+
+— bills
+PASS 1280 saved 2026-03 to 2026-10.csv
+PASS 1280 another file: the arrow again 
+PASS 1280 April is off 
+PASS 1280 ticked before it was fetched: all three travel
+PASS 1280 one let go travel1,travel3
+PASS 1280 not loaded 
+PASS 1280 then it is 
+PASS 1280 the last of ninety 
+PASS 1280 its receipt 2026-03 to 2026-10.csv,r89.txt
+PASS 1280 the focus back 
+PASS 390 saved 2026-03 to 2026-10.csv
+PASS 390 another file: the arrow again 
+PASS 390 April is off 
+PASS 390 ticked before it was fetched: all three travel
+PASS 390 one let go travel1,travel3
+PASS 390 not loaded 
+PASS 390 then it is 
+PASS 390 the last of ninety 
+PASS 390 its receipt 2026-03 to 2026-10.csv,r89.txt
+PASS 390 the focus back 
+ALL PASS

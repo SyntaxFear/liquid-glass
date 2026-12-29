@@ -1,0 +1,14 @@
+shopping-cart A=0 B=0
+magnifier A=0 B=1
+testimonial A=0 B=0
+footer A=0 B=0
+onboarding-checklist A=0 B=0
+bento-grid A=0 B=0
+heatmap A=0 B=0
+notification-center A=0 B=0
+card-stack A=0 B=0
+scatter-plot A=0 B=0
+quick-look A=0 B=0
+flip-card A=0 B=0
+analog-clock A=0 B=0
+call-controls A=0 B=0
