@@ -93,6 +93,12 @@ export function GlassAskButton({ label, pendingLabel, successLabel, errorLabel, 
     setAsked(of)
     setSaid('idle')
   }
+  // (Done, and taken back by the page: nothing of it is said any more.)
+  const [was, setWas] = useState(done)
+  if (was !== done) {
+    setWas(done)
+    if (!done) setSaid('idle')
+  }
   useLayoutEffect(
     () => () => {
       turn.current++

@@ -50,7 +50,7 @@ export const SYSTEM_FONTS: readonly GlassFont[] = [
   { family: 'system-ui', label: 'System', category: 'Sans serif' },
   ...['Arial', 'Helvetica', 'Trebuchet MS', 'Verdana'].map((family) => ({ family, category: 'Sans serif' })),
   ...['Georgia', 'Palatino', 'Times New Roman'].map((family) => ({ family, category: 'Serif' })),
-  { family: 'ui-monospace', label: 'System Mono', category: 'Monospace' },
+  { family: 'monospace', label: 'System Mono', category: 'Monospace' },
   { family: 'Courier New', category: 'Monospace' },
 ]
 

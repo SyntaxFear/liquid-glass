@@ -31,7 +31,7 @@ import { ControlCanvas, useGlassCanvas } from './controls/glass/useGlassCanvas'
 import { GlassCounter } from './glass-counter'
 import { usePageLocale } from './glass-dates'
 import { GlassStyles } from './glass-layer'
-import { INK, noWider, QUIET } from './glass-parts'
+import { givesWay, INK, noWider, QUIET } from './glass-parts'
 import { apart, COLOURS, FILL, FILL_CSS, MARGIN, share, TRACK, TUBE } from './glass-progress-circle'
 
 export type GlassGaugeSize = 'sm' | 'md' | 'lg'
@@ -328,7 +328,7 @@ export function GlassGauge({
       min={min}
       max={max}
       getValueLabel={() => said}
-      className={`inline-flex ${noWider(className)} shrink-0 flex-col items-center gap-2 ${className}`}
+      className={`inline-flex ${noWider(className)} shrink-0 ${givesWay(className)} flex-col items-center gap-2 ${className}`}
       {...rest}
     >
       <span className="relative block shrink-0" style={{ width: s.box, height: s.box }}>

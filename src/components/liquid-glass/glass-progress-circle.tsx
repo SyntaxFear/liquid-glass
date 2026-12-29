@@ -29,7 +29,7 @@ import { ControlCanvas, useGlassCanvas } from './controls/glass/useGlassCanvas'
 import { GlassCounter } from './glass-counter'
 import { usePageLocale } from './glass-dates'
 import { GlassStyles } from './glass-layer'
-import { Glyph, INK, noWider } from './glass-parts'
+import { givesWay, Glyph, INK, noWider } from './glass-parts'
 
 export type GlassProgressCircleSize = 'xs' | 'sm' | 'md' | 'lg'
 
@@ -318,7 +318,7 @@ export function GlassProgressCircle({
       </span>
     </span>
   )
-  const root = `inline-flex ${noWider(className)} shrink-0 ${small ? 'items-center gap-2' : 'flex-col items-center gap-2'} ${className}`
+  const root = `inline-flex ${noWider(className)} shrink-0 ${givesWay(className)} ${small ? 'items-center gap-2' : 'flex-col items-center gap-2'} ${className}`
   const words = `text-[13px] leading-5 font-medium ${small ? 'min-w-0' : 'max-w-full text-center text-pretty'} wrap-anywhere ${INK}`
   if (rings)
     return (

@@ -325,6 +325,8 @@ function Sheet({ document: doc, number, size, near, scale, name, errorLabel, lin
     return () => {
       gone = true
       // (Far away it lets go of its picture: a long document would fill the memory with them.)
+      // (A link in it that has focus goes with it: the keys then read on in the reader.)
+      if (held?.parentElement?.contains(window.document.activeElement)) held.closest<HTMLElement>('[role=region]')?.focus({ preventScroll: true })
       release(held)
       held?.replaceChildren()
       setRuns([])

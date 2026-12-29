@@ -580,7 +580,7 @@ export function GlassHeatmapDays({ data, from, to, missing = null, weekStartsOn,
     }
     return { values, marks, has, columns: Array.from({ length: weeks }, () => ''), table: { names, cells } }
   }, [span, weeks, missing, locale, say, emptyLabel])
-  const rows = useMemo(() => (span ? weekdayNames(locale, 'short', first) : []), [span, locale, first])
+  const rows = useMemo(() => (span ? weekdayNames(locale, weekdayNames(locale, 'short', first).some((name) => name.length > 4) ? 'narrow' : 'short', first) : []), [span, locale, first])
   return (
     <Field
       rows={rows}

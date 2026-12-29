@@ -390,7 +390,7 @@ export function GlassDynamicIsland({ activities, expanded: asked, defaultExpande
       // (The pane that opens over it does not picture it.)
       data-glass-skip=""
       tabIndex={-1}
-      className={`@container pointer-events-none flex justify-center outline-none ${fills(className)} ${className}`}
+      className={`@container pointer-events-none flex min-w-0 [contain-intrinsic-inline-size:16rem] justify-center outline-none ${fills(className)} ${className}`}
       {...rest}
     >
       <span role="status" className="sr-only fixed!">

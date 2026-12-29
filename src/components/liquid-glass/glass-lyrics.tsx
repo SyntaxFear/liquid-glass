@@ -206,11 +206,14 @@ export function GlassLyrics({ lines, media, value, onValueChange, size = 'md', v
     if (Math.abs(to - box.scrollTop) > 1) box.scrollTo({ top: to, behavior: still() ? 'instant' : behavior })
   }, [])
   const first = useRef(true)
+  // (Another song: a hand that was in the one before does not hold this one.)
+  const song = lines.map(({ text }) => text).join('\n')
+  useLayoutEffect(() => void (free.current = 0), [song])
   useLayoutEffect(() => {
     if (!timed) return
     follow(first.current ? 'instant' : 'smooth')
     first.current = false
-  }, [begun, timed, follow])
+  }, [begun, timed, follow, song])
   // (Another width, other words: it stands where it stood.)
   useEffect(() => {
     if (!list.current || !timed) return

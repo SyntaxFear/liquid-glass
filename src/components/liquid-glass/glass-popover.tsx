@@ -81,7 +81,7 @@ const OVER = {
  */
 function scrollsWhenCut(list: HTMLElement | null) {
   if (!list) return
-  const size = new ResizeObserver(() => list.toggleAttribute('data-cut', list.scrollHeight > list.clientHeight + 1))
+  const size = new ResizeObserver(() => list.toggleAttribute('data-cut', list.scrollHeight > list.clientHeight + 8))
   size.observe(list)
   return () => size.disconnect()
 }
