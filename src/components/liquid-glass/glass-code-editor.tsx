@@ -244,6 +244,7 @@ export function GlassCodeEditor({
     },
   )
   useLayoutEffect(() => {
+    if (text !== latest.current) return
     const at = back.current
     back.current = null
     if (at) area.current?.setSelectionRange(...at)

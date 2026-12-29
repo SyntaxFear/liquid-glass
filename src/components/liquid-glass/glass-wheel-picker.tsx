@@ -614,7 +614,7 @@ export function GlassWheel<V extends GlassWheelValue = GlassWheelValue>({
           ))}
         </span>
         {/* The drum: every row, faint, under the band. */}
-        <span ref={drum} className="pointer-events-none absolute inset-0 z-0 text-neutral-500 in-data-[glass-tone]:text-current/70! in-data-[wheel-waits]:opacity-0 dark:text-neutral-400" style={index < 0 ? fade : { ...fade, maskImage: BESIDE }}>
+        <span ref={drum} className="pointer-events-none absolute inset-0 z-0 text-neutral-500 in-data-[glass-tone]:text-current/70! in-data-[wheel-waits]:opacity-0 in-aria-invalid:[mask-image:var(--beside)]! dark:text-neutral-400" style={{ ...fade, ...(index < 0 ? { '--beside': BESIDE } : { maskImage: BESIDE }) } as CSSProperties}>
           {nodes(rowStyle)}
         </span>
         {/* What the band holds, sharp, over it. (Nothing chosen: the quiet one of the drum is all there is.) */}
