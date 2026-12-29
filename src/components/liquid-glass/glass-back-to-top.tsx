@@ -61,7 +61,7 @@ function paneOf(el: Element) {
   let pane = el.closest('[role=dialog],[role=alertdialog]')
   const dialog = !!pane
   for (let at = el.parentElement; at; at = at.parentElement) if (getComputedStyle(at).position === 'fixed') pane = at
-  return pane && (dialog || [...pane.querySelectorAll('*')].some((box) => under(el, box))) ? pane : null
+  return pane && (dialog || [pane, ...pane.querySelectorAll('*')].some((box) => under(el, box))) ? pane : null
 }
 /** The outermost box that goes by under it: a table on the page that scrolls by itself is not the page. */
 function boxOf(el: Element, from: Element | null) {
