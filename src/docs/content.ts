@@ -2115,7 +2115,7 @@ import { GlassSoftButton } from '@/components/liquid-glass/glass-soft-button'
           { name: 'pending', type: 'string | null', description: 'The `value` of the one that is under way, where you know it better.' },
           { name: 'pendingLabel', type: 'string', default: "'Signing in'", description: 'What a screen reader is told meanwhile.' },
           { name: 'errorLabel', type: 'ReactNode | ((error: unknown) => ReactNode)', default: "'That did not work. Try again.'", description: 'What stands under them when it failed. A function answers `null` for nothing.' },
-          { name: 'error', type: 'ReactNode', description: 'What went wrong, where you know it from elsewhere. It stands until the next press.' },
+          { name: 'error', type: 'ReactNode', description: 'What went wrong, where you know it from elsewhere. It is gone while a press runs, and stands again after it if you still give it.' },
           { name: 'disabled', type: 'boolean', default: 'false', description: 'None of them can be pressed.' },
           { name: 'label', type: 'string', default: "'Ways to sign in'", description: 'What the group is called for a screen reader.' },
           { name: 'className', type: 'string', description: 'On the group: how wide it is.' },
@@ -5483,7 +5483,7 @@ import { GlassPanel } from '@/components/liquid-glass/glass-panel'
       { type: 'demo', id: 'glass-card-stack-photos', title: 'Pictures that go round' },
       {
         type: 'p',
-        text: 'With `variant="bare"` a child is the whole card, without glass: a picture with corners of its own. With `loop` the first one comes again after the last.',
+        text: 'With `variant="bare"` a child is the whole card, without glass: a picture with corners of its own. One that can be seen through shows the cards behind it. With `loop` the first one comes again after the last.',
       },
       { type: 'demo', id: 'glass-card-stack-review', title: 'Answered, and gone' },
       {
@@ -7528,7 +7528,7 @@ const spent = [
       { type: 'demo', id: 'glass-treemap-flat', title: 'Without groups, from one state to another' },
       {
         type: 'p',
-        text: 'Without groups all tiles are one colour, `tone`. In new data every tile goes to its new place and size on a spring: one with the same `label` in the same group is the same one.',
+        text: 'Without groups all tiles are one colour, `tone`, but for those with a colour of their own. In new data every tile goes to its new place and size on a spring: one with the same `label` in the same group is the same one.',
       },
       h('API reference'),
       {
@@ -7878,7 +7878,7 @@ const days = [
         type: 'props',
         rows: [
           { name: 'data', type: 'Row[]', description: 'The rows, from the earliest to the latest, each with its `open`, `high`, `low` and `close`.' },
-          { name: 'x', type: 'keyof Row | (row) => string | number | Date', description: 'What a row is of: a day as `2026-10-16`, with a time or without, a Date, or a name.' },
+          { name: 'x', type: 'keyof Row | (row) => string | number | Date', description: 'What a row is of: a day as `2026-10-16`, with a time or without, a moment as an API writes it (`2026-10-16T09:00:00Z`), a Date, or a name.' },
           { name: 'upTone', type: 'GlassChartTone', default: "'green'", description: 'The colour of a row that closed higher than it opened, or the same.' },
           { name: 'downTone', type: 'GlassChartTone', default: "'red'", description: 'The colour of a row that closed lower.' },
           { name: 'openLabel, highLabel, lowLabel, closeLabel', type: 'string', default: "'Open', 'High', 'Low', 'Close'", description: 'What the prices are called, on the pane and in the table.' },
@@ -8875,7 +8875,7 @@ map.current?.fit(['old-town', 'station'])`,
       {
         type: 'props',
         rows: [
-          { name: 'tiles', type: 'string | (tile) => string', description: 'The address of the pictures, with `{z}`, `{x}`, `{y}`, and `{r}` for `@2x` on a sharp screen; or a function of `{ z, x, y, dark }`. None by default: the ground is plain.' },
+          { name: 'tiles', type: 'string | (tile) => string', description: 'The address of the pictures, with `{z}`, `{x}`, `{y}`, and `{r}` for `@2x` on a sharp screen; or a function of `{ z, x, y, dark }`. Another address, or a function that gives another, lays the ground anew. None by default: the ground is plain.' },
           { name: 'darkTiles', type: 'string | (tile) => string', default: 'tiles', description: 'The same for a dark page.' },
           { name: 'tileSize, maxTileZoom', type: 'number', default: '256, 19', description: 'How wide a picture is, in px, and the last zoom there are pictures for. Nearer than that they are enlarged.' },
           { name: 'attribution', type: 'ReactNode', description: 'Whose the ground is, in the corner.' },
@@ -9082,7 +9082,7 @@ import { openPdf } from './open-pdf'
       {
         type: 'props',
         rows: [
-          { name: 'children', type: 'ReactNode', description: 'What runs, each thing once.' },
+          { name: 'children', type: 'ReactNode', description: 'What runs, each thing once. In a row a card that is as wide as its place (Testimonial, Product Card) is 20rem wide, unless you say a width.' },
           { name: 'speed', type: 'number', default: '40', description: 'How fast, in px a second.' },
           { name: 'direction', type: '\'start\' | \'end\'', default: '\'start\'', description: 'Where it runs to: the start of the line (to the left, or up), or its end. It turns round with the direction of the text.' },
           { name: 'orientation', type: '\'horizontal\' | \'vertical\'', default: '\'horizontal\'', description: 'A row or a column.' },
@@ -13241,7 +13241,7 @@ const places = [
           { name: 'aria-label / aria-labelledby', type: 'string', description: 'What is chosen here, unless a Field names it.' },
           { name: 'className', type: 'string', description: 'On the picker: its width. By default it is as wide as its wheels; wider, they share the room.' },
           { name: 'GlassWheel options', type: '(string | number | { value, label?, disabled? })[]', description: 'The entries, in order.' },
-          { name: 'GlassWheel value / defaultValue / onValueChange', type: 'string | number | null', description: 'The value chosen, `null` for none. Left out, the wheel begins at its first entry.' },
+          { name: 'GlassWheel value / defaultValue / onValueChange', type: 'string | number | null', description: 'The value chosen, `null` for none. Left out, the wheel begins at its first entry. A `value` of yours that is no longer among the `options` (the 31st, in February) chooses nothing, and a form gets nothing: give another.' },
           { name: 'GlassWheel loop', type: 'boolean', default: 'false', description: 'The wheel goes round: after the last entry comes the first.' },
           { name: 'GlassWheel unit', type: 'string', description: 'A word that stands in the band after the entry, and is read out with it. Where there is too little room it goes and the entry stays; it is still read out.' },
           { name: 'GlassWheel name / form / required', type: 'string / string / boolean', description: 'Submits the value under `name`; with `required`, the form asks for a choice while there is none.' },
@@ -20668,7 +20668,7 @@ export function Header() {
   return (
     <header>
       <GlassNotificationBell items={news} onItemsChange={setNews} />
-      <GlassToaster />
+      <GlassToaster side="bottom" />
     </header>
   )
 }` },
@@ -20709,7 +20709,7 @@ export function Header() {
         { name: 'GlassNotificationBell label', type: 'string', default: "'Notifications'", description: 'What a screen reader says for the button, before how many are unread.' },
         { name: 'GlassNotificationBell readOnClose', type: 'boolean', default: 'true', description: 'Whether all of it is read once it closes.' },
         { name: 'GlassNotificationBell align', type: "'start' | 'center' | 'end'", default: "'end'", description: 'Which edge of the button it is in line with.' },
-        { name: 'GlassNotificationBell className', type: 'string', description: 'On the button.' },
+        { name: 'GlassNotificationBell className', type: 'string', description: 'On the button. Other attributes go to it too.' },
         { name: 'useToastNotifications({ toaster })', type: 'Toaster', default: '`toast`', description: 'The queue it listens to, for one of your own from `createToaster()`.' },
         { name: 'useToastNotifications({ defaultItems })', type: 'readonly GlassNotification[]', default: '[]', description: 'The notifications at first.' },
         { name: 'useToastNotifications({ limit })', type: 'number', default: '50', description: 'How many are kept; the oldest go.' },
@@ -21390,7 +21390,7 @@ const MINUTE = 60_000
           { name: 'onValueChange', type: '(value: number) => void', description: 'Called when a wheel stands on a new entry, with the whole of it in ms.' },
           { name: 'units', type: '(\'days\' | \'hours\' | \'minutes\' | \'seconds\')[]', default: '[\'hours\', \'minutes\']', description: 'Which wheels there are, the largest first.' },
           { name: 'step', type: 'number', default: '1', description: 'How far apart the entries of the last wheel are, in its unit.' },
-          { name: 'min / max', type: 'number', description: 'The shortest and the longest, in ms. By default from nothing to under a day, or under 31 of them with `days`.' },
+          { name: 'min / max', type: 'number', description: 'The shortest and the longest, in ms. By default from nothing to as far as the largest wheel goes: under 31 days, a day, an hour or a minute.' },
           { name: 'name / form / required', type: 'string / string / boolean', description: 'For a form: it gets the milliseconds under `name`, by default the name of the GlassField around it.' },
           { name: 'disabled / readOnly', type: 'boolean', default: 'false', description: 'It cannot be turned; or it can only be read.' },
           { name: 'intro', type: 'boolean', default: 'true', description: 'Whether the wheels turn in the first time they are seen.' },
@@ -22500,6 +22500,30 @@ export type Release = {
 }
 
 const EVERY_RELEASE: Release[] = [
+  {
+    version: '4.34.1',
+    date: '2026-12-29',
+    title: 'The new components, used all over again.',
+    changes: [
+      { kind: 'fixed', page: 'gauge', text: 'Gauge: a figure with a decimal and a unit (25.5°C, 98.6°F) is whole in its ring.' },
+      { kind: 'fixed', page: 'language-switcher', text: 'Language Switcher: without a `value` it goes on following the page after a choice, so one in the header and one in the footer say the same, and so does Back.' },
+      { kind: 'fixed', page: 'hold-button', text: 'Hold Button: in a dialog that shuts when it is confirmed, the key that is still down no longer opens the dialog again.' },
+      { kind: 'fixed', page: 'browser-tabs', text: 'Browser Tabs: right to left, a new tab or one your app chooses comes into sight.' },
+      { kind: 'fixed', page: 'masonry-grid', text: 'Masonry Grid: a GlassImage straight in the grid has the height of its picture.' },
+      { kind: 'fixed', page: 'bento-grid', text: 'Bento Grid: a GlassImage as `media` is cut to its tile, as a plain picture is.' },
+      { kind: 'fixed', page: 'shopping-cart', text: 'Shopping Cart: four quick presses on + are four, however late your server answers.' },
+      { kind: 'fixed', page: 'marquee', text: 'Marquee: cards without a width of their own (Testimonial, Product Card, Coupon) no longer lie over each other.' },
+      { kind: 'fixed', page: 'sign-in-buttons', text: 'Sign-in Buttons: a sign-in that fails twice with the same words says so twice. An `error` you still give after a press stands again.' },
+      { kind: 'fixed', page: 'map', text: 'Map: another function for `tiles` lays another ground; `goTo` and `fit` work in the first effect; a name taken from a list with the keyboard keeps the focus in the map.' },
+      { kind: 'fixed', page: 'pdf-viewer', text: 'PDF Viewer: another file opens at its first page, or `defaultPage`, and not where the last one was left. After the password the keys turn the pages.' },
+      { kind: 'fixed', page: 'notification-center', text: 'Notification Center: the bell takes a GlassTooltip, an `id` and what else a button takes.' },
+      { kind: 'fixed', page: 'hotspot', text: 'Hotspot: a double click leaves the card open.' },
+      { kind: 'fixed', page: 'seat-picker', text: 'Seat Picker: a picked seat that is not on a new plan is let go.' },
+      { kind: 'fixed', page: 'chart', text: 'The charts read a moment as an API writes it, `2026-10-16T09:00:00Z`.' },
+      { kind: 'fixed', page: 'treemap', text: 'Treemap: a part without a group can have a colour of its own, as the page says.' },
+      { kind: 'fixed', text: 'Smaller things: Virtual List and JSON Viewer fill a column with `flex-1`; a size in Storage Meter keeps its order in Hebrew; "Linear" in Gradient Picker is whole in wider fonts; Cascader stands beside Select with the same chevron and hint; a missing score in Leaderboard is none.' },
+    ],
+  },
   {
     version: '4.34.0',
     date: '2026-12-29',
