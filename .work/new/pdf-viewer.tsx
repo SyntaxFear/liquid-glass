@@ -63,6 +63,9 @@ export const Many = () => <GlassPdfViewer src="a" load={made(() => paper(1000))}
 export const Long = () => <GlassPdfViewer src="a" load={made(() => paper(3, { text: () => ['Donaudampfschifffahrtsgesellschaftskapitän', 'مرحبا بالعالم', 'Crème brûlée'] }))} aria-label="Long words" />
 export const Mixed = () => <GlassPdfViewer src="a" defaultPage={9} load={made(() => paper(12, { size: (n) => (n % 3 ? [420, 595] : [595, 420]) }))} onPageChange={(page) => say('page', page)} aria-label="Mixed" />
 export const Wide = () => <GlassPdfViewer src="a" load={made(() => paper(12, { size: (n) => (n === 3 ? [3000, 595] : n === 6 ? [595, 420] : [420, 595]) }))} onPageChange={(page) => say('page', page)} aria-label="One far wider" className="h-[30rem] w-[528px]" />
+const uneven = () => paper(12, { size: (n) => (n === 3 ? [900, 595] : n % 3 ? [420, 595] : [595, 420]) })
+export const Resized = () => <GlassPdfViewer src="a" load={made(uneven)} aria-label="Resized" />
+export const ResizedHeld = () => <GlassPdfViewer src="a" defaultZoom={0.5} load={made(uneven)} aria-label="Resized, at a zoom of its own" />
 export const One = () => <GlassPdfViewer src="a" load={made(() => paper(1))} aria-label="One" className="h-72 w-80 rounded-2xl" />
 export const Slow = () => <GlassPdfViewer src="a" load={made(() => paper(30, { wait: 200 }))} onPageChange={(page) => (say('page', page), count('pages'))} aria-label="Slow" className="w-96" />
 export const Never = () => <GlassPdfViewer src="a" load={() => new Promise(() => {})} aria-label="Never" />
