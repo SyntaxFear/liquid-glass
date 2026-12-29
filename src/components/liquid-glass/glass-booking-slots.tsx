@@ -169,7 +169,7 @@ export function GlassBookingSlots({
   const inside = useRef<HTMLDivElement>(null)
   useGrow(root, inside, !ownHeight(className))
 
-  const all = useMemo(() => inOrder(slots), [slots])
+  const all = useMemo(() => inOrder(slots).filter(({ day }) => (!min || day >= min) && (!max || day <= max)), [slots, min, max])
   const [held, setValue] = useValue(given, defaultValue ?? null, onValueChange as ((value: string | null) => void) | undefined)
   // (One that was taken meanwhile is chosen no more: seen, read out and sent, it is none.)
   const chosen = all.find((slot) => slot.value === timeAt(held) && !slot.disabled) ?? null
@@ -349,7 +349,7 @@ export function GlassBookingSlots({
                     aria-disabled={off || undefined}
                     onKeyDown={keys}
                     onFocus={() => (within.current = true)}
-                    onBlur={({ relatedTarget }) => (relatedTarget ? (within.current = !!list.current?.contains(relatedTarget)) : setTimeout(() => (within.current = !!list.current?.contains(document.activeElement))))}
+                    onBlurCapture={({ relatedTarget }) => void (within.current = !!list.current?.contains(relatedTarget))}
                   >
                     {parts.map((part, i) => (
                       <div key={part.from} role="group" aria-labelledby={`${id}-${i}`}>
