@@ -139,7 +139,7 @@ export function usePad({
     if (off) return
     const key = had.current
     had.current = null
-    if (key?.isConnected && (document.activeElement === document.body || !document.activeElement)) key.focus({ preventScroll: true })
+    if (key?.isConnected && (document.activeElement === document.body || !document.activeElement)) key.focus({ preventScroll: true, focusVisible: answered.current === -Infinity } as FocusOptions)
   }, [off])
 
   const handlers = {
@@ -200,6 +200,7 @@ export function usePad({
       if (key && (event.detail === 0 || event.timeStamp - answered.current > CLICK)) fire(key)
     },
     onKeyDown(event: KeyboardEvent<HTMLElement>) {
+      answered.current = -Infinity
       const from = keyAt(event.target)
       if (!from || event.defaultPrevented || event.nativeEvent.isComposing || event.ctrlKey || event.metaKey || event.altKey) return
       const up = event.key === 'ArrowUp'

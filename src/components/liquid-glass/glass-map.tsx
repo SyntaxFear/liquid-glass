@@ -742,7 +742,7 @@ function createMap({ root, ground, layer, canvas, probe }: Parts, rules: () => R
     if (held) {
       settle(thrown)
       // (It is the map's from now on, as after a press.)
-      if (!ground.contains(document.activeElement)) (ground.querySelector('[role=application]') as HTMLElement | null)?.focus({ preventScroll: true })
+      if (!ground.contains(document.activeElement)) (ground.querySelector('[role=application]') as HTMLElement | null)?.focus({ preventScroll: true, focusVisible: false } as FocusOptions)
       return letGo()
     }
     letGo()
