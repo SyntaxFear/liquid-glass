@@ -37,7 +37,7 @@ import { tellForm, useReset } from './controls/shared'
 import { GlassCombobox } from './glass-combobox'
 import { GlassCountryPicker, type GlassCountryOptions } from './glass-country-picker'
 import { GlassField, GlassFieldError, GlassFieldFormContext, GlassFieldHint, GlassFieldLabel, GlassFieldset, GlassFieldsetLegend, type GlassFieldsetProps } from './glass-field'
-import { GlassFieldList, hasCaret, plainName, toItems, type GlassFieldListParts, type GlassFieldOption } from './glass-field-list'
+import { GlassFieldList, hasCaret, placeOf, plainName, toItems, type GlassFieldFilter, type GlassFieldListParts, type GlassFieldOption } from './glass-field-list'
 import { GlassInput } from './glass-input'
 import { GlassInputGroup, GlassInputGroupText, INPUT_TEXT } from './glass-input-group'
 import { TypedInput, useAnswers, useGoesAlong } from './glass-parts'
@@ -87,6 +87,12 @@ const LABELS = {
   eircode: 'Eircode',
 }
 export type GlassAddressLabels = typeof LABELS
+
+/** `ME` is Maine before all that has these letters, and a beginning goes before a middle. */
+const foundRegion: GlassFieldFilter = ({ label, keywords = [] }, typed) => {
+  const query = plainName(typed), others = keywords.map(plainName), own = placeOf(plainName(label ?? ''), query)
+  return !query || (others.includes(query) ? 5 : own ? own + 1 : Math.max(0, ...others.map((one) => placeOf(one, query) - 1)))
+}
 
 export type GlassAddressInputProps = {
   /** The address, when it is yours to keep. Parts may be left out; `null` is an empty one. */
@@ -435,6 +441,8 @@ export function GlassAddressInput({
   }
 
   const { country } = own
+  // (A state is written by its code as often as by its name.)
+  const states = useMemo(() => (country ? regions?.[country]?.map((one) => ({ ...one, names: [...(one.names ?? []), one.value] })) : undefined), [country, regions])
   const { words } = kindOf(country)
   const said = { ...LABELS, ...labels }
   const shape: Shape = [...(only ? [] : [{ part: 'country' as const, wide: true, optional: false }]), ...shapeOf(country)]
@@ -442,10 +450,10 @@ export function GlassAddressInput({
 
   const control = (part: GlassAddressPart, needed: boolean) => {
     const shared = { size, required: needed, readOnly, autoComplete: token(part), className: 'w-full' }
-    const list = part === 'region' && country ? regions?.[country] : undefined
+    const list = part === 'region' ? states : undefined
     if (part === 'country')
       return <GlassCountryPicker {...shared} {...{ countries, suggested, suggestedLabel, allLabel, locale }} value={country} onValueChange={move} clearable={!required} />
-    if (list) return <GlassCombobox key={country} {...shared} options={list} value={own.region || null} onValueChange={(region) => write('region')(region ?? '')} clearable={!needed} />
+    if (list) return <GlassCombobox key={country} {...shared} filter={foundRegion} options={list} value={own.region || null} onValueChange={(region) => write('region')(region ?? '')} clearable={!needed} />
     if (part === 'line1' && loadOptions)
       return (
         <Street
