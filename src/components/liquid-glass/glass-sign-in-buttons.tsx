@@ -105,6 +105,8 @@ export function GlassSignInButtons({
   // What we say ourselves, and since which `error` of yours.
   const [said, setSaid] = useState<{ words: ReactNode; over: ReactNode } | null>(null)
   const run = useRef<object | null>(null)
+  // (Another `error` of yours, or none: what was said over the last one is past, and the same words again are news.)
+  if (said && !Object.is(said.over, error)) setSaid(null)
   const busy = pending ?? own
   const words = busy !== null ? null : said && Object.is(said.over, error) ? said.words : error
 
@@ -138,7 +140,11 @@ export function GlassSignInButtons({
     if (typeof (work as PromiseLike<unknown> | undefined)?.then !== 'function') return end()
     setOwn(value)
     ;(work as PromiseLike<unknown>).then(
-      () => end(),
+      () => {
+        // (It answered, and did not fail: an `error` that you still give is what it answered. The same words again would be no change.)
+        if (run.current === mine) setSaid(null)
+        end()
+      },
       (thrown: unknown) => end({ error: thrown }),
     )
   }
