@@ -252,6 +252,9 @@ function Songs({
   const repeats = useAsked(repeat, defaultRepeat, onRepeatChange)
   const order = useOrder(tracks)
   const list = useRef<HTMLDivElement>(null)
+  /** The address it is read from. (Signed anew each time the list is fetched, it is still the same song: it goes on, and the new one is taken when it begins or the old one no longer comes.) */
+  const file = useRef(track)
+  if (file.current.id !== track.id || !audio.current?.currentTime || audio.current.error) file.current = track
 
   const again = () => {
     const el = audio.current
@@ -338,7 +341,7 @@ function Songs({
       <GlassAudioPlayer
         ref={audio}
         variant="card"
-        src={track.src}
+        src={file.current.src}
         title={track.title || words.untitled}
         artist={track.artist}
         cover={track.cover}
