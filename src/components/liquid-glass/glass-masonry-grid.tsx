@@ -120,7 +120,7 @@ export function GlassMasonryGrid({ columns, columnWidth, className = '', style, 
       {...rest}
       ref={hold}
       data-masonry-grid=""
-      className={`grid min-w-0 items-start ${fills(className)} ${/(^|\s)!?gap-/.test(className) ? '' : 'gap-3'} ${className}`}
+      className={`grid min-w-0 items-start ${fills(className)} ${/(^|\s)!?gap-/.test(className) ? '' : 'gap-3'} [&>:is(.h-full,.size-full)]:h-auto ${className}`}
       style={{ gridTemplateColumns: `repeat(auto-fill, minmax(min(100%, ${width}), 1fr))`, ...style }}
     />
   )

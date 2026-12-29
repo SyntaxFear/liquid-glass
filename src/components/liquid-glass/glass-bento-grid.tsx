@@ -167,7 +167,7 @@ export function GlassBentoTile({ across = 1, down = 1, title, description, media
   }
   const inside = (
     <>
-      {media && <div className={`relative min-h-24 flex-1 overflow-clip rounded-t-[inherit] ${words || children ? '' : 'rounded-b-[inherit]'} [&>:is(img,video)]:absolute [&>:is(img,video)]:inset-0 [&>:is(img,video)]:size-full [&>:is(img,video)]:object-cover`}>{media}</div>}
+      {media && <div className={`relative min-h-24 flex-1 overflow-clip rounded-t-[inherit] ${words || children ? '' : 'rounded-b-[inherit]'} [&>:is(img,video,[data-glass-image])]:absolute [&>:is(img,video,[data-glass-image])]:inset-0 [&>:is(img,video,[data-glass-image])]:size-full [&>:is(img,video)]:object-cover`}>{media}</div>}
       {(words || children) && (
         <div className={`flex min-w-0 flex-col ${media ? '' : 'flex-1'} ${room} ${own}`}>
           {title !== undefined && <div className="text-[17px] leading-6 font-semibold text-balance wrap-anywhere">{title}</div>}
