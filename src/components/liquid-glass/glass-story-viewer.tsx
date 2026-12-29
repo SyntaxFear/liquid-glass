@@ -420,14 +420,19 @@ type ViewerProps = {
   words: Words
 }
 
-function Viewer({ people, index, setPerson, seen, onShown, open, away, buttonOf, keys, duration, actions, words }: ViewerProps) {
+function Viewer({ people: given, index: place, setPerson, seen, onShown, open, away, buttonOf, keys, duration, actions, words }: ViewerProps) {
   const root = useRef<HTMLDivElement>(null)
   const frame = useRef<HTMLDivElement>(null)
   const page = useRef<HTMLDivElement>(null)
   const track = useRef<HTMLDivElement>(null)
   const controls = useRef<HTMLDivElement>(null)
   const foot = useRef<HTMLDivElement>(null)
-  const person = people[index]
+  // (A page that puts whoever was seen at the end of its row does so at once: here they stay in the order they had as it opened, and who comes is behind them.)
+  const [order] = useState(() => given.map(({ id }) => id))
+  const rank = ({ id }: GlassStoryPerson) => (order.includes(id) ? order.indexOf(id) : order.length)
+  const people = [...given].sort((a, b) => rank(a) - rank(b))
+  const person = given[place]
+  const index = people.indexOf(person)
   const focusPane = () => root.current?.closest<HTMLElement>('[role=dialog]')?.focus({ preventScroll: true })
 
   // ── Where each of them is ──
@@ -450,8 +455,8 @@ function Viewer({ people, index, setPerson, seen, onShown, open, away, buttonOf,
   const story = person.stories[at]
   const [round, setRound] = useState(0)
   // It slides to the one beside; to one further away, or where the row itself has changed, it is there at once.
-  const [last, setLast] = useState({ id: person.id, index, slides: true })
-  if (last.id !== person.id || last.index !== index) setLast({ id: person.id, index, slides: last.id !== person.id && Math.abs(index - last.index) === 1 })
+  const [last, setLast] = useState({ id: person.id, index, count: people.length, slides: true })
+  if (last.id !== person.id || last.index !== index || last.count !== people.length) setLast({ id: person.id, index, count: people.length, slides: last.id !== person.id && last.count === people.length && Math.abs(index - last.index) === 1 })
 
   const go = (one: GlassStoryPerson, to: number) => setPlaces((was) => ({ ...was, [person.id]: { at, id: idOf(story) }, [one.id]: { at: to, id: idOf(one.stories[to]) } }))
   const turn = (by: 1 | -1) => {
