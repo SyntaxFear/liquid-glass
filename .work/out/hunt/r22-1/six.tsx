@@ -1,0 +1,25 @@
+import { useState } from 'react'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
+import { GlassCodeEditor } from '@/components/liquid-glass/glass-code-editor'
+import { GlassGradientPicker, GlassGradientPanel, parseGradient, formatGradient } from '@/components/liquid-glass/glass-gradient-picker'
+import { GlassColorPicker } from '@/components/liquid-glass/glass-color-picker'
+import { GlassFontPicker } from '@/components/liquid-glass/glass-font-picker'
+import { GlassIconPicker, GlassIconPanel } from '@/components/liquid-glass/glass-icon-picker'
+import { GlassCalculator } from '@/components/liquid-glass/glass-calculator'
+import { GlassCodeBlock } from '@/components/liquid-glass/glass-code-block'
+import { GlassDialog, GlassDialogContent, GlassDialogTitle, GlassDialogTrigger } from '@/components/liquid-glass/glass-dialog'
+import { GlassSheet, GlassSheetContent, GlassSheetTitle, GlassSheetTrigger } from '@/components/liquid-glass/glass-sheet'
+import { GlassTabs } from '@/components/liquid-glass/glass-tabs'
+const w = (typeof window === 'undefined' ? {} : window) as any
+const log = (n: string, v: any) => void (w[n] = [...(w[n] ?? []), v])
+/** A file tree beside one editor: another file is another value. */
+export const Files = () => { const [f, setF] = useState('a.json'); const [t, setT] = useState<any>({ 'a.json': '{\n  "a": 1\n}', 'b.css': Array.from({ length: 60 }, (_, i) => `.r${i} { top: ${i}px }`).join('\n') }); w.t = t
+  return <><button onClick={() => setF('a.json')}>A</button> <button onClick={() => setF('b.css')}>B</button> <button onClick={() => setT({ ...t, [f]: JSON.stringify(JSON.parse(t[f]), null, 4) })}>format</button> <button onClick={() => setT({ ...t, [f]: '' })}>clear</button><GlassCodeEditor title={f} lang={f.split('.')[1]} value={t[f]} onValueChange={(v) => { log('v', v); setT({ ...t, [f]: v }) }} maxRows={10} problems={f === 'a.json' ? [{ line: 2, message: 'Not here' }, { line: 99, message: 'Past the end' }] : []} /></> }
+export const Ed = () => <GlassDialog><GlassDialogTrigger asChild><GlassButton>Open</GlassButton></GlassDialogTrigger><GlassDialogContent><GlassDialogTitle>Edit</GlassDialogTitle><GlassCodeEditor aria-label="code" lang="ts" defaultValue="let a = 1" /><GlassGradientPicker aria-label="Cover" /><GlassCalculator /></GlassDialogContent></GlassDialog>
+export const Sh = () => <GlassSheet><GlassSheetTrigger asChild><GlassButton>Open</GlassButton></GlassSheetTrigger><GlassSheetContent><GlassSheetTitle>Edit</GlassSheetTitle><GlassGradientPanel aria-label="Cover" onValueChange={(v) => log('g', v)} /><GlassIconPicker aria-label="Icon" icons={ICONS} suggested={['i3', 'nope']} /></GlassSheetContent></GlassSheet>
+const ICONS = Array.from({ length: 300 }, (_, i) => ({ name: 'i' + i, icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r={2 + (i % 8)} /></svg>, group: i < 150 ? 'One' : 'Two' }))
+export const Fonts = () => { const [fonts, setFonts] = useState<any[]>([]); const [v, set] = useState<string | null>('Lora'); w.later = () => setFonts([{ family: 'Inter', category: 'Sans' }, { family: 'Lora', category: 'Serif', label: 'Lora!' }, 'Zed']); w.sys = () => setFonts([]); return <><GlassFontPicker aria-label="Font" fonts={fonts} value={v} onValueChange={(x) => { log('f', x); set(x) }} loadFont={(f) => { log('load', f) }} /><output>{v}</output></> }
+export const Icons = () => { const [i, set] = useState(ICONS.slice(0, 5)); const [v, setV] = useState<string | null>('i7'); w.more = () => set(ICONS); w.less = () => set(ICONS.slice(0, 3)); return <><GlassIconPicker aria-label="Icon" icons={i} value={v} onValueChange={setV} /><GlassIconPanel icons={i} value={v} onValueChange={setV} /><output>{v}</output></> }
+export const Calc = () => { const [v, set] = useState<number | null>(0); const [tape, setTape] = useState<string[]>([]); return <><button onClick={() => set(99.5)}>99.5</button><button onClick={() => set(null)}>null</button><GlassCalculator value={v} onValueChange={(x) => { log('c', x); set(x) }} onResult={(r, s) => setTape([...tape, s + ' ' + r])} /><output>{tape.join(' ; ')}</output></> }
+export const Limits = () => { const [v, set] = useState('conic-gradient(from 45deg, red, blue)'); return <div className="w-72"><GlassGradientPanel aria-label="c" types={['linear']} maxStops={3} value={v} onValueChange={set} /><output>{v}</output><p>{JSON.stringify(parseGradient('linear-gradient(to right, red, rgb(0 0 255 / 50%) 80%)'))}{JSON.stringify(parseGradient('none') ?? 'undef')}{formatGradient(parseGradient('linear-gradient(red, blue)')!)}</p></div> }
+export const Side = () => <div className="grid w-96 gap-3"><div className="flex gap-3"><GlassColorPicker aria-label="a" defaultValue="#ff0000" /><GlassGradientPicker aria-label="b" /><GlassIconPicker aria-label="i" icons={ICONS} defaultValue="i4" /></div><GlassCodeBlock code={'let a = 1\nlet b = 2'} lang="ts" title="a.ts" /><GlassCodeEditor defaultValue={'let a = 1\nlet b = 2'} lang="ts" title="a.ts" /><GlassTabs aria-label="x" options={[{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }]} defaultValue="a" /></div>

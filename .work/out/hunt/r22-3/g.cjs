@@ -1,0 +1,26 @@
+const S = '[role=slider]'
+module.exports = async ({ open, ok, settle }) => {
+  const o = { nogl: true }, B = (p, s) => p.locator(s).first().boundingBox()
+  let p = await open('g/Tree', o); let f = await p.evaluate(() => [...document.querySelectorAll('[data-mark]')].filter((e) => e.getAttribute('d')).map((e) => getComputedStyle(e).fill)); ok('treemap flat colours', f.length === 3, f.join(' ')); await p.done()
+  p = await open('g/Iso', { ...o, zone: 'America/Los_Angeles' }); let t = await p.evaluate(() => [...document.querySelectorAll('table')].map((x) => x.rows[1].cells[0].textContent).join(' | ') + ' || ' + document.body.innerText.split('\n').filter((x) => /\d{4}-\d\d/.test(x)).slice(0, 3).join(',')); ok('ISO moments are dates', !/2026-10-01T/.test(t), t); await p.done()
+  for (const [IN, touch] of [['Page', 0], ['Sheet', 1], ['Dialog', 0]]) {
+    p = await open('g/Gantt', { nogl: true, in: IN, touch: !!touch, width: touch ? 390 : 1000 }); await settle(p, 700)
+    const a = await B(p, S); const before = await p.evaluate(() => JSON.stringify(window.tasks.map((x) => [x.start, x.end])))
+    const bars = await p.evaluate(() => [...document.querySelectorAll('[data-task],[data-bar],[data-mark]')].slice(0, 9).map((e) => { const r = e.getBoundingClientRect(); return [e.outerHTML.slice(0, 60), r.x | 0, r.y | 0, r.width | 0, r.height | 0].join(' ') }))
+    // the first bar: found by hitting its row with the cursor
+    const spot = await p.evaluate(({ a }) => { for (const e of document.querySelectorAll('rect[data-mark=bar]')) { const r = e.getBoundingClientRect(); if (r.height > 8 && r.height < 30 && r.width > 20) return { x: r.x + r.width / 2, y: r.y + r.height / 2 } } }, { a })
+    console.log(IN, JSON.stringify(a), JSON.stringify(spot), bars.slice(0, 3).join(' ; '))
+    if (!spot) { await p.done(); continue }
+    if (touch) { const c = await p.context().newCDPSession(p); const T = (type, x, y) => c.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] }); await T('touchStart', spot.x, spot.y); await settle(p, 500); for (let i = 1; i < 9; i++) { await T('touchMove', spot.x + i * 6, spot.y); await settle(p, 30) } await T('touchEnd') }
+    else { await p.mouse.move(spot.x, spot.y); await p.mouse.down(); await p.mouse.move(spot.x + 70, spot.y, { steps: 8 }); await p.mouse.up() }
+    await settle(p, 700); const after = await p.evaluate(() => JSON.stringify(window.tasks.map((x) => [x.start, x.end])) + ' calls ' + window.calls); ok('gantt dragged in ' + IN, !after.startsWith(before), before + ' → ' + after)
+    if (!touch) { await p.mouse.move(spot.x + 70, spot.y); await p.mouse.down(); await p.mouse.move(spot.x + 110, spot.y, { steps: 4 }); await p.keyboard.press('Escape'); await settle(p, 300); await p.mouse.up(); await settle(p, 500); const un = await p.evaluate(() => JSON.stringify(window.tasks.map((x) => [x.start, x.end])) + ' calls ' + window.calls); ok('Escape gives the bar back in ' + IN, un === after && await p.locator(S).count() > 0, un) }
+    if (IN === 'Page') { const s2 = await B(p, S); await p.mouse.move(spot.x + 70, spot.y); await p.mouse.down(); await p.mouse.move(spot.x + 100, spot.y); await p.evaluate(() => window.mount(false)); await settle(p, 300); await p.mouse.up(); ok('gone in the middle of a drag', !(await p.evaluate(() => window.errs.length + getSelection().toString().length + (document.documentElement.style.cursor ? 1 : 0))), '') }
+    await p.done()
+  }
+  p = await open('g/Org', o); await p.locator('[data-card=x]').click(); await settle(p, 300); const v = await p.evaluate(() => JSON.stringify(window.org)); await p.keyboard.press('ArrowRight'); await settle(p, 500); const w = await p.evaluate(() => JSON.stringify(window.org)); await p.keyboard.press('ArrowRight'); await p.keyboard.press('Enter'); await settle(p, 300); const u = await p.evaluate(() => JSON.stringify(window.org)); await p.locator('[data-card=y]').click({ force: true }); await settle(p, 300); const y = await p.evaluate(() => JSON.stringify(window.org)); ok('org by mouse and keys, off stays off', y === u && u.includes('x1'), [v, w, u, y].join(' ')); await p.done()
+  p = await open('g/Odd', { ...o, height: 2600 }); await settle(p, 500); await p.screenshot({ path: '.work/out/hunt/r22-3/odd.png' })
+  for (const s of await p.locator(S).all()) { const n = await s.getAttribute('aria-label'); await s.focus(); await p.keyboard.press('End'); await settle(p, 120); const a = await s.getAttribute('aria-valuetext'); ok(n, !/NaN|undefined|Infinity/.test(a ?? ''), a) }
+  ok('nothing odd is written', !/NaN|undefined|Infinity/.test(await p.evaluate(() => document.body.innerText + [...document.querySelectorAll('svg path')].map((e) => e.getAttribute('d')).join())), ''); await p.done()
+  p = await open('g/Words', o); await p.locator(S).focus(); await p.keyboard.press('End'); await settle(p, 200); const q = await p.locator(S).getAttribute('aria-valuetext'); await p.evaluate(() => window.words([{ label: 'four', value: 4 }])); await settle(p, 700); const q2 = await p.locator(S).getAttribute('aria-valuetext'); await p.evaluate(() => window.words([])); await settle(p, 500); const e = await p.evaluate(() => document.body.innerText); ok('words change while read', /four/.test(q2) && !/four/.test(e), [q, q2, e].join(' | ')); await p.done()
+}

@@ -1,0 +1,5 @@
+module.exports = [
+  ['glass-hotspot.tsx', "          onOpenChange={(open, details) => {\n            setSeen(true)", "          onOpenChange={(open, details) => {\n            // (The second half of a double click on the point: it does not take the card back.)\n            if (!open && details.reason === 'trigger-press' && (details.event as MouseEvent | undefined)?.detail === 2) return details.cancel()\n            setSeen(true)"],
+  ['glass-sign-in-buttons.tsx', "  const busy = pending ?? own\n", "  // (Another `error` of yours, or none: what was said over the last one is past, and the same words again are news.)\n  if (said && !Object.is(said.over, error)) setSaid(null)\n  const busy = pending ?? own\n"],
+  ['glass-sign-in-buttons.tsx', "      () => end(),\n", "      () => {\n        // (It answered, and did not fail: an `error` that you still give is what it answered. The same words again would be no change.)\n        if (run.current === mine) setSaid(null)\n        end()\n      },\n"],
+]

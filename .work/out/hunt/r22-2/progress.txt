@@ -1,0 +1,15 @@
+wheel-picker A=0 B=1
+duration-picker A=0 B=1
+month-picker A=0 B=0
+booking-slots A=0 B=0
+stopwatch A=0 B=0
+world-clock A=0 B=0
+analog-clock A=0 B=0
+flip-clock A=0 B=0
+joystick A=0 B=0
+xy-pad A=0 B=0
+equalizer A=0 B=0
+seat-picker A=0 B=1
+battery A=0 B=0
+storage-meter A=0 B=1
+gauge A=1 B=0

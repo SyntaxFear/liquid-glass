@@ -1,0 +1,12 @@
+const D = '/home/user/liquid-glass/.work/out/hunt/r22-1/'
+module.exports = async ({ open, ok, settle }) => {
+  const say = (n, v) => console.log('*', n, JSON.stringify(v))
+  let p; const k = async (...a) => { for (const x of a) await p.keyboard.press(x) }
+  p = await open('three/Own', { nogl: true, height: 1500 }); await p.click('text=Save'); await settle(p, 300)
+  const c = async (l, t) => { await p.getByLabel(l, { exact: true }).first().click(); await k('Control+a'); await p.keyboard.type(t, { delay: 20 }); await settle(p, 400); await k('Enter'); await settle(p, 300) }
+  await c('Country', 'ital'); await c('Zone', 'tok'); await c('Font', 'arial'); await p.getByText('Keys', { exact: true }).click(); say('label keys', await p.evaluate(() => document.activeElement.outerHTML.slice(0, 160))); await k('Enter', 'Control+Shift+p'); await settle(p, 200)
+  await p.getByText('Place', { exact: true }).click(); say('label place', await p.evaluate(() => document.activeElement.outerHTML.slice(0, 100))); await k('Enter'); await settle(p, 500); await p.keyboard.type('asia'); await k('Home'); await k('ArrowDown', 'Enter'); await settle(p, 300); await k('Enter'); await settle(p, 500)
+  await p.locator('textarea[name=code]').click(); await k('Control+a'); await p.keyboard.type('{"b": [1'); await p.click('text=Save'); await settle(p, 400); say('changed', await p.evaluate(() => window.sent)); await p.click('text=Reset'); await settle(p, 300); await p.click('text=Save'); await settle(p, 400); say('back', await p.evaluate(() => sent.at(-1))); await p.done()
+  p = await open('three/Pin', { nogl: true }); for (const x of ['1', '2', '3', '4']) await p.getByRole('button', { name: x, exact: true }).click(); await settle(p, 400); await p.getByRole('button', { name: '7', exact: true }).click(); say('pin', await p.evaluate(() => [pin, done, document.querySelector('input').value])); await p.done()
+  p = await open('three/Keys', { nogl: true }); await k('Control+k'); say('ran', await p.evaluate(() => window.ran)); await p.getByRole('button').first().click(); await k('Control+k'); await settle(p, 200); say('rec same', await p.evaluate(() => [window.ran, document.activeElement.innerText])); await k('Control+k'); await settle(p, 200); say('after', await p.evaluate(() => window.ran)); await p.getByRole('button').first().click(); await k('Control+j'); await k('Control+j'); await settle(p, 200); say('after j', await p.evaluate(() => window.ran)); await p.done()
+}

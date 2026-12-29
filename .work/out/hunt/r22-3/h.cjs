@@ -1,0 +1,3 @@
+module.exports = async ({ open, ok, settle }) => {
+  for (const [theme, dir] of [['light', 'ltr'], ['dark', 'rtl']]) { const p = await open('h/Dots', { theme, dir, width: 600, height: 420, wait: 2500 }); const c = await p.locator('[role=slider]').boundingBox(); await p.mouse.move(c.x + 200, c.y + 150); await p.locator('[role=slider]').focus(); for (let i = 0; i < 6; i++) await p.keyboard.press('ArrowRight'); await settle(p, 3000); await p.screenshot({ path: `.work/out/hunt/r22-3/dots-${theme}.png` }); ok('dots', !!(await p.locator('[role=slider]').getAttribute('aria-valuetext')), await p.locator('[role=slider]').getAttribute('aria-valuetext')); await p.done() }
+}

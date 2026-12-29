@@ -1,0 +1,13 @@
+map A=2 B=1
+pdf-viewer A=1 B=1
+json-viewer A=0 B=0
+comment-thread A=0 B=0
+activity-feed A=0 B=0
+playlist A=0 B=0
+lyrics A=0 B=0
+call-controls A=0 B=0
+story-viewer A=0 B=0
+magnifier A=0 B=0
+viewer-360 A=0 B=0
+barcode-scanner A=0 B=0
+drawing-canvas A=0 B=0

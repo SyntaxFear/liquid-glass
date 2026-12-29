@@ -1,0 +1,4 @@
+module.exports = async ({ open, ok, settle }) => {
+  for (const s of ['Masonry', 'Imgs']) { const p = await open('pics/' + s, { nogl: true }); await settle(p, 500); const r = await p.evaluate(() => [...document.querySelector('[data-masonry-grid]').children].map((e) => [e.offsetWidth, e.offsetHeight])); ok(s + ': a picture 600x400 is 1.5 as wide as high', Math.abs(r[0][0] / r[0][1] - 1.5) < 0.05, JSON.stringify(r)); await p.done() }
+  const p = await open('pics/Bento', { nogl: true }); await settle(p, 500); const r = await p.evaluate(() => [...document.querySelectorAll('[data-across]')].map((e) => [e.offsetWidth, e.offsetHeight])); ok('Bento: rows stay 176', r.every(([, h]) => h < 190), JSON.stringify(r)); if (process.env.PATCH) await p.screenshot({ path: __dirname + '/bp.png' }); await p.done()
+}

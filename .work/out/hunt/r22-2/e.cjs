@@ -1,0 +1,9 @@
+module.exports = async ({ open, ok, settle }) => {
+  let p, s
+  p = await open('e/Scales', { width: 1300, height: 620, nogl: true, wait: 2000 })
+  s = await p.evaluate(() => [...document.querySelectorAll('[role=meter]')].flatMap((m) => { const c = [...m.querySelectorAll('span')].find((e) => getComputedStyle(e).overflowX === 'hidden' && getComputedStyle(e).borderTopLeftRadius !== '0px'); if (!c) return []; const i = c.firstElementChild, a = c.getBoundingClientRect(), b = i.getBoundingClientRect(); return b.right > a.right + 0.5 || b.left < a.left - 0.5 ? [`${m.getAttribute('aria-valuetext')} in ${Math.round(a.width)}: ${b.width.toFixed(1)}`] : [] }))
+  ok('gauge: no figure is cut', !s.length, JSON.stringify(s)); console.log('sizes', await p.evaluate(() => [...document.querySelectorAll('[role=meter]')].map((m) => m.getAttribute('aria-valuetext') + ':' + Math.max(...[...m.querySelectorAll('span')].map((e) => parseFloat(getComputedStyle(e).fontSize)))).join(' '))); await p.screenshot({ path: __dirname + '/scales.png' }); await p.done()
+  for (const lang of ['he', 'ar']) { p = await open('e/Rtl', { dir: 'rtl', lang, width: 480, height: 420, nogl: true }); await p.screenshot({ path: `${__dirname}/rtl-${lang}.png` })
+    // Where the figure stands, and where its unit: the number is left of "GB" as Hebrew writes it.
+    s = await p.evaluate(() => [...document.querySelectorAll('li > :last-child')].map((e) => { const t = e.firstChild.nodeType === 3 ? e.firstChild : e.querySelector('*').firstChild, x = (i) => { const r = document.createRange(); r.setStart(t, i); r.setEnd(t, i + 1); return r.getBoundingClientRect().left }, a = t.data.search(/\p{Nd}/u), b = t.data.search(/[A-Za-z]/); return b < 0 ? 'ok' : x(a) < x(b) ? 'ok' : e.textContent })); ok(lang + ': number before its unit', s.every((x) => x === 'ok'), JSON.stringify(s)); await p.done() }
+}

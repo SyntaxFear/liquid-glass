@@ -1,0 +1,33 @@
+module.exports = async ({ open, ok, settle }) => {
+  const S = '[role=slider]', val = (p, n = 0) => p.locator(S).nth(n).getAttribute('aria-valuetext')
+  const o = { nogl: true, wait: 700 }
+  let p = await open('c/TreeTones', o)
+  const fills = await p.evaluate(() => [...document.querySelectorAll('[data-mark]')].filter((e) => e.getAttribute('d')).map((e) => getComputedStyle(e).fill)); ok('treemap: a flat part has the colour it is given', fills.includes('rgb(18, 52, 86)') && fills.length === 3, fills.join(' ')); await p.done()
+  p = await open('c/Live', o); let b = await p.locator(S).boundingBox(); await p.mouse.move(b.x + b.width - 12, b.y + 90); await settle(p, 200); const v0 = await val(p)
+  await p.evaluate(() => { for (let i = 0; i < 8; i++) setTimeout(() => window.tick(130 + i), i * 60) }); await settle(p, 900); const v1 = await val(p)
+  await p.evaluate(() => window.next()); await settle(p, 300); const v2 = await val(p); await p.evaluate(() => window.move()); await settle(p, 300); const v3 = await val(p)
+  const names = await p.evaluate(() => document.querySelector('table').rows[1].cells[0].textContent)
+  ok('candles: it ticks under the lens, and Dates that move are written anew', /Close 137/.test(v1) && v2 !== v1 && v3 !== v2, [v0, v1, v2, v3, names].join(' | ')); await p.done()
+  p = await open('c/Shapes', o); const ds = () => p.evaluate(() => [...document.querySelectorAll('[data-mark^=line]')].map((e) => [e.getAttribute('d'), getComputedStyle(e).stroke].join(' ')))
+  const both = await ds(); await p.evaluate(() => window.on(['b'])); await settle(p, 300); const one = await ds(); await p.evaluate(() => window.on([])); await settle(p, 300); const none = await p.evaluate(() => document.body.innerText); await p.evaluate(() => window.on(['a', 'b'])); await settle(p, 300); const again = await ds()
+  ok('radar: a shape off, none, and back', one[0].split('Z')[1] === both[1].split('Z')[1] && again.join() === both.join(), JSON.stringify([both, one, none, again])); await p.done()
+  p = await open('c/Year', { ...o, width: 390 }); const cap = () => p.evaluate(() => { const t = document.querySelector('table'); const r = [...t.rows].filter((x) => /4|2/.test(x.cells[1]?.textContent)); return [t.rows.length, ...r.map((x) => x.textContent), document.querySelector('.overflow-x-auto').scrollLeft].join('/') })
+  const y1 = await cap(); await p.evaluate(() => window.year(2025)); await settle(p, 300); const y2 = await cap(); ok('heatmap: another year', /March 1, 2026/.test(y1) && /March 1, 2025/.test(y2), `${y1} ${y2}`); await p.done()
+  p = await open('c/Org', o); await p.evaluate(() => window.items((all) => [{ ...all[0], children: [...all[0].children, { value: '5', label: 'Eve', children: [{ value: '6', label: 'Fay' }] }] }])); await settle(p, 400)
+  ok('org: somebody comes, with a team', (await p.locator('[role=treeitem]').count()) === 6); await p.locator('[data-card="6"]').click(); await settle(p, 200); await p.locator('[data-card="6"]').click(); await settle(p, 200); const told = await p.evaluate(() => JSON.stringify(window.told)); console.log('org told', told)
+  await p.evaluate(() => window.choose('2')); await settle(p, 500); ok('org: chosen from outside', (await p.locator('[role=treeitem][aria-selected=true]').count()) === 1, await p.locator('[role=treeitem][aria-selected=true]').getAttribute('aria-label')); await p.done()
+  for (const [name, set, end] of [['late', 'window.late=700', 0], ['refused', 'window.no=1', 1]]) {
+    p = await open('c/Server', o); await p.evaluate(set); b = await p.locator(S).boundingBox()
+    const bars = () => p.evaluate(() => [...document.querySelectorAll('table tr')].slice(1).map((r) => r.textContent).join(' ; ')); const first = await bars()
+    const bar = await p.evaluate(() => { const e = document.querySelector('[data-mark^="bar"], [data-bar]') ; return e ? e.getBoundingClientRect().toJSON() : null }); console.log('bar', JSON.stringify(bar), await p.evaluate(() => [...document.querySelectorAll('#root svg path')].slice(0, 6).map((e) => JSON.stringify(e.dataset) + (e.getAttribute('d') || '').slice(0, 20)).join(' ')))
+    await p.locator(S).focus(); await p.keyboard.press('Home'); await p.keyboard.press(' '); for (let i = 0; i < 4; i++) await p.keyboard.press('ArrowRight'); await p.keyboard.press(' '); const s = []
+    for (let i = 0; i < 6; i++) { s.push(await val(p)); await settle(p, 200) } console.log(name, first, JSON.stringify(s), await p.evaluate(() => JSON.stringify(window.told)))
+    await p.done()
+  }
+  p = await open('c/Scores', o); const list = () => p.evaluate(() => [...document.querySelectorAll('[data-glass-leader]')].map((e) => e.dataset.glassLeader).join())
+  console.log(await list()); await p.evaluate(() => window.scores({ ana: 10, bo: 8, cy: 6, di: 4, me: 9 })); await settle(p, 500); console.log(await list()); await p.getByText('me name').click(); ok('leaderboard: pressed on its step', (await p.locator('#picked').textContent()) === 'me'); await p.evaluate(() => window.scores({ ana: null, bo: null, me: null })); await settle(p, 300); console.log(await list(), await p.evaluate(() => document.body.innerText)); await p.done()
+  p = await open('c/Votes', o); await p.getByRole('button', { name: 'Send' }).click(); await settle(p, 500); const e1 = await p.evaluate(() => [document.querySelector('#sent').textContent, document.activeElement?.outerHTML.slice(0, 160), document.body.innerText].join('|'))
+  console.log('unsent', e1); await p.getByText('B', { exact: true }).click(); await p.getByText('Mon', { exact: true }).click(); await p.getByText('Tue', { exact: true }).click(); await settle(p, 300); await p.getByRole('button', { name: 'Send' }).click(); await settle(p, 600); console.log('sent', await p.evaluate(() => document.body.innerText)); await p.getByText('reset').click(); await settle(p, 300); console.log('reset', await p.evaluate(() => document.body.innerText)); await p.done()
+  p = await open('c/Late', o); await p.getByText('B', { exact: true }).click(); await settle(p, 100); const l1 = await p.evaluate(() => document.body.innerText); await settle(p, 900); console.log('late', l1, '→', await p.evaluate(() => document.body.innerText)); await p.done()
+  p = await open('c/Synced', { ...o, height: 1300 }); b = await p.locator(S).nth(0).boundingBox(); await p.mouse.move(b.x + b.width / 2, b.y + 100); await settle(p, 300); console.log(await val(p, 0), await val(p, 1), await val(p, 2)); b = await p.locator(S).nth(1).boundingBox(); await p.mouse.move(b.x + b.width / 2, b.y + 20); await settle(p, 300); console.log(await val(p, 0), await val(p, 1), await val(p, 2)); await p.screenshot({ path: '.work/out/hunt/r22-3/synced.png' }); await p.done()
+}

@@ -1,0 +1,15 @@
+card-stack A=0 B=1
+flip-card A=0 B=0
+tilt-card A=0 B=0
+spotlight-card A=0 B=0
+bento-grid A=1 B=0
+masonry-grid A=1 B=0
+product-card A=0 B=0
+shopping-cart A=1 B=0
+coupon A=0 B=0
+receipt A=0 B=0
+ticket A=0 B=0
+pricing-table A=0 B=0
+weather-card A=0 B=0
+testimonial A=1 B=0
+confetti A=0 B=0

@@ -1,0 +1,5 @@
+const fs=require('fs'),path=require('path'); const L=require('/home/user/liquid-glass/.work/tools/lib.cjs')
+const [t,k,n,opt='']=process.argv.slice(2)
+const all=fs.readdirSync(L.tree('b100')+'/src/docs/demos').filter(f=>f.endsWith('.tsx')).map(f=>f.slice(0,-4)).sort().filter((_,i)=>i%n==k)
+const dir=path.join(__dirname,'pic',opt+t); fs.mkdirSync(dir,{recursive:true})
+L.run(t,async({open})=>{const q=[...all];await Promise.all([0,1,2,3].map(async()=>{for(let d;(d=q.shift());)try{const p=await open(d,{nogl:true,reduced:true,theme:opt.includes('dark')?'dark':'light',phone:opt.includes('phone')});await p.locator('main > section').first().screenshot({path:path.join(dir,d+'.png'),animations:'disabled',timeout:20000});await p.context().close()}catch(e){console.log('x',d,e.message.slice(0,100))}}))})

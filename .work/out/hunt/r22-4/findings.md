@@ -1,0 +1,4 @@
+B notification-center: docs Usage puts GlassToaster (default top-right) over the bell at a header's end: a toast that comes while the pane is open covers its title and Clear for 5 s. Repair in docs: `<GlassToaster position="bottom-right" />` (check prop).
+A hold-button: held with Enter/Space in a Dialog, Sheet or Popover that onConfirm shuts: focus goes back to the trigger, the key still down presses it, it opens again. patches.cjs (spend); four.cjs HoldDialog/HoldSheet/HoldPopover.
+B notification-center: GlassNotificationBell drops other attributes (its four relatives pass them on): a tooltip round it never comes. patches.cjs.
+A browser-tabs: right to left, once the row scrolls, a new tab (the plus) or one chosen by the page stays out of sight and the row jumps to its beginning: UI SDK's reveal clamps scrollLeft at 0. patches.cjs; eight.cjs, seven.cjs.

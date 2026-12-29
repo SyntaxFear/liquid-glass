@@ -1,0 +1,1 @@
+module.exports = async ({ open }) => { for (const theme of ['light', 'dark']) { const p = await open('eye/All', { theme, width: 900, height: 640, wait: 3000 }); await p.screenshot({ path: __dirname + `/all-${theme}.png`, timeout: 60000 }); await p.done() } }

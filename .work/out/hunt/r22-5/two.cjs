@@ -1,0 +1,20 @@
+module.exports = async ({ open, ok, settle }) => {
+  const D = __dirname, W = (p, f, a) => p.evaluate(f, a)
+  const T = async (n, f) => { try { await f() } catch (e) { ok(n + ' ran', false, e.message.slice(0, 300)) } }
+  await T('shop', async () => {
+    let p = await open('two/Shop', { nogl: true, width: 1200, height: 900 }); const total = async () => (await p.locator('dl').first().innerText()).replace(/\s+/g, ' ')
+    const btn = (n) => p.getByRole('button', { name: n }).first(); const plus = p.getByRole('button', { name: /increase|more|plus|increment/i }).first(), minus = p.getByRole('button', { name: /decrease|less|minus|decrement/i }).first(), q = p.getByRole('textbox').first()
+    console.log(await p.getByRole('button').evaluateAll((a) => a.map((b) => b.getAttribute('aria-label') || b.innerText).join('|')))
+    await btn('Add to cart Enamel mug').click(); await settle(p, 1200); console.log('added', await total())
+    await W(p, () => { window.late = 400; window.told = [] }); await plus.click(); await minus.click(); await settle(p, 1500); ok('late: plus then minus ends where it began', (await q.inputValue()) === '3', (await q.inputValue()) + ' ' + JSON.stringify(await W(p, () => window.told)))
+    const was = +(await q.inputValue()); await W(p, () => (window.told = [])); for (let i = 0; i < 4; i++) await plus.click(); await settle(p, 1500); ok('late: four more', (await q.inputValue()) === String(was + 4), (await q.inputValue()) + ' ' + JSON.stringify(await W(p, () => window.told)))
+    await btn('Apply Your first order').click(); await settle(p, 1500); console.log('coupon', await total()); await p.screenshot({ path: D + '/shop.png' })
+    await btn('Check out').click(); await settle(p, 2500); await p.screenshot({ path: D + '/shop2.png' }); await p.done()
+    p = await open('two/Shop', { width: 390, theme: 'dark', touch: true, height: 1500 }); await settle(p, 1500); await p.screenshot({ path: D + '/shop3.png' }); await p.done()
+  })
+  await T('tickets', async () => { for (const [n, o] of [['t1', {}], ['t2', { width: 390, theme: 'dark', height: 1500 }]]) { const p = await open('two/Tickets', o); await settle(p, 1200); await p.screenshot({ path: `${D}/${n}.png` }); await p.done() } })
+  await T('pricing', async () => { let p = await open('two/Pricing', { height: 900 }); await settle(p, 1000); await p.getByRole('tab', { name: /Yearly/ }).or(p.getByRole('radio', { name: /Yearly/ })).first().click(); await settle(p, 900); await p.getByRole('button', { name: 'Choose Team' }).click(); await settle(p, 1600); console.log(JSON.stringify(await W(p, () => [window.told, document.activeElement.getAttribute('aria-label')]))); await p.screenshot({ path: D + '/price.png' }); await p.done(); p = await open('two/Pricing', { nogl: true, width: 320, height: 1700, theme: 'dark' }); ok('no wider', await W(p, () => document.documentElement.scrollWidth <= innerWidth)); await p.screenshot({ path: D + '/price2.png' }); await p.done() })
+  await T('weather', async () => { const p = await open('two/Weather', {}); await settle(p, 1000); await p.screenshot({ path: D + '/we1.png' }); await p.getByRole('button', { name: 'oslo' }).click(); await settle(p, 900); await p.screenshot({ path: D + '/we2.png' }); await p.getByRole('button', { name: 'lisbon' }).click(); await settle(p, 200); await p.done() })
+  await T('say', async () => { const p = await open('two/Say', { quiet: true }); await settle(p, 1200); await p.screenshot({ path: D + '/say.png' }); await p.done() })
+  await T('party', async () => { const p = await open('two/Party', { nogl: true }); console.log('wide', JSON.stringify(await p.locator('#wide').boundingBox())); const b = p.getByRole('button', { name: 'Save' }); await b.click(); await settle(p, 500); await p.screenshot({ path: D + '/party.png' }); ok('canvas', (await p.locator('[data-glass-confetti]').count()) === 1); await b.click(); await b.click(); await settle(p, 4200); ok('two ends, gone', (await W(p, () => window.ended)) === 2 && (await p.locator('[data-glass-confetti]').count()) === 0, String(await W(p, () => window.ended))); await p.done() })
+}
