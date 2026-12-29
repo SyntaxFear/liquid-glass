@@ -281,11 +281,23 @@ export function GlassBrowserTabs<T extends GlassBrowserTab = GlassBrowserTab>({
     if (!sortable) hand.check()
   }, [hand, sortable])
 
-  // The one that is seen at first is in sight. (Later ones UI SDK brings there.)
+  // The one that is seen at first is in sight, also where the tabs come later, and where the row is shown later or gets another width. (Later ones UI SDK brings there.)
+  const there = items.some((item) => item.value === value)
   useLayoutEffect(() => {
-    const [row, tab] = [list.current, list.current?.querySelector<HTMLElement>('[role=tab][aria-selected=true]')?.closest<HTMLElement>('[data-sortable-row]')]
-    if (row && tab && row.scrollWidth > row.clientWidth) row.scrollLeft = tab.offsetLeft + tab.offsetWidth / 2 - row.clientWidth / 2
-  }, [])
+    const row = list.current
+    if (!row || !there) return
+    let wide = -1
+    const sight = () => {
+      if (row.clientWidth === wide) return
+      wide = row.clientWidth
+      const tab = row.querySelector<HTMLElement>('[role=tab][aria-selected=true]')?.closest<HTMLElement>('[data-sortable-row]')
+      if (tab && row.scrollWidth > wide) row.scrollLeft = tab.offsetLeft + tab.offsetWidth / 2 - wide / 2
+    }
+    sight()
+    const watch = new ResizeObserver(sight)
+    watch.observe(row)
+    return () => watch.disconnect()
+  }, [there])
   // (Right to left a row scrolls below nought, which UI SDK does not know: it goes to its beginning.)
   useLayoutEffect(() => {
     const [row, tab] = [list.current, list.current?.querySelector('[role=tab][aria-selected=true]')]
