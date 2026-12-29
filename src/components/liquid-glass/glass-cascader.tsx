@@ -494,6 +494,22 @@ export function GlassCascader({
   const steps = value ? along(options, value, fetched) : []
   // (A step that is not known yet, as one that is still to be fetched, is told by its value.)
   const names = value?.map((step, i) => steps[i]?.label ?? step)
+  // (A way that was kept, of lists that are still to be fetched: they are asked for one after the other, for their names.)
+  const asker = useRef(loadChildren)
+  asker.current = loadChildren
+  const known = keyOf(value?.slice(0, steps.length) ?? [])
+  const unknown = !!value && steps.length > 0 && steps.length < value.length && steps.at(-1)!.children?.length === 0 && !fetched[known]
+  const last = useRef(steps.at(-1))
+  last.current = steps.at(-1)
+  useEffect(() => {
+    if (!unknown || !asker.current || !last.current) return
+    const way = new AbortController()
+    asker.current(last.current, { signal: way.signal }).then(
+      (come) => way.signal.aborted || onFetched(known, come ?? []),
+      () => way.signal.aborted || onFetched(known, 'error'),
+    )
+    return () => way.abort()
+  }, [unknown, known, onFetched])
 
   // The form is told once the field holds what was chosen: a `value` that is yours may come later, or not at all.
   const chosen = useRef<string | undefined>(undefined)
