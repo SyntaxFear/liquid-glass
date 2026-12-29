@@ -491,16 +491,21 @@ function Viewer({ people: given, index: place, setPerson, seen, onShown, open, a
   // (Somebody writes, or has a menu of `actions` open.)
   useEffect(() => {
     const el = root.current!
-    const look = () => setBusy(!!el.querySelector('[aria-expanded=true]') || !!el.querySelector(WRITES))
+    // (Or a dialog of the page's stands over it: the focus is in another one than ours.)
+    const own = el.closest('[role=dialog]')
+    const look = () => {
+      const at = document.activeElement?.closest('[role=dialog], [role=alertdialog]')
+      setBusy(!!el.querySelector('[aria-expanded=true]') || !!el.querySelector(WRITES) || (!!at && at !== own))
+    }
     const later = () => queueMicrotask(look)
     const watch = new MutationObserver(look)
     watch.observe(el, { subtree: true, attributeFilter: ['aria-expanded'] })
-    el.addEventListener('focusin', look)
-    el.addEventListener('focusout', later)
+    document.addEventListener('focusin', look)
+    document.addEventListener('focusout', later)
     return () => {
       watch.disconnect()
-      el.removeEventListener('focusin', look)
-      el.removeEventListener('focusout', later)
+      document.removeEventListener('focusin', look)
+      document.removeEventListener('focusout', later)
     }
   }, [])
   // (A menu shuts before the press that shuts it is told here.)
