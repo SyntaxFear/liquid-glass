@@ -184,7 +184,9 @@ export function GlassActivityFeed({ items, hold = false, groupByDay = true, size
   const [keys] = useState(() => new Map<string, string>())
   const taken = new Set<string>()
   const keyOf = (all: GlassActivityEntry[]) => {
-    const key = all.map((item) => keys.get(item.id)).find((one) => one !== undefined && !taken.has(one)) ?? all.map((item) => item.id).find((one) => !taken.has(one)) ?? all[0].id
+    const key = all.map((item) => keys.get(item.id)).find((one) => one !== undefined && !taken.has(one)) ?? all.map((item) => item.id).find((one) => !taken.has(one))
+    // (The same one twice, from two pages that overlap: it has a key of its own, which nobody else gets.)
+    if (key === undefined) return `${all[0].id} again ${taken.add(`${all[0].id} again ${taken.size}`).size - 1}`
     taken.add(key)
     for (const item of all) keys.set(item.id, key)
     return key

@@ -332,7 +332,7 @@ export function GlassBarcodeScanner({
       let last = 0
       const seen = new Map<string, number>()
       const read = async () => {
-        if (document.hidden || el.readyState < 2 || !el.videoWidth) return
+        if (document.hidden || !el.clientWidth || el.readyState < 2 || !el.videoWidth) return
         let codes: Awaited<ReturnType<GlassBarcodeDetector['detect']>> = []
         try {
           codes = await reader.detect(el)

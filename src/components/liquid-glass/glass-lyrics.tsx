@@ -35,7 +35,7 @@ export type GlassLyricsLine = {
 
 export type GlassLyricsProps = {
   /** The lines, in order. */
-  lines: GlassLyricsLine[]
+  lines: readonly GlassLyricsLine[]
   /** What is heard: the `ref` of an `<audio>` or a `<video>`, of a GlassAudioPlayer, a GlassPlaylist or a GlassVideoPlayer. */
   media?: RefObject<HTMLMediaElement | null>
   /** Where the music is (seconds), when there is no `media`. */
@@ -104,7 +104,7 @@ function useElement(media: RefObject<HTMLMediaElement | null> | undefined) {
 }
 
 /** Where the music is, and the time of the lines that are sung. (-1: none yet.) */
-function useSung(lines: GlassLyricsLine[], now: number) {
+function useSung(lines: readonly GlassLyricsLine[], now: number) {
   let begun = -1
   let next = Infinity
   for (const { time } of lines) {

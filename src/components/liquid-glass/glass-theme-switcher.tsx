@@ -273,7 +273,7 @@ export function GlassThemeSwitcher(props: GlassThemeSwitcherProps) {
     <span ref={take} id={id} className={`inline-flex max-w-full ${disabled ? 'pointer-events-none opacity-40' : ''} ${className}`}>
       {/* (Off by the browser's own word, so that it is still read out, as off.) */}
       <fieldset role="none" disabled={disabled} className="contents">
-        <GlassTabs aria-label={label} options={shown} value={value} onValueChange={(next) => root.current && press(next, root.current)} size={size} surface={variant === 'plain' ? 'liquid' : surface} className="flex-auto" />
+        <GlassTabs aria-label={label} options={shown} value={value === 'system' && !options.includes(value) ? seen : value} onValueChange={(next) => root.current && press(next, root.current)} size={size} surface={variant === 'plain' ? 'liquid' : surface} className="flex-auto" />
       </fieldset>
     </span>
   )

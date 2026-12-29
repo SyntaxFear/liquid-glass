@@ -191,7 +191,7 @@ export function GlassFlipCard({
       {[front, back].map((side, i) => {
         const up = flipped === (i === 1)
         return (
-          <div key={i} data-flip-side={i ? 'back' : 'front'} inert={!up} className="col-start-1 row-start-1 min-h-0 min-w-0" style={{ visibility: up ? 'visible' : 'hidden' }}>
+          <div key={i} data-flip-side={i ? 'back' : 'front'} inert={!up} className="col-start-1 row-start-1 min-h-0 min-w-0 wrap-break-word" style={{ visibility: up ? 'visible' : 'hidden' }}>
             {side}
           </div>
         )

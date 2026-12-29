@@ -102,12 +102,18 @@ export function GlassScrollProgress({ from, color, className = '', ref, ...rest 
     }
     // The page, the box and the text may all come later, and be longer then.
     const sizes = new ResizeObserver(() => find())
+    const more = new MutationObserver(() => {
+      box = null
+      find()
+    })
     const find = () => {
       const was = [box, text]
       text = typeof from === 'string' ? document.querySelector(from) : (from?.current ?? null)
       box = from && !text ? null : boxOf(line, text)
       if (box !== was[0] || text !== was[1]) {
         sizes.disconnect()
+        more.disconnect()
+        if (box && box !== page()) more.observe(box, { childList: true })
         for (const el of new Set([document.body, box, text, ...(box && box !== page() ? box.children : [])])) if (el) sizes.observe(el)
       }
       read()
@@ -124,6 +130,7 @@ export function GlassScrollProgress({ from, color, className = '', ref, ...rest 
     window.addEventListener('resize', find)
     return () => {
       sizes.disconnect()
+      more.disconnect()
       window.removeEventListener('scroll', hear, { capture: true })
       window.removeEventListener('resize', find)
     }

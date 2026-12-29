@@ -35,7 +35,7 @@ export type GlassLanguage = {
 
 export type GlassLanguageSwitcherProps = {
   /** The languages, in your order, by their tags or with what else is to be said of them. */
-  languages: (string | GlassLanguage)[]
+  languages: readonly (string | GlassLanguage)[]
   /** The language the page is in, when it is yours to keep. */
   value?: string
   /** The one at first. Default the page's own `lang`. */
@@ -163,7 +163,7 @@ export function GlassLanguageSwitcher({ languages, value: given, defaultValue, o
   const [said, setSaid] = useState(lang)
   if (said !== lang) {
     setSaid(lang)
-    if (defaultValue === undefined) setOwn(undefined)
+    if (defaultValue === undefined && !own?.startsWith(`${lang}-`)) setOwn(undefined)
   }
   const value = given === undefined ? own : given
   const setValue = (next: string) => {

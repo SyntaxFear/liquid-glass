@@ -35,7 +35,7 @@ export type GlassTreemapNode = {
   label: string
   /** How much it counts. One with `children` counts as much as they do together. */
   value?: number | null
-  children?: GlassTreemapNode[]
+  children?: readonly GlassTreemapNode[]
   /** Its colour, at the first level. Default: the next of Chart's six, then grey. */
   tone?: GlassChartTone
   /** A colour of your own, in place of a `tone`. */
@@ -44,7 +44,7 @@ export type GlassTreemapNode = {
 
 export type GlassTreemapProps = {
   /** The parts of the whole, in any order; a part with `children` is a group of them. */
-  data: GlassTreemapNode[]
+  data: readonly GlassTreemapNode[]
   /** The colour of all of them where there are no groups. Default `blue`. */
   tone?: GlassChartTone
   /** How tall it is, in px. Default 320. */

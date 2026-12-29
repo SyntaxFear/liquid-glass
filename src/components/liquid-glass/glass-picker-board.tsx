@@ -188,8 +188,19 @@ export function GlassPickerBoard<T>({ groups, find, onPick, keyOf, nameOf, draw,
     const place = chosen == null ? undefined : held()
     if (!el || !place) return
     const { top } = rows[place.row]
-    if (top + CELL > el.clientHeight) el.scrollTop = top - (el.clientHeight - CELL) / 2
-    look()
+    const show = () => {
+      if (top + CELL > el.clientHeight) el.scrollTop = top - (el.clientHeight - CELL) / 2
+      look()
+    }
+    if (el.clientHeight) return show()
+    // (In a tab that is not shown it has no height yet.)
+    const seen = new ResizeObserver(() => {
+      if (!el.clientHeight) return
+      seen.disconnect()
+      show()
+    })
+    seen.observe(el)
+    return () => seen.disconnect()
     // (As it opens, and never while somebody looks around.)
   }, [])
 

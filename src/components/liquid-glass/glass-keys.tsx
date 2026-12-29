@@ -21,7 +21,7 @@ export type PadSize = 'sm' | 'md' | 'lg'
 /** 40, 48 or 64 px: GlassButton's heights. A figure on it is as large as in an OTP Input of the size. The pane's corners run round those of the keys: half a key and the 8 px around it. */
 export const PAD_SIZES: Record<PadSize, { text: string; word: string; icon: string; rows: string; pane: string }> = {
   sm: { text: 'text-[17px]!', word: 'text-sm!', icon: 'size-[18px]!', rows: 'auto-rows-[minmax(40px,1fr)]', pane: 'rounded-[28px]' },
-  md: { text: 'text-xl!', word: 'text-[15px]!', icon: 'size-5!', rows: 'auto-rows-[minmax(48px,1fr)]', pane: 'rounded-[32px]' },
+  md: { text: 'text-[min(1.25rem,7cqw)]!', word: 'text-[15px]!', icon: 'size-5!', rows: 'auto-rows-[minmax(48px,1fr)]', pane: 'rounded-[32px]' },
   // kit-ok: 26 px is GlassOtpInput's large figure
   lg: { text: 'text-[26px]!', word: 'text-lg!', icon: 'size-6!', rows: 'auto-rows-[minmax(64px,1fr)]', pane: 'rounded-[40px]' },
 }
