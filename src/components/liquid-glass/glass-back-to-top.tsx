@@ -14,7 +14,7 @@
 // too, so that Tab begins there. With reduced motion it jumps and only fades. Without WebGL2 it is a plain
 // frosted button. Needs @ui-sdk/core and @ui-sdk/react. COPY VERBATIM. MIT, see LICENSE.
 
-import { createContext, useContext, useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
 
 import { BUTTON_SQUARE, GlassButton, type GlassButtonProps } from './glass-button'
 import { SLACK, floats } from './glass-floating-action-button'
@@ -38,10 +38,11 @@ export type GlassBackToTopProps = {
   position?: 'bottom-start' | 'bottom-center' | 'bottom-end'
   /** On its place: `bottom-24` lifts it over another button or a tab bar, `absolute` keeps it in a frame of your own. */
   className?: string
+  style?: CSSProperties
   /** On the glass: with `material="tinted"`, its colour (`bg-*`). */
   buttonClassName?: string
   // (`surface`, `tint` and `pull` are Button's and go to the glass.)
-} & Omit<GlassButtonProps, 'children' | 'className' | 'icon' | 'iconPosition' | 'size' | 'asChild' | 'slack' | 'backdrop' | 'type'>
+} & Omit<GlassButtonProps, 'children' | 'className' | 'style' | 'icon' | 'iconPosition' | 'size' | 'asChild' | 'slack' | 'backdrop' | 'type'>
 
 /** It is out of the page this long after it goes (ms): the time of its fade. */
 const GONE = 150
@@ -69,6 +70,8 @@ function useWay(after: number, shares: boolean) {
   const [far, setFar] = useState(false)
   const [share, setShare] = useState(0)
   useEffect(() => {
+    let heard = false
+    const size = new ResizeObserver(() => read(box.current))
     const read = (from: Element | null) => {
       const el = root.current
       const found = el && boxOf(el, from)
@@ -76,6 +79,12 @@ function useWay(after: number, shares: boolean) {
         // (What it was over has become short: there is no way left.)
         if (box.current && !scrolls(box.current)) setFar(false)
         return
+      }
+      if (box.current !== found || !heard) {
+        // (Taken out of the page, or hidden with its tab, it scrolls no more and says nothing: its size does.)
+        size.disconnect()
+        size.observe(found)
+        heard = true
       }
       box.current = found
       const whole = found.scrollHeight - found.clientHeight
@@ -96,6 +105,7 @@ function useWay(after: number, shares: boolean) {
     addEventListener('scroll', hear, { capture: true, passive: true })
     addEventListener('resize', look)
     return () => {
+      size.disconnect()
       removeEventListener('scroll', hear, { capture: true })
       removeEventListener('resize', look)
     }
@@ -151,6 +161,7 @@ export function GlassBackToTop({
   position = 'bottom-end',
   className = '',
   buttonClassName = '',
+  style,
   onClick,
   ...rest
 }: GlassBackToTopProps) {
@@ -163,7 +174,7 @@ export function GlassBackToTop({
     return () => clearTimeout(timer)
   }, [far, there])
   return (
-    <div ref={root} data-glass-skip="" className={`isolate ${floats(className, position)} ${className}`}>
+    <div ref={root} style={style} data-glass-skip="" className={`isolate ${floats(className, position)} ${className}`}>
       {there && (
         <div
           inert={!far}

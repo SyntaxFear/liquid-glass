@@ -276,6 +276,7 @@ export function GlassRadialMenu({
   tempo,
   className = '',
   buttonClassName = '',
+  style,
   onClick,
   onPointerDown,
   onPointerMove,
@@ -356,6 +357,8 @@ export function GlassRadialMenu({
   const keys = (event: KeyboardEvent) => {
     if (disabled || !items.length || event.altKey || event.ctrlKey || event.metaKey) return
     const { key } = event
+    // (Held, the Enter that let them out would choose one, and the next.)
+    if (event.repeat && (key === 'Enter' || key === ' ')) return event.preventDefault()
     const [forth, back] = place.rtl ? ['ArrowLeft', 'ArrowRight'] : ['ArrowRight', 'ArrowLeft']
     const step = key === 'ArrowDown' || key === forth ? 1 : key === 'ArrowUp' || key === back ? -1 : 0
     if (!open) {
@@ -456,6 +459,7 @@ export function GlassRadialMenu({
   return (
     <div
       ref={root}
+      style={style}
       data-glass-skip=""
       onKeyDown={keys}
       onBlur={(event: FocusEvent) => open && event.relatedTarget && !root.current?.contains(event.relatedTarget as Node) && setOpen(false)}
