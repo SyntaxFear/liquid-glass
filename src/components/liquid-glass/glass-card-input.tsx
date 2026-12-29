@@ -143,7 +143,13 @@ export function GlassCardInput({
   const tell = useAnswers(
     mine && keyOf(mine),
     () => keyOf(latest.current.card),
-    () => latest.current.mine && setCard(latest.current.mine),
+    () => {
+      const { mine } = latest.current
+      if (!mine) return
+      setCard(mine)
+      // (What was shown as wrong may be right in yours.)
+      blame([], mine)
+    },
   )
   const brand = cardBrand(card.number)
   const inputs = useRef<Partial<Record<Part, HTMLInputElement | null>>>({})
