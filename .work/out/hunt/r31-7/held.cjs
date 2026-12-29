@@ -1,0 +1,10 @@
+module.exports = async ({ open, ok, settle }) => {
+  const log = (p) => p.evaluate(() => log.splice(0).join(' ; '))
+  for (const [n, sel] of [['wipe', 'Your password'], ['share', 'Share']]) for (const how of ['mouse', 'finger', 'key']) {
+    const p = await open('held/Next', { nogl: true, width: 800, height: 700, touch: how === 'finger' }), B = p.getByRole('button', { name: 'Hold to ' + n }), b = await B.boundingBox(), x = b.x + 40, y = b.y + 20, c = how === 'finger' ? await p.context().newCDPSession(p) : null
+    if (how === 'mouse') { await p.mouse.move(x, y); await p.mouse.down(); await settle(p, 1000); await p.mouse.up() } else if (how === 'key') { await B.focus(); await p.keyboard.down('Enter'); for (let i = 0; i < 12; i++) { await settle(p, 70); await p.keyboard.down('Enter') } await p.keyboard.up('Enter') } else { await c.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] }); await settle(p, 1000); await c.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }) }
+    await settle(p, 700); ok(`${n} by ${how}: what opened stays`, await p.getByRole('dialog', { name: sel }).isVisible(), await log(p)); await p.done()
+  }
+  for (const how of ['mouse', 'key']) { const p = await open('held/Next', { nogl: true }), B = p.getByRole('button', { name: 'Hold to go' }), b = await B.boundingBox(); if (how === 'mouse') { await p.mouse.move(b.x + 40, b.y + 20); await p.mouse.down(); await settle(p, 900); await p.mouse.up() } else { await B.focus(); await p.keyboard.down('Space'); await settle(p, 900); await p.keyboard.up('Space') } await settle(p, 300); ok('nothing bought by ' + how, !(await log(p))); await p.done() }
+  const p = await open('held/Pull', { nogl: true, width: 390, height: 780, touch: true }); await p.getByRole('button', { name: 'Open' }).tap(); await settle(p, 900); for (let i = 0; i < 4; i++) { await p.getByRole('button', { name: 'Another call' }).tap(); await settle(p, 200) } await settle(p, 900); await p.screenshot({ path: __dirname + '/p.png' }); console.log(await p.getByRole('meter').getAttribute('aria-valuetext')); await p.done()
+}

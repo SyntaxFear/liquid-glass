@@ -1,0 +1,1 @@
+module.exports = async ({ open, ok, settle }) => { const p = await open('f/Receipts', { theme: 'dark', width: 420, height: 300, wait: 3000 }); await p.getByRole('button', { name: 'All of 2026' }).click(); for (const [i, ms] of [300, 700, 900, 2500].entries()) { await settle(p, ms); await p.screenshot({ path: `${__dirname}/j${i}.png` }) } await p.done() }

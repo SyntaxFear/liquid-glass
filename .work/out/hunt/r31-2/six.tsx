@@ -1,0 +1,12 @@
+import { Portal, Photo as Ph } from '../../.work/out/hunt/r31-2/five'
+import { GlassAppSwitcher } from '@/components/liquid-glass/glass-app-switcher'
+import { GlassNotificationBell } from '@/components/liquid-glass/glass-notification-center'
+import { GlassLeaderboard } from '@/components/liquid-glass/glass-leaderboard'
+import { GlassControlCenter, GlassControlGroup, GlassControlSlider, GlassControlToggle } from '@/components/liquid-glass/glass-control-center'
+const I = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="size-5"><path d="M4 12h16M12 4v16" /></svg>
+export const Photo = () => <Ph />
+const apps = ['Mail', 'Photos', 'Files', 'Plan'].map((label, i) => ({ value: label, label, icon: <I />, color: ['#1e6ef4', '#168529', '#b45309', '#7c3aed'][i], href: '#' + label }))
+export const All = () => <div style={{ minHeight: 700, background: 'radial-gradient(circle at 30% 40%, #ff9f0a 0 160px, transparent 161px), radial-gradient(circle at 75% 55%, #0a84ff 0 200px, transparent 201px)' }}><header className="flex justify-between"><GlassAppSwitcher apps={apps} value="Files" /><GlassNotificationBell defaultItems={[{ id: '1', title: 'Ana', description: 'The keys are with me', time: Date.now(), group: 'Mail' }, { id: '2', title: 'Backup', type: 'success', time: Date.now() - 9e6, group: 'Storage' }]} /></header>
+  <div className="mt-40 flex flex-wrap items-start gap-8"><GlassControlCenter variant="glass" aria-label="C"><GlassControlGroup label="g"><GlassControlToggle label="A" icon={<I />} defaultPressed /><GlassControlToggle label="B" icon={<I />} /></GlassControlGroup><GlassControlSlider label="L" icon={<I />} defaultValue={70} /><GlassControlSlider label="S" icon={<I />} defaultValue={20} tone="orange" /><GlassControlToggle columns={2} label="Focus" description="Until 6 pm" icon={<I />} defaultPressed /></GlassControlCenter><GlassLeaderboard className="w-80" aria-label="l" podium items={[1, 2, 3, 4].map((i) => ({ id: '' + i, name: 'Person ' + i, score: i * 100, change: i - 2 }))} /></div></div>
+export const Few = () => <div className="flex flex-col gap-6">{[[{ id: 'a', name: 'Only one', score: 3 }], [{ id: 'a', name: 'Ana', score: -4, me: true }, { id: 'b', name: 'Bo', score: -9 }], [{ id: 'a', name: 'Ana', score: 0 }, { id: 'b', name: 'Bo', score: 0 }, { id: 'c', name: 'Cy', score: 0 }, { id: 'd', name: 'Di', score: 0 }]].map((x, i) => <GlassLeaderboard key={i} aria-label={'l' + i} podium max={3} items={x} />)}</div>
+void Portal

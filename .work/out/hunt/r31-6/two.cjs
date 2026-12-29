@@ -1,0 +1,24 @@
+module.exports = async ({ open, ok, settle }) => {
+  const parts = {
+    async guide() {
+      const share = (p) => p.evaluate(() => { const e = document.querySelector('[data-glass-skip][aria-hidden].pointer-events-none'); return [e.hasAttribute('data-shown') && getComputedStyle(e).opacity === '1', +e.style.getPropertyValue('--glass-scroll-progress')] })
+      const p = await open('two/Guide', { nogl: true, height: 600 }); await p.evaluate(() => scrollTo(0, 500)); await settle(p, 400); ok('hidden text: no line', !(await share(p))[0], JSON.stringify(await share(p)))
+      await p.evaluate(() => scrollTo(0, 0)); await p.getByText('Guide', { exact: true }).first().click(); await settle(p, 400); await p.evaluate(() => scrollTo(0, 500)); await settle(p, 400); const a = await share(p); ok('shown: a line', a[0] && a[1] > 0.1 && a[1] < 0.9, JSON.stringify(a))
+      await p.evaluate(() => { location.hash = 'end' }); await settle(p, 400); ok('to the end by a link: full', (await share(p))[1] > 0.99, JSON.stringify(await share(p)))
+      await p.getByRole('button', { name: 'More about bolts' }).click(); await settle(p, 1200); const c = await share(p); ok('it folds out: less has been read', c[1] < 0.9, JSON.stringify(c)); await p.emulateMedia({ media: 'print' }); ok('not printed', await p.evaluate(() => getComputedStyle(document.querySelector('[data-glass-skip][aria-hidden].pointer-events-none')).display) === 'none'); await p.done()
+    },
+    async chosen() {
+      const p = await open('two/Chosen', { nogl: true, width: 390, height: 844, touch: true }); await p.getByRole('button', { name: 'garden' }).tap(); await settle(p, 600); ok('from the list: 33 read', (await p.locator('body').innerText()).includes('33')); const box = await p.locator('[data-word]', { hasText: 'quiet' }).first().boundingBox(); await p.touchscreen.tap(box.x + 20, box.y + 15); await settle(p, 500); ok('tapped: quiet', (await p.locator('[data-at]').innerText()) === 'quiet', await p.locator('[data-at]').innerText())
+      await p.setViewportSize({ width: 844, height: 390 }); await settle(p, 900); const all = await p.locator('[data-word]').evaluateAll((a) => a.map((e) => { const b = e.getBoundingClientRect(); return [b.left, b.right] })); ok('turned: all there', all.length === 7 && all.every(([l, r]) => l >= 0 && r <= 844)); await p.setViewportSize({ width: 390, height: 844 }); await settle(p, 500)
+      await p.getByRole('button', { name: 'Large' }).tap(); await settle(p, 900); const d = await p.getByRole('dialog').boundingBox(), n = await p.getByRole('dialog').locator('[data-word]').evaluateAll((a) => a.map((e) => { const b = e.getBoundingClientRect(); return [b.left, b.right] })); ok('in a dialog: all in it', n.length === 7 && n.every(([l, r]) => l >= d.x && r <= d.x + d.width), JSON.stringify([d, n])); await p.done()
+    },
+    async run() {
+      const p = await open('two/Run', { nogl: true, width: 900, height: 844 }); const at = () => p.evaluate(() => { const a = document.querySelector('audio'); return { plays: !a.paused, t: +a.currentTime.toFixed(1), head: document.querySelector('[data-glass-audio]').getAttribute('aria-label'), vol: a.volume, rows: [...document.querySelectorAll('[data-glass-item-press]')].map((e) => e.textContent).join() } }); const s = async (n, f) => { const r = await at(); ok(n, f(r), JSON.stringify(r)) }
+      const end = () => p.evaluate(() => (document.querySelector('audio').currentTime = 7.8))
+      await p.getByRole('button', { name: 'Quieter' }).click(); await p.locator('[data-glass-item-press]').nth(2).click(); await settle(p, 400); await s('the last plays', (r) => r.plays && r.head === 'Bridge'); await p.getByRole('button', { name: 'More songs' }).click(); await settle(p, 200); await s('more: goes on', (r) => r.plays && r.t > 0.2)
+      await end(); await settle(p, 700); await s('and on to the first of the new ones, as quiet', (r) => r.plays && r.head === 'Alley' && Math.abs(r.vol - 0.3) < 0.01); await p.getByRole('button', { name: 'By name' }).click(); await settle(p, 200); await end(); await settle(p, 700); await s('by name: the next by name', (r) => r.plays && r.head === 'Bridge')
+      const more = p.getByRole('button', { name: /More/ }); console.log('menus', await more.count(), await more.evaluateAll((a) => a.map((e) => e.getAttribute('aria-label')).join())); await p.getByRole('button', { name: 'More Bridge' }).first().click(); await settle(p, 500); await p.getByRole('menuitem', { name: 'Remove' }).click(); await settle(p, 600); await s('taken off: plays on', (r) => r.plays && r.head === 'Bridge' && !r.rows.includes('Bridge')); await end(); await settle(p, 700); await s('then what has its place', (r) => r.plays && r.head === 'Cool down'); await p.done()
+    },
+  }
+  for (const n of process.env.S ? process.env.S.split(',') : Object.keys(parts)) { console.log('—', n); try { await parts[n]() } catch (e) { ok(`${n} ran to the end`, false, e.message.slice(0, 500)) } }
+}

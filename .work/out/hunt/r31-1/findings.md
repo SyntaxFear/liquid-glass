@@ -1,0 +1,4 @@
+# Round 31, hunter 1
+B activity-feed (docs): with `hold` what the visitor has just written themselves (a box to post in over the feed) waits behind "1 new" too, and the press on Post seems to have done nothing. A sentence for the page: `hold={!items[0]?.mine}`. feed.cjs (Now fails, Tip passes)
+Seen, left: user-menu with `details`, a long name and a long email in a Navbar at 390 px takes the whole bar, the brand's word has no room left.
+B lyrics: a transcript that grows while it is spoken (a line added at its end): who has scrolled up to read is thrown back to the end by each new line at once, though the page says it stays for four seconds. glass-lyrics.tsx, the layout effect on [song] (round 25's repair: any other words count as another song). patches.cjs 1; S=Meeting six.cjs (1 fails now, passes with it; round 25's Karaoke and the standing lyrics test pass with it)

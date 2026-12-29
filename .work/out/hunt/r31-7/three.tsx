@@ -1,0 +1,54 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { GlassAvatar } from '@/components/liquid-glass/glass-avatar'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
+import { GlassCallAction, GlassCallControl, GlassCallControls } from '@/components/liquid-glass/glass-call-controls'
+import { GlassCard } from '@/components/liquid-glass/glass-card'
+import { GlassCommentThread, toCommentTree } from '@/components/liquid-glass/glass-comment-thread'
+import { GlassDialog, GlassDialogClose, GlassDialogContent, GlassDialogFooter, GlassDialogTitle, GlassDialogTrigger } from '@/components/liquid-glass/glass-dialog'
+import { GlassInput } from '@/components/liquid-glass/glass-input'
+import { GlassItem, GlassItemAction } from '@/components/liquid-glass/glass-item'
+import { GlassPanel } from '@/components/liquid-glass/glass-panel'
+import { GlassPopover, GlassPopoverContent, GlassPopoverTitle, GlassPopoverTrigger } from '@/components/liquid-glass/glass-popover'
+import { GlassShareSheet, GlassShareSheetAction, GlassShareSheetActions, GlassShareSheetContent, GlassShareSheetCopy, GlassShareSheetRow, GlassShareSheetTarget, GlassShareSheetTrigger } from '@/components/liquid-glass/glass-share-sheet'
+import { GlassSheet, GlassSheetBody, GlassSheetContent, GlassSheetTitle, GlassSheetTrigger } from '@/components/liquid-glass/glass-sheet'
+import { GlassSoftButton } from '@/components/liquid-glass/glass-soft-button'
+import { GlassTabs } from '@/components/liquid-glass/glass-tabs'
+import { GlassThemeSwitcher } from '@/components/liquid-glass/glass-theme-switcher'
+import { createToaster, GlassToaster } from '@/components/liquid-glass/glass-toast'
+import { createVirtualListController, GlassVirtualList } from '@/components/liquid-glass/glass-virtual-list'
+const w = globalThis as any; w.log = []
+const wait = (ms: number) => new Promise<void>((y) => setTimeout(y, ms))
+const Dot = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 5h16v11H9l-5 4z" /></svg>
+export const Room = () => <main className="relative h-dvh bg-[#2b6d86]"><GlassCallControls showLabels startedAt={Date.now() - 3.7e6} className="absolute inset-x-0 bottom-4">{(['microphone', 'camera', 'speaker', 'screen', 'hand', 'captions'] as const).map((k) => <GlassCallControl key={k} kind={k} />)}<GlassCallAction /></GlassCallControls></main>
+// A recipe: its share sheet sends to people, opens a mail window of one's own, a code to scan, and copies.
+export const Recipe = () => { const [mail, setMail] = useState(false), [code, setCode] = useState(false), [toast] = useState(() => createToaster()), [n, setN] = useState(4)
+  return <main className="relative isolate min-h-dvh overflow-hidden bg-[#cfe6f5] p-6 dark:bg-[#12324a]"><span className="absolute top-1/2 left-10 -z-10 size-96 rounded-full bg-[#ffb03a]" /><h1>Lentil soup for {n}</h1><GlassButton onClick={() => setN((x) => x + 1)}>One more</GlassButton>
+    <GlassShareSheet><GlassShareSheetTrigger>Share</GlassShareSheetTrigger><GlassShareSheetContent title={`Lentil soup for ${n}`} url={`/recipes/soup?for=${n}`}>
+      <GlassShareSheetRow label="People">{['Ana', 'Kwame Mensah-Bonsu', 'Mei', 'Mateo', 'Ingrid', 'Omar', 'Priya'].map((x) => <GlassShareSheetTarget key={x} label={x} shape="circle" onSelect={async () => { await wait(500); if (w.bad) throw new Error('no'); toast.success(`Sent to ${x}`) }} />)}</GlassShareSheetRow>
+      <GlassShareSheetActions><GlassShareSheetCopy onCopied={(t) => w.log.push(t)} /><GlassShareSheetAction label="Write a mail" icon={<Dot />} onSelect={() => setMail(true)} /><GlassShareSheetAction label="Show a code" icon={<Dot />} onSelect={(e) => { e.preventDefault(); setCode(true) }} /></GlassShareSheetActions></GlassShareSheetContent></GlassShareSheet>
+    <GlassDialog open={mail} onOpenChange={setMail}><GlassDialogContent><GlassDialogTitle>Write a mail</GlassDialogTitle><GlassInput aria-label="To" /><GlassDialogFooter><GlassDialogClose>Cancel</GlassDialogClose></GlassDialogFooter></GlassDialogContent></GlassDialog>
+    <GlassDialog open={code} onOpenChange={setCode}><GlassDialogContent><GlassDialogTitle>Scan it</GlassDialogTitle><GlassDialogFooter><GlassDialogClose>Done</GlassDialogClose></GlassDialogFooter></GlassDialogContent></GlassDialog><GlassToaster toaster={toast} side="bottom" align="end" /></main> }
+type C = { id: string; parentId?: string | null; author: string; body: string; time: number; mine?: boolean; likes?: number; liked?: boolean; edited?: boolean; removed?: boolean }
+const T = Date.now(), FIRST: C[] = [{ id: '1', author: 'Rosa Pinto', body: 'Is the lift working again?', time: T - 9e6, likes: 3 }, { id: '2', parentId: '1', author: 'Jonas Weber', body: 'Since this morning, yes.\nThe man from the firm said it was a belt.', time: T - 7e6 }, { id: '3', author: 'Me', body: 'Who has the key to the bicycle room?', time: T - 5e6, mine: true }, { id: '4', author: 'Li Wen', body: 'The bins are full.', time: T - 3e6, likes: 1 }]
+// The board of a house, in a sheet: newest first or oldest, shown at once and put right by the server, others write meanwhile.
+export const House = () => { const [all, set] = useState(FIRST), [by, setBy] = useState<'new' | 'old'>('new'), n = useRef(10); w.other = () => set((a) => [...a, { id: `o${n.current++}`, author: 'Rosa Pinto', body: 'I am at the door.', time: Date.now() }])
+  const tree = toCommentTree(all); if (by === 'new') tree.reverse()
+  return <main className="relative isolate min-h-dvh bg-[#cfe6f5] p-4 dark:bg-[#12324a]"><GlassSheet><GlassSheetTrigger>Board ({all.length})</GlassSheetTrigger><GlassSheetContent><GlassSheetTitle>Board of the house</GlassSheetTitle><GlassSheetBody><div className="mb-4"><GlassTabs aria-label="Order" value={by} onValueChange={setBy} options={[{ value: 'new', label: 'Newest' }, { value: 'old', label: 'Oldest' }]} /></div>
+    <GlassCommentThread aria-label="Comments" comments={tree} avatar={<GlassAvatar name="Me" size="sm" aria-hidden />} lines={3}
+      onSend={async (body, to) => { const tmp = `t${n.current++}`; set((a) => [...a, { id: tmp, parentId: to?.id, author: 'Me', body, time: Date.now(), mine: true }]); await wait(400); if (w.bad) { set((a) => a.filter((x) => x.id !== tmp)); throw new Error('no') } set((a) => a.map((x) => (x.id === tmp ? { ...x, id: `s${tmp}` } : x))) }}
+      onLike={(c, liked) => set((a) => a.map((x) => (x.id === c.id ? { ...x, liked, likes: (x.likes ?? 0) + (liked ? 1 : -1) } : x)))} onEdit={async (c, body) => { await wait(200); set((a) => a.map((x) => (x.id === c.id ? { ...x, body, edited: true } : x))) }} onRemove={(c) => set((a) => (a.some((x) => x.parentId === c.id) ? a.map((x) => (x.id === c.id ? { ...x, removed: true } : x)) : a.filter((x) => x.id !== c.id)))} />
+  </GlassSheetBody></GlassSheetContent></GlassSheet></main> }
+const PEOPLE = Array.from({ length: 4000 }, (_, i) => ({ id: `p${i}`, name: `${['Ada', 'Boris', 'Chen', 'Dora', 'Emil', 'Fatou', 'Goran', 'Hana'][i % 8]} ${String.fromCharCode(65 + (i % 26))}${['son', 'ova', 'berg', 'ini'][i % 4]} ${i}`, team: ['Kitchen', 'Front', 'Rooms'][i % 3] })).sort((a, b) => a.name.localeCompare(b.name))
+// Choosing people for a shift: search, teams, letters, tick, look at one and come back, in a dialog; and a log that grows at its foot.
+export const Shift = () => { const [q, setQ] = useState(''), [team, setTeam] = useState('all'), [on, setOn] = useState<Set<string>>(new Set()), [list] = useState(createVirtualListController), [open, setOpen] = useState<string | null>(null)
+  const seen = useMemo(() => PEOPLE.filter((p) => (team === 'all' || p.team === team) && p.name.toLowerCase().includes(q.toLowerCase())), [q, team])
+  useEffect(() => list.scrollTo(0, { align: 'start' }), [q, team, list])
+  return <main className="p-4"><p id="n">{on.size} chosen</p><GlassDialog><GlassDialogTrigger>Choose people</GlassDialogTrigger><GlassDialogContent className="w-[32rem]!"><GlassDialogTitle>Who comes?</GlassDialogTitle><GlassInput aria-label="Search" value={q} onValueChange={setQ} className="w-full" /><GlassTabs aria-label="Team" value={team} onValueChange={setTeam} options={['all', 'Kitchen', 'Front', 'Rooms'].map((v) => ({ value: v, label: v }))} /><div className="flex gap-1">{['A', 'D', 'H'].map((l) => <GlassSoftButton key={l} size="sm" onClick={() => list.scrollTo(Math.max(0, seen.findIndex((p) => p.name.startsWith(l))), { align: 'start' })}>{l}</GlassSoftButton>)}</div>
+    {open ? <div><p>{open}</p><GlassSoftButton onClick={() => setOpen(null)}>Back</GlassSoftButton></div> : <GlassVirtualList aria-label="People" controller={list} items={seen} itemKey={(p) => p.id} className="h-72" empty="Nobody by that name">{(p) => <GlassItem title={p.name} description={p.team} selected={on.has(p.id)} aria-pressed={on.has(p.id)} onClick={() => setOn((s) => { const t = new Set(s); t.has(p.id) ? t.delete(p.id) : t.add(p.id); return t })} actions={<GlassItemAction onClick={() => setOpen(p.name)}>Look</GlassItemAction>} />}</GlassVirtualList>}
+    <GlassDialogFooter><GlassDialogClose variant="solid">Done</GlassDialogClose></GlassDialogFooter></GlassDialogContent></GlassDialog></main> }
+export const Log = () => { const [rows, set] = useState(() => Array.from({ length: 300 }, (_, i) => `Line ${i}`)), [list] = useState(createVirtualListController), foot = useRef(true); w.add = (k: number) => set((r) => [...r, ...Array.from({ length: k }, (_, i) => `Line ${r.length + i} ${'long '.repeat((r.length + i) % 40)}`)])
+  useEffect(() => { if (foot.current) list.scrollTo(rows.length - 1, { align: 'end' }) }, [rows.length, list])
+  return <main className="p-4"><GlassVirtualList aria-label="Log" controller={list} items={rows} className="h-80 w-80" estimatedSize={24}>{(l) => <pre className="px-3 py-1 text-sm whitespace-pre-wrap">{l}</pre>}</GlassVirtualList></main> }
+// The settings of a reader's app: look, in a popover of the bar, in the page and compact in a corner; and a book's page of its own theme.
+export const Reader = () => <main className="relative isolate min-h-dvh bg-white p-4 text-black dark:bg-[#111] dark:text-white"><span className="absolute top-10 left-1/3 -z-10 size-80 rounded-full bg-[#ffb03a] dark:bg-[#5a3c10]" /><div className="flex items-center gap-3"><GlassPopover><GlassPopoverTrigger>Look</GlassPopoverTrigger><GlassPopoverContent><GlassPopoverTitle>Look</GlassPopoverTitle><GlassThemeSwitcher variant="plain" showLabel onValueChange={(v) => w.log.push(v)} /></GlassPopoverContent></GlassPopover><GlassThemeSwitcher compact /></div>
+  <GlassCard className="mt-6 max-w-md p-5"><p>All the rest of the page turns with it.</p><GlassThemeSwitcher showLabel className="mt-4" /></GlassCard><GlassPanel id="book" className="mt-6 p-5"><p>A page of the book</p><GlassThemeSwitcher target="#book" storageKey="book" defaultValue="dark" size="sm" /></GlassPanel></main>

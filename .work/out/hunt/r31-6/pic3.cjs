@@ -1,0 +1,5 @@
+const D = __dirname
+module.exports = async ({ open, ok, settle }) => { for (const theme of ['light', 'dark']) { const shot = (p, n) => p.screenshot({ path: `${D}/p-${n}-${theme}.png` })
+  let p = await open('three/Door', { theme, width: 390, height: 460, touch: true }); await p.getByRole('button', { name: 'Sign in' }).tap(); await settle(p, 900); await p.evaluate(() => [...document.querySelectorAll('button')].find((b) => /shop/.test(b.textContent)).click()); await settle(p, 120); await shot(p, 'door'); await p.done()
+  p = await open('three/Flats', { theme, width: 390, height: 460 }); await p.mouse.move(200, 120); await p.mouse.down(); await p.mouse.move(120, 122, { steps: 4 }); await settle(p, 300); await shot(p, 'flats'); await p.mouse.up(); await p.done()
+  p = await open('three/Vocab', { theme, width: 390, height: 360 }); await settle(p, 200); await p.mouse.move(150, 120); await p.mouse.down(); await p.mouse.move(80, 122, { steps: 3 }); await settle(p, 300); await shot(p, 'vocab'); await p.mouse.up(); await p.done() } ok('shot', true) }

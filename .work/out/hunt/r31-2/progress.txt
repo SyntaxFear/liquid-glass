@@ -1,0 +1,15 @@
+transfer-list A=0 B=0
+battery A=0 B=0
+bento-grid A=0 B=1
+cookie-consent A=0 B=0
+receipt A=0 B=0
+equalizer A=0 B=0
+json-viewer A=0 B=0
+code-editor A=0 B=0
+testimonial A=0 B=0
+language-switcher A=0 B=0
+app-switcher A=0 B=0
+notification-center A=0 B=0
+leaderboard A=0 B=1
+lock-screen A=0 B=0
+control-center A=0 B=0

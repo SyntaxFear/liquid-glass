@@ -1,0 +1,6 @@
+import { GlassRadarChart } from '@/components/liquid-glass/glass-radar-chart'
+const M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+const SETS: Record<string, string[]> = { months: M, wind: ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'], hours: Array.from({ length: 24 }, (_, i) => String(i)), marks: ['Taste', 'Room', 'Price', 'Staff'] }
+const w = globalThis as any
+export const Names = () => <div className="flex flex-wrap gap-4 p-4">{Object.entries(SETS).flatMap(([k, names]) => [220, 280, 340].flatMap((h) => [200, 240, 280, 320, 358, 420, 560].map((wd) => <div key={k + h + wd} data-c={`${k} ${h} ${wd}`} data-n={names.length} style={{ width: wd }}><GlassRadarChart height={h} aria-label="x" x="m" format={{ style: 'unit', unit: 'millimeter' }} data={names.map((m, i) => ({ m, a: Math.round(60 + 40 * Math.sin(i / 2)) }))} series={[{ key: 'a' }]} /></div>)))}</div>
+export const Year = () => <div className="grid w-[900px] grid-cols-3 gap-4 p-4">{[2023, 2024, 2025].map((y) => <div key={y} className="rounded-3xl bg-white p-4"><h2>{y}</h2><GlassRadarChart aria-label={`Guests in ${y}`} x="m" data={M.map((m, i) => ({ m, a: Math.round(60 + 40 * Math.sin((i + y) / 2)) }))} series={[{ key: 'a' }]} /></div>)}</div>

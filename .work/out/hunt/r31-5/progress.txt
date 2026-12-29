@@ -1,0 +1,14 @@
+masonry-grid A=0 B=2
+browser-tabs A=0 B=0
+gantt-chart A=0 B=0
+stopwatch A=0 B=0
+seat-picker A=0 B=0
+coupon A=0 B=0
+gradient-picker A=0 B=0
+page-header A=0 B=1
+flip-clock A=0 B=0
+map A=0 B=1
+joystick A=0 B=0
+address-input A=0 B=0
+download-button A=0 B=1
+masked-input A=0 B=0

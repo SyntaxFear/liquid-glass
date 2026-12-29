@@ -1,0 +1,7 @@
+module.exports = async ({ open, ok, settle }) => {
+  const p = await open('names/Names', { nogl: true, width: 1400, height: 900, wait: 1500 }); await p.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 600) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 60)) } })
+  const r = await p.evaluate(() => [...document.querySelectorAll('[data-c]')].map((c) => { const box = c.querySelector('[aria-hidden].absolute.inset-0:not(svg)'); const kids = [...box.children], T = kids.map((k) => ({ t: k.textContent, r: k.getBoundingClientRect() })).filter((x) => x.t); const names = T.filter((x) => !/mm$/.test(x.t)), nums = T.filter((x) => /mm$/.test(x.t)); const over = nums.flatMap((a) => names.filter((b) => a.r.left < b.r.right && b.r.left < a.r.right && a.r.top + 3 < b.r.bottom && b.r.top + 3 < a.r.bottom).map((b) => a.t + '/' + b.t)); return { c: c.dataset.c, names: names.map((x) => x.t).join(','), miss: +c.dataset.n - names.length, over } }))
+  for (const x of r) if (x.miss || x.over.length) console.log(x.c, 'missing', x.miss, '|', x.miss ? x.names : '', '|', x.over.join(' '))
+  ok('all 12 months', r.filter((x) => /^months/.test(x.c)).every((x) => !x.miss)); ok('all winds', r.filter((x) => /^wind/.test(x.c)).every((x) => !x.miss)); ok('no number on a name', r.every((x) => !x.over.length)); await p.done()
+  const q = await open('names/Year', { nogl: true, width: 960, height: 420 }); await q.screenshot({ path: __dirname + '/year.png' }); await q.done()
+}

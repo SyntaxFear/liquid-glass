@@ -1,0 +1,15 @@
+flip-card A=0 B=0
+flow-diagram A=0 B=0
+follow-button A=0 B=0
+number-keypad A=0 B=0
+tilt-card A=0 B=0
+treemap A=0 B=0
+ticket A=0 B=0
+activity-feed A=0 B=1
+user-menu A=0 B=0
+sankey-chart A=0 B=0
+quick-look A=0 B=0
+lyrics A=0 B=1
+tree-table A=0 B=0
+hotspot A=0 B=0
+viewer-360 A=0 B=0

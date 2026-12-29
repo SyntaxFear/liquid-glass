@@ -1,0 +1,4 @@
+module.exports = async ({ open, ok, settle }) => {
+  for (const dir of ['ltr', 'rtl']) { const p = await open('alone/Monday', { nogl: true, dir }); const at = () => p.locator('section ol').first().evaluate((o) => { const r = o.getBoundingClientRect(), w = r.width; return [...o.children].map((c) => { const b = c.getBoundingClientRect(); return c.textContent.match(/Ana|Bo|Cy|Di/)[0] + ' ' + Math.round(((b.x + b.width / 2 - r.x) / w) * 100) }).join(' ') })
+    const one = await at(); ok(`${dir}: the only one with points stands in the middle`, one === 'Ana 50', one); for (const want of dir === 'ltr' ? ['Bo 50 Ana', 'Cy 50 Bo', 'Di 50 Cy'] : ['Bo 50 Ana', 'Cy 50 Bo', 'Di 50 Cy']) { await p.getByText('Next').click(); await settle(p, 1000); const now = await at(); ok('then', now.startsWith(want), now) } await p.done() }
+}
