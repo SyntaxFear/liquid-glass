@@ -207,7 +207,7 @@ const at = (column: { align?: string }) => (column.align === 'center' ? 'text-ce
 /** (Shift with the pointer would select the text between, and a second quick press the word.) */
 const noText = (event: MouseEvent) => (event.shiftKey || event.detail > 1) && event.preventDefault()
 /** The press was on a link, a button or a field of yours beside the name, or you have taken it. */
-const isYours = (event: MouseEvent) => event.defaultPrevented || !!(event.target as Element).closest('[data-glass-tree-name] :is(a, button, input, select, textarea, label, summary, [role=button], [role=link], [contenteditable])')
+const isYours = (event: MouseEvent) => event.defaultPrevented || !event.currentTarget.contains(event.target as Element) || !!(event.target as Element).closest('[data-glass-tree-name] :is([popover], a, button, input, select, textarea, label, summary, [role=button], [role=link], [contenteditable])')
 
 function TreeRow<Row>({ node, columns, icon, open, loading, failed, state, stop, words, act }: RowProps<Row>) {
   const { row, id, level, place, among, children } = node

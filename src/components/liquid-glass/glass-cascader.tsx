@@ -357,7 +357,10 @@ function Lists({ options, value, anyLevel, placeholder, search, empty, noMatchLa
         {found ? (
           <div className="relative flex min-w-0 flex-1 flex-col">
             {found.length > 0 && (
-              <Listbox<string> activation="manual" id={`${own}-found`} name="" aria-label={search} data-cascader-found="" value={chosen} deselectable onValueChange={(next) => onTake(JSON.parse(next ?? chosen) as string[], true)} className={LIST}>
+              <Listbox<string> activation="manual" id={`${own}-found`} name="" aria-label={search} data-cascader-found="" value={chosen} deselectable onValueChange={(next, { cancel }) => {
+                if (next === null) cancel()
+                onTake(JSON.parse(next ?? chosen) as string[], true)
+              }} className={LIST}>
                 {found.map(({ way, names, name, icon }) => (
                   <ListboxItem key={keyOf(way)} value={keyOf(way)} label={name} className={ROW}>
                     {icon}
@@ -389,7 +392,8 @@ function Lists({ options, value, anyLevel, placeholder, search, empty, noMatchLa
                       aria-label={name}
                       data-cascader-list={level}
                       value={steps[level]?.value ?? null}
-                      onValueChange={(next, { event }) => {
+                      onValueChange={(next, { event, cancel }) => {
+                        if (next === null) cancel()
                         const option = its.find((one) => one.value === (next ?? steps[level]?.value))
                         if (option) press(level, option, event?.type === 'keydown')
                       }}

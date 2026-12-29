@@ -471,6 +471,7 @@ export function GlassCodeEditor({
     byKey.current = true
     setAt({ start, end: start })
     root.current?.scrollIntoView({ block: 'nearest' })
+    code.current?.children[n]?.scrollIntoView({ block: 'nearest' })
   }
 
   // ── How it stands ─────────────────────────────────────────────────────────

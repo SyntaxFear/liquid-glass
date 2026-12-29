@@ -216,7 +216,7 @@ export function GlassBookingSlots({
   const optionOf = (time?: string) => list.current?.querySelector<HTMLElement>(`[data-slot-time="${time}"]`)
   // (The one with the focus was taken away: another has it.)
   useLayoutEffect(() => {
-    if (within.current && document.activeElement === document.body) optionOf(stop)?.focus()
+    if (within.current && document.activeElement?.matches('body, :disabled')) optionOf(stop)?.focus()
   })
 
   const choose = (slot: Slot) => {
@@ -349,7 +349,7 @@ export function GlassBookingSlots({
                     aria-disabled={off || undefined}
                     onKeyDown={keys}
                     onFocus={() => (within.current = true)}
-                    onBlurCapture={({ relatedTarget }) => void (within.current = !!list.current?.contains(relatedTarget))}
+                    onBlurCapture={({ relatedTarget }) => void (within.current = !!list.current?.contains(relatedTarget) || !document.hasFocus())}
                   >
                     {parts.map((part, i) => (
                       <div key={part.from} role="group" aria-labelledby={`${id}-${i}`}>
