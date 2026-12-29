@@ -341,7 +341,7 @@ export function GlassAddressInput({
     stop()
     const next = whole(value, only)
     // (Only where a message stands, and not for what you put right as it is typed: a form that has said Sent takes what it is told for a change.)
-    filled.current = waits ? [] : PARTS.filter((part) => next[part] !== now.current[part] && root.current?.querySelector(`[data-address=${part}][data-invalid]`))
+    filled.current = PARTS.filter((part) => next[part] !== now.current[part] && root.current?.querySelector(`[data-address=${part}][data-invalid]${waits ? ':not(:focus-within)' : ''}`))
     put(next)
   })
   const change = (patch: Partial<GlassAddress>, option?: GlassAddressOption) => {
