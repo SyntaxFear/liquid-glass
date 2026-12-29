@@ -1,0 +1,19 @@
+(waiting for a free slot: another builder is testing)
+-- onboarding
+BUTTON  "Bring your friends"
+You are ready to travel 4 of 4 done Make an account Say where you start Bring your friends Plan your first trip 4 of 4 done
+INPUT  "" Get ready to travel 3 of 4 done Make an account Say where you start Bring your friends Plan your first trip 3 of 4 done
+dismissed BODY  "Show the first steps"
+back BODY  "Set up your shop2 of 4 doneGive it a nam"
+BUTTON  "Bring your friends"
+You are ready to travel 4 of 4 done Make an account Say where you start Bring your friends Plan your first trip 4 of 4 done
+INPUT  "" Get ready to travel 3 of 4 done Make an account Say where you start Bring your friends Plan your first trip 3 of 4 done
+dismissed BODY  "Show the first steps"
+back BODY  "Set up your shop2 of 4 doneGive it a nam"
+BUTTON  "Bring your friends"
+You are ready to travel 4 of 4 done Make an account Say where you start Bring your friends Plan your first trip 4 of 4 done
+INPUT  "" Get ready to travel 3 of 4 done Make an account Say where you start Bring your friends Plan your first trip 3 of 4 done
+dismissed BODY  "Show the first steps"
+back BODY  "Set up your shop2 of 4 doneGive it a nam"
+BUTTON  "Get ready to travel1 of 4 done" ; INPUT  "" ; BUTTON  "Make an account" ; INPUT  "" ; BUTTON  "Say where you start" ; BUTTON  "Choose a station" ; INPUT  "" ; BUTTON  "Bring your friends" ; INPUT  ""
+ALL PASS

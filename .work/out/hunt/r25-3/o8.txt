@@ -1,0 +1,37 @@
+(waiting for a free slot: another builder is testing)
+— bt
+de 1280 []
+de 390 []
+ka 390 []
+ar 390 []
+Dialog []
+Sheet []
+ n0,n1,n2,n3 v=n3 BUTTON[] New tab
+refused  n3 n0,n1,n2,n3 v=n3 DIV[tab] New note, unsaved
+Shopping for the week
+closed  n3 n3 n0,n1,n2 v=n2 DIV[tab] New note
+cross  n3 n3 n0 n1,n2 v=n2 DIV[tab] New note
+ n3 n3 n0 n2,n1 v=n2
+ALL PASS
+(waiting for a free slot: another builder is testing)
+[
+  'Trip to Lisbon',
+  'Map',
+  'Photos',
+  'Untitled 1',
+  'Untitled 2',
+  'Untitled 3',
+  'Untitled 4'
+]
+BUTTON[] Keep it
+DIV[tab] Letter to Ada, unsaved
+DIV[tab] Budget
+[]
+ALL PASS
+(waiting for a free slot: another builder is testing)
+{ x: -338, y: 166, width: 128, height: 32 }
+BUTTON[] Keep it
+DIV[tab] Letter to Ada, unsaved
+DIV[tab] Budget
+[]
+ALL PASS

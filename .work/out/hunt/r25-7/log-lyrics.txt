@@ -1,0 +1,28 @@
+## demo basic
+(waiting for a free slot: another builder is testing)
+   basic light 31.948345
+PASS basic light 
+   basic phone 29.45292
+PASS basic phone 
+  keys basic: Tab→BUTTON:The last tram leaves at two  ArrowDown→BUTTON:With nobody but you  ArrowDown→BUTTON:Music  Enter→BUTTON:Music  End→BUTTON:Ring once when you go by  Home→BUTTON:The last tram leaves at two  Tab→BUTTON:Play  Space→BUTTON:Pause  Tab→INPUT:Timeline=10
+PASS basic keys 
+ALL PASS
+## demo translation
+(waiting for a free slot: another builder is testing)
+PASS translation light 
+PASS translation phone 
+  keys translation: Tab→BUTTON:Der Hafen hält die Lampe hochThe h  ArrowDown→BUTTON:Die Netze träumen schonThe nets ar  Enter→BUTTON:Die Netze träumen schonThe nets ar  End→BUTTON:Der Morgen kennt den WegThe mornin  Enter→BUTTON:Der Morgen kennt den WegThe mornin  Tab→BODY:Schlaf, kleines BootSleep, little 
+PASS translation keys 
+ALL PASS
+## places
+(waiting for a free slot: another builder is testing)
+— p
+0:page-en--1280 1:page-en-w-390 2:header-en--1280 3:header-en--390 4:end-en--1280 5:end-en--390 6:grid2-en--1280 7:grid2-en-w-390 8:grid3-en--1280 9:grid3-en-w-390 10:sidebar-en--1280 11:sidebar-en-w-390 12:dialog-en--1280 13:dialog-en-w-390 14:sheet-en--1280 15:sheet-en-w-390 16:tab-en--1280 17:tab-en-w-390 18:corner-en--1280 19:corner-en-w-390 20:photo-en--1280 21:photo-en-w-390
+ALL PASS
+## words
+(waiting for a free slot: another builder is testing)
+— p
+  ! sidebar-de-own-1280 torn "Regenwolkenverhangen"
+0:grid3-de--1280 1:sidebar-de--1280 2:page-de-words-1280 3:page-de--390 4:sheet-de--390 5:page-de-words-390 6:grid3-ka--1280 7:sidebar-ka--1280 8:page-ka-words-1280 9:page-ka--390 10:sheet-ka--390 11:page-ka-words-390 12:grid3-ar--1280 13:sidebar-ar--1280 14:page-ar-words-1280 15:page-ar--390 16:sheet-ar--390 17:page-ar-words-390
+ALL PASS
+DONE

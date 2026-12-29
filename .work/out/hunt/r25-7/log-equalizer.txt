@@ -1,0 +1,38 @@
+## demo basic
+(waiting for a free slot: another builder is testing)
+   basic light +5 dB,+3 dB,+9 dB,-3 dB,-11 dB,+4 dB
+   basic light +5 dB,+3 dB,+9 dB,-3 dB,+1 dB,+4 dB
+PASS basic light 
+   basic phone +5 dB,+3 dB,+9 dB,-3 dB,-11 dB,+4 dB
+   basic phone +5 dB,+3 dB,+9 dB,-3 dB,+1 dB,+4 dB
+PASS basic phone 
+  keys basic: Tab→INPUT:60 Hz=5  ArrowRight→INPUT:150 Hz=3  ArrowUp→INPUT:150 Hz=4  ArrowUp→INPUT:150 Hz=5  Home→INPUT:150 Hz=-12  End→INPUT:150 Hz=12  PageDown→INPUT:150 Hz=10  ArrowLeft→INPUT:60 Hz=5  Escape→INPUT:60 Hz=5  Tab→BODY:+00123456789+5+0012345678900123456  Shift+Tab→INPUT:60 Hz=5
+PASS basic keys 
+ALL PASS
+## demo presets
+(waiting for a free slot: another builder is testing)
+   presets light Yours
+PASS presets light 
+   presets phone Yours
+PASS presets phone 
+  keys presets: Tab→SELECT:Preset  v→SELECT:Preset  Tab→INPUT:32 Hz=-5  ArrowDown→INPUT:32 Hz=-6  ArrowRight→INPUT:64 Hz=-3  ArrowRight→INPUT:125 Hz=-1  ArrowUp→INPUT:125 Hz=0  Tab→BODY:FlatBass boostVoiceNightYours-0012
+PASS presets keys 
+ALL PASS
+## demo three
+(waiting for a free slot: another builder is testing)
+PASS three light 
+PASS three phone 
+  keys three: Tab→INPUT:Voice=0.8  ArrowRight→INPUT:Music=0.45  End→INPUT:Music=1  ArrowDown→INPUT:Music=0.95  Tab→BODY:0012345678900123456789%80%00123456
+PASS three keys 
+ALL PASS
+## places
+(waiting for a free slot: another builder is testing)
+— p
+0:page-en--1280 1:page-en-w-390 2:header-en--1280 3:header-en--390 4:end-en--1280 5:end-en--390 6:grid2-en--1280 7:grid2-en-w-390 8:grid3-en--1280 9:grid3-en-w-390 10:sidebar-en--1280 11:sidebar-en-w-390 12:dialog-en--1280 13:dialog-en-w-390 14:sheet-en--1280 15:sheet-en-w-390 16:tab-en--1280 17:tab-en-w-390 18:corner-en--1280 19:corner-en-w-390 20:photo-en--1280 21:photo-en-w-390
+ALL PASS
+## words
+(waiting for a free slot: another builder is testing)
+— p
+0:grid3-de--1280 1:sidebar-de--1280 2:page-de-words-1280 3:page-de--390 4:sheet-de--390 5:page-de-words-390 6:grid3-ka--1280 7:sidebar-ka--1280 8:page-ka-words-1280 9:page-ka--390 10:sheet-ka--390 11:page-ka-words-390 12:grid3-ar--1280 13:sidebar-ar--1280 14:page-ar-words-1280 15:page-ar--390 16:sheet-ar--390 17:page-ar-words-390
+ALL PASS
+DONE

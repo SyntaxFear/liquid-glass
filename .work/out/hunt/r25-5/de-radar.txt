@@ -1,0 +1,6 @@
+(waiting for a free slot: another builder is testing)
+-- radar
+DIV slider "Beds taken in 2026, by house" 0
+DIV slider "Beds taken in 2026, by house" 0
+DIV slider "Beds taken in 2026, by house" 0
+ALL PASS

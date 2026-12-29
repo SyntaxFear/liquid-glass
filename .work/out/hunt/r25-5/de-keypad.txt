@@ -1,0 +1,7 @@
+-- keypad
+PASS unlocked 
+FAIL keypad ran locator.click: Timeout 45000ms exceeded.
+Call log:
+[2m  - waiting for getByRole('button', { name: '9', exact: true })[22m
+[2m    - locator resolved to <button tabindex="0" type="button" data-glass-key="9" data-glass-pick="" aria-disabled="true" class="relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full whitespace-nowrap select-none transition-[background-color,
+1 FAILED

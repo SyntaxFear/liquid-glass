@@ -1,0 +1,50 @@
+(waiting for a free slot: another builder is testing)
+— prog
+-- month
+FAIL console, prog/Statements React does not recognize the `%s` prop on a DOM element. If you intentionally want it to appear in the DOM as a custom attribute, spell it as lowercase `%s` instead. If you accidentally passed it from a parent component, remove it from the DOM element. iconOnly icononly
+PASS month from server September 2026
+PASS step 
+PASS no clear 
+PASS this month out of bounds is off 
+PASS Oct off 
+PASS Mar 2025 
+m 2025-03
+FAIL console, prog/Statements React does not recognize the `%s` prop on a DOM element. If you intentionally want it to appear in the DOM as a custom attribute, spell it as lowercase `%s` instead. If you accidentally passed it from a parent component, remove it from the DOM element. iconOnly icononly
+PASS month from server September 2026
+PASS step 
+PASS no clear 
+PASS this month out of bounds is off 
+PASS Oct off 
+PASS Mar 2025 
+m 2025-03
+-- pricing
+FAIL page error, prog/Shop no
+PASS said no 
+PASS focus back <button data-glass-pick="" type="button" class="relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full whitespace-nowrap select-n
+EUR JPY GEL Monthly Yearly Free GEL 0 a month Your plan 1 seat Pro G E L   0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 GEL 999 Was GEL 1,249.50 a month Choose Choose 10 seats Shared pages Max G E L   0 1 2 3 4 5 6 7 8 9 , 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 GEL 9,990 a month Choose 50 seats
+EUR JPY GEL Monthly Yearly Free GEL 0 a month Choose Choose 1 seat Pro G E L   0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 GEL 999 Was GEL 1,249.50 a month Choose Choose 10 seats Shared pages Max G E L   0 1 2 3 4 5 6 7 8 9 , 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 GEL 9,990 a month Your plan Your plan 50 seats
+choose pro m
+choose max y
+-- xy
+{ x: 32, y: 232, width: 416, height: 305.328125 }
+{"a":{"x":82,"y":55},"b":{"x":20,"y":80}}
+PASS bridge is untouched 
+{"a":{"x":82,"y":55},"b":{"x":11,"y":85}} save a {"x":82,"y":55}
+save b {"x":21,"y":80}
+save b {"x":21,"y":85}
+save b {"x":11,"y":85}
+{"a":{"x":82,"y":55},"b":{"x":50,"y":50}} save a {"x":82,"y":55}
+save b {"x":21,"y":80}
+save b {"x":21,"y":85}
+save b {"x":11,"y":85}
+save b {"x":32,"y":45}
+save b {"x":50,"y":50}
+PASS double press is the middle 
+-- hotspot
+PASS a new one is open Lamp,Chair,New
+PASS named Lamp,Chair,Rug
+PASS removed 
+PASS focus <button data-glass-host="" class="inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full font-semi
+PASS from one to another 
+Lamp,Chair,New 0
+3 FAILED

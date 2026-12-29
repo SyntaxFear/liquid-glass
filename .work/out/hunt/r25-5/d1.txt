@@ -1,0 +1,17 @@
+(waiting for a free slot: another builder is testing)
+PASS month mouse dark March 2024
+PASS month keys July 2025
+PASS month esc Jul|true
+PASS month clear Choose a month
+PASS month mouse light March 2024
+PASS month keys July 2025
+PASS month esc Jul|true
+PASS month clear Choose a month
+PASS month tap May 2027
+PASS range focus <button aria-labelledby="ui-sdk-_r_0_-label _r_1_" type="button" data-glass-host="" class="group/gla
+PASS range shown 
+FAIL range ran locator.isVisible: Error: strict mode violation: getByText('This is before the first month.') resolved to 3 elements:
+    1) <div class="sr-only" data-focused="" data-invalid="" data-required="" data-slot="field-error" id="ui-sdk-_r_5_-error">This is before the first month.</div> aka locator('#ui-sd
+FAIL pricing chosen 
+FAIL pricing chosen 
+FAIL pricing chosen 

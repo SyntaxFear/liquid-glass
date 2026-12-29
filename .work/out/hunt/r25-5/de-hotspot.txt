@@ -1,0 +1,29 @@
+(waiting for a free slot: another builder is testing)
+-- hotspot
+open 1 wider 0
+BUTTON  "Weather"
+key DIV dialog "Hull" 1
+after done BUTTON  "2. Rooms"
+list again 1 Bakery
+
+Cheese bread out of the oven at eight.
+
+Done
+open 1 wider 0
+BUTTON  "Weather"
+key DIV dialog "Hull" 1
+after done BUTTON  "2. Rooms"
+list again 1 Bakery
+
+Cheese bread out of the oven at eight.
+
+Done
+open 1 wider 0
+BUTTON  "Weather"
+key DIV dialog "Hull" 1
+after done BUTTON  "2. Rooms"
+FAIL hotspot ran locator.tap: Timeout 45000ms exceeded.
+Call log:
+[2m  - waiting for getByText('1. Bakery')[22m
+[2m    - locator resolved to <button type="button" id="_r_9_-title" data-glass-item="" data-glass-item-press="" aria-describedby="_r_9_-meta" class="block w-full rounded-[inherit] text-start outline-none before:absolute before:inset-0 before:rounded-[inherit] before:transition-[background-color] befor
+1 FAILED

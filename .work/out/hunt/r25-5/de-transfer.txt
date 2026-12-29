@@ -1,0 +1,13 @@
+(waiting for a free slot: another builder is testing)
+-- transfer
+BUTTON  "Remove" lists Available 10 Projector Whiteboard Microphone Camera Coffee Tea Water Fruit Paper and pens Name badges In the room 0 Nothing here 5 moved to Available 0
+DIV option "AAna Beridze"
+Team for the spring release Everybody 7 Nothing matches “an” Team 2 Design A Ana Beridze Support Y Yuki Tanaka 2 moved to Team They get a letter once you save. Saved Saved Saved
+BUTTON  "Remove" lists Available 10 Projector Whiteboard Microphone Camera Coffee Tea Water Fruit Paper and pens Name badges In the room 0 Nothing here 5 moved to Available 0
+DIV option "AAna Beridze"
+Team for the spring release Everybody 7 Nothing matches “an” Team 2 Design A Ana Beridze Support Y Yuki Tanaka 2 moved to Team They get a letter once you save. Saved Saved Saved
+BUTTON  "Remove" lists Available 10 Projector Whiteboard Microphone Camera Coffee Tea Water Fruit Paper and pens Name badges In the room 0 Nothing here 5 moved to Available 65
+DIV option "AAna Beridze"
+Team for the spring release Everybody 7 Nothing matches “an” Team 2 Design A Ana Beridze Support Y Yuki Tanaka 2 moved to Team They get a letter once you save. Saved Saved Saved
+INPUT  "Select all" ; DIV option "Projector" ; BUTTON  "Add" ; BUTTON  "Remove"
+ALL PASS

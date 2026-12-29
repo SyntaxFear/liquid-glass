@@ -1,0 +1,3 @@
+module.exports = async ({ open, ok }) => { for (const nogl of [true, false]) for (const s of ['One', 'Bare', 'Full', 'Three']) for (const width of [1280, 390]) for (const dir of ['ltr']) {
+  const p = await open('ga/' + s, { nogl, width, dir }); const r = await p.evaluate(() => { const d = document.documentElement, W = d.clientWidth, o = [...document.querySelectorAll('body *')].filter((e) => e.getBoundingClientRect().right > W + 0.5 && !e.closest('.fixed')).map((e) => `${e.tagName}.${(e.getAttribute('class') ?? '').slice(0, 90)} ${e.getBoundingClientRect().right} ${getComputedStyle(e).position}`); return [d.scrollWidth, W, o.slice(0, 5)] })
+  ok(`${s} ${width} ${nogl ? 'plain' : 'glass'}`, r[0] <= r[1], JSON.stringify(r)); await p.done() } }

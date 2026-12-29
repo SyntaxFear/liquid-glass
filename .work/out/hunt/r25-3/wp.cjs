@@ -1,0 +1,5 @@
+// does the chosen row stand in the middle of its wheel, once at rest?
+const off = (p) => p.locator('[role=listbox]').evaluateAll((l) => l.map((e) => { const o = document.getElementById(e.getAttribute('aria-activedescendant')); if (!o) return 'none'; const a = e.getBoundingClientRect(), b = o.getBoundingClientRect(); return `${o.textContent} ${(b.y + b.height / 2 - a.y - a.height / 2).toFixed(1)} st=${e.scrollTop}` }).join(' | '))
+module.exports = async ({ open }) => {
+  for (const S of ['Two', 'Later']) for (const touch of [false, true]) { const p = await open(`wp/${S}`, { nogl: true, width: 390, height: 700, touch, lang: 'de' }); if (S === 'Later') await p.getByText('Second').click(); for (const t of [100, 900, 2500]) { await p.waitForTimeout(t); console.log(S, touch, t, await off(p)) } const w = p.locator('[role=listbox]'); await w.nth(0).focus(); await p.keyboard.press('ArrowDown'); for (const t of [100, 500, 1500]) { await p.waitForTimeout(t); console.log(' after key', t, await off(p)) } await p.screenshot({ path: `wp-${S}-${touch}.png` }); await p.done() }
+}

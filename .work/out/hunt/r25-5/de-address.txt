@@ -1,0 +1,18 @@
+(waiting for a free slot: another builder is testing)
+-- address
+0 INPUT ""
+INPUT ""
+INPUT ""
+Unit 4, 85 Harbour Street
+Halifax NS B3J 1S9
+0 INPUT ""
+INPUT ""
+INPUT ""
+Unit 4, 85 Harbour Street
+Halifax NS B3J 1S9
+65 INPUT ""
+INPUT ""
+INPUT ""
+Unit 4, 85 Harbour Street
+Halifax NS B3J 1S9
+ALL PASS

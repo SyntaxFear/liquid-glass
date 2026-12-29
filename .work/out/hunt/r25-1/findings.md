@@ -1,0 +1,3 @@
+# r25-1
+A receipt (glass-description-list.tsx): a shop in German writes "Rechnungsdatum" (invoice date) as a detail: torn "Rechnungsdatu/m" at the receipt's own width, on every screen, in a dialog and a sheet. Description List alone does the same in 288 px and in its columns. patches.cjs 1-2, rec.cjs.
+B gauge: `className="w-full"` at the end of a page's header (or a row with words) pushes the page wider (1044 of 1000): its width holds, though a share of the place is asked for. Flip Clock, Chip, Pickers give way (`givesWay`). patches.cjs 3-4, ho.cjs Head. By reading the same in glass-battery.tsx:258, glass-progress-circle.tsx:321.

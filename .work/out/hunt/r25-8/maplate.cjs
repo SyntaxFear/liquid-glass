@@ -1,0 +1,10 @@
+// The panel opens by its width, the shops come from a server while it does, and one of them is chosen from the start.
+module.exports = async ({ open, ok, settle }) => {
+  const at = (p) => p.evaluate(() => { const g = document.querySelector('[role=application]').getBoundingClientRect(); return Object.fromEntries([...document.querySelectorAll('[data-mark]')].map((e) => { const b = e.getBoundingClientRect(); return [e.dataset.mark, [Math.round(b.x + b.width / 2 - g.x), Math.round(b.y + b.height / 2 - g.y)]] })) })
+  const J = JSON.stringify
+  const S = [{ id: 'a', label: 'Rustaveli', lat: 41.6, lng: 44.6 }, { id: 'b', label: 'Sagarejo', lat: 41.8, lng: 45 }, { id: 'c', label: 'Kutaisi', lat: 42.3, lng: 42.7 }]
+  for (const nogl of [true]) for (const ms of [30, 60, 120, 800]) { const p = await open('maplate/Late', { nogl }); await p.evaluate(([S, ms]) => { set_open(true); setTimeout(() => set_places(S), ms) }, [S, ms]); await settle(p, nogl ? 2200 : 9000); const b = await at(p); ok(`shops after ${ms} ms${nogl ? '' : ', glass'}`, b.a && b.b && Math.abs(b.a[0] - b.b[0]) > 45, J(b)); if (ms === 60) await p.screenshot({ path: `${__dirname}/m-${nogl ? 'n' : 'g'}${process.env.PATCH ? '-new' : ''}.png` }); await p.done() }
+  // by hand it stays; a chosen one from a list; shut again
+  let p = await open('maplate/Free', { nogl: true }); await p.evaluate(() => set_id('c')); await settle(p, 1500); let a = await at(p); await p.evaluate(() => set_size([420, 300])); await settle(p, 1500); { const b = await at(p); ok('chosen from outside, then narrower: it is on the map', b.c && b.c[0] > 0, J([a, b])) }; await p.evaluate(() => { set_id(null); set_size([600, 400]) }); await settle(p, 1500); ok('shut, larger', 1, J(await at(p))); await p.evaluate(() => set_id('b')); await settle(p, 1200)
+  await p.mouse.move(200, 100); await p.mouse.down(); await p.mouse.move(260, 130, { steps: 6 }); await settle(p, 150); await p.mouse.up(); await settle(p, 1200); a = await at(p); await p.evaluate(() => set_size([580, 400])); await settle(p, 900); const b = await at(p); ok('dragged stays', Math.abs(a.b[0] - b.b[0]) < 14, J([a, b])); await p.done()
+}

@@ -1,0 +1,14 @@
+shopping-cart A=0 B=0
+world-clock A=0 B=1
+confetti A=0 B=0
+battery A=0 B=0
+page-header A=0 B=0
+scatter-plot A=0 B=0
+flow-diagram A=0 B=1
+activity-feed A=0 B=0
+drawing-canvas A=0 B=1
+user-menu A=0 B=0
+back-to-top A=0 B=0
+font-picker A=0 B=1
+product-card A=0 B=0
+shortcut-recorder A=0 B=0

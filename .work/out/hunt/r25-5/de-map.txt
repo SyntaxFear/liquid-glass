@@ -1,0 +1,11 @@
+(waiting for a free slot: another builder is testing)
+-- map
+BUTTON "Lantern Hotel"
+wider 0
+PASS list follows 
+BUTTON "Lantern Hotel"
+wider 0
+PASS list follows 
+BUTTON "Lantern Hotel"
+wider 0
+PASS list follows 

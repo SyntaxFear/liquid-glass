@@ -1,0 +1,31 @@
+## demo basic
+PASS basic light 
+PASS basic phone 
+  keys basic: Tab→INPUT:=  Enter→INPUT:=United Kingdom  ArrowDown→INPUT:=United Kingdom>🇬🇧United Kingdom  ArrowDown→INPUT:=United Kingdom>🇺🇸United States  Enter→INPUT:=United States  ArrowDown→INPUT:=United States>🇺🇸United States  Escape→INPUT:=United States  Escape→INPUT:=United States  Tab→BUTTON:Clear country
+PASS basic keys 
+ALL PASS
+## demo form
+PASS form light 
+PASS form phone 
+  keys form: Tab→INPUT:=  Enter→INPUT:=  ArrowDown→INPUT:=>🇦🇹Austria  Enter→INPUT:=Austria  Enter→BUTTON:OrderOrderingOrderedOrderingOrderi  Tab→BODY:Send it to🇦🇹ATArrives in 2 daysC
+PASS form keys 
+ALL PASS
+## demo several
+PASS several light 
+PASS several phone 
+  keys several: Tab→INPUT:=  Enter→INPUT:=>🇫🇷France  Backspace→INPUT:=>🇫🇷France  Escape→INPUT:=  Backspace→INPUT:=  Backspace→INPUT:=  Tab→BODY:Countries you have been to🇬🇪Geor
+PASS several keys 
+ALL PASS
+## places
+— p
+  ! grid2-en-w-390 on each other "Suggested" / "beside" 46x8
+  ! grid3-en-w-390 on each other "Suggested" / "beside" 46x8
+  ! tab-en-own-1280 on each other "Suggested" / "below" 24x11
+  ! tab-en-w-390 on each other "Suggested" / "below" 24x11
+0:page-en--1280 1:page-en-w-390 2:header-en--1280 3:header-en--390 4:end-en--1280 5:end-en--390 6:grid2-en--1280 7:grid2-en-w-390 8:grid3-en--1280 9:grid3-en-w-390 10:sidebar-en--1280 11:sidebar-en-w-390 12:dialog-en--1280 13:dialog-en-w-390 14:sheet-en--1280 15:sheet-en-w-390 16:tab-en--1280 17:tab-en-w-390 18:corner-en--1280 19:corner-en-w-390 20:photo-en--1280 21:photo-en-w-390
+ALL PASS
+## words
+— p
+0:grid3-de--1280 1:sidebar-de--1280 2:page-de-words-1280 3:page-de--390 4:sheet-de--390 5:page-de-words-390 6:grid3-ka--1280 7:sidebar-ka--1280 8:page-ka-words-1280 9:page-ka--390 10:sheet-ka--390 11:page-ka-words-390 12:grid3-ar--1280 13:sidebar-ar--1280 14:page-ar-words-1280 15:page-ar--390 16:sheet-ar--390 17:page-ar-words-390
+ALL PASS
+DONE

@@ -1,0 +1,15 @@
+storage-meter A=0 B=0
+coupon A=0 B=2
+treemap A=0 B=0
+poll A=0 B=1
+masked-input A=0 B=0
+share-sheet A=0 B=0
+scroll-progress A=0 B=0
+org-chart A=0 B=1
+playlist A=0 B=0
+story-viewer A=0 B=0
+app-switcher A=0 B=1
+radial-menu A=0 B=0
+icon-picker A=0 B=0
+card-stack A=0 B=0
+code-editor A=0 B=0

@@ -1,0 +1,2 @@
+// D=<demo[:click selector]>,…  T=dark  real glass, a picture of each
+module.exports = async ({ open }) => { let i = 0; for (const d of process.env.D.split(',')) { const [id, sel, ms] = d.split(':'); const p = await open(id, { theme: process.env.T ?? 'dark', width: 760, height: 620 }); if (sel) { await p.locator(sel).first().click({ force: true }); await p.waitForTimeout(+(ms ?? 1500)) } await p.screenshot({ path: `${__dirname}/tmp-g-${process.env.T ?? 'dark'}-${process.env.K ?? 0}-${i++}-${id.slice(6)}.png` }); await p.close() } }

@@ -1,0 +1,37 @@
+## demo basic
+(waiting for a free slot: another builder is testing)
+FAIL basic light locator.waitFor: Timeout 9000ms exceeded.
+Call log:
+[2m  - waiting for locator('[role=gridcell] button:not([disabled]):not([aria-disabled=true])').first() to be visible[22m
+
+FAIL basic phone locator.waitFor: Timeout 9000ms exceeded.
+Call log:
+[2m  - waiting for locator('[role=gridcell] button:not([disabled]):not([aria-disabled=true])').first() to be visible[22m
+
+  keys basic: Tab→BUTTON:Previous  Tab→BUTTON:December 2026  Tab→BUTTON:Next  Tab→TD:Wednesday, December 30, 2026  ArrowDown→TD:Wednesday, January 6, 2027  ArrowRight→TD:Thursday, January 7, 2027  Tab→BUTTON:9:30 AM  ArrowDown→BUTTON:10:30 AM  ArrowRight→BUTTON:1:00 PM  Enter→BUTTON:1:00 PM  End→BUTTON:6:00 PM  Home→BUTTON:9:30 AM  Shift+Tab→TD:Thursday, January 7, 2027  PageDown→TD:Tuesday, February 2, 2027  Enter→TD:Tuesday, February 2, 2027  Escape→TD:Tuesday, February 2, 2027  Tab→BUTTON:9:30 AM  Tab→BODY:February 2027February 2027February  Tab→BUTTON:Previous
+PASS basic keys 
+2 FAILED
+## demo form
+(waiting for a free slot: another builder is testing)
+PASS form light 
+PASS form phone 
+  keys form: Tab→BUTTON:Previous  Tab→BUTTON:October 2026  Tab→BUTTON:Next  Tab→TD:Monday, October 19, 2026  ArrowDown→TD:Friday, October 23, 2026  ArrowDown→TD:Friday, October 23, 2026  Enter→TD:Friday, October 23, 2026  Tab→BUTTON:12:15 · 4 places left  Enter→BUTTON:12:15 · 4 places left  Tab→BUTTON:12:15 · 4 places left
+PASS form keys 
+ALL PASS
+## places
+(waiting for a free slot: another builder is testing)
+— p
+  ! sidebar-en-own-1280 cut "Sun" 24-47 in 45-266 | cut "Sat" 266-285 in 45-266 | cut "27" 26-45 in 45-266 | cut "3" 271-280 in 45-266 | cut "4" 31-40 in 45-266 | cut "10" 266-285 in 45-266 | cut "11" 26-45 in 45-266
+  ! sidebar-en-w-390 cut "Sun" 38-60 in 45-266 | cut "Sat" 252-271 in 45-266 | cut "27" 40-58 in 45-266 | cut "10" 253-271 in 45-266 | cut "11" 40-58 in 45-266 | cut "17" 253-271 in 45-266 | cut "18" 40-58 in 45-266
+  ! dialog-en-w-390 on each other "open" / "Title" 22x17
+0:page-en--1280 1:page-en-w-390 2:header-en--1280 3:header-en--390 4:end-en--1280 5:end-en--390 6:grid2-en--1280 7:grid2-en-w-390 8:grid3-en--1280 9:grid3-en-w-390 10:sidebar-en--1280 11:sidebar-en-w-390 12:dialog-en--1280 13:dialog-en-w-390 14:sheet-en--1280 15:sheet-en-w-390 16:tab-en--1280 17:tab-en-w-390 18:corner-en--1280 19:corner-en-w-390 20:photo-en--1280 21:photo-en-w-390
+ALL PASS
+## words
+(waiting for a free slot: another builder is testing)
+— p
+  ! sidebar-de-own-1280 cut "Mo" 26-45 in 45-266 | cut "So" 268-283 in 45-266 | cut "28" 26-45 in 45-266 | cut "4" 271-280 in 45-266 | cut "5" 31-40 in 45-266 | cut "11" 266-285 in 45-266 | cut "12" 26-45 in 45-266
+  ! sidebar-ka-own-1280 cut "Mon" 23-48 in 45-266 | cut "Sun" 264-287 in 45-266 | cut "28" 26-45 in 45-266 | cut "4" 271-280 in 45-266 | cut "5" 31-40 in 45-266 | cut "11" 266-285 in 45-266 | cut "12" 26-45 in 45-266
+  ! sidebar-ar-own-1280 cut "س" 1236-1251 in 1013-1234 | cut "ج" 1000-1007 in 1013-1234 | cut "26" 1234-1253 in 1013-1234 | cut "2" 999-1008 in 1013-1234 | cut "3" 1239-1248 in 1013-1234 | cut "9" 999-1008 in 1013-1234 | cut "10" 1234-1253 in 1013-1234
+0:grid3-de--1280 1:sidebar-de--1280 2:page-de-words-1280 3:page-de--390 4:sheet-de--390 5:page-de-words-390 6:grid3-ka--1280 7:sidebar-ka--1280 8:page-ka-words-1280 9:page-ka--390 10:sheet-ka--390 11:page-ka-words-390 12:grid3-ar--1280 13:sidebar-ar--1280 14:page-ar-words-1280 15:page-ar--390 16:sheet-ar--390 17:page-ar-words-390
+ALL PASS
+DONE

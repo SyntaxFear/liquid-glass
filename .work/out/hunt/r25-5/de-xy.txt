@@ -1,0 +1,21 @@
+(waiting for a free slot: another builder is testing)
+-- xy
+basic dark Cutoff 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 100 Resonance 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 32 wider 0
+PASS back 
+keys Cutoff 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 100 Resonance 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 29 INPUT slider "Cutoff"
+tab BODY  "Cutoff0012345678900123456789001234567891"
+shadow dark Shadow wider 0
+zero dark Balance 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9   r i g h t 10 right Fade 0 1 2 3 4 5 6 7 8 9   b a c k 4 back Center wider 0
+centred Balance C e n t e r Center Fade C e n t e r Center Center
+basic light Cutoff 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 100 Resonance 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 32 wider 0
+PASS back 
+keys Cutoff 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 100 Resonance 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 29 INPUT slider "Cutoff"
+tab BODY  "Cutoff0012345678900123456789001234567891"
+shadow light Shadow wider 0
+zero light Balance 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9   r i g h t 10 right Fade 0 1 2 3 4 5 6 7 8 9   b a c k 4 back Center wider 0
+centred Balance C e n t e r Center Fade C e n t e r Center Center
+basic darkp Cutoff 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 88 Resonance 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 32 wider 0
+shadow darkp Shadow wider 0
+zero darkp Balance 0 1 2 3 4 5 6 7 8 9   r i g h t 8 right Fade 0 1 2 3 4 5 6 7 8 9   b a c k 4 back Center wider 0
+centred Balance C e n t e r Center Fade C e n t e r Center Center
+ALL PASS

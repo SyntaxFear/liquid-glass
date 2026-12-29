@@ -1,0 +1,33 @@
+(waiting for a free slot: another builder is testing)
+— ls
+de 1280 []
+[]
+open 1 BODY 0
+de 390 []
+[]
+open 1 BODY 0
+ka 390 []
+[]
+open 1 BODY 0
+ar 390 []
+[]
+open 1 BODY 0
+de 320 []
+[]
+open 1 BODY 0
+ka 844 []
+[]
+open 1 BODY 0
+frames de []
+frames ka ["CUT \"გასახსნელად გადაასრიალეთ\" by 20 in grid2","CUT \"2:04\" by 5 in grid3","CUT \"გასახსნელად გადაასრიალეთ\" by 49 in grid3"]
+locked DIV[dialog] LockedTuesday, December 292:04AMSlide to
+INPUT[slider] Slide to open
+back INPUT[]  two teas
+ALL PASS
+(waiting for a free slot: another builder is testing)
+{"x":320,"y":604,"w":260}
+0
+{"x":65,"y":604,"w":260}
+0
+{"x":319.9375,"y":604,"w":260.0625}
+0

@@ -19,7 +19,7 @@ const SIX: Items = [
   one('a', 'Mail', { media: mail, time: ago(2) }),
   one('b', 'Mail', { media: mail, time: ago(65) }),
   one('c', 'Days', { media: days, time: ago(5), type: 'info' }),
-  one('d', 'Mail', { media: mail, time: ago(400), read: true }),
+  one('d', 'Mail', { media: mail, time: ago(170), read: true }),
   one('e', 'Mail', { media: mail, read: true }),
   one('f', 'Code', { type: 'error', time: ago(9), read: true }),
 ]

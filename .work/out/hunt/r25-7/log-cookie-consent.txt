@@ -1,0 +1,21 @@
+## demo basic
+(waiting for a free slot: another builder is testing)
+PASS basic light 
+PASS basic phone 
+  keys basic: Tab→BUTTON:Visit the page  Enter→BUTTON:Visit the page  Tab→BODY:CookiesCookiesWe keep what this pa  Tab→A:Read more  Tab→BUTTON:Only necessary  Tab→BUTTON:Accept all  Enter→BUTTON:Visit the page  Tab→BODY:Visit the pageAllowed: Necessary,   Tab→BUTTON:Visit the page  Tab→BODY:Visit the pageAllowed: Necessary,   Space→BODY:Visit the pageAllowed: Necessary,   Tab→BUTTON:Visit the page  Tab→BODY:Visit the pageAllowed: Necessary,   Tab→BUTTON:Visit the page  Enter→BUTTON:Visit the page  Tab→BODY:CookiesCookiesWe keep what this pa
+PASS basic keys 
+ALL PASS
+## demo map
+(waiting for a free slot: another builder is testing)
+FAIL map light locator.click: Timeout 9000ms exceeded.
+Call log:
+[2m  - waiting for getByRole('switch', { name: 'Maps' }).first()[22m
+
+FAIL map phone locator.tap: Timeout 9000ms exceeded.
+Call log:
+[2m  - waiting for getByRole('switch', { name: 'Maps' }).first()[22m
+
+  keys map: Tab→BUTTON:Choose  Enter→DIV:CookiesWe keep what this page need  Escape→BUTTON:Choose  Tab→BUTTON:Cookies on this page  Enter→DIV:CookiesWe keep what this page need  Tab→BUTTON:Close  Tab→BUTTON:  Tab→BUTTON:Only necessary  Tab→BUTTON:Accept all  Tab→BUTTON:Save choice  Tab→BUTTON:Choose
+PASS map keys 
+2 FAILED
+DONE

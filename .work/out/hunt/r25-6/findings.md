@@ -1,0 +1,7 @@
+# Round 25, list 6
+- B coupon | a German shop's `offer="Versandkostenfrei"` in a sidebar of 280 px (or two columns on a phone): the letters stay 28 px where the parts stand one under the other, "Versandkostenfre/i" is torn (247 px) | patches.cjs 1 | p1.cjs LongCoupon
+- B coupon (glass-ask-button.tsx) | a checkout that allows one code (`applied={cart === code}`): the second taken within 2 s of the first, both say Applied until the 2 s are over | patches.cjs 2 | p1.cjs Checkout
+- B poll | two polls side by side on a phone (155 px): the answers stand one letter to a line, 944 px high; and a long German answer ("Gemeinschaftsdachter/rasse") is torn without a sign at 390 | glass-poll.tsx, patches.cjs 3 to 6 | C=poll pl.cjs
+- B org-chart | a German or Georgian company's chart, at 1280 and at 390: a role or name longer than its plate is torn without a sign ("Geschäftsfüh/rerin", "Lebensmittel/verarbeitung", "კონსტანტინ/ე") | glass-org-chart.tsx `hyphens-auto` on both lines, patches.cjs | C=org-chart pl.cjs
+  (the same in app-switcher: "Kurznachric/hten" under its tile, :232)
+- B app-switcher, and every Popover that ends in a GlassSoftButton (glass-popover.tsx:84) | on a phone: a grey scroll bar comes over the pane for about a second each time it opens, and the pane scrolls by 6 px, though all of it fits (seen in the demo glass-app-switcher-navbar) | `> list.clientHeight + 1` -> `+ 8` | cut.cjs

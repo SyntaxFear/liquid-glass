@@ -1,0 +1,10 @@
+(waiting for a free slot: another builder is testing)
+— isle
+FAIL Lead 320: no name is torn Schwarzenberger,ჩოლოყაშვილი 20px
+FAIL Lead 390: no name is torn Schwarzenberger 20px
+PASS Lead 1000: no name is torn  20px
+FAIL Lead2 320: no name is torn მამარდაშვილი 20px
+PASS Lead2 390: no name is torn  20px
+PASS Lead2 1000: no name is torn  20px
+PASS the pill shows its words [[87,40],[87,40]]
+3 FAILED

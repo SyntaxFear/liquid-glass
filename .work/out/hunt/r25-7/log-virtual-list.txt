@@ -1,0 +1,29 @@
+## demo basic
+(waiting for a free slot: another builder is testing)
+   basic light 2535049
+PASS basic light 
+   basic phone 2535049
+PASS basic phone 
+  keys basic: Tab→BUTTON:Ana Beridze  Tab→BUTTON:Kwame Mensah  Enter→BUTTON:Kwame Mensah  Tab→BUTTON:Yuki Tanaka  End→BUTTON:Yuki Tanaka  Home→BUTTON:Yuki Tanaka  PageDown→BUTTON:Yuki Tanaka  ArrowDown→BUTTON:Yuki Tanaka  Shift+Tab→BUTTON:Kwame Mensah  Shift+Tab→BUTTON:Ana Beridze
+PASS basic keys 
+ALL PASS
+## demo more
+(waiting for a free slot: another builder is testing)
+   more light Report 100
+PASS more light 
+   more phone Report 100
+PASS more phone 
+  keys more: Tab→DIV:Report 1The hut is open, and there  End→DIV:Report 12Two walkers have asked fo  End→DIV:Report 12Two walkers have asked fo  Home→DIV:Report 1The hut is open, and there  Tab→BODY:Report 1The hut is open, and there  Tab→DIV:Report 1The hut is open, and there
+PASS more keys 
+ALL PASS
+## places
+(waiting for a free slot: another builder is testing)
+— p
+0:page-en--1280 1:page-en-w-390 2:header-en--1280 3:header-en--390 4:end-en--1280 5:end-en--390 6:grid2-en--1280 7:grid2-en-w-390 8:grid3-en--1280 9:grid3-en-w-390 10:sidebar-en--1280 11:sidebar-en-w-390 12:dialog-en--1280 13:dialog-en-w-390 14:sheet-en--1280 15:sheet-en-w-390 16:tab-en--1280 17:tab-en-w-390 18:corner-en--1280 19:corner-en-w-390 20:photo-en--1280 21:photo-en-w-390
+ALL PASS
+## words
+(waiting for a free slot: another builder is testing)
+— p
+0:grid3-de--1280 1:sidebar-de--1280 2:page-de-words-1280 3:page-de--390 4:sheet-de--390 5:page-de-words-390 6:grid3-ka--1280 7:sidebar-ka--1280 8:page-ka-words-1280 9:page-ka--390 10:sheet-ka--390 11:page-ka-words-390 12:grid3-ar--1280 13:sidebar-ar--1280 14:page-ar-words-1280 15:page-ar--390 16:sheet-ar--390 17:page-ar-words-390
+ALL PASS
+DONE

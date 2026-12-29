@@ -1,0 +1,37 @@
+## demo basic
+PASS basic light 
+PASS basic phone 
+  keys basic: Tab→BUTTON:Aeroplane mode  Space→BUTTON:Aeroplane mode  Tab→BUTTON:Mobile data  Tab→BUTTON:Wi-Fi  Tab→BUTTON:Bluetooth  Enter→BUTTON:Bluetooth  Tab→INPUT:Brightness=64  ArrowUp→INPUT:Brightness=65  PageUp→INPUT:Brightness=75  Home→INPUT:Brightness=0  Tab→INPUT:Volume=40  Tab→BUTTON:FocusUntil 6 pm  Enter→BUTTON:FocusOffOff  Tab→BUTTON:Torch  Tab→BUTTON:Timer  Tab→BUTTON:Notes  Tab→BUTTON:Camera  Tab→BODY:FocusOffOffNotesCameraTimer
+PASS basic keys 
+ALL PASS
+## demo popover
+PASS popover light 
+PASS popover phone 
+  keys popover: Tab→BUTTON:2 lights on2 lights on  Enter→INPUT:Kitchen=80  ArrowDown→INPUT:Kitchen=79  Tab→INPUT:Hall=0  Tab→INPUT:Study=35  Tab→BUTTON:Night  Space→BUTTON:Night  Tab→BUTTON:Blinds  Tab→BUTTON:Kitchen79%79%  Space→BUTTON:KitchenOffOff  Tab→BUTTON:HallOff  Tab→INPUT:Music=30  ArrowRight→INPUT:Music=31  Escape→INPUT:Music=31  Tab→BODY:1 light on1 light onHomeKitchenOff
+PASS popover keys 
+ALL PASS
+## places
+— p
+  ! header-en-own-390 torn "Focus" | torn "Aeroplane" | torn "mode" | torn "Notes" | torn "Camera"
+  ! end-en-own-390 torn "Focus" | torn "Aeroplane" | torn "Camera"
+  ! sidebar-en-own-1280 torn "Aeroplane"
+  ! sidebar-en-w-390 torn "Aeroplane"
+0:page-en--1280 1:page-en-w-390 2:header-en--1280 3:header-en--390 4:end-en--1280 5:end-en--390 6:grid2-en--1280 7:grid2-en-w-390 8:grid3-en--1280 9:grid3-en-w-390 10:sidebar-en--1280 11:sidebar-en-w-390 12:dialog-en--1280 13:dialog-en-w-390 14:sheet-en--1280 15:sheet-en-w-390 16:tab-en--1280 17:tab-en-w-390 18:corner-en--1280 19:corner-en-w-390 20:photo-en--1280 21:photo-en-w-390
+ALL PASS
+## words
+— p
+  ! grid3-de-own-1280 torn "Konzentrationsmodus" | torn "Flugmodus" | torn "Schnellnotizen"
+  ! sidebar-de-own-1280 torn "Konzentrationsmodus" | torn "Flugmodus" | torn "Schnellnotizen"
+  ! page-de-words-1280 torn "Konzentrationsmodus" | torn "Schnellnotizen"
+  ! page-de-own-390 torn "Konzentrationsmodus" | torn "Flugmodus" | torn "Schnellnotizen"
+  ! sheet-de-own-390 torn "Konzentrationsmodus" | torn "Flugmodus" | torn "Schnellnotizen"
+  ! page-de-words-390 torn "Konzentrationsmodus" | torn "Flugmodus" | torn "Schnellnotizen"
+  ! grid3-ka-own-1280 torn "ფოკუსირება" | torn "თვითმფრინავის" | torn "ჩანაწერები"
+  ! sidebar-ka-own-1280 torn "ფოკუსირება" | torn "თვითმფრინავის" | torn "ჩანაწერები"
+  ! page-ka-words-1280 torn "თვითმფრინავის"
+  ! page-ka-own-390 torn "ფოკუსირება" | torn "თვითმფრინავის" | torn "ჩანაწერები"
+  ! sheet-ka-own-390 torn "ფოკუსირება" | torn "თვითმფრინავის" | torn "ჩანაწერები"
+  ! page-ka-words-390 torn "ფოკუსირება" | torn "თვითმფრინავის" | torn "ჩანაწერები"
+0:grid3-de--1280 1:sidebar-de--1280 2:page-de-words-1280 3:page-de--390 4:sheet-de--390 5:page-de-words-390 6:grid3-ka--1280 7:sidebar-ka--1280 8:page-ka-words-1280 9:page-ka--390 10:sheet-ka--390 11:page-ka-words-390 12:grid3-ar--1280 13:sidebar-ar--1280 14:page-ar-words-1280 15:page-ar--390 16:sheet-ar--390 17:page-ar-words-390
+ALL PASS
+DONE

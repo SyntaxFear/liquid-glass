@@ -1,0 +1,3 @@
+const audit = require('./audit.cjs')
+module.exports = async ({ open, ok }) => { for (const lang of ['de', 'en']) { const p = await open('w/W', { nogl: true, width: 390, height: 700, lang, wait: 600 }); const b = await p.evaluate(audit); await p.screenshot({ path: `${__dirname}/w-${lang}.png` })
+  console.log(await p.evaluate(() => [...document.querySelectorAll('.line-clamp-2')].map((e) => { const r = document.createRange(); r.selectNodeContents(e); return e.textContent + ' ' + e.parentElement.parentElement.clientWidth + '/' + e.clientWidth + ' lines ' + new Set([...r.getClientRects()].map((c) => Math.round(c.top))).size }).join(' | '))); ok('names whole ' + lang, !b.some((x) => /Flugmodus|ჩანაწერები/.test(x)), b.join(' ')); await p.done() } }

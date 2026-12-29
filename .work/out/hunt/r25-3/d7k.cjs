@@ -1,0 +1,2 @@
+const K = require('./kit.cjs')
+module.exports = async ({ open }) => { const p = await open('glass-word-cloud-basic', { nogl: true }); await p.keyboard.press('Tab'); for (const k of ['ArrowRight', 'ArrowRight', 'End', 'Home', 'Escape', 'Tab']) { await p.keyboard.press(k); await p.waitForTimeout(150); console.log(k, await K.focus(p), await p.evaluate(() => document.activeElement.getAttribute('aria-valuetext'))) }  console.log(await K.audit(p)) }

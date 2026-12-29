@@ -1,0 +1,55 @@
+(waiting for a free slot: another builder is testing)
+— lab
+===== island
+· WIDER 1288 flex shrink-0 justify-end transition-opacity duration-150 da | shrink-0 → 5 1280/corner/en 1280/corner/de 1280/corner/de/full 1280/corner/ka 1280/corner/ka/full
+· WIDER 1288  → 2 1280/corner/ar 1280/corner/ar/full
+· dots 8 Minuten → 2 390/header/de 390/header/de/full
+· dots 8 წუთი → 2 390/header/ka 390/header/ka/full
+· dots ٨ دقائق → 2 390/header/ar 390/header/ar/full
+· WIDER 398 flex shrink-0 justify-end transition-opacity duration-150 da | shrink-0 → 5 390/corner/en 390/corner/de 390/corner/de/full 390/corner/ka 390/corner/ka/full
+· WIDER 398  → 2 390/corner/ar 390/corner/ar/full
+===== map
+· dots Freundinnen und Freunde einladen → 26 1280/page/de 1280/page/de/full 1280/header/de 1280/grid2/de 1280/grid2/de/full 1280/grid3/de 1280/side/de
+· CUTx Ferienhaus am See → 13 1280/grid3/de 1280/side/de 390/page/de 390/grid2/de 390/grid3/de 390/side/de 390/dialog/de
+· CUTx Lake house → 8 1280/side/en 390/grid2/en 390/grid3/en 390/side/en 390/dialog/en 390/sheet/en 390/tab/en
+· CUTx სახლი ტბასთან → 13 1280/side/ka 1280/side/ka/full 390/page/ka 390/grid2/ka 390/grid3/ka 390/side/ka 390/dialog/ka
+· TORN ნავსადგურის → 6 1280/side/ka 1280/side/ka/full 390/header/ka 390/header/ka/full 390/side/ka 390/side/ka/full
+· CUTx ادعُ أصدقاءك → 12 1280/side/ar 1280/side/ar/full 390/page/ar 390/grid2/ar 390/grid3/ar 390/side/ar 390/dialog/ar
+· TORN Harbour → 1 390/header/en
+· TORN Café → 1 390/header/en
+· TORN 20:00. → 3 390/header/en 390/header/ar 390/header/ar/full
+· TORN Tables → 1 390/header/en
+· TORN water. → 1 390/header/en
+· OVER Harbour Café × Harbour Café → 1 390/header/en
+· TORN Hafencafé → 2 390/header/de 390/header/de/full
+· TORN Geöffnet → 2 390/header/de 390/header/de/full
+· TORN 20:00 → 4 390/header/de 390/header/de/full 390/header/ka 390/header/ka/full
+· TORN Sitzplätze → 2 390/header/de 390/header/de/full
+· TORN Wasser. → 2 390/header/de 390/header/de/full
+· OVER Hafencafé × Hafencafé → 2 390/header/de 390/header/de/full
+· TORN კაფე → 2 390/header/ka 390/header/ka/full
+· TORN საათამდე. → 2 390/header/ka 390/header/ka/full
+· TORN მაგიდები → 2 390/header/ka 390/header/ka/full
+· TORN წყალთან. → 2 390/header/ka 390/header/ka/full
+· OVER ნავსადგურის კაფე × ნავსადგურის კაფე → 2 390/header/ka 390/header/ka/full
+· TORN مقهى → 2 390/header/ar 390/header/ar/full
+· TORN الميناء → 2 390/header/ar 390/header/ar/full
+· TORN الساعة → 2 390/header/ar 390/header/ar/full
+· TORN طاولات → 2 390/header/ar 390/header/ar/full
+===== address
+===== follow
+· WIDER 1419 inline-flex shrink-0 cursor-pointer items-center justify-cen |  → 2 1280/header/de/full 1280/header/ka/full
+· WIDER 1419  → 1 1280/header/ar/full
+· WIDER 529 inline-flex shrink-0 cursor-pointer items-center justify-cen |  → 2 390/header/de/full 390/header/ka/full
+· WIDER 529  |  → 1 390/header/ar/full
+===== keypad
+· CUTx დაგავიწყდათ? → 27 1280/page/ka 1280/header/ka 1280/rowend/ka 1280/grid2/ka 1280/grid3/ka 1280/side/ka 1280/side/ka/full
+· CUTx Forgot? → 1 390/header/en
+· CUTx Vergessen? → 2 390/header/de 390/header/de/full
+· CUTx نسيت الرمز؟ → 2 390/header/ar 390/header/ar/full
+· WIDER 404  | relative  group/glass isolate inset-ring inset-ring-black/8  → 3 390/rowend/en 390/rowend/de 390/rowend/ka
+· WIDER 404  → 1 390/rowend/ar
+===== spot
+· WIDER 395 grid gap-3  | relative rounded-[20px] group/glass isolate inset-ring inset → 1 390/header/de
+· WIDER 395 grid gap-3 w-full | relative rounded-[20px] group/glass isolate inset-ring inset → 1 390/header/de/full
+ALL PASS

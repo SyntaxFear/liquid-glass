@@ -1,0 +1,135 @@
+(waiting for a free slot: another builder is testing)
+— lab
+===== xy
+· dots Grenzfrequenz → 32 1280/page/de 1280/header/de 1280/rowend/de 1280/grid2/de 1280/grid3/de 1280/side/de 1280/side/de/full
+· dots Resonanzverstärkung → 30 1280/page/de 1280/header/de 1280/rowend/de 1280/grid2/de 1280/grid3/de 1280/side/de 1280/side/de/full
+· dots ზღვრული სიხშირე → 27 1280/page/ka 1280/header/ka 1280/rowend/ka 1280/grid2/ka 1280/grid3/ka 1280/side/ka 1280/side/ka/full
+· dots რეზონანსი → 25 1280/page/ka 1280/header/ka 1280/rowend/ka 1280/grid2/ka 1280/grid3/ka 1280/side/ka 1280/side/ka/full
+· dots Cutoff → 1 390/header/en
+· dots Resonance → 1 390/header/en
+· dots تردد القطع → 2 390/header/ar 390/header/ar/full
+· WIDER 404  | flex flex-col gap-2 min-w-0 max-w-full w-72  → 3 390/rowend/en 390/rowend/de 390/rowend/ka
+· WIDER 477  | flex flex-col gap-2 min-w-0 max-w-full  w-full → 1 390/rowend/de/full
+· WIDER 431  | flex flex-col gap-2 min-w-0 max-w-full  w-full → 1 390/rowend/ka/full
+· WIDER 404  → 1 390/rowend/ar
+===== hotspot
+· WIDER 413  | relative isolate  max-w-full [&>img]:block w-72 → 3 390/rowend/en 390/rowend/de 390/rowend/ka
+· WIDER 404  → 1 390/rowend/ar
+===== radar
+· dots Küchenausstattung → 28 1280/rowend/de 1280/rowend/de/full 1280/side/de 1280/side/de/full 1280/corner/de 1280/corner/de/full 390/page/de
+· dots Anfahrtsbeschreibung → 32 1280/rowend/de 1280/rowend/de/full 1280/grid3/de 1280/grid3/de/full 1280/side/de 1280/side/de/full 1280/dialog/de
+· dots Gastfreundschaft → 18 1280/rowend/de 1280/rowend/de/full 1280/side/de 1280/side/de/full 1280/corner/de 1280/corner/de/full 390/header/de
+· dots Schlafzimmer → 8 1280/side/de 1280/side/de/full 390/header/de 390/header/de/full 390/rowend/de 390/rowend/de/full 390/side/de
+· dots მისასვლელი გზა → 8 1280/side/ka 1280/side/ka/full 390/header/ka 390/header/ka/full 390/rowend/ka 390/rowend/ka/full 390/side/ka
+· dots Ferienhaus am See → 6 1280/dialog/de 1280/dialog/de/full 390/dialog/de 390/dialog/de/full 390/sheet/de 390/sheet/de/full
+· OVER Küchenausstattung × Whiteboard → 6 1280/dialog/de 1280/dialog/de/full 390/dialog/de 390/dialog/de/full 390/sheet/de 390/sheet/de/full
+· dots საპრეზენტაციო დაფა → 8 1280/dialog/ka 1280/dialog/ka/full 390/header/ka 390/header/ka/full 390/dialog/ka 390/dialog/ka/full 390/sheet/ka
+· dots Kitchen → 1 390/header/en
+· dots Gartengestaltung → 4 390/header/de 390/header/de/full 390/rowend/de 390/rowend/de/full
+· dots სამზარეულო → 4 390/header/ka 390/header/ka/full 390/rowend/ka 390/rowend/ka/full
+· dots საწოლები → 2 390/header/ka 390/header/ka/full
+· dots მასპინძლები → 4 390/header/ka 390/header/ka/full 390/rowend/ka 390/rowend/ka/full
+· dots الطريق إلى هناك → 2 390/header/ar 390/header/ar/full
+· dots المضيفون → 2 390/header/ar 390/header/ar/full
+· dots Lake house → 1 390/dialog/en
+· dots Whiteboard → 3 390/dialog/en 390/dialog/de 390/dialog/de/full
+· OVER Küchenausstattung × 9 → 4 390/dialog/de 390/dialog/de/full 390/sheet/de 390/sheet/de/full
+· dots სახლი ტბასთან → 4 390/dialog/ka 390/dialog/ka/full 390/sheet/ka 390/sheet/ka/full
+· OVER სამზარეულო × საპრეზენტაციო დაფა → 4 390/dialog/ka 390/dialog/ka/full 390/sheet/ka 390/sheet/ka/full
+· OVER المضيفون × سبورة بيضاء → 4 390/dialog/ar 390/dialog/ar/full 390/sheet/ar 390/sheet/ar/full
+===== onboarding
+· TORN Reisevorbereitungen → 9 1280/side/de 1280/side/de/full 390/header/de 390/header/de/full 390/rowend/de/full 390/side/de 390/side/de/full
+· TORN მოგზაურობისთვის → 7 1280/side/ka 1280/side/ka/full 390/header/ka 390/header/ka/full 390/rowend/ka/full 390/side/ka 390/side/ka/full
+· TORN Get → 1 390/header/en
+· TORN ready → 1 390/header/en
+· TORN to → 1 390/header/en
+· TORN travel → 1 390/header/en
+· TORN of → 7 390/header/en 390/header/de 390/header/de/full 390/header/ka 390/header/ka/full 390/header/ar 390/header/ar/full
+· TORN done → 7 390/header/en 390/header/de 390/header/de/full 390/header/ka 390/header/ka/full 390/header/ar 390/header/ar/full
+· TORN account → 1 390/header/en
+· WIDER 451 relative inline-flex shrink-0 cursor-pointer items-center ju | relative inline-flex shrink-0 cursor-pointer items-center ju → 2 390/header/de 390/header/de/full
+· TORN abschließen → 2 390/header/de 390/header/de/full
+· TORN Benutzerkonto → 2 390/header/de 390/header/de/full
+· TORN einrichten → 2 390/header/de 390/header/de/full
+· TORN Ausgangsbahnhof → 2 390/header/de 390/header/de/full
+· TORN festlegen → 2 390/header/de 390/header/de/full
+· TORN Freundinnen → 2 390/header/de 390/header/de/full
+· TORN Freunde → 2 390/header/de 390/header/de/full
+· TORN einladen → 2 390/header/de 390/header/de/full
+· TORN მოემზადეთ → 2 390/header/ka 390/header/ka/full
+· TORN შექმენით → 2 390/header/ka 390/header/ka/full
+· TORN ანგარიში → 2 390/header/ka 390/header/ka/full
+· TORN მიუთითეთ → 2 390/header/ka 390/header/ka/full
+· TORN საწყისი → 2 390/header/ka 390/header/ka/full
+· TORN სადგური → 2 390/header/ka 390/header/ka/full
+· TORN მოიწვიეთ → 2 390/header/ka 390/header/ka/full
+· TORN მეგობრები → 2 390/header/ka 390/header/ka/full
+· TORN استعد → 2 390/header/ar 390/header/ar/full
+· TORN للسفر → 2 390/header/ar 390/header/ar/full
+· TORN أصدقاءك → 2 390/header/ar 390/header/ar/full
+· WIDER 468  | relative rounded-[20px] group/glass isolate inset-ring inset → 3 390/rowend/en 390/rowend/de 390/rowend/ka
+· WIDER 468  |  → 1 390/rowend/ar
+===== transfer
+· WIDER 1298 peer absolute -inset-[13px] m-0 size-11 cursor-pointer appea | shrink-0 text-[13px] tabular-nums text-neutral-600 dark:text → 5 1280/rowend/en 1280/rowend/de 1280/rowend/de/full 1280/rowend/ka 1280/rowend/ka/full
+· WIDER 1298  → 2 1280/rowend/ar 1280/rowend/ar/full
+· dots They see the plan and can add to it. → 5 1280/grid2/en 1280/side/en 390/header/en 390/side/en 390/photo/en
+· dots Beamer mit Verlängerungskabel → 10 1280/grid2/de 1280/grid2/de/full 1280/side/de 1280/side/de/full 390/header/de 390/header/de/full 390/side/de
+· dots Sie sehen den Plan und können Vorschläge → 26 1280/grid2/de 1280/grid2/de/full 1280/grid3/de 1280/grid3/de/full 1280/side/de 1280/side/de/full 1280/dialog/de
+· dots Schreibutensilien → 20 1280/grid2/de 1280/grid2/de/full 1280/side/de 1280/side/de/full 390/page/de 390/page/de/full 390/grid2/de
+· dots ისინი დაინახავენ გეგმას და შეძლებენ დამა → 22 1280/grid2/ka 1280/grid2/ka/full 1280/side/ka 1280/side/ka/full 390/page/ka 390/page/ka/full 390/header/ka
+· dots ქაღალდი და კალმები → 20 1280/grid2/ka 1280/grid2/ka/full 1280/side/ka 1280/side/ka/full 390/page/ka 390/page/ka/full 390/grid2/ka
+· dots Paper and pens → 3 1280/side/en 390/header/en 390/side/en
+· WIDER 1314 relative inline-block size-[18px] shrink-0  | peer absolute -inset-[13px] m-0 size-11 cursor-pointer appea → 5 1280/corner/en 1280/corner/de 1280/corner/de/full 1280/corner/ka 1280/corner/ka/full
+· WIDER 1314  → 2 1280/corner/ar 1280/corner/ar/full
+· dots Verfügbare Ausstattung → 2 390/header/de 390/header/de/full
+· dots Im Besprechungsraum → 2 390/header/de 390/header/de/full
+· dots ხელმისაწვდომი → 2 390/header/ka 390/header/ka/full
+· dots საპრეზენტაციო დაფა → 2 390/header/ka 390/header/ka/full
+· dots يمكنهم رؤية الخطة والإضافة إليها. → 2 390/header/ar 390/header/ar/full
+· dots ورق وأقلام → 2 390/header/ar 390/header/ar/full
+· WIDER 408 peer absolute -inset-[13px] m-0 size-11 cursor-pointer appea | shrink-0 text-[13px] tabular-nums text-neutral-600 dark:text → 5 390/rowend/en 390/rowend/de 390/rowend/de/full 390/rowend/ka 390/rowend/ka/full
+· WIDER 408  |  → 2 390/rowend/ar 390/rowend/ar/full
+· WIDER 425 relative inline-block size-[18px] shrink-0  | peer absolute -inset-[13px] m-0 size-11 cursor-pointer appea → 5 390/corner/en 390/corner/de 390/corner/de/full 390/corner/ka 390/corner/ka/full
+· WIDER 425  |  → 2 390/corner/ar 390/corner/ar/full
+===== leader
+· TORN Schwarzenberger → 28 1280/grid3/de 1280/grid3/de/full 1280/side/de 1280/side/de/full 1280/dialog/de 1280/dialog/de/full 390/page/de
+· TORN ჩოლოყაშვილი → 26 1280/grid3/ka 1280/grid3/ka/full 1280/side/ka 1280/side/ka/full 390/page/ka 390/page/ka/full 390/header/ka
+· TORN Maximilian → 10 1280/side/de 1280/side/de/full 390/header/de 390/header/de/full 390/rowend/de 390/rowend/de/full 390/side/de
+· TORN Lüdenscheidt → 24 1280/side/de 1280/side/de/full 390/page/de 390/page/de/full 390/header/de 390/header/de/full 390/rowend/de
+· TORN Brandstätter → 20 1280/side/de 1280/side/de/full 390/page/de 390/page/de/full 390/header/de 390/header/de/full 390/rowend/de
+· TORN ალექსანდრე → 22 1280/side/ka 1280/side/ka/full 390/page/ka 390/page/ka/full 390/header/ka 390/header/ka/full 390/rowend/ka
+· TORN მაჭავარიანი → 12 1280/side/ka 1280/side/ka/full 390/header/ka 390/header/ka/full 390/rowend/ka 390/rowend/ka/full 390/side/ka
+· TORN ანასტასია → 8 1280/side/ka 1280/side/ka/full 390/header/ka 390/header/ka/full 390/rowend/ka 390/rowend/ka/full 390/side/ka
+· TORN Beridze → 1 390/header/en
+· TORN Kwame → 1 390/header/en
+· TORN Mensah → 1 390/header/en
+· TORN Raman → 1 390/header/en
+· TORN friends → 1 390/header/en
+· TORN Jonas → 3 390/header/en 390/header/de 390/header/de/full
+· TORN Weber → 3 390/header/en 390/header/de 390/header/de/full
+· dots You → 1 390/header/en
+· TORN Annegret → 4 390/header/de 390/header/de/full 390/rowend/de 390/rowend/de/full
+· TORN Müller → 2 390/header/de 390/header/de/full
+· TORN Heinz → 2 390/header/de 390/header/de/full
+· TORN Friederike → 2 390/header/de 390/header/de/full
+· TORN Obermayer → 2 390/header/de 390/header/de/full
+· TORN Freundinnen → 2 390/header/de 390/header/de/full
+· TORN Freunde → 2 390/header/de 390/header/de/full
+· TORN einladen → 2 390/header/de 390/header/de/full
+· dots Sie → 2 390/header/de 390/header/de/full
+· TORN გიორგი → 2 390/header/ka 390/header/ka/full
+· TORN ბერიძე → 2 390/header/ka 390/header/ka/full
+· TORN კაპანაძე → 2 390/header/ka 390/header/ka/full
+· TORN მოიწვიეთ → 2 390/header/ka 390/header/ka/full
+· TORN მეგობრები → 2 390/header/ka 390/header/ka/full
+· TORN ლევან → 2 390/header/ka 390/header/ka/full
+· TORN ჯავახიშვილი → 2 390/header/ka 390/header/ka/full
+· dots თქვენ → 2 390/header/ka 390/header/ka/full
+· TORN الرحمن → 2 390/header/ar 390/header/ar/full
+· TORN الأندلسي → 2 390/header/ar 390/header/ar/full
+· TORN فاطمة → 2 390/header/ar 390/header/ar/full
+· TORN الزهراء → 2 390/header/ar 390/header/ar/full
+· TORN أصدقاءك → 2 390/header/ar 390/header/ar/full
+· TORN يوسف → 2 390/header/ar 390/header/ar/full
+· dots أنت → 2 390/header/ar 390/header/ar/full
+ALL PASS

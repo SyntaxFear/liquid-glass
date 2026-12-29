@@ -1,0 +1,21 @@
+(waiting for a free slot: another builder is testing)
+INPUT[slider] Slide to open
+BUTTON[] Lock the page 0
+INPUT[slider] Slide to open
+(waiting for a free slot: another builder is testing)
+— rp2
+full []
+full []
+Dialog []
+Sheet []
+H1[] Sending
+H1[] It did not go
+BUTTON[] Try again
+H1[] Sending
+H1[] Sent - heading "Sent" [level=1]
+- button "New one"
+ALL PASS
+(waiting for a free slot: another builder is testing)
+BODY []
+H3[] Waiting for your bank
+BUTTON[] Start againStart again

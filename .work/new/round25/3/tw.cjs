@@ -1,0 +1,2 @@
+const K = require('./kit.cjs')
+module.exports = async ({ open, ok, browser }) => { for (const width of [320, 360, 375, 390, 430, 480, 540, 592, 640, 700]) { const p = await open('tw/All', { nogl: true, width, height: 900 }); console.log(width, JSON.stringify(await K.audit(p))); if (width === 390 || width === 540) { await p.setViewportSize({ width, height: 2600 }); await K.shot(p, '' + width) } await p.done() } await K.sheet(browser, process.env.PATCH ? 'tw-p.png' : 'tw.png', 2, 450) }

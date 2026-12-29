@@ -1,0 +1,36 @@
+## demo basic
+PASS basic light 
+PASS basic phone 
+  keys basic: Tab→BUTTON:Language, English  ArrowDown→DIV:English  d→DIV:Deutsch German  Enter→BUTTON:Language, Deutsch  Enter→DIV:English  End→DIV:日本語 Japanese  Enter→BUTTON:Language, 日本語  Space→DIV:English  Escape→BUTTON:Language, 日本語  Tab→BODY:おはようございます日本語
+PASS basic keys 
+ALL PASS
+## demo footer
+   footer light tr#pt-PT
+PASS footer light 
+   footer phone tr#pt-PT
+PASS footer phone 
+  keys footer: Tab→BUTTON:Language, English (UK)  Enter→A:English (UK) British English  ArrowDown→A:English (US) American English  Enter→BUTTON:Language, English (US)  ArrowUp→A:Português (Portugal) European Port  Escape→BUTTON:Language, English (US)  Tab→BODY:Wayfare, 2026English (US)
+PASS footer keys 
+ALL PASS
+## places
+(waiting for a free slot: another builder is testing)
+— p
+  ! grid2-en-w-390 on each other "English" / "beside" 46x10
+  ! grid3-en-w-390 on each other "English" / "beside" 46x10
+  ! dialog-en-own-1280 on each other "Title" / "繁體中文" 15x15
+  ! dialog-en-w-390 on each other "Title" / "繁體中文" 15x11
+  ! sheet-en-own-1280 on each other "Title" / "繁體中文" 15x11
+  ! sheet-en-w-390 on each other "Title" / "繁體中文" 15x11
+  ! tab-en-own-1280 on each other "English" / "below" 24x13
+  ! tab-en-w-390 on each other "English" / "below" 24x13
+0:page-en--1280 1:page-en-w-390 2:header-en--1280 3:header-en--390 4:end-en--1280 5:end-en--390 6:grid2-en--1280 7:grid2-en-w-390 8:grid3-en--1280 9:grid3-en-w-390 10:sidebar-en--1280 11:sidebar-en-w-390 12:dialog-en--1280 13:dialog-en-w-390 14:sheet-en--1280 15:sheet-en-w-390 16:tab-en--1280 17:tab-en-w-390 18:corner-en--1280 19:corner-en-w-390 20:photo-en--1280 21:photo-en-w-390
+ALL PASS
+## words
+(waiting for a free slot: another builder is testing)
+— p
+  ! sheet-de-own-390 on each other "Title" / "繁體中文" 28x11
+  ! sheet-ka-own-390 on each other "Title" / "繁體中文" 15x11
+  ! sheet-ar-own-390 on each other "Title" / "繁體中文" 16x11
+0:grid3-de--1280 1:sidebar-de--1280 2:page-de-words-1280 3:page-de--390 4:sheet-de--390 5:page-de-words-390 6:grid3-ka--1280 7:sidebar-ka--1280 8:page-ka-words-1280 9:page-ka--390 10:sheet-ka--390 11:page-ka-words-390 12:grid3-ar--1280 13:sidebar-ar--1280 14:page-ar-words-1280 15:page-ar--390 16:sheet-ar--390 17:page-ar-words-390
+ALL PASS
+DONE

@@ -1,0 +1,8 @@
+const K = require('./kit.cjs')
+module.exports = async ({ open, ok, browser }) => {
+  for (const [lang, dir, width] of [['de', 'ltr', 1280], ['de', 'ltr', 390], ['ka', 'ltr', 390], ['ar', 'rtl', 390]]) { const p = await open(`rp/Places`, { nogl: true, lang, dir, width, height: width > 400 ? 3400 : 5200 }); console.log(lang, width, JSON.stringify(await K.audit(p))); if (lang !== 'ar') await K.shot(p, `${lang} ${width}`); await p.done() }
+  for (const [lang, width, theme] of [['de', 390, 'dark'], ['ka', 390, 'light'], ['de', 1280, 'dark']]) { const p = await open('rp/Full', { lang, width, theme, height: 844 }); console.log('full', JSON.stringify(await K.audit(p))); await K.shot(p, 'full' + lang); await p.done() }
+  for (const inn of ['Dialog', 'Sheet']) { const p = await open('rp/Places'.replace('Places', 'Later'), { nogl: true, in: inn, width: 390, height: 800, touch: true, lang: 'de', theme: 'dark' }); await p.getByText('Second').tap(); await p.waitForTimeout(600); console.log(inn, await K.audit(p)); await K.shot(p, inn); await p.done() }
+  { const p = await open('rp/Send', { nogl: true }); await p.keyboard.press('Tab'); await p.keyboard.press('Enter'); await p.waitForTimeout(200); console.log(await K.focus(p)); await p.waitForTimeout(700); console.log(await K.focus(p)); await p.keyboard.press('Tab'); console.log(await K.focus(p)); await p.keyboard.press('Enter'); await p.waitForTimeout(250); console.log(await K.focus(p)); await p.waitForTimeout(700); console.log(await K.focus(p), await p.locator('section').ariaSnapshot()); await p.done() }
+  await K.sheet(browser, 'rp.png', 7, 280)
+}

@@ -1,0 +1,3 @@
+import { GlassHotspots, GlassHotspot } from '@/components/liquid-glass/glass-hotspot'
+import { GlassPopoverTitle, GlassPopoverDescription } from '@/components/liquid-glass/glass-popover'
+export const Sides = () => <GlassHotspots aria-label="Room"><div className="aspect-[3/2] w-full rounded-3xl bg-[#7fb4c9]" />{(['right', 'left'] as const).flatMap((side, k) => [20, 40, 50, 60, 80].map((x) => <GlassHotspot key={side + x} x={x} y={30 + k * 40} label={`${side} ${x}`} side={side}><GlassPopoverTitle>Lamp</GlassPopoverTitle><GlassPopoverDescription>Brass, from a workshop in the old town. It can be dimmed.</GlassPopoverDescription></GlassHotspot>))}</GlassHotspots>

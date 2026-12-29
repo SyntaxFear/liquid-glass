@@ -1,0 +1,26 @@
+-- keypad
+PASS unlocked 
+$24.59
+$24.
+$24.07
++1415555512345
+INPUT "PIN" ; BUTTON "1" ; BODY "The PIN is 25801234567890" ; INPUT "PIN"
+ALL PASS
+(waiting for a free slot: another builder is testing)
+-- keypad
+PASS unlocked 
+$24.59
+$2
+$207
++1415555512345
+INPUT "PIN" ; BUTTON "1" ; BODY "The PIN is 25801234567890" ; INPUT "PIN"
+ALL PASS
+(waiting for a free slot: another builder is testing)
+-- keypad
+PASS unlocked 
+$24.59
+FAIL keypad ran locator.tap: Timeout 45000ms exceeded.
+Call log:
+[2m  - waiting for getByRole('button', { name: 'Delete', exact: true })[22m
+[2m    - locator resolved to <button tabindex="0" type="button" data-glass-pick="" aria-label="Delete" aria-disabled="true" data-glass-key="Backspace" class="relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full whitespace-nowrap select-non
+1 FAILED

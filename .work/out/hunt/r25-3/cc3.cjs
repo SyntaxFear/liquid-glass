@@ -1,0 +1,2 @@
+const K = require('./kit.cjs')
+module.exports = async ({ open, browser }) => { for (const [s, w, l, inn] of [['Labels', 390, 'de'], ['Labels', 390, 'ka'], ['Labels2', 360, 'de'], ['Labels', 1000, 'de'], ['Labels', 390, 'de', 'Dialog']]) { const p = await open('cc3/' + s, { nogl: true, width: w, height: 420, lang: l, in: inn }); console.log(s, w, await K.audit(p)); await K.shot(p, s + w); await p.done() } await K.sheet(browser, 'cc3.png', 4, 450) }

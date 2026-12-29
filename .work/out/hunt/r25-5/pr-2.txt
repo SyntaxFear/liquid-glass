@@ -1,0 +1,61 @@
+(waiting for a free slot: another builder is testing)
+— prog
+-- transfer
+read,write,delete,billing
+PASS added 
+PASS undone 
+editor guest admin Available 0 Nothing here Chosen 6 Pages Read Write Delete People Invite Billing Export 1 moved to Chosen Undo Save read,write,delete,invite,billing,export
+PASS kept read,write,export
+saved editor ["read","write","export"]
+-- leader
+People Teams C Cho 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 174 1 Place 1 E Eli You 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 158 2 Place 2 B Ben 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 137 3 Place 3 4 Place 4 D Dua 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 121
+People Teams A Ana 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 153 1 Place 1 B Ben 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 153 1 Place 1 C Cho 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 153 1 Place 1 1 Place 1 D Dua 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 153 1 Place 1 E Eli You 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 153
+People Teams D Dua 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 185 1 Place 1 B Ben 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 169 2 Place 2 G Gus 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 164 3 Place 3 4 Place 4 E Eli You 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 148
+People Teams B Ben 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 185 1 Place 1 G Gus 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 175 2 Place 2 A Ana 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 169 3 Place 3 4 Place 4 F Fay 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 159 5 Place 5 E Eli You 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 143
+People Teams G Gus 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 186 1 Place 1 C Cho 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 180 2 Place 2 D Dua 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 159 3 Place 3 4 Place 4 E Eli You 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 138
+People Teams B Blue 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 360 1 Place 1 R Red 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 340 2 Place 2
+open Gus <body class="bg-stage"><div id="root"><main class="p-4"><div data-place=""><div class="flex w-full m
+-- island
+ex b.pdf
+cancel b.pdf
+ex null | focus <button data-glass-host="" class=" inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border border-black/10 bg-white/60 text-[1
+ex b.pdf
+cancel b.pdf
+ex null
+ex a.pdf
+ex null | left Upload b.pdf
+
+Page | focus <div role="group" aria-label="Live activities" data-glass-skip="" tabindex="-1" class="@container po
+PASS a new one closed 
+-- map
+view {"lat":52.51,"lng":13.41,"zoom":13.6}
+view {"lat":53.55,"lng":10,"zoom":15}
+view {"lat":53.55,"lng":10,"zoom":15}
+sel c
+view {"lat":52.51,"lng":13.38,"zoom":13}
+{"lat":52.51,"lng":13.38,"zoom":13} {"lat":52.51,"lng":13.38,"zoom":13}
+-- address
+{"country":"US","line1":"548 Market Street","line2":"Floor 3","city":"San Francisco","region":"CA","postalCode":"94105"}
+focus <input autocomplete="country" placeholder="Country" class="h-full flex-1 text-ellipsis min-w-0 bg-transparent font-medium outline-none placeholder:font-normal placeholder:text-current/50 disabled:curs
+addr {"country":"DE","line1":"Weg 1","line2":"","city":"Bonn","region":"","postalCode":""}
+addr {"country":"DE","line1":"Weg 1","line2":"","city":"Bonn","region":"","postalCode":"53111"}
+send {"to.country":"DE","to.line1":"Weg 1","to.line2":"","to.postalCode":"53111","to.city":"Bonn"}
+-- follow
+Following 1 All Following Cho Unfollow Unfollow <body class="bg-stage"><div id="root"><main class="p-4"><div data-place=""><div 
+Following 2 All Following Ana Follow Ben Follow Cho Following Following Dua Following Following
+Following 1 All Following Ana Follow Ben Follow Cho Following Following Dua Follow Follow Not saved f Ana false
+f Dua true
+-- keypad
+25 70 1
+PASS each its own 
+PASS typed 199
+Bread 25 Milk 70 Eggs 199 decimal decimal 1 2 3 4 5 6 7 8 9 . 0 q Bread 25
+q Milk 7
+q Milk 70
+q Eggs 1
+q Eggs 19
+q Eggs 199
+full
+-- spot
+card Dune
+ALL PASS

@@ -1,0 +1,7 @@
+const pl=require('/home/user/liquid-glass/.work/out/hunt/r25-4/pl.js')
+module.exports=async(x)=>{ await pl(x,'cart')
+ const {open,ok}=x, p=await open('cart/Prog',{nogl:true}); const txt=()=>p.locator('[role=region]').first().evaluate(e=>[...e.querySelectorAll('input')].map(i=>i.value).join('/')+' | '+[...e.querySelectorAll('.sr-only,[aria-label]')].map(s=>s.textContent).filter(t=>/\$|€/.test(t)).slice(-1))
+ const inc=p.getByRole('button',{name:'Increase'}); for(let i=0;i<3;i++) await inc.first().click(); await p.waitForTimeout(1500); console.log(await txt(), await p.locator('output').innerText())
+ await p.getByRole('button',{name:/Remove/}).nth(1).click(); await p.waitForTimeout(1200); console.log(await txt()); await p.getByRole('button',{name:'Undo'}).click(); await p.waitForTimeout(1200); console.log('undo',await txt())
+ await p.getByLabel('Euro').click(); await p.waitForTimeout(900); await p.getByRole('button',{name:'Check out'}).click(); await p.waitForTimeout(800); console.log(await p.locator('[role=region]').first().innerText().then(t=>t.slice(-40).replace(/\n/g,' ')))
+ await p.screenshot({path:__dirname+'/pics/cart-prog.png'}); await p.waitForTimeout(2500); await p.getByLabel('Euro').click(); await p.getByRole('button',{name:'Check out'}).click(); await p.waitForTimeout(1500); ok('empty',await p.getByText('Your cart is empty').count()>0); await p.getByRole('button',{name:'Undo'}).isDisabled().then(v=>console.log('undo off',v)); await p.done() }

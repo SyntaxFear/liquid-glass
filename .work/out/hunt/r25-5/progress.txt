@@ -1,0 +1,14 @@
+hotspot A=1 B=0
+month-picker A=0 B=0
+onboarding-checklist A=0 B=0
+transfer-list A=0 B=0
+xy-pad A=0 B=0
+pricing-table A=0 B=0
+radar-chart A=0 B=0
+leaderboard A=0 B=1
+dynamic-island A=0 B=1
+map A=0 B=0
+address-input A=1 B=0
+follow-button A=0 B=0
+spotlight-card A=0 B=0
+number-keypad A=0 B=0

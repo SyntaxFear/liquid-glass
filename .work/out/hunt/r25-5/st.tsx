@@ -1,0 +1,5 @@
+import { useState } from 'react'
+import { GlassAddressInput } from '@/components/liquid-glass/glass-address-input'
+const US = 'AL Alabama,AK Alaska,AZ Arizona,AR Arkansas,CA California,CO Colorado,CT Connecticut,DE Delaware,FL Florida,GA Georgia,HI Hawaii,ID Idaho,IL Illinois,IN Indiana,IA Iowa,KS Kansas,KY Kentucky,LA Louisiana,ME Maine,MD Maryland,MA Massachusetts,MI Michigan,MN Minnesota,MS Mississippi,MO Missouri,MT Montana,NE Nebraska,NV Nevada,NH New Hampshire,NJ New Jersey,NM New Mexico,NY New York,NC North Carolina,ND North Dakota,OH Ohio,OK Oklahoma,OR Oregon,PA Pennsylvania,RI Rhode Island,SC South Carolina,SD South Dakota,TN Tennessee,TX Texas,UT Utah,VT Vermont,VA Virginia,WA Washington,WV West Virginia,WI Wisconsin,WY Wyoming'.split(',').map((s) => ({ value: s.slice(0, 2), label: s.slice(3) }))
+const regions = { US }
+export const States = () => { const [a, set] = useState<any>({ country: 'US' }); return <div className="max-w-md"><GlassAddressInput aria-label="Ship to" countries={['US']} regions={regions} value={a} onValueChange={set} /><output>{a.region}</output></div> }

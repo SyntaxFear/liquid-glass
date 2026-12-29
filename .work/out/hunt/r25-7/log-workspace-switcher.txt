@@ -1,0 +1,47 @@
+## demo basic
+(waiting for a free slot: another builder is testing)
+PASS basic light 
+PASS basic phone 
+  keys basic: Tab→BUTTON:Workspace: Harbour  Enter→DIV:HHarbour24 members  ArrowDown→DIV:NNorth Studio6 members  Enter→BUTTON:Workspace: North Studio  ArrowDown→DIV:HHarbour24 members  p→DIV:PPersonalJust you  Enter→BUTTON:Workspace: Personal  Enter→DIV:HHarbour24 members  Escape→BUTTON:Workspace: Personal  Tab→BODY:PPersonal
+PASS basic keys 
+ALL PASS
+## demo sidebar
+(waiting for a free slot: another builder is testing)
+PASS sidebar light 
+PASS sidebar phone 
+  keys sidebar: Tab→BUTTON:Workspace: Harbour  Enter→DIV:HHarbourBusiness, 24 members  ArrowDown→DIV:NNorth StudioFree, 6 members  Enter→BUTTON:Workspace: North Studio  Tab→BUTTON:Inbox  Tab→BUTTON:Calendar  Tab→BUTTON:People  Tab→BUTTON:Toggle sidebar  Enter→BUTTON:Toggle sidebar  Tab→BODY:NSNorth StudioFree, 6 membersInbox
+PASS sidebar keys 
+ALL PASS
+## places
+(waiting for a free slot: another builder is testing)
+— p
+  ERR dialog-en-own-1280 locator.click: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for locator('#root button[aria-haspopup], [role=dialog] button[aria-haspopup]').first()[22m
+[2m    - locator resolved to <button in
+  ERR dialog-en-w-390 locator.click: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for locator('#root button[aria-haspopup], [role=dialog] button[aria-haspopup]').first()[22m
+[2m    - locator resolved to <button in
+  ERR sheet-en-own-1280 locator.click: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for locator('#root button[aria-haspopup], [role=dialog] button[aria-haspopup]').first()[22m
+[2m    - locator resolved to <button da
+## words
+(waiting for a free slot: another builder is testing)
+— p
+  ERR sheet-de-own-390 locator.click: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for locator('#root button[aria-haspopup], [role=dialog] button[aria-haspopup]').first()[22m
+[2m    - locator resolved to <button da
+  ERR sheet-ka-own-390 locator.click: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for locator('#root button[aria-haspopup], [role=dialog] button[aria-haspopup]').first()[22m
+[2m    - locator resolved to <button da
+  ERR sheet-ar-own-390 locator.click: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for locator('#root button[aria-haspopup], [role=dialog] button[aria-haspopup]').first()[22m
+[2m    - locator resolved to <button da
+0:grid3-de--1280 1:sidebar-de--1280 2:page-de-words-1280 3:page-de--390 4:sheet-de--390 5:page-de-words-390 6:grid3-ka--1280 7:sidebar-ka--1280 8:page-ka-words-1280 9:page-ka--390 10:sheet-ka--390 11:page-ka-words-390 12:grid3-ar--1280 13:sidebar-ar--1280 14:page-ar-words-1280 15:page-ar--390 16:sheet-ar--390 17:page-ar-words-390
+ALL PASS
+DONE

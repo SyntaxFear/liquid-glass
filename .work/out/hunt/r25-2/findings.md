@@ -1,0 +1,2 @@
+# r25-2
+A notification-center (cause in glass-item.tsx): in a sidebar of 264 to 300 px, with a mouse, English words are torn: 'confirm/ed', 'Wednes/day', 'appoint/ment', the words in a column of 57 px beside the time and the three dots; a little narrower the dots stand alone under the words. Item with `meta` and `swipeActions` the same at 208 px. n.cjs (fails now, passes with patches.cjs); 320 and 352 px look as before.

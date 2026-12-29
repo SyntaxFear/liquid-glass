@@ -1,0 +1,1 @@
+module.exports = async ({ open }) => { const r = {}; for (const s of ['Lists']) for (const width of [1000, 390]) { const p = await open('dl/' + s, { nogl: true, lang: 'de', width, height: 1100 }); await p.screenshot({ path: `${__dirname}/s-${width}.png` }); await p.done() } }

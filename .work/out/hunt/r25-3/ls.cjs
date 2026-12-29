@@ -1,0 +1,8 @@
+const K = require('./kit.cjs')
+module.exports = async ({ open, ok, browser }) => {
+  const slide = async (p, touch) => { const s = p.locator('[role=slider]').first(); await s.focus(); await p.keyboard.press('End'); await p.waitForTimeout(700) }
+  for (const [lang, dir, width, height, theme] of [['de', 'ltr', 1280, 800, 'light'], ['de', 'ltr', 390, 844, 'dark'], ['ka', 'ltr', 390, 844, 'light'], ['ar', 'rtl', 390, 667, 'dark'], ['de', 'ltr', 320, 568, 'light'], ['ka', 'ltr', 844, 390, 'light']]) { const p = await open(`ls/Lock`, { lang, dir, width, height, theme, nogl: width !== 390 }); console.log(lang, width, JSON.stringify(await K.audit(p))); await K.shot(p, `${lang} ${width}`); await slide(p); await p.keyboard.type('111111'); await p.waitForTimeout(700); console.log(JSON.stringify(await K.audit(p))); await K.shot(p, 'wrong'); await p.keyboard.type('123456'); await p.waitForTimeout(900); console.log('open', await p.textContent('[data-n]'), await K.focus(p), await p.locator('[data-glass-lock]').count()); await p.done() }
+  for (const [lang, width] of [['de', 1280], ['ka', 390]]) { const p = await open('ls/Frames', { nogl: true, lang, width, height: width > 400 ? 3200 : 5000 }); console.log('frames', lang, JSON.stringify(await K.audit(p))); await K.shot(p, 'frames' + lang + width); await p.done() }
+  { const p = await open('ls/Kiosk', { nogl: true }); await p.locator('[data-order]').click(); await p.keyboard.type('two teas'); await p.waitForTimeout(2300); console.log('locked', await K.focus(p)); await p.keyboard.press('Tab'); console.log(await K.focus(p)); await p.keyboard.press('Escape'); await slide(p); console.log('back', await K.focus(p), await p.inputValue('[data-order]')); await p.done() }
+  await K.sheet(browser, 'ls.png', 7, 280)
+}

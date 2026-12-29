@@ -1,0 +1,29 @@
+## demo basic
+PASS basic light 
+PASS basic phone 
+  keys basic: Tab→BUTTON:Copy all  Tab→LI:id: 4120  ArrowDown→LI:status: "paid"  ArrowDown→LI:gift: false  ArrowRight→LI:gift: false  ArrowRight→LI:gift: false  ArrowLeft→LI:gift: false  End→LI:note: "Please ring twice, the bell  c→LI:customer  4 keys  *→LI:customer  4 keys  Tab→BODY:order.jsonid: 4120status: "paid"gi  Shift+Tab→LI:customer  4 keys
+PASS basic keys 
+ALL PASS
+## demo log
+(waiting for a free slot: another builder is testing)
+PASS log light 
+PASS log phone 
+  keys log: Tab→INPUT:Search events=  t→INPUT:Search events=t  o→INPUT:Search events=to  t→INPUT:Search events=tot  a→INPUT:Search events=tota  l→INPUT:Search events=total  ArrowDown→LI:2  6 keys  Tab→BODY:4000 found2  6 keystotal: 7.47  6   ArrowDown→BODY:4000 found2  6 keystotal: 7.47  6   End→BODY:4000 found2  6 keystotal: 7.47  6   Home→BODY:4000 found2  6 keystotal: 7.47  6   Tab→INPUT:Search events=total  Tab→BUTTON:Copy all
+PASS log keys 
+ALL PASS
+## places
+(waiting for a free slot: another builder is testing)
+— p
+  ! end-en-own-390 torn "com"
+0:page-en--1280 1:page-en-w-390 2:header-en--1280 3:header-en--390 4:end-en--1280 5:end-en--390 6:grid2-en--1280 7:grid2-en-w-390 8:grid3-en--1280 9:grid3-en-w-390 10:sidebar-en--1280 11:sidebar-en-w-390 12:dialog-en--1280 13:dialog-en-w-390 14:sheet-en--1280 15:sheet-en-w-390 16:tab-en--1280 17:tab-en-w-390 18:corner-en--1280 19:corner-en-w-390 20:photo-en--1280 21:photo-en-w-390
+ALL PASS
+## words
+(waiting for a free slot: another builder is testing)
+— p
+  ! sidebar-de-own-1280 torn "Donaudampfschifffahrt" | torn "Hafenverwaltungsgesellschaft" | torn "Regenwolkenverhangen"
+  ! page-de-own-390 torn "Hafenverwaltungsgesellschaft"
+  ! sheet-de-own-390 torn "Hafenverwaltungsgesellschaft"
+  ! page-de-words-390 torn "Hafenverwaltungsgesellschaft"
+0:grid3-de--1280 1:sidebar-de--1280 2:page-de-words-1280 3:page-de--390 4:sheet-de--390 5:page-de-words-390 6:grid3-ka--1280 7:sidebar-ka--1280 8:page-ka-words-1280 9:page-ka--390 10:sheet-ka--390 11:page-ka-words-390 12:grid3-ar--1280 13:sidebar-ar--1280 14:page-ar-words-1280 15:page-ar--390 16:sheet-ar--390 17:page-ar-words-390
+ALL PASS
+DONE

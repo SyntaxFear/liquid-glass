@@ -1,0 +1,6 @@
+(waiting for a free slot: another builder is testing)
+-- leader
+YO Yuki Ono , 1,790 1 Place 1 AB Ana Beridze , 1,667 2 Place 2 KM Kwame Mensah , 1,576 3 Place 3 4 Place 4 PR Priya Raman , 1,481 5 Place 5 TO Tomás Oliveira , 1,443 6 Place 6 JW Jonas Weber , 1,386 9 Place 9 MS Mina Sato You , 1,236 Next round 0
+YO Yuki Ono , 1,790 1 Place 1 AB Ana Beridze , 1,667 2 Place 2 KM Kwame Mensah , 1,576 3 Place 3 4 Place 4 PR Priya Raman , 1,481 5 Place 5 TO Tomás Oliveira , 1,443 6 Place 6 JW Jonas Weber , 1,386 9 Place 9 MS Mina Sato You , 1,236 Next round 0
+YO Yuki Ono , 1,790 1 Place 1 AB Ana Beridze , 1,667 2 Place 2 KM Kwame Mensah , 1,576 3 Place 3 4 Place 4 PR Priya Raman , 1,481 5 Place 5 TO Tomás Oliveira , 1,443 6 Place 6 JW Jonas Weber , 1,386 9 Place 9 MS Mina Sato You , 1,236 Next round 65
+ALL PASS

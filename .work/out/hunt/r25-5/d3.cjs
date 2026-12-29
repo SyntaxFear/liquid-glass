@@ -1,0 +1,6 @@
+const O = __dirname + '/'
+module.exports = async ({ open, ok }) => {
+  let p = await open('glass-month-picker-range', { theme: 'light', phone: true }); const f = p.locator('[data-month-field] button'); await f.nth(1).tap(); await p.waitForTimeout(1500); await p.screenshot({ path: O + 'mr-phone.png' }); await p.getByRole('gridcell', { name: /Sep/ }).first().tap(); await p.waitForTimeout(800); ok('to', /September/.test(await f.nth(1).innerText())); await p.context().close()
+  for (const o of [{ theme: 'light' }, { theme: 'dark', phone: true }]) for (const d of ['compare', 'glass']) { p = await open('glass-pricing-table-' + d, o); if (o.phone) { const b = p.getByRole('button', { name: 'Choose' }).last(); await b.tap() } await p.waitForTimeout(300); await p.screenshot({ path: O + `pz-${d}-${o.theme}.png`, fullPage: true }); await p.context().close() }
+  p = await open('glass-pricing-table-basic', { nogl: true }); await p.keyboard.press('Tab'); await p.keyboard.press('ArrowRight'); await p.keyboard.press('Tab'); await p.keyboard.press('Tab'); await p.keyboard.press('Enter'); const s = []; for (let i = 0; i < 8; i++) { await p.waitForTimeout(400); s.push(await p.evaluate(() => document.activeElement.dataset.state + ':' + document.activeElement.getAttribute('aria-label'))) } console.log(s.join(' ')); await p.context().close()
+}
