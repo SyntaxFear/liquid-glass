@@ -186,7 +186,7 @@ const shapeOf = (columns: number, rows: number, inGroup: boolean) => (inGroup ||
 type Shape = ReturnType<typeof shapeOf>
 const LIES: Record<Shape, string> = {
   cell: 'rounded-full px-0!',
-  row: 'justify-start! gap-[8px]! rounded-full p-[10px]! text-start',
+  row: 'justify-start! gap-[8px]! rounded-full p-[10px]! pe-[6px]! text-start',
   block: 'flex-col items-start! justify-between! gap-[8px] rounded-3xl p-[14px]! text-start',
 }
 /** The disc the icon stands on. In a tile of one cell it is the whole tile, and has no fill of its own. */
@@ -213,7 +213,7 @@ function Face({ shape, label, description, icon, on = false, tone = 'blue', fill
       </span>
       {shape !== 'cell' && (
         <span className="flex max-w-full min-w-0 flex-col leading-tight">
-          <span className="line-clamp-2 text-[13px] font-semibold wrap-break-word whitespace-normal">{label}</span>
+          <span className="line-clamp-2 text-[13px] font-semibold wrap-break-word hyphens-auto whitespace-normal">{label}</span>
           {description && (
             <span className="truncate text-[12px] font-medium opacity-70">
               <GlassSwap>{description}</GlassSwap>

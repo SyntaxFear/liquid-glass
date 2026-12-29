@@ -355,7 +355,7 @@ export function GlassPricingTable({
                     </Fragment>
                   ) : (
                     <Fragment>
-                      <GlassTableHead scope="row" className="max-w-44 min-w-28 font-normal! wrap-break-word whitespace-normal sm:max-w-64">
+                      <GlassTableHead scope="row" className="max-w-52 min-w-28 font-normal! wrap-break-word whitespace-normal sm:max-w-64">
                         {row.label}
                       </GlassTableHead>
                       {plans.map((plan) => {

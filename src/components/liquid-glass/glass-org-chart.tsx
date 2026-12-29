@@ -341,11 +341,11 @@ export function GlassOrgChart({
             {item.icon}
           </GlassAvatar>
           <span className="min-w-0 flex-1">
-            <TreeItemLabel className="line-clamp-2 text-[13px] leading-4 font-semibold wrap-break-word" dir="auto">
+            <TreeItemLabel className="line-clamp-2 text-[13px] leading-4 font-semibold wrap-break-word hyphens-auto" dir="auto">
               {item.label}
             </TreeItemLabel>
             {item.description && (
-              <span dir="auto" className={`mt-0.5 line-clamp-2 text-xs leading-4 wrap-break-word ${QUIET}`}>
+              <span dir="auto" className={`mt-0.5 line-clamp-2 text-xs leading-4 wrap-break-word hyphens-auto ${QUIET}`}>
                 {item.description}
               </span>
             )}

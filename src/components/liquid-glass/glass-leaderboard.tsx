@@ -256,10 +256,10 @@ export function GlassLeaderboard({ items, podium = false, max, goodWhen = 'up', 
     // (Pressed anywhere, as a row is.)
     const press = `outline-none before:absolute before:inset-0 before:rounded-2xl hover:before:bg-current/5 ${FOCUS_INSIDE.replaceAll('focus-visible:', 'focus-visible:before:')}`
     return (
-      <li key={one.id} className={`flex min-w-0 flex-col justify-end ${order}`}>
-        <div data-glass-leader={one.id} className="relative isolate flex min-w-0 flex-col items-center gap-1 px-0.5 pt-2 pb-3 text-center">
+      <li key={one.id} className={`@container flex min-w-0 flex-col justify-end ${order}`}>
+        <div data-glass-leader={one.id} className="relative isolate flex min-w-0 flex-col items-center gap-1 pt-2 pb-3 text-center">
           <GlassAvatar aria-hidden size={face} name={one.name} src={one.src} />
-          <span className="mt-1 max-w-full text-[15px] leading-5 font-semibold wrap-anywhere">
+          <span className="mt-1 max-w-full text-[length:clamp(12px,12cqw,15px)] leading-5 font-semibold wrap-anywhere">
             {one.href !== undefined ? (
               <a href={one.href} onClick={one.onSelect} className={press}>
                 {one.name}

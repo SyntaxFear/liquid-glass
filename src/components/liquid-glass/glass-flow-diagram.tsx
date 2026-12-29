@@ -561,7 +561,7 @@ export function GlassFlowDiagram({
               })}
               {all.map(({ label, key }) =>
                 label ? (
-                  <span key={key} data-word={key} aria-hidden dir="auto" className={`pointer-events-none absolute top-0 left-0 line-clamp-2 w-max text-center text-xs leading-[14px] font-medium wrap-break-word ${across || loops.has(key) ? 'max-w-16' : 'max-w-24'} ${QUIET} ${come}`} style={{ opacity: ready ? undefined : 0 }}>
+                  <span key={key} data-word={key} aria-hidden dir="auto" className={`pointer-events-none absolute top-0 left-0 line-clamp-2 w-max text-center text-xs leading-[14px] font-medium wrap-break-word hyphens-auto ${across || loops.has(key) ? 'max-w-16' : 'max-w-24'} ${QUIET} ${come}`} style={{ opacity: ready ? undefined : 0 }}>
                     {label}
                   </span>
                 ) : null,

@@ -128,7 +128,7 @@ function Answer({ option, multiple, chosen, ended, share, written, ownLabel, dis
       onPointerUp={release}
       onPointerLeave={release}
       onPointerCancel={release}
-      className={`relative isolate flex min-h-11 items-center gap-3 overflow-clip rounded-[14px] bg-current/5 px-3 py-2.5 transition-[background-color] duration-150 ${TRACED} has-[[data-poll-well]:focus-visible]:outline-2 has-[[data-poll-well]:focus-visible]:outline-solid has-[[data-poll-well]:focus-visible]:outline-offset-2 has-[[data-poll-well]:focus-visible]:outline-[#3291FF] ${off ? 'cursor-not-allowed opacity-40' : ended ? '' : 'cursor-pointer hover:bg-current/10'}`}
+      className={`relative isolate flex min-h-11 flex-wrap items-center gap-x-3 overflow-clip rounded-[14px] bg-current/5 px-3 py-2.5 transition-[background-color] duration-150 ${TRACED} has-[[data-poll-well]:focus-visible]:outline-2 has-[[data-poll-well]:focus-visible]:outline-solid has-[[data-poll-well]:focus-visible]:outline-offset-2 has-[[data-poll-well]:focus-visible]:outline-[#3291FF] ${off ? 'cursor-not-allowed opacity-40' : ended ? '' : 'cursor-pointer hover:bg-current/10'}`}
     >
       {share !== undefined && (
         <span
@@ -143,15 +143,15 @@ function Answer({ option, multiple, chosen, ended, share, written, ownLabel, dis
       ) : (
         <Radio {...control}>{({ checked }) => !ended && <RadioWell on={checked} pressed={swells} />}</Radio>
       )}
-      <label htmlFor={id} className="flex min-w-0 flex-1 cursor-[inherit] items-center gap-2 text-[15px] leading-5 font-medium select-none after:absolute after:inset-0 after:z-1 [&_svg]:size-[18px] [&_svg]:shrink-0">
+      <label htmlFor={id} className="flex min-w-[min(100%-2.125rem,4.5rem)] flex-1 cursor-[inherit] items-center gap-2 text-[15px] leading-5 font-medium select-none after:absolute after:inset-0 after:z-1 [&_svg]:size-[18px] [&_svg]:shrink-0">
         {option.icon}
-        <span data-poll-label="" className="min-w-0 wrap-anywhere">
+        <span data-poll-label="" className="min-w-0 wrap-anywhere hyphens-auto">
           {option.label}
         </span>
         {ended && chosen && <Glyph name="check" />}
       </label>
       {/* (Its room is there before it is, so that no word moves.) */}
-      <span className="min-w-10 text-end text-[13px] leading-5 font-semibold tabular-nums">
+      <span className="ms-auto min-w-10 text-end text-[13px] leading-5 font-semibold tabular-nums">
         {share !== undefined && (
           <span className="transition-opacity duration-150 starting:opacity-0">
             <span aria-hidden>

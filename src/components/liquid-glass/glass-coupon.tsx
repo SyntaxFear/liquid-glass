@@ -150,7 +150,7 @@ export function GlassCoupon({
       className={className}
       stub={
         <div className={`flex flex-1 items-center justify-center px-3 pt-4 pb-3.5 text-center @min-[25rem]/tear:py-4 ${expired ? QUIET : ''}`}>
-          <div id={`${id}-offer`} dir="auto" style={long > 8 ? { '--offer': `${Math.max(14, Math.min(28, Math.floor(232 / long)))}px` } as CSSProperties : undefined} className="min-w-0 text-[28px] leading-[1.15] @min-[25rem]/tear:text-[length:var(--offer,28px)] font-semibold tracking-tight text-balance wrap-break-word">
+          <div id={`${id}-offer`} dir="auto" style={long > 8 ? { '--offer': `${Math.max(14, Math.min(28, Math.floor(232 / long)))}px`, '--offer-down': `clamp(14px, (100cqw - 24px) * ${(1.72 / long).toFixed(3)}, 28px)` } as CSSProperties : undefined} className="min-w-0 text-[length:var(--offer-down,28px)] leading-[1.15] @min-[25rem]/tear:text-[length:var(--offer,28px)] font-semibold tracking-tight text-balance wrap-break-word">
             {offer}
           </div>
         </div>

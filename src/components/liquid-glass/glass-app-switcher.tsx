@@ -229,7 +229,7 @@ function Grid({ list, apps, value, onSelect }: { list: RefObject<HTMLUListElemen
               <span aria-hidden style={{ backgroundColor: app.color }} className={`grid size-12 place-items-center overflow-clip rounded-[14px] text-xl leading-none font-semibold [&>img]:size-full [&>img]:object-cover [&_svg]:size-6 ${app.color ? 'text-white forced-color-adjust-none' : 'bg-current/10 has-[>img]:bg-transparent'}`}>
                 {app.icon ?? [...app.label.trim()][0]}
               </span>
-              <span dir="auto" className="line-clamp-2 w-full wrap-anywhere">
+              <span dir="auto" className="line-clamp-2 w-full wrap-anywhere hyphens-auto">
                 {app.label}
               </span>
             </>
