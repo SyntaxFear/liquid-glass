@@ -362,7 +362,7 @@ export function GlassTreeTable<Row>({
   const toggle = (id: string, to = !open.has(id)) => {
     if (to === open.has(id)) return
     setFailed((all) => (all.includes(id) ? all.filter((one) => one !== id) : all))
-    now.current = to ? [...now.current, id] : now.current.filter((one) => one !== id)
+    now.current = to ? [...now.current.filter((one) => one !== id), id] : now.current.filter((one) => one !== id)
     if (givenOpen) holdOpen(JSON.stringify(now.current))
     setExpanded(now.current)
   }
