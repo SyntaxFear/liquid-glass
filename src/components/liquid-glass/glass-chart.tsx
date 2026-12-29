@@ -630,7 +630,14 @@ export function ReadingGlass({
     const el = wrap.current
     const box = el?.parentElement?.getBoundingClientRect()
     if (!el || !box) return
-    const reach = clamp(Math.min(box.left, document.documentElement.clientWidth - box.right), 0, 64)
+    // (Nor past a box that scrolls or cuts: a sheet's body, a table.)
+    let [left, right] = [0, document.documentElement.clientWidth]
+    for (let at = el.parentElement; at && at !== document.body; at = at.parentElement) {
+      if (getComputedStyle(at).overflowX === 'visible') continue
+      const from = at.getBoundingClientRect().left + at.clientLeft
+      ;[left, right] = [Math.max(left, from), Math.min(right, from + at.clientWidth)]
+    }
+    const reach = clamp(Math.min(box.left - left, right - box.right), 0, 64)
     el.style.setProperty('--glass-chart-reach', `${reach}px`)
     own.current.spare = Math.min(BESIDE, reach)
   }, [room.width])
