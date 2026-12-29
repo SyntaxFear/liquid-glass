@@ -360,6 +360,9 @@ const onCalm = (listener: () => void) => {
   return () => media.removeEventListener('change', listener)
 }
 
+/** A card that is as wide as its place (Testimonial, Product Card) has none in a row that has no end: it is as wide as a card is, until you say a width. */
+const CARDS = '[&>.w-full]:w-80'
+
 export function GlassMarquee({
   children,
   speed = 40,
@@ -407,14 +410,14 @@ export function GlassMarquee({
 
   if (calm)
     return (
-      <GlassScrollArea orientation={orientation} edges={edges} aria-label={label} aria-labelledby={labelledBy} className={box} contentClassName={`flex ${upright ? 'flex-col' : ''} ${inside}`} {...rest}>
+      <GlassScrollArea orientation={orientation} edges={edges} aria-label={label} aria-labelledby={labelledBy} className={box} contentClassName={`flex ${upright ? 'flex-col' : `*:shrink-0 ${CARDS}`} ${inside}`} {...rest}>
         {children}
       </GlassScrollArea>
     )
 
   // (A mask, so it needs no colour of the page behind it. gradient-ok.)
   const mask = edges === 'fade' ? `linear-gradient(${upright ? 'to bottom' : 'to right'},transparent,#000 ${FADE}px,#000 calc(100% - ${FADE}px),transparent)` : undefined
-  const row = `flex shrink-0 self-stretch [align-items:inherit] [gap:inherit] *:shrink-0 ${upright ? 'flex-col' : ''}`
+  const row = `flex shrink-0 self-stretch [align-items:inherit] [gap:inherit] *:shrink-0 ${upright ? 'flex-col' : CARDS}`
   // (Before the page has woken up, a visitor who wants less motion sees the row once.)
   const repeat = (key: number) => (
     <div key={key} aria-hidden className={`${row} motion-reduce:hidden`}>
