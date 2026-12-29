@@ -646,7 +646,7 @@ export function GlassWheel<V extends GlassWheelValue = GlassWheelValue>({
           aria-setsize={count}
           aria-posinset={i + 1}
           onClick={() => go(reels.reels.get(key)!.target + far)}
-          className="pointer-events-none absolute inset-x-0 truncate opacity-0"
+          className="pointer-events-none absolute inset-x-0 truncate opacity-0!"
           style={{ top: HEIGHT / 2 + DATE_REEL.radius * DATE_REEL.row * Math.sin(far * DATE_REEL.angle) - DATE_REEL.row / 2, height: DATE_REEL.row }}
         >
           {unit ? `${list[i].label} ${unit}` : list[i].label}
