@@ -22,7 +22,7 @@
 // stands still. Without WebGL2 both are plain and frosted. COPY VERBATIM. MIT, see LICENSE.
 
 import { Popover, PopoverContent, PopoverTrigger, type PopoverProps } from '@ui-sdk/react/popover'
-import { useState, type ComponentProps, type ReactNode } from 'react'
+import { useRef, useState, type ComponentProps, type ReactNode } from 'react'
 
 import { GlassButton, type GlassButtonProps } from './glass-button'
 import { GlassCard } from './glass-card'
@@ -68,6 +68,13 @@ export function GlassHotspot({ x, y, label, children, mark, side = 'bottom', ali
   // (Opened from outside, it was opened.)
   if (open && !seen) setSeen(true)
   const opens = children != null && children !== false
+  // (On a phone there is room for the card on neither side of a point in the middle: there it stands under it.)
+  const [under, setUnder] = useState(false)
+  const measure = (el: HTMLDivElement | null) => {
+    const at = el?.parentElement?.closest<HTMLElement>('[data-glass-hotspot-card]'), from = place.current?.getBoundingClientRect()
+    if (at && from) setUnder(Math.max(from.left, document.documentElement.clientWidth - from.right) < at.offsetWidth + 18)
+  }
+  const place = useRef<HTMLDivElement>(null)
   // (Without WebGL2 a button is 10% white on a dark page. Here it lies on a picture, as bright as that is: it is as dark as a field.)
   const ground = (rest.material ?? 'clear') === 'clear' && !/(^|[\s:])!?bg-/.test(className) ? 'dark:not-data-glass-ready:bg-neutral-900/70' : ''
   const point = (
@@ -84,7 +91,7 @@ export function GlassHotspot({ x, y, label, children, mark, side = 'bottom', ali
     </GlassButton>
   )
   return (
-    <div data-glass-hotspot="" className="group/spot absolute grid size-8 -translate-1/2 place-items-center" style={{ left: at(x), top: at(y) }}>
+    <div ref={place} data-glass-hotspot="" className="group/spot absolute grid size-8 -translate-1/2 place-items-center" style={{ left: at(x), top: at(y) }}>
       {pulse && !seen && !rest.disabled && (
         <>
           <style href="glass-hotspot" precedence="default">
@@ -109,12 +116,13 @@ export function GlassHotspot({ x, y, label, children, mark, side = 'bottom', ali
             // (The glass around it does not picture it.)
             data-glass-skip=""
             aria-label={label}
-            side={side}
+            data-glass-hotspot-card=""
+            side={under && (side === 'left' || side === 'right') ? 'bottom' : side}
             align={align}
             sideOffset={10}
             render={<GlassCard {...SURFACE_CARD} className={`group/glass ${ownWidth(cardClassName) ? '' : 'w-64'} ${noWider(cardClassName, 'max-w-[calc(100vw-1rem)]')} ${OPENED_ROOM} rounded-[26px] text-start text-[15px] leading-5 wrap-break-word overflow-visible! outline-none ${POP} ${cardClassName}`} />}
           >
-            <div className={`flex max-h-[inherit] flex-col gap-3 overflow-x-hidden overflow-y-auto overscroll-contain rounded-[inherit] p-4 *:shrink-0 ${NO_BARS}`}>{children}</div>
+            <div ref={measure} className={`flex max-h-[inherit] flex-col gap-3 overflow-x-hidden overflow-y-auto overscroll-contain rounded-[inherit] p-4 *:shrink-0 ${NO_BARS}`}>{children}</div>
             <GlassScrollBar />
           </PopoverContent>
         </Popover>
