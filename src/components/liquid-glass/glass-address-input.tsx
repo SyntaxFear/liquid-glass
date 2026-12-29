@@ -337,10 +337,11 @@ export function GlassAddressInput({
     now.current = next
     setOwn(next)
   }
-  const tell = useAnswers(value === undefined ? undefined : keyOf(whole(value, only)), () => keyOf(now.current), () => {
+  const tell = useAnswers(value === undefined ? undefined : keyOf(whole(value, only)), () => keyOf(now.current), (waits) => {
     stop()
     const next = whole(value, only)
-    filled.current = PARTS.filter((part) => next[part] !== now.current[part])
+    // (Only where a message stands, and not for what you put right as it is typed: a form that has said Sent takes what it is told for a change.)
+    filled.current = waits ? [] : PARTS.filter((part) => next[part] !== now.current[part] && root.current?.querySelector(`[data-address=${part}][data-invalid]`))
     put(next)
   })
   const change = (patch: Partial<GlassAddress>, option?: GlassAddressOption) => {
@@ -384,6 +385,7 @@ export function GlassAddressInput({
     if (typeof address !== 'function') return fill(option, address)
     change({ line1: option.label }, option)
     const mine = new AbortController()
+    const { line2 } = now.current
     run.current = mine
     setFetching('loading')
     // (In a `then`, so that one which throws at once fails as one that rejects.)
@@ -394,7 +396,7 @@ export function GlassAddressInput({
           if (run.current !== mine) return
           run.current = null
           setFetching('idle')
-          fill(option, found)
+          fill(option, now.current.line2 === line2 ? found : { ...found, line2: undefined })
         },
         () => {
           if (run.current !== mine) return
@@ -424,7 +426,7 @@ export function GlassAddressInput({
   })
 
   const write = (part: GlassAddressPart) => (text: string) => {
-    stop()
+    if (part !== 'line2') stop()
     change({ [part]: text })
   }
   // (Its text is emptied on the way from one to the next.)
