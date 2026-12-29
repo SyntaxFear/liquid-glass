@@ -843,14 +843,14 @@ function createMap({ root, ground, layer, canvas, probe }: Parts, rules: () => R
       const to = first
       first = null
       flyTo(to(), false, true)
-      home = to
       sized?.()
-      return void (sized = null)
+      return void (home = to)
     }
     if (motion) land()
     if (home) {
       const to = home
       flyTo(to(), false, true)
+      sized?.()
       return void (home = to)
     }
     z = inZoom(z)
@@ -875,7 +875,11 @@ function createMap({ root, ground, layer, canvas, probe }: Parts, rules: () => R
   return {
     now,
     /** Where it looks first, once it has a size. */
-    begin: (view: () => GlassMapView) => void (size.w ? flyTo(view(), false, true) : (first = view)),
+    begin: (view: () => GlassMapView) => {
+      if (!size.w) return void (first = view)
+      flyTo(view(), false, true)
+      home = view
+    },
     /** Does this once the map has a size, and looks where it looks first. */
     once: (does: (() => void) | null) => void (sized = does),
     flyTo,
@@ -1110,7 +1114,7 @@ export function GlassMap({
     if (!waits.current || value || defaultValue || !everything().length) return
     waits.current = false
     const map = live.current
-    if (map?.ready() && !map.busy()) map.flyTo(map.viewOf(everything()), false, true)
+    if (map?.ready() && !map.busy()) map.begin(() => map.viewOf(latest.current.everything()))
   }, [pins, lines])
   const { lat, lng, zoom } = value ?? {}
   useEffect(() => {
