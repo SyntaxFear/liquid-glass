@@ -237,17 +237,19 @@ export function GlassSeatPicker({
 
   // Somebody else gets one of them while it is picked. (One that is both from the start is yours and booked: it stays.)
   const before = useRef(gone)
+  const had = useRef(value)
   const names = useRef(new Map<string, string>())
   useEffect(() => {
     const was = before.current
     before.current = gone
     const at = latest.current.now()
-    const lost = at.filter((id) => gone.has(id) && !was.has(id))
+    const lost = at.filter((id) => gone.has(id) && !was.has(id) && had.current.includes(id))
     if (!lost.length || latest.current.readOnly) return
     say(`${lost.map((id) => names.current.get(id) ?? id).join(', ')} ${goneLabel}`)
     latest.current.ask(at.filter((id) => !lost.includes(id)))
     latest.current.end()
   }, [gone, goneLabel])
+  useEffect(() => void (had.current = value))
 
   // ← and → go along the row, ↑ and ↓ to the seat that lies nearest in the next one, past those that are taken.
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
