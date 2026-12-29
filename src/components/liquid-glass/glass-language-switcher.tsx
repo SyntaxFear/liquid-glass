@@ -14,13 +14,13 @@
 // The menu is GlassMenu (its glass, its keys, typing to find a row). Needs @ui-sdk/core and @ui-sdk/react.
 // COPY VERBATIM. MIT, see LICENSE.
 
-import { useLayoutEffect, useRef, type ReactNode, type RefObject } from 'react'
+import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 
 import type { GlassTempo } from './engine'
 import { countryNames, Globe } from './glass-countries'
 import { usePageLocale } from './glass-dates'
 import { GlassMenu, GlassMenuContent, GlassMenuItem, GlassMenuRadioGroup, GlassMenuRadioItem, GlassMenuTrigger, type GlassMenuContentProps } from './glass-menu'
-import { giveWay, Glyph, QUIET_ON_GLASS, useValue } from './glass-parts'
+import { giveWay, Glyph, QUIET_ON_GLASS } from './glass-parts'
 import { GlassSoftButton } from './glass-soft-button'
 import type { GlassSurface } from './glass-surface'
 
@@ -157,11 +157,23 @@ function Reveal({ rows }: { rows: RefObject<HTMLElement | null> }) {
 
 export function GlassLanguageSwitcher({ languages, value: given, defaultValue, onValueChange, display = 'name', variant = 'glass', size = 'md', icon, locale, side, align, open, defaultOpen, onOpenChange, disabled = false, surface, tempo, id, 'aria-label': label = 'Language', className = '' }: GlassLanguageSwitcherProps) {
   const page = usePageLocale(locale)
-  const [value, setValue] = useValue<string | undefined>(given, defaultValue, (next) => next && onValueChange?.(next))
+  const lang = usePageLocale()
+  const [own, setOwn] = useState(defaultValue)
+  // (What was chosen stands until the page says another language: it follows that. One with a `defaultValue` keeps its own.)
+  const [said, setSaid] = useState(lang)
+  if (said !== lang) {
+    setSaid(lang)
+    if (defaultValue === undefined) setOwn(undefined)
+  }
+  const value = given === undefined ? own : given
+  const setValue = (next: string) => {
+    setOwn(next)
+    onValueChange?.(next)
+  }
   const list = [...new Map(languages.map((one) => (typeof one === 'string' ? { value: one } : one)).map((one): [string, GlassLanguage] => [one.value, one])).values()]
   const alone = (tag: string) => list.filter((one) => baseOf(one.value) === baseOf(tag)).length < 2
   const nameOf = (one: GlassLanguage) => one.label ?? ownName(one.value, alone(one.value))
-  const tag = nearest(list.map((one) => one.value), value ?? page)
+  const tag = nearest(list.map((one) => one.value), value ?? lang)
   const current = list.find((one) => one.value === tag)
 
   const rows = useRef<HTMLDivElement>(null)
