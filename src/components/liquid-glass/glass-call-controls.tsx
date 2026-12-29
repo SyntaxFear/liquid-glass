@@ -180,7 +180,7 @@ function Disc({ label, children, level }: { label: string; children: ReactElemen
       </span>
       {showLabels && (
         // (The disc has the same name: it is read once.)
-        <span aria-hidden className={`max-w-full px-1.5 py-0.5 text-center text-xs font-medium wrap-break-word ${NAME} ${INK}`}>
+        <span aria-hidden className={`max-w-24 ${/\S{12}/.test(label) ? 'px-0.5' : 'px-1.5'} py-0.5 text-center text-xs font-medium wrap-break-word ${NAME} ${INK}`}>
           {label}
         </span>
       )}

@@ -115,10 +115,10 @@ export function GlassDescriptionItem({ label, children, copy = false, copyLabel 
   return (
     <div
       data-wide={wide ? '' : undefined}
-      className={`min-w-0 ${HAIRLINE} ${s.row} ${beside ? `grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-x-4 ${s.tall}` : `flex flex-col gap-0.5 ${s.stack}`} ${wide ? COLUMNS[columns].wide : ''} ${className}`}
+      className={`min-w-0 ${HAIRLINE} ${s.row} ${beside ? `grid grid-cols-[minmax(min-content,2fr)_minmax(0,3fr)] gap-x-4 ${s.tall}` : `flex flex-col gap-0.5 ${s.stack}`} ${wide ? COLUMNS[columns].wide : ''} ${className}`}
       {...rest}
     >
-      <dt className={`text-pretty wrap-anywhere ${s.name} ${variant === 'panel' ? QUIET : 'opacity-70'}`}>{label}</dt>
+      <dt className={`${beside ? "max-w-[55cqw]" : ""} text-pretty wrap-break-word ${s.name} ${variant === 'panel' ? QUIET : 'opacity-70'}`}>{label}</dt>
       <dd className="flex min-w-0 items-start gap-2">
         {/* (A chip is no taller here than a line of text.) */}
         <div className="min-w-0 flex-1 font-medium text-pretty wrap-anywhere *:data-glass-chip:-my-0.5">
