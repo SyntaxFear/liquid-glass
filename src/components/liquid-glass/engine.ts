@@ -2969,7 +2969,7 @@ function createEngine(): GlassEngine | null {
       v,
       m,
       host,
-      dialog: host.closest('dialog, [role="dialog"], [role="alertdialog"], [inert]'),
+      dialog: host.closest('dialog, [role="dialog"], [role="alertdialog"], [inert]:not([role="menu"])'),
       g,
       sx: m.screenX,
       sy: m.screenY,
