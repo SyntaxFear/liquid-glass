@@ -156,7 +156,7 @@ export function GlassOnboardingChecklist<T extends string>({
     // (Another was chosen in the same moment: that one stays.)
     if (from < 0 || at !== before.at || before.known.includes(steps[from].value) || !known.includes(steps[from].value)) return
     // (A dialog or a popover opened in the step still says something: the step waits until it has closed, see onFocus.)
-    if (root.current!.querySelectorAll('[data-onboarding-step]')[from].querySelector('[data-onboarding-more] [role=dialog]:not([data-closed])')) {
+    if (root.current!.querySelectorAll('[data-onboarding-step]')[from].querySelector('[data-onboarding-more] :is([role=dialog],[role=alertdialog]):not([data-closed])')) {
       was.current = before
       return
     }

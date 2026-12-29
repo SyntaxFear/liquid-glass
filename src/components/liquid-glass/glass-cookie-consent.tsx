@@ -211,6 +211,8 @@ export function GlassCookieConsent({ categories, children, policy, onConsent, ch
           place,
         )}
       <Dialog
+        // (Asked for in a dialog that lies over it: it comes anew, on top.)
+        key={again}
         open={open}
         modal={false}
         dismissible={answered}

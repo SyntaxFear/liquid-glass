@@ -333,7 +333,7 @@ export function GlassOrgChart({
       >
         <div
           data-card={item.value}
-          className={`group/card relative z-1 flex min-h-13 w-(--glass-org-plate) shrink-0 items-center gap-2.5 rounded-[14px] p-2.5 text-start select-none [-webkit-touch-callout:none] ${PLATE} ${INK} ${SHAPED} [[role=treeitem]:focus-visible>&]:outline-2 [[role=treeitem]:focus-visible>&]:outline-offset-2 [[role=treeitem]:focus-visible>&]:outline-[#3291FF] [[role=treeitem]:focus-visible>&]:outline-solid ${
+          className={`group/card relative z-1 flex min-h-13 w-(--glass-org-plate) shrink-0 items-center gap-2.5 rounded-[14px] p-2.5 text-start select-none [-webkit-touch-callout:none] ${PLATE} ${INK} ${SHAPED} [[role=treeitem]:focus-visible>&]:outline-2 [[role=treeitem]:focus-visible>&]:outline-offset-2 [[role=treeitem][aria-selected=true]:focus-visible>&]:outline-offset-6 [[role=treeitem]:focus-visible>&]:outline-[#3291FF] [[role=treeitem]:focus-visible>&]:outline-solid ${
             item.disabled || disabled ? 'cursor-not-allowed opacity-40' : `cursor-pointer ${LIT}`
           }`}
         >
