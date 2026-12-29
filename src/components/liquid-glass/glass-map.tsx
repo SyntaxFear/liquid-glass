@@ -1314,6 +1314,7 @@ export function GlassMap({
           <GlassCard
             id={cardId}
             role="region"
+            backdrop="[data-glass-map]"
             aria-label={shown.pin ? shown.pin.place.label : words.cluster(count(shown.list.length))}
             inert={!open}
             className={`col-start-1 row-start-1 flex max-h-full w-full max-w-80 ${OVER_LIGHT} self-end overflow-hidden rounded-3xl transition-opacity duration-150 starting:opacity-0 ${open ? '' : 'opacity-0'}`}
