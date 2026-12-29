@@ -241,14 +241,18 @@ const VALUES = { omega: 16, zeta: 0.82 }
 /** A line is drawn from its first point to its last. */
 export const DRAW = { duration: 600, easing: 'cubic-bezier(0.2,0.8,0.2,1)' }
 
-export const real = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : NaN)
+export const real = (v: unknown) => {
+  const n = typeof v === 'string' && v.trim() ? Number(v) : v
+  return typeof n === 'number' && Number.isFinite(n) ? n : NaN
+}
 
+/** What `same` looks into: a plain record. (A date, an element or a thing of a class is only the same as itself.) */
+const plain = (v: unknown) => !!v && typeof v === 'object' && Object.getPrototypeOf(v) === Object.prototype && !('$$typeof' in v)
 /** Whether two lists, or two records of lists, say the same. */
 const same = (a: unknown, b: unknown): boolean => {
   if (Object.is(a, b)) return true
   if (Array.isArray(a) && Array.isArray(b)) return a.length === b.length && a.every((v, i) => same(v, b[i]))
-  if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) || Array.isArray(b)) return false
-  return same(Object.entries(a), Object.entries(b))
+  return plain(a) && plain(b) && same(Object.entries(a as object), Object.entries(b as object))
 }
 /** The last one, while the new one says the same: a list written in place is a new one on every render. */
 export function useSame<T>(value: T): T {

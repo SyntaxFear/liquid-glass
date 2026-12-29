@@ -97,13 +97,13 @@ const SIZES: Record<GlassGaugeSize, { box: number; ring: number; text: number }>
 }
 /** The figure's sizes, and how wide a character of it is at most (× its size), with a little air. */
 const FIGURES: [px: number, className: string][] = [
-  [30, 'text-3xl'],
-  [24, 'text-2xl'],
-  [20, 'text-xl'],
+  [30, 'text-[30px]'],
+  [24, 'text-[24px]'],
+  [20, 'text-[20px]'],
   [17, 'text-[17px]'],
   [15, 'text-[15px]'],
   [13, 'text-[13px]'],
-  [12, 'text-xs'],
+  [12, 'text-[12px]'],
   [10, 'text-[10px] tracking-tighter'],
 ]
 const WIDE = 0.6

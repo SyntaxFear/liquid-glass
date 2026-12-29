@@ -42,14 +42,14 @@ const DAY = 864e5
 /** The calendars that have the months of a written day. In another (the Persian one) a month would be named where it does not begin: there the names are Gregorian too, as in GlassCalendar. */
 const MONTHS = /^(gregory|iso8601|buddhist|japanese|roc)$/
 /** A day as the kit writes it, with a time or without: "2026-10-16", "2026-10-16T09:00". */
-const WRITTEN = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2})?$/
+const WRITTEN = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d+)?)?)?$/
 
 /** A moment with its zone, as an API writes it: "2026-10-16T09:00:00Z". */
 export const isMoment = (x: unknown) => x instanceof Date || (typeof x === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})$/.test(x))
 
 /** A place along the axis as a number: a number's own, the moment of a date. Null for a name, which takes the next place. */
 export const placeOf = (x: unknown): number | null =>
-  typeof x === 'number' ? x : x instanceof Date ? x.getTime() : typeof x === 'string' && WRITTEN.test(x) ? Date.parse(x.length > 10 ? `${x}:00Z` : x) : isMoment(x) ? Date.parse(x as string) : null
+  typeof x === 'number' ? x : x instanceof Date ? x.getTime() : typeof x === 'string' && WRITTEN.test(x) ? Date.parse(x.length > 10 ? `${x}Z` : x) : isMoment(x) ? Date.parse(x as string) : null
 
 export type TimeWords = {
   /** Under the axis. January goes by its year where there is more than one. */

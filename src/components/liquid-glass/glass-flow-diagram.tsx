@@ -348,12 +348,12 @@ export function GlassFlowDiagram({
   const seen = useSeen(room)
 
   const ways = useSame(data.map(({ from, to, label }) => ({ from: String(from ?? ''), to: String(to ?? ''), label: label ?? '' })))
-  const first = useSame(nodes?.map(({ id }) => id) ?? [])
+  const first = useSame(nodes?.map(({ id }) => String(id)) ?? [])
   const graph = useMemo(() => graphOf(ways, first), [ways, first])
   const { ids, rows, all, lanes } = graph
   const loops = useMemo(() => new Set(graph.loops.map(({ key }) => key)), [graph])
   const some = ids.length > 0
-  const said = new Map(nodes?.map((node) => [node.id, node]))
+  const said = new Map(nodes?.map((node) => [String(node.id), node]))
   const nameOf = (id: string) => said.get(id)?.label ?? id
 
   const gaps = rows.slice(1).map((_, i) => (graph.spoken.has(i) ? (across ? STEP.across : STEP.words) : STEP.gap))

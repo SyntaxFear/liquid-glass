@@ -333,7 +333,7 @@ export function GlassGanttChart<T extends GlassGanttTask = GlassGanttTask>({
   const seen = useSeen(room)
   const percent = usePercent(locale)
   const today = useToday()
-  const [tasks, setTasks, current] = useHeld<T[]>(given, defaultTasks ?? [], onTasksChange)
+  const [tasks, setTasks, current] = useHeld<T[]>(useSame(given), defaultTasks ?? [], onTasksChange)
   const movable = !readOnly && (given === undefined || !!onTasksChange || !!onTaskChange)
 
   const plans = useSame(tasks.map(({ value, start, end, milestone = false, locked = false, after = [] }): Plan => ({ value: String(value), from: start, to: end, milestone, locked, after: Array.isArray(after) ? after : [after] })))
@@ -691,7 +691,7 @@ export function GlassGanttChart<T extends GlassGanttTask = GlassGanttTask>({
         {!some && <div className="grid min-h-40 place-items-center">{typeof empty === 'string' ? <GlassEmptyState size="sm" title={empty} /> : empty}</div>}
         {scale && goal && (
           <>
-            <div ref={axis} aria-hidden className="absolute inset-0 text-xs leading-4 whitespace-nowrap tabular-nums">
+            <div ref={axis} aria-hidden className="absolute inset-0 text-[12px] leading-[16px] whitespace-nowrap tabular-nums">
               {scale.ticks.map(({ at }) => (
                 <span key={`line ${at}`} className={`absolute top-0 bottom-0 w-px ${LINE}`} style={{ left: Math.round(scale.x(at)), maskImage: beside(scale.x(at)) }} />
               ))}
@@ -747,7 +747,7 @@ export function GlassGanttChart<T extends GlassGanttTask = GlassGanttTask>({
                 <span className={`absolute -top-1 -left-1 size-2 rounded-full ${TONE.red.solid}`} />
               </div>
             )}
-            <div ref={names} aria-hidden className="absolute inset-0 text-xs leading-4">
+            <div ref={names} aria-hidden className="absolute inset-0 text-[12px] leading-[16px]">
               {texts.map((text, i) => (
                 <span key={keys[i]} dir="auto" className={`absolute truncate ${scale.rtl ? 'text-right' : 'text-left'}`} style={scale.narrow ? { [scale.rtl ? 'right' : 'left']: EDGE, top: TOP + i * scale.row + 3, maxWidth: scale.inner } : { [scale.rtl ? 'right' : 'left']: 0, top: TOP + i * scale.row + (scale.row - 16) / 2, width: scale.wide }}>
                   {text}
