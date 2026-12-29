@@ -1,0 +1,14 @@
+bento-grid A=0 B=0
+tilt-card A=0 B=0
+back-to-top A=1 B=0
+cookie-consent A=0 B=1
+receipt A=0 B=0
+coupon A=0 B=0
+storage-meter A=0 B=0
+funnel-chart A=0 B=0
+treemap A=0 B=0
+xy-pad A=0 B=0
+equalizer A=0 B=0
+playlist A=0 B=0
+dynamic-island A=0 B=0
+gradient-picker A=0 B=0

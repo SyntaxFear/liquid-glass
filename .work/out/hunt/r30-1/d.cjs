@@ -1,0 +1,28 @@
+// ONLY=radial … THEME=light : the docs' demos in real glass, each step pictured
+const D = __dirname, th = process.env.THEME ?? 'light', phone = !!process.env.PHONE, nogl = process.env.GL === '0'
+module.exports = async ({ open, ok }) => {
+  const b = (p, n) => p.getByRole('button', { name: n }).first(), w = (p, ms) => p.waitForTimeout(ms)
+  const sl = async (p, dx, dy, i = 0) => { const r = await p.getByRole('slider').nth(i).boundingBox(); await p.mouse.move(r.x + r.width / 2 + dx, r.y + r.height / 2 + dy, { steps: 3 }) }
+  const J = {
+    radial: { 'glass-radial-menu-basic': [(p) => b(p, 'Add').click(), async (p) => { await p.keyboard.press('ArrowDown'); await p.keyboard.press('ArrowDown') }, (p) => p.keyboard.press('Enter')], 'glass-radial-menu-corner': [(p) => b(p, /Tools/).click(), (p) => p.getByRole('menuitem', { name: 'Draw' }).click()] },
+    clock: { 'glass-world-clock-basic': [(p) => p.locator('[data-glass-item-more]').nth(1).click(), (p) => p.getByRole('menuitem').first().click()], 'glass-world-clock-meeting': [async (p) => { await p.getByRole('slider').focus(); for (let i = 0; i < 12; i++) await p.keyboard.press('ArrowRight') }] },
+    confetti: { 'glass-confetti-basic': [async (p) => { await b(p, /Put 20/).click(); await w(p, 900); await b(p, /Put 20/).click() }], 'glass-confetti-throw': [(p) => b(p, 'A narrow').click(), (p) => b(p, 'From the').click()] },
+    transfer: { 'glass-transfer-list-basic': [(p) => p.getByRole('option', { name: 'Camera' }).dblclick(), async (p) => { await p.getByRole('checkbox').nth(1).click(); await b(p, /^Remove/).click() }], 'glass-transfer-list-team': [(p) => b(p, 'Save').click(), async (p) => { await p.getByRole('textbox').first().fill('an'); await p.getByRole('option').first().click(); await b(p, /^Add/).click() }, (p) => b(p, 'Save').click()] },
+    poll: { 'glass-poll-basic': [(p) => p.locator('[data-poll-answer]').first().click()], 'glass-poll-multiple': [async (p) => { await p.locator('[data-poll-answer]').nth(1).click(); await p.locator('[data-poll-answer]').nth(2).click() }, async (p) => { for (const n of [/Vote/, /Send/, /End/]) if (await b(p, n).count()) return b(p, n).click() }] },
+    masonry: { 'glass-masonry-grid-basic': [async (p) => { const x = p.locator('main button').first(); if (await x.count()) await x.click() }], 'glass-masonry-grid-pictures': [async (p) => { const x = p.locator('main button').first(); if (await x.count()) await x.click() }] },
+    tabs: { 'glass-browser-tabs-basic': [(p) => p.getByRole('tab').nth(2).click(), (p) => b(p, 'New tab').click(), async (p) => { const t = await p.getByRole('tab').nth(1).boundingBox(); await p.mouse.move(t.x + 30, t.y + 14); await p.mouse.down(); await p.mouse.move(t.x + 160, t.y + 16, { steps: 8 }) }, (p) => p.mouse.up()], 'glass-browser-tabs-files': [(p) => p.getByRole('tab').nth(1).click(), (p) => p.keyboard.press('Delete')] },
+    card: { 'glass-card-input-basic': [async (p) => { const f = p.getByRole('textbox').first(); await f.click(); await p.keyboard.press('Control+a'); await p.keyboard.type('378282246310005', { delay: 20 }) }], 'glass-card-input-form': [(p) => b(p, 'Pay').click(), async (p) => { await p.keyboard.press('Control+a'); await p.keyboard.type('1234', { delay: 20 }) }, (p) => b(p, 'Pay').click()] },
+    radar: { 'glass-radar-chart-basic': [(p) => sl(p, 60, -20)], 'glass-radar-chart-compare': [(p) => sl(p, 60, 60), (p) => p.getByRole('radio', { name: '2026' }).or(p.getByRole('tab', { name: '2026' })).first().click()] },
+    candles: { 'glass-candlestick-chart-basic': [(p) => sl(p, 60, 0)], 'glass-candlestick-chart-range': [(p) => sl(p, -100, 0), (p) => p.getByRole('radio', { name: 'By week' }).or(p.getByRole('tab', { name: 'By week' })).first().click()] },
+    battery: { 'glass-battery-basic': [(p) => b(p, 'Plug').click()], 'glass-battery-devices': [] },
+    drawing: { 'glass-drawing-canvas-basic': [async (p) => { const r = await p.getByRole('application').boundingBox(); await p.mouse.move(r.x + 60, r.y + 60); await p.mouse.down(); await p.mouse.move(r.x + 200, r.y + 160, { steps: 12 }); await p.mouse.up() }, (p) => b(p, /Thickness/).click(), (p) => p.keyboard.press('Escape'), (p) => b(p, 'Eraser').click()], 'glass-drawing-canvas-kept': [(p) => b(p, /./).click()], 'glass-drawing-canvas-over': [(p) => b(p, /Color/).click()] },
+    like: { 'glass-like-button-basic': [(p) => b(p, /./).click()], 'glass-like-button-comments': [(p) => p.getByRole('button').nth(1).click()], 'glass-like-button-icons': [async (p) => { for (let i = 0; i < 3; i++) await p.getByRole('button').nth(i).click() }] },
+    gantt: { 'glass-gantt-chart-basic': [async (p) => { await p.getByRole('slider').focus(); await p.keyboard.press('ArrowDown') }, async (p) => { await p.keyboard.press('Space'); await p.keyboard.press('ArrowRight'); await p.keyboard.press('ArrowRight') }, (p) => p.keyboard.press('Space')], 'glass-gantt-chart-year': [(p) => sl(p, 0, 20)] },
+  }
+  for (const k of (process.env.ONLY ?? 'radial').split(',')) for (const [id, steps] of Object.entries(J[k])) { if (process.env.ID && !id.includes(process.env.ID)) continue
+    const p = await open(id, { theme: th, phone, nogl, width: 760, height: 640 }); let n = 0
+    const pic = () => p.screenshot({ path: `${D}/d-${k}-${id.slice(6)}-${th}-${phone ? 'p' : ''}${n++}.png` })
+    try { await pic(); for (const s of steps) { await s(p); await w(p, 1500); await pic() } ok(id, true, await p.evaluate(() => document.documentElement.scrollWidth - innerWidth)) } catch (e) { ok(id + ' ran', false, e.message.slice(0, 300)); await pic() }
+    await p.context().close()
+  }
+}

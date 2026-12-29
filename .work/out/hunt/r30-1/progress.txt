@@ -1,0 +1,14 @@
+radial-menu A=0 B=0
+world-clock A=0 B=0
+confetti A=0 B=0
+transfer-list A=0 B=1
+poll A=0 B=0
+masonry-grid A=0 B=0
+browser-tabs A=0 B=0
+card-input A=0 B=0
+radar-chart A=0 B=0
+candlestick-chart A=0 B=0
+battery A=0 B=0
+drawing-canvas A=0 B=0
+like-button A=0 B=0
+gantt-chart A=0 B=0

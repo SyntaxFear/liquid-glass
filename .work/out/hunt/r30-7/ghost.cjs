@@ -1,0 +1,9 @@
+const path=require('path')
+module.exports=async({open,ok})=>{for(const c of (process.env.C??'hot:1,hot:0,pop:1,menu:1').split(',')){const [k,o]=c.split(':'); const p=await open(`ghost/G&k=${k}`,{theme:process.env.T??'light',width:500,height:420,wait:1100,timeout:15000})
+ const shot=()=>p.screenshot(); const grey=async()=>p.evaluate(()=>0)
+ await p.waitForTimeout(500); const before=await shot(); await p.getByRole('button',{name:k==='bell'?/otific/:'Open',exact:k!=='bell'}).first().click(); await p.waitForTimeout(2500)
+ if(o==='1'){await p.getByRole('button',{name:/Sail/}).or(p.getByRole('combobox',{name:/Sail/})).first().click(); await p.waitForTimeout(2500); await p.keyboard.press('Escape'); await p.waitForTimeout(+(process.env.GAP??2000))}
+ await p.keyboard.press('Escape'); await p.waitForTimeout(6000); const after=await shot(); require('fs').writeFileSync(path.join(__dirname,`g-${k}${o}.png`),after)
+ const diff=await p.evaluate(async([a,b])=>{const g=async(s)=>{const i=new Image();i.src='data:image/png;base64,'+s;await i.decode();const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const x=c.getContext('2d');x.drawImage(i,0,0);return x.getImageData(0,0,i.width,i.height)};const A=await g(a),B=await g(b);let n=0;for(let i=0;i<A.data.length;i+=4){const y=(i/4/A.width)|0;if(y>70&&Math.abs(A.data[i]-B.data[i])>1)n++}return n},[before.toString('base64'),after.toString('base64')])
+ const left=await p.evaluate(()=>[...document.body.querySelectorAll('[data-glass-canvas],glass-canvas,[role=dialog],[popover]')].filter(e=>e.getBoundingClientRect().height>60).map(e=>e.tagName+'.'+(e.getAttribute('role')||'')+JSON.stringify(e.getBoundingClientRect())+(e.parentElement?.outerHTML??'').slice(0,250)))
+ const there=await p.evaluate(()=>document.querySelectorAll('[role=dialog]').length); ok(`${c} ${process.env.T??'light'}: nothing is left of the popover`,there===0,diff+' px '+JSON.stringify(left).slice(0,900)); await p.done()}}

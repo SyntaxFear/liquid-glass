@@ -1,0 +1,1 @@
+cd /home/user/liquid-glass; for f in Page Dialog Popover Sheet; do for k in masked font calc viewer controls dock hot weather scan; do echo "== $k$f"; .work/out/hunt/r30-7/chain.sh pic $k$f; done; done

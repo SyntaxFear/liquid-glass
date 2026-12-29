@@ -1,0 +1,3 @@
+# r30-1
+B transfer-list: in a GlassDialog with `h-96` (what the page says to do there) and `filterable`, the words of an empty list ("Nothing matches …", "Nothing here") run 10 px out of its foot, onto the arrows or the dialog's edge: each list is 88 px, the empty state 120. glass-transfer-list.tsx, `nothing`: no padding of its own there (it is centred by m-auto anyway). patches.cjs 1, tl.cjs (3 fail now, all pass with it).
+Seen, left (class left in round 29 for Select and Month Picker): Poll, Transfer List, Card Input, Drawing Canvas sent by requestSubmit() from inside their own onValueChange send the value before (sent.cjs); with setTimeout right.

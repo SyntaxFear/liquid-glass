@@ -1,0 +1,1 @@
+The cases of hunt round 30, a folder for each hunter: real glass in use, callbacks, one level deeper. Each failed before the repairs of that round and passes since. `DIR=.work/new/round30/<n> node .work/tools/scenes.cjs main <name>`, one name at a time; `rows` in 6 with `GL=1`, `ghost` in 7 with `C=hot:0,skel:0,empty:0`. Several need real glass (slow: a minute or two).

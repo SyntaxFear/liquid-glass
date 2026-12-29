@@ -1,0 +1,6 @@
+module.exports=async({open,ok,settle})=>{ for(const f of ['Page','Dialog']) for (const act of ['','submit','close','gone']) { const p=await open(`slide/Frame&part=controls&f=${f}&act=${act}`,{nogl:true,wait:400,height:950,timeout:5000}); if(f!=='Page'){await p.getByRole('button',{name:'Open',exact:true}).click();await settle(p,900)}
+ const s=p.getByRole('slider',{name:'Light'}); const b=await s.evaluate(e=>{let x=e;while(x&&x.getBoundingClientRect().height<100)x=x.parentElement;const r=x.getBoundingClientRect();return{x:r.x+r.width/2,y:r.y,h:r.height,w:r.width}})
+ await p.mouse.move(b.x,b.y+b.h*.8); await p.mouse.down(); await p.mouse.move(b.x,b.y+b.h*.5,{steps:4}); await p.mouse.move(b.x,b.y+b.h*.3,{steps:4}); await p.mouse.up(); await settle(p,700)
+ console.log(f,act,JSON.stringify(b),JSON.stringify(await p.evaluate(()=>({log,v:document.querySelector('[role=slider],input[type=range]')?.value??document.querySelector('[role=slider]')?.getAttribute('aria-valuenow'),f:document.activeElement.getAttribute('aria-label')||document.activeElement.tagName}))))
+ if(!act){ await s.focus(); await p.keyboard.press('ArrowUp'); await settle(p,400); console.log('key',JSON.stringify(await p.evaluate(()=>log.at(-1)))) }
+ await p.done()} }
