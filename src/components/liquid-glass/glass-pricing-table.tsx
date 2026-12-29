@@ -336,7 +336,7 @@ export function GlassPricingTable({
               <GlassTableRow>
                 <GlassTableHead aria-label={say.feature} className="text-inherit!" />
                 {plans.map((plan) => (
-                  <GlassTableHead key={plan.value} className="max-w-48 min-w-24 text-center! text-pretty wrap-anywhere whitespace-normal text-inherit!">
+                  <GlassTableHead key={plan.value} className="max-w-48 min-w-24 text-center! text-pretty wrap-break-word whitespace-normal text-inherit!">
                     {plan.title}
                   </GlassTableHead>
                 ))}
@@ -355,14 +355,14 @@ export function GlassPricingTable({
                     </Fragment>
                   ) : (
                     <Fragment>
-                      <GlassTableHead scope="row" className="max-w-64 min-w-28 font-normal! wrap-anywhere whitespace-normal">
+                      <GlassTableHead scope="row" className="max-w-44 min-w-28 font-normal! wrap-break-word whitespace-normal sm:max-w-64">
                         {row.label}
                       </GlassTableHead>
                       {plans.map((plan) => {
                         const value = row.values && Object.hasOwn(row.values, plan.value) ? row.values[plan.value] : false
                         const has = value === true
                         return (
-                          <GlassTableCell key={plan.value} className="max-w-48 text-center wrap-anywhere whitespace-normal tabular-nums">
+                          <GlassTableCell key={plan.value} className="max-w-48 text-center wrap-break-word whitespace-normal tabular-nums">
                             {has || !isWord(value) ? (
                               // (A picture with a name, and no words out of sight: in a table that scrolls those would make the page as wide as it.)
                               <span role="img" aria-label={has ? say.included : say.notIncluded} className={`inline-flex align-middle [&_svg]:size-4 ${has ? TONE.blue.text : QUIET}`}>
