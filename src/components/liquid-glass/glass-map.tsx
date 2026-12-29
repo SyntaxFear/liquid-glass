@@ -539,6 +539,7 @@ function createMap({ root, ground, layer, canvas, probe }: Parts, rules: () => R
   }
   const go = (next: Motion, byHand: boolean) => {
     motion = next
+    home = null
     mine = byHand
     if (still()) {
       release?.()
@@ -569,6 +570,7 @@ function createMap({ root, ground, layer, canvas, probe }: Parts, rules: () => R
     const world = toWorld(to.lat, to.lng)
     const end = { x: world.x - Math.round(world.x - x), y: inWorld(world.y, zoom), z: zoom }
     if (at || !size.w) {
+      home = null
       stop()
       ;({ x, y, z } = end)
       return write(true)
@@ -637,6 +639,7 @@ function createMap({ root, ground, layer, canvas, probe }: Parts, rules: () => R
   }
   const pull = () => {
     if (!from) return
+    home = null
     const { at, apart } = hold()
     const want = from.apart > 0 && apart > 0 ? from.z + Math.log2(apart / from.apart) : from.z
     const kept = inZoom(want)
@@ -829,19 +832,27 @@ function createMap({ root, ground, layer, canvas, probe }: Parts, rules: () => R
   const system = matchMedia('(prefers-color-scheme: dark)')
   let first: (() => GlassMapView) | null = null
   let sized: (() => void) | null = null
+  /** The view it began with, for as long as nobody has looked elsewhere: a box that is still opening has a first size that says nothing. */
+  let home: (() => GlassMapView) | null = null
   const box = new ResizeObserver(() => {
     own()
     const next = { w: ground.clientWidth, h: ground.clientHeight }
     if (!next.w || !next.h || (next.w === size.w && next.h === size.h)) return
     size = next
     if (first) {
-      const to = first()
+      const to = first
       first = null
-      flyTo(to, false, true)
+      flyTo(to(), false, true)
+      home = to
       sized?.()
       return void (sized = null)
     }
     if (motion) land()
+    if (home) {
+      const to = home
+      flyTo(to(), false, true)
+      return void (home = to)
+    }
     z = inZoom(z)
     y = inWorld(y)
     write(true)
