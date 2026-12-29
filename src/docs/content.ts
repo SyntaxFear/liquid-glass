@@ -5996,7 +5996,7 @@ const [list] = useState(createVirtualListController)
       { type: 'demo', id: 'glass-activity-feed-hold', title: 'What is new waits' },
       {
         type: 'p',
-        text: 'With `hold` what arrives on top does not push away what one is reading. A button says how many there are, stays in sight while the page scrolls, and brings them. Older ones that `onLoadMore` adds at the end are simply there. `groupByDay={false}` leaves out the days, and each entry says how long ago it was.',
+        text: 'With `hold` what arrives on top does not push away what one is reading. A button says how many there are, stays in sight while the page scrolls, and brings them. Older ones that `onLoadMore` adds at the end are simply there. `groupByDay={false}` leaves out the days, and each entry says how long ago it was. If you filter the entries yourself, give the feed a `key` for each filter, or those not shown before wait as new.',
       },
       h('Languages'),
       {
@@ -9000,7 +9000,7 @@ import { openPdf } from './open-pdf'
         rows: [
           { name: 'src', type: 'S | null', description: 'The document: its address, or whatever your `load` takes.' },
           { name: 'load', type: '(request) => Promise<GlassPdfDocument>', description: 'Opens it with pdf.js. Gets `src`, the `password` that was written, and a `signal`.' },
-          { name: 'page', type: 'number', description: 'The sheet that is read, from 1. `defaultPage` to begin with, `onPageChange` to know.' },
+          { name: 'page', type: 'number', description: 'The sheet that is read, from 1. `defaultPage` to begin with, `onPageChange` to know: a `page` of yours has to follow it.' },
           { name: 'zoom', type: '\'width\' | \'page\' | number', default: '\'width\'', description: 'As wide as there is room, a whole sheet, or a number: 1 is its size on paper. The first two go by the sheet that is read when they are chosen. `defaultZoom` to begin with, `onZoomChange` to know.' },
           { name: 'minZoom, maxZoom', type: 'number', default: '0.25, 5', description: 'How far out and how near it goes.' },
           { name: 'controls', type: 'boolean', default: 'true', description: 'The bar over the sheets.' },
@@ -14647,7 +14647,7 @@ const [align, setAlign] = useState<string | null>('left')
           { name: 'variant', type: "'glass' | 'soft'", default: "'glass'", description: '`soft` stands on a panel or in a list and has no glass of its own.' },
           { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: '32, 40 or 48 px tall; `soft` is 28, 32 or 40.' },
           { name: 'locale', type: 'string', description: 'The language of the percentage. Without it, the page\'s.' },
-          { name: 'disabled', type: 'boolean', default: 'false', description: 'Dimmed. A download under way goes on.' },
+          { name: 'disabled', type: 'boolean', default: 'false', description: 'Dimmed. A download under way goes on. So it is without `href` and `onDownload`, as while the address is still fetched.' },
           { name: 'material / surface / tint / pull', type: "'clear' | 'tinted' / …", description: 'Button\'s own, for the `glass` variant.' },
           { name: 'className', type: 'string', description: 'On the button.' },
         ],
@@ -22524,7 +22524,7 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'fixed', page: 'chart', text: 'The charts read a moment as an API writes it, `2026-10-16T09:00:00Z`, and a number that comes as text.' },
       { kind: 'fixed', page: 'treemap', text: 'Treemap: a part without a group can have a colour of its own, as the page says.' },
       { kind: 'fixed', page: 'slide-to-confirm', text: 'Slide to Confirm and Lock Screen: opened or paid by holding a key, the key that is still down no longer presses what has the focus next.' },
-      { kind: 'fixed', page: 'map', text: 'Map: in a panel that opens by its width it shows its places once it has its size, for as long as nobody has moved it.' },
+      { kind: 'fixed', page: 'map', text: 'Map: in a panel that opens by its width it shows its places, or the one that is chosen, once it has its size, for as long as nobody has moved it.' },
       { kind: 'fixed', page: 'pdf-viewer', text: 'PDF Viewer: a `page` that is kept in an address or on a server and comes back late no longer turns the pages to and fro.' },
       { kind: 'fixed', page: 'playlist', text: 'Playlist: the same song with a freshly signed address plays on.' },
       { kind: 'fixed', page: 'code-editor', text: 'Code Editor: Page Up and Page Down take the caret along, and mark with Shift.' },
@@ -22538,7 +22538,11 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'fixed', page: 'radial-menu', text: 'Radial Menu, Back to Top and Floating Action Button: a `style` goes where `className` goes, to its place.' },
       { kind: 'fixed', page: 'card-stack', text: 'Card Stack: a deck that throws away what was swiped no longer shows a wrong card for a moment.' },
       { kind: 'fixed', page: 'theme-switcher', text: 'Theme Switcher with light and dark alone marks the one that is seen.' },
-      { kind: 'fixed', text: 'Smaller things: Virtual List and JSON Viewer fill a column with `flex-1`; a size in Storage Meter keeps its order in Hebrew; "Linear" in Gradient Picker is whole in wider fonts; Cascader stands beside Select with the same chevron and hint; a missing score in Leaderboard is none. Scroll Progress measures what is added to a box; figures in Gauge, Funnel and Gantt Chart hold with large letters set in the browser; a dropped bar in Gantt Chart stays while it is saved; Barcode Scanner reads nothing in a shut tab; Load More, Command, Stepper and Comment Thread wait for any promise, a lazy query too; Flip Card breaks a long word; a comment or an entry that comes twice stands once.' },
+      { kind: 'fixed', page: 'coupon', text: 'Coupon: a long word ("Lieferung", "Kostenloser") is no longer torn beside the code.' },
+      { kind: 'fixed', page: 'pricing-table', text: 'Pricing Table: on a phone the words of the comparison are whole, and it scrolls sideways.' },
+      { kind: 'fixed', page: 'analog-clock', text: 'Analog Clock: its turning hands no longer make a page wider than the screen.' },
+      { kind: 'fixed', page: 'lyrics', text: 'Lyrics: opened in a Sheet during a song they stay at the line that is sung.' },
+      { kind: 'fixed', text: 'Smaller things: Virtual List and JSON Viewer fill a column with `flex-1`; a size in Storage Meter keeps its order in Hebrew; "Linear" in Gradient Picker is whole in wider fonts; Cascader stands beside Select with the same chevron and hint; a missing score in Leaderboard is none. Scroll Progress measures what is added to a box; figures in Gauge, Funnel and Gantt Chart hold with large letters set in the browser; a dropped bar in Gantt Chart stays while it is saved; Barcode Scanner reads nothing in a shut tab; Load More, Command, Stepper and Comment Thread wait for any promise, a lazy query too; Flip Card breaks a long word; a comment or an entry that comes twice stands once. Tree Table counts quick ticks when your server is slow; Download Button is off until there is something to fetch; Ctrl or Cmd+A in Code Editor leaves the view where it is; Event Calendar and Floating Window begin at their place in a tab that is shown later; a score that rolls while its row moves rolls to its end.' },
     ],
   },
   {
