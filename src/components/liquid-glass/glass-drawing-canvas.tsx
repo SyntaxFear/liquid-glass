@@ -512,7 +512,7 @@ export function GlassDrawingCanvas({
     // (The browser has emptied it: it says again what is shown, which may be yours to keep, or as it was at first.)
     fill()
     release(false)
-    if (given !== undefined) return
+    if (given !== undefined) return void (first.current && !sameDrawing(first.current, latest.current) && onValueChange?.(first.current))
     setSteps({ past: [], next: [] })
     show(first.current)
   }

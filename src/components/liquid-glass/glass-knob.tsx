@@ -428,7 +428,7 @@ export function GlassKnob({
       locale={locale}
       disabled={disabled}
       readOnly={readOnly}
-      name={name}
+      name={name ?? around?.name}
       form={form}
       className={`shrink-0 data-[disabled]:opacity-40 ${label === undefined ? className : ''}`}
       style={{ ...(label === undefined ? style : undefined), width: box, height: box }}

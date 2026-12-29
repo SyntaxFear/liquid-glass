@@ -163,7 +163,7 @@ const Seat = memo(function Seat({ id, text, name, hint, icon, tone, size, on, ta
 export function GlassSeatPicker({
   rows,
   value: given,
-  defaultValue = NONE,
+  defaultValue,
   onValueChange,
   taken = NONE,
   max = Infinity,
@@ -189,7 +189,7 @@ export function GlassSeatPicker({
   const root = useRef<HTMLDivElement>(null)
   const plan = useRef<HTMLDivElement>(null)
   const [said, say] = useState('')
-  const { value, now, ask, end } = useAsked<string[]>({ given, initial: defaultValue, keyOf, onChange: onValueChange, root, inputs: '[data-seats]' })
+  const { value, now, ask, end } = useAsked<string[]>({ given, initial: defaultValue ?? NONE, resets: defaultValue !== undefined, keyOf, onChange: onValueChange, root, inputs: '[data-seats]' })
   const picked = useMemo(() => new Set(value), [value])
   const gone = useMemo(() => new Set(taken), [taken])
 
