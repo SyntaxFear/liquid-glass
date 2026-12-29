@@ -32,7 +32,7 @@ import { Component, memo, useEffect, useId, useLayoutEffect, useMemo, useRef, us
 import { CheckboxPlain } from './controls/Checkbox'
 import { GlassEmptyState } from './glass-empty-state'
 import { followGlass } from './glass-layer'
-import { Glyph, heightOf, INK, isShown, QUIET, SLIDE, slideHeight, still, TONE, TURNS, useValue } from './glass-parts'
+import { Glyph, heightOf, INK, isShown, QUIET, SLIDE, slideHeight, still, TONE, TURNS, useHeld, useValue } from './glass-parts'
 import { GlassSpinner } from './glass-spinner'
 import { GlassTable, GlassTableBody, GlassTableCell, GlassTableHead, GlassTableHeader, GlassTableRow, type GlassTableProps } from './glass-table'
 
@@ -311,6 +311,9 @@ export function GlassTreeTable<Row>({
 }: GlassTreeTableProps<Row>) {
   const [expanded, setExpanded] = useValue(givenOpen, defaultExpanded, onExpandedChange)
   const [selected, setSelected] = useValue(givenTicked, defaultSelected, onSelectedChange)
+  // (The next tick, the next row that opens, goes on from what was asked for: a list of yours may come late.)
+  const [, holdOpen, openAsked] = useHeld(givenOpen && JSON.stringify(givenOpen), '[]')
+  const [, holdTicked, tickedAsked] = useHeld(givenTicked && JSON.stringify(givenTicked), '[]')
   const [fetched, setFetched] = useState<Record<string, readonly Row[]>>({})
   const [loading, setLoading] = useState<readonly string[]>([])
   const [failed, setFailed] = useState<readonly string[]>([])
@@ -355,11 +358,12 @@ export function GlassTreeTable<Row>({
   const nameOf = (id: string) => [...(body.current?.rows ?? [])].find((row) => row.dataset.glassRow === id)?.querySelector<HTMLElement>('[data-glass-tree-words]')?.innerText ?? ''
   // (Several can shut before the next render, as all do where the network is gone: each goes on from the one before.)
   const now = useRef(expanded)
-  now.current = expanded
+  now.current = givenOpen ? JSON.parse(openAsked.current) : expanded
   const toggle = (id: string, to = !open.has(id)) => {
     if (to === open.has(id)) return
     setFailed((all) => (all.includes(id) ? all.filter((one) => one !== id) : all))
     now.current = to ? [...now.current, id] : now.current.filter((one) => one !== id)
+    if (givenOpen) holdOpen(JSON.stringify(now.current))
     setExpanded(now.current)
   }
   const asked = useRef(new Map<string, AbortController>())
@@ -415,14 +419,17 @@ export function GlassTreeTable<Row>({
   const last = useRef<string | null>(null)
   const set = (ids: string[], on: boolean) => {
     if (!ticked) return
-    const next = new Set(ticked)
+    const was: string[] = givenTicked ? JSON.parse(tickedAsked.current) : selected
+    const next = givenTicked ? tickedOf(tree, new Set(was), false, new Set<string>()) : new Set(ticked)
     for (const id of ids) {
       if (on) next.add(id)
       else next.delete(id)
     }
     // (In the order of the rows; what is ticked and not in the table, on another page of yours, stays.)
-    const away = selected.filter((id) => !byId.has(id))
-    setSelected([...tree.flatMap(endsOf).filter((id) => next.has(id)), ...away])
+    const away = was.filter((id) => !byId.has(id))
+    const all = [...tree.flatMap(endsOf).filter((id) => next.has(id)), ...away]
+    if (givenTicked) holdTicked(JSON.stringify(all))
+    setSelected(all)
   }
   const tick = (id: string, event?: Event) => {
     const node = byId.get(id)
