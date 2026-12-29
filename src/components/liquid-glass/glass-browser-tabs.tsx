@@ -286,6 +286,13 @@ export function GlassBrowserTabs<T extends GlassBrowserTab = GlassBrowserTab>({
     const [row, tab] = [list.current, list.current?.querySelector<HTMLElement>('[role=tab][aria-selected=true]')?.closest<HTMLElement>('[data-sortable-row]')]
     if (row && tab && row.scrollWidth > row.clientWidth) row.scrollLeft = tab.offsetLeft + tab.offsetWidth / 2 - row.clientWidth / 2
   }, [])
+  // (Right to left a row scrolls below nought, which UI SDK does not know: it goes to its beginning.)
+  useLayoutEffect(() => {
+    const [row, tab] = [list.current, list.current?.querySelector('[role=tab][aria-selected=true]')]
+    if (!row || !tab || getComputedStyle(row).direction !== 'rtl') return
+    const [all, one] = [row.getBoundingClientRect(), tab.getBoundingClientRect()]
+    row.scrollLeft += Math.min(0, one.left - all.left) || Math.max(0, one.right - all.right)
+  }, [value])
 
   // The wheel of a mouse goes along the tabs there is no room for, and at their end the page has it again.
   useEffect(() => {
