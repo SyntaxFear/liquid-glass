@@ -120,7 +120,7 @@ import { openPdf } from './open-pdf'
           { name: 'src', type: 'S | null', description: 'The document: its address, or whatever your `load` takes.' },
           { name: 'load', type: '(request) => Promise<GlassPdfDocument>', description: 'Opens it with pdf.js. Gets `src`, the `password` that was written, and a `signal`.' },
           { name: 'page', type: 'number', description: 'The sheet that is read, from 1. `defaultPage` to begin with, `onPageChange` to know.' },
-          { name: 'zoom', type: '\'width\' | \'page\' | number', default: '\'width\'', description: 'As wide as there is room, a whole sheet, or a number: 1 is its size on paper. `defaultZoom` to begin with, `onZoomChange` to know.' },
+          { name: 'zoom', type: '\'width\' | \'page\' | number', default: '\'width\'', description: 'As wide as there is room, a whole sheet, or a number: 1 is its size on paper. The first two go by the sheet that is read when they are chosen. `defaultZoom` to begin with, `onZoomChange` to know.' },
           { name: 'minZoom, maxZoom', type: 'number', default: '0.25, 5', description: 'How far out and how near it goes.' },
           { name: 'controls', type: 'boolean', default: 'true', description: 'The bar over the sheets.' },
           { name: 'actions', type: 'ReactNode', description: 'More of Toolbar\'s parts in that bar.' },
@@ -189,3 +189,4 @@ Fourteen breaks put in on purpose: nine made a line fail at once; for the other 
 Its search reads the document from the first sheet on: in one of a thousand the matches come in as they are found.
 Not tried, for it cannot be here: Safari, Firefox, a real phone, a trackpad, a real screen reader, a document of many hundred megabytes, Chinese, Japanese and Korean without their fonts.
 The password was tried with a stand-in in `pdf-viewer.cjs`, and once by hand with a really locked copy of the guide: asked for, refused, opened.
+After judge-4 and the hunter: a sheet far wider than the others, a whole page and a fitted width on a later sheet, words of a font that is not in the file, a tab that is hidden and shown again. Their lines in `pdf-viewer.cjs` fail on 1375e474 (14 of them) and pass now. While the sheet that is read is not the one that was fitted, the bar says its percentage, so that it can be fitted too.

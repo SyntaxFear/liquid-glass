@@ -62,6 +62,7 @@ const made = (doc: () => GlassPdfDocument, after = 20) => async () => (count('lo
 export const Many = () => <GlassPdfViewer src="a" load={made(() => paper(1000))} onPageChange={(page) => (say('page', page), count('pages'))} aria-label="A thousand" />
 export const Long = () => <GlassPdfViewer src="a" load={made(() => paper(3, { text: () => ['Donaudampfschifffahrtsgesellschaftskapitän', 'مرحبا بالعالم', 'Crème brûlée'] }))} aria-label="Long words" />
 export const Mixed = () => <GlassPdfViewer src="a" defaultPage={9} load={made(() => paper(12, { size: (n) => (n % 3 ? [420, 595] : [595, 420]) }))} onPageChange={(page) => say('page', page)} aria-label="Mixed" />
+export const Wide = () => <GlassPdfViewer src="a" load={made(() => paper(12, { size: (n) => (n === 3 ? [3000, 595] : n === 6 ? [595, 420] : [420, 595]) }))} onPageChange={(page) => say('page', page)} aria-label="One far wider" className="h-[30rem] w-[528px]" />
 export const One = () => <GlassPdfViewer src="a" load={made(() => paper(1))} aria-label="One" className="h-72 w-80 rounded-2xl" />
 export const Slow = () => <GlassPdfViewer src="a" load={made(() => paper(30, { wait: 200 }))} onPageChange={(page) => (say('page', page), count('pages'))} aria-label="Slow" className="w-96" />
 export const Never = () => <GlassPdfViewer src="a" load={() => new Promise(() => {})} aria-label="Never" />
@@ -109,6 +110,25 @@ export function Held({ take = true }: { take?: boolean }) {
     </div>
   )
 }
+/** In a tab that is hidden and shown again. */
+export function Tabbed({ hidden = false }: { hidden?: boolean }) {
+  const [page, setPage] = useState(3)
+  const [away, setAway] = useState(hidden)
+  return (
+    <div className="w-[600px]">
+      <button type="button" onClick={() => setAway(!away)}>
+        Tab
+      </button>
+      <button type="button" onClick={() => setPage(5)}>
+        Five
+      </button>
+      <div hidden={away}>
+        <GlassPdfViewer src="a" load={made(() => paper(6))} page={page} onPageChange={(next) => (say('told', next), next !== page && count('tells'), setPage(next))} aria-label="In a tab" />
+      </div>
+    </div>
+  )
+}
+export const TabbedAway = () => <Tabbed hidden />
 export const Refusing = () => <Held take={false} />
 export function Other() {
   const [file, setFile] = useState('a')
