@@ -121,7 +121,7 @@ const CITIES: Record<string, string[]> = {
   'America/Halifax': [],
   'America/Los_Angeles': ['San Francisco', 'San Diego', 'San Jose', 'Seattle', 'Portland', 'Las Vegas'],
   'America/Mexico_City': ['Guadalajara'],
-  'America/New_York': ['Washington', 'Washington DC', 'Boston', 'Philadelphia', 'Atlanta', 'Miami', 'Orlando'],
+  'America/New_York': ['New York City', 'NYC', 'Washington', 'Washington DC', 'Boston', 'Philadelphia', 'Atlanta', 'Miami', 'Orlando'],
   'America/Sao_Paulo': ['Rio de Janeiro', 'Brasília'],
   'America/Toronto': ['Montreal', 'Ottawa', 'Québec'],
   'Asia/Dubai': ['Abu Dhabi'],

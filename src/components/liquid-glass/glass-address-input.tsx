@@ -91,7 +91,7 @@ export type GlassAddressLabels = typeof LABELS
 /** `ME` is Maine before all that has these letters, and a beginning goes before a middle. */
 const foundRegion: GlassFieldFilter = ({ label, keywords = [] }, typed) => {
   const query = plainName(typed), others = keywords.map(plainName), own = placeOf(plainName(label ?? ''), query)
-  return !query || (others.includes(query) ? 5 : own ? own + 1 : Math.max(0, ...others.map((one) => placeOf(one, query) - 1)))
+  return plainName(label ?? '') === query ? 6 : !query || (others.includes(query) ? 5 : own ? own + 1 : Math.max(0, ...others.map((one) => placeOf(one, query) - 1)))
 }
 
 export type GlassAddressInputProps = {
@@ -339,7 +339,9 @@ export function GlassAddressInput({
   }
   const tell = useAnswers(value === undefined ? undefined : keyOf(whole(value, only)), () => keyOf(now.current), () => {
     stop()
-    put(whole(value, only))
+    const next = whole(value, only)
+    filled.current = PARTS.filter((part) => next[part] !== now.current[part])
+    put(next)
   })
   const change = (patch: Partial<GlassAddress>, option?: GlassAddressOption) => {
     const next = { ...now.current, ...patch }
