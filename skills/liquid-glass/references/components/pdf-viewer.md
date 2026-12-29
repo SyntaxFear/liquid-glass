@@ -182,7 +182,7 @@ A document with a password asks for it, and `load` runs again with what was writ
 | `src` | `S \| null` | — | The document: its address, or whatever your `load` takes. |
 | `load` | `(request) => Promise<GlassPdfDocument>` | — | Opens it with pdf.js. Gets `src`, the `password` that was written, and a `signal`. |
 | `page` | `number` | — | The sheet that is read, from 1. `defaultPage` to begin with, `onPageChange` to know. |
-| `zoom` | `'width' \| 'page' \| number` | `'width'` | As wide as there is room, a whole sheet, or a number: 1 is its size on paper. `defaultZoom` to begin with, `onZoomChange` to know. |
+| `zoom` | `'width' \| 'page' \| number` | `'width'` | As wide as there is room, a whole sheet, or a number: 1 is its size on paper. The first two go by the sheet that is read when they are chosen. `defaultZoom` to begin with, `onZoomChange` to know. |
 | `minZoom, maxZoom` | `number` | `0.25, 5` | How far out and how near it goes. |
 | `controls` | `boolean` | `true` | The bar over the sheets. |
 | `actions` | `ReactNode` | — | More of Toolbar's parts in that bar. |

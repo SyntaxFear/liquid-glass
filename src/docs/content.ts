@@ -9001,7 +9001,7 @@ import { openPdf } from './open-pdf'
           { name: 'src', type: 'S | null', description: 'The document: its address, or whatever your `load` takes.' },
           { name: 'load', type: '(request) => Promise<GlassPdfDocument>', description: 'Opens it with pdf.js. Gets `src`, the `password` that was written, and a `signal`.' },
           { name: 'page', type: 'number', description: 'The sheet that is read, from 1. `defaultPage` to begin with, `onPageChange` to know.' },
-          { name: 'zoom', type: '\'width\' | \'page\' | number', default: '\'width\'', description: 'As wide as there is room, a whole sheet, or a number: 1 is its size on paper. `defaultZoom` to begin with, `onZoomChange` to know.' },
+          { name: 'zoom', type: '\'width\' | \'page\' | number', default: '\'width\'', description: 'As wide as there is room, a whole sheet, or a number: 1 is its size on paper. The first two go by the sheet that is read when they are chosen. `defaultZoom` to begin with, `onZoomChange` to know.' },
           { name: 'minZoom, maxZoom', type: 'number', default: '0.25, 5', description: 'How far out and how near it goes.' },
           { name: 'controls', type: 'boolean', default: 'true', description: 'The bar over the sheets.' },
           { name: 'actions', type: 'ReactNode', description: 'More of Toolbar\'s parts in that bar.' },
