@@ -163,7 +163,7 @@ export function GlassAnalogClock({
       )}
       {time && (
         // (They fade in as the page wakes and learns the time, apart from their turning.)
-        <span className="absolute inset-0 transition-opacity duration-150 starting:opacity-0">
+        <span className="absolute inset-0 overflow-clip transition-opacity duration-150 starting:opacity-0">
           <Hand ticks={ticks} angle={wall / 120} {...HAND.hour} {...(numerals && { to: SHORT.hour })} />
           <Hand ticks={ticks} angle={wall / 10} {...HAND.minute} {...(numerals && { to: SHORT.minute })} />
           <span className={seconds ? BLUE : ''} style={seconds ? { color } : undefined}>
