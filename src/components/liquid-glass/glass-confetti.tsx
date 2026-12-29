@@ -185,8 +185,8 @@ export function throwConfetti(from?: Element | { x: number; y: number } | null, 
     const size = between(0.8, 1.2)
     const right = i % 2 === 1
     // (Out of the whole width of what they come from, up from its middle.)
-    const x = box ? box.left + box.width * between(0.2, 0.8) : right ? window.innerWidth : 0
-    const y = box ? box.top + box.height / 2 : window.innerHeight
+    const x = box ? Math.min(window.innerWidth, Math.max(0, box.left + box.width * between(0.2, 0.8))) : right ? window.innerWidth : 0
+    const y = box ? Math.min(window.innerHeight, box.top + box.height / 2) : window.innerHeight
     const lean = box ? between(-wide / 2, wide / 2) : (right ? -1 : 1) * (CORNER.lean + between(-wide / 4, wide / 4))
     const speed = box ? between(THROW.slow, THROW.fast) : window.innerHeight * between(CORNER.slow, CORNER.fast)
     const way = (lean * Math.PI) / 180
