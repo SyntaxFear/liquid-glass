@@ -908,7 +908,10 @@ function createMap({ root, ground, layer, canvas, probe }: Parts, rules: () => R
       // (No further than it has to: what was looked at round it stays in sight. From far away it comes to the middle.)
       const [low, high] = [44, Math.max(44, free - 60)]
       const to = middleFor(point, seen.x > -size.w && seen.x < 2 * size.w && seen.y > -size.h && seen.y < 2 * size.h ? { x: clamp(seen.x, Math.min(56, size.w / 2), Math.max(size.w / 2, size.w - 88)), y: clamp(seen.y, low, high) } : { x: size.w / 2, y: (low + high) / 2 }, z)
+      // (Shown, and not looked elsewhere: in another size it begins where it began, with this place in sight.)
+      const kept = home
       flyTo(toView(to.x, inWorld(to.y), z), true, at)
+      home = kept
     },
     shapes: (next: Line[]) => {
       lines = next
@@ -1163,15 +1166,15 @@ export function GlassMap({
     if (!chosen) return void (begun.current = true)
     // (Open from the start, it is there from the start: the map has no size before its first measure.)
     const at = !begun.current
-    const show = () => {
+    const show = (at: boolean) => {
       const foot = card.current && ground.current ? ground.current.getBoundingClientRect().bottom - card.current.getBoundingClientRect().top : 0
       live.current?.reveal(chosen, foot, at)
     }
     begun.current = true
     // (A view of the parent's own is kept.)
     if (at && value) return
-    if (live.current?.ready()) return show()
-    live.current?.once(show)
+    if (live.current?.ready()) show(at)
+    live.current?.once(() => show(true))
     return () => live.current?.once(null)
   }, [chosen?.id])
   const close = () => {
