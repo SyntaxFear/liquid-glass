@@ -462,6 +462,8 @@ export function GlassPdfViewer<S = string>({
   latest.current = { load, onLoad, onError }
   // (A password belongs to its file.)
   const locked = useRef<{ src: typeof src }>({ src })
+  /** Whose document it is that stands there: a `page` that comes with another `src` is one of that, not of this. */
+  const shownOf = useRef(src)
   useEffect(() => {
     if (src === null || src === undefined || (src as unknown) === '') return
     const password = locked.current.src === src ? attempt.password : undefined
@@ -478,6 +480,7 @@ export function GlassPdfViewer<S = string>({
       const { width, height } = first.getViewport({ scale: POINT })
       widest.current = 0
       setSizes({ 1: { w: width, h: height } })
+      shownOf.current = src
       setDoc(next)
       setState('there')
       latest.current.onLoad?.(next)
@@ -751,7 +754,7 @@ export function GlassPdfViewer<S = string>({
   // A new `page` of yours, and the one it begins with.
   const begun = useRef<GlassPdfDocument | null>(null)
   useLayoutEffect(() => {
-    if (!doc) return
+    if (!doc || shownOf.current !== src) return
     const first = begun.current !== doc
     if (first && attempt.n && document.activeElement === document.body) box.current?.focus({ preventScroll: true })
     const to = first && begun.current && givenPage === undefined ? defaultPage : page
