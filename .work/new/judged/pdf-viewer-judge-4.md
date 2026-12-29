@@ -1,3 +1,23 @@
+# PDF Viewer, judge-4, third time: 99, no A. Passed (commit 2a2f4e25; begun at e17deab5).
+
+20, 20, 15, 15, 10, 14 (B1), 5.
+
+## B
+1. "Next match" pressed while the zoom still moves can leave that match out of sight. In the guide, with "boat" searched and `zoom` set to `'page'`, Enter after 30 to 250 ms: in three of five tries the bar says "2 of 5" and sheet 2 is in view, while the match is on sheet 3. The next press is right again. `reveal` scrolls, and the zoom's own writes stop that way.
+   Repair, not tried: `reveal` remembers its mark while `live.current.spring` is there, and `rested` reveals it once more; `letGo` forgets it, but not when `reveal` itself calls it.
+
+## Seen again, and right
+- The A of the second time: all eight pairs of zoom and page end with the sheet at 16 px, and the page told last is the one asked for. "Whole page" and then a number at once as well.
+- While it zooms on its way to a sheet, a wheel, a finger and an arrow key each keep the place they scrolled to; a plain press does not call it off.
+- Another document opened while the zoom moves: it begins at its top, nothing of the old one is gone to, and a whole page asked for after it is whole.
+- Sheets of several widths in both directions and at four widths of the reader; a hidden tab; search, selection, Tab, narrow readers.
+- The bars in light and dark, with glass and without.
+- check PASS, scenes ALL PASS; at e17deab5 the three demos ALL PASS. consistent: only `opacity-85`, which the lead writes in `KNOWN.txt`. tsc: only the known errors.
+
+Not tried: a drag of the scroll bar while it zooms. Not run by me: edges, hooks. Not seen: Safari, Firefox, a real phone, a screen reader.
+
+---
+
 # PDF Viewer, judge-4, second time: 94, one A. Not passed (commit e3b83043).
 
 20, 20, 15, 15, 10, 9 (A1), 5.
@@ -10,7 +30,7 @@ The one A and all three B that were the builder's are repaired; `opacity-85` goe
    - `setZoom(1.5); setPage(4)`: ends at 1. `setZoom(2); setPage(1)` from 2: stays at 2. Here the zoom's own writes stop the way to the sheet; this was so before 7b1aaf6d too, by the code, and I had not tried it the first time.
    - By hand: "Whole page" in the bar, and a page number written while it still moves (80 ms after): it goes back to the sheet from before.
 
-   Repair, in `pdf-viewer-judge-4.diff` beside this file (against e3b83043, `git apply`; tried and taken back): `goTo` keeps the place in `aim` while the zoom's spring runs, and that sheet is then the one fitted; `rested` goes there; `byHand` forgets it. After it all eight pairs of zoom and page that I tried end with the sheet at 16 px from the top, and the page told last is the one asked for. `pdf-viewer.cjs`: ALL PASS with it.
+   Repair, in a diff against e3b83043 (in the history of `pdf-viewer-judge-4.diff`; tried and taken back): `goTo` keeps the place in `aim` while the zoom's spring runs, and that sheet is then the one fitted; `rested` goes there; `byHand` forgets it. After it all eight pairs of zoom and page that I tried end with the sheet at 16 px from the top, and the page told last is the one asked for. `pdf-viewer.cjs`: ALL PASS with it.
 
    Please put into `pdf-viewer.cjs`, without reduced motion: `'page'` with a later sheet, `'width'` with a later one, a number with a later and with an earlier one, each set in one go; and a page number written while the zoom moves.
 
