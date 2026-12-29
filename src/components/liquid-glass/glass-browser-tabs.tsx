@@ -194,6 +194,8 @@ function useMark() {
     // (Right to left it hangs by its right end.)
     const far = was ? was.left - is.left + (getComputedStyle(row).direction === 'rtl' ? was.width - is.width : 0) : 0
     const slide = was && Math.abs(far) > 1 && !still() ? mark.animate([{ translate: `${far}px 0`, width: `${was.width}px` }, { translate: '0 0', width: '100%' }], was.late ? { duration: 150, easing: 'cubic-bezier(0.23,1,0.32,1)' } : { duration: 600, easing: glide(far) }) : null
+    // (On its way from a tab that has gone it made the row wider: what fades its sides looks again.)
+    slide?.addEventListener('finish', () => row.dispatchEvent(new Event('glass-measure')))
     return () => {
       if (mark.isConnected) last.current = { ...place(), late: slide?.playState === 'running' }
     }
