@@ -212,6 +212,7 @@ export function GlassHoldButton({
         if (alive.current) {
           setState('idle')
           setFailed(true)
+          if (way.current.runs.length) go.current(0, BACK)
         }
         onConfirmError?.(error)
       },
