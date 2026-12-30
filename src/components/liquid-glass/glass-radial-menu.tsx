@@ -401,6 +401,14 @@ export function GlassRadialMenu({
   const hand = useRef<{ id: number; x: number; y: number; by: boolean; far: boolean; at: number; timer: ReturnType<typeof setTimeout> }>(null)
   const pulled = useRef(false)
   useEffect(() => () => clearTimeout(hand.current?.timer), [])
+  // (Turned off while it is held: nothing comes of that press.)
+  useEffect(() => {
+    const press = hand.current
+    if (!disabled || !press) return
+    clearTimeout(press.timer)
+    hand.current = null
+    if (press.by) setOpen(false)
+  }, [disabled, setOpen])
   const down = (event: PointerEvent<HTMLButtonElement>) => {
     onPointerDown?.(event)
     pulled.current = false

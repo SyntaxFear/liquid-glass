@@ -390,7 +390,11 @@ export function GlassAddressInput({
     setFetching('loading')
     // (In a `then`, so that one which throws at once fails as one that rejects.)
     Promise.resolve()
-      .then(() => address(mine.signal))
+      .then(async () => {
+        const found = await address(mine.signal)
+        mine.signal.throwIfAborted()
+        return found
+      })
       .then(
         (found) => {
           if (run.current !== mine) return

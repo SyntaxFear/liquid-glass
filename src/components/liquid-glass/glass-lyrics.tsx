@@ -244,7 +244,12 @@ export function GlassLyrics({ lines, media, value, onValueChange, size = 'md', v
     if (!timed) return
     clearTimeout(timer.current)
     free.current = Infinity
-    for (const end of ['pointerup', 'pointercancel']) addEventListener(end, () => list.current && free.current === Infinity && byHand(), { once: true })
+    const over = new AbortController()
+    const done = () => {
+      over.abort()
+      if (list.current && free.current === Infinity) byHand()
+    }
+    for (const end of ['pointerup', 'pointercancel']) addEventListener(end, done, { signal: over.signal })
   }
 
   // ── A press ──

@@ -477,7 +477,8 @@ export function GlassViewer360({
   useEffect(() => {
     if (!disabled) return
     setPlaying(false)
-    if (drag.current) latest.current.letGo()
+    turn.current.speed = 0
+    latest.current.letGo()
   }, [disabled])
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (locked() || event.button !== 0 || drag.current) return
@@ -546,7 +547,7 @@ export function GlassViewer360({
     else to(from + (event.shiftKey ? Math.sign(by!) * LARGE : by!))
   }
   const onBlur = (event: FocusEvent<HTMLDivElement>) => {
-    delete root.current!.dataset.byHand
+    delete root.current?.dataset.byHand
     if (event.currentTarget === event.target && !drag.current && !turn.current.speed) settle()
   }
 

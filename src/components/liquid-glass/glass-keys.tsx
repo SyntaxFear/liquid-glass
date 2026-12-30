@@ -127,8 +127,13 @@ export function usePad({
     const held = fingers.current
     // (What is pressed may take the pad away: the click of that press is not for what lies under it.)
     keepsTap(ref.current)
-    return () => {
+    const still = () => {
       for (const { timer } of held.values()) clearTimeout(timer)
+    }
+    window.addEventListener('blur', still)
+    return () => {
+      still()
+      window.removeEventListener('blur', still)
       held.clear()
     }
   }, [])
