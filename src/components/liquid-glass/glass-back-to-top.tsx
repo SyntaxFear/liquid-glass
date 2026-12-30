@@ -54,7 +54,7 @@ function under(el: Element, box: Element) {
   if (box === document.scrollingElement) return true
   const a = box.getBoundingClientRect()
   const b = el.getBoundingClientRect()
-  return b.left >= a.left && b.right <= a.right && b.top >= a.top && b.bottom <= a.bottom
+  return b.left >= a.left && b.right <= a.right && b.top >= a.top && b.bottom - 20 <= a.bottom /* (half a button: a sheet from the top has its handle under the box) */
 }
 /** What it stands in where that lies over the page: a sheet, a dialog, a panel of yours that is `fixed` and has a box under it. The page behind is not what goes by under it. */
 function paneOf(el: Element) {

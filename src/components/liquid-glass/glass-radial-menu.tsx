@@ -316,8 +316,13 @@ export function GlassRadialMenu({
       setPlace((was) => (was.rtl === next.rtl && (['left', 'top', 'right', 'bottom'] as const).every((side) => Math.abs(was.room[side] - next.room[side]) < 1) ? was : next))
     }
     look()
+    // (What they stand in may still be on its way: a sheet.)
+    const later = [300, 700, 1200].map((ms) => setTimeout(look, ms))
     addEventListener('resize', look)
-    return () => removeEventListener('resize', look)
+    return () => {
+      later.forEach(clearTimeout)
+      removeEventListener('resize', look)
+    }
   }, [open])
 
   // Scrolled along with the page they stay out, until their button has gone out of sight.

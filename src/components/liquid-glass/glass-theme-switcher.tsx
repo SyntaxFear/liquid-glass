@@ -228,7 +228,7 @@ export function GlassThemeSwitcher(props: GlassThemeSwitcherProps) {
   // (What is themed may be in the page only now.)
   useEffect(() => {
     if (!yours) store().write()
-  }, [yours, store])
+  }, target ? undefined : [yours, store])
   const systemDark = useSystemDark()
   const seen: Seen | null = value === null ? null : value !== 'system' ? value : systemDark === null ? null : systemDark ? 'dark' : 'light'
 
