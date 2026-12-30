@@ -443,7 +443,7 @@ export function GlassPickerBoard<T>({ groups, find, onPick, keyOf, nameOf, draw,
             <span className={QUIET_ON_GLASS}>{labels.hint}</span>
           )}
         </div>
-        {kinds && (crowded ? <div ref={strip} className={`-ms-1 -me-3 -my-1 overflow-x-auto overscroll-x-contain p-1 pe-3 ${NO_BARS}`}>{row}</div> : row)}
+        {kinds && (crowded ? <div ref={strip} onFocus={(event) => event.target.scrollIntoView({ block: 'nearest', inline: 'center' })} className={`-ms-1 -me-3 -my-1 overflow-x-auto overscroll-x-contain p-1 pe-3 ${NO_BARS}`}>{row}</div> : row)}
       </div>
     </div>
   )

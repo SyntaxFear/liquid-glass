@@ -18,7 +18,7 @@
 // address that may not be read (CORS), it is a round window on a copy of what is under it.
 // COPY VERBATIM. MIT, see LICENSE.
 
-import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
 
 import { drawDom } from './dom-snapshot'
 import { SPRINGS, clamp, getGlassEngine, lerp, rgbCss, stepSpring, surfaceColorOf, type GlassView, type Rgb, type Spring } from './engine'
@@ -271,6 +271,8 @@ function createLens(root: HTMLElement, content: HTMLElement, handle: HTMLElement
     copy.inert = true
     copy.className = `${content.className} absolute! top-0 left-0 max-w-none origin-top-left`
     for (const el of copy.querySelectorAll('[id]')) el.removeAttribute('id')
+    // (React writes `muted` on the element alone: a copy of a film would be heard.)
+    for (const film of copy.querySelectorAll<HTMLMediaElement>('video,audio')) film.muted = true
     const picture = copy.querySelector('img')
     if (fine?.ready && picture) {
       picture.removeAttribute('srcset')
@@ -425,6 +427,16 @@ type Finger = { id: number; x: number; y: number; held: boolean; timer: number }
 
 export function GlassMagnifier({ children, zoom = 2, size = 'md', rest, detail, live = false, label = 'Magnify', disabled = false, className = '', onPointerMove, onPointerLeave, onPointerDown, onPointerUp, onPointerCancel, ...others }: GlassMagnifierProps) {
   const root = useRef<HTMLDivElement>(null)
+  // (The same function from render to render, or a `ref` of yours would be called on each of them.)
+  const theirs = others.ref
+  const hold = useCallback(
+    (el: HTMLDivElement | null) => {
+      root.current = el
+      if (typeof theirs === 'function') return theirs(el)
+      if (theirs) theirs.current = el
+    },
+    [theirs],
+  )
   const content = useRef<HTMLDivElement>(null)
   const button = useRef<HTMLButtonElement>(null)
   const handle = useRef<HTMLSpanElement>(null)
@@ -591,12 +603,7 @@ export function GlassMagnifier({ children, zoom = 2, size = 'md', rest, detail, 
       data-drawer-no-drag=""
       data-carousel-no-drag=""
       {...others}
-      ref={(el) => {
-        root.current = el
-        const theirs = others.ref
-        if (typeof theirs === 'function') return theirs(el)
-        if (theirs) theirs.current = el
-      }}
+      ref={hold}
       onPointerDown={down}
       onPointerMove={move}
       onPointerUp={up}
