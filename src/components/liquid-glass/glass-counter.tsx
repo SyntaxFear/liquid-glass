@@ -302,7 +302,9 @@ export function GlassCounter({ value, follow = false, locales, format, text: wri
     s.cols = cols
     s.text = text
     s.value = value
-    if (!before || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const at = el.getBoundingClientRect()
+    // (Out of sight nobody sees it turn: it is simply the new one.)
+    if (!before || !at.width || at.bottom < 0 || at.top > innerHeight || matchMedia('(prefers-reduced-motion: reduce)').matches) {
       cols.forEach((c) => rest(c, c.digit))
       if (before) rested.current?.()
       return
