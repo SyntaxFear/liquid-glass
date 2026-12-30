@@ -117,7 +117,8 @@ function Words() {
   )
 }
 
-const ROW = 'flex items-center justify-center gap-1.5'
+// (Where there is no icon again, the place it was in goes too, with its gap.)
+const ROW = 'flex items-center justify-center gap-1.5 [&>[data-glass-in]:has(>i.hidden)]:hidden!'
 
 /** (By context, not by props: GlassButton's GlassSwap builds anew whatever is given something else.) */
 function Face() {
