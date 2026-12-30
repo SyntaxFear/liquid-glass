@@ -655,19 +655,25 @@ export function ReadingGlass({
   const wrap = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
     const el = wrap.current
-    const box = el?.parentElement?.getBoundingClientRect()
-    if (!el || !box) return
-    // (Nor past a box that scrolls or cuts: a sheet's body, a table.)
-    let [left, right] = [0, document.documentElement.clientWidth]
-    for (let at = el.parentElement; at && at !== document.body; at = at.parentElement) {
-      if (getComputedStyle(at).overflowX === 'visible') continue
-      const from = at.getBoundingClientRect().left + at.clientLeft
-      ;[left, right] = [Math.max(left, from), Math.min(right, from + at.clientWidth)]
+    const look = () => {
+      const box = el?.parentElement?.getBoundingClientRect()
+      if (!el || !box) return
+      // (Nor past a box that scrolls or cuts: a sheet's body, a table.)
+      let [left, right] = [0, document.documentElement.clientWidth]
+      for (let at = el.parentElement; at && at !== document.body; at = at.parentElement) {
+        if (getComputedStyle(at).overflowX === 'visible') continue
+        const from = at.getBoundingClientRect().left + at.clientLeft
+        ;[left, right] = [Math.max(left, from), Math.min(right, from + at.clientWidth)]
+      }
+      const reach = clamp(Math.min(box.left - left, right - box.right), 0, 64)
+      el.style.setProperty('--glass-chart-reach', `${reach}px`)
+      own.current.spare = Math.min(BESIDE, reach)
     }
-    const reach = clamp(Math.min(box.left - left, right - box.right), 0, 64)
-    el.style.setProperty('--glass-chart-reach', `${reach}px`)
-    own.current.spare = Math.min(BESIDE, reach)
-  }, [room.width])
+    look()
+    // (What it stands in may still be on its way: a page that slides in.)
+    const later = [400, 1000].map((ms) => setTimeout(look, ms))
+    return () => later.forEach(clearTimeout)
+  }, [room.width, at])
 
   useLayoutEffect(() => {
     const me = own.current
@@ -1217,7 +1223,7 @@ export function GlassChart<Row extends object>({
   }
   const goal = useSame(layout?.goal ?? null)
   const born = useSame(mark === 'bar' && layout ? layout.born : null)
-  useMoves(goal, born, `${mark} ${curve} ${stacked}`, place, seen, paint, () => pictureAgain(svg.current))
+  useMoves(goal, born, `${mark} ${curve} ${stacked} ${JSON.stringify(inks)}`, place, seen, paint, () => pictureAgain(svg.current))
 
   const axis = useRef<HTMLDivElement>(null)
   useAxis(axis, layout, place, horizontal, () => pictureAgain(svg.current))
@@ -1407,7 +1413,7 @@ export function GlassDonutChart({
   }
   const paint = ({ ends }: Tracks) =>
     svg.current?.querySelectorAll('[data-mark]').forEach((path, i) => path.setAttribute('d', slicePath(c, outer, inner, clamp(i > 0 ? ends[i - 1] : 0), clamp(ends[i]), stops.length > 1 ? 2.5 : 0, 5)))
-  useMoves(goal, born, '', height, seen, paint, () => pictureAgain(svg.current))
+  useMoves(goal, born, JSON.stringify(data.map(inkOf)), height, seen, paint, () => pictureAgain(svg.current))
 
   const find = (x: number, y: number) => {
     const from = Math.hypot(x - c, y - c)

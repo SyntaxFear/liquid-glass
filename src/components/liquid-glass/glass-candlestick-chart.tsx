@@ -166,7 +166,7 @@ export function GlassCandlestickChart<Row extends GlassCandle>({
     follow.current?.()
   }
   const goal = useSame(layout?.goal ?? null)
-  useMoves(goal, null, '', place, seen, paint, () => pictureAgain(svg.current))
+  useMoves(goal, null, `${upTone} ${downTone}`, place, seen, paint, () => pictureAgain(svg.current))
   useAxis(axis, layout, place, false, () => pictureAgain(svg.current))
 
   // They come one after the other from the earliest on, once, as a line does.

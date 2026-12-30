@@ -663,7 +663,7 @@ export function GlassGanttChart<T extends GlassGanttTask = GlassGanttTask>({
     run.onfinish = () => pictureAgain(el)
     return () => run.cancel()
   }, [ready])
-  useLayoutEffect(() => pictureAgain(svg.current), [reading.active, held])
+  useLayoutEffect(() => pictureAgain(svg.current), [reading.active, held, tasks, tone, color])
 
   // ── The drawing ──
   const [plain, lit] = [inkOf({ tone: 'neutral' }, 0), inkOf({ tone: 'blue' }, 0)]

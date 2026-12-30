@@ -487,7 +487,7 @@ export function GlassFlowDiagram({
   const [drawn, setDrawn] = useState(false)
   const goal = useSame(layout?.goal ?? null)
   const again = () => pictureAgain(svg.current)
-  useMoves(goal, null, '', place, seen, paint, again)
+  useMoves(goal, null, nodes?.map(({ label, kind, tone, icon }) => `${label} ${kind} ${tone} ${!!icon}`).join('|') ?? '', place, seen, paint, again)
   useLayoutEffect(() => {
     const el = svg.current
     if (!ready || !el) return

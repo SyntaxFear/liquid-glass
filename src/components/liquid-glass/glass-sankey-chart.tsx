@@ -498,7 +498,7 @@ export function GlassSankeyChart({
   const goal = useSame(layout?.goal ?? null)
   const born = useSame(drawn && layout ? layout.born : null)
   const again = () => pictureAgain(svg.current)
-  useMoves(goal, born, '', place, seen, paint, again)
+  useMoves(goal, born, JSON.stringify([tone, color, nodes, data.map(({ tone, color }) => [tone, color])]), place, seen, paint, again)
   useAxis(names, layout, place, false, again)
   useLayoutEffect(() => {
     const el = svg.current

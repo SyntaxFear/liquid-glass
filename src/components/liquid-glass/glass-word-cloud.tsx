@@ -211,7 +211,7 @@ export function GlassWordCloud({
   const goal = useSame(layout?.goal ?? null)
   const born = useSame(layout?.born ?? null)
   // (What makes glass look again at the box it is in is a scroll.)
-  useMoves(goal, born, '', place, seen, paint, () => cloud.current?.parentElement?.dispatchEvent(new Event('scroll')))
+  useMoves(goal, born, data.map(({ tone }) => tone).join(), place, seen, paint, () => cloud.current?.parentElement?.dispatchEvent(new Event('scroll')))
 
   const find = (x: number, y: number) => {
     let best: number | null = null

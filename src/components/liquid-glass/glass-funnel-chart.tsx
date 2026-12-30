@@ -173,7 +173,7 @@ export function GlassFunnelChart({
   }
   const goal = useSame(layout?.goal ?? null)
   const born = useSame(layout?.born ?? null)
-  useMoves(goal, born, '', place, seen, paint, () => pictureAgain(svg.current))
+  useMoves(goal, born, JSON.stringify(inks), place, seen, paint, () => pictureAgain(svg.current))
 
   const find = (_: number, y: number) => (layout ? stops.reduce((best, i) => (Math.abs(layout.middles[i] - y) < Math.abs(layout.middles[best] - y) ? i : best), stops[0]) : null)
   const told = (i: number) => {
