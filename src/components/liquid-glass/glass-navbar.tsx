@@ -187,7 +187,12 @@ function useFolded(row: RefObject<HTMLElement | null>, children: ReactNode) {
     const was = el.hasAttribute('data-folded')
     el.removeAttribute('data-folded')
     // (What is pressed a little past its edge reaches 2 px past the bar's, and is no reason to fold.)
-    const wide = el.scrollWidth - 2 > el.clientWidth
+    // (Its parts are asked and not scrollWidth, which counts what stands out of them too: the number on a bell.)
+    const { left, right } = el.getBoundingClientRect()
+    const wide = [...el.children].some((part) => {
+      const box = part.getBoundingClientRect()
+      return box.width > 0 && (box.left < left - 2 || box.right > right + 2)
+    })
     el.toggleAttribute('data-folded', was)
     setFolded(wide)
   }, [row])
