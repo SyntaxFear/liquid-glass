@@ -211,9 +211,13 @@ export function GlassLyrics({ lines, media, value, onValueChange, size = 'md', v
   // (One more line at its end, as in a talk that is written down while it is held, is the same one.)
   const before = useRef(song)
   useLayoutEffect(() => {
-    if (!song.startsWith(before.current)) free.current = 0
+    if (!song.startsWith(before.current)) {
+      free.current = 0
+      const box = list.current && !timed && scrollerOf(list.current)
+      if (box) box.scrollTop = 0
+    }
     before.current = song
-  }, [song])
+  }, [song, timed])
   useLayoutEffect(() => {
     if (!timed) return
     follow(first.current ? 'instant' : 'smooth')
