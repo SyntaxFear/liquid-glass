@@ -1,0 +1,6 @@
+import { useState } from 'react'
+import { GlassMagnifier } from '@/components/liquid-glass/glass-magnifier'
+import { pic } from './parts'
+const log = (...a: any[]) => void ((window as any).log = [...((window as any).log ?? []), a.join(':')])
+export const Life = () => { const [c, set] = useState('#2f6f8f'), [on, show] = useState(true), [n, setN] = useState(0), [o, setO] = useState<any>({}); Object.assign(window as any, { setC: set, show, setN, setO }); return <div className="flex gap-6 p-4" onClick={() => log('card')}>{on && <GlassMagnifier key={n} label="A" className="aspect-[3/2] w-80" {...o}><img src={pic(c)} alt="" /></GlassMagnifier>}<GlassMagnifier label="B" rest={{ x: 30, y: 40 }} className="aspect-[3/2] w-80"><img src={pic('#884422')} alt="" /></GlassMagnifier></div> }
+export const Hand = () => <div className="p-6"><div className="w-80 scale-90 rotate-1 overflow-hidden rounded-3xl text-right text-3xl leading-loose tracking-widest italic opacity-80"><GlassMagnifier label="A" rest={{ x: 40, y: 50 }}><div className="bg-white p-4 text-black"><p className="text-sm leading-5">Small words of a contract that one looks at closely, line by line.</p><img src={pic()} alt="" className="h-24" /></div></GlassMagnifier></div></div>
