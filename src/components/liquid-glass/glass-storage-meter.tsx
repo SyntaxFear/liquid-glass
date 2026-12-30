@@ -150,6 +150,7 @@ function useInks(all: Raw[], here: Set<string>): Part[] {
   const [held, hold] = useState<ReadonlyMap<string, number>>(() => new Map())
   const plain = all.filter(({ ink }) => !ink).map(({ key }) => key)
   const stay = plain.filter((key) => here.has(key))
+  const given = (at: number) => all.some(({ ink }) => ink && !ink.style && ink.className === inkOf({}, at).className)
   const now = new Map<string, number>()
   // (All of them new, as in another language: from the first colour on.)
   if (stay.some((key) => held.has(key))) {
@@ -162,7 +163,8 @@ function useInks(all: Raw[], here: Set<string>): Part[] {
   const going = new Set(now.size ? plain.filter((key) => !here.has(key)).map((key) => held.get(key)) : [])
   for (const key of stay) {
     if (now.has(key)) continue
-    const free = [0, 1, 2, 3, 4, 5].filter((at) => !taken.has(at))
+    // (One that has been given by hand goes last: two pieces of one colour would be one.)
+    const free = [0, 1, 2, 3, 4, 5].filter((at) => !taken.has(at)).sort((a, b) => +given(a) - +given(b))
     const at = free.find((at) => !going.has(at)) ?? free[0]
     taken.add(at)
     now.set(key, at)
