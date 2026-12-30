@@ -4847,7 +4847,7 @@ const [items, setItems] = useState([
       { type: 'demo', id: 'glass-receipt-dialog', title: 'In a dialog' },
       {
         type: 'p',
-        text: 'In a dialog, on a card or a panel it is `variant="bare"`, with no paper of its own. In a list of many, `prints={false}` has them all there at once.',
+        text: 'In a dialog, on a card or a panel it is `variant="bare"`, with no paper of its own. So it is over a photo or a strong gradient: put it `bare` on a GlassCard, or on a dark page its quiet lines are hard to read. In a list of many, `prints={false}` has them all there at once.',
       },
       h('API reference'),
       {
@@ -22535,13 +22535,13 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'fixed', page: 'accordion', text: 'Accordion, Dialog, Toast, Select, Radio Group, Footer, Field List and the Rich Text Editor keep their words at the start in a page that centres its text or sets it to the right.' },
       { kind: 'fixed', page: 'quick-look', text: 'Quick Look, Story Viewer, Playlist and Download Button: a double click is one press.' },
       { kind: 'fixed', page: 'masked-input', text: 'Masked Input: Redo brings back what Undo took. Shortcut Recorder says so when it is taken away while it listens. Code Editor: the caret stands at its letter also where the page indents or spaces its text. Booking Slots, Calendar, Gauge, Lightbox, Org Chart, PDF Viewer, Storage Meter, Transfer List, and components inside `prose`: small repairs.' },
-      { kind: 'fixed', page: 'card', text: 'Every glass: what lies behind it is right again at once as the picture or gradient there becomes another one, as something above it on the page comes, goes or grows, and after a section has faded or slid into sight.' },
+      { kind: 'fixed', page: 'card', text: 'Every glass: what lies behind it is right again at once as the picture or gradient there becomes another one, as something above it on the page comes, goes or grows, after a section or a photo has faded or slid into sight, and where a script or a class moves the glass elsewhere.' },
       { kind: 'fixed', page: 'counter', text: 'Numbers that roll no longer make the other glass on the page draw itself anew.' },
-      { kind: 'fixed', page: 'treemap', text: 'Treemap: a tile that gets a colour of its own has it, and it alone. Scatter Plot, Gantt Chart, Sankey Chart, Word Cloud and Flow Diagram: the glass shows a new colour at once. Radar Chart: another `height` moves its shapes too. Heatmap and the charts: the glass at the edge is whole.' },
+      { kind: 'fixed', page: 'treemap', text: 'Treemap: a tile that gets a colour of its own has it, and it alone. On a low, narrow one the pane stays in the drawing. Scatter Plot, Gantt Chart, Sankey Chart, Word Cloud and Flow Diagram: the glass shows a new colour at once. Radar Chart: another `height` moves its shapes too. Heatmap and the charts: the glass at the edge is whole.' },
       { kind: 'fixed', page: 'lock-screen', text: 'Lock Screen: opened after the theme has turned, the app under it no longer shows the lock in its glass.' },
       { kind: 'fixed', page: 'hotspot', text: 'Hotspot: a card that is open from the start stays in the window on a phone. Radial Menu: open in a place that is hidden at first, its actions stand round the button once it is shown.' },
       { kind: 'fixed', page: 'tabs', text: 'Tabs, Pagination and Navbar: in a box that is drawn smaller or larger the words under the glass stand where they are.' },
-      { kind: 'fixed', page: 'sheet', text: 'Sheet, Browser Tabs, Dock: a page that goes over to Arabic or Hebrew while they are open or in use. Menu and Popover: the button gives way also with `defaultOpen`, and the contents no longer jump as they arrive. Lyrics: a song without times begins at its first line. Map: all names are there while you develop. PDF Viewer, Sign-in Buttons, Onboarding Checklist, 360 Viewer: small repairs.' },
+      { kind: 'fixed', page: 'sheet', text: 'Sheet, Browser Tabs, Dock: a page that goes over to Arabic or Hebrew while they are open or in use. Menu and Popover: the button gives way also with `defaultOpen`, and the contents no longer jump as they arrive. Lyrics: a song without times begins at its first line. A press on one of the last lines of a song no longer runs back to its beginning. Map: all names are there while you develop. PDF Viewer, Onboarding Checklist and a large Flip Clock with `max-w-*` are no wider than a phone. Hold Button: its words stay in the middle after it was held. Sign-in Buttons, 360 Viewer: small repairs.' },
     ],
   },
   {
