@@ -31,7 +31,6 @@
 //   data-glass-traveling  — paint the selected label as unselected, so it reads under clear glass
 // Without WebGL2 or with reduced motion the highlight simply jumps. COPY VERBATIM. MIT.
 
-import { zoomOf } from './controls/shared'
 import { useEffect, useRef } from 'react'
 
 import { drawAround, drawDom, textBehind } from './dom-snapshot'
@@ -589,8 +588,8 @@ export function GlassLens({ value, orientation, disabled = false, options: choic
     let downX = 0
     let downY = 0
     let moved = false
-    const localX = (e: PointerEvent) => (e.clientX - root.getBoundingClientRect().left) / zoomOf(root)
-    const localY = (e: PointerEvent) => (e.clientY - root.getBoundingClientRect().top) / zoomOf(root)
+    const localX = (e: PointerEvent) => e.clientX - root.getBoundingClientRect().left
+    const localY = (e: PointerEvent) => e.clientY - root.getBoundingClientRect().top
     // Glass appears under a press held on another option: it grows out of the press, already
     // clear, while the selected highlight fades. Nothing is chosen until the press is let go.
     const appear = () => {
