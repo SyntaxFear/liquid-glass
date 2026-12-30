@@ -1,0 +1,13 @@
+import Funnel from '@/docs/demos/glass-funnel-chart-basic'
+import Chart from '@/docs/demos/glass-chart-basic'
+import Candles from '@/docs/demos/glass-candlestick-chart-basic'
+import Gantt from '@/docs/demos/glass-gantt-chart-basic'
+import Heatmap from '@/docs/demos/glass-heatmap-basic'
+import Sankey from '@/docs/demos/glass-sankey-chart-basic'
+import Scatter from '@/docs/demos/glass-scatter-plot-basic'
+import Treemap from '@/docs/demos/glass-treemap-basic'
+import Org from '@/docs/demos/glass-org-chart-basic'
+import Flow from '@/docs/demos/glass-flow-diagram-basic'
+import Choice from '@/docs/demos/glass-choice-card-basic'
+import Compare from '@/docs/demos/glass-compare-slider-basic'
+export { Funnel, Chart, Candles, Gantt, Heatmap, Sankey, Scatter, Treemap, Org, Flow, Choice, Compare }
