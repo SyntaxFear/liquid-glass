@@ -152,7 +152,7 @@ export default function Demo() {
     >
       <GlassItemGroup className="max-w-sm">
         {files.map((file, i) => (
-          <GlassItem key={file.name} asChild title={file.name} meta={formatFileSize(file.size ?? 0)} media={<GlassFileThumb file={file} />}>
+          <GlassItem key={file.name} asChild title={file.name} meta={formatFileSize(file.size ?? 0, 'en')} media={<GlassFileThumb file={file} />}>
             <GlassQuickLookItem index={i} />
           </GlassItem>
         ))}

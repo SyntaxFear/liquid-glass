@@ -142,7 +142,7 @@ export default function Demo() {
 | `position` | `'bottom-start' \| 'bottom-center' \| 'bottom-end'` | `'bottom-end'` | Where it stands along the bottom edge. |
 | `onClick` | `(event) => void` | — | Runs on a press. `event.preventDefault()` leaves the way up to you. |
 | `surface / tint / pull` | `GlassSurfaceOptions / number / boolean` | — | As on Button. |
-| `className` | `string` | — | On its place: `bottom-24`, `absolute`, `z-50`. |
+| `className` | `string` | — | On its place: `bottom-24`, `absolute`, `z-50`. A `style` goes there too. |
 | `buttonClassName` | `string` | — | On the glass: with Button's `material="tinted"`, its colour. |
 
 ## Accessibility

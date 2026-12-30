@@ -139,7 +139,7 @@ export default function Demo() {
 }
 ```
 
-With `anyLevel` every option can be chosen, not only the last. An option whose `children` are an empty list is asked for with `loadChildren` as it is opened; if that fails the list says so and has a button to try again. `search` finds a choice by any words of its way, among the options that are here.
+With `anyLevel` every option can be chosen, not only the last. An option whose `children` are an empty list is asked for with `loadChildren` as it is opened; if that fails the list says so and has a button to try again. For a `value` you kept, the lists on its way are asked for at once, for their names. `search` finds a choice by any words of its way, among the options that are here.
 
 ## API reference
 
@@ -149,7 +149,7 @@ With `anyLevel` every option can be chosen, not only the last. An option whose `
 | `value / defaultValue` | `string[] \| null` | — | The way to what is chosen. |
 | `onValueChange` | `(value, options) => void` | — | Runs with the new way and the options on it; `null` when it is cleared. |
 | `anyLevel` | `boolean` | `false` | Every step can be chosen, and the lists stay open as you go. |
-| `loadChildren` | `(option, { signal }) => Promise<GlassCascaderOption[] \| void>` | — | Fetches what is in an option whose `children` are an empty list, once, as it is opened. Left meanwhile, `signal` aborts it. |
+| `loadChildren` | `(option, { signal }) => Promise<GlassCascaderOption[] \| void>` | — | Fetches what is in an option whose `children` are an empty list, once, as it is opened, or at once for the names on the way of a `value`. Left meanwhile, `signal` aborts it. |
 | `search` | `string` | — | A field over the lists: this is its placeholder and its name. |
 | `placeholder` | `string` | `'Choose'` | What the field says while nothing is chosen. |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | A field of 32, 40 or 48 px. |

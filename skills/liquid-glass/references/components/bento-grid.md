@@ -144,7 +144,7 @@ With `variant="glass"` the tiles are GlassCards. `rowHeight` is the least height
 | `GlassBentoGrid rowHeight` | `number` | `176` | The least height of a row, in px. |
 | `GlassBentoGrid variant` | `'plain' \| 'glass'` | `'plain'` | `plain` tiles are GlassPanels; `glass` ones are GlassCards, for over a picture. |
 | `GlassBentoGrid className` | `string` | — | On the board: its `gap-*`, its width. |
-| `GlassBentoTile across` | `1 \| 2 \| 3 \| 4` | `1` | How many columns wide, as far as there are so many. |
+| `GlassBentoTile across` | `1 \| 2 \| 3 \| 4` | `1` | How many columns wide, as far as there are so many. A tile stands straight in the grid: to make all of it a link, put the link in its `title`, with `after:absolute after:inset-0`. |
 | `GlassBentoTile down` | `1 \| 2 \| 3` | `1` | How many rows high; two at most where a board of three or four columns is narrow, and in one column only for a picture. |
 | `GlassBentoTile title` | `ReactNode` | — | What the tile is about. Give it a heading where it is one. |
 | `GlassBentoTile description` | `ReactNode` | — | What the title cannot say. |

@@ -302,6 +302,7 @@ import { GlassScrollArea } from '@/components/liquid-glass/glass-scroll-area'
 | `optics` | `GlassOptics` | — | `liquid` only: the fine-tuning of the glass, such as its bend and its rim. |
 | `live` | `boolean` | `false` | Repaint the backdrop every frame, for content that moves behind the card. |
 | `slack` | `number \| { x?, y?, fixedWidth? }` | `0` | For a card that moves over a page that stands still: how much wider than itself, in px, it pictures the page, so it reads from one picture as it goes. |
+| `backdrop` | `string` | — | CSS selector of an ancestor whose content it bends, for a card that lies on something of its own, a map or a picture in a dialog. Default: the page. |
 | `className` | `string` | — | Size, padding, corners (`rounded-*`) and, for tinted glass, colour (`bg-*`). |
 | `…rest` | `div attributes` | — | Passed to the `<div>` (`role`, `aria-label`, `onClick`…). |
 | `GlassPanel live` | `boolean` | `false` | Repaint what is behind it on every frame, for something that moves there. |

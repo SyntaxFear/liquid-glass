@@ -199,7 +199,7 @@ export default function Demo() {
 }
 ```
 
-With `hold` what arrives on top does not push away what one is reading. A button says how many there are, stays in sight while the page scrolls, and brings them. Older ones that `onLoadMore` adds at the end are simply there. `groupByDay={false}` leaves out the days, and each entry says how long ago it was.
+With `hold` what arrives on top does not push away what one is reading. A button says how many there are, stays in sight while the page scrolls, and brings them. Under a bar that stays it keeps the room your page keeps for that bar, `scroll-pt-20` on `<html>`. Older ones that `onLoadMore` adds at the end are simply there. `groupByDay={false}` leaves out the days, and each entry says how long ago it was. If you filter the entries yourself, give the feed a `key` for each filter, or those not shown before wait as new. What somebody writes there themselves need not wait: `hold={!items[0]?.mine}`, with a mark of yours on their own entries. Showing another list, as with a filter? Give the feed a `key` of that filter, or what it adds on top counts as new.
 
 ## Languages
 

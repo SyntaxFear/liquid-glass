@@ -71,6 +71,7 @@ npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/button.json
 ## Usage
 
 ```tsx
+import { GlassButton } from '@/components/liquid-glass/glass-button'
 import { GlassCookieConsent, useCookieConsent } from '@/components/liquid-glass/glass-cookie-consent'
 
 export function Page() {

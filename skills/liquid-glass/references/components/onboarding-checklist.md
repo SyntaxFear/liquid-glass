@@ -87,7 +87,7 @@ import { useState } from 'react'
 import { GlassOnboardingChecklist } from '@/components/liquid-glass/glass-onboarding-checklist'
 import { GlassSoftButton } from '@/components/liquid-glass/glass-soft-button'
 
-// Of glass, over the page, folded to its title until one wants it. With `readOnly` only the app says what
+// Of glass, over the page: a press on its title folds it. With `readOnly` only the app says what
 // is done, and `onDismiss` gives it a button that takes it away: here it comes back with the one below.
 export default function Demo() {
   const [shown, setShown] = useState(true)

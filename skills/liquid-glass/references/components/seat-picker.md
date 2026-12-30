@@ -169,7 +169,7 @@ With `max={1}` another seat takes the place of the picked one. `size="lg"` gives
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `rows` | `{ label, seats, gap }[]` | — | The seats, row by row, the first one next to the stage. A seat is an id, `{ id, label, tier, icon, detail }`, or `null` for none. |
-| `value` | `string[]` | — | The ids of the picked seats, when they are yours to keep. |
+| `value` | `string[]` | — | The ids of the picked seats, when they are yours to keep. It may hold seats of another block, so they stay while people look elsewhere. For another hall give the picker another `key`. |
 | `defaultValue` | `string[]` | `[]` | The picked seats at first, and those a form's reset goes back to. |
 | `onValueChange` | `(value: string[]) => void` | — | Called with every picked seat, in the order they were picked. |
 | `taken` | `string[]` | `[]` | Seats somebody else has. A picked one that comes to be taken is let go. |

@@ -158,7 +158,7 @@ A `label` stands on the button in place of the time. With `required` the form as
 | `onValueChange` | `(value: string) => void` | — | Called with the time that was pressed. |
 | `loading` | `boolean` | `false` | The times of the month that is shown are on their way: until it has some, places stand there for them, and its days are dim and not yet said to be taken. |
 | `onMonthChange` | `(month: string) => void` | — | Called with the month that is turned to, `"2026-11"`. Without it the months end where the times do. |
-| `min / max` | `string` | — | The first and the last day that can be turned to. By default those of the first and the last time. |
+| `min / max` | `string` | — | The first and the last day that can be turned to; a time outside them is not offered. By default those of the first and the last time. |
 | `children` | `ReactNode` | — | What stands under the times: whose clock it is, the price. |
 | `variant` | `'glass' \| 'plain'` | `'glass'` | `plain` leaves the glass out, for a panel, a sheet or a dialog of your own. |
 | `name` | `string` | — | The form gets the value under this name. By default the name of the Field around it. |

@@ -178,7 +178,7 @@ With values on both sides of zero there are two colours, and both get stronger a
 | `legend` | `boolean` | `true` | The steps and what they go from and to, under the grid. |
 | `emptyLabel` | `string` | `'No data'` | What is said of a cell with no value. |
 | `empty` | `ReactNode` | `'Nothing here'` | What stands there when no cell has a value. |
-| `active` | `{ row, column } \| null` | — | The cell that is read; with `GlassHeatmapDays` a date. `defaultActive` for the first one, `onActiveChange` to know. |
+| `active` | `{ row, column } \| null` | — | The cell that is read; with `GlassHeatmapDays` a date. `defaultActive` for the first one, `onActiveChange` to know. It is `null` again once the pointer leaves or a press lands elsewhere: for a button that acts on it, keep the last one yourself. |
 | `className` | `string` | — | On the whole: its width (that of its place by default). |
 
 ## Accessibility

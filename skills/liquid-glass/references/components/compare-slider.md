@@ -193,7 +193,7 @@ npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/button.json
 | `beforeLabel / afterLabel` | `ReactNode` | `'Before' / 'After'` | The words in the two corners; `null` for none. |
 | `label` | `string` | `'Compare'` | What a screen reader says for the lens. |
 | `disabled` | `boolean` | `false` | It cannot be moved. |
-| `className` | `string` | — | On the whole of it: its width, its shape (`aspect-video`, `h-80`) and its corners (`rounded-3xl` by default). |
+| `className` | `string` | — | On the whole of it: its width, its shape (`aspect-video`, `h-80`) and its corners (`rounded-3xl` by default). In a flex column that scrolls, add `shrink-0`. |
 
 ## Accessibility
 

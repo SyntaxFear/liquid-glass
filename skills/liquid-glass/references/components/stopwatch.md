@@ -64,10 +64,10 @@ import { GlassStopwatch } from '@/components/liquid-glass/glass-stopwatch'
 <GlassStopwatch aria-label="Run" onLapsChange={setLaps} />
 
 // Whole seconds, no laps, on a surface of your own:
-<GlassStopwatch variant="plain" precision={0} lappable={false} defaultValue={spent} onRunningChange={(running, ms) => running || save(ms)} />
+<GlassStopwatch variant="plain" precision={0} lappable={false} defaultValue={spent} onRunningChange={(running, ms) => running || save(ms)} onReset={() => save(0)} />
 ```
 
-Every length of time is a number of milliseconds. It goes by the clock, so a tab in the background or a phone that slept has lost nothing. To carry on after a reload, keep what `onRunningChange` tells you and give it back as `defaultValue`.
+Every length of time is a number of milliseconds. It goes by the clock, so a tab in the background or a phone that slept has lost nothing. To carry on after a reload, keep what `onRunningChange` tells you and give it back as `defaultValue`; `onReset` says when it is back at nothing.
 
 ## Examples
 
