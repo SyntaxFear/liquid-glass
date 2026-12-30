@@ -1,0 +1,4 @@
+const a={...require('./cls-1280.json'),...require('./cls-390-320.json')}
+const S=['margin','padding','position','radius','display','opacity','font','color','bg','over']
+for(const c of ['mt-4','my-6','p-6','rounded-xl','text-lg','text-neutral-500','bg-white','absolute top-4 right-4','sticky top-4','fixed bottom-4 inset-x-4','hidden sm:flex','opacity-50']){const b=a['390||'].slice(1),r=a['390||'+c].slice(1);console.log('\n'+c);console.log(r.map((x,i)=>x[0]+': '+S.map((s,j)=>x[5+j]!==b[i][5+j]?`${s}=${x[5+j]}`:'').filter(Boolean).join(',')).join(' | '))}
+for(const w of [390,320])for(const k in a){if(!k.startsWith(w+'|'))continue;const bad=a[k].slice(1).filter(r=>r[1]+r[2]>r[4]+1||r[14]>1).map(r=>`${r[0]}:${r[1]}/${r[2]} in ${r[4]} over ${r[14]}`);if(bad.length||a[k][0]>w)console.log(k,a[k][0],bad.join(' '))}

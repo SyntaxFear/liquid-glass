@@ -1,0 +1,8 @@
+// The glass over the last step of a drawing wider than the phone pictures that step: its words, and not the bare page.
+module.exports = async ({ open, settle, ok }) => { for (const [theme, width] of [['light', 390], ['dark', 390], ['light', 700], ['light', 1100]]) {
+  const p = await open('flow5/Plain', { width, height: 500, theme, wait: 1500 }); await p.locator('#h [role=slider]').focus(); await settle(p, 500); await p.keyboard.press('Home'); await settle(p, 500); await p.keyboard.press('End'); await settle(p, 2500)
+  const b = await p.evaluate(() => { const a = [...document.querySelectorAll('#h [data-step]')].at(-1).getBoundingClientRect(), g = document.querySelector('#h [data-glass-host]').getBoundingClientRect(); return { x: a.x, y: a.y, w: a.width, h: a.height, off: Math.abs(a.x + a.width / 2 - g.x - g.width / 2) } })
+  if (b.x < 0 || b.x + b.w > width || b.y < 0 || b.y + b.h > 500) { ok(`${theme} ${width}: the last step is in sight (${JSON.stringify(b)})`, false); await p.done(); continue }
+  const png = await p.screenshot({ clip: { x: b.x + 14, y: b.y + b.h / 2 - 9, width: b.w - 28, height: 18 } })
+  const far = await p.evaluate(async (u) => { const i = new Image(); i.src = u; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d'); x.drawImage(i, 0, 0); const d = x.getImageData(0, 0, c.width, c.height).data; let lo = 255, hi = 0; for (let k = 0; k < d.length; k += 4) { lo = Math.min(lo, d[k + 1]); hi = Math.max(hi, d[k + 1]) } return hi - lo }, 'data:image/png;base64,' + png.toString('base64'))
+  ok(`${theme} ${width}: the glass lies over the last step (${Math.round(b.off)} px off) and its words are seen in it (${far})`, b.off < 3 && far > 90); await p.done() } }

@@ -1,0 +1,897 @@
+(waiting for a free slot: another builder is testing)
+— sweep
+## 1280 [] block
+page-header: base 600x156
+page-header-bare: base 600x64
+back: base 88x40
+sankey: base 600x280
+coupon: base 600x144
+coupon-glass: base 600x126
+address: base 600x460
+workspace: base 115x40
+workspace-plain: base 113x40
+duration: base 136x242
+news: base 352x352
+news-glass: base 352x354
+bell: base 40x40
+bell-plain: base 40x40
+calculator: base 288x380
+xy: base 288x220
+list: base 600x384
+list-bare: base 600x384
+clock: base 600x180
+clock-bare: base 600x180
+tabs: base 0x0
+tabs-plain: base 0x0
+gradient: base 154x40
+gradient-panel: base 288x428
+## 1280 [max-w-md] block
+tabs: max-width: none not 448px
+tabs-plain: max-width: none not 448px
+## 1280 [max-w-md mx-auto] block
+back: place left=0 w=88
+workspace: place left=0 w=115
+workspace-plain: place left=0 w=113
+duration: place left=0 w=136
+bell: place left=0 w=40
+bell-plain: place left=0 w=40
+tabs: max-width: none not 448px
+tabs-plain: max-width: none not 448px
+gradient: place left=0 w=154
+## 1280 [w-full] block
+back: width 88 not 600
+tabs: width 0 not 600
+tabs-plain: width 0 not 600
+## 1280 [w-full max-w-sm] block
+back: width 88 not 384
+tabs: max-width: none not 384px | width 0 not 384
+tabs-plain: max-width: none not 384px | width 0 not 384
+## 1280 [w-64] block
+tabs: width 0 not 256
+tabs-plain: width 0 not 256
+## 1280 [w-1/2] block
+back: width 44 not 300
+bell-plain: width 40 not 300
+tabs: width 0 not 300
+tabs-plain: width 0 not 300
+## 1280 [mt-4] block
+tabs: margin-top: 0px not 16px
+tabs-plain: margin-top: 0px not 16px
+## 1280 [mb-8] block
+tabs: margin-bottom: 0px not 32px
+tabs-plain: margin-bottom: 0px not 32px
+## 1280 [p-6] block
+back: padding-left: 14px not 24px
+workspace: padding-left: 8px not 24px
+workspace-plain: padding-left: 8px not 24px
+bell: padding-left: 0px not 24px
+bell-plain: padding-left: 0px not 24px
+tabs: padding-top: 0px not 24px | padding-left: 0px not 24px
+tabs-plain: padding-top: 0px not 24px | padding-left: 0px not 24px
+gradient-panel: padding-top: 11px not 24px | padding-left: 11px not 24px
+## 1280 [rounded-xl] block
+tabs: border-top-left-radius: 0px not 12px
+tabs-plain: border-top-left-radius: 0px not 12px
+## 1280 [text-sm] block
+workspace: font-size: 15px not 14px
+bell: font-size: 15px not 14px
+tabs: font-size: 16px not 14px
+tabs-plain: font-size: 16px not 14px
+## 1280 [text-lg] block
+back: font-size: 14px not 18px
+workspace: font-size: 15px not 18px
+bell: font-size: 15px not 18px
+bell-plain: font-size: 14px not 18px
+tabs: font-size: 16px not 18px
+tabs-plain: font-size: 16px not 18px
+## 1280 [font-semibold] block
+tabs: font-weight: 400 not 600
+tabs-plain: font-weight: 400 not 600
+## 1280 [text-neutral-500] block
+page-header: color: oklch(0.205 0 none) not oklch(0.556 0 none)
+page-header-bare: color: oklch(0.205 0 none) not oklch(0.556 0 none)
+workspace: color: oklch(0.205 0 none) not oklch(0.556 0 none)
+news: color: oklch(0.205 0 none) not oklch(0.556 0 none)
+news-glass: color: oklch(0.205 0 none) not oklch(0.556 0 none)
+bell: color: oklch(0.205 0 none) not oklch(0.556 0 none)
+calculator: color: oklch(0.205 0 none) not oklch(0.556 0 none)
+list: color: oklch(0.205 0 none) not oklch(0.556 0 none)
+clock: color: oklch(0.205 0 none) not oklch(0.556 0 none)
+tabs: color: rgb(11, 11, 12) not oklch(0.556 0 none)
+tabs-plain: color: rgb(11, 11, 12) not oklch(0.556 0 none)
+gradient-panel: color: oklch(0.205 0 none) not oklch(0.556 0 none)
+## 1280 [bg-white] block
+back: background-color: oklab(0.915663 0.0000407341 0.000017956 / 0.51159) not rgb(255, 255, 255)
+workspace: background-color: oklab(0.999994 0.0000455677 0.0000200868 / 0.6) not rgb(255, 255, 255)
+workspace-plain: background-color: rgba(255, 255, 255, 0.46) not rgb(255, 255, 255)
+news: background-color: oklab(0.999994 0.0000455677 0.0000200868 / 0.6) not rgb(255, 255, 255)
+news-glass: background-color: oklab(0.999994 0.0000455677 0.0000200868 / 0.6) not rgb(255, 255, 255)
+bell: background-color: oklab(0.999994 0.0000455677 0.0000200868 / 0.6) not rgb(255, 255, 255)
+bell-plain: background-color: oklab(0.909833 0.000103964 -0.000197691 / 0.51159) not rgb(255, 255, 255)
+calculator: background-color: oklab(0.999994 0.0000455677 0.0000200868 / 0.6) not rgb(255, 255, 255)
+list: background-color: oklab(0.999994 0.0000455677 0.0000200868 / 0.6) not rgb(255, 255, 255)
+clock: background-color: oklab(0.999994 0.0000455677 0.0000200868 / 0.6) not rgb(255, 255, 255)
+tabs: background-color: rgba(0, 0, 0, 0) not rgb(255, 255, 255)
+tabs-plain: background-color: rgba(0, 0, 0, 0) not rgb(255, 255, 255)
+gradient-panel: background-color: oklab(0.999994 0.0000455677 0.0000200868 / 0.6) not rgb(255, 255, 255)
+## 1280 [] row
+page-header: base 541x156
+page-header-bare: base 541x64
+back: base 88x40
+sankey: base 541x280
+coupon: base 541x144
+coupon-glass: base 541x126
+address: base 541x460
+workspace: base 115x40
+workspace-plain: base 113x40
+duration: base 136x242
+news: base 352x352
+news-glass: base 352x354
+bell: base 40x40
+bell-plain: base 40x40
+calculator: base 288x380
+xy: base 288x220
+list: base 541x384
+list-bare: base 541x384
+clock: base 541x180
+clock-bare: base 541x180
+tabs: base 0x0
+tabs-plain: base 0x0
+gradient: base 154x40
+gradient-panel: base 288x428
+## 1280 [flex-1] row
+tabs: flex-grow: 0 not 1
+tabs-plain: flex-grow: 0 not 1
+## 1280 [grow] row
+tabs: flex-grow: 0 not 1
+tabs-plain: flex-grow: 0 not 1
+## 1280 [max-w-md] row
+tabs: max-width: none not 448px
+tabs-plain: max-width: none not 448px
+## 1280 [w-64] row
+tabs: width 0 not 256
+tabs-plain: width 0 not 256
+## 1280 [] col
+page-header: base 600x156
+page-header-bare: base 600x64
+back: base 88x40
+sankey: base 600x280
+coupon: base 600x144
+coupon-glass: base 600x126
+address: base 600x460
+workspace: base 600x40
+workspace-plain: base 600x40
+duration: base 136x242
+news: base 352x352
+news-glass: base 352x354
+bell: base 40x40
+bell-plain: base 40x40
+calculator: base 288x380
+xy: base 288x220
+list: base 600x384
+list-bare: base 600x384
+clock: base 600x180
+clock-bare: base 600x180
+tabs: base 0x0
+tabs-plain: base 0x0
+gradient: base 600x40
+gradient-panel: base 288x428
+## 1280 [self-end] col
+back: place left=0 w=88
+tabs: align-self: auto not flow-end
+tabs-plain: align-self: auto not flow-end
+## 1280 [max-w-md] col
+tabs: max-width: none not 448px
+tabs-plain: max-width: none not 448px
+## 1280 [mx-auto max-w-md] col
+back: place left=0 w=88
+tabs: max-width: none not 448px
+tabs-plain: max-width: none not 448px
+## 1280 [flex-1] col
+tabs: flex-grow: 0 not 1
+tabs-plain: flex-grow: 0 not 1
+## 1280 [] grid
+page-header: base 296x156
+page-header-bare: base 296x64
+back: base 40x40
+sankey: base 296x280
+coupon: base 296x207
+coupon-glass: base 296x189
+address: base 296x548
+workspace: base 296x40
+workspace-plain: base 296x40
+duration: base 136x242
+news: base 352x352
+news-glass: base 352x354
+bell: base 40x40
+bell-plain: base 40x40
+calculator: base 288x380
+xy: base 288x220
+list: base 296x384
+list-bare: base 296x384
+clock: base 296x180
+clock-bare: base 296x180
+tabs: base 0x0
+tabs-plain: base 0x0
+gradient: base 296x40
+gradient-panel: base 288x428
+## 1280 [col-span-2] grid
+back: width 40 not 600
+duration: width 136 not 600
+news: width 352 not 600
+news-glass: width 352 not 600
+bell: width 40 not 600
+bell-plain: width 40 not 600
+calculator: width 288 not 600
+xy: width 288 not 600
+tabs: grid-column-start: auto not span 2 | width 0 not 600
+tabs-plain: grid-column-start: auto not span 2 | width 0 not 600
+gradient-panel: width 288 not 600
+## 1280 [max-w-md] grid
+tabs: max-width: none not 448px
+tabs-plain: max-width: none not 448px
+## 1280 [w-full] grid
+back: width 40 not 296
+tabs: width 0 not 296
+tabs-plain: width 0 not 296
+## 1280 [absolute top-4 right-4] block
+page-header: position: sticky not absolute | place left=0 w=600
+page-header-bare: position: relative not absolute
+back: position: relative not absolute | place left=-16 w=88
+sankey: position: relative not absolute
+workspace-plain: position: relative not absolute | place left=-16 w=113
+duration: position: relative not absolute | place left=-16 w=136
+bell-plain: position: relative not absolute | place left=-16 w=40
+tabs: position: static not absolute
+tabs-plain: position: static not absolute
+## 1280 [sticky top-4] block
+tabs: position: static not sticky
+tabs-plain: position: static not sticky
+## 1280 [fixed bottom-4 inset-x-4] block
+page-header: position: sticky not fixed | width 600 not 1248 | place left=0 w=600
+page-header-bare: position: relative not fixed | width 600 not 1248 | place left=16 w=600
+back: position: relative not fixed | width 88 not 1248 | place left=16 w=88
+sankey: position: relative not fixed | width 600 not 1248 | place left=16 w=600
+coupon: width 1280 not 1248 | place left=0 w=1280
+coupon-glass: width 1280 not 1248 | place left=0 w=1280
+address: width 1280 not 1248 | place left=0 w=1280
+workspace-plain: position: relative not fixed | width 113 not 1248 | place left=16 w=113
+duration: position: relative not fixed | width 136 not 1248 | place left=16 w=136
+news: width 352 not 1248 | place left=0 w=352
+news-glass: width 352 not 1248 | place left=0 w=352
+bell: width 40 not 1248 | place left=0 w=40
+bell-plain: position: relative not fixed | width 40 not 1248 | place left=16 w=40
+calculator: width 288 not 1248 | place left=0 w=288
+xy: width 288 not 1248 | place left=0 w=288
+list: width 1280 not 1248 | place left=0 w=1280
+list-bare: width 1280 not 1248 | place left=0 w=1280
+clock: width 1280 not 1248 | place left=0 w=1280
+clock-bare: width 1280 not 1248 | place left=0 w=1280
+tabs: position: static not fixed | width 0 not 1248
+tabs-plain: position: static not fixed | width 0 not 1248
+gradient-panel: width 288 not 1248 | place left=0 w=288
+## 1280 [hidden sm:flex] block
+back: display: flex not none
+workspace: display: inline-flex not none
+workspace-plain: display: inline-flex not none
+duration: display: inline-flex not none
+bell: display: inline-flex not none
+bell-plain: display: inline-flex not none
+tabs: display: contents not none
+tabs-plain: display: contents not none
+gradient: display: inline-flex not none
+## 1280 [sm:w-80] block
+tabs: width 0 not 320
+tabs-plain: width 0 not 320
+## 1280 [opacity-50] block
+back: opacity: 1 not 0.5
+bell-plain: opacity: 1 not 0.5
+tabs: opacity: 1 not 0.5
+tabs-plain: opacity: 1 not 0.5
+## 1280 [z-10] block
+tabs: z-index: auto not 10
+tabs-plain: z-index: auto not 10
+## 390 [] block
+page-header: base 358x156
+page-header-bare: base 358x64
+back: base 40x40
+sankey: base 358x280
+coupon: base 358x207
+coupon-glass: base 358x189
+address: base 358x548
+workspace: base 115x40
+workspace-plain: base 113x40
+duration: base 136x242
+news: base 352x352
+news-glass: base 352x354
+bell: base 40x40
+bell-plain: base 40x40
+calculator: base 288x380
+xy: base 288x220
+list: base 358x384
+list-bare: base 358x384
+clock: base 358x180
+clock-bare: base 358x180
+tabs: base 0x0
+tabs-plain: base 0x0
+gradient: base 154x40
+gradient-panel: base 288x428
+## 390 [max-w-md] block
+tabs: max-width: none not 448px
+tabs-plain: max-width: none not 448px
+## 390 [max-w-md mx-auto] block
+back: place left=0 w=40
+workspace: place left=0 w=115
+workspace-plain: place left=0 w=113
+duration: place left=0 w=136
+bell: place left=0 w=40
+bell-plain: place left=0 w=40
+tabs: max-width: none not 448px
+tabs-plain: max-width: none not 448px
+gradient: place left=0 w=154
+## 390 [w-full] block
+back: width 40 not 358
+tabs: width 0 not 358
+tabs-plain: width 0 not 358
+## 390 [w-full max-w-sm] block
+back: width 40 not 358
+tabs: max-width: none not 384px | width 0 not 358
+tabs-plain: max-width: none not 384px | width 0 not 358
+## 390 [w-64] block
+back: width 40 not 256
+tabs: width 0 not 256
+tabs-plain: width 0 not 256
+## 390 [w-1/2] block
+back: width 40 not 179
+bell-plain: width 40 not 179
+tabs: width 0 not 179
+tabs-plain: width 0 not 179
+## 390 [mt-4] block
+tabs: margin-top: 0px not 16px
+tabs-plain: margin-top: 0px not 16px
+## 390 [mb-8] block
+tabs: margin-bottom: 0px not 32px
+tabs-plain: margin-bottom: 0px not 32px
+## 390 [p-6] block
+back: padding-left: 0px not 24px
+workspace: padding-left: 8px not 24px
+workspace-plain: padding-left: 8px not 24px
+bell: padding-left: 0px not 24px
+bell-plain: padding-left: 0px not 24px
+tabs: padding-top: 0px not 24px | padding-left: 0px not 24px
+tabs-plain: padding-top: 0px not 24px | padding-left: 0px not 24px
+gradient-panel: padding-top: 11px not 24px | padding-left: 11px not 24px
+## 390 [rounded-xl] block
+tabs: border-top-left-radius: 0px not 12px
+tabs-plain: border-top-left-radius: 0px not 12px
+## 390 [text-sm] block
+workspace: font-size: 15px not 14px
+bell: font-size: 15px not 14px
+tabs: font-size: 16px not 14px
+tabs-plain: font-size: 16px not 14px
+## 390 [text-lg] block
+back: font-size: 14px not 18px
+workspace: font-size: 15px not 18px
+bell: font-size: 15px not 18px
+bell-plain: font-size: 14px not 18px
+tabs: font-size: 16px not 18px
+tabs-plain: font-size: 16px not 18px
+## 390 [font-semibold] block
+tabs: font-weight: 400 not 600
+tabs-plain: font-weight: 400 not 600
+## 390 [text-neutral-500] block
+page-header: color: oklch(0.205 0 none) not oklch(0.556 0 none)
+page-header-bare: color: oklch(0.205 0 none) not oklch(0.556 0 none)
+workspace: color: oklch(0.205 0 none) not oklch(0.556 0 none)
+news: color: oklch(0.205 0 none) not oklch(0.556 0 none)
+news-glass: color: oklch(0.205 0 none) not oklch(0.556 0 none)
+bell: color: oklch(0.205 0 none) not oklch(0.556 0 none)
+calculator: color: oklch(0.205 0 none) not oklch(0.556 0 none)
+list: color: oklch(0.205 0 none) not oklch(0.556 0 none)
+clock: color: oklch(0.205 0 none) not oklch(0.556 0 none)
+tabs: color: rgb(11, 11, 12) not oklch(0.556 0 none)
+tabs-plain: color: rgb(11, 11, 12) not oklch(0.556 0 none)
+gradient-panel: color: oklch(0.205 0 none) not oklch(0.556 0 none)
+## 390 [bg-white] block
+back: background-color: oklab(0.745451 0.0000309778 0.0000136553 / 0.25762 not rgb(255, 255, 255)
+workspace: background-color: oklab(0.999994 0.0000455677 0.0000200868 / 0.6) not rgb(255, 255, 255)
+workspace-plain: background-color: rgba(255, 255, 255, 0.176) not rgb(255, 255, 255)
+news: background-color: oklab(0.999994 0.0000455677 0.0000200868 / 0.6) not rgb(255, 255, 255)
+news-glass: background-color: oklab(0.999994 0.0000455677 0.0000200868 / 0.6) not rgb(255, 255, 255)
+bell: background-color: oklab(0.999994 0.0000455677 0.0000200868 / 0.6) not rgb(255, 255, 255)
+bell-plain: background-color: oklab(0.727852 0.000221831 -0.000637252 / 0.257623 not rgb(255, 255, 255)
+calculator: background-color: oklab(0.999994 0.0000455677 0.0000200868 / 0.6) not rgb(255, 255, 255)
+list: background-color: oklab(0.999994 0.0000455677 0.0000200868 / 0.6) not rgb(255, 255, 255)
+clock: background-color: oklab(0.999994 0.0000455677 0.0000200868 / 0.6) not rgb(255, 255, 255)
+tabs: background-color: rgba(0, 0, 0, 0) not rgb(255, 255, 255)
+tabs-plain: background-color: rgba(0, 0, 0, 0) not rgb(255, 255, 255)
+gradient-panel: background-color: oklab(0.999994 0.0000455677 0.0000200868 / 0.6) not rgb(255, 255, 255)
+## 390 [] row
+page-header: base 299x156
+page-header-bare: base 299x64
+back: base 40x40
+sankey: base 299x280
+coupon: base 299x207
+coupon-glass: base 299x189
+address: base 299x548
+workspace: base 115x40
+workspace-plain: base 113x40
+duration: base 136x242
+news: base 299x388
+news-glass: base 299x390
+bell: base 40x40
+bell-plain: base 40x40
+calculator: base 288x380
+xy: base 288x220
+list: base 299x384
+list-bare: base 299x384
+clock: base 299x180
+clock-bare: base 299x180
+tabs: base 0x0
+tabs-plain: base 0x0
+gradient: base 154x40
+gradient-panel: base 288x428
+## 390 [flex-1] row
+tabs: flex-grow: 0 not 1
+tabs-plain: flex-grow: 0 not 1
+## 390 [grow] row
+tabs: flex-grow: 0 not 1
+tabs-plain: flex-grow: 0 not 1
+## 390 [max-w-md] row
+tabs: max-width: none not 448px
+tabs-plain: max-width: none not 448px
+## 390 [w-64] row
+back: width 40 not 256
+tabs: width 0 not 256
+tabs-plain: width 0 not 256
+## 390 [] col
+page-header: base 358x156
+page-header-bare: base 358x64
+back: base 40x40
+sankey: base 358x280
+coupon: base 358x207
+coupon-glass: base 358x189
+address: base 358x548
+workspace: base 358x40
+workspace-plain: base 358x40
+duration: base 136x242
+news: base 352x352
+news-glass: base 352x354
+bell: base 40x40
+bell-plain: base 40x40
+calculator: base 288x380
+xy: base 288x220
+list: base 358x384
+list-bare: base 358x384
+clock: base 358x180
+clock-bare: base 358x180
+tabs: base 0x0
+tabs-plain: base 0x0
+gradient: base 358x40
+gradient-panel: base 288x428
+## 390 [self-end] col
+back: place left=0 w=40
+tabs: align-self: auto not flow-end
+tabs-plain: align-self: auto not flow-end
+## 390 [max-w-md] col
+tabs: max-width: none not 448px
+tabs-plain: max-width: none not 448px
+## 390 [mx-auto max-w-md] col
+back: place left=0 w=40
+tabs: max-width: none not 448px
+tabs-plain: max-width: none not 448px
+## 390 [flex-1] col
+tabs: flex-grow: 0 not 1
+tabs-plain: flex-grow: 0 not 1
+## 390 [] grid
+page-header: base 175x156
+page-header-bare: base 175x112
+back: base 40x40
+sankey: base 175x280
+coupon: base 175x255
+coupon-glass: base 175x237
+address: base 175x548
+workspace: base 175x40
+workspace-plain: base 175x40
+duration: base 136x242
+news: base 352x352
+news-glass: base 352x354
+bell: base 40x40
+bell-plain: base 40x40
+calculator: base 288x380
+xy: base 288x220
+list: base 175x384
+list-bare: base 175x384
+clock: base 175x276
+clock-bare: base 175x276
+tabs: base 0x0
+tabs-plain: base 0x0
+gradient: base 175x40
+gradient-panel: base 288x428
+## 390 [col-span-2] grid
+back: width 40 not 358
+duration: width 136 not 358
+news: width 352 not 358
+news-glass: width 352 not 358
+bell: width 40 not 358
+bell-plain: width 40 not 358
+calculator: width 288 not 358
+xy: width 288 not 358
+tabs: grid-column-start: auto not span 2 | width 0 not 358
+tabs-plain: grid-column-start: auto not span 2 | width 0 not 358
+gradient-panel: width 288 not 358
+## 390 [max-w-md] grid
+tabs: max-width: none not 448px
+tabs-plain: max-width: none not 448px
+## 390 [w-full] grid
+back: width 40 not 175
+tabs: width 0 not 175
+tabs-plain: width 0 not 175
+## 390 [absolute top-4 right-4] block
+page-header: position: sticky not absolute | place left=0 w=358
+page-header-bare: position: relative not absolute
+back: position: relative not absolute | place left=-16 w=40
+sankey: position: relative not absolute
+workspace-plain: position: relative not absolute | place left=-16 w=113
+duration: position: relative not absolute | place left=-16 w=136
+bell-plain: position: relative not absolute | place left=-16 w=40
+tabs: position: static not absolute
+tabs-plain: position: static not absolute
+## 390 [sticky top-4] block
+tabs: position: static not sticky
+tabs-plain: position: static not sticky
+## 390 [fixed bottom-4 inset-x-4] block
+page-header: position: sticky not fixed
+page-header-bare: position: relative not fixed | place left=16 w=358
+back: position: relative not fixed | width 40 not 358 | place left=16 w=40
+sankey: position: relative not fixed | place left=16 w=358
+coupon: width 390 not 358 | place left=0 w=390
+coupon-glass: width 390 not 358 | place left=0 w=390
+address: width 390 not 358 | place left=0 w=390
+workspace-plain: position: relative not fixed | width 113 not 358 | place left=16 w=113
+duration: position: relative not fixed | width 136 not 358 | place left=16 w=136
+news: width 352 not 358 | place left=0 w=352
+news-glass: width 352 not 358 | place left=0 w=352
+bell: width 40 not 358 | place left=0 w=40
+bell-plain: position: relative not fixed | width 40 not 358 | place left=16 w=40
+calculator: width 288 not 358 | place left=0 w=288
+xy: width 288 not 358 | place left=0 w=288
+list: width 390 not 358 | place left=0 w=390
+list-bare: width 390 not 358 | place left=0 w=390
+clock: width 390 not 358 | place left=0 w=390
+clock-bare: width 390 not 358 | place left=0 w=390
+tabs: position: static not fixed | width 0 not 358
+tabs-plain: position: static not fixed | width 0 not 358
+gradient-panel: width 288 not 358 | place left=0 w=288
+## 390 [hidden sm:flex] block
+back: display: flex not none
+workspace: display: inline-flex not none
+workspace-plain: display: inline-flex not none
+duration: display: inline-flex not none
+bell: display: inline-flex not none
+bell-plain: display: inline-flex not none
+tabs: display: contents not none
+tabs-plain: display: contents not none
+gradient: display: inline-flex not none
+## 390 [sm:w-80] block
+back: width 40 not 358
+workspace: width 115 not 358
+workspace-plain: width 113 not 358
+duration: width 136 not 358
+news: width 352 not 358
+news-glass: width 352 not 358
+bell: width 40 not 358
+bell-plain: width 40 not 358
+calculator: width 288 not 358
+xy: width 288 not 358
+tabs: width 0 not 358
+tabs-plain: width 0 not 358
+gradient: width 154 not 358
+gradient-panel: width 288 not 358
+## 390 [opacity-50] block
+back: opacity: 0.771033 not 0.5
+bell-plain: opacity: 0.771033 not 0.5
+tabs: opacity: 1 not 0.5
+tabs-plain: opacity: 1 not 0.5
+## 390 [z-10] block
+tabs: z-index: auto not 10
+tabs-plain: z-index: auto not 10
+## 320 [] block
+page-header: base 288x156
+page-header-bare: base 288x64
+back: base 40x40
+sankey: base 288x280
+coupon: base 288x255
+coupon-glass: base 288x237
+address: base 288x548
+workspace: base 115x40
+workspace-plain: base 113x40
+duration: base 136x242
+news: base 288x406
+news-glass: base 288x408
+bell: base 40x40
+bell-plain: base 40x40
+calculator: base 288x380
+xy: base 288x220
+list: base 288x384
+list-bare: base 288x384
+clock: base 288x180
+clock-bare: base 288x180
+tabs: base 0x0
+tabs-plain: base 0x0
+gradient: base 154x40
+gradient-panel: base 288x428
+## 320 [max-w-md] block
+tabs: max-width: none not 448px
+tabs-plain: max-width: none not 448px
+## 320 [max-w-md mx-auto] block
+back: place left=0 w=40
+workspace: place left=0 w=115
+workspace-plain: place left=0 w=113
+duration: place left=0 w=136
+bell: place left=0 w=40
+bell-plain: place left=0 w=40
+tabs: max-width: none not 448px
+tabs-plain: max-width: none not 448px
+gradient: place left=0 w=154
+## 320 [w-full] block
+back: width 40 not 288
+tabs: width 0 not 288
+tabs-plain: width 0 not 288
+## 320 [w-full max-w-sm] block
+back: width 40 not 288
+tabs: max-width: none not 384px | width 0 not 288
+tabs-plain: max-width: none not 384px | width 0 not 288
+## 320 [w-64] block
+back: width 40 not 256
+tabs: width 0 not 256
+tabs-plain: width 0 not 256
+## 320 [w-1/2] block
+back: width 40 not 144
+bell-plain: width 40 not 144
+tabs: width 0 not 144
+tabs-plain: width 0 not 144
+## 320 [mt-4] block
+tabs: margin-top: 0px not 16px
+tabs-plain: margin-top: 0px not 16px
+## 320 [mb-8] block
+tabs: margin-bottom: 0px not 32px
+tabs-plain: margin-bottom: 0px not 32px
+## 320 [p-6] block
+back: padding-left: 0px not 24px
+workspace: padding-left: 8px not 24px
+workspace-plain: padding-left: 8px not 24px
+bell: padding-left: 0px not 24px
+bell-plain: padding-left: 0px not 24px
+tabs: padding-top: 0px not 24px | padding-left: 0px not 24px
+tabs-plain: padding-top: 0px not 24px | padding-left: 0px not 24px
+gradient-panel: padding-top: 11px not 24px | padding-left: 11px not 24px
+## 320 [rounded-xl] block
+tabs: border-top-left-radius: 0px not 12px
+tabs-plain: border-top-left-radius: 0px not 12px
+## 320 [text-sm] block
+workspace: font-size: 15px not 14px
+bell: font-size: 15px not 14px
+tabs: font-size: 16px not 14px
+tabs-plain: font-size: 16px not 14px
+## 320 [text-lg] block
+back: font-size: 14px not 18px
+workspace: font-size: 15px not 18px
+bell: font-size: 15px not 18px
+bell-plain: font-size: 14px not 18px
+tabs: font-size: 16px not 18px
+tabs-plain: font-size: 16px not 18px
+## 320 [font-semibold] block
+tabs: font-weight: 400 not 600
+tabs-plain: font-weight: 400 not 600
+## 320 [text-neutral-500] block
+page-header: color: oklch(0.205 0 none) not oklch(0.556 0 none)
+page-header-bare: color: oklch(0.205 0 none) not oklch(0.556 0 none)
+workspace: color: oklch(0.205 0 none) not oklch(0.556 0 none)
+news: color: oklch(0.205 0 none) not oklch(0.556 0 none)
+news-glass: color: oklch(0.205 0 none) not oklch(0.556 0 none)
+bell: color: oklch(0.205 0 none) not oklch(0.556 0 none)
+calculator: color: oklch(0.205 0 none) not oklch(0.556 0 none)
+list: color: oklch(0.205 0 none) not oklch(0.556 0 none)
+clock: color: oklch(0.205 0 none) not oklch(0.556 0 none)
+tabs: color: rgb(11, 11, 12) not oklch(0.556 0 none)
+tabs-plain: color: rgb(11, 11, 12) not oklch(0.556 0 none)
+gradient-panel: color: oklch(0.205 0 none) not oklch(0.556 0 none)
+## 320 [bg-white] block
+back: background-color: oklab(0.205 0 0 / 0.1) not rgb(255, 255, 255)
+workspace: background-color: oklab(0.999994 0.0000455677 0.0000200868 / 0.6) not rgb(255, 255, 255)
+workspace-plain: background-color: rgba(0, 0, 0, 0) not rgb(255, 255, 255)
+news: background-color: oklab(0.999994 0.0000455677 0.0000200868 / 0.6) not rgb(255, 255, 255)
+news-glass: background-color: oklab(0.999994 0.0000455677 0.0000200868 / 0.6) not rgb(255, 255, 255)
+bell: background-color: oklab(0.999994 0.0000455677 0.0000200868 / 0.6) not rgb(255, 255, 255)
+bell-plain: background-color: oklab(0.150034 0.000596076 -0.00203293 / 0.1) not rgb(255, 255, 255)
+calculator: background-color: oklab(0.999994 0.0000455677 0.0000200868 / 0.6) not rgb(255, 255, 255)
+list: background-color: oklab(0.999994 0.0000455677 0.0000200868 / 0.6) not rgb(255, 255, 255)
+clock: background-color: oklab(0.999994 0.0000455677 0.0000200868 / 0.6) not rgb(255, 255, 255)
+tabs: background-color: rgba(0, 0, 0, 0) not rgb(255, 255, 255)
+tabs-plain: background-color: rgba(0, 0, 0, 0) not rgb(255, 255, 255)
+gradient-panel: background-color: oklab(0.999994 0.0000455677 0.0000200868 / 0.6) not rgb(255, 255, 255)
+## 320 [] row
+page-header: base 229x156
+page-header-bare: base 229x64
+back: base 40x40
+sankey: base 229x280
+coupon: base 229x255
+coupon-glass: base 229x237
+address: base 229x548
+workspace: base 115x40
+workspace-plain: base 113x40
+duration: base 136x242
+news: base 229x488
+news-glass: base 229x508
+bell: base 40x40
+bell-plain: base 40x40
+calculator: base 229x380
+xy: base 229x181
+list: base 229x384
+list-bare: base 229x384
+clock: base 229x276
+clock-bare: base 229x276
+tabs: base 0x0
+tabs-plain: base 0x0
+gradient: base 154x40
+gradient-panel: base 229x476
+## 320 [flex-1] row
+tabs: flex-grow: 0 not 1
+tabs-plain: flex-grow: 0 not 1
+## 320 [grow] row
+tabs: flex-grow: 0 not 1
+tabs-plain: flex-grow: 0 not 1
+## 320 [max-w-md] row
+tabs: max-width: none not 448px
+tabs-plain: max-width: none not 448px
+## 320 [w-64] row
+back: width 40 not 229
+duration: WIDER 256 at 59 in 288 | width 256 not 229
+bell: WIDER 256 at 59 in 288 | width 256 not 229
+bell-plain: WIDER 256 at 59 in 288 | width 256 not 229
+tabs: width 0 not 229
+tabs-plain: width 0 not 229
+gradient: WIDER 256 at 59 in 288 | width 256 not 229
+## 320 [] col
+page-header: base 288x156
+page-header-bare: base 288x64
+back: base 40x40
+sankey: base 288x280
+coupon: base 288x255
+coupon-glass: base 288x237
+address: base 288x548
+workspace: base 288x40
+workspace-plain: base 288x40
+duration: base 136x242
+news: base 288x406
+news-glass: base 288x408
+bell: base 40x40
+bell-plain: base 40x40
+calculator: base 288x380
+xy: base 288x220
+list: base 288x384
+list-bare: base 288x384
+clock: base 288x180
+clock-bare: base 288x180
+tabs: base 0x0
+tabs-plain: base 0x0
+gradient: base 288x40
+gradient-panel: base 288x428
+## 320 [self-end] col
+back: place left=0 w=40
+tabs: align-self: auto not flow-end
+tabs-plain: align-self: auto not flow-end
+## 320 [max-w-md] col
+tabs: max-width: none not 448px
+tabs-plain: max-width: none not 448px
+## 320 [mx-auto max-w-md] col
+back: place left=0 w=40
+tabs: max-width: none not 448px
+tabs-plain: max-width: none not 448px
+## 320 [flex-1] col
+tabs: flex-grow: 0 not 1
+tabs-plain: flex-grow: 0 not 1
+## 320 [] grid
+page-header: base 140x156
+page-header-bare: base 140x112
+back: base 40x40
+sankey: base 140x280
+coupon: base 140x301
+coupon-glass: base 140x265
+address: base 140x548
+workspace: base 140x40
+workspace-plain: base 140x40
+duration: base 136x242
+news: WIDER 352 at 0 in 288 | base 352x352
+news-glass: WIDER 352 at 0 in 288 | base 352x354
+bell: base 40x40
+bell-plain: base 40x40
+calculator: base 288x380
+xy: base 288x220
+list: base 140x384
+list-bare: base 140x384
+clock: base 140x350
+clock-bare: base 140x350
+tabs: base 0x0
+tabs-plain: base 0x0
+gradient: base 154x40
+gradient-panel: base 288x428
+## 320 [col-span-2] grid
+back: width 40 not 288
+duration: width 136 not 288
+news: WIDER 352 at 0 in 288 | width 352 not 288
+news-glass: WIDER 352 at 0 in 288 | width 352 not 288
+bell: width 40 not 288
+bell-plain: width 40 not 288
+tabs: grid-column-start: auto not span 2 | width 0 not 288
+tabs-plain: grid-column-start: auto not span 2 | width 0 not 288
+## 320 [max-w-md] grid
+tabs: max-width: none not 448px
+tabs-plain: max-width: none not 448px
+## 320 [w-full] grid
+back: width 40 not 140
+tabs: width 0 not 140
+tabs-plain: width 0 not 140
+## 320 [absolute top-4 right-4] block
+page-header: position: sticky not absolute | place left=0 w=288
+page-header-bare: position: relative not absolute
+back: position: relative not absolute | place left=-16 w=40
+sankey: position: relative not absolute
+workspace-plain: position: relative not absolute | place left=-16 w=113
+duration: position: relative not absolute | place left=-16 w=136
+bell-plain: position: relative not absolute | place left=-16 w=40
+tabs: position: static not absolute
+tabs-plain: position: static not absolute
+## 320 [sticky top-4] block
+tabs: position: static not sticky
+tabs-plain: position: static not sticky
+## 320 [fixed bottom-4 inset-x-4] block
+page-header: position: sticky not fixed
+page-header-bare: position: relative not fixed | place left=16 w=288
+back: position: relative not fixed | width 40 not 288 | place left=16 w=40
+sankey: position: relative not fixed | place left=16 w=288
+coupon: width 320 not 288 | place left=0 w=320
+coupon-glass: width 320 not 288 | place left=0 w=320
+address: width 320 not 288 | place left=0 w=320
+workspace-plain: position: relative not fixed | width 113 not 288 | place left=16 w=113
+duration: position: relative not fixed | width 136 not 288 | place left=16 w=136
+news: width 320 not 288 | place left=0 w=320
+news-glass: width 320 not 288 | place left=0 w=320
+bell: width 40 not 288 | place left=0 w=40
+bell-plain: position: relative not fixed | width 40 not 288 | place left=16 w=40
+list: width 320 not 288 | place left=0 w=320
+list-bare: width 320 not 288 | place left=0 w=320
+clock: width 320 not 288 | place left=0 w=320
+clock-bare: width 320 not 288 | place left=0 w=320
+tabs: position: static not fixed | width 0 not 288
+tabs-plain: position: static not fixed | width 0 not 288
+## 320 [hidden sm:flex] block
+back: display: flex not none
+workspace: display: inline-flex not none
+workspace-plain: display: inline-flex not none
+duration: display: inline-flex not none
+bell: display: inline-flex not none
+bell-plain: display: inline-flex not none
+tabs: display: contents not none
+tabs-plain: display: contents not none
+gradient: display: inline-flex not none
+## 320 [sm:w-80] block
+back: width 40 not 288
+workspace: width 115 not 288
+workspace-plain: width 113 not 288
+duration: width 136 not 288
+bell: width 40 not 288
+bell-plain: width 40 not 288
+tabs: width 0 not 288
+tabs-plain: width 0 not 288
+gradient: width 154 not 288
+## 320 [opacity-50] block
+back: opacity: 0.539739 not 0.5
+bell-plain: opacity: 0.539739 not 0.5
+tabs: opacity: 1 not 0.5
+tabs-plain: opacity: 1 not 0.5
+## 320 [z-10] block
+tabs: z-index: auto not 10
+tabs-plain: z-index: auto not 10
+ALL PASS

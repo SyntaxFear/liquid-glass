@@ -1,0 +1,1 @@
+module.exports = async ({ open }) => { const p = await open('a/Pad', { nogl: true }); console.log(await p.evaluate(() => [...document.querySelectorAll('[data-c]')].map((e) => { const g = getComputedStyle(e.querySelector('[data-inside]').parentElement); return e.dataset.c + ' → ' + g.padding }))); await p.done() }

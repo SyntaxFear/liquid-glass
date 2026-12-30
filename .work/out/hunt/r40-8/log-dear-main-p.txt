@@ -1,0 +1,7 @@
+(waiting for a free slot: another builder is testing)
+— dear
+FAIL Feed {"idle":[0,0,0],"busy":[451,438,4019],"after":[175,170,1608]}
+Feed {"idle":[0,0,0],"busy":[451,438,4019],"after":[175,170,1608]}
+PASS More {"idle":[0,0,0],"busy":[0,0,405],"after":[0,0,0]}
+More {"idle":[0,0,0],"busy":[0,0,405],"after":[0,0,0]}
+1 FAILED

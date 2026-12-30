@@ -1,0 +1,3 @@
+module.exports = async ({ open, settle, ok }) => { for (const width of (process.env.WS ?? '390').split(',').map(Number)) { const g = await open('flow4/Plain', { width, height: 300, wait: 1500 }); await g.locator('#h [role=slider]').focus(); await g.keyboard.press('End')
+  for (const w of [1500, 3000]) { await settle(g, w); console.log(width, w, await g.evaluate(() => { const q = (e) => { const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right)] }; return [q([...document.querySelectorAll('#h [data-step]')].at(-1)), q(document.querySelector('#h [data-glass-host]'))].join(' lens ') })) }
+  await g.screenshot({ path: __dirname + `/x/t-${process.env.T}-${width}.png`, clip: { x: 0, y: 0, width, height: 130 } }); await g.done() } }

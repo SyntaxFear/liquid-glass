@@ -1,0 +1,1 @@
+module.exports = async ({ open, ok, settle }) => { for (const [s, theme] of (process.env.SHOTS ?? 'A:dark A:light B:dark B:light C:dark C:light Corner:light').split(' ').map((x) => x.split(':'))) { const p = await open('look/' + s, { theme, width: 390, height: 1150, wait: 2200 }); await p.screenshot({ path: `${__dirname}/s-${s}-${theme}.png` }); await p.done() } }

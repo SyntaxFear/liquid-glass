@@ -1,0 +1,14 @@
+module.exports = async ({ open, ok, settle }) => {
+  const p = await open('flow/Ends', { width: 390, height: 1500, nogl: true, wait: 1500 })
+  const S = (k) => p.locator(`#${k} [role=slider]`), val = async (k) => (await S(k).getAttribute('aria-valuetext')), pane = (k) => p.evaluate((k) => { const r = document.getElementById(k).getBoundingClientRect(); return [...document.querySelectorAll(`#${k} p`)].map((e) => { const q = e.getBoundingClientRect(); return [e.textContent.slice(0, 24), Math.round(q.left), Math.round(q.right), Math.round(q.top - r.top), Math.round(q.bottom - r.bottom)] }) }, k)
+  for (const k of ['h', 'v']) { await S(k).focus(); for (const key of ['Home', 'ArrowLeft', 'ArrowUp', 'End', 'ArrowRight', 'ArrowDown', 'Escape', 'End']) { await p.keyboard.press(key); await settle(p, 500); console.log(k, key, await val(k), JSON.stringify(await pane(k))) } }
+  const seen = await p.evaluate(() => { const v = document.querySelector('#h [role=slider]').closest('[class*=overflow]'), all = [...document.querySelectorAll('#h [data-step]')].at(-1).getBoundingClientRect(); return [all.left, all.right, innerWidth] }); console.log('last at', seen)
+  await S('h').focus(); await p.keyboard.press('End'); await settle(p, 400)
+  for (let i = 0; i < 6; i++) { await p.click('text=less'); await settle(p, 500); console.log('less', await p.textContent('#out'), await val('h'), await val('v')) }
+  await p.click('text=more'); await p.click('text=more'); await settle(p, 900); await S('h').focus(); await p.keyboard.press('End'); await settle(p, 300); console.log('more', await p.textContent('#out'))
+  await S('self').focus(); await p.keyboard.press('End'); await settle(p, 300); console.log('self', await val('self'))
+  await p.done()
+  const g = await open('flow/Ends', { width: 390, height: 1500, theme: 'dark', touch: true, wait: 2000 }); const c = await g.context().newCDPSession(g), b = await g.locator('#h').boundingBox(), t = (type, x, y) => c.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] })
+  for (let r = 0; r < 4; r++) { await t('touchStart', 340, b.y + 40); for (let i = 1; i < 8; i++) { await t('touchMove', 340 - i * 40, b.y + 40); await settle(g, 12) } await t('touchEnd') }
+  await t('touchStart', 300, b.y + 40); await t('touchEnd'); await settle(g, 900); console.log('tapped as it scrolls', await g.textContent('#out')); const q = await g.evaluate(() => { const r = [...document.querySelectorAll('#h [data-step]')].at(-1).getBoundingClientRect(); return [r.left, r.right] }); console.log(q); await g.touchscreen.tap((q[0] + Math.min(q[1], 380)) / 2, b.y + 40); await settle(g, 900); ok('last tapped', await g.textContent('#out') === 'done', await g.textContent('#out')); await g.screenshot({ path: __dirname + '/flow.png' }); await g.done()
+}

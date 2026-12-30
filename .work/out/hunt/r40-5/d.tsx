@@ -1,0 +1,5 @@
+import { useState } from 'react'
+import { GlassTreemap } from '@/components/liquid-glass/glass-treemap'
+import { GlassGanttChart } from '@/components/liquid-glass/glass-gantt-chart'
+export const Touch = () => <div className="h-[1600px]"><GlassTreemap aria-label="T" height={260} className="mb-6" data={[{ label: 'Rent', value: 40 }, { label: 'Food', value: 20 }, { label: 'Boats', value: 10 }, { label: 'Tiny', value: 0.1 }]} /><GlassGanttChart aria-label="G" readOnly now="2026-02-08" tasks={[{ value: 'a', label: 'Walls', start: '2026-01-30', end: '2026-02-03', progress: 100 }, { value: 'c', label: 'A very long last name of a task that is done', start: '2026-02-08', milestone: true, after: 'a' }, { value: 'd', label: 'Last', start: '2026-02-28', progress: 0 }]} /></div>
+export const Year = () => { const [n, set] = useState(1); (window as any).n = set; return <GlassGanttChart aria-label="G" now="2026-12-31" defaultTasks={[{ value: 'a', label: 'Year', start: '2026-01-01', end: '2026-12-31', progress: 99.6 }, { value: 'b', label: 'Eve', start: '2026-12-31', end: '2026-12-31' }]} className={n > 1 ? 'max-w-sm' : ''} /> }

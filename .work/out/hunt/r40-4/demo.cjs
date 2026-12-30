@@ -1,0 +1,1 @@
+module.exports = async ({ open }) => { const p = await open('glass-flow-diagram-horizontal', { phone: true }); const s = p.locator('[role=slider]').first(); await s.focus(); await p.keyboard.press('End'); await p.waitForTimeout(4000); await p.screenshot({ path: __dirname + '/x/demo.png' }) }

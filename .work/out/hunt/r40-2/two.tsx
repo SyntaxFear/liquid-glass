@@ -1,0 +1,8 @@
+import { useState } from 'react'
+import { GlassDurationPicker } from '@/components/liquid-glass/glass-duration-picker'
+import { GlassCalculator } from '@/components/liquid-glass/glass-calculator'
+import { GlassXYPad } from '@/components/liquid-glass/glass-xy-pad'
+const w = () => window as any
+export const Dur = () => <div className="p-6"><form><GlassDurationPicker name="d" aria-label="Time" defaultValue={0} onValueChange={(v) => (w().d = v)} /></form><div id="mm"><GlassDurationPicker aria-label="Range" min={600} max={5430} step={7} defaultValue={600} onValueChange={(v) => (w().m = v)} /></div><div id="eq"><GlassDurationPicker aria-label="Same" min={600} max={600} defaultValue={600} onValueChange={(v) => (w().e = v)} /></div><div id="four"><GlassDurationPicker aria-label="All" units={['days', 'hours', 'minutes', 'seconds']} defaultValue={0} onValueChange={(v) => (w().f = v)} /></div><div id="one"><GlassDurationPicker aria-label="Min" units={['minutes']} defaultValue={0} onValueChange={(v) => (w().o = v)} /></div></div>
+export const Calc = () => <div className="p-6"><GlassCalculator onValueChange={(v) => (w().c = v)} onResult={(v, s) => (w().r = [v, s])} /></div>
+export const Pad = () => { const [v, set] = useState({ x: 0, y: 10 }); w().xy = v; return <div className="p-6"><div id="a"><GlassXYPad aria-label="A" x={{ min: 0, max: 10, step: 3 }} y={{ min: 0, max: 1, step: 0.3 }} onValueChange={(v) => (w().a = v)} onValueCommit={(v) => (w().ac = v)} /></div><div id="b"><GlassXYPad aria-label="B" x={{ min: 5, max: 5 }} y={{ min: 0, max: 10 }} value={v} onValueChange={set} /></div></div> }

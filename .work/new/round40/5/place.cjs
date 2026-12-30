@@ -1,0 +1,4 @@
+// What the pages promise of `className`: its place. A corner, and from edge to edge at the foot of a picture.
+module.exports = async ({ open, ok }) => { for (const [scene, right, y] of [['Corner', 16, 'top'], ['Foot', 16, 'bottom']]) for (const width of [390, 1000]) { const p = await open('place/' + scene, { nogl: true, width })
+  for (const [k, r] of Object.entries(await p.evaluate(() => Object.fromEntries([...document.querySelectorAll('[data-k]')].map((e) => { const a = e.getBoundingClientRect(), b = e.children[2].getBoundingClientRect(); return [e.dataset.k, { right: Math.round(a.right - b.right), left: Math.round(b.left - a.left), top: Math.round(b.top - a.top), bottom: Math.round(a.bottom - b.bottom) }] }))))) ok(`${scene} ${width} ${k}`, Math.abs(r.right - right) < 2 && Math.abs(r[y] - 16) < 2, JSON.stringify(r))
+  ok(`${scene} ${width} page`, await p.evaluate((w) => document.documentElement.scrollWidth <= w, width)); await p.done() } }

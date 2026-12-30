@@ -1,0 +1,16 @@
+import { useState } from 'react'
+import { GlassCardStack } from '@/components/liquid-glass/glass-card-stack'
+import { GlassHoldButton } from '@/components/liquid-glass/glass-hold-button'
+import { GlassJoystick } from '@/components/liquid-glass/glass-joystick'
+import { GlassFooter, GlassFooterLinks, GlassFooterGroup, GlassFooterLink, GlassFooterEnd } from '@/components/liquid-glass/glass-footer'
+const W = window as any; W.log = []; const log = (...a: any[]) => W.log.push(a)
+export const Stack = () => { const [c, set] = useState(['a', 'b', 'c', 'd', 'e']); W.set = set
+  return <GlassCardStack aria-label="Tips" className="h-48 w-72" onValueChange={(v) => log('v', v)}>{c.map((x) => <div key={x} data-card={x}><button onClick={() => log('press', x)}>Do {x}</button></div>)}</GlassCardStack> }
+export const Taken = () => { const [c, set] = useState(['a', 'b', 'c']); const [v, setV] = useState(2); W.set = set; W.v = setV
+  return <GlassCardStack aria-label="Tips" className="h-48 w-72" value={v} onValueChange={(v) => { log('v', v); setV(v) }}>{c.map((x) => <div key={x} data-card={x}><button onClick={() => set((n) => n.filter((y) => y !== x))}>Done {x}</button></div>)}</GlassCardStack> }
+export const Loop2 = () => <GlassCardStack loop aria-label="Tips" className="h-48 w-72" onValueChange={(v) => log('v', v)}><p>one</p><p>two</p></GlassCardStack>
+export const Hold = () => { const [n, set] = useState(0); return <div className="flex gap-4"><GlassHoldButton duration={300} successLabel="Deleted" onConfirm={() => log('sync')}>Hold to delete</GlassHoldButton><GlassHoldButton duration={300} pendingLabel="Deleting" successLabel="Deleted" resetAfter={400} onConfirm={() => new Promise((d) => setTimeout(() => { log('slow'); set((x) => x + 1); d(0) }, 400))}>Again and again</GlassHoldButton><GlassHoldButton duration={300} errorLabel="It failed" onConfirm={() => { log('bad'); return Promise.reject(new Error('x')) }}>Hold to fail</GlassHoldButton><GlassHoldButton duration={0} resetAfter={100} onConfirm={() => log('zero')}>Zero</GlassHoldButton><b>{n}</b></div> }
+export const Joy = () => { const [off, set] = useState(false); const [at, setAt] = useState<any>({ x: 0, y: 0 }); W.off = set; return <div className="flex gap-6"><GlassJoystick label="Both" disabled={off} onValueChange={(v) => { log(v.x, v.y); setAt(v) }} /><GlassJoystick label="X" axis="x" onValueChange={(v) => log('x', v.x, v.y)} /><GlassJoystick label="Four" directions={4} deadZone={0} onValueChange={(v) => log('4', v.x, v.y)} /><GlassJoystick label="Dead" deadZone={1} onValueChange={(v) => log('d', v.x, v.y)} /><i>{at.x},{at.y}</i></div> }
+const G = ({ n, one }: any) => <GlassFooterGroup title={n}>{(one ? ['Only'] : ['First', 'Mid', 'Last']).map((x) => <GlassFooterLink key={x} href={`#${n}${x}`}>{n + x}</GlassFooterLink>)}</GlassFooterGroup>
+export const Foot = () => <GlassFooter><GlassFooterLinks><G n="Trips" /><G n="Help" one /><GlassFooterGroup title="Empty" /><G n="Zed" /></GlassFooterLinks><GlassFooterEnd>© 2026 <GlassFooterLink href="/t">Terms</GlassFooterLink></GlassFooterEnd></GlassFooter>
+export const Groups = () => <div className="grid gap-4">{[1, 2, 3, 4, 5, 6, 7].map((n) => <GlassFooter key={n}><GlassFooterLinks>{Array.from({ length: n }, (_, i) => <G key={i} n={'G' + i} one={i === n - 1} />)}</GlassFooterLinks></GlassFooter>)}</div>

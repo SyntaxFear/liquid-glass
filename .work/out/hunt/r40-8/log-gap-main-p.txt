@@ -1,0 +1,7 @@
+— gap
+PASS Shell: at rest the glass shows what lies behind it 0 px off, most 1
+PASS Deep: at rest the glass shows what lies behind it 0 px off, most 1
+PASS Order: at rest the glass shows what lies behind it 0 px off, most 4
+PASS Sorted: at rest the glass shows what lies behind it 0 px off, most 1
+PASS FadeIn: at rest the glass shows what lies behind it 0 px off, most 1
+PASS Cross: at rest the glass shows what lies behind it 0 px off, most 1

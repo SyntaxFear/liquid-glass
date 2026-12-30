@@ -1,0 +1,8 @@
+import { useState } from 'react'
+import { GlassStoryViewer } from '@/components/liquid-glass/glass-story-viewer'
+import { GlassInput } from '@/components/liquid-glass/glass-input'
+const pic = (c: string) => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="360" height="640"><path fill="${c}" d="M0 0h360v640H0z"/><circle cx="180" cy="300" r="90" fill="#fff"/></svg>`)
+const make = (n: number) => Array.from({ length: n }, (_, i) => ({ id: 'p' + i, name: ['Nino', 'Mateo', 'Yuki', 'Ana', 'Lena', 'Kofi', 'Priya'][i], stories: Array.from({ length: i === 6 ? 1 : i % 3 + 1 }, (_, k) => ({ id: `s${i}${k}`, src: pic(['#a33', '#3a3', '#33a'][k]), alt: `story ${k + 1}`, caption: `Caption ${i}.${k}` })) }))
+export const Ends = () => { const [people, set] = useState(() => make(7)), [seen, say] = useState<string[]>([]), [why, setWhy] = useState(''); (window as any).cut = (id: string) => set((all) => all.filter((p) => p.id !== id)); (window as any).drop = (id: string) => set((all) => all.map((p) => p.id === id ? { ...p, stories: p.stories.slice(0, -1) } : p)); (window as any).add = (id: string) => set((all) => all.map((p) => p.id === id ? { ...p, stories: [...p.stories, { id: 'new' + p.stories.length, src: pic('#880'), alt: 'new', caption: 'New one' }] } : p))
+  return <div className="p-4"><output id="seen">{seen.join()}</output><output id="why">{why}</output><GlassStoryViewer id="row" className="max-w-md mx-auto" duration={60} people={people} onSeen={(s) => say((a) => [...a, s.id!])} onOpenChange={(o, d) => !o && setWhy(d.reason)} actions={<GlassInput aria-label="Reply" className="flex-1" />} /></div> }
+export const Quick = () => <div className="p-4"><GlassStoryViewer duration={1} people={make(1)} /></div>

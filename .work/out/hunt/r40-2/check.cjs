@@ -1,0 +1,7 @@
+// A1 to A3 of findings.md: fails in main, passes with PATCH=patches.cjs.
+module.exports = async ({ open, ok, settle }) => { const p = await open('check/One', { nogl: true, width: 390, height: 800, quiet: true })
+  const at = async (c) => { await p.evaluate((c) => window.put({ c, w: 358, box: 'block' }), c); await settle(p, 250); return p.evaluate(() => Object.fromEntries([...document.querySelectorAll('[data-k]')].map((b) => { const k = b.dataset.k, f = b.firstElementChild, e = k === 'back' ? b.querySelector('a') : getComputedStyle(f).display === 'contents' ? f.firstElementChild : f, s = getComputedStyle(e), r = e.getBoundingClientRect(); return [k, [s.position, s.display, Math.round(r.left), Math.round(r.right)]] }))) }
+  let r = await at('hidden sm:flex'); for (const k of ['button', 'soft', 'bell', 'bell-plain', 'workspace', 'workspace-plain', 'gradient', 'duration']) ok('hidden: ' + k, r[k][1] === 'none', r[k].join())
+  r = await at('absolute top-4 right-4'); for (const k of ['button', 'soft', 'back', 'bell-plain', 'workspace-plain', 'duration', 'sankey', 'tabs', 'page-header-bare']) ok('absolute: ' + k, r[k][0] === 'absolute', r[k].join())
+  for (const c of ['fixed bottom-4 inset-x-4', 'absolute bottom-4 inset-x-4']) { r = await at(c); for (const k of ['coupon', 'coupon-glass', 'address', 'clock', 'list', 'tabs', 'sankey']) ok(c + ': ' + k, r[k][3] - r[k][2] === r.REF[3] - r.REF[2], r[k].join() + ' not ' + r.REF.join()) }
+  await p.done() }

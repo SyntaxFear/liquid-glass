@@ -1,0 +1,4 @@
+module.exports = async ({ open, ok }) => { const T = process.env.T ?? 'dark'
+  for (const s of (process.env.S ?? 'Phone,Two').split(',')) { const p = await open('glass/' + s, { theme: T, width: +(process.env.W ?? 390), height: 1200, wait: 1500 })
+    if (s === 'Phone') { await p.getByRole('button', { name: 'Start' }).click(); for (let i = 0; i < 4; i++) { await p.waitForTimeout(260); await p.getByRole('button', { name: 'Lap' }).click() } await p.getByRole('button', { name: 'Stop' }).click(); await p.locator('[data-glass-recorder]').click(); await p.keyboard.press('Control+Shift+End'); await p.getByRole('button', { name: 'Download' }).click(); await p.locator('[data-glass-dock-tile]').last().focus(); await p.waitForTimeout(1200) }
+    await p.screenshot({ path: `${__dirname}/${s}-${T}.png`, fullPage: s !== 'Phone' }); await p.done() } ok('shot', true) }

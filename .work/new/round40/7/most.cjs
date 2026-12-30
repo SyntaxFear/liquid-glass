@@ -1,0 +1,12 @@
+const C = ['', 'max-w-md', 'max-w-md mx-auto', 'w-full', 'w-full max-w-sm', 'w-64', 'w-1/2', 'mt-4', 'mb-8', 'my-6', 'p-6', 'rounded-xl', 'shadow-none', 'text-sm', 'text-lg', 'font-semibold', 'text-neutral-500', 'bg-white', 'flex-1', 'grow', 'self-end', 'col-span-2', 'absolute top-4 right-4', 'sticky top-4', 'fixed bottom-4 inset-x-4', 'hidden sm:flex', 'sm:w-80', 'opacity-50', 'z-10', 'h-full', 'min-w-0', 'w-fit']
+module.exports = async ({ open }) => { const out = {}
+  for (const width of [1280, 390, 320]) { const p = await open('most/One', { nogl: true, width, height: 900, quiet: true })
+    out[width] = await p.evaluate(async (C) => { const r = {}; const f = () => new Promise((d) => requestAnimationFrame(() => requestAnimationFrame(d)))
+      for (const at of ['block', 'row', 'grid', 'grid3', 'col', 'colstart']) for (const c of C) { window.put(c, at); await f(); await new Promise((d) => setTimeout(d, 30))
+        r[at + '|' + c] = Object.fromEntries([...document.querySelectorAll('[data-k]')].map((s) => { let e = s.firstElementChild; if (e.tagName === 'STYLE') e = e.nextElementSibling; if (getComputedStyle(e).display === 'contents') e = e.firstElementChild; const b = e.getBoundingClientRect(), q = s.getBoundingClientRect(), g = getComputedStyle(e)
+          let lost = 0, over = 0; for (const x of e.querySelectorAll('*')) { const y = x.getBoundingClientRect(); if (!y.width || x.tagName === 'CANVAS' || x.tagName === 'GLASS-CANVAS' || x.closest('.sr-only,[aria-hidden],[inert]') ) continue; over = Math.max(over, y.right - b.right, b.left - y.left) ; if (x.scrollWidth > x.clientWidth + 1 && !x.children.length && x.clientWidth) lost++ }
+          const d = s.querySelector('[data-beside]')?.getBoundingClientRect()
+          return [s.dataset.k, { w: Math.round(b.width), h: Math.round(b.height), l: Math.round(b.left - q.left), r: Math.round(q.right - b.right), top: Math.round(b.top - q.top), over: Math.round(over), lost, bes: d && Math.round(q.right - d.right), pos: g.position, disp: g.display, pad: g.paddingLeft, rad: g.borderTopLeftRadius, op: g.opacity, z: g.zIndex, fs: g.fontSize, fw: g.fontWeight, col: g.color, bg: g.backgroundColor, sh: g.boxShadow.slice(0, 30), pw: Math.round(q.width) }] }))
+        r[at + '|' + c].page = document.documentElement.scrollWidth - innerWidth }
+      return r }, C); await p.done() }
+  require('fs').writeFileSync(__dirname + '/most.json', JSON.stringify(out)); console.log('ok') }

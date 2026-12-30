@@ -1,0 +1,9 @@
+module.exports = async ({ open, ok, settle }) => {
+  const p = await open('call/Ends', { width: 390, height: 900, nogl: true }); const on = () => p.evaluate(() => document.activeElement.getAttribute('aria-label') ?? document.activeElement.tagName); const key = async (k) => { await p.keyboard.press(k); await settle(p, 50); return on() }
+  await p.locator('#a button').first().focus(); console.log(await on(), await key('ArrowLeft'), await key('Home'), await key('End'), await key('ArrowRight'), await key('End'), await key('Tab'))
+  await p.locator('#a button').nth(3).focus(); await p.evaluate(() => { [...document.querySelectorAll('button')].find((b) => b.textContent === 'less').click() }); await settle(p, 200); console.log('after its going', await on()); await p.locator('#a button').first().focus(); console.log(await key('End'), await key('ArrowLeft'))
+  const end = p.locator('#a button').last(); await end.click(); await end.click(); await end.click(); ok('busy', await end.getAttribute('aria-busy') === 'true'); await settle(p, 1100); ok('once', await p.textContent('#out') === 'x', await p.textContent('#out')); await settle(p, 1200); console.log('time', await p.locator('#a p').innerText())
+  await p.locator('#a button').first().dblclick(); await settle(p, 100); ok('mic twice', await p.locator('#a button').first().getAttribute('aria-pressed') === 'false')
+  for (let i = 0; i < 4; i++) { await p.evaluate(() => { [...document.querySelectorAll('button')].find((b) => b.textContent === 'less').click() }); await settle(p, 40) }; console.log('left', await p.locator('#a button').count(), await key('Tab')); ok('no wider', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); await p.done()
+  const g = await open('call/Ends', { width: 390, height: 900, theme: 'dark', touch: true }); await g.locator('#a button').first().tap(); await settle(g, 1200); await g.screenshot({ path: __dirname + '/x/call.png' }); await g.done()
+}

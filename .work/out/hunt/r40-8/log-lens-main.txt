@@ -1,0 +1,8 @@
+— lens
+PASS light 0.75: dragged to the last 
+PASS light 1: dragged to the last 
+PASS light 1.25: dragged to the last 
+PASS dark 0.75: dragged to the last 
+PASS dark 1: dragged to the last 
+PASS dark 1.25: dragged to the last 
+ALL PASS

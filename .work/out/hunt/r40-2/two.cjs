@@ -1,0 +1,22 @@
+const S = JSON.stringify
+module.exports = async ({ open, ok, settle }) => {
+  let p = await open('two/Dur', { nogl: true, height: 1300 }); const G = (k) => p.evaluate((k) => window[k], k)
+  const wheels = (sel) => p.locator(`${sel} [data-wheel]`); console.log('wheels', await wheels('form').count(), await wheels('#mm').count(), await wheels('#four').count())
+  const key = async (sel, i, ...ks) => { await wheels(sel).nth(i).focus(); for (const k of ks) { await p.keyboard.press(k); await settle(p, 60) } await settle(p, 700) }
+  const see = (sel) => p.evaluate((s) => [...document.querySelectorAll(s + ' [data-wheel]')].map((e) => e.getAttribute('aria-valuetext') ?? e.getAttribute('aria-valuenow') ?? (document.getElementById(e.getAttribute('aria-activedescendant')) ?? e.querySelector('[aria-selected=true]'))?.innerText), sel)
+  await key('form', 0, 'End'); console.log('End hours', await G('d'), S(await see('form'))); await key('form', 0, 'ArrowDown'); console.log('past', await G('d')); await key('form', 1, 'End'); console.log('End minutes', await G('d')); await key('form', 1, 'ArrowDown'); console.log('loops', await G('d')); await key('form', 1, 'ArrowUp'); console.log('back', await G('d'), S(await see('form'))); await key('form', 0, 'Home'); console.log('home', await G('d'))
+  for (const i of [0, 1]) for (const k of ['End', 'Home', 'ArrowUp', 'ArrowDown']) { await key('#mm', i, k); console.log('minmax', i, k, await G('m'), S(await see('#mm'))) }
+  for (const i of [0, 1]) for (const k of ['End', 'ArrowDown', 'ArrowUp']) await key('#eq', i, k); console.log('min=max', await G('e'), S(await see('#eq')))
+  for (const i of [0, 1, 2, 3]) await key('#four', i, 'End'); console.log('four', await G('f'), S(await see('#four'))); await key('#one', 0, 'End'); console.log('one', await G('o'), S(await see('#one')))
+  // wheel to the end, then a press at once
+  const box = await wheels('form').nth(0).boundingBox(); await p.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await p.mouse.wheel(0, 3000); await settle(p, 120); await p.mouse.click(box.x + box.width / 2, box.y + box.height / 2 - 36); await settle(p, 1400); console.log('wheel then press', await G('d'), S(await see('form'))); await p.mouse.wheel(0, -9000); await settle(p, 1200); console.log('all the way up', await G('d'), S(await see('form')), await p.evaluate(() => new FormData(document.forms[0]).get('d'))); await p.done()
+
+  p = await open('two/Calc', { nogl: true }); const type = async (s) => { for (const c of s.split(' ')) await p.keyboard.press(c) }; await p.getByRole('button', { name: 'Equals' }).focus(); const see2 = () => p.evaluate(() => document.querySelector('[role=group]').innerText.split('\n').slice(0, 2).join(' | '))
+  for (const s of ['1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9', '=', '+ 1 =', 'Delete Delete', '1 / 0 =', '5', 'Backspace Backspace Backspace', '= =', '9 9 9 * = = =', '. 5 + . 5 =', 'Backspace', '- 5 F9 =', 'Delete Delete 2 + 3 * 4 =', '%', '1 . . 5 Backspace Backspace Backspace']) { await type(s); console.log('calc', s, '→', await see2(), await G2()) } async function G2() { return p.evaluate(() => S(window.c) , 0).catch(() => p.evaluate(() => JSON.stringify([window.c, window.r]))) }
+  await p.done()
+
+  p = await open('two/Pad', { nogl: true }); const foc = (id, a) => p.evaluate(([i, a]) => document.querySelector(`#${i} [data-axis=${a}] input`).focus(), [id, a]); const g = (k) => p.evaluate((k) => JSON.stringify(window[k]), k)
+  await foc('a', 'x'); for (const k of ['End', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'Home', 'ArrowLeft', 'PageUp', 'PageUp', 'PageUp', 'PageUp', 'PageUp', 'ArrowUp', 'ArrowDown', 'PageDown', 'Shift+ArrowRight', 'Shift+ArrowUp']) { await p.keyboard.press(k); console.log('pad', k, await g('a'), await g('ac')) }
+  const r = await p.locator('#a [data-drawer-no-drag]').boundingBox(); for (const [dx, dy] of [[r.width + 50, -40], [-50, r.height + 50]]) { await p.mouse.move(r.x + r.width / 2, r.y + r.height / 2); await p.mouse.down(); await p.mouse.move(r.x + dx, r.y + dy, { steps: 5 }); await p.mouse.up(); console.log('corner', await g('a'), await g('ac')) }
+  await p.mouse.dblclick(r.x + 100, r.y + 60); console.log('double', await g('a')); await foc('b', 'x'); for (const k of ['ArrowRight', 'End', 'ArrowUp', 'ArrowDown', 'Home']) { await p.keyboard.press(k); console.log('b', k, await g('xy')) } const q = await p.locator('#b [data-drawer-no-drag]').boundingBox(); await p.mouse.click(q.x + 30, q.y + 100); console.log('b press', await g('xy')); await p.done()
+}

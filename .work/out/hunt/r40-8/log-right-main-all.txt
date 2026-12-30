@@ -1,0 +1,7 @@
+— right
+PASS Router: at rest the glass shows what lies behind it 0 px off, most 0
+PASS GrowPhoto: at rest the glass shows what lies behind it 0 px off, most 2
+PASS GrowBeside: at rest the glass shows what lies behind it 0 px off, most 2
+PASS BgFade: at rest the glass shows what lies behind it 0 px off, most 1
+FAIL Colours: at rest the glass shows what lies behind it 24166 px off, most 130
+FAIL LoadMore: at rest the glass shows what lies behind it 437 px off, most 20

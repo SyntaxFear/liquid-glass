@@ -1,0 +1,6 @@
+— right
+FAIL Router: at rest the glass shows what lies behind it 24547 px off, most 153
+FAIL GrowPhoto: at rest the glass shows what lies behind it 8411 px off, most 148
+FAIL GrowBeside: at rest the glass shows what lies behind it 24085 px off, most 131
+FAIL BgPos: at rest the glass shows what lies behind it 20649 px off, most 156
+4 FAILED

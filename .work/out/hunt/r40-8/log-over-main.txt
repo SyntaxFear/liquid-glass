@@ -1,0 +1,11 @@
+— over
+PASS Own: after a dialog of the page the glass is as before 0,0
+FAIL Pop: opened and shut fast, all as before 1413,43
+PASS Pop: nothing left open 
+FAIL Menu: opened and shut fast, all as before 1685,45
+PASS Menu: nothing left open 
+FAIL Dialog: opened and shut fast, all as before 1827,43
+PASS Dialog: nothing left open 
+PASS Leak: 100 more cards leave nothing [[40,207,5972],[42,207,6227]]
+[[40,207,5972],[42,207,6227]]
+3 FAILED
