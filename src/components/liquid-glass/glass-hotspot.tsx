@@ -91,7 +91,7 @@ export function GlassHotspot({ x, y, label, children, mark, side = 'bottom', ali
     </GlassButton>
   )
   return (
-    <div ref={place} data-glass-hotspot="" className="group/spot absolute grid size-8 -translate-1/2 place-items-center" style={{ left: at(x), top: at(y) }}>
+    <div ref={place} data-glass-hotspot="" className="group/spot absolute -mt-4 -ml-4 grid size-8 place-items-center" style={{ left: at(x), top: at(y) }}>
       {pulse && !seen && !rest.disabled && (
         <>
           <style href="glass-hotspot" precedence="default">
@@ -120,7 +120,7 @@ export function GlassHotspot({ x, y, label, children, mark, side = 'bottom', ali
             side={under && (side === 'left' || side === 'right') ? 'bottom' : side}
             align={align}
             sideOffset={10}
-            render={<GlassCard {...SURFACE_CARD} className={`group/glass ${ownWidth(cardClassName) ? '' : 'w-64'} ${noWider(cardClassName, 'max-w-[calc(100vw-1rem)]')} ${OPENED_ROOM} rounded-[26px] text-start whitespace-normal text-[15px] leading-5 wrap-break-word overflow-visible! outline-none ${POP} ${cardClassName}`} />}
+            render={<GlassCard {...SURFACE_CARD} className={`group/glass fixed top-0 left-0 ${ownWidth(cardClassName) ? '' : 'w-64'} ${noWider(cardClassName, 'max-w-[calc(100vw-1rem)]')} ${OPENED_ROOM} rounded-[26px] text-start whitespace-normal text-[15px] leading-5 wrap-break-word overflow-visible! outline-none ${POP} ${cardClassName}`} />}
           >
             <div ref={measure} className={`flex max-h-[inherit] flex-col gap-3 overflow-x-hidden overflow-y-auto overscroll-contain rounded-[inherit] p-4 *:shrink-0 ${NO_BARS}`}>{children}</div>
             <GlassScrollBar />
