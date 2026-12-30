@@ -295,7 +295,7 @@ export function GlassGauge({
   const none = Number.isNaN(value)
   // (A scale with no length has nothing on it.)
   const partOf = (at: number) => (max > min ? saturate((at - min) / (max - min)) || 0 : 0)
-  const say = useWords(format, locale, partOf)
+  const say = useWords(format, locale, (at) => (max > min ? (at - min) / (max - min) : 0))
 
   // (The tube goes past the ring by what Progress' goes past its track.)
   const room = tube ? (((TUBE - TRACK) / 2) * s.ring) / TRACK : 0
