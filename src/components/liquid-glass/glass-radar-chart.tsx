@@ -236,7 +236,7 @@ export function GlassRadarChart<Row extends object>({
   }
   const goal = useSame(layout?.goal ?? null)
   const born = useSame(layout?.born ?? null)
-  useMoves(goal, born, '', place, seen, paint, () => pictureAgain(svg.current))
+  useMoves(goal, born, `${height} ${JSON.stringify(inks)}`, place, seen, paint, () => pictureAgain(svg.current))
 
   const name = (s: number) => series[s].label ?? series[s].key
   const find = (px: number, py: number) => {
