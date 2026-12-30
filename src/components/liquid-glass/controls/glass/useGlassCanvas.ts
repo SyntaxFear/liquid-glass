@@ -1,6 +1,6 @@
 'use client'
 
-import { createElement, useCallback, useEffect, useRef, useState, type ComponentProps } from 'react'
+import { createElement, useCallback, useEffect, useRef, useState, useSyncExternalStore, type ComponentProps } from 'react'
 
 import type { GlassViewHandle, GlassViewSpec, GlassViewStats } from './runtime'
 
@@ -14,8 +14,10 @@ import type { GlassViewHandle, GlassViewSpec, GlassViewStats } from './runtime'
  * Its width is said here: a page's own `canvas { max-width: 100% }` would squeeze it.
  */
 export function ControlCanvas(props: ComponentProps<'canvas'>) {
-  return createElement('glass-canvas', { 'aria-hidden': 'true', className: 'dark:[--glass-dark:1]', style: { position: 'absolute', inset: 0, contain: 'layout', pointerEvents: 'none' } }, createElement('canvas', { ...props, style: { maxWidth: 'none', ...props.style } }))
+  return createElement('glass-canvas', { 'aria-hidden': 'true', className: 'dark:[--glass-dark:1]', style: { position: 'absolute', inset: 0, contain: 'layout size', pointerEvents: 'none' } }, createElement('canvas', { ...props, style: { maxWidth: 'none', ...props.style } }))
 }
+
+const never = () => () => {}
 
 /**
  * Registers a canvas with the shared glass renderer. The spec is read fresh every
@@ -30,10 +32,16 @@ export function useGlassCanvas(spec: GlassViewSpec) {
   specRef.current = spec
   const handle = useRef<GlassViewHandle | null>(null)
   const [failed, setFailed] = useState(false)
+  // (A page from a server is read before the renderer is there: until it has drawn, the plain CSS look stands in its place.)
+  const written = useSyncExternalStore(never, () => false, () => true)
+  const [waits, setWaits] = useState(written)
 
   useEffect(() => {
     const canvas = canvasRef.current
-    if (!canvas) return
+    if (!canvas) {
+      setWaits(false)
+      return
+    }
     // (A canvas would keep its own colours where the system has its few: a high contrast theme.)
     if (matchMedia('(forced-colors: active)').matches) return setFailed(true)
     let disposed = false
@@ -45,7 +53,10 @@ export function useGlassCanvas(spec: GlassViewSpec) {
       .then((runtime) => (disposed ? null : runtime.createView(canvas, () => specRef.current, (gone) => !disposed && setFailed(gone))))
       .then((view) => {
         if (disposed) view?.dispose()
-        else handle.current = view
+        else {
+          handle.current = view
+          requestAnimationFrame(() => requestAnimationFrame(() => disposed || setWaits(false)))
+        }
       })
       .catch((error) => {
         console.warn('Liquid glass renderer unavailable', error)
@@ -66,5 +77,5 @@ export function useGlassCanvas(spec: GlassViewSpec) {
   const invalidate = useCallback(() => handle.current?.invalidate(), [])
   /** Running totals of GPU passes for this canvas (zero until the renderer is up). */
   const stats = useCallback((): GlassViewStats => handle.current?.stats() ?? { renders: 0, ms: 0 }, [])
-  return { canvasRef, invalidate, stats, failed }
+  return { canvasRef, invalidate, stats, failed: failed || waits }
 }
