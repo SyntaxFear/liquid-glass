@@ -153,7 +153,8 @@ export function GlassCardStack({
       back: was >= 0 && !ahead,
       // (Taken away by you: the pile comes up all the same.)
       missed: scene.missed + (was < 0 && scene.top !== null ? 1 : 0),
-      taken: was < 0 && scene.top !== null && drawn.current.has(scene.top) ? { key: scene.top, child: drawn.current.get(scene.top) } : scene.taken,
+      // (Emptied, there is no pile to fade on: it would lie over the next cards.)
+      taken: top === null ? undefined : was < 0 && scene.top !== null && drawn.current.has(scene.top) ? { key: scene.top, child: drawn.current.get(scene.top) } : scene.taken,
     })
   } else if (scene.taken && keys.includes(scene.taken.key)) setScene({ ...scene, taken: undefined })
   else if (scene.out.some((key) => !keys.includes(key))) setScene({ ...scene, out: scene.out.filter((key) => keys.includes(key)) })
