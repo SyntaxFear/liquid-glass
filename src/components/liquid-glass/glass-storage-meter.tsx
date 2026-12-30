@@ -297,7 +297,7 @@ export function GlassStorageMeter({
   const props: BarProps = { parts: all, shares: all.map(({ value }) => (none ? 0 : value / whole)), width, thick }
 
   return (
-    <div className={`flex min-w-0 flex-col gap-2 ${ownWidth(className) ? '' : 'w-full'} ${noWider(className, 'max-w-[min(100%,28rem)]')} ${noContent(className, '[--glass-own:28rem]')} ${INK} ${className}`} {...rest}>
+    <div className={`not-prose flex min-w-0 flex-col gap-2 ${ownWidth(className) ? '' : 'w-full'} ${noWider(className, 'max-w-[min(100%,28rem)]')} ${noContent(className, '[--glass-own:28rem]')} ${INK} ${className}`} {...rest}>
       <Meter value={none ? 0 : Math.min(used, max)} min={0} max={none ? 100 : max} getValueLabel={() => words} aria-label={ariaLabel} aria-labelledby={labelledBy} className="flex flex-col gap-2">
         {((label != null && label !== '') || showValue) && (
           <span className="flex flex-wrap items-start justify-between gap-x-3 px-1 text-[13px] leading-5 font-medium">
@@ -330,8 +330,8 @@ export function GlassStorageMeter({
 const Name = ({ label, size, ink }: { label: string; size: string; ink?: Ink }) => (
   <li className="flex max-w-full min-w-0 items-center">
     <span aria-hidden className={`me-2 size-2.5 shrink-0 rounded-[3px] forced-color-adjust-none [print-color-adjust:exact] ${ink ? ink.className : 'bg-[#c6c5c9] ring-1 ring-current/15 ring-inset dark:bg-[#34353b]'}`} style={ink && { background: CHART_INK, ...ink.style }} />
-    <span className="min-w-0 truncate">{label}</span>
-    <bdi className={`ms-1.5 shrink-0 tabular-nums ${QUIET}`}>{size}</bdi>
+    <span className="me-1.5 min-w-0 truncate">{label}</span>
+    <bdi className={`shrink-0 tabular-nums ${QUIET}`}>{size}</bdi>
   </li>
 )
 

@@ -335,7 +335,7 @@ export function GlassGauge({
         <GlassStyles />
         {tube ? <Tube {...dial} /> : <Plain {...dial} />}
         {/* (What has no room is cut at its end alone, and its digits stay.) */}
-        <span aria-hidden={children === undefined ? true : undefined} dir={children === undefined ? 'ltr' : undefined} className={`absolute grid content-center justify-center-safe place-items-center overflow-hidden rounded-full leading-none font-semibold ${INK} ${figure[1]}`} style={{ inset: s.box / 2 - hole }}>
+        <span aria-hidden={children === undefined ? true : undefined} dir={children === undefined ? 'ltr' : undefined} className={`absolute grid content-center justify-center-safe place-items-center overflow-hidden rounded-full leading-none font-semibold tracking-normal ${INK} ${figure[1]}`} style={{ inset: s.box / 2 - hole }}>
           {children ?? (showValue && (none ? long : <GlassCounter value={value} text={text} follow className="block" />))}
         </span>
       </span>
