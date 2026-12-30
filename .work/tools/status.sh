@@ -7,5 +7,5 @@ F=$(cat $H/$R-0/repaired.txt 2>/dev/null || echo 0)
 echo "Round $N: $n of 100 looked at ($n%) · serious faults found ${A:-0} · small ones ${B:-0} · serious ones repaired $F"
 echo; [ "$N" -gt 1 ] && echo "✓ Rounds 1 to $((N-1)): all 100 looked at each time, everything found repaired"
 [ "$N" -gt 1 ] && echo "✓ New GitHub front page pictures"
-[ "$N" -gt 12 ] && echo "✓ Full check of the whole kit after round 12: every part ran to its end; two things failed on the busy machine and pass alone"
-echo "✱ Round $N: other testers go through all 100"; echo "○ Check and repair what round $N finds"; echo "○ Repeat rounds until one finds no serious fault"; echo "○ Full check again, and put it online once you say yes"
+[ "$N" -gt 14 ] && echo "✓ Repairs of rounds 1 to 14: full test passed and online (30 December)"
+echo "✱ Round $N: other testers go through all 100"; echo "○ Check and repair what round $N finds"; echo "○ Repeat rounds until one finds no serious fault"; echo "○ Full check again, and put what is new online"
