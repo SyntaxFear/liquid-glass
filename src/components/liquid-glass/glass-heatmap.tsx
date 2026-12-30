@@ -409,8 +409,9 @@ function Field({
   const every = layout ? Math.ceil(16 / layout.down) : 1
 
   return (
-    <div ref={root} className={`not-prose relative min-w-0 ${fills(className)} ${className}`} {...rest}>
-      <div ref={room} className="@container relative isolate" style={{ height: layout?.height ?? (days ? `calc(${rows.length} * clamp(${LEAST}px, (100cqw - ${DAYS}px) / ${Math.max(1, wide)}, ${DAY}px) + ${NAMES}px)` : rowOf(rows.length) * rows.length + NAMES), minHeight: some ? undefined : 96 }}>
+    <div ref={root} className={`not-prose relative min-w-0 ${fills(className)} [:where(&)]:text-start ${className}`} {...rest}>
+      <div ref={room} className="@container relative isolate" style={{ height: layout?.height ?? (days ? (some ? undefined : NAMES) : rowOf(rows.length) * rows.length + NAMES), minHeight: some ? undefined : 96 }}>
+        {days && !layout && some && <div style={{ height: `calc(${rows.length} * clamp(${LEAST}px, (100cqw - ${DAYS}px) / ${Math.max(1, wide)}, ${DAY}px) + ${NAMES}px)` }} />}
         {!some && <div className="grid h-full min-h-24 place-items-center">{typeof empty === 'string' ? <GlassEmptyState size="sm" title={empty} /> : empty}</div>}
         {layout && some && (
           <>

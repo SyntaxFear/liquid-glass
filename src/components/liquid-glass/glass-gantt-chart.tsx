@@ -686,8 +686,13 @@ export function GlassGanttChart<T extends GlassGanttTask = GlassGanttTask>({
   const high = scale?.height ?? TOP + ROW.wide * tasks.length
 
   return (
-    <div ref={root} className={`not-prose relative min-w-0 ${fills(className)} ${className}`} {...rest}>
-      <div ref={room} className="relative isolate" style={{ height: some ? high : undefined }}>
+    <div ref={root} className={`not-prose relative min-w-0 ${fills(className)} [:where(&)]:text-start ${className}`} {...rest}>
+      <div ref={room} className="relative isolate" style={{ height: some && scale ? high : undefined }}>
+        {some && !scale && (
+          <div className="@container">
+            <div className="h-[calc(26px+var(--rows)*50px)] @min-[480px]:h-[calc(26px+var(--rows)*36px)]" style={{ '--rows': tasks.length } as object} />
+          </div>
+        )}
         {!some && <div className="grid min-h-40 place-items-center">{typeof empty === 'string' ? <GlassEmptyState size="sm" title={empty} /> : empty}</div>}
         {scale && goal && (
           <>
