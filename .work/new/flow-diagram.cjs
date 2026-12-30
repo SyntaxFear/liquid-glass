@@ -46,7 +46,7 @@ module.exports = async ({ open, ok, settle }) => {
   // Keys.
   await p.mouse.click(5, 740); await p.keyboard.press('Tab'); await settle(p, 60)
   const went = []; for (const k of ['Home', 'ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft', 'End', 'ArrowRight', 'PageDown']) { await p.keyboard.press(k); await settle(p, 25); went.push((await text(p)).split('.')[0]) }
-  ok('arrows, Home, End and Page go from row to row', went.join() === 'Order,In stock?,Pack,In stock?,Order,Send,Send,Reorder', went.join())
+  ok('arrows, Home, End and Page go from row to row', went.join() === 'Order,In stock?,Pack,In stock?,Order,Send,Send,Send', went.join())
   ok('it is upright for a screen reader too, and the focus is seen round what is seen', (await p.locator(S).getAttribute('aria-orientation')) === 'vertical' && (await p.evaluate(() => getComputedStyle(document.querySelector('#mine .isolate')).outlineStyle)) === 'solid')
   await p.keyboard.press('Escape'); await settle(p, 250); ok('Escape puts the glass away and keeps the focus', (await glass(p)).length === 0 && (await p.evaluate(() => document.activeElement?.getAttribute('role') === 'slider')))
   await p.keyboard.press('ArrowDown'); await settle(p, 60); ok('the next key brings it back', (await glass(p)).length === 1)

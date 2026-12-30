@@ -25,7 +25,7 @@ module.exports = async ({ open, ok, settle }) => {
   // Keys.
   await p.mouse.click(5, 740); await p.keyboard.press('Tab'); await settle(p, 60); ok('Tab reads where it was last', (await text(p)).startsWith('Seen') && (await glass(p)).length === 2)
   const way = []; for (const k of ['ArrowDown', 'ArrowRight', 'ArrowDown', 'ArrowUp', 'ArrowLeft', 'End', 'Home', 'PageUp', 'PageDown']) { await p.keyboard.press(k); await settle(p, 30); way.push((await text(p))[0]) }
-  ok('arrows, Home, End and Page', way.join('') === 'TBBTSBSTS', way.join(''))
+  ok('arrows, Home, End and Page', way.join('') === 'TBBTSBSST', way.join(''))
   await p.keyboard.press('Escape'); await settle(p, 250); ok('Escape puts the glass away and keeps the focus', (await glass(p)).length === 0 && (await p.evaluate(() => document.activeElement?.getAttribute('role') === 'slider')))
   await p.keyboard.press('ArrowDown'); await settle(p, 60); ok('the next key brings it back', (await glass(p)).length === 2)
   // Data that changes while it is read.

@@ -419,6 +419,9 @@ export function useAxis(axis: RefObject<HTMLElement | null>, layout: unknown, pl
 
 // ── Reading ─────────────────────────────────────────────────────────────────
 
+/** Another chart, or a slider of the page: what is read may be moved with it. */
+const SLIDER = '[role=slider],[type=range],[data-slot=slider]'
+
 type Reading = {
   /** The row that is read, or null. */
   active: number | null
@@ -444,7 +447,11 @@ export function useReading(root: RefObject<HTMLElement | null>, { active: given,
   const touch = useRef<{ x: number; y: number; timer: number; rested: boolean } | null>(null)
   /** It is read here, and not only in a chart beside it. */
   const here = useRef(false)
+  const own = useRef<number | null>(null)
+  // (What the page has put there since, with a slider of its own, is not read here.)
+  here.current = own.current !== null && own.current === value
   const set = (index: number | null) => {
+    own.current = index
     here.current = index !== null
     if (index !== value) setValue(index)
   }
@@ -480,7 +487,7 @@ export function useReading(root: RefObject<HTMLElement | null>, { active: given,
   useEffect(() => {
     if (!reading) return
     const onDown = (event: Event) => {
-      if (!root.current?.contains(event.target as Node) && (here.current || !(event.target as Element).closest?.('[role=slider]'))) close.current(null)
+      if (!root.current?.contains(event.target as Node) && (here.current || !(event.target as Element).closest?.(SLIDER))) close.current(null)
     }
     document.addEventListener('pointerdown', onDown, { passive: true })
     return () => document.removeEventListener('pointerdown', onDown)
@@ -538,7 +545,7 @@ export function useReading(root: RefObject<HTMLElement | null>, { active: given,
       onFocus: (event) => {
         if (active === null && event.currentTarget.matches(':focus-visible')) step(place)
       },
-      onBlur: (event) => (here.current || !event.relatedTarget?.closest('[role=slider]')) && set(null),
+      onBlur: (event) => (here.current || !event.relatedTarget?.closest(SLIDER)) && set(null),
       onKeyDown: (event: KeyboardEvent<HTMLDivElement>) => {
         if (event.ctrlKey || event.metaKey || event.altKey || !stops.length) return
         if (event.key === 'Escape') {
@@ -549,7 +556,7 @@ export function useReading(root: RefObject<HTMLElement | null>, { active: given,
         }
         const on = getComputedStyle(event.currentTarget).direction === 'rtl' ? 'ArrowLeft' : 'ArrowRight'
         const tenth = Math.max(1, Math.round(stops.length / 10))
-        const by = { ArrowUp: down ? -1 : 1, ArrowDown: down ? 1 : -1, ArrowLeft: -1, ArrowRight: -1, [on]: 1, PageUp: tenth, PageDown: -tenth, Home: -Infinity, End: Infinity }[event.key]
+        const by = { ArrowUp: down ? -1 : 1, ArrowDown: down ? 1 : -1, ArrowLeft: -1, ArrowRight: -1, [on]: 1, PageUp: down ? -tenth : tenth, PageDown: down ? tenth : -tenth, Home: -Infinity, End: Infinity }[event.key]
         if (!by) return
         event.preventDefault()
         // (The first key after it was put away brings it back where it was.)
@@ -735,6 +742,12 @@ export function ReadingGlass({
     }
     put()
   }, [at, across, width, height, room.width, room.height, lying, rtl, ring, keyed, follow])
+  // (The figures in it roll, and are wider or narrower at the end: it keeps its place beside the lens, and inside.)
+  useEffect(() => {
+    const size = new ResizeObserver(() => follow.current?.())
+    if (card.current) size.observe(card.current)
+    return () => size.disconnect()
+  }, [follow])
 
   useEffect(() => {
     const me = own.current
