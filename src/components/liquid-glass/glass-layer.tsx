@@ -327,7 +327,7 @@ const GROW_WIDE = 128
 export const GLASS_CSS = `
 ${TEMPO_CSS}
 /* Layered, so a utility class on the host (absolute, fixed) still wins over relative. */
-@layer components{:where([data-glass-host]){position:relative;isolation:isolate}}
+@layer components{:where([data-glass-host]){position:relative;isolation:isolate}:where([popover]:is([data-slot$="-content"],[data-slot$="-backdrop"])){pointer-events:auto}}
 /* Unlayered on purpose: once the glass draws, it must beat the host's own fill utilities. */
 /* The colour of the words on clear glass, as a value, for a field the browser has filled in: its own words are painted black (AUTOFILL in glass-parts.tsx). */
 :where([data-glass-host]){--glass-ink:initial}
