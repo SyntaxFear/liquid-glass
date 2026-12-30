@@ -874,6 +874,8 @@ function createMap({ root, ground, layer, canvas, probe }: Parts, rules: () => R
 
   return {
     now,
+    /** Where somebody has moved it to. */
+    moved: () => (size.w && !home ? now() : undefined),
     /** Where it looks first, once it has a size. */
     begin: (view: () => GlassMapView) => {
       if (!size.w) return void (first = view)
@@ -1002,6 +1004,7 @@ export function GlassMap({
   const pinRow = useRef<HTMLDivElement>(null)
   const card = useRef<HTMLDivElement>(null)
   const live = useRef<Live | null>(null)
+  const left = useRef<GlassMapView>(undefined)
   const [selected, select] = useValue(givenSelected, defaultSelected, onSelectedChange)
   /** The places of a disc that no zoom takes apart: they are a list on the card. */
   const [group, setGroup] = useState<string[] | null>(null)
@@ -1093,8 +1096,10 @@ export function GlassMap({
     if (!root.current || !ground.current || !layer.current || !canvas.current || !probe.current) return
     const map = createMap({ root: root.current, ground: ground.current, layer: layer.current, canvas: canvas.current, probe: probe.current }, () => latest.current.rules, () => latest.current.does)
     live.current = map
-    map.begin(() => viewFrom(latest.current.value ?? defaultValue, map.viewOf(latest.current.everything())))
+    // (Kept hidden by React's Activity and shown again, it looks where it was left.)
+    map.begin(() => viewFrom(latest.current.value ?? left.current ?? defaultValue, map.viewOf(latest.current.everything())))
     return () => {
+      left.current = map.moved() ?? left.current
       clearTimeout(answer.current)
       map.destroy()
       live.current = null

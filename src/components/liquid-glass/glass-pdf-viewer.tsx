@@ -450,7 +450,7 @@ export function GlassPdfViewer<S = string>({
   const locale = usePageLocale(ownLocale)
   const digits = (n: number) => new Intl.NumberFormat(locale, { useGrouping: false }).format(n)
   const root = useRef<HTMLDivElement>(null)
-  useImperativeHandle(ref, () => root.current!)
+  useImperativeHandle(ref, () => root.current!, [])
   const box = useRef<HTMLDivElement>(null)
 
   // ── The file ──
@@ -753,12 +753,15 @@ export function GlassPdfViewer<S = string>({
   }
   // A new `page` of yours, and the one it begins with.
   const begun = useRef<GlassPdfDocument | null>(null)
+  const begunSrc = useRef(src)
   useLayoutEffect(() => {
     if (!doc || shownOf.current !== src) return
     const first = begun.current !== doc
     if (first && attempt.n && document.activeElement === document.body) box.current?.focus({ preventScroll: true })
-    const to = first && begun.current && givenPage === undefined ? defaultPage : page
+    // (The same one again, as after React's Activity had it away: it is read on.)
+    const to = first && begunSrc.current !== src && givenPage === undefined ? defaultPage : page
     begun.current = doc
+    begunSrc.current = src
     asked.current = to
     if (first) at.current = 1
     const echo = first ? -1 : told.current.findIndex((one) => one.page === to && performance.now() < one.until)

@@ -109,6 +109,8 @@ export function GlassAskButton({ label, pendingLabel, successLabel, errorLabel, 
   )
   useEffect(() => {
     alive.current = true
+    // (Hidden meanwhile with an answer on its way, or with one just said, as an <Activity> hides a route: nobody will take that back any more.)
+    setSaid('idle')
     // (A page the browser had kept, left for another with the answer still on its way.)
     const back = (event: PageTransitionEvent) => {
       if (!event.persisted || !running.current) return

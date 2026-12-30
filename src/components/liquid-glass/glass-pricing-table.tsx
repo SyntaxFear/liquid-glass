@@ -30,7 +30,7 @@
 // GlassTabs and the table under them GlassTable, which need UI SDK's packages. Under reduced motion the new
 // prices are simply there. COPY VERBATIM. MIT, see LICENSE.
 
-import { Fragment, useId, useRef, useState, type HTMLAttributes, type ReactNode } from 'react'
+import { Fragment, useEffect, useId, useRef, useState, type HTMLAttributes, type ReactNode } from 'react'
 
 import { GlassAskButton } from './glass-ask-button'
 import { GlassCard } from './glass-card'
@@ -207,6 +207,16 @@ export function GlassPricingTable({
   // One is asked for at a time: a second checkout beside the first would be paid too.
   const [asking, setAsking] = useState<string | null>(null)
   const turn = useRef(0)
+  useEffect(() => {
+    // (A page the browser had kept, left for the checkout's own with the answer still on its way: nothing is asked for any more.)
+    const back = (event: PageTransitionEvent) => {
+      if (!event.persisted) return
+      turn.current++
+      setAsking(null)
+    }
+    window.addEventListener('pageshow', back)
+    return () => window.removeEventListener('pageshow', back)
+  }, [])
   const choose = (plan: string, key: string) => {
     const work = onChoose?.(plan, period)
     if (typeof (work as PromiseLike<unknown> | null | undefined)?.then === 'function') {

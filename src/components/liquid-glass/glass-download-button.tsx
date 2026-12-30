@@ -267,6 +267,7 @@ export function GlassDownloadButton({
       const run = running.current
       running.current = undefined
       run?.abort()
+      if (run) setSaid('idle')
     },
     [],
   )
