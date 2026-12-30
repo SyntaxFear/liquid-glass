@@ -1098,6 +1098,8 @@ export function GlassMap({
     if (!root.current || !ground.current || !layer.current || !canvas.current || !probe.current) return
     const map = createMap({ root: root.current, ground: ground.current, layer: layer.current, canvas: canvas.current, probe: probe.current }, () => latest.current.rules, () => latest.current.does)
     live.current = map
+    // (The names stood by the map before it: they are asked for again.)
+    banded.current.zoom = NaN
     // (Kept hidden by React's Activity and shown again, it looks where it was left.)
     map.begin(() => viewFrom(latest.current.value ?? left.current ?? defaultValue, map.viewOf(latest.current.everything())))
     return () => {
