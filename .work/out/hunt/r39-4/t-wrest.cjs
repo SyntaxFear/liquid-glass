@@ -1,0 +1,3 @@
+module.exports=async({open,ok,settle,K,V})=>{const p=await open('s/Clinic',{width:1100,height:700,wait:100});await K.count(p);await settle(p,6000)
+ const D=async(n,k=5)=>{const a=[];for(let i=0;i<k;i++)a.push(await p.evaluate(async()=>{draws=pics=0;const t=performance.now();await new Promise(r=>setTimeout(r,1500));return [draws,pics,Math.round(performance.now()-t)]}));console.log(n,JSON.stringify(a));return a.at(-1)[0]}
+ await D('loaded',3);await p.getByRole('radio',{name:'Bergen'}).click();ok('at rest after another photo',await D('Bergen',7)===0);await p.getByRole('radio',{name:'Sapporo'}).click();ok('at rest again',await D('Sapporo',7)===0);await p.done()}

@@ -1,0 +1,6 @@
+// round 38's repair of the radar: another height and another colour while it is read and while it moves; and the bell and the feed beside late answers
+module.exports=async({open,ok,settle,K})=>{const p=await open('s/Board',{width:1280,height:900,wait:1800,nogl:true}),r=p.getByRole('slider',{name:'Marks'})
+ const paths=()=>r.locator('xpath=ancestor-or-self::*[.//*[name()="svg"]][1]').evaluate(e=>[...e.querySelectorAll('svg path,svg polygon')].map(x=>x.getAttribute('d')||x.getAttribute('points')).join('|'))
+ await r.focus();await p.keyboard.press('End');await settle(p,400)
+ await p.evaluate(()=>{set.span('month')});await settle(p,120);await p.evaluate(()=>set.height(340));await settle(p,120);await p.evaluate(()=>set.span('week'));await settle(p,60);await p.evaluate(()=>set.height(220));await settle(p,1500);const a=await paths(),t=await r.getAttribute('aria-valuetext');await p.screenshot({path:__dirname+'/rad-a.png'});
+ await p.evaluate(()=>{location.hash=encodeURIComponent(JSON.stringify(st))});await p.reload();await settle(p,2500);await r.focus();await p.keyboard.press('End');await settle(p,900);const b=await paths();ok('radar after moves is the fresh one',a===b&&t===await r.getAttribute('aria-valuetext'),t+' '+a.length+' '+b.length+(a===b?'':'\n'+a.slice(0,300)+'\n'+b.slice(0,300)));await p.done()}

@@ -1,0 +1,17 @@
+(waiting for a free slot: another builder is testing)
+— phone
+same phone-light plane: px 0 
+DIFF phone-light wifi+torch: px 0 parts 149/145
+same phone-light slider: px 0 
+(waiting for a free slot: another builder is testing)
+— phone
+same phone-light remove: px 0 
+same phone-light all: px 0 
+(waiting for a free slot: another builder is testing)
+— phone
+(waiting for a free slot: another builder is testing)
+— phone
+ERR remove locator.tap: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for getByRole('button', { name: /^More/ }).first()[22m
+[2m    - locator resolved to <button type="button" data-closed="" id="_r_13_-more" aria-label="More" data-glass-pick="" aria-haspopup="menu" aria-expanded="false" data-glass-item-more="" data-slot="menu-trigger" aria-labelledby="_r_13_-more _r_13_-title" class="relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full whitespace-nowrap select-none 

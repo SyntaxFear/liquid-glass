@@ -1,0 +1,17 @@
+module.exports=async({open,ok,settle,K,V})=>{
+ const phone=V==='phone',p=await open('s/Counter',{width:phone?390:1280,height:phone?844:900,touch:phone,theme:process.env.TH||'light',wait:1500,nogl:!!process.env.NOGL}); if(!process.env.NOGL)await K.count(p)
+ const hit=(l)=>phone?l.tap():l.click(), B=(n)=>p.getByRole('button',{name:n,exact:true}), st=()=>p.evaluate(()=>JSON.stringify(st))
+ const f=p.getByRole('textbox')
+ await hit(f); for(const k of ['Shift','J','o','x','Delete','space','&','space','a']) await hit(p.getByRole('group',{name:'Keyboard'}).getByRole('button',{name:k,exact:true})); await settle(p,400)
+ ok('typed',await f.inputValue()==='Jo & a',await f.inputValue())
+ for(const k of ['1','2','Decimal point','5','Times','3']) await hit(p.getByRole('group',{name:'Calculator'}).getByRole('button',{name:k,exact:true})); await hit(B('Equals')); await settle(p,500); ok('sum',await p.evaluate(()=>window.st.sum)===37.5,await st())
+ const cs=()=>p.evaluate(()=>document.querySelector('[aria-label=Calculator]').innerText.replace(/\s+/g,' ').slice(0,30))
+ console.log('calc shows',await cs())
+ await hit(B('Start')); await settle(p,900); await hit(B('Lap')); await settle(p,700); await hit(B('Lap')); await settle(p,500); await hit(B('Lap')); await settle(p,300); await hit(B('Stop')); await settle(p,600)
+ console.log(await st(), await p.evaluate(()=>document.querySelector('[aria-label="This order"]').innerText.replace(/\s+/g,' ')))
+ const kb=p.getByRole('group',{name:'Keyboard'}); await hit(kb.getByText('order')); await settle(p,1200)
+ ok('order taken',await p.evaluate(()=>window.st.orders.length===1&&window.st.name===''&&window.st.sum===0),await st()); console.log('calc after',await cs(),'field',await f.inputValue(),'invalid',await f.getAttribute('aria-invalid'),'focus',await p.evaluate(()=>document.activeElement.tagName))
+ await hit(kb.getByText('order')); await settle(p,900); ok('nothing without a name',await p.evaluate(()=>window.st.orders.length)===1); console.log('error',await p.getByText('Say a name.').count())
+ for(const k of ['m','i']) await hit(kb.getByText(k,{exact:true}).first()); for(const k of ['7','Plus','8','Equals']) await hit(p.getByRole('group',{name:'Calculator'}).getByRole('button',{name:k,exact:true})); await hit(kb.getByText('order')); await settle(p,900); console.log(await st(),await cs())
+ await hit(B('Done').first()); await hit(B('Reset')); await settle(p,900); console.log(await st(),'gauge',await p.getByRole('meter').getAttribute('aria-valuetext'), await p.getByRole('meter').getAttribute('aria-valuenow'))
+ console.log('wide',await K.wide(p)); await K.rest(p,'counter end',ok); await K.same(p,'counter-'+V,ok); await p.done()}

@@ -1,0 +1,7 @@
+const L = require('./lib.cjs')
+module.exports = async ({ open, ok, settle }) => {
+  for (const width of [360, 320]) { const w = await open('found/Widths', { nogl: true, touch: true, width, height: 900, wait: 1200 }); const r = await w.evaluate(() => [...document.querySelectorAll('[data-n]')].map((e) => [e.dataset.n, e.clientWidth, Math.round(e.firstElementChild.getBoundingClientRect().width), e.scrollWidth])); for (const x of r) ok(`${width} ${x[0]}`, x[2] <= x[1] + 1, JSON.stringify(x)); ok('page', (await L.wide(w)) <= 0); await w.done() }
+  const p = await open('found/Found', { width: 700, height: 620, theme: process.env.TH ?? 'light', wait: 1500, timeout: 30000 }), t = () => p.locator('[data-got]').innerText()
+  await p.getByRole('button', { name: /start/i }).click(); await settle(p, 1500); await p.evaluate(() => hold('A-1')); await settle(p, 1800); await L.shot(p, 'f1'); ok('A-1 once', (await t()) === 'A-1', await t()); await p.evaluate(() => hold('B-2')); await settle(p, 1800); ok('B-2 too', (await t()) === 'A-1,B-2', await t()); await p.getByRole('button', { name: 'Notice' }).click(); await settle(p, 1500); await L.shot(p, 'f2')
+  await p.evaluate(() => hold('')); await settle(p, 1500); await L.shot(p, 'f3'); await p.getByRole('button', { name: /stop/i }).first().click(); await settle(p, 1500); await L.shot(p, 'f4'); await p.mouse.move(2, 2); await L.quiet(p, 6000); await L.rest(p, ok, 'scanner off'); console.log(await t())
+}

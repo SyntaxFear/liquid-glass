@@ -1,0 +1,5 @@
+module.exports = async ({ open, ok }) => { for (const gap of [250, 700, 1500]) { const p = await open('code/Phone', { width: 1280, height: 800, wait: 2500 })
+  await p.evaluate(() => window.put({ code: true, locked: true })); await p.waitForTimeout(1200); await p.getByRole('slider').last().focus(); await p.keyboard.press('End')
+  await p.locator('input').first().waitFor(); await p.waitForTimeout(gap === 250 ? 400 : 1200)
+  const st = () => p.evaluate(() => [...document.querySelectorAll('[role=dialog] input')].map((e) => e.value).join() + ' focus ' + document.activeElement.tagName + ' ' + document.querySelector('[role=dialog]')?.innerText.replace(/\s+/g, ' ').slice(0, 120))
+  console.log(gap, 'before', await st()); await p.keyboard.type('1111'); await p.waitForTimeout(500 + gap); console.log('after wrong', await st()); await p.keyboard.type('2468'); await p.waitForTimeout(2500); console.log('after right', await st(), await p.evaluate(() => S.locked)); ok(`opens, ${gap} ms after the wrong one`, !(await p.evaluate(() => S.locked))); await p.done() } }

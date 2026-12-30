@@ -1,0 +1,1 @@
+No A and no B in list 5. Seen, left: Shortcut Recorder's unseen status line keeps the last keys it told after the page sets another value (its button's name is right); the light of a press fades slowly in software drawing (gone, no draws, after about 20 s here).

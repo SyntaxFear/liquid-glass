@@ -1,0 +1,84 @@
+### P=a shop
+(waiting for a free slot: another builder is testing)
+— shop
+{"colour":"red","photos":"red","angle":45,"flipped":false,"files":3,"late":false,"more":false,"dark":false} 45 degrees
+same shop-light green then red quickly: px 0 
+same shop-light notice: px 0 
+{"colour":"red","photos":"red","angle":120,"flipped":true,"files":3,"late":true,"more":false,"dark":false}
+PASS shop: nothing drawn at rest {"d":0,"t":0}
+ALL PASS
+### P=b shop
+(waiting for a free slot: another builder is testing)
+— shop
+PASS says which Measures.csv
+Meas
+ures.csv
+
+3 of 3 · CSV · 300 bytes
+
+What,cm
+Height,84
+Width,52
+
+Measures.csv, 3 of 3
+same shop-light looked and shut: px 0 
+focus Skip to contentredbluegreenChair in red€ 240, seen from 0°Measures84 by 52 cm, 4.2 kgSent in two daysPapers, 3Assembly.mdColour card.svgMeasures.csvPapersNoticeRead moreIt was drawn in Tbilisi and is made of oak from the hills, one at a time, by three people who have done little else for nine years.It was drawn in Tbilisi and is made of oak from the hills, one at a time, by three people who have done little else for nine years.It was drawn in Tbilisi and is made of oak from the hills, one at a time, by three people who have done little else for nine years.It was drawn in Tbilisi and is made of oak from the hills, one at a time, by three people who have done little else for nine years.It was drawn in Tbilisi and is made of oak from the hills, one at a time, by three people who have done little else for nine years.It was drawn in Tbilisi and is made of oak from the hills, one at a
+bar 0.50916
+### P=a money
+(waiting for a free slot: another builder is testing)
+— money
+same money-light quarter: px 0 
+[
+  'Select all',
+  'Select',
+  'Select',
+  'Select',
+  'Select',
+  'Select',
+  'Select'
+]
+same money-light notice: px 0 
+{"range":12,"picked":["market","out","coffee","trains","batumi","bike","books","gifts"],"open":["house"],"ready":true,"extra":true,"alert":true,"tone":false,"k":0} €1,355 in all
+PASS money: nothing drawn at rest {"d":0,"t":0}
+ALL PASS
+### P=b money
+(waiting for a free slot: another builder is testing)
+— money
+ERR food opens locator.click: Error: strict mode violation: getByRole('row', { name: /Food/ }).getByText('Food') resolved to 4 elements:
+    1) <td>Food</td> aka getByRole('cell', { name: 'Food' }).first()
+    2) <td>Food</td> aka getByRole('cell', { name: 'Food' }).nth(1)
+    3) <td>Food</td> aka getByRole('cell', { name: 'Food' }).nth(2)
+    4) <span id="_r_9_n" data-glass-tree-words="">Food</span> aka getByRole('treegrid', { name: 'Spent, as a table' }).getByText('Food')
+
+Call log:
+[2m  - waiting for getBy
+same money-light all off: px 0 
+same money-light after reading: px 0 
+PASS money b: nothing drawn at rest {"d":0,"t":0}
+ALL PASS
+### P=a desk
+(waiting for a free slot: another builder is testing)
+— desk
+{"file":"guide","page":2,"zoom":"width","open":["trip"],"late":false,"seconds":false,"charge":0.5}
+guide|again|gone|Notice|Seconds|Charge|Notes.txtNotes.txt|Harbour.svgHarbour.svg|Previous page|Next page|Zoom: Fit width|Find
+DIFF desk-light zoom: px 42493 (385, 36, 1048, 608) parts 196/195
+same desk-light copy: px 0 
+same desk-light notice: px 0 
+PASS desk: nothing drawn at rest {"d":0,"t":0}
+ALL PASS
+### P=b desk
+(waiting for a free slot: another builder is testing)
+[33m[PLUGIN_TIMINGS] [0mYour build spent 64% of 3.7s inside plugin hooks (2.4s).
+Measured inside the callback, so queue time is excluded and time the callback itself awaited is not:
+  - @tailwindcss/vite:generate:build transform (42%, 1.6s, 1 call)
+  - vite:asset-import-meta-url transform (42%, 1.5s, 1 call)
+See https://rolldown.rs/reference/InputOptions.checks#plugintimings for more details.
+
+— desk
+same desk-light trip shuts: px 0 
+same desk-light looked: px 0 
+seconds ticking, 4 s {"d":170,"t":75}
+same desk-light no seconds: px 0 
+PASS desk b: nothing drawn at rest {"d":0,"t":0}
+ALL PASS
+END

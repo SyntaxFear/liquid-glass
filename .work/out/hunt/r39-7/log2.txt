@@ -1,0 +1,51 @@
+(waiting for a free slot: another builder is testing)
+✗ Build failed in 1.95s
+error during build:
+Build failed with 1 error:
+
+[31m[UNRESOLVED_IMPORT] [0mCould not resolve './phone' in .lab/29985/shop.tsx
+    [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m .lab/29985/shop.tsx:12:27 [38;5;246m][0m
+    [38;5;246m│[0m
+ [38;5;246m12 │[0m [38;5;249mi[0m[38;5;249mm[0m[38;5;249mp[0m[38;5;249mo[0m[38;5;249mr[0m[38;5;249mt[0m[38;5;249m [0m[38;5;249m{[0m[38;5;249m [0m[38;5;249mu[0m[38;5;249ms[0m[38;5;249me[0m[38;5;249mS[0m[38;5;249mc[0m[38;5;249mr[0m[38;5;249me[0m[38;5;249me[0m[38;5;249mn[0m[38;5;249m [0m[38;5;249m}[0m[38;5;249m [0m[38;5;249mf[0m[38;5;249mr[0m[38;5;249mo[0m[38;5;249mm[0m[38;5;249m [0m"./phone"[38;5;249m;[0m
+ [38;5;240m   │[0m                           ────┬────  
+ [38;5;240m   │[0m                               ╰────── Module not found.
+ [38;5;240m   │[0m 
+ [38;5;240m   │[0m [38;5;115mHelp[0m: '.lab/29985/shop.tsx' is imported by the following path:
+ [38;5;240m   │[0m         - .lab/29985/shop.tsx
+ [38;5;240m   │[0m         - .lab/29985/all.tsx
+ [38;5;240m   │[0m         - .lab/29985/main.tsx
+ [38;5;240m   │[0m         - .lab/29985/index.html
+[38;5;246m────╯[0m
+
+    at aggregateBindingErrorsIntoJsError (file:///home/user/liquid-glass/node_modules/.pnpm/rolldown@1.2.4/node_modules/rolldown/dist/shared/error-CVc7IgvG.mjs:48:18)
+    at unwrapBindingResult (file:///home/user/liquid-glass/node_modules/.pnpm/rolldown@1.2.4/node_modules/rolldown/dist/shared/error-CVc7IgvG.mjs:18:128)
+    at #build (file:///home/user/liquid-glass/node_modules/.pnpm/rolldown@1.2.4/node_modules/rolldown/dist/shared/rolldown-DiYVDns9.mjs:132:34)
+    at async buildEnvironment (file:///home/user/liquid-glass/node_modules/.pnpm/vite@8.2.1_@types+node@26.2.0_jiti@2.7.0/node_modules/vite/dist/node/chunks/node.js:33730:66)
+    at async Object.build (file:///home/user/liquid-glass/node_modules/.pnpm/vite@8.2.1_@types+node@26.2.0_jiti@2.7.0/node_modules/vite/dist/node/chunks/node.js:34150:19)
+    at async Object.buildApp (file:///home/user/liquid-glass/node_modules/.pnpm/vite@8.2.1_@types+node@26.2.0_jiti@2.7.0/node_modules/vite/dist/node/chunks/node.js:34147:153)
+    at async CAC.<anonymous> (file:///home/user/liquid-glass/node_modules/.pnpm/vite@8.2.1_@types+node@26.2.0_jiti@2.7.0/node_modules/vite/dist/node/cli.js:776:3) {
+  errors: [Getter/Setter]
+}
+node:internal/errors:983
+  const err = new Error(message);
+              ^
+
+Error: Command failed: node_modules/.bin/vite build -c .lab/29985/vite.config.ts --mode development
+    at genericNodeError (node:internal/errors:983:15)
+    at wrappedFn (node:internal/errors:537:14)
+    at checkExecSyncError (node:child_process:916:11)
+    at Object.execSync (node:child_process:988:15)
+    at vite (/home/user/liquid-glass/.work/tools/scenes.cjs:23:126)
+    at exports.build (/home/user/liquid-glass/.work/tools/scenes.cjs:24:3)
+    at lib.build (/home/user/liquid-glass/.work/tools/scenes.cjs:30:83)
+    at exports.run (/home/user/liquid-glass/.work/tools/lib.cjs:45:23)
+    at async exports.run (/home/user/liquid-glass/.work/tools/scenes.cjs:31:3) {
+  status: 1,
+  signal: null,
+  output: [ null, Buffer(0) [Uint8Array] [], null ],
+  pid: 30160,
+  stdout: Buffer(0) [Uint8Array] [],
+  stderr: null
+}
+
+Node.js v22.24.0

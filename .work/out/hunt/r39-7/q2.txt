@@ -1,0 +1,49 @@
+### P=home phone
+(waiting for a free slot: another builder is testing)
+— phone
+DIFF phone-light notice: px 0 parts 158/154
+### P=music phone
+(waiting for a free slot: another builder is testing)
+— phone
+DIFF phone-light lock: px 7 (624, 747, 656, 752) (not at rest) ["SPAN.absolute inset-0 [transform:transl|",603,739,94,18] fresh [628,739,94,18]
+same phone-light unlock: px 0 
+### P=c shop
+(waiting for a free slot: another builder is testing)
+[33m[PLUGIN_TIMINGS] [0mYour build spent 80% of 3.1s inside plugin hooks (2.5s).
+Measured inside the callback, so queue time is excluded and time the callback itself awaited is not:
+  - @tailwindcss/vite:generate:build transform (54%, 1.7s, 1 call)
+See https://rolldown.rs/reference/InputOptions.checks#plugintimings for more details.
+
+— shop
+bar 0.50916
+bar 0.18896
+same shop-light end: px 0 
+bar 1.00000
+same shop-light less: px 0 
+bar 0.39308 0.39307535641547864
+PASS shop b: nothing drawn at rest {"d":0,"t":0}
+ALL PASS
+### TH=dark TOUCH=1 P=b money
+(waiting for a free slot: another builder is testing)
+— money
+same money-dark-touch all off: px 0 
+same money-dark-touch after reading: px 0 
+PASS money b: nothing drawn at rest {"d":0,"t":0}
+ALL PASS
+### TH=dark TOUCH=1 P=a shop
+(waiting for a free slot: another builder is testing)
+— shop
+{"colour":"red","photos":"red","angle":45,"flipped":false,"files":3,"late":false,"more":false,"dark":false} 45 degrees
+same shop-dark-touch green then red quickly: px 0 
+same shop-dark-touch notice: px 55 (120, 524, 240, 544) 
+{"colour":"red","photos":"red","angle":120,"flipped":true,"files":3,"late":true,"more":false,"dark":false}
+PASS shop: nothing drawn at rest {"d":0,"t":0}
+ALL PASS
+### TH=dark TOUCH=1 P=music phone
+(waiting for a free slot: another builder is testing)
+[33m[PLUGIN_TIMINGS] [0mYour build spent 73% of 4.3s inside plugin hooks (3.1s).
+Measured inside the callback, so queue time is excluded and time the callback itself awaited is not:
+  - @tailwindcss/vite:generate:build transform (39%, 1.7s, 1 call)
+See https://rolldown.rs/reference/InputOptions.checks#plugintimings for more details.
+
+— phone

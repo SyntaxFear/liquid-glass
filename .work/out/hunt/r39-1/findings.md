@@ -1,0 +1,3 @@
+# r39-1
+B1 hold-button | someone holds a button without an icon to the end (or it fails), and it comes back (`resetAfter`, `errorLabel`) | its words stand 3 px beside the middle from then on: the swap's empty icon keeps its place and the row's gap | glass-hold-button.tsx:119 ROW, see patches.cjs | hold.cjs: fails 0 then 3, passes 0 then 0
+B2 receipt (docs only) | dark theme, a receipt as `paper` straight on a photo or strong gradient | its quiet lines (how it was paid, the thanks) cannot be read: the sheet is a plate of 10 % white without a frost; bare on a GlassCard is right | receipt page, after "In a dialog, on a card or a panel it is `variant="bare"`": add "So it is over a picture: put it `bare` on a GlassCard." | scr.cjs S=end TH=dark T=1

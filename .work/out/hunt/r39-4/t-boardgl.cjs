@@ -1,0 +1,5 @@
+module.exports=async({open,ok,settle,K,V})=>{const phone=V==='phone',t0=Date.now(),say=(...a)=>console.log(Math.round((Date.now()-t0)/1000)+'s',...a)
+ const p=await open('s/Board',{width:phone?390:1100,height:phone?844:900,touch:phone,theme:process.env.TH||'light',wait:2500});await K.count(p);say('there')
+ const hit=async(l)=>{phone?await l.tap({force:true}):await l.click({force:true});say('.')},B=(n)=>p.getByRole('button',{name:n,exact:true})
+ await hit(B('Delete the videos'));await hit(p.getByRole('radio',{name:'Month'}));const r=p.getByRole('slider',{name:'Marks'});await r.scrollIntoViewIfNeeded();const b=await r.boundingBox();await p.mouse.move(b.x+b.width/2+50,b.y+b.height/2-20);await K.quiet(p,4);await p.screenshot({path:__dirname+'/lens-'+V+'.png'});await p.mouse.move(2,2)
+ await hit(B('Somebody does something'));await hit(p.getByRole('region',{name:'Activity'}).getByRole('button',{name:/new/}).first());await hit(p.getByRole('button',{name:'Clear Build'}));await settle(p,500);await p.evaluate(()=>document.activeElement.blur());await K.live(p,'boardgl-'+V+(process.env.TH||''));say('end');await p.done()}

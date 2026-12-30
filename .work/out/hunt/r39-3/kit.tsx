@@ -1,0 +1,3 @@
+export const seed = (typeof window === 'undefined' ? {} : JSON.parse(new URLSearchParams(location.search).get('seed') ?? '{}')) as any
+export const later = <T,>(v: T, ms = 600) => new Promise<T>((d) => setTimeout(() => d(v), ms))
+export const pic = (a: string, b: string, c: string) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="900" viewBox="0 0 128 90" preserveAspectRatio="none"><path fill="${a}" d="M0 0h128v90H0z"/><circle cx="96" cy="22" r="14" fill="${b}"/><path fill="${c}" d="M0 60 30 30l22 26 20-14 56 40v8H0z"/><path fill="${b}" d="M10 10h12v60H10zM40 5h4v80h-4z"/></svg>`)}`

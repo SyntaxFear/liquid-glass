@@ -1,0 +1,225 @@
+### A=1 under
+— under
+PASS Tree: every line of the pane is seen {"pane":[150,264],"lines":[["Rent",true],["House",true],["€00123456789,001234567890012345678900123456789€1,150",true],["Of all0012345678900123456789%41%",true],["Of its group0012345678900123456789%81%",true]]}
+PASS Bars: every line of the pane is seen {"pane":[139,213],"lines":[["Food",true],["Spent001234567890012345678900123456789694",true],["Saved001234567890012345678990",true]]}
+ALL PASS
+### PATCH=.work/out/hunt/r39-7/patches.cjs under
+(waiting for a free slot: another builder is testing)
+— under
+PASS Tree: every line of the pane is seen {"pane":[150,264],"lines":[["Rent",true],["House",true],["€00123456789,001234567890012345678900123456789€1,150",true],["Of all0012345678900123456789%41%",true],["Of its group0012345678900123456789%81%",true]]}
+PASS Bars: every line of the pane is seen {"pane":[139,213],"lines":[["Food",true],["Spent001234567890012345678900123456789694",true],["Saved001234567890012345678990",true]]}
+ALL PASS
+### A=1 cost
+(waiting for a free slot: another builder is testing)
+— cost
+Alone {"d":0,"t":0,"who":{}}
+InCard {"d":0,"t":0,"who":{}}
+Beside {"d":0,"t":0,"who":{}}
+Under {"d":0,"t":0,"who":{}}
+ALL PASS
+### A=1 sweep
+(waiting for a free slot: another builder is testing)
+— sweep
+docs 220 326 past the foot by more than 20 px: 0 of 13 []
+docs 220 358 past the foot by more than 20 px: 0 of 13 []
+docs 220 512 past the foot by more than 20 px: 0 of 13 []
+docs 220 672 past the foot by more than 20 px: 0 of 13 []
+docs 260 326 past the foot by more than 20 px: 0 of 13 []
+docs 260 358 past the foot by more than 20 px: 0 of 13 []
+docs 260 512 past the foot by more than 20 px: 0 of 13 []
+docs 260 672 past the foot by more than 20 px: 0 of 13 []
+docs 320 326 past the foot by more than 20 px: 0 of 13 []
+docs 320 358 past the foot by more than 20 px: 0 of 13 []
+docs 320 512 past the foot by more than 20 px: 0 of 13 []
+docs 320 672 past the foot by more than 20 px: 0 of 13 []
+three 220 326 past the foot by more than 20 px: 0 of 9 []
+three 220 358 past the foot by more than 20 px: 0 of 9 []
+three 220 512 past the foot by more than 20 px: 0 of 9 []
+### TH=dark TOUCH=1 P=a desk
+(waiting for a free slot: another builder is testing)
+— desk
+{"file":"guide","page":2,"zoom":"width","open":["trip"],"late":false,"seconds":false,"charge":0.5}
+guide|again|gone|Notice|Seconds|Charge|Notes.txtNotes.txt|Harbour.svgHarbour.svg|Previous page|Next page|Find|More tools
+DIFF desk-dark-touch zoom: px 24270 (36, 200, 354, 805) parts 210/193
+DIFF desk-dark-touch copy: px 94 (64, 515, 202, 799) 
+DIFF desk-dark-touch notice: px 124 (65, 515, 202, 799) 
+PASS desk: nothing drawn at rest {"d":0,"t":0}
+ALL PASS
+### A=1 sweep
+(waiting for a free slot: another builder is testing)
+— sweep
+docs 240 262 past the foot by more than 20 px: 1 of 13 [["Rent",91]] all 91,0,0,-58,11,-123,-74,-107,-58,0,-28,0,0
+docs 240 278 past the foot by more than 20 px: 1 of 13 [["Rent",91]] all 91,0,0,-58,-111,-123,-74,0,0,0,-28,0,0
+docs 240 294 past the foot by more than 20 px: 0 of 13 [] all -71,0,0,-58,-111,-123,-74,0,0,0,-28,0,0
+docs 240 326 past the foot by more than 20 px: 0 of 13 [] all -72,0,0,0,-111,-123,-74,0,0,0,-28,0,0
+docs 320 262 past the foot by more than 20 px: 0 of 13 [] all -28,-205,-145,-112,-7,-146,-46,-146,-37,0,-53,0,0
+docs 320 278 past the foot by more than 20 px: 0 of 13 [] all -28,-205,-145,-112,-7,-146,-46,-28,-37,0,0,0,0
+docs 320 294 past the foot by more than 20 px: 0 of 13 [] all -28,-205,-145,-112,-7,-22,-46,-28,-37,0,0,0,0
+docs 320 326 past the foot by more than 20 px: 0 of 13 [] all -119,0,0,0,-171,-187,-118,-37,0,0,-57,0,0
+three 240 262 past the foot by more than 20 px: 2 of 9 [["Rent",95],["Market",30]] all 95,0,-53,30,-116,-58,-88,0,0
+three 240 278 past the foot by more than 20 px: 1 of 9 [["Rent",95]] all 95,0,-53,-102,-116,-58,0,0,0
+three 240 294 past the foot by more than 20 px: 1 of 9 [["Rent",95]] all 95,0,-53,-102,-116,-58,0,0,0
+three 240 326 past the foot by more than 20 px: 0 of 9 [] all -69,0,0,-102,-116,-58,0,0,0
+three 320 262 past the foot by more than 20 px: 0 of 9 [] all -18,-196,-123,-2,-137,-44,-30,0,0
+### TH=dark TOUCH=1 P=home phone
+(waiting for a free slot: another builder is testing)
+— phone
+DIFF phone-dark-touch notice: px 554 (230, 836, 308, 844) parts 158/154
+same phone-dark-touch flip: px 0 
+{"locked":false,"sky":"#0b1733","plane":false,"wifi":true,"blue":false,"bright":64,"loud":46,"focus":false,"song":null,"ids":["s0","s1","s2","s3"],"charge":12,"charging":true,"note":true,"flipped":true,"tab":"home","from":4,"at":"2026-12-29T10:00:00.000Z","torch":true}
+PASS phone: nothing drawn at rest {"d":0,"t":0}
+ALL PASS
+### A=1 under
+(waiting for a free slot: another builder is testing)
+— under
+FAIL Low: every line of the pane is seen {"pane":[262,366],"lines":[["Rent",true],["House",true],["€00123456789,001234567890012345678900123456789€1,150",false],["Of all0012345678900123456789%45%",false],["Of its group0012345678900123456789%83%",false]]}
+PASS Tree: every line of the pane is seen {"pane":[150,264],"lines":[["Rent",true],["House",true],["€00123456789,001234567890012345678900123456789€1,150",true],["Of all0012345678900123456789%41%",true],["Of its group0012345678900123456789%81%",true]]}
+1 FAILED
+### A=1 tapped
+(waiting for a free slot: another builder is testing)
+— tapped
+ALL PASS
+### PATCH=.work/out/hunt/r39-7/patches.cjs under
+(waiting for a free slot: another builder is testing)
+[33m[PLUGIN_TIMINGS] [0mYour build spent 77% of 3.4s inside plugin hooks (2.6s).
+Measured inside the callback, so queue time is excluded and time the callback itself awaited is not:
+  - @tailwindcss/vite:generate:build transform (53%, 1.8s, 1 call)
+See https://rolldown.rs/reference/InputOptions.checks#plugintimings for more details.
+
+— under
+PASS Low: every line of the pane is seen {"pane":[167,271],"lines":[["Rent",true],["House",true],["€00123456789,001234567890012345678900123456789€1,150",true],["Of all0012345678900123456789%45%",true],["Of its group0012345678900123456789%83%",true]]}
+PASS Tree: every line of the pane is seen {"pane":[150,264],"lines":[["Rent",true],["House",true],["€00123456789,001234567890012345678900123456789€1,150",true],["Of all0012345678900123456789%41%",true],["Of its group0012345678900123456789%81%",true]]}
+ALL PASS
+### PATCH=.work/out/hunt/r39-7/patches.cjs sweep
+(waiting for a free slot: another builder is testing)
+— sweep
+docs 240 262 past the foot by more than 20 px: 0 of 13 [] all 0,0,0,-58,0,-123,-74,-107,-58,0,-28,0,0
+docs 240 278 past the foot by more than 20 px: 0 of 13 [] all 0,0,0,-58,-111,-123,-74,0,0,0,-28,0,0
+docs 240 294 past the foot by more than 20 px: 0 of 13 [] all -71,0,0,-58,-111,-123,-74,0,0,0,-28,0,0
+docs 240 326 past the foot by more than 20 px: 0 of 13 [] all -72,0,0,0,-111,-123,-74,0,0,0,-28,0,0
+docs 320 262 past the foot by more than 20 px: 0 of 13 [] all -28,-205,-145,-112,-7,-146,-46,-146,-37,0,-53,0,0
+docs 320 278 past the foot by more than 20 px: 0 of 13 [] all -28,-205,-145,-112,-7,-146,-46,-28,-37,0,0,0,0
+docs 320 294 past the foot by more than 20 px: 0 of 13 [] all -28,-205,-145,-112,-7,-22,-46,-28,-37,0,0,0,0
+docs 320 326 past the foot by more than 20 px: 0 of 13 [] all -119,0,0,0,-171,-187,-118,-37,0,0,-57,0,0
+three 240 262 past the foot by more than 20 px: 0 of 9 [] all 0,0,-53,0,-116,-58,-88,0,0
+three 240 278 past the foot by more than 20 px: 0 of 9 [] all 0,0,-53,-102,-116,-58,0,0,0
+three 240 294 past the foot by more than 20 px: 0 of 9 [] all 0,0,-53,-102,-116,-58,0,0,0
+three 240 326 past the foot by more than 20 px: 0 of 9 [] all -69,0,0,-102,-116,-58,0,0,0
+three 320 262 past the foot by more than 20 px: 0 of 9 [] all -18,-196,-123,-2,-137,-44,-30,0,0
+three 320 278 past the foot by more than 20 px: 0 of 9 [] all -18,-196,-123,-2,-137,-44,-30,0,0
+three 320 294 past the foot by more than 20 px: 0 of 9 [] all -18,-196,-123,-2,-137,-44,-30,0,0
+three 320 326 past the foot by more than 20 px: 0 of 9 [] all -116,0,0,-191,-109,-109,0,-5,0
+flat 240 262 past the foot by more than 20 px: 0 of 6 [] all -3,-111,-139,-48,0,0
+flat 240 278 past the foot by more than 20 px: 0 of 6 [] all -3,-111,-139,-48,0,0
+flat 240 294 past the foot by more than 20 px: 0 of 6 [] all -83,-152,-31,-67,0,0
+flat 240 326 past the foot by more than 20 px: 0 of 6 [] all -83,-152,-31,-67,0,0
+flat 320 262 past the foot by more than 20 px: 0 of 6 [] all -18,-178,-17,-17,-34,0
+flat 320 278 past the foot by more than 20 px: 0 of 6 [] all -178,-178,-17,-17,-34,0
+flat 320 294 past the foot by more than 20 px: 0 of 6 [] all -178,-178,-17,-17,-34,0
+flat 320 326 past the foot by more than 20 px: 0 of 6 [] all -186,-25,-198,-76,-1,-1
+ALL PASS
+### P=song phone
+(waiting for a free slot: another builder is testing)
+— phone
+arrived {"src":32082,"paused":true,"t":0,"song":null,"ids":"s0,s1,s2,s3","on":[],"buttons":"Previous|Play|Next|Shuffle|Repeat|Remove|More|Remove|More"}
+rain {"src":42750,"paused":false,"t":0.9,"song":"s1","ids":"s0,s1,s2,s3","on":[],"buttons":"Previous|Pause|Next|Shuffle|Repeat|Remove|More|Remove|More"}
+rain taken off {"src":42750,"paused":false,"t":3.4,"song":"s1","ids":"s0,s2,s3","on":[],"buttons":"Previous|Pause|Next|Shuffle|Repeat|Remove|More|Remove|More"}
+after its end {"src":53414,"paused":false,"t":3.2,"song":"s2","ids":"s0,s2,s3","on":[],"buttons":"Previous|Pause|Next|Shuffle|Repeat|Remove|More|Remove|More"}
+locked {"src":64082,"paused":false,"t":0.6,"song":"s3","ids":"s0,s2,s3","on":[],"buttons":"Previous|Pause|Next|Shuffle|Repeat|Remove|More|Remove|More"}
+open {"src":64082,"paused":false,"t":2.2,"song":"s3","ids":"s0,s2,s3","on":[],"buttons":"Previous|Pause|Next|Shuffle|Repeat|Remove|More|Remove|More"}
+paused, all {"src":64082,"paused":true,"t":2.9,"song":"s3","ids":"s0,s1,s2,s3,s4","on":[],"buttons":"Previous|Play|Next|Shuffle|Repeat|Remove|More|Remove|More"}
+FAIL songs: nothing drawn at rest {"d":40,"t":30}
+1 FAILED
+### TH=dark TOUCH=1 P=lock phone
+— phone
+same phone-dark-touch lock, a minute, theme, open with code: px 0 
+{"locked":false,"sky":"#f6b38b","plane":false,"wifi":true,"blue":false,"bright":64,"loud":40,"focus":true,"song":null,"ids":["s0","s1","s2","s3"],"charge":9,"charging":false,"note":false,"flipped":false,"tab":"home","from":4,"at":"2026-12-29T10:00Z","code":true}
+PASS phone after: nothing drawn at rest {"d":0,"t":0}
+ALL PASS
+### P=a money
+(waiting for a free slot: another builder is testing)
+— money
+same money-light quarter: px 0 
+[
+  'Select all',
+  'Select',
+  'Select',
+  'Select',
+  'Select',
+  'Select',
+  'Select'
+]
+same money-light notice: px 0 
+{"range":12,"picked":["market","out","coffee","trains","batumi","bike","books","gifts"],"open":["house"],"ready":true,"extra":true,"alert":true,"tone":false,"k":0} €1,355 in all
+PASS money: nothing drawn at rest {"d":0,"t":0}
+ALL PASS
+### TH=dark TOUCH=1 P=b shop
+(waiting for a free slot: another builder is testing)
+— shop
+PASS says which Measures.csv
+Meas
+ures.csv
+
+3 of 3 · CSV · 300 bytes
+
+What,cm
+Height,84
+Width,52
+
+Measures.csv, 3 of 3
+same shop-dark-touch looked and shut: px 0 
+focus Skip to contentredbluegreenChair in red€ 240, seen from 0°Measures84 by 52 cm, 4.2 kgSent in two daysPapers, 3Assembly.mdColour card.svgMeasures.csvPapersNoticeRead moreIt was drawn in Tbilisi and is made of oak from the hills, one at a time, by three people who have done little else for nine years.It was drawn in Tbilisi and is made of oak from the hills, one at a time, by three people who have done little else for nine years.It was drawn in Tbilisi and is made of oak from the hills, one at a time, by three people who have done little else for nine years.It was drawn in Tbilisi and is made of oak from the hills, one at a time, by three people who have done little else for nine years.It was drawn in Tbilisi and is made of oak from the hills, one at a time, by three people who have done little else for nine years.It was drawn in Tbilisi and is made of oak from the hills, one at a
+ALL PASS
+### A=1 swap
+(waiting for a free slot: another builder is testing)
+— swap
+control {"ev":[["emptied",98,0],["play",232,0],["waiting",240,0],["loadstart",279,0],["canplay",289,0.01],["playing",289,0.01],["pause",4428,4],["ended",4436,4],["emptied",4516,0],["play",4641,0],["waiting",4644,0],["loadstart",4679,0],["canplay",4694,0],["playing",4694,0]],"out":[[1494,"Pause:M9 5.5v13M15 5@1.0"],[4513,"Play:M8 5.5v13l10.5@0.7"],[4685,"Pause:M9 5.5v13M15 5@0.4"],[4736,"Pause:M9 5.5v13M15 5@0.7"],[4786,"Pause:M9 5.5v13M15 5@0.9"],[4888,"Pause:M9 5.5v13M15 5@1.0"]]}
+REMOVED {"ev":[["emptied",78,0],["play",176,0],["waiting",176,0],["loadstart",208,0],["canplay",216,0],["playing",216,0],["removed",1416],["pause",4346,4],["ended",4353,4],["emptied",4399,0],["play",4436,0],["waiting",4436,0],["loadstart",4446,0],["canplay",4449,0],["playing",4449,0]],"out":[[1494,"Pause:M9 5.5v13M15 5@1.0"],[4392,"Play:M8 5.5v13l10.5@0.5"],[4449,"Pause:M9 5.5v13M15 5@0.2"],[4509,"Pause:M9 5.5v13M15 5@0.7"],[4559,"Pause:M9 5.5v13M15 5@0.9"],[4660,"Pause:M9 5.5v13M15 5@1.0"]]}
+REMOVED {"ev":[["emptied",98,0],["play",172,0],["waiting",172,0],["loadstart",190,0],["canplay",206,0],["playing",206,0],["removed",1412],["pause",4334,4],["ended",4339,4],["emptied",4391,0],["play",4440,0],["waiting",4440,0],["loadstart",4456,0],["canplay",4462,0],["playing",4463,0]],"out":[[1444,"Pause:M9 5.5v13M15 5@1.0"],[4385,"Play:M8 5.5v13l10.5@0.6"],[4461,"Pause:M9 5.5v13M15 5@0.4"],[4529,"Pause:M9 5.5v13M15 5@0.8"],[4579,"Pause:M9 5.5v13M15 5@0.9"],[4630,"Pause:M9 5.5v13M15 5@1.0"]]}
+ALL PASS
+### P=song phone
+— phone
+arrived {"src":32082,"paused":true,"t":0,"song":null,"ids":"s0,s1,s2,s3","on":[],"buttons":"Previous|Play|Next|Shuffle|Repeat|Remove|More|Remove|More"}
+rain {"src":42750,"paused":false,"t":0.9,"song":"s1","ids":"s0,s1,s2,s3","on":[],"buttons":"Previous|Pause|Next|Shuffle|Repeat|Remove|More|Remove|More"}
+rain taken off {"src":42750,"paused":false,"t":3.2,"song":"s1","ids":"s0,s2,s3","on":[],"buttons":"Previous|Pause|Next|Shuffle|Repeat|Remove|More|Remove|More"}
+after its end {"src":53414,"paused":false,"t":3.2,"song":"s2","ids":"s0,s2,s3","on":[],"buttons":"Previous|Pause|Next|Shuffle|Repeat|Remove|More|Remove|More"}
+locked {"src":64082,"paused":false,"t":0.6,"song":"s3","ids":"s0,s2,s3","on":[],"buttons":"Previous|Pause|Next|Shuffle|Repeat|Remove|More|Remove|More"}
+open {"src":64082,"paused":false,"t":2.3,"song":"s3","ids":"s0,s2,s3","on":[],"buttons":"Previous|Pause|Next|Shuffle|Repeat|Remove|More|Remove|More"}
+paused, all {"src":64082,"paused":true,"t":3,"song":"s3","ids":"s0,s1,s2,s3,s4","on":[],"buttons":"Previous|Play|Next|Shuffle|Repeat|Remove|More|Remove|More"}
+hovering {"seen":[15,14,8,12,16,16],"W":{}}
+away {"seen":[12,11,28,78,0,0],"W":{}}
+PASS songs: nothing drawn at rest {"d":0,"t":0}
+ALL PASS
+### TH=dark P=b desk
+— desk
+same desk-dark trip shuts: px 0 
+same desk-dark looked: px 0 
+seconds ticking, 4 s {"d":0,"t":0,"seen":"0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0"}
+same desk-dark no seconds: px 0 
+PASS desk b: nothing drawn at rest {"d":0,"t":0}
+ALL PASS
+### A=1 cost
+— cost
+hover [58,37,29,39,55,0,0,0,0,0,0,0]
+click [30,30,30,7,0,0,0,0,0,0,0,0]
+ALL PASS
+### TH=dark TOUCH=1 P=song phone
+— phone
+arrived {"src":32082,"paused":true,"t":0,"song":null,"ids":"s0,s1,s2,s3","on":[],"buttons":"Previous|Play|Next|Shuffle|Repeat|Remove|More|Remove|More"}
+rain {"src":42750,"paused":false,"t":0.8,"song":"s1","ids":"s0,s1,s2,s3","on":[],"buttons":"Previous|Pause|Next|Shuffle|Repeat|Remove|More|Remove|More"}
+rain taken off {"src":42750,"paused":false,"t":3.1,"song":"s1","ids":"s0,s2,s3","on":[],"buttons":"Previous|Pause|Next|Shuffle|Repeat|Remove|More|Remove|More"}
+after its end {"src":53414,"paused":false,"t":3.5,"song":"s2","ids":"s0,s2,s3","on":[],"buttons":"Previous|Pause|Next|Shuffle|Repeat|Remove|More|Remove|More"}
+locked {"src":64082,"paused":false,"t":2.8,"song":"s3","ids":"s0,s2,s3","on":[],"buttons":"Previous|Pause|Next|Shuffle|Repeat|Remove|More|Remove|More"}
+open {"src":64082,"paused":true,"t":6,"song":"s3","ids":"s0,s2,s3","on":[],"buttons":"Previous|Play|Next|Shuffle|Repeat|Remove|More|Remove|More"}
+FAIL phone: ran to the end locator.tap: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for getByRole('button', { name: 'Pause', exact: true })[22m
+
+1 FAILED
+### P=lock phone
+— phone
+DIFF phone-light lock, a minute, theme, open with code: px 6029 (448, 324, 832, 771) (not at rest) parts 167/177
+{"locked":true,"sky":"#f6b38b","plane":false,"wifi":true,"blue":false,"bright":64,"loud":40,"focus":true,"song":null,"ids":["s0","s1","s2","s3"],"charge":9,"charging":false,"note":false,"flipped":false,"tab":"home","from":4,"at":"2026-12-29T10:00Z","code":true}
+FAIL phone after: nothing drawn at rest {"d":26,"t":26}
+1 FAILED
+END
