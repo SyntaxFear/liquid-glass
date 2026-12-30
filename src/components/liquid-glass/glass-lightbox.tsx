@@ -1087,7 +1087,7 @@ function Viewer({ items, index, setIndex, open, away, keys, maxZoom, strip, acti
       </div>
       <div ref={controls}>
         <div className={`${BAR} inset-x-0 top-0 gap-2 p-4 pt-[max(1rem,env(safe-area-inset-top))] ${fade}`}>
-          <span dir="auto" className="me-auto text-sm font-medium tabular-nums transition-opacity duration-200 group-data-[near]/stage:opacity-0">{count > 1 && countLabel(index + 1, count)}</span>
+          <span dir="auto" className="mr-auto text-sm font-medium tabular-nums rtl:mr-0 rtl:ml-auto transition-opacity duration-200 group-data-[near]/stage:opacity-0">{count > 1 && countLabel(index + 1, count)}</span>
           {typeof actions === 'function' ? actions({ src: item.src, alt: item.alt, index }) : actions}
           <GlassButton size="lg" backdrop={ROOT} aria-label={closeLabel} onClick={(event) => away('close-press', event.nativeEvent)} className={DISC}>
             <Glyph name="close" />

@@ -258,10 +258,11 @@ export function GlassShortcutRecorder({
     set(next)
     setSaid(spoken(next, apple))
   }
+  const leave = useRef(stop)
+  leave.current = stop
   useEffect(
     () => () => {
-      ends.current?.()
-      ends.current = null
+      leave.current()
       swallows.current?.()
     },
     [],

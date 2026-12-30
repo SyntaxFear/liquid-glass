@@ -158,6 +158,8 @@ export function GlassMaskedInput({
     const had = latest.current
     const was = writeMask(had, had.ahead)
     const before = was.text
+    // (Nothing to give back: it is no Backspace.)
+    if (inputType === 'historyRedo' && el.value === before) return
     const caret = el.selectionStart ?? el.value.length
     // What the browser has changed: what stood between `begin` and `end` is `written` now. (With no word of it before, somebody has put in a whole text: a browser that fills in a form, a script.)
     const most = stood.current ?? 0

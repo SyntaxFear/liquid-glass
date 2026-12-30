@@ -378,7 +378,7 @@ function Sheet({ document: doc, number, size, near, scale, name, errorLabel, lin
       {marks.map(({ box, on }, i) => (
         <span key={i} aria-hidden data-match={on ? 'on' : ''} style={percent(box)} className={`absolute rounded-[2px] mix-blend-multiply forced-color-adjust-none ${on ? 'bg-[#ff9f0a]' : 'bg-[#ffe066]'}`} />
       ))}
-      <div ref={text} dir="ltr" className="absolute top-0 left-0 origin-top-left cursor-text leading-none text-transparent [font-family:sans-serif] selection:bg-[#3291FF]/30 selection:text-transparent" style={{ width: size.w, height: size.h, transform: 'scale(var(--glass-pdf-zoom, 1))' }}>
+      <div ref={text} dir="ltr" className="absolute top-0 left-0 origin-top-left cursor-text leading-none font-normal tracking-normal text-transparent normal-case [font-family:sans-serif] selection:bg-[#3291FF]/30 selection:text-transparent" style={{ width: size.w, height: size.h, transform: 'scale(var(--glass-pdf-zoom, 1))' }}>
         {runs.map((run, i) => {
           const wide = run.text.trim() ? natural(run.text, run.size) : 0
           return (

@@ -189,9 +189,12 @@ export function GlassBookingSlots({
   const [was, setWas] = useState(value)
   if (value !== was) {
     setWas(value)
-    if (value && value !== pressed) {
-      setTurned(null)
-      setMonth(null)
+    if (value !== pressed) {
+      setPressed(null)
+      if (value) {
+        setTurned(null)
+        setMonth(null)
+      }
     }
   }
   const days = useMemo(() => new Set(all.map((slot) => slot.day)), [all])

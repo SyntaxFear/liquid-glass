@@ -113,7 +113,7 @@ const BESIDE = 40
 /** What stays free around the caret when it is brought into sight (px). */
 const ROOM = 24
 /** What both the letters in colour and the clear ones over them are written with: a hair of difference, and the caret stands beside its letter. */
-const SAME = '[font-variant-ligatures:none] [tab-size:var(--tab)] tracking-normal text-start'
+const SAME = '[font-variant-ligatures:none] [tab-size:var(--tab)] indent-0 tracking-normal [word-spacing:0] hyphens-manual normal-case text-start'
 
 const oneBreak = (text: string) => text.replace(/\r\n?/g, '\n')
 
