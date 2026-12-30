@@ -4263,7 +4263,7 @@ import { GlassAvatarGroup } from '@/components/liquid-glass/glass-avatar-group'
       { type: 'demo', id: 'glass-card-widgets', title: 'Widgets over a wallpaper' },
       {
         type: 'p',
-        text: 'Over a still backdrop, like the wallpaper here, the card needs no `live`. Like every glass in the kit it repaints only when something changes, and draws nothing at rest. Turn `live` on only when content moves behind the card, as with the rows of colour above: the card then draws every frame while it is on screen.',
+        text: 'Over a still backdrop, like the wallpaper here, the card needs no `live`. Like every glass in the kit it repaints only when something changes, and draws nothing at rest. Turn `live` on only when content moves behind the card, as with the rows of colour above: the card then draws every frame while it is on screen. A picture that is loaded anew, or another colour or gradient on something that holds the card, it sees by itself. Where a wallpaper lies beside the card in an element of its own and changes by a class or by `style`, tell the glass once it has: `card.dispatchEvent(new Event(\'glass-measure\'))`.',
       },
       {
         type: 'p',
@@ -22535,6 +22535,13 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'fixed', page: 'accordion', text: 'Accordion, Dialog, Toast, Select, Radio Group, Footer, Field List and the Rich Text Editor keep their words at the start in a page that centres its text or sets it to the right.' },
       { kind: 'fixed', page: 'quick-look', text: 'Quick Look, Story Viewer, Playlist and Download Button: a double click is one press.' },
       { kind: 'fixed', page: 'masked-input', text: 'Masked Input: Redo brings back what Undo took. Shortcut Recorder says so when it is taken away while it listens. Code Editor: the caret stands at its letter also where the page indents or spaces its text. Booking Slots, Calendar, Gauge, Lightbox, Org Chart, PDF Viewer, Storage Meter, Transfer List, and components inside `prose`: small repairs.' },
+      { kind: 'fixed', page: 'card', text: 'Every glass: what lies behind it is right again at once as the picture or gradient there becomes another one, as something above it on the page comes, goes or grows, and after a section has faded or slid into sight.' },
+      { kind: 'fixed', page: 'counter', text: 'Numbers that roll no longer make the other glass on the page draw itself anew.' },
+      { kind: 'fixed', page: 'treemap', text: 'Treemap: a tile that gets a colour of its own has it, and it alone. Scatter Plot, Gantt Chart, Sankey Chart, Word Cloud and Flow Diagram: the glass shows a new colour at once. Radar Chart: another `height` moves its shapes too. Heatmap and the charts: the glass at the edge is whole.' },
+      { kind: 'fixed', page: 'lock-screen', text: 'Lock Screen: opened after the theme has turned, the app under it no longer shows the lock in its glass.' },
+      { kind: 'fixed', page: 'hotspot', text: 'Hotspot: a card that is open from the start stays in the window on a phone. Radial Menu: open in a place that is hidden at first, its actions stand round the button once it is shown.' },
+      { kind: 'fixed', page: 'tabs', text: 'Tabs, Pagination and Navbar: in a box that is drawn smaller or larger the words under the glass stand where they are.' },
+      { kind: 'fixed', page: 'sheet', text: 'Sheet, Browser Tabs, Dock: a page that goes over to Arabic or Hebrew while they are open or in use. Menu and Popover: the button gives way also with `defaultOpen`, and the contents no longer jump as they arrive. Lyrics: a song without times begins at its first line. Map: all names are there while you develop. PDF Viewer, Sign-in Buttons, Onboarding Checklist, 360 Viewer: small repairs.' },
     ],
   },
   {
