@@ -22513,6 +22513,24 @@ export type Release = {
 
 const EVERY_RELEASE: Release[] = [
   {
+    version: '4.34.2',
+    date: '2026-12-30',
+    title: 'The new components in odd places.',
+    changes: [
+      { kind: 'fixed', page: 'menu', text: 'Menu, Popover, Select, Combobox and Dialog: what opens from a bar that lets presses through (`pointer-events-none`) can be pressed.' },
+      { kind: 'fixed', page: 'shopping-cart', text: 'Numbers that roll: Arabic, Hebrew, Hindi and Thai words beside them are whole and in their right order.' },
+      { kind: 'fixed', page: 'heatmap', text: 'Heatmap: with large text set in the browser its names are whole, and a few days are one week.' },
+      { kind: 'fixed', page: 'magnifier', text: 'Magnifier, Slide to Confirm, Range Slider, Map, Dock, Gantt Chart, Radial Menu, Emoji Picker, Video Player and the charts: in a box that is drawn smaller or larger (`scale-*`) they follow the hand.' },
+      { kind: 'fixed', page: 'app-switcher', text: 'App Switcher: with `defaultValue` in an app that changes pages by itself, every app can be gone back to.' },
+      { kind: 'fixed', page: 'radar-chart', text: 'Radar Chart, Word Cloud, Gantt Chart, Funnel Chart and Heatmap: names in capitals, in wide letters or slanted are no longer cut.' },
+      { kind: 'fixed', page: 'card-stack', text: 'Card Stack: emptied and filled again, the old card is gone.' },
+      { kind: 'fixed', page: 'radial-menu', text: 'Radial Menu: what it opens stands over the card beside it.' },
+      { kind: 'fixed', page: 'accordion', text: 'Accordion, Dialog, Toast, Select, Radio Group, Footer, Field List and the Rich Text Editor keep their words at the start in a page that centres its text or sets it to the right.' },
+      { kind: 'fixed', page: 'quick-look', text: 'Quick Look, Story Viewer, Playlist and Download Button: a double click is one press.' },
+      { kind: 'fixed', page: 'masked-input', text: 'Masked Input: Redo brings back what Undo took. Shortcut Recorder says so when it is taken away while it listens. Code Editor: the caret stands at its letter also where the page indents or spaces its text. Booking Slots, Calendar, Gauge, Lightbox, Org Chart, PDF Viewer, Storage Meter, Transfer List, and components inside `prose`: small repairs.' },
+    ],
+  },
+  {
     version: '4.34.1',
     date: '2026-12-30',
     title: 'The new components, used all over again.',
