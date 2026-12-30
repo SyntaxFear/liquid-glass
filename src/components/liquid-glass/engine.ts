@@ -1018,28 +1018,34 @@ export const glassHostOf = (canvas: HTMLCanvasElement | null) => {
 /** The ground each glass was last told, by its host, and who hears of what that hangs on: the engine, which has the glass ask again (`regrounded`). */
 const grounds = new WeakMap<Element, string>()
 let watchGround: ((el: Element) => void) | undefined
+/** Asks what new glass is coming in with. */
+let comesWith: (() => void) | undefined
+/** Glass under these is looked at again once something in them has come, gone or grown. */
+let watchShifts: ((host: Element) => void) | undefined
 
 /** The first ancestor with a painted background, and its colour. */
-const groundOf = (el: Element | null): { by: Element | null; color: string } => {
+const groundOf = (el: Element | null): { by: Element | null; color: string; images: string } => {
+  let images = ''
   for (let a = el; a; a = a.parentElement) {
     watchGround?.(a)
-    const color = getComputedStyle(a).backgroundColor
+    const { backgroundColor: color, backgroundImage } = getComputedStyle(a)
+    if (backgroundImage !== 'none') images += backgroundImage
     // (5% of white on a dark card is no white ground: the glass on it is told by the card.)
     if (isVisibleColor(color) && (a.hasAttribute('data-glass-host') || !isFaint(color))) {
       // (A class further out may colour this one: `.dark` on a section around it.)
       for (let out = a.parentElement; out; out = out.parentElement) watchGround?.(out)
-      return { by: a, color }
+      return { by: a, color, images }
     }
   }
   const scheme = getComputedStyle(document.documentElement).colorScheme
   // (`light dark`: the system chooses.)
-  return { by: null, color: scheme.includes('dark') && (!scheme.includes('light') || matchMedia('(prefers-color-scheme: dark)').matches) ? 'black' : 'white' }
+  return { by: null, color: scheme.includes('dark') && (!scheme.includes('light') || matchMedia('(prefers-color-scheme: dark)').matches) ? 'black' : 'white', images }
 }
 
 /** The colour an element sits on. `host`: the glass that asks for its own ground, as its view is drawn anew (`refresh`): it is asked to again when that ground becomes another. */
 export function surfaceColorOf(el: Element | null, host?: Element): string {
-  const { color } = groundOf(el)
-  if (host) grounds.set(host, color)
+  const { color, images } = groundOf(el)
+  if (host) grounds.set(host, `${color} ${images}`)
   return color
 }
 
@@ -3803,7 +3809,7 @@ function createEngine(): GlassEngine | null {
       if (!was || !on || ![...touched].some((el) => el.contains(host))) continue
       let ground = now.get(on)
       if (!ground) now.set(on, (ground = groundOf(on)))
-      const { by, color } = ground
+      const { by, color, images } = ground
       // (The ground itself fades, coloured from further out: once it has come to rest.)
       if (fades(by)) {
         groundTimer = window.setTimeout(regrounded, GROUND_REST)
@@ -3811,7 +3817,7 @@ function createEngine(): GlassEngine | null {
         return
       }
       // (A half-clear fill that comes over the ground, as on a row that is chosen, is no ground of its own: only a glass's frost is.)
-      if (color === was || (/rgba|\//.test(color) && !by?.hasAttribute('data-glass-host'))) continue
+      if (`${color} ${images}` === was || (was.endsWith(` ${images}`) && /rgba|\//.test(color) && !by?.hasAttribute('data-glass-host'))) continue
       v.dirty = turned = true
     }
     touched.clear()
@@ -4147,6 +4153,95 @@ function createEngine(): GlassEngine | null {
     wake()
     lookBeside()
   })
+  // A picture in the page has become another: the glass over it looks again.
+  document.addEventListener(
+    'load',
+    (e) => {
+      const image = e.target
+      if (!(image instanceof HTMLImageElement)) return
+      const at = image.getBoundingClientRect()
+      for (const v of views) {
+        const host = hostOf(v)
+        if (!host || v.dirty || host.contains(image)) continue
+        const box = host.getBoundingClientRect()
+        if (box.right > at.left && box.left < at.right && box.bottom > at.top && box.top < at.bottom) v.dirty = true
+      }
+      wake()
+    },
+    true,
+  )
+  // What comes into sight takes its glass along (a section that fades or slides in): the glass has pictured
+  // it on its way, or before it was there at all. Once it has come, all glass in it looks again.
+  const come = (what: Element) => {
+    for (const v of views) {
+      const host = hostOf(v)
+      if (host && host !== what && what.contains(host)) v.dirty = true
+    }
+    wake()
+  }
+  const comes = (e: TransitionEvent | AnimationEvent) => {
+    if (e.target instanceof Element && (!('propertyName' in e) || /^(opacity|transform|translate|scale|rotate|filter)$/.test(e.propertyName))) come(e.target)
+  }
+  document.addEventListener('transitionend', comes)
+  document.addEventListener('animationend', comes)
+  // (An animation of a script says nothing to the page: those that run round a new glass are asked.)
+  const heard = new WeakSet<Animation>()
+  const ask = () => {
+    for (const run of document.getAnimations()) {
+      const what = (run.effect as KeyframeEffect | null)?.target
+      if (!what || heard.has(run) || 'transitionProperty' in run || 'animationName' in run || ![...views].some((v) => what.contains(hostOf(v) ?? null))) continue
+      heard.add(run)
+      run.finished.then(() => come(what), () => {})
+    }
+  }
+  let [soon, later] = [0, 0]
+  comesWith = () => {
+    clearTimeout(soon)
+    clearTimeout(later)
+    soon = window.setTimeout(ask)
+    later = window.setTimeout(ask, 100)
+  }
+  // Something over a glass comes, goes or grows, and pushes it over another piece of what lies behind; or the page's own
+  // gradient stretches with it. Nobody tells the glass: once that has rested, glass that stands elsewhere now looks again.
+  const SHIFT_REST = 80
+  const stood = new WeakMap<Element, string>()
+  const spanned = new WeakMap<Element, boolean>()
+  const stretched = new Set<Element>()
+  let shiftTimer = 0
+  const shifted = () => {
+    clearTimeout(shiftTimer)
+    shiftTimer = window.setTimeout(() => {
+      let moved = false
+      for (const v of views) {
+        const host = hostOf(v)
+        if (!host) continue
+        const { left, top } = host.getBoundingClientRect()
+        const at = `${Math.round(left + scrollX)} ${Math.round(top + scrollY)}`
+        const was = stood.get(host)
+        stood.set(host, at)
+        if ((was !== undefined && was !== at) || [...stretched].some((el) => el !== host && el.contains(host))) v.dirty = moved = true
+      }
+      stretched.clear()
+      if (moved) wake()
+    }, SHIFT_REST)
+  }
+  const spans = new ResizeObserver((entries) => {
+    for (const { target } of entries) {
+      // (The first word is only that it is watched.)
+      if (spanned.get(target) && getComputedStyle(target).backgroundImage !== 'none') stretched.add(target)
+      spanned.set(target, true)
+    }
+    shifted()
+  })
+  const comings = new MutationObserver(shifted)
+  watchShifts = (host) => {
+    for (let el = host.parentElement; el && !spanned.has(el); el = el.parentElement) {
+      spanned.set(el, false)
+      spans.observe(el)
+      comings.observe(el, { childList: true })
+    }
+    shifted()
+  }
   // A radial bend scales with the viewport.
   window.addEventListener('resize', invalidateAll, { passive: true })
   glCanvas.addEventListener('webglcontextlost', () => {
@@ -4166,6 +4261,10 @@ function createEngine(): GlassEngine | null {
     clearTimeout(groundTimer)
     groundWatch.disconnect()
     watchGround = undefined
+    clearTimeout(shiftTimer)
+    spans.disconnect()
+    comings.disconnect()
+    watchShifts = comesWith = undefined
     startCoast()
     engine = undefined
   })
@@ -4179,6 +4278,8 @@ function createEngine(): GlassEngine | null {
       const host = hostOf(v)
       const inside = [...views].filter((o) => o.canvas !== v.canvas && !!host?.contains(o.canvas))
       views.add(v)
+      comesWith?.()
+      if (host) watchShifts?.(host)
       for (const o of inside) {
         views.delete(o)
         views.add(o)
