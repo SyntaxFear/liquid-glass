@@ -124,7 +124,7 @@ export function GlassBentoGrid({ columns = 4, rowHeight = ROW, variant = 'plain'
     const el = grid.current
     if (!el) return
     const measure = () => {
-      const tiles = [...el.children].filter((tile): tile is HTMLElement => tile instanceof HTMLElement && !tile.hidden)
+      const tiles = [...el.children].filter((tile): tile is HTMLElement => tile instanceof HTMLElement && getComputedStyle(tile).display !== 'none')
       const sizes = tiles.map(({ dataset }) => ({ across: Math.min(2, Number(dataset.across ?? 1)), down: Math.min(columns === 2 ? 3 : 2, Number(dataset.down ?? 1)), grows: dataset.across !== undefined }))
       fit(sizes).forEach(({ across, down }, i) => {
         if (!sizes[i].grows) return
@@ -136,7 +136,12 @@ export function GlassBentoGrid({ columns = 4, rowHeight = ROW, variant = 'plain'
     measure()
     const watch = new MutationObserver(measure)
     watch.observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-across', 'data-down', 'hidden'] })
-    return () => watch.disconnect()
+    // (A tile may be `hidden lg:flex`.)
+    addEventListener('resize', measure)
+    return () => {
+      watch.disconnect()
+      removeEventListener('resize', measure)
+    }
   }, [columns])
   const board = useMemo(() => ({ columns, glass: variant === 'glass' }), [columns, variant])
   const row = Number.isFinite(rowHeight) && rowHeight > 0 ? rowHeight : ROW
