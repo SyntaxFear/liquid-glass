@@ -1,0 +1,1 @@
+module.exports = async ({ open, ok, settle }) => { for (const theme of ['light', 'dark']) { const p = await open('sg/Sides', { theme, width: 700, height: 460 }); await p.getByRole('button', { name: 'bottom' }).click(); await settle(p, 1500); await p.screenshot({ path: `${__dirname}/sg-${theme}.png` }); await p.done() } ok('x', true) }

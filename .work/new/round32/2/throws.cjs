@@ -1,0 +1,6 @@
+module.exports = async ({ open, ok }) => { for (const o of [{ nogl: true }, { nogl: true, reduced: true }, { theme: 'light' }]) { const p = await open('throws/Thr', { width: 400, height: 300, ...o }); if (!o.nogl) await p.waitForTimeout(2500)
+ for (const how of ['mouse', 'key']) for (const t of ['throw', 'async', 'reject', 'later']) { const b = await (await p.$(`[data-t=${t}]`)).boundingBox()
+  if (how === 'mouse') { await p.mouse.move(b.x + 40, b.y + 12); await p.mouse.down(); await p.waitForTimeout(450); await p.mouse.up(); await p.mouse.move(5, 290) } else { await p.focus(`[data-t=${t}]`); await p.keyboard.down('Space'); await p.waitForTimeout(450); await p.keyboard.up('Space') }
+  await p.waitForTimeout(2500); const r = await p.$eval(`[data-t=${t}]`, (e) => { const f = e.querySelector('[data-hold=fill]'), l = e.querySelector('[data-hold=lit]'); return { state: e.dataset.state, fill: getComputedStyle(f).display, lit: getComputedStyle(l).visibility } })
+  ok(`${JSON.stringify(o)} ${how} ${t} ${JSON.stringify(r)}`, r.state === 'idle' && r.lit === 'hidden') }
+ await p.screenshot({ path: `${__dirname}/thr${o.nogl ? (o.reduced ? 'R' : 'N') : 'G'}${process.env.PATCH ? '-p' : ''}.png` }); await p.done() } }

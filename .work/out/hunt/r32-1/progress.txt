@@ -1,0 +1,14 @@
+battery A=0 B=0
+storage-meter A=0 B=0
+analog-clock A=0 B=0
+transfer-list A=0 B=0
+equalizer A=0 B=0
+testimonial A=0 B=0
+leaderboard A=0 B=0
+story-viewer A=0 B=0
+org-chart A=0 B=0
+coupon A=0 B=0
+joystick A=0 B=0
+xy-pad A=0 B=0
+booking-slots A=0 B=1
+back-to-top A=0 B=1

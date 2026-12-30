@@ -1,0 +1,1 @@
+module.exports = [['glass-hold-button.tsx', "          setState('idle')\n          setFailed(true)", "          setState('idle')\n          setFailed(true)\n          if (way.current.runs.length) go.current(0, BACK)"]]

@@ -1,0 +1,6 @@
+module.exports=async({open,ok,settle})=>{const p=await open('pl/L',{width:900,height:900,nogl:true,quiet:false})
+ const seen=()=>p.evaluate(()=>{const r=document.querySelector('[data-glass-item-row][data-selected]');let a=r.parentElement;while(a&&!/auto|scroll/.test(getComputedStyle(a).overflowY))a=a.parentElement;const A=a.getBoundingClientRect(),B=r.getBoundingClientRect();return {t:r.innerText.replace(/\s+/g,' '),in:B.height>0&&B.top>=A.top-1&&B.bottom<=A.bottom+1,top:a.scrollTop}})
+ await p.getByText('Songs',{exact:true}).click();await settle(p,700);let x=await seen();ok('opened tab: the song that is on is in sight',x.in,JSON.stringify(x))
+ await p.getByText('About',{exact:true}).first().click();await settle(p,400);await p.evaluate(()=>put('t13'));await settle(p,300);await p.getByText('Songs',{exact:true}).click();await settle(p,700);x=await seen();ok('song changed while the tab was closed',x.in,JSON.stringify(x))
+ await p.getByText('About',{exact:true}).first().click();await settle(p,400);await p.getByText('Songs',{exact:true}).click();await settle(p,700);x=await seen();ok('tab closed and opened again, same song',x.in,JSON.stringify(x))
+ await p.evaluate(()=>put('t4'));await settle(p,1200);x=await seen();ok('changed while open (control)',x.in,JSON.stringify(x));await p.done()}

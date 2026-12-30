@@ -1,0 +1,14 @@
+treemap A=0 B=0
+ticket A=0 B=0
+hotspot A=0 B=0
+poll A=0 B=0
+onboarding-checklist A=0 B=0
+pdf-viewer A=0 B=1
+weather-card A=0 B=0
+dynamic-island A=0 B=0
+barcode-scanner A=0 B=0
+gradient-picker A=0 B=0
+masked-input A=0 B=0
+word-cloud A=0 B=0
+time-zone-picker A=0 B=0
+hold-button A=1 B=0

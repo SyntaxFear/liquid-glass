@@ -1,0 +1,14 @@
+flow-diagram A=0 B=0
+user-menu A=0 B=0
+tree-table A=0 B=0
+drawing-canvas A=0 B=0
+workspace-switcher A=0 B=0
+browser-tabs A=1 B=0
+gantt-chart A=0 B=0
+flip-clock A=0 B=0
+sign-in-buttons A=0 B=0
+language-switcher A=0 B=1
+masonry-grid A=0 B=0
+map A=0 B=1
+calculator A=0 B=0
+share-sheet A=0 B=0

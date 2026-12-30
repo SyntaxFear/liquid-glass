@@ -1,0 +1,2 @@
+// radial-menu: open from the start in a sheet that is still on its way, the room is looked at again once it stands
+module.exports = [['glass-radial-menu.tsx', "    look()\n    addEventListener('resize', look)\n    return () => removeEventListener('resize', look)", "    look()\n    // (What they stand in may still be on its way: a sheet.)\n    const later = [300, 700, 1200].map((ms) => setTimeout(look, ms))\n    addEventListener('resize', look)\n    return () => {\n      later.forEach(clearTimeout)\n      removeEventListener('resize', look)\n    }"]]

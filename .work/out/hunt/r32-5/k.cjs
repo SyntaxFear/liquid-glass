@@ -1,0 +1,1 @@
+module.exports=async({open,ok})=>{ for(const theme of ['light','dark']) for(const s of ['Kinds','Bento']){ const p=await open('k/'+s,{theme,width:1240,height:s==='Bento'?1250:1000,wait:2500}); await p.screenshot({path:`/tmp/r325-k${s}-${theme}.png`}); await p.done() } }

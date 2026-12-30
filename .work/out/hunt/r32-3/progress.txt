@@ -1,0 +1,15 @@
+flip-card A=0 B=0
+activity-feed A=0 B=1
+viewer-360 A=0 B=0
+code-editor A=0 B=0
+control-center A=0 B=0
+confetti A=1 B=0
+candlestick-chart A=0 B=0
+scatter-plot A=0 B=0
+font-picker A=0 B=0
+page-header A=0 B=0
+card-input A=0 B=0
+gauge A=0 B=0
+radar-chart A=0 B=0
+funnel-chart A=0 B=0
+theme-switcher A=0 B=1

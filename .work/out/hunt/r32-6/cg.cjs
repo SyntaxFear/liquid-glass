@@ -1,0 +1,2 @@
+module.exports = async ({ open, ok, settle }) => { let i = 0
+  for (const [at, theme, touch, width] of [['sheet-bottom', 'dark', true, 390], ['photo', 'light', false, 900]]) { const p = await open(`pl/Any&c=cascader&p=${at}&on=1`, { theme, touch, width, height: 700 }); await p.locator('[data-mine] [data-cascader-field] button').first().click(); await settle(p, 4000); await p.screenshot({ path: `${__dirname}/pic/cg${++i}.png` }); ok('lists ' + at, (await p.locator('[data-cascader-list]').count()) === 3); await p.done() } }
