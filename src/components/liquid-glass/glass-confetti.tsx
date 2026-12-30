@@ -158,6 +158,7 @@ function raise() {
     canvas = document.createElement('canvas')
     canvas.setAttribute('aria-hidden', 'true')
     canvas.dataset.glassConfetti = ''
+    canvas.dataset.glassSkip = ''
     canvas.className = 'pointer-events-none fixed inset-0 z-[9999] m-0 size-full max-h-none max-w-none border-0 bg-transparent p-0 print:hidden'
     canvas.popover = 'manual'
     document.body.append(canvas)
