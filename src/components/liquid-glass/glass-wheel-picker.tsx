@@ -31,7 +31,7 @@ import { useFieldControl } from '@ui-sdk/react/field'
 import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type PointerEvent, type ReactNode, type Ref } from 'react'
 
 import { tellForm, useReset } from './controls/shared'
-import { INK, OFF_AROUND, SHAPED, hugs, noWider, still, useAnswers } from './glass-parts'
+import { INK, OFF_AROUND, SHAPED, givesWay, hugs, noWider, still, useAnswers } from './glass-parts'
 import { DATE_REEL, NODES, Reels, makeReel, mod, reelFade, wheelPx, type ReelSpec } from './glass-reels'
 
 export type GlassWheelValue = string | number
@@ -198,7 +198,7 @@ export function GlassWheelPicker<V extends GlassWheelValue = GlassWheelValue>({
         ref={hold}
         data-wheels=""
         data-wheel-waits={waits ? '' : undefined}
-        className={`relative isolate inline-flex min-w-0 justify-center select-none ${MANY} ${hugs(className)} ${noWider(className)} ${OFF_AROUND} ${off ? 'opacity-40' : ''} ${className}`}
+        className={`relative isolate inline-flex min-w-0 shrink-0 ${givesWay(className)} justify-center select-none ${MANY} ${hugs(className)} ${noWider(className)} ${OFF_AROUND} ${off ? 'opacity-40' : ''} ${className}`}
       >
         {/* The band: one flat fill across every wheel, behind the entry each one holds. */}
         <div
