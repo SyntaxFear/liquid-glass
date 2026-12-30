@@ -103,7 +103,7 @@ export function GlassMasonryGrid({ columns, columnWidth, className = '', style, 
       watch()
       // (Somebody who writes in a search over it, with the pointer left lying on the grid, has nothing in the hand.)
       const at = document.activeElement
-      lay(isInUse(grid) && (!at || at === document.body || grid.contains(at)))
+      lay(isInUse(grid) && (grid.contains(at) || !at?.matches(':focus-visible')))
     })
     lay(false)
     sizes.observe(grid)

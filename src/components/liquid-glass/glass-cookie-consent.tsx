@@ -98,6 +98,7 @@ const DAY = 86_400_000
 const here = new Map<string, string>()
 /** Asked for again, by name: how often, until it is answered. */
 const asking = new Map<string, number>()
+let asks = 0
 const heard = new Set<() => void>()
 const tell = () => heard.forEach((hear) => hear())
 const listen = (hear: () => void) => {
@@ -145,7 +146,7 @@ export function useCookieConsent({ storageKey = KEY, version = 1 }: { storageKey
   const raw = useRaw(storageKey)
   const choice = useMemo(() => answerIn(raw, version), [raw, version])
   const ask = useCallback(() => {
-    asking.set(storageKey, (asking.get(storageKey) ?? 0) + 1)
+    asking.set(storageKey, ++asks)
     tell()
   }, [storageKey])
   const forget = useCallback(() => {

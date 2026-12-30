@@ -1129,7 +1129,7 @@ export function GlassMap({
     if (map.held() || ((map.busy() || answer.current) && !far)) return
     // (A step of a few px is one of many, as of a car that is followed: a flight would leave out the next ones.)
     const [a, b] = [toWorld(to.lat, to.lng), toWorld(at.lat, at.lng)]
-    if (!same(to, at)) map.flyTo(to, false, Math.abs(to.zoom - at.zoom) < 0.01 && Math.hypot(a.x - b.x, a.y - b.y) * WORLD * 2 ** at.zoom < 12)
+    if (!same(to, at)) map.flyTo(to, false, Math.abs(to.zoom - at.zoom) < 0.3 && Math.hypot(a.x - b.x, a.y - b.y) * WORLD * 2 ** at.zoom < 12)
   }, [lat, lng, zoom])
 
   const goTo = (to: Partial<GlassMapView>) => {
@@ -1311,7 +1311,7 @@ export function GlassMap({
       </div>
       {/* A hairline round it, over what lies at its edge. */}
       <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[inherit] inset-ring inset-ring-black/8 dark:inset-ring-white/8" />
-      <div className="pointer-events-none absolute inset-3 grid grid-cols-[minmax(0,1fr)_auto] grid-rows-[minmax(0,1fr)_auto] gap-2 *:pointer-events-auto">
+      <div className="pointer-events-none @container absolute inset-3 grid grid-cols-[minmax(0,1fr)_auto] grid-rows-[minmax(0,1fr)_auto] gap-2 *:pointer-events-auto">
         {shown ? (
           <GlassCard
             id={cardId}
@@ -1319,7 +1319,7 @@ export function GlassMap({
             backdrop="[data-glass-map]"
             aria-label={shown.pin ? shown.pin.place.label : words.cluster(count(shown.list.length))}
             inert={!open}
-            className={`col-start-1 row-start-1 flex max-h-full w-full max-w-80 ${OVER_LIGHT} self-end overflow-hidden rounded-3xl transition-opacity duration-150 starting:opacity-0 ${open ? '' : 'opacity-0'}`}
+            className={`col-start-1 row-start-1 @max-[15rem]:z-1 @max-[15rem]:col-end-3 flex max-h-full w-full max-w-80 ${OVER_LIGHT} self-end overflow-hidden rounded-3xl transition-opacity duration-150 starting:opacity-0 ${open ? '' : 'opacity-0'}`}
           >
             <div ref={card} className={`min-h-0 w-full min-w-0 overflow-y-auto overscroll-contain p-4 ${NO_BARS}`}>
               {/* (The room for the cross is on the page's side, whichever way the name runs.) */}

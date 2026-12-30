@@ -195,12 +195,12 @@ export function GlassLanguageSwitcher({ languages, value: given, defaultValue, o
   return (
     <GlassMenu {...{ open, defaultOpen, onOpenChange, surface, tempo }}>
       {variant === 'glass' ? (
-        <GlassMenuTrigger {...button} className={`*:min-w-0 *:max-w-full ${giveWay(className, `${s.box} ${s.text} ${shown ? s.pad : s.round}`)} ${className}`}>
+        <GlassMenuTrigger {...button} className={`max-w-full *:min-w-0 *:max-w-full ${giveWay(className, `${s.box} ${s.text} ${shown ? s.pad : s.round}`)} ${className}`}>
           {inside}
         </GlassMenuTrigger>
       ) : (
         <GlassMenuTrigger asChild>
-          <GlassSoftButton {...button} variant="bare" size={PLAIN[size]} iconOnly={!shown} className={`data-[open]:opacity-100 *:min-w-0 *:max-w-full ${className}`}>
+          <GlassSoftButton {...button} variant="bare" size={PLAIN[size]} iconOnly={!shown} className={`max-w-full data-[open]:opacity-100 *:min-w-0 *:max-w-full ${className}`}>
             {inside}
           </GlassSoftButton>
         </GlassMenuTrigger>
