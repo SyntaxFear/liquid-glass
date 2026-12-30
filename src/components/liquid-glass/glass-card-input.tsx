@@ -291,7 +291,7 @@ export function GlassCardInput({
   const wrong = red.length ? wrongIn(card) : {}
   const off = disabled || !!field?.disabled
   const wide = WIDE[size]
-  const own = ownWidth(className) || /(^|\s)!?max-w-/.test(className) ? '' : wide.box
+  const own = ownWidth(className) || /(^|\s)!?max-w-(?!full)/.test(className) ? '' : !/(^|\s)!?max-w-full/.test(className) ? wide.box : size === 'lg' ? 'w-[min(32rem,100%)]' : 'w-[min(28rem,100%)]'
   const input = (part: Part, look: string) => (
     <GlassInputGroupInput
       {...(part === 'number' ? { ...rest, autoFocus, required } : {})}
