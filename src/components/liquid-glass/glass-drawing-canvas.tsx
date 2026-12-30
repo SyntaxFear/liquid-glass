@@ -380,7 +380,10 @@ export function GlassDrawingCanvas({
     if (!keeps || still) return
     const was = latest.current
     if (!points) {
-      if (hand.left && was) change(hand.left.length ? { ...was, strokes: hand.left } : null)
+      // (Ink past the edge, where the rubber cannot go, is nothing once all that is seen of its line is gone.)
+      const [w, h] = [Math.max(was?.width ?? 0, room().width / k), Math.max(was?.height ?? 0, room().height / k)]
+      const left = hand.left?.filter((one) => one.points.some(([x, y, wide]) => x + wide / 2 > 0 && y + wide / 2 > 0 && x - wide / 2 < w && y - wide / 2 < h))
+      if (left && was) change(left.length ? { ...was, strokes: left } : null)
       return
     }
     const stroke: GlassDrawingStroke = { points: points.map(([x, y, w]) => [round(x / k), round(y / k), round(w / k)]), color: hand.brush.color, ...(hand.brush.tool === 'marker' ? { marker: true } : {}) }
