@@ -135,7 +135,7 @@ New values go to their places on a spring. A value that is missing (`null`) leav
 | `data` | `Row[]` | — | The rows, a spoke each, from the top clockwise. Three or more make a shape. |
 | `series` | `{ key, label?, tone?, color? }[]` | — | The shapes: the field with its numbers, its name and its colour, as in Chart. |
 | `x` | `keyof Row \| (row) => string \| number` | — | What a row is of, written at the end of its spoke on two lines at most. |
-| `min` | `number` | — | The value in the middle. By default 0, or less where there is less. It never cuts the data. |
+| `min` | `number` | — | The value in the middle, where that is to be under 0. By default 0, or less where there is less; one over 0 changes nothing. |
 | `max` | `number` | — | The value at the rim: `10` for marks out of ten. By default a round number over the highest. |
 | `height` | `number` | `280` | How tall it is with the names around it, in px. The width is that of its place. |
 | `legend` | `boolean` | — | The names of the shapes over it. By default where there is more than one. |

@@ -70,8 +70,6 @@ The code is dark on light on every page, and larger where it stands under the re
 ```tsx
 'use client'
 
-'use client'
-
 import { useState } from 'react'
 
 import { GlassTicket } from '@/components/liquid-glass/glass-ticket'

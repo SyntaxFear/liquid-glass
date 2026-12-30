@@ -80,7 +80,7 @@ import { GlassField, GlassFieldError, GlassFieldLabel } from '@/components/liqui
 </GlassField>
 ```
 
-Spaces and dashes may be written or not. `5` in the date can only be May; `12/2034`, `2034-12` and `1234` are the same date. What you get is plain: the digits of the number, `MM/YY`, and the digits of the code. The error without words of its own says what is wrong, in the words of `labels`.
+Spaces and dashes may be written or not. `5` in the date can only be May; `12/2034` and `1234` are the same date, and so is a pasted or filled in `2034-12`. What you get is plain: the digits of the number, `MM/YY`, and the digits of the code. The error without words of its own says what is wrong, in the words of `labels`.
 
 ## Examples
 
@@ -131,7 +131,7 @@ This example also uses Form:
 npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/form.json
 ```
 
-Give it 250 px or more, and 280 where a number may have 19 digits (in a window under 640 px, where letters are larger, 30rem on one line): in less its end is cut until one goes there. A UnionPay number may have 16 to 19 digits: there the caret goes on at 19, or with Tab. Where it is narrower than about 26rem the date, the code and the brand stand under the number. A part that is left wrong turns red as one goes on; the words come when the form is held back. A form that is held back takes the caret to the part that is wrong, which turns red. With `brands`, any other card is not accepted.
+Give it 250 px or more, and 280 where a number may have 19 digits (in a window under 640 px, where letters are larger, 30rem on one line): in less its end is cut until one goes there. A UnionPay number may have 16 to 19 digits: there the caret goes on at 19, or with Tab. Where it is narrower than about 28rem the date, the code and the brand stand under the number. A part that is left wrong turns red as one goes on; the words come when the form is held back. A form that is held back takes the caret to the part that is wrong, which turns red. With `brands`, any other card is not accepted.
 
 ## API reference
 

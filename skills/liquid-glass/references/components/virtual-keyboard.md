@@ -160,6 +160,6 @@ npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/toggle-group.json
 - A press never takes the focus out of the field, so a screen reader reads the text as it is written.
 - It is a group with one tab stop. The arrow keys go from key to key, Enter and Space press one, and the focus stays on it.
 - Shift says whether it is pressed, and is Caps lock by name once it is locked.
-- Down to a width of 288 px every key is 24 px wide or more and 48 px tall. A narrower place is too small for ten keys in a row.
+- Down to a width of 292 px (320 with `qwertz`) every key is 24 px wide or more, and 48 px tall in `md`. A narrower place is too small for ten keys in a row.
 
 Source: https://liquidglasskit.vercel.app/docs/virtual-keyboard

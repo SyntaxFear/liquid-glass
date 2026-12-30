@@ -98,7 +98,7 @@ const flows = (season: 'spring' | 'summer') => {
   ]
 }
 
-// A band has the colour of what it comes from, unless it has one of its own. Change the season: every bar and
+// A band has the colour of what it comes from (or, where that has none, of what it goes to), unless it has one of its own. Change the season: every bar and
 // every band goes over into its new size, and none passes another on its way.
 export default function Demo() {
   const [season, setSeason] = useState<'spring' | 'summer'>('spring')
@@ -129,7 +129,7 @@ This example also uses Tabs:
 npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/tabs.json
 ```
 
-Say a `tone` in `nodes` and all that flows out of that thing has it; a flow can have one of its own. With new numbers everything goes to its new size on a spring, and nothing changes its order.
+Say a `tone` in `nodes` and all that flows out of that thing has it (where it has none, a flow takes the tone of what it goes to); a flow can have one of its own. With new numbers everything goes to its new size on a spring, and nothing changes its order.
 
 ## API reference
 

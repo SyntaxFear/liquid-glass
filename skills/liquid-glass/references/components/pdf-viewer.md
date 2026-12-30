@@ -67,7 +67,7 @@ import { openPdf } from './open-pdf'
 
 The worker is a file of your own site: the line with `workerSrc` puts it there, in Vite, Next.js and most others, and nothing is fetched from another server.
 
-It has the width of its place, and a height of 32rem until you give it one. Only the sheets in sight and the next ones are drawn, so a long document costs no more than a short one.
+It has the width of its place, and a height of 32rem until you give it one. In a flex column that scrolls, a height of yours needs `shrink-0` beside it. Only the sheets in sight and the next ones are drawn, so a long document costs no more than a short one.
 
 ## Examples
 

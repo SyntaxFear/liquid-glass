@@ -210,7 +210,7 @@ A song whose file does not come when its turn does is passed over. One that is p
 ## Accessibility
 
 - Each song is a button with its title as its name; the one that is on is pressed. Enter and Space play it and stop it.
-- The bars are a slider: the arrow keys go a second on or back, and k plays and stops, as in Audio Player.
+- The bars are a slider: the arrow keys go a second on or back, five in a song over a minute, and k plays and stops, as in Audio Player.
 - Shuffle and Repeat say whether they are on, and Repeat when it is one song.
 - The list follows the song by itself, but not while your focus is in it.
 

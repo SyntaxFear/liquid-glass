@@ -80,7 +80,7 @@ import { GlassMaskedInput } from '@/components/liquid-glass/glass-masked-input'
 </GlassField>
 ```
 
-In a mask `#` is a digit, `@` a letter and `*` either. Every other character stands there by itself and nobody has to write it. After a backslash one of the three is itself, too. Whoever types what the mask begins with means that: in `20##` the keys `2`, `0` are the mask's own, and two more are to come. For 2020 write all four. What you get is what was written, `AB123CD`; with `literals` it is `AB-123-CD`. To show a kept value somewhere else, `maskText('@@-###-@@', plate)` writes it out the same way, also on a server.
+In a mask `#` is a digit, `@` a letter and `*` either. Every other character stands there by itself and nobody has to write it. After a backslash one of the three is itself, too. Whoever types what the mask begins with means that: in `20##` the keys `2`, `0` are the mask's own, and two more are to come. For 2020 write all four. What you get is what was written, `AB123CD`; with `literals` it is `AB-123-CD`. To show a kept value somewhere else, `maskText('@@-###-@@', plate)` writes it out the same way. In a component that runs on a server, import it from `@/components/liquid-glass/glass-mask`.
 
 ## Examples
 

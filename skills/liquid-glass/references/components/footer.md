@@ -104,7 +104,7 @@ import { GlassFooter, GlassFooterBrand, GlassFooterEnd, GlassFooterGroup, GlassF
 
 Every part is yours to leave out: `GlassFooterEnd` alone is a footer of one line. Put the footer beside `<main>` and not in it, or a screen reader does not know it for the page's own. To keep it at the foot of the window on a short page, give the page `flex min-h-dvh flex-col` and the footer `mt-auto`.
 
-The groups fold by the room the footer has, not by the window: under 672 px each is a row. That is CSS alone, so a page from a server is right at once, and one whose script has not run shows every link.
+The groups fold by the room the footer has, not by the window: where it is under 672 px between its edges each is a row. That is CSS alone, so a page from a server is right at once, and one whose script has not run shows every link.
 
 ## Examples
 
