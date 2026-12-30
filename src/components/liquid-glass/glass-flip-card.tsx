@@ -59,7 +59,7 @@ const ANSWER = 300
 /** The ring of the button that is out of sight, round the card. */
 const RING = 'has-[>.peer:focus-visible]:outline-2 has-[>.peer:focus-visible]:outline-solid has-[>.peer:focus-visible]:outline-offset-2 has-[>.peer:focus-visible]:outline-[#3291FF]'
 /** What has a press of its own. */
-const PRESSED = 'a,button,input,select,textarea,label,summary,audio,video,iframe,[contenteditable],[tabindex],[role=button],[role=link],[role=slider],[data-drawer-no-drag]'
+const PRESSED = 'a,button,input,select,textarea,label,summary,audio,video,iframe,[contenteditable],[tabindex],[role=button],[role=link],[role=slider],[data-slot=input-group],[data-slot=command],[data-drawer-no-drag]'
 
 const useLayout = typeof window === 'undefined' ? useEffect : useLayoutEffect
 
