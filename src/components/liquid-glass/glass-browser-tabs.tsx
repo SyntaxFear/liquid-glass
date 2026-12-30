@@ -299,7 +299,13 @@ export function GlassBrowserTabs<T extends GlassBrowserTab = GlassBrowserTab>({
     sight()
     const watch = new ResizeObserver(sight)
     watch.observe(row)
-    return () => watch.disconnect()
+    // (Turned to a language that runs the other way it begins at its other end, as wide as before.)
+    const turned = new MutationObserver(() => ((wide = -1), sight()))
+    turned.observe(document.documentElement, { subtree: true, attributeFilter: ['dir'] })
+    return () => {
+      watch.disconnect()
+      turned.disconnect()
+    }
   }, [there])
   // (Many that come at once put the same one somewhere else.)
   const count = useRef(items.length)

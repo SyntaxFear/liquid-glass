@@ -232,6 +232,8 @@ function useMagnify(root: RefObject<HTMLDivElement | null>, host: RefObject<HTML
     size.observe(line)
     const parted = new MutationObserver(news)
     parted.observe(line, { childList: true })
+    // (And a page that turns: each icon then stands somewhere else.)
+    parted.observe(document.documentElement, { attributeFilter: ['dir'] })
     body.addEventListener('pointermove', onMove)
     body.addEventListener('pointerleave', onLeave)
     body.addEventListener('focusin', onFocus)

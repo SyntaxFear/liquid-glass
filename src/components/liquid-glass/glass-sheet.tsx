@@ -103,8 +103,8 @@ const MOST = { vertical: 'max-w-[calc(100%-1rem)]', horizontal: 'max-w-[calc(100
 const EDGE: Record<Side, string> = {
   bottom: 'mb-[max(0.5rem,env(safe-area-inset-bottom))]',
   top: 'mt-[max(0.5rem,env(safe-area-inset-top))]',
-  left: 'ml-2',
-  right: 'mr-2',
+  left: 'ml-2 mr-auto',
+  right: 'mr-2 ml-auto',
   start: 'ms-2',
   end: 'me-2',
 }
