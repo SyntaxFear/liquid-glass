@@ -31,7 +31,7 @@ import { BUTTON_FALLBACK } from './glass-button'
 import { GlassCounter } from './glass-counter'
 import { GlassLayer } from './glass-layer'
 import { zoomOf } from './controls/shared'
-import { LINE, PICKED_RED, hugs, noWider, onlyChild, softButton, still } from './glass-parts'
+import { LINE, PICKED_RED, hugs, noWider, onlyChild, onlyMost, softButton, still } from './glass-parts'
 import { NO_BARS } from './glass-scroll-bar'
 import { useSideFade } from './glass-side-fade'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
@@ -307,7 +307,7 @@ export function GlassDock({ children, size = 'lg', magnify = true, surface, temp
       ref={hold}
       // (With nothing in it there is no dock.)
       hidden={!Children.toArray(children).length}
-      className={`min-w-0 ${hugs(className)} ${noWider(className)} ${className}`}
+      className={`min-w-0 ${hugs(className)} ${noWider(className)} ${onlyMost(className) ? 'grid grid-cols-[minmax(0,1fr)]' : ''} ${className}`}
       {...rest}
     >
       <Toolbar ref={host} aria-label={label} aria-labelledby={labelledBy} data-glass-host="" data-glass-tempo={tempo} className={`flex select-none ${SIZES[size].body} ${BUTTON_FALLBACK}`}>
