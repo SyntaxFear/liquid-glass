@@ -387,7 +387,7 @@ export function GlassTimeZonePicker({ zones, suggested, suggestedLabel, allLabel
   useEffect(() => {
     if (field.current?.contains(document.activeElement)) setWanted(true)
   }, [])
-  useReset(field, local ? () => setOwn(undefined) : null)
+  useReset(field, local ? () => setOwn(undefined) : null, rest.form)
   const [now, first] = local ? [own === undefined ? today && localZone() : own] : [tidy(value), tidy(defaultValue)]
   const options = useZones({ zones, suggested, suggestedLabel, allLabel, date, locale }, today, wanted, [now, first])
   return (
