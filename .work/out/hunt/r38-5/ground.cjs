@@ -1,0 +1,4 @@
+// A (engine): the picture or gradient behind the glass changes, on whatever holds it: the glass goes on showing the old one
+const K = require('/home/user/liquid-glass/.work/out/hunt/r38-5/kit.cjs'), D = '/home/user/liquid-glass/.work/out/hunt/r38-5'
+module.exports = async ({ open, ok }) => { for (const [a, b] of [[0, 1], [0, 2], [2, 3]]) { const p = await open('ground/S', { width: 720, height: 420, theme: process.env.THEME || 'light' }); await p.evaluate((a) => go(a), a); await K.rest(p); await p.evaluate((b) => go(b), b); await K.rest(p, `${D}/g1.png`); await p.done()
+  const q = await open('ground/S', { width: 720, height: 420, theme: process.env.THEME || 'light', wait: 0 }); await q.evaluate((b) => go(b), b); await K.rest(q, `${D}/g2.png`); await q.done(); const n = K.pic(`${D}/g1.png`, `${D}/g2.png`); ok(`ground ${a} to ${b}: as freshly loaded`, +n.split(' ')[0] < 400, n + ' px') } }

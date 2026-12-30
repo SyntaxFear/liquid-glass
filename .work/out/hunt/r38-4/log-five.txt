@@ -1,0 +1,35 @@
+(waiting for a free slot: another builder is testing)
+— five
+same five.Code to_long 
+same five.Pdf quick 
+DIFF five.Code quick 
+   live  div |  | 586,40,14,0 | oklch(0.205 0 none) | rgba(0, 0, 0, 0) | 0.00 | visible |  | 
+         div |  | 586,40,14,0 | oklch(0.205 0 none) | rgba(0, 0, 0, 0) | 1.00 | visible |  | 
+   fresh div |  | 40,40,14,0 | oklch(0.205 0 none) | rgba(0, 0, 0, 0) | 0.00 | visible |  | 
+         div |  | 40,40,14,0 | oklch(0.205 0 none) | rgba(0, 0, 0, 0) | 1.00 | visible |  | 
+same five.Pdf dark 
+same five.Code dark 
+same five.Pdf light 
+same five.Code light 
+same five.Pdf rtl 
+same five.Code rtl 
+same five.Pdf ltr 
+same five.Code ltr 
+same five.Pdf narrow 
+same five.Code narrow 
+same five.Pdf wide 
+DIFF five.Code wide 
+   live  div |  | 40,246,0,14 | oklch(0.205 0 none) | rgba(0, 0, 0, 0) | 0.00 | visible |  | 
+         div |  | 40,246,0,14 | oklch(0.205 0 none) | rgba(0, 0, 0, 0) | 1.00 | visible |  | 
+   fresh div |  | 40,40,0,14 | oklch(0.205 0 none) | rgba(0, 0, 0, 0) | 0.00 | visible |  | 
+         div |  | 40,40,0,14 | oklch(0.205 0 none) | rgba(0, 0, 0, 0) | 1.00 | visible |  | 
+same five.Pdf above 
+same five.Code above 
+same five.Pdf ground 
+same five.Code ground 
+same five.Pdf shown 
+pixels PIX five.Code-above 39463 max 102 box 40 130 374 319
+
+same five.Code shown 
+pixels 
+ALL PASS

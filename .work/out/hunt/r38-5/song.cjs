@@ -1,0 +1,3 @@
+// B lyrics: a song with times, then one without
+module.exports = async ({ open, ok, settle }) => { const p = await open('song/Lab', { nogl: true, width: 720 }); await p.evaluate(() => L({ c: 'lyrics', p: { value: 3 } })); await settle(p, 900)
+  const top = () => p.evaluate(() => [...document.querySelectorAll('[data-lab] *')].find((e) => /auto|scroll/.test(getComputedStyle(e).overflowY)).scrollTop); const was = await top(); await p.evaluate(() => L({ p: { lines: 6 } })); await settle(p, 900); const a = await top(); ok('the next song begins at its beginning', was > 100 && a === 0, `${was} ${a}`); await p.done() }

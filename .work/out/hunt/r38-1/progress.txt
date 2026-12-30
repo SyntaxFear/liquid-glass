@@ -1,0 +1,15 @@
+coupon A=0 B=0
+storage-meter A=0 B=0
+ticket A=0 B=0
+sign-in-buttons A=0 B=1
+viewer-360 A=0 B=1
+product-card A=0 B=0
+onboarding-checklist A=0 B=1
+address-input A=0 B=0
+time-zone-picker A=0 B=0
+back-to-top A=0 B=0
+leaderboard A=0 B=0
+tree-table A=0 B=0
+funnel-chart A=0 B=0
+notification-center A=0 B=1
+workspace-switcher A=0 B=0

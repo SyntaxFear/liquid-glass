@@ -1,0 +1,3 @@
+module.exports = async (x) => { const fs = require('fs'); const L = require('./lib.js')('a', x)
+  for (const [sc, st, o] of [['WC', { active: 0, ground: 'none', height: 220 }, { in: 'Dialog', theme: 'dark' }], ['TL', { ground: 'none', value: ['tea', 'coffee'], filterable: 1 }, { in: 'Dialog' }], ['FD', { ground: 'none', active: 'Pack' }, { in: 'Dialog' }], ['FD', { active: 'In stock?', o: 'horizontal', data: 'b' }, { theme: 'dark' }], ['VL', { ground: 'none', cls: 'h-64' }, { in: 'Sheet' }]]) { const p = await L.open(sc, st, o); await p.waitForTimeout(1200); fs.writeFileSync('/home/user/liquid-glass/.work/out/hunt/r38-6/x-' + sc + (o.in ?? '') + '.png', await p.screenshot()); x.ok(sc, !p.errs.length, p.errs.join('|')); await p.done() }
+}

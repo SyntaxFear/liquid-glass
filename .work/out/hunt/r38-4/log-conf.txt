@@ -1,0 +1,19 @@
+(waiting for a free slot: another builder is testing)
+— conf
+    thrown {"there":true,"n":3722,"x":237,"w":700,"top":true,"ends":0}
+PASS throws 
+FAIL console, conf/C Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently
+    twice {"there":true,"n":7762,"x":346,"w":700,"top":true,"ends":0}
+    narrow {"there":true,"n":4790,"x":259,"w":400,"top":true,"ends":0}
+PASS canvas follows the window 
+    gone {"there":true,"n":3767,"x":280,"w":400,"top":true,"ends":0}
+    end {"there":false,"ends":0}
+PASS taken away, nothing told after 
+    hidden {"there":true,"n":3849,"x":193,"w":400,"top":true,"ends":0}
+    end {"there":false,"ends":1}
+PASS hidden: ends once 1
+    dialog {"there":true,"n":3066,"x":278,"w":400,"top":true,"ends":1}
+PASS over the dialog 
+PASS from the start {"there":true,"n":4018,"x":356,"w":700,"top":true,"ends":0}
+PASS once, told once {"there":false,"ends":1}
+1 FAILED

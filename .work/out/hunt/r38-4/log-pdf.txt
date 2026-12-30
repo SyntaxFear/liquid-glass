@@ -1,0 +1,5 @@
+(waiting for a free slot: another builder is testing)
+— pdf
+PASS height to short: the bar is drawn where it lies 0 px other
+PASS height to a: the bar is drawn where it lies 0 px other
+ALL PASS

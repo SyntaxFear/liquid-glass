@@ -1,0 +1,2 @@
+# r38-2
+A (every glass of the kit; met in footer variant="glass") engine.ts | who has a page with a picture or colours behind it and something above a glass comes, goes or grows (a notice of the page's own, data that arrives) | the glass goes down with the page but goes on showing the piece of the background it lay on before, and stays so (until a hover, a resize, a theme): a circle whose top is seen over the card is whole again inside it | nothing tells the engine of a host moved by layout alone (followGlass only for the kit's own folding parts) | c.cjs, patches.cjs

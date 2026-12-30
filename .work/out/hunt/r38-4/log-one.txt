@@ -1,0 +1,29 @@
+(waiting for a free slot: another builder is testing)
+— one
+same one.Cart to_read 
+same one.Cart to_notitle 
+same one.Cart to_scroll 
+same one.Cart to_bare 
+DIFF one.Cart dark 
+   live  div |  | 40,40,560,398 | rgb(244, 244, 245) | rgba(0, 0, 0, 0) | 1.00 | visible |  | 
+         div[region] |  | 40,40,384,398 | rgb(255, 255, 255) | rgba(0, 0, 0, 0) | 1.00 | visible |  | 
+         div |  | 40,40,384,28 | rgb(255, 255, 255) | rgba(0, 0, 0, 0) | 1.00 | visible |  | 
+         div | Cart | 40,40,35,24 | rgb(255, 255, 255) | rgba(0, 0, 0, 0) | 1.00 | visible |  | 
+         div |  | 379,43,45,20 | oklch(0.708 0 none) | rgba(0, 0, 0, 0) | 1.00 | visible |  | 
+   fresh div |  | 40,40,560,428 | rgb(244, 244, 245) | rgba(0, 0, 0, 0) | 1.00 | visible |  | 
+         div[region] |  | 40,40,384,428 | rgb(255, 255, 255) | rgba(0, 0, 0, 0) | 1.00 | visible |  | 
+         glass-canvas |  | 40,40,384,428 | rgb(255, 255, 255) | rgba(0, 0, 0, 0) | 1.00 | visible |  | 
+         canvas |  | 32,22,400,456 | rgb(255, 255, 255) | rgba(0, 0, 0, 0) | 1.00 | visible |  | 
+         span |  | 40,40,384,428 | rgb(255, 255, 255) | rgba(0, 0, 0, 0) | 1.00 | visible |  | 
+same one.Cart light 
+same one.Cart rtl 
+same one.Cart ltr 
+same one.Cart narrow 
+same one.Cart wide 
+same one.Cart above 
+same one.Cart ground 
+same one.Cart shown 
+pixels PIX one.Cart-dark 89298 max 255 box 39 39 424 468
+PIX one.Cart-above 46020 max 102 box 40 130 390 557
+
+ALL PASS

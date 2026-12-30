@@ -1,0 +1,4 @@
+// Mounted in a box that is not shown, shown later, against the same made in sight. S='one/Cart five/Dock'
+const R = require('./rig.cjs')
+module.exports = async (x) => { const go = async (scene, theme) => { try { const p = await x.open(scene, { width: 640, height: 600, theme, timeout: 45000 }), r = await R.rig(p, 'born.' + scene.replace('/', '.') + theme, x); const n = await p.evaluate(() => H.names[0]); await r.env({ hide: true }); await r.fresh(n); await p.waitForTimeout(900); await r.env({ hide: false }); await r.see('born', n); await p.done() } catch (e) { console.log('ENDED', scene, e.message.slice(0, 100)) } }
+  const L = process.env.S.split(' ').flatMap((s) => [[s, 'light'], [s, 'dark']]); await Promise.all([0, 1].map(async (k) => { for (let i = k; i < L.length; i += 2) await go(...L[i]) })); R.pixels() }

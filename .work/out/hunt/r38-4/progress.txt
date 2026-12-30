@@ -1,0 +1,15 @@
+number-keypad A=0 B=0
+wheel-picker A=0 B=0
+country-picker A=0 B=0
+shopping-cart A=0 B=0
+control-center A=0 B=0
+hold-button A=0 B=0
+joystick A=0 B=0
+icon-picker A=0 B=0
+testimonial A=0 B=0
+dock A=0 B=1
+equalizer A=0 B=0
+code-editor A=0 B=0
+pdf-viewer A=0 B=1
+confetti A=0 B=0
+shortcut-recorder A=0 B=0

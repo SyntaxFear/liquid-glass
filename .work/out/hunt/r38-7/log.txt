@@ -1,0 +1,364 @@
+ Follow light on: DIFF px 32 (131, 57, 139, 65) (not at rest) parts 79/39
+ Result light done: same px 0 
+ Follow light on-off: DIFF px 35 (101, 58, 125, 120) parts 81/41
+ Result light fast: same px 0 
+ Follow light size: DIFF px 65 (130, 61, 395, 133) parts 79/39
+ Result light size: same px 0 
+ Follow light small: same px 0 
+ Follow light tone: same px 0 
+ Follow light neutral on: DIFF px 32 (131, 57, 139, 65) parts 79/39
+ Follow light disabled: same px 0 
+ Result light none: DIFF px 528 (439, 115, 486, 180) (not at rest) 
+ Follow light words: DIFF px 10 (174, 114, 181, 120) parts 65/41
+ Follow light noicon: same px 0 
+ Follow light surface: same px 0 
+ Follow light rtl: same px 0 
+ Follow light narrow: same px 0 
+ Follow light above: same px 0 
+ Follow light picture: DIFF px 6952 (241, 40, 433, 80) 
+ Result light none-back: DIFF px 556 (445, 105, 487, 175) (not at rest) 
+ Result light icon: same px 0 
+ Follow light hide-show: same px 0 
+ Follow light theme and back: same px 0 
+ Result light rtl: DIFF px 526 (442, 104, 488, 158) (not at rest) 
+ Themes light value: same px 0 
+ Themes light null: same px 0 
+ Themes light null-system: same px 0 
+ Result light narrow: DIFF px 399 (156, 103, 200, 180) (not at rest) 
+ Themes light size: same px 0 
+ Themes light words: same px 0 
+ Themes light options: same px 0 
+ Themes light disabled: same px 0 
+ Result light above: same px 0 (not at rest) 
+ Themes light labels: same px 0 
+ Themes light rtl: same px 0 
+ Themes light narrow: same px 0 
+ Themes light above: same px 0 
+ Result light picture: DIFF px 39261 (226, 109, 674, 396) (not at rest) 
+ Themes light picture: DIFF px 6542 (40, 40, 188, 207) 
+ Themes light hide-show: same px 0 
+ Themes light theme and back: same px 0 
+ Weather light minus: same px 0 
+ Weather light null: same px 0 
+ Weather light null-back: same px 0 
+ Result light hide-show: same px 0 (not at rest) 
+ Weather light empty: same px 0 
+ Weather light more: same px 0 
+ Weather light night: same px 0 
+ Weather light locale: same px 0 
+ Result light theme and back: DIFF px 208 (413, 146, 461, 178) (not at rest) 
+ Class light city: same px 0 
+ Img light city: same px 0 
+ Class light city only: DIFF px 34789 (179, 178, 661, 287) 
+ Img light city only: DIFF px 34744 (179, 178, 661, 287) 
+ Follow dark on: DIFF px 27 (131, 57, 139, 65) parts 79/39
+ Themes dark value: same px 0 
+ Follow dark on-off: DIFF px 35 (101, 58, 125, 120) parts 81/41
+ Themes dark null: same px 0 
+ Follow dark size: DIFF px 69 (130, 61, 395, 133) parts 79/39
+ Themes dark null-system: same px 0 
+ Follow dark small: same px 0 
+ Themes dark size: same px 0 
+ Follow dark tone: same px 22 (242, 51, 245, 68) 
+ Themes dark words: same px 0 
+ Follow dark neutral on: DIFF px 27 (131, 57, 139, 65) parts 79/39
+ Themes dark options: same px 0 
+ Follow dark disabled: same px 0 
+ Themes dark disabled: same px 0 
+ Ground light city: same px 0 
+ Style light city: same px 0 
+ Ground light city only: same px 0 
+ Style light city only: DIFF px 34789 (179, 178, 661, 287) 
+ Themes dark labels: same px 0 
+ Follow dark words: DIFF px 10 (174, 114, 181, 120) parts 65/41
+ Themes dark rtl: same px 0 
+ Follow dark noicon: same px 0 
+ Themes dark narrow: same px 0 
+ Follow dark surface: same px 0 
+ Themes dark above: same px 0 
+ Follow dark rtl: same px 0 
+ Themes dark picture: DIFF px 6309 (40, 40, 188, 208) 
+ Follow dark narrow: same px 0 
+ Themes dark hide-show: same px 0 
+ Follow dark above: same px 0 
+ Themes dark theme and back: same px 0 
+ Follow dark picture: DIFF px 6897 (241, 40, 433, 80) 
+ Weather light swap: same px 0 
+ Weather light hour12: same px 0 
+ Weather light roll fast: same px 0 
+ Weather light place: same px 0 
+ Weather light rtl: same px 0 
+ Weather light narrow: same px 0 
+ Weather light above: same px 0 
+ Weather light picture: DIFF px 188307 (41, 40, 640, 385) 
+P Img light city: same px 0 
+P Img light city only: same px 0 
+ Weather light hide-show: same px 0 
+ Weather light theme and back: same px 0 
+ Weather dark minus: same px 0 
+ Weather dark null: same px 0 
+ Own light dark: same px 0 
+ Own light dark light: same px 0 
+ Own light compact: same px 0 
+ Own light compact twice: same px 0 
+ Own light system: same px 0 
+ Own light os: same px 0 
+ Weather dark null-back: same px 0 
+ Weather dark empty: same px 0 
+ Weather dark more: same px 0 
+ Weather dark night: same px 0 
+ Weather dark locale: same px 0 
+ Weather dark swap: same px 0 
+ Weather dark hour12: same px 0 
+ Radial light fewer: same px 0 
+ Thread light none: same px 0 
+ Radial light more: same px 0 
+ Thread light none-all: same px 0 
+ Radial light fast: same px 0 
+ Thread light one: same px 0 
+ Radial light turned: same px 0 
+ Thread light turned: same px 0 
+ Radial light spread: same px 0 
+ Thread light removed: same px 0 
+ Radial light radius: same px 0 
+ Thread light liked: same px 0 
+ Radial light size: same px 0 
+ Weather dark roll fast: same px 0 
+ Weather dark place: same px 0 
+ Weather dark rtl: same px 0 
+ Weather dark narrow: same px 0 
+ Weather dark above: same px 0 
+ Weather dark picture: DIFF px 186477 (40, 40, 639, 386) 
+ Weather dark hide-show: same px 0 
+ Radial light tinted: same px 0 
+ Thread light many: same px 0 
+ Radial light off: same px 0 
+ Thread light flat: same px 0 
+ Radial light rtl: DIFF px 0 ["DIV.absolute flex|",497,295,48,48] fresh [355,295,48,48] ; ["BUTTON.inline-flex shrink-0 cursor-pointe|",497,295,48,48] fresh [355,295,48,48] ; ["GLASS-CANVAS.|",498,296,46,46] fresh [356,296,46,46] ; ["SPAN.flex shrink-0|",512,310,18,18] fresh [370,310,18,18]
+ Thread light deep: same px 0 
+ Radial light theme: same px 0 
+ Thread light lines: same px 0 
+ Radial light wide: same px 0 
+ Thread light nosend: same px 0 
+ Radial light above: same px 0 
+ Thread light locale: same px 0 
+ Radial light size shut: same px 0 
+ Thread light rtl: same px 0 
+ Radial light disabled: same px 0 
+ Thread light narrow: same px 0 
+ Radial light tinted shut: same px 0 
+ Thread light above: same px 0 
+ Thread light hide-show: same px 0 
+ Apps light size: same px 0 
+ Thread light theme: same px 0 
+ Apps light plain: same px 0 
+ Apps light rtl: same px 0 
+ Thread light theme and back: same px 0 
+ Apps light narrow: same px 0 
+ Apps light above: same px 0 
+ Apps light born open: same px 0 
+ Apps light hide-show: same px 0 
+ Apps light born open theme: DIFF px 2816 (96, 40, 184, 81) 
+ Apps light theme: same px 0 
+ Apps light theme and back: same px 0 
+ Gradient light value: same px 0 
+ Apps light fewer open: same px 0 
+ Gradient light conic: same px 0 
+ Gradient light radial: same px 0 
+ Apps light none open: same px 0 
+ Gradient light fast: same px 0 
+ Gradient light none: same px 0 
+ Apps light none-more open: same px 0 
+ Gradient light presets: same px 0 
+ Apps light turned open: same px 0 
+ Thread light narrow open: same px 0 
+ Apps light columns open: same px 0 
+ Thread light theme open: same px 0 
+ Apps light foot open: same px 0 
+ Apps light badge open: same px 0 
+ Thread light liked open: same px 0 
+ Apps light ar open: same px 0 
+ Thread light turned open: DIFF px 18745 (40, 355, 521, 581) ["LI.relative pb-6  transition-opacity |",40,159,480,198] fresh [40,159,480,321] ; ["DIV.|",40,159,480,174] fresh [40,159,480,297] ; ["ARTICLE.relative flex outline-none|",40,159,480,174] fresh [40,159,480,297] ; ["SPAN.flex shrink-0 flex-col items-cente|",40,159,32,174] fresh [40,159,32,297]
+ Apps light value open: same px 0 
+ Gradient light size: same px 0 
+ Gradient light disabled: same px 0 
+ Gradient light rtl: same px 0 
+ Gradient light born open: same px 0 
+ Gradient light narrow: same px 0 
+ Gradient light above: same px 0 
+ Gradient light hide-show: same px 0 
+ Gradient light theme: same px 0 
+ Thread light rtl open: same px 0 
+ Heat light k: same px 0 
+ Island light one: same px 0 
+ Heat light two ways: same px 0 (not at rest) 
+ Island light none: same px 0 
+ Heat light fewer: same px 0 
+ Island light none-back: same px 0 
+ Heat light more: same px 0 
+ Island light turned: same px 0 
+ Heat light none: same px 0 
+ Island light three: same px 0 
+ Heat light none-back: same px 0 
+ Island light longer: same px 0 
+ Heat light null all: same px 0 
+ Island light fast: DIFF px 203 (445, 54, 482, 66) 
+ Heat light tone: same px 0 
+ Island light size: same px 0 
+ Heat light steps: same px 0 
+ Island light size sm: same px 0 
+ Heat light format: same px 0 
+ Gradient light theme and back: same px 0 
+ Gradient light value open: same px 14 (140, 60, 313, 259) 
+ Gradient light conic open: same px 4 (88, 55, 116, 64) 
+ Gradient light radial open: same px 0 
+ Heat light long: same px 0 (not at rest) 
+ Island light rtl: same px 0 
+ Heat light locale: same px 0 
+ Island light narrow: same px 0 
+ Heat light rtl: same px 0 
+ Island light above: same px 0 
+ Heat light narrow: same px 0 
+ Island light hide-show: same px 0 
+ Heat light above: same px 0 
+ Island light theme: same px 0 
+ Heat light hide-show: same px 0 
+ Heat light theme: same px 0 
+ Island light theme and back: same px 0 
+ Heat light theme and back: same px 0 
+ Heat light lens moved: same px 0 (not at rest) 
+ Gradient light fast open: same px 1 (82, 55, 83, 56) 
+ Gradient light none open: same px 1 (130, 60, 131, 61) 
+ Heat light lens two ways: same px 33 (385, 83, 392, 94) 
+ Heat light lens tone: same px 0 
+ Island light held tall: same px 0 
+ Heat light lens steps: same px 0 
+ Island light held other: same px 58 (489, 36, 515, 40) 
+ Heat light lens gone: same px 0 
+ Island light held shut: DIFF px 576 (375, 36, 478, 84) 
+ Heat light lens gone-back: same px 0 
+ Island light held shut-open: DIFF px 168 (386, 36, 467, 40) 
+ Heat light lens more: same px 0 
+ Island light held gone: DIFF px 596 (396, 36, 504, 84) 
+ Heat light lens format: same px 0 
+ Island light held longer: same px 0 
+ Island light held turned: DIFF px 2209 (265, 55, 665, 124) ["DIV.flex max-w-full justify-center tra|",379,40,143,40] fresh [376,40,148,40] ; ["DIV.min-w-0 transition-opacity duratio|",379,40,95,40] fresh [476,40,48,40] ; ["BUTTON. inline-flex shrink-0 cursor-point|",379,40,95,40] fresh [484,40,40,40] ; ["GLASS-CANVAS.|",380,41,93,38] fresh [484,40,40,40]
+ Island light held theme: DIFF px 2534 (400, 95, 500, 123) 
+ Island light held rtl: same px 0 
+ Island light held narrow: same px 0 
+ Island light held above: same px 0 
+ Days light year: same px 0 
+ Heat light lens none-back: same px 0 
+ Days light none: same px 0 
+ Heat light lens rtl: DIFF px 4457 (455, 54, 718, 108) ["DIV.absolute top-0 left-0 w-max|",636,54,82,54] fresh [456,54,82,54] ; ["DIV. border border-transparent bg-whit|",636,54,82,54] fresh [456,54,82,54] ; ["GLASS-CANVAS.|",637,55,80,52] fresh [457,55,80,52] ; ["SPAN.pointer-events-none absolute inset|",637,55,80,52] fresh [457,55,80,52]
+ Days light none-back: same px 0 
+ Heat light lens narrow: same px 0 
+ Days light free: same px 0 
+ Heat light lens above: same px 0 
+ Days light missing: same px 0 
+ Heat light lens hide-show: same px 0 
+ Days light start: same px 0 
+ Days light lens year: same px 0 
+ Days light locale: same px 0 
+ Days light lens missing: same px 0 
+ Days light rtl: same px 0 
+ Days light lens theme: same px 0 
+ Days light narrow: same px 0 
+ Days light lens rtl: DIFF px 4403 (505, 40, 827, 94) ["DIV.absolute top-0 left-0 w-max|",694,40,132,54] fresh [506,40,132,54] ; ["DIV. border border-transparent bg-whit|",694,40,132,54] fresh [506,40,132,54] ; ["GLASS-CANVAS.|",695,41,130,52] fresh [507,41,130,52] ; ["SPAN.pointer-events-none absolute inset|",695,41,130,52] fresh [507,41,130,52]
+ Days light above: same px 0 
+ Days light lens narrow: same px 0 
+ Days light hide-show: same px 0 
+ Days light lens tone: same px 0 
+ Days light theme: same px 0 
+ Days light theme and back: same px 0 
+ Heat light first: same px 0 (not at rest) 
+ Heat light lens theme: same px 0 (not at rest) 
+ Heat light lens theme and back: same px 0 
+ Mask light value: same px 0 
+ Mask light empty: same px 0 
+ Month light value: same px 0 
+ Heat light lens k: same px 0 (not at rest) 
+ Mask light mask: same px 0 
+ Month light null: same px 0 
+ Mask light size: same px 0 
+ Month light null-back: same px 0 
+ Mask light disabled: same px 0 
+ Month light size: same px 0 
+ Mask light error: same px 0 
+ Month light min: same px 0 
+ Mask light hint: same px 0 
+ Gradient light presets open: same px 0 
+ Gradient light theme open: same px 0 
+ Month light locale: same px 0 
+ Mask light start: same px 0 
+ Month light required: same px 0 
+ Mask light surface: same px 0 
+ Month light disabled: same px 0 
+ Mask light rtl: same px 0 
+ Month light error: same px 13 (271, 136, 279, 159) 
+ Mask light narrow: same px 0 
+ Month light rtl: same px 0 
+ Mask light above: same px 0 
+ Month light narrow: same px 0 
+ Mask light hide-show: same px 0 
+ Month light above: same px 0 
+ Mask light theme: same px 0 
+ Month light hide-show: same px 0 
+ Month light theme: same px 0 
+ Mask light theme and back: same px 0 
+ Month light theme and back: same px 0 
+ Month light born: same px 0 
+ Month light value open: DIFF px 3828 (39, 82, 329, 367) (not at rest) parts 56/55
+ Shut light fade: DIFF px 280 (552, 359, 698, 407) ["DIV.pointer-events-none absolute inset|",460,344,404,108] fresh [424,344,476,108]
+ Shut light shown: same px 0 
+ Shut light zoom: same px 0 
+ Month light null open: same px 0 
+ Month light null-back open: DIFF px 3962 (39, 81, 344, 401) parts 56/55
+ Month light min open: same px 0 
+ Month light locale open: same px 0 
+ Shut light dialog fade: DIFF px 283 (542, 525, 678, 575) ["DIV.pointer-events-none absolute inset|",460,510,357,108] fresh [396,510,485,108]
+ Shut light to dialog: same px 0 
+ Big light shown: same px 0 
+ Big light fade: same px 0 
+ Big light zoom: same px 0 
+ Big light dialog fade: same px 0 
+ Big light to dialog: same px 0 
+ Radials light fade: same px 0 
+ Radials light shown: DIFF px 461 (135, 86, 406, 320) ["DIV.absolute flex|",272,206,48,48] fresh [214,66,48,48] ; ["BUTTON.inline-flex shrink-0 cursor-pointe|",272,206,48,48] fresh [214,66,48,48] ; ["GLASS-CANVAS.|",273,207,46,46] fresh [215,67,46,46] ; ["SPAN.flex shrink-0|",287,221,18,18] fresh [229,81,18,18]
+ Month light error open: same px 10 (59, 83, 91, 93) 
+ Month light rtl open: same px 12 (784, 84, 837, 95) (not at rest) 
+ Two light slides in: DIFF px 120 (680, 98, 695, 367) ["DIV.pointer-events-none absolute inset|",72,72,608,108] fresh [8,72,736,108] ; ["DIV.pointer-events-none absolute inset|",72,248,608,240] fresh [8,248,736,240]
+ Month light narrow open: same px 0 
+P Radials light shown: same px 0 
+P Radials light fade: same px 0 
+P Radials light dialog fade: DIFF px 92 (178, 385, 345, 396) 
+ Isle light shown: same px 0 
+ Isle light fade: same px 0 
+ Isle light dialog fade: same px 0 
+ Appy light fade: DIFF px 239 (65, 56, 289, 197) (not at rest) 
+P Two light slides in: same px 0 
+ Month light theme open: same px 0 
+ Appy light shown: DIFF px 65 (45, 38, 289, 178) 
+ Appy light dialog fade: same px 0 (not at rest) 
+ Grad light shown: DIFF px 241 (36, 46, 324, 444) 
+ Grad light fade: same px 1 (126, 56, 127, 57) 
+ Month light theme and back open: DIFF px 472 (39, 81, 344, 401) ["SPAN.min-w-0 flex-1 truncate text-start|October 2026",56,78,232,19] fresh [57,78,230,20]
+ Gradient light rtl open: DIFF px 27481 (583, 207, 848, 428) 
+ Shut dark fade: DIFF px 268 (552, 360, 698, 407) ["DIV.pointer-events-none absolute inset|",460,344,404,108] fresh [424,344,476,108]
+ Shut dark shown: same px 0 (not at rest) 
+ Mon light fade: same px 24 (55, 51, 87, 61) (not at rest) 
+ Grad light dialog fade: same px 1 (173, 204, 174, 205) 
+ Mon light shown: DIFF px 323 (34, 49, 262, 369) 
+ Img dark city: same px 0 
+ Img dark city only: DIFF px 34680 (179, 178, 661, 287) 
+ Shut dark zoom: same px 0 
+ Shut dark dialog fade: DIFF px 339 (65, 525, 835, 653) ["DIV.pointer-events-none absolute inset|",460,510,357,108] fresh [396,510,485,108]
+ Big dark fade: same px 0 
+ Shut dark to dialog: same px 0 (not at rest) 
+ Big dark shown: same px 0 
+ Big dark dialog fade: same px 0 
+ Isle dark shown: same px 0 
+ Isle dark fade: same px 0 
+ Isle dark dialog fade: same px 0 
+ Appy dark shown: DIFF px 63 (80, 63, 289, 178) 
+ Appy dark fade: same px 0 (not at rest) 

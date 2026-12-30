@@ -1,0 +1,6 @@
+const fs = require('fs'), D = '/home/user/liquid-glass/.work/out/hunt/r38-6/'
+module.exports = async ({ open, ok }) => { let base
+  for (const s of ['Still', 'Animated', 'Reveal', 'Waapi']) { const p = await open('come/' + s, { width: 460, height: 320, theme: process.env.THEME || 'light' }); await p.waitForTimeout(3500); const op = await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(getComputedStyle(document.querySelector('section')).opacity))))); await p.waitForTimeout(1200)
+    const shot = await p.screenshot(); fs.writeFileSync(D + `x-${s}.png`, shot); if (!base) base = shot
+    else { const n = await p.evaluate(async ([a, b]) => { const im = async (s) => { const i = new Image(); i.src = 'data:image/png;base64,' + s; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d'); x.drawImage(i, 0, 0); return x.getImageData(0, 0, i.width, i.height).data }; const [x, y] = [await im(a), await im(b)]; let n = 0; for (let i = 0; i < x.length; i += 4) if (Math.max(Math.abs(x[i] - y[i]), Math.abs(x[i + 1] - y[i + 1]), Math.abs(x[i + 2] - y[i + 2])) > 12) n++; return n }, [base.toString('base64'), shot.toString('base64')]); ok(`${s}: at rest the glass is as in a page that does not move`, n < 300, `${n} px, opacity ${op}`) } await p.done() }
+}

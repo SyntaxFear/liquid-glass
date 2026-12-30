@@ -1,0 +1,3 @@
+module.exports = async ({ open, ok }) => { const p = await open('chev/One', { width: 640, height: 520 }); await p.waitForTimeout(3000)
+  const at = () => p.evaluate(() => new Promise((r) => requestAnimationFrame((t) => { const s = document.querySelector('h2 button svg:last-of-type') ?? document.querySelector('h2 svg'); r([Math.round(performance.now()), getComputedStyle(s).rotate, s.getAnimations().map((a) => a.playState + Math.round(a.currentTime)).join()].join(' ')) })))
+  console.log(await at()); await p.evaluate(() => fold(false)); for (let i = 0; i < 12; i++) { await p.waitForTimeout(700); console.log(await at()) } ok('ran', true); await p.done() }

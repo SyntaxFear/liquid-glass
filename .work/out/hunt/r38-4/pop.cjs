@@ -1,0 +1,2 @@
+const { rest } = require('./rig.cjs')
+module.exports = async ({ open }) => { for (const t of ['light', 'dark']) { const p = await open('pop/P', { width: 400, height: 460, theme: t, timeout: 45000 }); await p.getByText('Open').click(); await rest(p, 5000); await p.screenshot({ path: `${__dirname}/pic/p${t}.png` }); await p.evaluate((x) => { document.documentElement.dataset.theme = x; document.documentElement.dir = 'rtl' }, t === 'dark' ? 'light' : 'dark'); await rest(p, 5000); await p.screenshot({ path: `${__dirname}/pic/p${t}2.png` }); await p.done() } }

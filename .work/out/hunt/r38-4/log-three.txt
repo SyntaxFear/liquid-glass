@@ -1,0 +1,15 @@
+— three
+same three.IconOpen dark 
+same three.IconOpen light 
+DIFF three.IconOpen rtl 
+   live  div |  | 617,152,14,252 | oklch(0.205 0 none) | rgba(0, 0, 0, 0) | 0.00 | visible |  | 
+         div |  | 617,156,14,146 | oklch(0.205 0 none) | rgba(0, 0, 0, 0) | 1.00 | visible |  | 
+   fresh div |  | 321,152,14,252 | oklch(0.205 0 none) | rgba(0, 0, 0, 0) | 0.00 | visible |  | 
+         div |  | 321,156,14,146 | oklch(0.205 0 none) | rgba(0, 0, 0, 0) | 1.00 | visible |  | 
+DIFF three.IconOpen ltr 
+   live  div |  | 9,152,14,252 | oklch(0.205 0 none) | rgba(0, 0, 0, 0) | 0.00 | visible |  | 
+         div |  | 9,156,14,146 | oklch(0.205 0 none) | rgba(0, 0, 0, 0) | 1.00 | visible |  | 
+   fresh div |  | 305,152,14,252 | oklch(0.205 0 none) | rgba(0, 0, 0, 0) | 0.00 | visible |  | 
+         div |  | 305,156,14,146 | oklch(0.205 0 none) | rgba(0, 0, 0, 0) | 1.00 | visible |  | 
+same three.IconOpen narrow 
+same three.IconOpen wide 

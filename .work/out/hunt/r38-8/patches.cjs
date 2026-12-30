@@ -1,0 +1,3 @@
+const dir = ['glass-counter.tsx', "  root.dir = right ? 'rtl' : 'ltr'\n", "  // (Only where it is another: whatever is written there has every glass of the page look again.)\n  if (root.dir !== (right ? 'rtl' : 'ltr')) root.dir = right ? 'rtl' : 'ltr'\n"]
+const inner = ['glass-counter.tsx', "    const el = root.appendChild(document.createElement('span'))\n    el.className = i % 2 ? 't-reel' : 't-reel-sep'\n    if (i % 2) el.dir = 'ltr'\n    else el.textContent = part\n", "    const el = document.createElement('span')\n    el.className = i % 2 ? 't-reel' : 't-reel-sep'\n    if (i % 2) el.dir = 'ltr'\n    else el.textContent = part\n    root.appendChild(el)\n"]
+module.exports = [dir, inner]

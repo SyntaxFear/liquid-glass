@@ -1,0 +1,14 @@
+radar-chart A=0 B=1
+gauge A=0 B=0
+sankey-chart A=1 B=1
+org-chart A=0 B=0
+battery A=0 B=0
+analog-clock A=0 B=0
+magnifier A=0 B=0
+duration-picker A=0 B=0
+calculator A=0 B=0
+card-input A=0 B=0
+lyrics A=0 B=1
+lock-screen A=1 B=0
+share-sheet A=0 B=1
+cookie-consent A=0 B=0

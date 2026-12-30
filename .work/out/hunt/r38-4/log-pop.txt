@@ -1,0 +1,32 @@
+— pop
+FAIL console, pop/P In HTML, %s cannot be a descendant of <%s>.
+This will cause a hydration error.%s <button> button 
+
+  ...
+    <div data-place="">
+      <P>
+        <div className="p-6">
+          <GlassPopover>
+            <Popover controller={{}} onOpenChange={function change}>
+              <HandleScope handle={{...}}>
+                <GlassPopoverTrigger>
+                  <PopoverTrigger data-glass-host="" className={"h-12 px-..."}>
+                    <Connected primitive={function popover} controller={unde
+FAIL console, pop/P <%s> cannot contain a nested %s.
+See this log for the ancestor stack trace. button <button>
+FAIL console, pop/P In HTML, %s cannot be a descendant of <%s>.
+This will cause a hydration error.%s <button> button 
+
+  ...
+    <div data-place="">
+      <P>
+        <div className="p-6">
+          <GlassPopover>
+            <Popover controller={{}} onOpenChange={function change}>
+              <HandleScope handle={{...}}>
+                <GlassPopoverTrigger>
+                  <PopoverTrigger data-glass-host="" className={"h-12 px-..."}>
+                    <Connected primitive={function popover} controller={unde
+FAIL console, pop/P <%s> cannot contain a nested %s.
+See this log for the ancestor stack trace. button <button>
+4 FAILED

@@ -1,0 +1,15 @@
+scatter-plot A=0 B=1
+stopwatch A=0 B=0
+treemap A=1 B=0
+gantt-chart A=0 B=1
+flip-clock A=0 B=0
+masonry-grid A=1 B=0
+bento-grid A=0 B=0
+pricing-table A=0 B=0
+card-stack A=0 B=0
+drawing-canvas A=0 B=0
+user-menu A=0 B=1
+virtual-keyboard A=0 B=0
+barcode-scanner A=0 B=0
+browser-tabs A=0 B=1
+scroll-progress A=0 B=0
