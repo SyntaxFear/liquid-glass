@@ -20,7 +20,7 @@
 
 import { useCallback, useEffect, useRef, type HTMLAttributes, type ReactNode, type Ref } from 'react'
 
-import { givesWay, isShown, still } from './glass-parts'
+import { givesWay, inlineFit, isShown, still } from './glass-parts'
 
 export type GlassConfettiOptions = {
   /** How many pieces, up to 300. Default 80. */
@@ -253,7 +253,7 @@ export function GlassConfetti({ active, count, spread, colors, onEnd, children, 
   )
   if (children === undefined || children === null || children === false) return null
   return (
-    <span ref={joined} className={`[:where(&)]:inline-flex ${givesWay(className)} ${className}`} {...rest}>
+    <span ref={joined} className={`${inlineFit(className)} ${givesWay(className)} ${className}`} {...rest}>
       {children}
     </span>
   )

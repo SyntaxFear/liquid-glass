@@ -29,6 +29,8 @@ const GLYPHS = [...fs.readFileSync(path.join(K, 'glass-parts.tsx'), 'utf8').matc
 let bad = 0; const per = {}
 const files = [...fs.readdirSync(K).filter((f) => f.endsWith('.tsx')).map((f) => path.join(K, f)), ...fs.readdirSync(K + '/controls').filter((f) => f.endsWith('.tsx')).map((f) => path.join(K, 'controls', f)), ...fs.readdirSync(D).map((f) => path.join(D, f))]
 for (const f of files) {
+  // (In every file, the shared ones too: Tailwind finds only names that are written out, and says nothing of the rest.)
+  fs.readFileSync(f, 'utf8').split('\n').forEach((l, i) => { if (/(\]|\b(?:sm|md|lg|xl|dark|hover|rtl|ltr|print|motion-reduce)):\$\{(?!\w+\.)/.test(l) && !/^\s*(\/\/|\*)/.test(l)) { bad++; per[path.basename(f)] = (per[path.basename(f)] ?? 0) + 1; console.log(`${path.relative(root, f)}:${i + 1}  a class put together from parts: write each whole`) } })
   const b = path.basename(f); if (old.has(b) || SHARED.has(b) || (asked.length && !asked.some((a) => b.includes(a)))) continue
   const lines = fs.readFileSync(f, 'utf8').split('\n'); let block = false
   lines.forEach((l, i) => {

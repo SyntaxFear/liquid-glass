@@ -213,9 +213,15 @@ export const fills = (className: string) => `${across(className)} ${noContent(cl
 export const ownHeight = (className: string) =>
   /(^|\s)!?(h-|size-)/.test(className) || (/(^|\s)!?(absolute|fixed)!?(\s|$)/.test(className) && /(^|\s)!?inset-(?!x-|(y-)?auto)/.test(className) && !/(^|\s)!?my?-auto/.test(className))
 /** A field you put in the middle (`mx-auto`): what stands in a line of words, as a field does, takes no notice of that. */
-export const inline = (className: string, kind: 'flex' | 'grid' = 'flex') => (/(^|[\s:])!?mx?-auto/.test(className) ? `[:where(&)]:${kind}` : kind === 'flex' ? '[:where(&)]:inline-flex' : '[:where(&)]:inline-grid')
+export const inline = (className: string, kind: keyof typeof KINDS = 'flex') => KINDS[kind][/(^|[\s:])!?mx?-auto/.test(className) ? 1 : 0]
+/** In a line of words, and as a box of its own. (Written out: Tailwind finds no class that is put together.) */
+const KINDS = {
+  flex: ['[:where(&)]:inline-flex', '[:where(&)]:flex'],
+  grid: ['[:where(&)]:inline-grid', '[:where(&)]:grid'],
+  block: ['[:where(&)]:inline-block', '[:where(&)]:block'],
+}
 /** The same for what is as wide as what is in it (a row of choices, a clock). */
-export const inlineFit = (className: string, kind: 'flex' | 'grid' = 'flex') => (/(^|[\s:])!?mx?-auto/.test(className) ? `${inline(className, kind)} ${hugs(className)}` : inline(className, kind))
+export const inlineFit = (className: string, kind: keyof typeof KINDS = 'flex') => (/(^|[\s:])!?mx?-auto/.test(className) ? `${inline(className, kind)} ${hugs(className)}` : inline(className, kind))
 /** A part whose content lies over it is pressed flat by a flex column that scrolls: its own height is its least one too (`least`), unless you say how it gives way (`flex-1`, `min-h-0`). */
 export const holds = (className: string, least: string) => (/(^|[\s:])!?(min-h-|max-h-|flex-1|flex-auto|grow|shrink|basis-)/.test(className) ? '' : least)
 /**

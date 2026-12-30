@@ -111,7 +111,7 @@ function Count({ value, from = 0, duration = 1800, format, compact = false, pref
   }, [seen])
 
   return (
-    <span ref={root} className={`[:where(&)]:inline-block whitespace-nowrap tabular-nums ${className}`} {...rest}>
+    <span ref={root} className={`${inlineFit(className, 'block')} whitespace-nowrap tabular-nums ${className}`} {...rest}>
       <span className="sr-only fixed!">
         {prefix}
         {last}
