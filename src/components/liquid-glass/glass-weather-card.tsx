@@ -28,7 +28,7 @@ import { formatter, partsOf } from './glass-clock'
 import { GlassCounter } from './glass-counter'
 import { usePageLocale } from './glass-dates'
 import { GlassPanel } from './glass-panel'
-import { Glyph, LINE, noContent, noWider, ownWidth, QUIET } from './glass-parts'
+import { Glyph, LINE, noContent, noWider, across, QUIET } from './glass-parts'
 import { GlassScrollArea } from './glass-scroll-area'
 
 export type GlassWeather = 'clear' | 'partly-cloudy' | 'cloudy' | 'fog' | 'drizzle' | 'rain' | 'snow' | 'storm' | 'wind'
@@ -325,7 +325,7 @@ export function GlassWeatherCard({
     'aria-labelledby': rest['aria-label'] ? undefined : `${id}-place`,
     ...rest,
     ref,
-    className: `not-prose isolate flex min-w-[min(100%,11rem)] flex-col text-start ${ownWidth(className) ? '' : 'w-full'} ${noWider(className, 'max-w-[min(100%,20rem)]')} ${noContent(className, '[--glass-own:20rem]')} ${className}`,
+    className: `not-prose isolate flex min-w-[min(100%,11rem)] flex-col text-start ${across(className)} ${noWider(className, 'max-w-[min(100%,20rem)]')} ${noContent(className, '[--glass-own:20rem]')} ${className}`,
   }
   return glass ? <GlassCard {...root}>{inside}</GlassCard> : <GlassPanel {...root}>{inside}</GlassPanel>
 }

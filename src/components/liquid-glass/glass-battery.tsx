@@ -255,7 +255,7 @@ export function GlassBattery({
   )
   const name = label != null && label !== '' && <MeterLabel className={`min-w-0 text-[13px] leading-5 font-medium text-pretty wrap-anywhere ${large ? 'max-w-full text-center' : ''} ${INK}`}>{label}</MeterLabel>
   return (
-    <Meter value={value} min={0} max={max > 0 ? max : 100} getValueLabel={() => said} className={`inline-flex ${noWider(className)} shrink-0 ${givesWay(className)} items-center ${large ? 'flex-col' : 'gap-2'} ${className}`} {...rest}>
+    <Meter value={value} min={0} max={max > 0 ? max : 100} getValueLabel={() => said} className={`[:where(&)]:inline-flex ${noWider(className)} shrink-0 ${givesWay(className)} items-center ${large ? 'flex-col' : 'gap-2'} ${className}`} {...rest}>
       {/* (A battery lies the same way in every language.) */}
       <span dir="ltr" className={`relative block shrink-0 ${large && (figure || name) ? 'mb-2' : ''}`} style={boxOf(size, glass)}>
         <GlassStyles />

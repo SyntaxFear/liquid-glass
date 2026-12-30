@@ -55,7 +55,7 @@ import { GlassCounter } from './glass-counter'
 import { followGlass, joined } from './glass-layer'
 import { slideMark } from './glass-listbox'
 import { GlassPanel } from './glass-panel'
-import { EASE, FOCUS_INSIDE, FRAMED, Glyph, LINE, onlyChild, ownWidth, QUIET, ROW_CORNERS, STAYS, STAYS_IN, TURNS, useStays, useValue, useWritten } from './glass-parts'
+import { EASE, FOCUS_INSIDE, FRAMED, Glyph, LINE, onlyChild, across, ownWidth, QUIET, ROW_CORNERS, STAYS, STAYS_IN, TURNS, useStays, useValue, useWritten } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupContext } from './glass-popup'
 import { GlassSheet, GlassSheetContent, GlassSheetTitle } from './glass-sheet'
 import { GlassSoftButton } from './glass-soft-button'
@@ -226,7 +226,7 @@ export function GlassSidebarProvider({ children, open: given, defaultOpen = true
   useShortcut(shortcut, sidebar.toggleSidebar, { layer: root, when: () => !(document.activeElement as HTMLElement | null)?.isContentEditable, description: 'Toggle sidebar' })
   return (
     <SidebarContext.Provider value={sidebar}>
-      <div ref={root} className={`flex ${ownWidth(className) ? '' : 'w-full'} ${/(^|\s)!?(min-)?h-/.test(className) ? '' : 'min-h-svh'} ${className}`} {...rest}>
+      <div ref={root} className={`flex ${across(className)} ${/(^|\s)!?(min-)?h-/.test(className) ? '' : 'min-h-svh'} ${className}`} {...rest}>
         {children}
       </div>
     </SidebarContext.Provider>
@@ -299,7 +299,7 @@ export function GlassSidebar({ children, label = 'Sidebar', side = 'start', vari
         data-side={side}
         // (A script may have folded it before React came.)
         suppressHydrationWarning
-        className={`group/sidebar relative shrink-0 transition-[width] max-md:hidden ${EASE} ${ownWidth(className) ? '' : width.open} ${width.folded} ${side === 'end' ? 'order-1' : ''} ${glass ? `py-3 ${side === 'end' ? 'pe-3' : 'ps-3'}` : ''} ${className}`}
+        className={`group/sidebar [:where(&)]:relative shrink-0 transition-[width] max-md:hidden ${EASE} ${ownWidth(className) ? '' : width.open} ${width.folded} ${side === 'end' ? 'order-1' : ''} ${glass ? `py-3 ${side === 'end' ? 'pe-3' : 'ps-3'}` : ''} ${className}`}
         {...rest}
       >
         {written && storageKey && (
@@ -411,7 +411,7 @@ export function GlassSidebarGroup({ collapsible, open, defaultOpen, onOpenChange
   const group = useMemo(() => ({ ...fold, label: `${fold.id}label`, name }), [fold])
   return (
     <GroupContext.Provider value={group}>
-      <div role="group" aria-labelledby={named} className={`relative ${className}`} {...rest}>
+      <div role="group" aria-labelledby={named} className={`[:where(&)]:relative ${className}`} {...rest}>
         {children}
       </div>
     </GroupContext.Provider>
@@ -423,7 +423,7 @@ export function GlassSidebarGroupLabel({ children, className = '', ...rest }: Bo
   const { id, label: own, name, collapsible, open, toggle } = useContext(GroupContext)
   const label = rest.id ?? own
   useLayoutEffect(() => (name(label), () => name(undefined)), [name, label])
-  const look = `relative flex h-8 w-full items-center ps-[11px] pe-3 text-start text-xs font-medium whitespace-nowrap ${className}`
+  const look = `[:where(&)]:relative flex h-8 w-full items-center ps-[11px] pe-3 text-start text-xs font-medium whitespace-nowrap ${className}`
   const words = <span className={`min-w-0 truncate ${QUIET} ${NAMES}`}>{children}</span>
   const line = <span aria-hidden className={`absolute inset-x-2 top-1/2 h-px opacity-0 transition-opacity duration-150 in-data-[sidebar-folded]:opacity-100 ${LINE}`} />
   if (!collapsible)
@@ -483,7 +483,7 @@ export function GlassSidebarMenuItem({ collapsible, open, defaultOpen, onOpenCha
   const item = useMemo(() => ({ ...fold, holds, claim }), [fold, holds, claim])
   return (
     <ItemContext.Provider value={item}>
-      <li className={`group/item relative ${className}`} {...rest} />
+      <li className={`group/item [:where(&)]:relative ${className}`} {...rest} />
     </ItemContext.Provider>
   )
 }
@@ -500,7 +500,7 @@ function Mark({ on, tall }: { on: boolean; tall: string }) {
 
 /** Heights: 40 px beside a page, 44 in the sheet of a phone. (`size="lg"`: 48.) */
 const TALL = { md: 'h-10 in-data-[sidebar-sheet]:h-11', lg: 'h-12', sub: 'h-8 in-data-[sidebar-sheet]:h-11' }
-const ROW = `relative flex w-full cursor-pointer items-center overflow-clip ${ROW_CORNERS} text-start font-medium aria-[current]:font-semibold whitespace-nowrap select-none transition-[background-color] duration-150 not-aria-[current]:not-disabled:not-aria-disabled:hover:bg-current/10 disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:cursor-not-allowed aria-disabled:opacity-40 [&_svg]:shrink-0 ${FOCUS_INSIDE}`
+const ROW = `[:where(&)]:relative flex w-full cursor-pointer items-center overflow-clip ${ROW_CORNERS} text-start font-medium aria-[current]:font-semibold whitespace-nowrap select-none transition-[background-color] duration-150 not-aria-[current]:not-disabled:not-aria-disabled:hover:bg-current/10 disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:cursor-not-allowed aria-disabled:opacity-40 [&_svg]:shrink-0 ${FOCUS_INSIDE}`
 
 /** The words of a row in elements of their own, so that they can fade and be cut. */
 const parted = (children: ReactNode) =>
@@ -632,7 +632,7 @@ export function GlassSidebarMenuSub({ className = '', ...rest }: { className?: s
 }
 
 export function GlassSidebarMenuSubItem({ className = '', ...rest }: { className?: string } & Omit<HTMLAttributes<HTMLLIElement>, 'className'>) {
-  return <li className={`relative ${className}`} {...rest} />
+  return <li className={`[:where(&)]:relative ${className}`} {...rest} />
 }
 
 /** A link under an item: a GlassSidebarMenuButton without an icon, 32 px tall. */

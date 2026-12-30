@@ -31,7 +31,7 @@ import { INK as CHART_INK, inkOf, type GlassChartSlice, type Ink } from './glass
 import { GlassCounter } from './glass-counter'
 import { usePageLocale } from './glass-dates'
 import { formatFileSize } from './glass-file'
-import { INK, noContent, noWider, ownWidth, QUIET, TRACED } from './glass-parts'
+import { INK, noContent, noWider, across, QUIET, TRACED } from './glass-parts'
 import { FILL, FILL_CSS, MARGIN, TRACK, TUBE } from './glass-progress-circle'
 
 export type GlassStorageMeterItem = GlassChartSlice
@@ -297,7 +297,7 @@ export function GlassStorageMeter({
   const props: BarProps = { parts: all, shares: all.map(({ value }) => (none ? 0 : value / whole)), width, thick }
 
   return (
-    <div className={`not-prose flex min-w-0 flex-col gap-2 ${ownWidth(className) ? '' : 'w-full'} ${noWider(className, 'max-w-[min(100%,28rem)]')} ${noContent(className, '[--glass-own:28rem]')} ${INK} ${className}`} {...rest}>
+    <div className={`not-prose flex min-w-0 flex-col gap-2 ${across(className)} ${noWider(className, 'max-w-[min(100%,28rem)]')} ${noContent(className, '[--glass-own:28rem]')} ${INK} ${className}`} {...rest}>
       <Meter value={none ? 0 : Math.min(used, max)} min={0} max={none ? 100 : max} getValueLabel={() => words} aria-label={ariaLabel} aria-labelledby={labelledBy} className="flex flex-col gap-2">
         {((label != null && label !== '') || showValue) && (
           <span className="flex flex-wrap items-start justify-between gap-x-3 px-1 text-[13px] leading-5 font-medium">

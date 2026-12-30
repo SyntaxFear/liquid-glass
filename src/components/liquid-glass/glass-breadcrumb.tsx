@@ -129,7 +129,7 @@ function useFold(nav: RefObject<HTMLElement | null>, list: RefObject<HTMLElement
 function Body({ surface, className, children }: { surface?: GlassSurface; className: string; children: ReactNode }) {
   const glass = useGlassSurface(surface, DEFAULT_SURFACE)
   return (
-    <div data-glass-host="" className={`inline-flex max-w-full rounded-full font-medium ${BUTTON_FALLBACK} ${className}`}>
+    <div data-glass-host="" className={`[:where(&)]:inline-flex max-w-full rounded-full font-medium ${BUTTON_FALLBACK} ${className}`}>
       {/* The glass layer must be the host's first child. It is a surface that holds choices: a press lights the glass around what is pressed, and not the whole trail. */}
       <GlassLayer surface={glass} swell={false} />
       {children}
@@ -213,7 +213,7 @@ export function GlassBreadcrumb({ children, variant = 'plain', size = 'md', maxI
   const width = `${fitWidth(className) ? '' : 'w-full'} ${noWider(className)}`
   return (
     // (Until it is measured nothing past its end shows, or widens the page.)
-    <nav ref={nav} aria-label="Breadcrumb" className={`not-prose relative min-w-0 ${isFit(className) ? 'grid grid-cols-[minmax(0,1fr)] justify-items-start' : 'flex'} ${fit ? '' : 'overflow-x-clip'} ${width} ${className}`} {...rest}>
+    <nav ref={nav} aria-label="Breadcrumb" className={`not-prose [:where(&)]:relative min-w-0 ${isFit(className) ? 'grid grid-cols-[minmax(0,1fr)] justify-items-start' : 'flex'} ${fit ? '' : 'overflow-x-clip'} ${width} ${className}`} {...rest}>
       {fit && isFit(className) && <FullWidth of={fit.full} />}
       {glass ? (
         <Body surface={surface} className={GROUP_BODIES[size].pad}>
@@ -264,7 +264,7 @@ export function GlassBreadcrumbItem({ children, icon, asChild = false, className
     {
       ...rest,
       'aria-current': current ? 'page' : undefined,
-      className: `inline-flex min-w-0 items-center gap-1.5 whitespace-nowrap transition-[color,opacity] duration-150 [&_svg]:shrink-0 rounded-full ${glass ? 'px-2.5' : 'px-1.5'} ${sizes[size].item} ${ink} ${FOCUS} ${own?.props.className ?? ''} ${className}`,
+      className: `[:where(&)]:inline-flex min-w-0 items-center gap-1.5 whitespace-nowrap transition-[color,opacity] duration-150 [&_svg]:shrink-0 rounded-full ${glass ? 'px-2.5' : 'px-1.5'} ${sizes[size].item} ${ink} ${FOCUS} ${own?.props.className ?? ''} ${className}`,
     } as Record<string, unknown>,
     icon,
     <span data-crumb-name="" className="truncate">

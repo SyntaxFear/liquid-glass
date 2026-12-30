@@ -201,7 +201,7 @@ export function GlassFlipClock({
     <div
       ref={joined}
       role={rest['aria-label'] || rest['aria-labelledby'] ? 'group' : undefined}
-      className={`inline-block min-h-fit [container-type:inline-size] ${INK} ${ownWidth(className) ? '' : onlyMost(className) ? 'w-[min(var(--glass-own),100%)]' : 'w-(--glass-own)'} ${noWider(className)} ${noContent(className, '')} shrink-0 ${givesWay(className)} ${className}`}
+      className={`[:where(&)]:inline-block min-h-fit [container-type:inline-size] ${INK} ${ownWidth(className) ? '' : onlyMost(className) ? 'w-[min(var(--glass-own),100%)]' : 'w-(--glass-own)'} ${noWider(className)} ${noContent(className, '')} shrink-0 ${givesWay(className)} ${className}`}
       style={{ '--glass-own': `${own}px`, ...style } as CSSProperties}
       {...rest}
     >

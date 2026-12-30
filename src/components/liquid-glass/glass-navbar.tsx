@@ -331,7 +331,7 @@ export function GlassNavbarBrand({ children, asChild = false, className = '', ..
     <a />,
     asChild,
     children,
-    { ...(asChild ? undefined : { href: '/' }), ...rest, className: `col-start-1 row-start-1 ${giveWay(className, 'h-10 px-3')} inline-flex items-center justify-self-start gap-2 max-md:max-w-full in-data-[folded]:max-w-full rounded-full text-[15px] font-semibold whitespace-nowrap [&_svg]:size-5 [&_svg]:shrink-0 ${FOCUS_INSIDE} ${className}` },
+    { ...(asChild ? undefined : { href: '/' }), ...rest, className: `col-start-1 row-start-1 ${giveWay(className, 'h-10 px-3')} [:where(&)]:inline-flex items-center justify-self-start gap-2 max-md:max-w-full in-data-[folded]:max-w-full rounded-full text-[15px] font-semibold whitespace-nowrap [&_svg]:size-5 [&_svg]:shrink-0 ${FOCUS_INSIDE} ${className}` },
     (words) => Children.map(joined(words), (word) => (typeof word === 'string' && word.trim() ? <span className="truncate">{word}</span> : word)),
   )
 }
@@ -450,7 +450,7 @@ export function NavbarAnchor({ children, current = false, asChild = false, class
         {
           ...props,
           'data-glass-navbar-link': '',
-          className: `relative ${giveWay(className, 'h-10 px-4')} inline-flex items-center rounded-full text-sm font-semibold whitespace-nowrap select-none ${FOCUS_INSIDE} ${className}`,
+          className: `[:where(&)]:relative ${giveWay(className, 'h-10 px-4')} [:where(&)]:inline-flex items-center rounded-full text-sm font-semibold whitespace-nowrap select-none ${FOCUS_INSIDE} ${className}`,
         },
         (words) => (
           <>

@@ -138,7 +138,7 @@ export function GlassUserMenu({
             {...rest}
             ref={ref}
             data-glass-pick=""
-            className={`inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full whitespace-nowrap select-none hover:bg-current/10 disabled:cursor-not-allowed disabled:opacity-40 data-[open]:bg-current/10 ${PRESS} ${FOCUS} ${shape}`}
+            className={`[:where(&)]:inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full whitespace-nowrap select-none hover:bg-current/10 disabled:cursor-not-allowed disabled:opacity-40 data-[open]:bg-current/10 ${PRESS} ${FOCUS} ${shape}`}
           >
             {written ? <span className="flex w-full min-w-0 items-center gap-[inherit]">{inside}</span> : inside}
           </button>

@@ -743,7 +743,7 @@ function Inside({ alt, maxZoom, minWidth, controls, disabled, cropLabel, positio
   const corners = round ? 'rounded-full' : 'rounded-[2px]'
   return (
     // (Dark whatever the page is, and so is what lies on it.)
-    <div data-glass-stage="" data-theme="dark" className={`relative bg-[#1c1d20] text-white ${has('rounded') ? '' : 'rounded-[28px]'} ${stageClassName}`}>
+    <div data-glass-stage="" data-theme="dark" className={`[:where(&)]:relative bg-[#1c1d20] text-white ${has('rounded') ? '' : 'rounded-[28px]'} ${stageClassName}`}>
       <ImageCropperViewport
         ref={stage}
         data-drawer-no-drag=""

@@ -617,7 +617,7 @@ export function GlassVoiceInput({
         event.stopPropagation()
         cancel()
       }}
-      className={`relative inline-flex ${noWider(className)} shrink-0 justify-end rounded-full font-medium select-none has-[>button:disabled]:opacity-40 ${row} ${text} ${soft ? `border border-transparent transition-[background-color,opacity,scale] duration-150 ${open ? 'bg-current/10' : 'opacity-70 motion-safe:active:scale-[0.97] hover:opacity-100 has-[:focus-visible]:opacity-100'}` : BUTTON_FALLBACK} ${has('w') ? '' : 'w-72'} ${className}`}
+      className={`[:where(&)]:relative [:where(&)]:inline-flex ${noWider(className)} shrink-0 justify-end rounded-full font-medium select-none has-[>button:disabled]:opacity-40 ${row} ${text} ${soft ? `border border-transparent transition-[background-color,opacity,scale] duration-150 ${open ? 'bg-current/10' : 'opacity-70 motion-safe:active:scale-[0.97] hover:opacity-100 has-[:focus-visible]:opacity-100'}` : BUTTON_FALLBACK} ${has('w') ? '' : 'w-72'} ${className}`}
       style={{ ...style, width: tall }}
       {...rest}
     >

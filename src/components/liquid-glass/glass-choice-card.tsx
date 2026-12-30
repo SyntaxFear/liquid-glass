@@ -34,7 +34,7 @@ import { tellForm } from './controls/shared'
 import { GlassCard } from './glass-card'
 import { glide } from './glass-listbox'
 import { GlassPanel } from './glass-panel'
-import { ownWidth, QUIET, QUIET_ON_GLASS, useInputShake } from './glass-parts'
+import { across, QUIET, QUIET_ON_GLASS, useInputShake } from './glass-parts'
 import { SURFACE_CARD } from './glass-surface'
 
 export type GlassChoiceCardGroupProps<V extends string = string, Multiple extends boolean = false> = {
@@ -181,7 +181,7 @@ export function GlassChoiceCardGroup<V extends string = string, Multiple extends
     ...(multiple && rest.value === null && { value: NONE }),
     // (From none UI SDK tells the form nothing: it does so through the card that was chosen before.)
     ...(!multiple && rest.value === null && { onValueChange: (next: never) => (rest.onValueChange?.(next), tellForm(group.current?.querySelector('input'), 'input', 'change')) }),
-    className: `relative grid ${ownWidth(className) ? '' : 'w-full'} ${columns} ${gap} ${className}`,
+    className: `[:where(&)]:relative grid ${across(className)} ${columns} ${gap} ${className}`,
   }
   return (
     <Group.Provider value={context}>

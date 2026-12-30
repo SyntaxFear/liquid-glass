@@ -812,7 +812,7 @@ export function GlassStoryViewer({
   return (
     <>
       {row && people.length > 0 && (
-        <nav aria-label={words.stories} className={`not-prose relative min-w-0 max-w-full ${className}`} {...rest}>
+        <nav aria-label={words.stories} className={`not-prose [:where(&)]:relative min-w-0 max-w-full ${className}`} {...rest}>
           <ul ref={list} className={`relative flex gap-3 overflow-x-auto overscroll-x-contain p-2 ${NO_BARS}`}>
             {people.map((person) => {
               const each = person.stories.map((story) => isSeen(person, story))

@@ -150,7 +150,7 @@ export function GlassTiltCard({ tilt = TILT, variant = 'glass', className = '', 
   }, [variant])
 
   const corners = variant === 'bare' && !/(^|\s)!?rounded-/.test(className) ? 'rounded-[28px]' : ''
-  const shared = { ...rest, ref: hold, 'data-tilt-card': '', className: `${variant === 'bare' ? 'relative' : ''} ${corners} ${className}` }
+  const shared = { ...rest, ref: hold, 'data-tilt-card': '', className: `${variant === 'bare' ? '[:where(&)]:relative' : ''} ${corners} ${className}` }
   return variant === 'glass' ? <GlassCard {...shared}>{children}</GlassCard> : <div {...shared}>{children}</div>
 }
 

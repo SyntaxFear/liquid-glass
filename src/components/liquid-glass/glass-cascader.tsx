@@ -583,7 +583,7 @@ export function GlassCascader({
       {...rest}
       ref={joined}
       data-cascader-field={made}
-      className={`relative flex ${upTo(className, 'w-72')} ${className}`}
+      className={`[:where(&)]:relative flex ${upTo(className, 'w-72')} ${className}`}
       onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
         onKeyDown?.(event)
         // As a select opens.

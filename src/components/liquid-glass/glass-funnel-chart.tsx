@@ -196,7 +196,7 @@ export function GlassFunnelChart({
   const across = layout ? Math.max(LENS.slim, Math.min(layout.thick + 2 * LENS.under, layout.band)) : LENS.slim
 
   return (
-    <div ref={root} className={`not-prose relative min-w-0 ${fills(className)} [:where(&)]:text-start ${className}`} {...rest}>
+    <div ref={root} className={`not-prose [:where(&)]:relative min-w-0 ${fills(className)} [:where(&)]:text-start ${className}`} {...rest}>
       <div ref={room} className="relative isolate" style={{ height: some ? height : undefined }}>
         {!some && <div className="grid min-h-40 place-items-center">{typeof empty === 'string' ? <GlassEmptyState size="sm" title={empty} /> : empty}</div>}
         {layout && (

@@ -694,7 +694,7 @@ function Opener({ label, icon, showLabel = !icon, disabled = false, className = 
           data-toolbar-more={more ? '' : undefined}
           data-glass-pick={glass ? '' : undefined}
           aria-label={chosen ? `${label}: ${chosen.words}` : said ? undefined : label}
-          className={`relative ${words ? 'pe-2.5' : chevron ? 'gap-0.5! px-2!' : 'px-0!'} ${glass ? `${FILL} data-[open]:bg-current/10` : ''} ${className}`}
+          className={`[:where(&)]:relative ${words ? 'pe-2.5' : chevron ? 'gap-0.5! px-2!' : 'px-0!'} ${glass ? `${FILL} data-[open]:bg-current/10` : ''} ${className}`}
         >
           {!whole && <Anchor />}
           {icon}

@@ -1019,7 +1019,7 @@ export function GlassPdfViewer<S = string>({
       data-glass-pdf=""
       data-drawer-no-drag=""
       onKeyDown={(event) => (rest.onKeyDown?.(event), keys(event))}
-      className={`not-prose relative isolate overflow-clip bg-[#e6e9ec] text-neutral-900 dark:bg-[#1c1d20] dark:text-white ${corners} ${height} ${fills(className)} ${className}`}
+      className={`not-prose [:where(&)]:relative isolate overflow-clip bg-[#e6e9ec] text-neutral-900 dark:bg-[#1c1d20] dark:text-white ${corners} ${height} ${fills(className)} ${className}`}
     >
       {doc && state === 'there' && (
         <>

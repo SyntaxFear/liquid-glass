@@ -26,7 +26,7 @@ import { useRef, useState, type ComponentProps, type ReactNode } from 'react'
 
 import { GlassButton, type GlassButtonProps } from './glass-button'
 import { GlassCard } from './glass-card'
-import { Glyph, noWider, OPENED_ROOM, ownWidth, POP, TURNS } from './glass-parts'
+import { Glyph, noWider, OPENED_ROOM, across, ownWidth, POP, TURNS } from './glass-parts'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 import { SURFACE_CARD } from './glass-surface'
 
@@ -34,7 +34,7 @@ export type GlassHotspotsProps = ComponentProps<'div'>
 
 /** The box: the picture, and the points on it. As wide as its place. */
 export function GlassHotspots({ className = '', ...rest }: GlassHotspotsProps) {
-  return <div role="group" className={`relative isolate ${ownWidth(className) ? '' : 'w-full'} ${noWider(className)} [&>img]:block ${className}`} {...rest} />
+  return <div role="group" className={`[:where(&)]:relative isolate ${across(className)} ${noWider(className)} [&>img]:block ${className}`} {...rest} />
 }
 
 export type GlassHotspotProps = {

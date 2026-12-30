@@ -144,7 +144,7 @@ export function GlassQrCode({
   return (
     <div
       ref={ref}
-      className={`inline-flex shrink-0 flex-col items-center gap-3 align-top ${width} ${className}`}
+      className={`[:where(&)]:inline-flex shrink-0 flex-col items-center gap-3 align-top ${width} ${className}`}
       // Its corners run alongside the eyes', so that the quiet around the code is as wide there as at its sides.
       style={{ borderRadius: corners ? undefined : `${((QUIET_ZONE + 2.25) / wide) * 100}%`, ...style }}
       {...rest}

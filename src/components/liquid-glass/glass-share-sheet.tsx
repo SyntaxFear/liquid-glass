@@ -360,7 +360,7 @@ export function GlassShareSheetTarget({ label, src, icon, color, shape = 'rounde
     'aria-busy': state === 'busy' || undefined,
     'aria-disabled': off || undefined,
     onClick: press,
-    className: `group/target relative flex w-19 shrink-0 cursor-pointer flex-col items-center gap-1.5 rounded-2xl px-0.5 py-1.5 text-center text-xs leading-4 wrap-break-word select-none aria-disabled:cursor-not-allowed aria-disabled:opacity-40 ${off ? '' : PRESS} ${FOCUS_INSIDE} ${className}`,
+    className: `group/target [:where(&)]:relative flex w-19 shrink-0 cursor-pointer flex-col items-center gap-1.5 rounded-2xl px-0.5 py-1.5 text-center text-xs leading-4 wrap-break-word select-none aria-disabled:cursor-not-allowed aria-disabled:opacity-40 ${off ? '' : PRESS} ${FOCUS_INSIDE} ${className}`,
   }
   // (A link that is off leads nowhere.)
   if (href !== undefined)

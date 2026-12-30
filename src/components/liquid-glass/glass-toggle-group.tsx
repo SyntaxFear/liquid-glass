@@ -136,7 +136,7 @@ export function GlassToggleGroup<V extends string = string, Multiple extends boo
       disabled={off}
       data-glass-host={bare ? undefined : ''}
       data-glass-tempo={tempo}
-      className={`inline-flex shrink-0 ${OFF_AS_ONE} ${vertical ? 'flex-col items-stretch' : `items-center ${hugs(className)}`} font-semibold whitespace-nowrap select-none ${bare ? '' : `${corners} ${GROUP_BODIES[size].pad} ${BUTTON_FALLBACK}`} ${className}`}
+      className={`[:where(&)]:inline-flex shrink-0 ${OFF_AS_ONE} ${vertical ? 'flex-col items-stretch' : `items-center ${hugs(className)}`} font-semibold whitespace-nowrap select-none ${bare ? '' : `${corners} ${GROUP_BODIES[size].pad} ${BUTTON_FALLBACK}`} ${className}`}
       {...rest}
     >
       {/* The glass layer must be the host's first child. */}
@@ -152,7 +152,7 @@ export function GlassToggleGroupItem({ children, icon, pressedIcon, className = 
   const alone = children === undefined || children === null
   return (
     <Toggle
-      className={`relative isolate inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full transition-[color] duration-150 ${GROUP_ITEMS[size]} ${alone ? 'px-0!' : ''} ${TOGGLE_TONE[tone].ink} ${RING} aria-disabled:cursor-not-allowed aria-disabled:opacity-40 [&_svg]:shrink-0 ${className}`}
+      className={`[:where(&)]:relative isolate [:where(&)]:inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full transition-[color] duration-150 ${GROUP_ITEMS[size]} ${alone ? 'px-0!' : ''} ${TOGGLE_TONE[tone].ink} ${RING} aria-disabled:cursor-not-allowed aria-disabled:opacity-40 [&_svg]:shrink-0 ${className}`}
       {...rest}
     >
       {({ pressed }) => (

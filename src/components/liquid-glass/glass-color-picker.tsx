@@ -518,7 +518,7 @@ export function GlassColorPicker({ size = 'md', showValue = true, chooseLabel = 
   const corners = /(^|\s)!?rounded-/.test(className) ? '' : 'rounded-full'
   const name = label ?? chooseLabel
   return (
-    <ColorPicker {...rest} {...root} aria-label={label} className={`${onlyMost(className) ? FITS_PLACE : `inline-flex ${noWider(className)} ${givesWay(className)}`} shrink-0 ${corners} ${className}`}>
+    <ColorPicker {...rest} {...root} aria-label={label} className={`${onlyMost(className) ? FITS_PLACE : `[:where(&)]:inline-flex ${noWider(className)} ${givesWay(className)}`} shrink-0 ${corners} ${className}`}>
       {(state: ColorPickerState) => (
         <Popover {...pane}>
           <PopoverTrigger

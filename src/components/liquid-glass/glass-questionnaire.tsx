@@ -45,7 +45,7 @@ import { CheckWell, RadioWell } from './glass-choice-card'
 import { useGrow } from './glass-grow'
 import { GlassKbd } from './glass-kbd'
 import { GlassSwap } from './glass-layer'
-import { AUTOFILL, FOCUS_INSIDE, Glyph, noWider, ownWidth, PICKED, TONE } from './glass-parts'
+import { AUTOFILL, FOCUS_INSIDE, Glyph, noWider, across, PICKED, TONE } from './glass-parts'
 import { SURFACE_CARD } from './glass-popup'
 import { GlassSoftButton } from './glass-soft-button'
 import { GlassSpinner } from './glass-spinner'
@@ -549,7 +549,7 @@ export function GlassQuestionnaire({ questions, onComplete, defaultAnswers, onAn
   const busy = state === 'busy'
   const done = state === 'done'
   const corners = /(^|\s)!?rounded-/.test(className) ? '' : 'rounded-[38px]'
-  const width = `${ownWidth(className) ? '' : 'w-full'} ${/(^|\s)!?(max-)?w-/.test(className) ? noWider(className) : 'max-w-[28rem]'}`
+  const width = `${across(className)} ${/(^|\s)!?(max-)?w-/.test(className) ? noWider(className) : 'max-w-[28rem]'}`
   const back = at.edits ? null : questions[index - 1]?.id
 
   const panel = (one: Step) => {
@@ -615,7 +615,7 @@ export function GlassQuestionnaire({ questions, onComplete, defaultAnswers, onAn
   // (In the order of the questions, whichever is leaving: neither is moved in the page, and keeps what it has.)
   const steps = (left === undefined || left === step || (left !== null && place(left) < 0) ? [step] : [left, step]).sort((a, b) => place(a) - place(b))
   return (
-    <GlassCard {...SURFACE_CARD} role="group" aria-disabled={disabled || undefined} className={`group/glass relative ${corners} ${width} [:where(&)]:text-start ${className}`} {...rest}>
+    <GlassCard {...SURFACE_CARD} role="group" aria-disabled={disabled || undefined} className={`group/glass [:where(&)]:relative ${corners} ${width} [:where(&)]:text-start ${className}`} {...rest}>
       {/* A press anywhere in the card brings the focus into it, and the keys with it. */}
       <div
         ref={(el) => {

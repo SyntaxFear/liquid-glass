@@ -366,7 +366,7 @@ function SortableRows<T extends GlassSortableItem>({
       <li key={item.value} data-sortable-row={item.value} data-disabled={item.disabled ? '' : undefined} className={`relative min-w-0 shrink-0 data-sortable-room:bg-current/5 ${has('rounded-', itemClassName) ? (itemClassName.match(/(^|\s)!?rounded-\S+/g) ?? []).join(' ') : ROW_CORNERS}`}>
         <Row.Provider value={{ name: `${handleLabel} ${item.label}`, help, disabled: off }}>
           <div
-            className={`relative flex items-center transition-[background-color,border-color,box-shadow] duration-150 data-lifted:border-transparent! data-lifted:bg-transparent! data-lifted:shadow-none! data-lifted:ring-0! ${has('rounded-', itemClassName) ? '' : ROW_CORNERS} ${renderItem ? 'h-full' : `font-medium whitespace-nowrap [&_svg]:shrink-0 ${s.row} ${item.description ? s.two : s.one} ${handle === 'end' ? 'pe-0!' : handle === 'start' ? 'ps-0!' : ''}`} ${off ? 'opacity-40' : 'has-[>[data-sortable-handle]:disabled]:opacity-40'} ${handle || off ? '' : 'cursor-grab select-none [-webkit-touch-callout:none] data-lifted:cursor-grabbing'} ${handle || off || has('bg-', itemClassName) ? '' : 'hover:bg-current/10'} ${itemClassName}`}
+            className={`[:where(&)]:relative flex items-center transition-[background-color,border-color,box-shadow] duration-150 data-lifted:border-transparent! data-lifted:bg-transparent! data-lifted:shadow-none! data-lifted:ring-0! ${has('rounded-', itemClassName) ? '' : ROW_CORNERS} ${renderItem ? 'h-full' : `font-medium whitespace-nowrap [&_svg]:shrink-0 ${s.row} ${item.description ? s.two : s.one} ${handle === 'end' ? 'pe-0!' : handle === 'start' ? 'ps-0!' : ''}`} ${off ? 'opacity-40' : 'has-[>[data-sortable-handle]:disabled]:opacity-40'} ${handle || off ? '' : 'cursor-grab select-none [-webkit-touch-callout:none] data-lifted:cursor-grabbing'} ${handle || off || has('bg-', itemClassName) ? '' : 'hover:bg-current/10'} ${itemClassName}`}
             data-glass-item={handle || off ? undefined : ''}
           >
             {handle === 'start' && <GlassSortableHandle />}
@@ -400,7 +400,7 @@ function SortableRows<T extends GlassSortableItem>({
   const gap = panel ? (layout === 'vertical' ? '' : 'gap-1.5') : 'gap-2'
   return (
     // (Cut only where its edge goes after the rows.)
-    <Ground ref={root} {...(panel ? { slack: ROOM } : {})} data-disabled={disabled ? '' : undefined} className={`not-prose flex min-w-0 flex-col ${width} ${panel ? (name && !tall ? 'overflow-clip' : '') : 'relative'} ${className}`}>
+    <Ground ref={root} {...(panel ? { slack: ROOM } : {})} data-disabled={disabled ? '' : undefined} className={`not-prose flex min-w-0 flex-col ${width} ${panel ? (name && !tall ? 'overflow-clip' : '') : '[:where(&)]:relative'} ${className}`}>
       <ul
         ref={list}
         role="list"
@@ -412,7 +412,7 @@ function SortableRows<T extends GlassSortableItem>({
           onClick?.(event)
           sortable.click(name, event)
         }}
-        className={`peer relative ${LAYOUT[layout]} ${has('gap-', listClassName) ? '' : gap} ${layout === 'grid' && !has('grid-cols-', listClassName) ? COLUMNS : ''} ${panel ? `box-content rounded-[inherit] scroll-p-1.5 ${has('p-', listClassName) ? '' : 'p-1.5'}` : ''} ${LOW[size]} ${layout === 'horizontal' ? `overflow-x-auto overscroll-x-contain ${NO_BARS}` : ''} ${tall ? `${items.length ? 'min-h-0!' : ''} flex-1 ${layout === 'horizontal' ? '' : `overflow-y-auto ${NO_BARS}`}` : 'shrink-0'} ${listClassName}`}
+        className={`peer [:where(&)]:relative ${LAYOUT[layout]} ${has('gap-', listClassName) ? '' : gap} ${layout === 'grid' && !has('grid-cols-', listClassName) ? COLUMNS : ''} ${panel ? `box-content rounded-[inherit] scroll-p-1.5 ${has('p-', listClassName) ? '' : 'p-1.5'}` : ''} ${LOW[size]} ${layout === 'horizontal' ? `overflow-x-auto overscroll-x-contain ${NO_BARS}` : ''} ${tall ? `${items.length ? 'min-h-0!' : ''} flex-1 ${layout === 'horizontal' ? '' : `overflow-y-auto ${NO_BARS}`}` : 'shrink-0'} ${listClassName}`}
         {...rest}
       >
         {items.map(row)}

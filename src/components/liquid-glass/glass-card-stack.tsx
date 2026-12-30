@@ -28,7 +28,7 @@ import { Children, useCallback, useEffect, useLayoutEffect, useRef, useState, ty
 import { clamp, getGlassEngine, SPRINGS, stepSpring, type Spring } from './engine'
 import { GlassCard } from './glass-card'
 import { GlassEmptyState } from './glass-empty-state'
-import { FOCUS, giveWay, Glyph, noWider, ownsTap, QUIET, still, useAnswers } from './glass-parts'
+import { across, FOCUS, giveWay, Glyph, noWider, ownsTap, QUIET, still, useAnswers } from './glass-parts'
 import { GlassSoftButton } from './glass-soft-button'
 import { drive, layerOf } from './glass-sortable'
 
@@ -486,7 +486,7 @@ export function GlassCardStack({
   const byKey = new Map(cards.map((card) => [card.key, card.child]))
 
   return (
-    <div ref={holdRoot} role="group" tabIndex={count ? undefined : -1} {...rest} onKeyDown={keyed} onFocus={(event) => (onFocus?.(event), (focused.current = event.currentTarget.contains(event.target)))} onBlur={(event) => (onBlur?.(event), (focused.current = false))} className={`not-prose flex min-w-0 flex-col ${count ? '' : `rounded-[28px] ${FOCUS}`} ${/(^|\s)!?(w-|size-)/.test(className) ? '' : 'w-full'} ${noWider(className)} ${className}`}>
+    <div ref={holdRoot} role="group" tabIndex={count ? undefined : -1} {...rest} onKeyDown={keyed} onFocus={(event) => (onFocus?.(event), (focused.current = event.currentTarget.contains(event.target)))} onBlur={(event) => (onBlur?.(event), (focused.current = false))} className={`not-prose flex min-w-0 flex-col ${count ? '' : `rounded-[28px] ${FOCUS}`} ${across(className)} ${noWider(className)} ${className}`}>
       {!count ? (
         <div className="grid min-h-24 flex-1 place-items-center">{typeof empty === 'string' ? <GlassEmptyState size="sm" title={empty} /> : empty}</div>
       ) : (

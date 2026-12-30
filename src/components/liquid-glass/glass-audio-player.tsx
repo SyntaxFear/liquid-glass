@@ -497,7 +497,7 @@ export function GlassAudioPlayer({
         aria-label={name}
         data-glass-audio=""
         onKeyDown={onKeyDown}
-        className={`relative flex ${noWider(className)} min-w-0 items-center gap-3 py-2 ps-2 pe-3 ${width} ${has('rounded') ? '' : 'rounded-[28px]'} ${has('bg') ? '' : PLATE} ${has('text') ? '' : INK} [:where(&)]:text-start ${className}`}
+        className={`[:where(&)]:relative flex ${noWider(className)} min-w-0 items-center gap-3 py-2 ps-2 pe-3 ${width} ${has('rounded') ? '' : 'rounded-[28px]'} ${has('bg') ? '' : PLATE} ${has('text') ? '' : INK} [:where(&)]:text-start ${className}`}
       >
         {sound}
         {button}
@@ -519,7 +519,7 @@ export function GlassAudioPlayer({
       aria-label={name}
       data-glass-audio=""
       onKeyDown={onKeyDown}
-      className={`relative flex ${noWider(className)} min-w-0 flex-col gap-4 p-4 ${width} ${has('rounded') ? '' : 'rounded-[28px]'} ${has('bg') && !has('text') ? INK : ''} [:where(&)]:text-start ${className}`}
+      className={`[:where(&)]:relative flex ${noWider(className)} min-w-0 flex-col gap-4 p-4 ${width} ${has('rounded') ? '' : 'rounded-[28px]'} ${has('bg') && !has('text') ? INK : ''} [:where(&)]:text-start ${className}`}
     >
       {sound}
       {(cover || title || artist) && (

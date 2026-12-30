@@ -559,7 +559,7 @@ function Inside<Result>({ variant, size, children, hint, icon, src, list, one, u
   const made = useGlassSurface(surface, DEFAULT_SURFACE)
 
   const has = (what: string) => new RegExp(`(^|\\s)!?(${what})-`).test(wellClassName)
-  const look = `group/well relative flex cursor-pointer items-center justify-center select-none disabled:cursor-not-allowed disabled:opacity-40 ${INPUT_GLASS.fallback.clear} ${wellClassName}`
+  const look = `group/well [:where(&)]:relative flex cursor-pointer items-center justify-center select-none disabled:cursor-not-allowed disabled:opacity-40 ${INPUT_GLASS.fallback.clear} ${wellClassName}`
   // (Still under the pointer, as a field is: it is a file that moves it.)
   const glass = <GlassLayer surface={made} tint={INPUT_GLASS.tint} blur={INPUT_GLASS.blur} optics={INPUT_GLASS.optics} swell={false} slack={SLACK} restHeight={SHADE} />
   const line = <Dashes running={over} className={`${s.inset} ${over ? TINT.over : refused ? TINT.refused : TINT.rest}`} />

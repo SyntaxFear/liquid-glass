@@ -466,7 +466,7 @@ export function GlassKnob({
   if (label === undefined) return knob
   return (
     // (In a field of yours it has none of its own, which would keep that one's name from it.)
-    <Field {...others} style={style} disabled={disabled} className={`inline-flex ${noWider(className)} min-w-min flex-col items-center gap-1.5 ${className}`}>
+    <Field {...others} style={style} disabled={disabled} className={`[:where(&)]:inline-flex ${noWider(className)} min-w-min flex-col items-center gap-1.5 ${className}`}>
       {knob}
       <FieldLabel className={`text-center font-medium text-balance select-none data-[disabled]:opacity-40 ${INK} ${words}`}>{label}</FieldLabel>
     </Field>

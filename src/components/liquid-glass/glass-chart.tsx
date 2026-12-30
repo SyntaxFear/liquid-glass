@@ -41,7 +41,7 @@ import { usePageLocale } from './glass-dates'
 import { GlassEmptyState } from './glass-empty-state'
 import { GlassLayer, type GlassOptics } from './glass-layer'
 import { zoomOf } from './controls/shared'
-import { FOCUS, LINE, PANES, POP, QUIET, ROW_CORNERS, SLIDE, still, useValue, fills, ownHeight, ownWidth, type GlassTone } from './glass-parts'
+import { FOCUS, LINE, PANES, POP, QUIET, ROW_CORNERS, SLIDE, still, useValue, fills, ownHeight, across, ownWidth, type GlassTone } from './glass-parts'
 import { SURFACE_CARD } from './glass-surface'
 
 // ── What it is told ─────────────────────────────────────────────────────────
@@ -270,9 +270,9 @@ export function usePlace(ref: RefObject<HTMLElement | null>) {
     const el = ref.current
     if (!el) return
     const measure = () => {
-      const width = el.clientWidth
-      if (!width) return
-      const { direction, fontFamily: font } = getComputedStyle(el)
+      const { direction, fontFamily: font, paddingLeft, paddingRight } = getComputedStyle(el)
+      const width = el.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight)
+      if (width <= 0) return
       const next = { width, rtl: direction === 'rtl', font, come: document.fonts.status === 'loaded' }
       setPlace((was) => (same(was, next) ? was : next))
     }
@@ -1284,7 +1284,7 @@ export function GlassChart<Row extends object>({
   const caption = label ?? (labelledBy ? undefined : series.map((_, s) => name(s)).join(', '))
 
   return (
-    <div ref={root} className={`not-prose relative min-w-0 ${fills(className)} [:where(&)]:text-start ${className}`} {...rest}>
+    <div ref={root} className={`not-prose [:where(&)]:relative min-w-0 ${fills(className)} [:where(&)]:text-start ${className}`} {...rest}>
       {legend && some && (
         <ul aria-hidden className="mb-3 flex flex-wrap gap-x-5 gap-y-1 text-[13px] leading-5">
           {series.map(({ key }, s) => (
@@ -1433,7 +1433,7 @@ export function GlassDonutChart({
   const wide = outer - inner + 36
 
   return (
-    <div ref={root} className={`not-prose relative flex min-w-0 flex-wrap items-center justify-center gap-x-8 gap-y-5 ${ownWidth(className) ? '' : 'w-full'} [:where(&)]:text-start ${className}`} {...rest}>
+    <div ref={root} className={`not-prose [:where(&)]:relative flex min-w-0 flex-wrap items-center justify-center gap-x-8 gap-y-5 ${across(className)} [:where(&)]:text-start ${className}`} {...rest}>
       {data.length === 0 && <div className="grid place-items-center" style={{ minHeight: height }}>{typeof empty === 'string' ? <GlassEmptyState size="sm" title={empty} /> : empty}</div>}
       {data.length > 0 && (
         <div className="relative isolate shrink-0" style={{ width: height, height }}>

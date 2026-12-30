@@ -196,7 +196,7 @@ const DISCS: Record<Shape, string> = {
   block: 'relative size-[44px] bg-current/10',
 }
 
-const TILE = 'relative isolate overflow-clip'
+const TILE = '[:where(&)]:relative isolate overflow-clip'
 
 /** One element for the icon and one for the words, the same for a toggle and a button. */
 function Face({ shape, label, description, icon, on = false, tone = 'blue', fills = false }: { shape: Shape; label: string; description?: ReactNode; icon?: ReactNode; on?: boolean; tone?: GlassTone; fills?: boolean }) {
@@ -473,7 +473,7 @@ export function GlassControlSlider({
       orientation={orientation}
       disabled={disabled}
       format={format ?? ((now) => `${Math.round(((now - min) / span) * 100)}%`)}
-      className={`group/slide relative isolate overflow-clip ${block ? 'rounded-3xl' : 'rounded-full'} bg-current/10 select-none ${SHAPED} transition-[scale] duration-150 data-held:scale-[1.03] motion-reduce:data-held:scale-100 data-disabled:opacity-40 not-data-by-hand:has-[:focus-visible]:outline-2 not-data-by-hand:has-[:focus-visible]:outline-offset-2 not-data-by-hand:has-[:focus-visible]:outline-solid not-data-by-hand:has-[:focus-visible]:outline-[#3291FF] ${place.box} ${className}`}
+      className={`group/slide [:where(&)]:relative isolate overflow-clip ${block ? 'rounded-3xl' : 'rounded-full'} bg-current/10 select-none ${SHAPED} transition-[scale] duration-150 data-held:scale-[1.03] motion-reduce:data-held:scale-100 data-disabled:opacity-40 not-data-by-hand:has-[:focus-visible]:outline-2 not-data-by-hand:has-[:focus-visible]:outline-offset-2 not-data-by-hand:has-[:focus-visible]:outline-solid not-data-by-hand:has-[:focus-visible]:outline-[#3291FF] ${place.box} ${className}`}
       style={place.style}
       render={(props, state) => {
         const part = clamp(((state.value as number) - min) / span)

@@ -51,7 +51,7 @@ export const PRESS = 'transition-[background-color,scale] duration-150 active:sc
 export type SoftSize = 'sm' | 'md' | 'lg' | 'xl'
 export type SoftVariant = 'quiet' | 'bare' | 'solid' | 'destructive'
 const SOFT_BASE =
-  'relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full whitespace-nowrap select-none transition-[background-color,scale,opacity,filter] duration-150 active:scale-[0.97] motion-reduce:active:scale-100 disabled:active:scale-100 aria-disabled:active:scale-100 data-[disabled]:active:scale-100 disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:cursor-not-allowed aria-disabled:opacity-40 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40 [&_svg]:shrink-0'
+  '[:where(&)]:relative [:where(&)]:inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full whitespace-nowrap select-none transition-[background-color,scale,opacity,filter] duration-150 active:scale-[0.97] motion-reduce:active:scale-100 disabled:active:scale-100 aria-disabled:active:scale-100 data-[disabled]:active:scale-100 disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:cursor-not-allowed aria-disabled:opacity-40 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40 [&_svg]:shrink-0'
 // (Under a finger the two small ones answer 44 px of height: `before` is the room around them. To the sides it is 2 px, half the least gap of a row (`gap-1`), or a button would take the presses of the one before it.)
 const SOFT_SIZES: Record<SoftSize, { box: string; square: string }> = {
   sm: { box: 'h-7 gap-1 px-2.5 text-[13px] font-medium pointer-coarse:before:absolute pointer-coarse:before:inset-x-0 pointer-coarse:before:-inset-y-2 [&_svg]:size-3.5', square: 'w-7 px-0! pointer-coarse:before:-inset-x-0.5!' },
@@ -136,18 +136,30 @@ export const CORNER_DISC = `absolute grid size-5.5 place-items-center rounded-fu
  * itself; where the field is to hold, say `shrink-0`.) Nothing gets lower than it is in a column that has too little room.
  */
 
+/** Laid over a box by both its sides (`fixed inset-x-4`, `absolute left-2 right-2`): they say how wide it is, and a width of ours would push it out at the far one. */
+const bySides = (className: string) => {
+  const own = (what: string) => new RegExp(`(^|\\s)!?(${what})-(?!auto)`).test(className)
+  return /(^|\s)!?(absolute|fixed)!?(\s|$)/.test(className) && (/(^|\s)!?inset-(?!y-|(x-)?auto)/.test(className) || (own('left|start') && own('right|end')))
+}
 /**
  * Whether you say how wide a thing is: its own width goes then. What stands behind a breakpoint (`sm:w-80`) does not
  * count: it goes over the default by itself, and the default is what holds below it. Nor does `flex-1`: in a row it
- * goes before any width, and in a column it says how high.
+ * goes before any width, and in a column it says how high. Both sides of a place (`fixed inset-x-4`) do, unless it stands in the middle
+ * between them (`mx-auto`).
  */
-export const ownWidth = (className: string) => /(^|\s)!?(w-|size-)/.test(className)
+export const ownWidth = (className: string) => /(^|\s)!?(w-|size-)/.test(className) || (bySides(className) && !/(^|\s)!?mx?-auto/.test(className))
+/** Whether you keep it away from the sides of its place (`mx-4`): all of its place is then what that leaves. (A share of 100% takes no notice of it, and runs out on the right.) */
+const aside = (className: string) => /(^|\s)!?m[xselr]?-(?!auto|0(\s|$))/.test(className)
+/** For what fills its place unless you say how wide it is, whatever is in it. */
+export const across = (className: string) =>
+  ownWidth(className) || bySides(className) ? '' : aside(className) ? 'w-full supports-[width:-webkit-fill-available]:w-[-webkit-fill-available]' : 'w-full'
 /** Where you ask for the width of its content (`w-fit`, `w-auto`, `w-min`, `w-max`): '' for at all times, `sm:` from there on. */
 const byContent = (className: string) => [...className.matchAll(/(?:^|\s)([\w-]+:)?!?(?:w|size)-(?:fit|auto|min|max)(?=!|\s|$)/g)].map(([, at = '']) => at)
 /** The same as `ownWidth` where `max-w-full` alone means as wide as what is in it, and no wider than its place: a field, a row of words. */
 export const fitWidth = (className: string) => ownWidth(className) || /(^|\s)!?max-w-full/.test(className)
 /** How wide it may be at most, unless you say it: Tailwind writes `max-w-60` before `max-w-full` in its sheet, whose word would be the last. (As it does `w-60` before `w-full`, which is why a default always goes for yours.) */
-export const noWider = (className: string, most = 'max-w-full') => (/(^|\s)!?max-w-/.test(className) ? '' : most)
+export const noWider = (className: string, most = 'max-w-full') => 
+  /(^|\s)!?max-w-/.test(className) ? '' : most === 'max-w-full' && aside(className) ? 'max-w-full supports-[width:-webkit-fill-available]:max-w-[-webkit-fill-available]' : most
 /** The same for what has no width of its own and is as wide as its content where nothing stretches it. (Not with a margin of yours that pulls it out over its place, `-mx-3`: there it is meant to be wider.) */
 export const inPlace = (className: string) => (/(^|\s)!?-m[xselr]?-/.test(className) ? '' : noWider(className))
 /** In what folds and may be as wide as its content (a grid of one column, `justify-items-start`): as wide as all of it was, or, folded, it would never have room again. */
@@ -157,7 +169,7 @@ export const isFit = (className: string) => fitWidth(className) || byContent(cla
 /** Whether you say only how wide it may be at most (`max-w-60`). */
 export const onlyMost = (className: string) => !fitWidth(className) && /(^|\s)!?max-w-(?!none)/.test(className)
 /** For what is as wide as its content, with a most of yours alone: no wider than its place either. (A grid whose column may be less than what is in it. A row is never less than that, and yours has taken the place of `max-w-full`.) */
-export const FITS_PLACE = 'inline-grid grid-cols-[minmax(0,1fr)] min-w-0 shrink!'
+export const FITS_PLACE = '[:where(&)]:inline-grid grid-cols-[minmax(0,1fr)] min-w-0 shrink!'
 /** A share of the place (`w-full`, `w-1/2`) gives way beside a neighbour in a row, or it would push that one out: for what else holds its width. (Not where you say `shrink-0`, nor with a height of yours: what gives way in a row does so in a low column too, and there it would lose that.) */
 export const givesWay = (className: string) => (!ownHeight(className) && /(^|[\s:])!?w-(full|\d+\/\d+|\[[\d.]+%\])(!|\s|$)/.test(className) && !/(^|[\s:])!?(shrink|flex-none)/.test(className) ? 'min-w-0 shrink!' : '')
 /** `--glass-own` as its width there: over your `w-fit`, whichever it is, and under a width of yours that begins further up (`w-fit sm:w-80`, which a `!` would beat). */
@@ -186,15 +198,18 @@ export const noContent = (className: string, own: string) => {
  * `max-w-full` alone it is as wide as its content, or `bare`, where that has no width.
  */
 export const upTo = (className: string, width: string, bare = '') =>
-  `min-w-0 ${noWider(className)} ${ownWidth(className) ? '' : onlyMost(className) ? 'w-full' : fitWidth(className) ? bare : width}`
+  `min-w-0 ${noWider(className)} ${ownWidth(className) ? '' : onlyMost(className) ? across(className) : fitWidth(className) ? bare : width}`
 /** For a row of choices on a ground of its own, a segmented control: as wide as they are, also in a column or a grid, which would stretch it and leave the ground empty after the last. (`w-full` stretches it.) */
-export const hugs = (className: string) => (ownWidth(className) ? '' : 'w-fit')
+export const hugs = (className: string) => (/(^|\s)!?(w-|size-)/.test(className) ? '' : 'w-fit')
 /** For what fills its place unless you say how wide: with `w-fit` it is as wide as its content, and no wider than its place. */
-export const placed = (className: string) => `${ownWidth(className) ? '' : 'w-full'} ${byContent(className).length ? noWider(className) : ''}`
+export const placed = (className: string) => `${across(className)} ${byContent(className).length ? noWider(className) : ''}`
 /** The width of a container, as classes: a size container (`@container`), or a part whose content lies over it, has none of its content's. */
-export const fills = (className: string) => `${ownWidth(className) ? '' : 'w-full'} ${noContent(className, '[--glass-own:100%]')}`
-/** And how high. */
-export const ownHeight = (className: string) => /(^|\s)!?(h-|size-)/.test(className)
+export const fills = (className: string) => `${across(className)} ${noContent(className, '[--glass-own:100%]')}`
+/** And how high. (Or it is laid over a box by its top and its foot, `absolute inset-0`; `m-auto` puts it in the middle of that, as high as it is.) */
+export const ownHeight = (className: string) =>
+  /(^|\s)!?(h-|size-)/.test(className) || (/(^|\s)!?(absolute|fixed)!?(\s|$)/.test(className) && /(^|\s)!?inset-(?!x-|(y-)?auto)/.test(className) && !/(^|\s)!?my?-auto/.test(className))
+/** A field you put in the middle (`mx-auto`): what stands in a line of words, as a field does, takes no notice of that. */
+export const inline = (className: string, kind: 'flex' | 'grid' = 'flex') => (/(^|\s)!?mx?-auto/.test(className) ? `[:where(&)]:${kind}` : kind === 'flex' ? '[:where(&)]:inline-flex' : '[:where(&)]:inline-grid')
 /** A part whose content lies over it is pressed flat by a flex column that scrolls: its own height is its least one too (`least`), unless you say how it gives way (`flex-1`, `min-h-0`). */
 export const holds = (className: string, least: string) => (/(^|[\s:])!?(min-h-|max-h-|flex-1|flex-auto|grow|shrink|basis-)/.test(className) ? '' : least)
 /**
@@ -216,7 +231,7 @@ export const lowerThanContent = (className: string) => /(^|\s)([^\s&*]*:)?!?(h-|
 export const giveWay = (className: string, classes: string) => {
   const own = (what: string) => new RegExp(`(^|\\s)!?(${what})-`).test(className)
   const goes = (one: string) =>
-    one.startsWith('rounded-') ? own('rounded') : one.startsWith('w-') ? own('w|size') : one.startsWith('h-') ? own('h|size') : one.startsWith('max-h-') ? own('max-h') : (/^p[xytb]-/.test(one) && own(`p|${/[tb]/.test(one[1]) ? 'py|' : ''}${one.slice(0, 2)}`))
+    one.startsWith('rounded-') ? own('rounded') : one.startsWith('p-') ? own('p') : one.startsWith('w-') ? own('w|size') : one.startsWith('h-') ? own('h|size') : one.startsWith('max-h-') ? own('max-h') : (/^p[xytb]-/.test(one) && own(`p|${/[tb]/.test(one[1]) ? 'py|' : ''}${one.slice(0, 2)}`))
   return classes.split(' ').filter((one) => !goes(one)).join(' ')
 }
 /**

@@ -253,7 +253,7 @@ export function GlassConfetti({ active, count, spread, colors, onEnd, children, 
   )
   if (children === undefined || children === null || children === false) return null
   return (
-    <span ref={joined} className={`inline-flex ${givesWay(className)} ${className}`} {...rest}>
+    <span ref={joined} className={`[:where(&)]:inline-flex ${givesWay(className)} ${className}`} {...rest}>
       {children}
     </span>
   )

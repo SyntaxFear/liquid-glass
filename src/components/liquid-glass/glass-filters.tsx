@@ -50,7 +50,7 @@ import { usePageLocale } from './glass-dates'
 import { GlassEmptyState } from './glass-empty-state'
 import { GlassListbox, type GlassListboxOption } from './glass-listbox'
 import { GlassMenu, GlassMenuContent, GlassMenuItem, GlassMenuRadioGroup, GlassMenuRadioItem, GlassMenuTrigger } from './glass-menu'
-import { FIELD_BOX, FIELD_TEXT, Glyph, INK, OPENED_ROOM, QUIET, SURFACE_INK, softButton, useValue, ownWidth, type SoftSize } from './glass-parts'
+import { FIELD_BOX, FIELD_TEXT, Glyph, INK, OPENED_ROOM, QUIET, SURFACE_INK, softButton, useValue, across, type SoftSize } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupSurface, useGlassPopup } from './glass-popup'
 import { useRoving } from './glass-roving'
 import { GlassSoftButton } from './glass-soft-button'
@@ -672,7 +672,7 @@ export function GlassFilters<Row>({
     return field ? [{ field, filter, i }] : []
   })
   const word = match === 'all' ? labels.and : labels.or
-  const width = ownWidth(className) ? '' : 'w-full'
+  const width = across(className)
   return (
     <div className={`flex min-w-0 items-start gap-3 ${width} ${className}`} {...rest}>
       {/* (Under a finger its rows stand further apart, or a button would take the presses of the one above it.) */}

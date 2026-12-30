@@ -39,7 +39,7 @@ import { BUTTON_FALLBACK } from './glass-button'
 import { GROUP_BODIES } from './glass-button-group'
 import { GlassLayer } from './glass-layer'
 import { glide } from './glass-listbox'
-import { EASE, FRAMED, Glyph, noWider, ownWidth, still, useHeld } from './glass-parts'
+import { EASE, FRAMED, Glyph, noWider, across, still, useHeld } from './glass-parts'
 import { NO_BARS } from './glass-scroll-bar'
 import { useSideFade } from './glass-side-fade'
 import { useSortable, type GlassSortableAnnounce } from './glass-sortable-list'
@@ -413,7 +413,7 @@ export function GlassBrowserTabs<T extends GlassBrowserTab = GlassBrowserTab>({
           onPointerLeave?.(event)
           if (held.current) over()
         }}
-        className={`relative flex min-w-0 items-center rounded-full select-none ${ownWidth(className) ? '' : 'w-full'} ${noWider(className)} ${GROUP_BODIES[size][glass ? 'pad' : 'tinted']} ${glass ? BUTTON_FALLBACK : 'bg-current/5'} ${className}`}
+        className={`[:where(&)]:relative flex min-w-0 items-center rounded-full select-none ${across(className)} ${noWider(className)} ${GROUP_BODIES[size][glass ? 'pad' : 'tinted']} ${glass ? BUTTON_FALLBACK : 'bg-current/5'} ${className}`}
         {...rest}
       >
         {/* The glass layer must be the host's first child. It holds still: a tab answers for itself. */}

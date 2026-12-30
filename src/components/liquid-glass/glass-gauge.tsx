@@ -328,7 +328,7 @@ export function GlassGauge({
       min={min}
       max={max}
       getValueLabel={() => said}
-      className={`inline-flex ${noWider(className)} shrink-0 ${givesWay(className)} flex-col items-center gap-2 ${className}`}
+      className={`[:where(&)]:inline-flex ${noWider(className)} shrink-0 ${givesWay(className)} flex-col items-center gap-2 ${className}`}
       {...rest}
     >
       <span className="relative block shrink-0" style={{ width: s.box, height: s.box }}>

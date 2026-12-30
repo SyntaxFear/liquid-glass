@@ -237,7 +237,7 @@ export function GlassSheetContent({ children, className = '', grabber, grabberLa
             blur={blur}
             slack={SLACK[axis]}
             optics={glass}
-            className={`group/glass relative ${HELD} ${giveWay(className, `${PLACE[axis]} ${PANE_LAYOUT}`)} ${noWider(className, MOST[axis])} ${axis === 'horizontal' && !/(^|\s)!?-?m[tby]-/.test(className) ? CLEAR : ''} ${EDGE[side]} ${grabs ? (side === 'top' ? 'pb-7' : 'pt-7') : ''} overflow-visible! text-[15px] outline-none ${className}`}
+            className={`group/glass [:where(&)]:relative ${HELD} ${giveWay(className, `${PLACE[axis]} ${PANE_LAYOUT}`)} ${noWider(className, MOST[axis])} ${axis === 'horizontal' && !/(^|\s)!?-?m[tby]-/.test(className) ? CLEAR : ''} ${EDGE[side]} ${grabs ? (side === 'top' ? 'pb-7' : 'pt-7') : ''} overflow-visible! text-[15px] outline-none ${className}`}
           />
         }
         {...rest}

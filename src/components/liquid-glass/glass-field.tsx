@@ -36,7 +36,7 @@ import { createContext, useContext, useLayoutEffect, useRef, useState, type Comp
 
 import { GlassInputError, type GlassInputErrorProps } from './glass-input'
 import { followGlass } from './glass-layer'
-import { EASE, INK, LABEL, ownWidth, QUIET, still } from './glass-parts'
+import { EASE, INK, LABEL, across, QUIET, still } from './glass-parts'
 
 /** What the form around a field tells it: the messages by field name, whether it is being sent, and how a field says its message is out of date. GlassForm provides it. */
 export type GlassFieldForm = { errors: Record<string, ReactNode>; pending: boolean; clear: (name: string) => void }
@@ -80,7 +80,7 @@ const LAYOUT = {
     'grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 [&>*]:col-start-2 [&>*]:row-start-1 [&>:is([data-slot=field-label],[data-slot=field-description])]:col-start-1 [&>[data-slot=field-description]]:row-start-2 has-[>[data-slot=field-description]]:[&>:not([data-slot=field-label])]:row-end-3 has-[>[data-slot=field-description]]:[&>[data-slot=field-label]]:self-end [&>[data-slot=field-description]]:self-start',
 }
 /** As wide as what it stands in, unless you say how wide. */
-export const fieldWidth = (className: string) => (ownWidth(className) ? '' : 'w-full')
+export const fieldWidth = (className: string) => across(className)
 /** The words over a field of glass line up with the text in it; over a control with no body they begin where it does. */
 const INSET = 'group-has-[[data-glass-host]]/field:px-4'
 

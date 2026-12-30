@@ -1237,7 +1237,7 @@ export function GlassLightboxImage({ src, alt, thumbnail, caption, width, height
       type="button"
       aria-haspopup="dialog"
       aria-label={children ? alt || undefined : undefined}
-      className={`relative block cursor-zoom-in overflow-hidden select-none disabled:cursor-default disabled:opacity-40 ${PRESS} ${FOCUS} ${corners} ${className}`}
+      className={`[:where(&)]:relative block cursor-zoom-in overflow-hidden select-none disabled:cursor-default disabled:opacity-40 ${PRESS} ${FOCUS} ${corners} ${className}`}
       onClick={(event) => {
         onClick?.(event)
         if (!event.defaultPrevented) open(id, event.nativeEvent)

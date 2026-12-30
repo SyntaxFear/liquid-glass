@@ -614,7 +614,7 @@ export function GlassMagnifier({ children, zoom = 2, size = 'md', rest, detail, 
       onPointerUp={up}
       onPointerCancel={up}
       onPointerLeave={out}
-      className={`not-prose group/magnifier relative isolate grid ${fills(className)} grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden outline-offset-2 outline-[#3291FF] select-none has-[button:focus-visible]:outline-2 has-[button:focus-visible]:outline-solid ${corners} ${className}`}
+      className={`not-prose group/magnifier [:where(&)]:relative isolate grid ${fills(className)} grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden outline-offset-2 outline-[#3291FF] select-none has-[button:focus-visible]:outline-2 has-[button:focus-visible]:outline-solid ${corners} ${className}`}
     >
       <GlassStyles />
       <div ref={content} className={FILL}>

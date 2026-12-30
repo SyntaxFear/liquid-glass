@@ -439,7 +439,7 @@ export function GlassEmojiPicker({ children, asChild = false, size = 'md', close
             aria-label={name}
             disabled={disabled}
             style={{ fontFamily: FONT }}
-            className={`inline-grid shrink-0 cursor-pointer place-items-center leading-none select-none ${FOCUS} disabled:cursor-not-allowed disabled:opacity-40 ${BUTTON_FALLBACK} ${/(^|\s)!?rounded-/.test(className) ? '' : 'rounded-full'} ${BUTTON[size]} ${SURFACE_INK} ${className}`}
+            className={`[:where(&)]:inline-grid shrink-0 cursor-pointer place-items-center leading-none select-none ${FOCUS} disabled:cursor-not-allowed disabled:opacity-40 ${BUTTON_FALLBACK} ${/(^|\s)!?rounded-/.test(className) ? '' : 'rounded-full'} ${BUTTON[size]} ${SURFACE_INK} ${className}`}
           >
             <GlassPopupAnchor popup={popup} />
             <span className="grid place-items-center">{children ?? <Kind name="smile" className="" />}</span>

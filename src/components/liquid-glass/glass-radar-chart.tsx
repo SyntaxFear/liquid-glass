@@ -278,7 +278,7 @@ export function GlassRadarChart<Row extends object>({
   const caption = label ?? (labelledBy ? undefined : heads.join(', '))
 
   return (
-    <div ref={root} className={`not-prose relative min-w-0 ${fills(className)} [:where(&)]:text-start ${className}`} {...rest}>
+    <div ref={root} className={`not-prose [:where(&)]:relative min-w-0 ${fills(className)} [:where(&)]:text-start ${className}`} {...rest}>
       {legend && some && (
         <ul aria-hidden className="mb-3 flex flex-wrap justify-center gap-x-5 gap-y-1 text-[13px] leading-5">
           {series.map(({ key }, s) => (

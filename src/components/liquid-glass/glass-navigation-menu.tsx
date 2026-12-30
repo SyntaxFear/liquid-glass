@@ -252,7 +252,7 @@ export function GlassNavigationMenuItem({ value, className = '', ...rest }: Glas
   if (closeSheet) return <li className={className} {...rest} />
   return (
     <ItemContext.Provider value={item}>
-      <NavigationMenuItem value={name} className={`group/word relative shrink-0 ${className}`} {...rest} />
+      <NavigationMenuItem value={name} className={`group/word [:where(&)]:relative shrink-0 ${className}`} {...rest} />
     </ItemContext.Provider>
   )
 }
@@ -398,7 +398,7 @@ export function GlassNavigationMenuCard({ children, media, description, current 
     <Anchor
       current={current}
       asChild={asChild}
-      className={`relative flex min-h-40 flex-col overflow-clip rounded-2xl bg-current/10 text-start transition-[background-color] duration-150 hover:bg-current/15 ${FOCUS_OVER} ${className}`}
+      className={`[:where(&)]:relative flex min-h-40 flex-col overflow-clip rounded-2xl bg-current/10 text-start transition-[background-color] duration-150 hover:bg-current/15 ${FOCUS_OVER} ${className}`}
       inside={(words) => (
         <>
           <span className="relative block min-h-20 flex-1 overflow-clip">{media}</span>

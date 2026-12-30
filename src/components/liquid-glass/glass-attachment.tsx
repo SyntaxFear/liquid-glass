@@ -247,7 +247,7 @@ export function GlassAttachment({
       event.preventDefault()
       onRemove()
     },
-    className: `not-prose relative shrink-0 ${givesWay(className)} outline-offset-2 ${has('rounded') ? '' : round} ${FOCUS} ${box} ${className}`,
+    className: `not-prose [:where(&)]:relative shrink-0 ${givesWay(className)} outline-offset-2 ${has('rounded') ? '' : round} ${FOCUS} ${box} ${className}`,
     ...rest,
   }
   // What says the whole name when the pointer rests on it is the part that has that name, and not the box around it: a screen reader has it once.
@@ -347,7 +347,7 @@ function AttachmentRow({ children, layout = 'wrap', size = 'md', lightbox = true
   const has = (what: string) => new RegExp(`(^|\\s)${what}-`).test(className)
   const around = useContext(ShelfContext)
   const list = (
-    <div ref={row} role="list" data-glass-attachments="" className={`relative flex ${strip ? 'w-max' : 'flex-wrap items-end'} ${has('gap') ? '' : 'gap-2'} ${strip ? '' : className}`} {...rest}>
+    <div ref={row} role="list" data-glass-attachments="" className={`[:where(&)]:relative flex ${strip ? 'w-max' : 'flex-wrap items-end'} ${has('gap') ? '' : 'gap-2'} ${strip ? '' : className}`} {...rest}>
       <Group.Provider value={{ size, lightbox, tips }}>{children}</Group.Provider>
     </div>
   )

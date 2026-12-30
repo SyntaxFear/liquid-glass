@@ -226,7 +226,7 @@ export function GlassPopconfirm({
           <PopoverTrigger
             data-glass-host=""
             disabled={disabled}
-            className={`inline-flex shrink-0 cursor-pointer items-center justify-center font-semibold whitespace-nowrap select-none ${FOCUS} disabled:cursor-not-allowed disabled:opacity-40 [&_svg]:shrink-0 ${/(^|\s)!?rounded-/.test(className) ? '' : 'rounded-full'} ${BUTTON_SIZES[size]} ${BUTTON_FALLBACK} ${className}`}
+            className={`[:where(&)]:inline-flex shrink-0 cursor-pointer items-center justify-center font-semibold whitespace-nowrap select-none ${FOCUS} disabled:cursor-not-allowed disabled:opacity-40 [&_svg]:shrink-0 ${/(^|\s)!?rounded-/.test(className) ? '' : 'rounded-full'} ${BUTTON_SIZES[size]} ${BUTTON_FALLBACK} ${className}`}
             {...rest}
             {...press}
           >

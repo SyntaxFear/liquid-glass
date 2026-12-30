@@ -214,7 +214,7 @@ export function GlassFlipCard({
     onClick: pressed,
     onPointerDown: began,
     'data-flip-card': '',
-    className: `not-prose ${RING} ${variant === 'bare' ? 'relative' : ''} ${variant === 'bare' && !/(^|\s)!?rounded-/.test(className) ? 'rounded-[28px]' : ''} ${pressable ? 'cursor-pointer touch-manipulation' : ''} ${className}`,
+    className: `not-prose ${RING} ${variant === 'bare' ? '[:where(&)]:relative' : ''} ${variant === 'bare' && !/(^|\s)!?rounded-/.test(className) ? 'rounded-[28px]' : ''} ${pressable ? 'cursor-pointer touch-manipulation' : ''} ${className}`,
   }
   return variant === 'glass' ? (
     <GlassCard {...shared}>

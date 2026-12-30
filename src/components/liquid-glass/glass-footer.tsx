@@ -154,7 +154,7 @@ export function GlassFooterBrand({ children, description, asChild = false, class
         {
           ...(asChild ? undefined : { href: '/' }),
           ...rest,
-          className: `-mx-3 inline-flex h-10 max-w-[calc(100%+1.5rem)] items-center gap-2 rounded-full px-3 text-[15px] font-semibold whitespace-nowrap @2xl/footer:-mt-2.5 [&_svg]:size-5 [&_svg]:shrink-0 ${FOCUS} ${className}`,
+          className: `-mx-3 [:where(&)]:inline-flex h-10 max-w-[calc(100%+1.5rem)] items-center gap-2 rounded-full px-3 text-[15px] font-semibold whitespace-nowrap @2xl/footer:-mt-2.5 [&_svg]:size-5 [&_svg]:shrink-0 ${FOCUS} ${className}`,
         },
         (words) => Children.map(joined(words), (word) => (typeof word === 'string' && word.trim() ? <span className="truncate">{word}</span> : word)),
       )}
@@ -203,7 +203,7 @@ export function GlassFooterLink({ children, current = false, asChild = false, cl
     ...rest,
     'aria-current': current ? 'page' : undefined,
     // (44 px for a thumb where the groups fold.)
-    className: `-mx-1.5 inline-flex max-w-[calc(100%+0.75rem)] items-center gap-1.5 rounded-[14px] px-1.5 py-1 text-start wrap-anywhere hyphens-auto transition-[color] duration-150 [&_svg]:size-4 [&_svg]:shrink-0 ${inGroup ? 'min-h-11 text-sm leading-5 @2xl/footer:min-h-7' : ''} ${current ? `font-medium ${INK}` : `${QUIET} hover:text-neutral-900 dark:hover:text-white in-data-[glass-tone]:hover:text-inherit!`} ${FOCUS} ${className}`,
+    className: `-mx-1.5 [:where(&)]:inline-flex max-w-[calc(100%+0.75rem)] items-center gap-1.5 rounded-[14px] px-1.5 py-1 text-start wrap-anywhere hyphens-auto transition-[color] duration-150 [&_svg]:size-4 [&_svg]:shrink-0 ${inGroup ? 'min-h-11 text-sm leading-5 @2xl/footer:min-h-7' : ''} ${current ? `font-medium ${INK}` : `${QUIET} hover:text-neutral-900 dark:hover:text-white in-data-[glass-tone]:hover:text-inherit!`} ${FOCUS} ${className}`,
   })
   return inGroup ? <li>{link}</li> : link
 }

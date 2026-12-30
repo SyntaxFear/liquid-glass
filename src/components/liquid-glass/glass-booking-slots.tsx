@@ -308,7 +308,7 @@ export function GlassBookingSlots({
       aria-label={names['aria-label']}
       aria-labelledby={names['aria-labelledby']}
       aria-busy={loading || undefined}
-      className={`group/glass relative ${ownWidth(className) ? '' : 'w-fit'} ${noWider(className)} ${corners} ${room} ${className}`}
+      className={`group/glass [:where(&)]:relative ${ownWidth(className) ? '' : 'w-fit'} ${noWider(className)} ${corners} ${room} ${className}`}
     >
       <div className="h-full overflow-clip [overflow-clip-margin:0.75rem]">
         <div ref={inside} className="flex flex-wrap justify-center gap-x-6 gap-y-3">

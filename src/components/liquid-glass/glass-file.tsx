@@ -77,7 +77,7 @@ export function GlassFileName({ name, className = '', ...rest }: { /** The whole
   const at = Math.max(0, letters.length - tailOf(name))
   return (
     // (In the direction of its own letters, or its two halves would change places on a page that runs the other way.)
-    <span dir="auto" title={name} className={`relative flex w-fit max-w-full min-w-0 ${className}`} {...rest}>
+    <span dir="auto" title={name} className={`[:where(&)]:relative flex w-fit max-w-full min-w-0 ${className}`} {...rest}>
       <span className="sr-only">{name}</span>
       <span aria-hidden className="overflow-hidden text-ellipsis whitespace-pre">
         {letters.slice(0, at).join('')}
@@ -141,7 +141,7 @@ export function GlassFileThumb({ file, src, className = '', ...rest }: GlassFile
   return (
     <span
       aria-hidden
-      className={`relative grid shrink-0 place-items-center overflow-hidden ${has('size|w') ? '' : 'size-10'} ${has('rounded') ? '' : 'rounded-[10px]'} ${TONE[tone].wash} ${TONE[tone].text} ${className}`}
+      className={`[:where(&)]:relative grid shrink-0 place-items-center overflow-hidden ${has('size|w') ? '' : 'size-10'} ${has('rounded') ? '' : 'rounded-[10px]'} ${TONE[tone].wash} ${TONE[tone].text} ${className}`}
       {...rest}
     >
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className={`size-1/2 transition-opacity duration-150 ${url && shown === url ? 'opacity-0' : ''}`}>

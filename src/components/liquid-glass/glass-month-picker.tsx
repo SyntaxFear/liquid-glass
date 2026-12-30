@@ -306,7 +306,7 @@ export function GlassMonthPicker({
       {...rest}
       ref={joined}
       data-month-field={made}
-      className={`relative flex ${upTo(className, 'w-56')} ${corners} ${className}`}
+      className={`[:where(&)]:relative flex ${upTo(className, 'w-56')} ${corners} ${className}`}
       onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
         onKeyDown?.(event)
         // As a select opens.

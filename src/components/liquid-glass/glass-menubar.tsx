@@ -330,7 +330,7 @@ export function GlassMenubarTrigger({ children, className = '', ...rest }: Glass
   return (
     <MenuTrigger
       data-glass-pick=""
-      className={`relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full transition-[background-color] duration-150 hover:bg-current/10 data-[disabled]:cursor-not-allowed data-[disabled]:bg-transparent data-[disabled]:opacity-40 data-[open]:bg-current/10 [&_svg]:shrink-0 ${giveWay(className, MENUBAR_SIZES[size].word)} ${FOCUS_INSIDE} ${className}`}
+      className={`[:where(&)]:relative [:where(&)]:inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full transition-[background-color] duration-150 hover:bg-current/10 data-[disabled]:cursor-not-allowed data-[disabled]:bg-transparent data-[disabled]:opacity-40 data-[open]:bg-current/10 [&_svg]:shrink-0 ${giveWay(className, MENUBAR_SIZES[size].word)} ${FOCUS_INSIDE} ${className}`}
       {...rest}
     >
       {/* The middle of it is the word's lower edge: there its menu grows out of, and covers no letter. */}

@@ -32,7 +32,7 @@ import { useId, useImperativeHandle, useLayoutEffect, useRef, useState, type Cli
 import { tellForm, useReset } from './controls/shared'
 import { CARD_BRANDS, cardBrand, cardDigits, cardExpiryProblem, isCardCode, isCardNumber, isUsualLength, readCardExpiry, readCardNumber, writeCardExpiry, writeCardNumber, type GlassCardBrand, type GlassCardValue } from './glass-card-number'
 import { GlassInputGroup, GlassInputGroupInput, GlassInputGroupSeparator, GlassInputGroupText, type GlassInputGroupProps } from './glass-input-group'
-import { LINE, TONE, noContent, useAnswers } from './glass-parts'
+import { LINE, TONE, noContent, ownWidth, useAnswers } from './glass-parts'
 
 export type { GlassCardBrand, GlassCardValue } from './glass-card-number'
 
@@ -291,7 +291,7 @@ export function GlassCardInput({
   const wrong = red.length ? wrongIn(card) : {}
   const off = disabled || !!field?.disabled
   const wide = WIDE[size]
-  const own = /(^|\s)!?(w-|size-|max-w-)/.test(className) ? '' : wide.box
+  const own = ownWidth(className) || /(^|\s)!?max-w-/.test(className) ? '' : wide.box
   const input = (part: Part, look: string) => (
     <GlassInputGroupInput
       {...(part === 'number' ? { ...rest, autoFocus, required } : {})}

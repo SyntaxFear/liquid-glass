@@ -795,7 +795,7 @@ export function GlassGradientPicker({ size = 'md', showValue = true, chooseLabel
   // (Said to be one, for that is how UI SDK's label finds a group whose button it is to give the focus.)
   const own = { ...maker.rest, 'aria-label': label, 'data-slot': 'color-picker' }
   return (
-    <div role="group" {...(maker.field ? maker.field.props(own) : own)} ref={both(ref, root)} className={`${onlyMost(className) ? FITS_PLACE : `inline-flex ${noWider(className)} ${givesWay(className)}`} shrink-0 ${corners} ${className}`}>
+    <div role="group" {...(maker.field ? maker.field.props(own) : own)} ref={both(ref, root)} className={`${onlyMost(className) ? FITS_PLACE : `[:where(&)]:inline-flex ${noWider(className)} ${givesWay(className)}`} shrink-0 ${corners} ${className}`}>
       <Popover {...pane}>
         <PopoverTrigger
           data-glass-host=""

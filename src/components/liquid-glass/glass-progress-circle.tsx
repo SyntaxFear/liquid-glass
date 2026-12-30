@@ -318,7 +318,7 @@ export function GlassProgressCircle({
       </span>
     </span>
   )
-  const root = `inline-flex ${noWider(className)} shrink-0 ${givesWay(className)} ${small ? 'items-center gap-2' : 'flex-col items-center gap-2'} ${className}`
+  const root = `[:where(&)]:inline-flex ${noWider(className)} shrink-0 ${givesWay(className)} ${small ? 'items-center gap-2' : 'flex-col items-center gap-2'} ${className}`
   const words = `text-[13px] leading-5 font-medium ${small ? 'min-w-0' : 'max-w-full text-center text-pretty'} wrap-anywhere ${INK}`
   if (rings)
     return (

@@ -21,7 +21,7 @@ import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useStat
 
 import { useGlassMediaTime } from './glass-media'
 import { GlassPanel } from './glass-panel'
-import { FOCUS_INSIDE, INK, ROW_CORNERS, noWider, ownHeight, ownWidth, still } from './glass-parts'
+import { FOCUS_INSIDE, INK, ROW_CORNERS, noWider, ownHeight, across, still } from './glass-parts'
 import { GlassScrollArea } from './glass-scroll-area'
 
 export type GlassLyricsLine = {
@@ -293,7 +293,7 @@ export function GlassLyrics({ lines, media, value, onValueChange, size = 'md', v
   }
 
   const s = SIZES[size]
-  const look = `not-prose flex min-w-0 flex-col ${noWider(className)} ${ownWidth(className) ? '' : 'w-full'} ${ownHeight(className) || /(^|\s)!?max-h-/.test(className) ? '' : 'h-80'}`
+  const look = `not-prose flex min-w-0 flex-col ${noWider(className)} ${across(className)} ${ownHeight(className) || /(^|\s)!?max-h-/.test(className) ? '' : 'h-80'}`
   const text = (
     <GlassScrollArea aria-label={label} className={`min-h-0 flex-1 ${variant === 'panel' ? 'rounded-[inherit]' : ''}`} contentClassName={variant === 'panel' ? s.room : ''}>
       <ul

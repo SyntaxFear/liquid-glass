@@ -36,7 +36,7 @@ import { GlassAspectRatio } from './glass-aspect-ratio'
 import { GlassCard } from './glass-card'
 import { FROST_PILL } from './glass-marker'
 import { GlassPrice, isAmount, SHORT, useMoney, type GlassMoneyFormat } from './glass-money'
-import { INK, ownWidth, PLATE, QUIET } from './glass-parts'
+import { INK, across, PLATE, QUIET } from './glass-parts'
 import { GlassRating } from './glass-rating'
 import { SURFACE_CARD } from './glass-surface'
 
@@ -201,7 +201,7 @@ export function GlassProductCard({
     </>
   )
   const has = (what: string) => new RegExp(`(^|\\s)!?${what}-`).test(className)
-  const look = `not-prose relative isolate flex min-w-0 flex-col p-2 ${ownWidth(className) ? '' : 'w-full'} has-[[data-product-title]_a:focus-visible]:outline-2 has-[[data-product-title]_a:focus-visible]:outline-solid has-[[data-product-title]_a:focus-visible]:outline-offset-2 has-[[data-product-title]_a:focus-visible]:outline-[#3291FF]`
+  const look = `not-prose [:where(&)]:relative isolate flex min-w-0 flex-col p-2 ${across(className)} has-[[data-product-title]_a:focus-visible]:outline-2 has-[[data-product-title]_a:focus-visible]:outline-solid has-[[data-product-title]_a:focus-visible]:outline-offset-2 has-[[data-product-title]_a:focus-visible]:outline-[#3291FF]`
   const root = { role: 'article', 'aria-labelledby': `${id}-title`, 'data-sold-out': soldOut ? '' : undefined, ...rest }
   if (variant === 'glass')
     return (

@@ -193,7 +193,7 @@ export function GlassOtpInput({
   }
 
   const has = (what: string) => new RegExp(`(^|\\s)!?${what}-`).test(cellClassName)
-  const cell = `group/cell relative grid min-w-0 shrink place-items-center font-medium tabular-nums select-none ${s.text} ${has('w') ? '' : s.width} ${has('h') ? '' : s.height} ${has('rounded') ? '' : s.corners} ${INPUT_GLASS.fallback.clear} ${cellClassName}`
+  const cell = `group/cell [:where(&)]:relative grid min-w-0 shrink place-items-center font-medium tabular-nums select-none ${s.text} ${has('w') ? '' : s.width} ${has('h') ? '' : s.height} ${has('rounded') ? '' : s.corners} ${INPUT_GLASS.fallback.clear} ${cellClassName}`
   return (
     <OTPInput
       ref={root}
@@ -214,7 +214,7 @@ export function GlassOtpInput({
         if (!hit.hasAttribute('data-disabled')) lightGlass(hit)
       }}
       // (With a most of yours alone it is a grid, whose columns may be less than the cells: a row is never less, and stood out of a place with less room.)
-      className={`group/otp ${onlyMost(className) ? 'inline-grid auto-cols-[minmax(0,max-content)] grid-flow-col' : `inline-flex ${noWider(className)}`} items-center align-middle [&_input]:forced-color-adjust-none [&_input]:autofill:[transition:background-color_999999s_step-end] data-disabled:opacity-40 has-[input:disabled]:opacity-40 ${/(^|\s)!?gap-/.test(className) ? '' : 'gap-2'} ${className}`}
+      className={`group/otp ${onlyMost(className) ? '[:where(&)]:inline-grid auto-cols-[minmax(0,max-content)] grid-flow-col' : `[:where(&)]:inline-flex ${noWider(className)}`} items-center align-middle [&_input]:forced-color-adjust-none [&_input]:autofill:[transition:background-color_999999s_step-end] data-disabled:opacity-40 has-[input:disabled]:opacity-40 ${/(^|\s)!?gap-/.test(className) ? '' : 'gap-2'} ${className}`}
       {...rest}
     >
       {(state) => (
