@@ -1,0 +1,2 @@
+process.env.DIR = __dirname; const lib = require('../../../tools/scenes.cjs')
+lib.run('main', ['parts', 'mags'], async ({ open, settle }) => { for (const nogl of [true, false]) { const p = await open('mags/All', { nogl, width: 1050, height: 720 }); await settle(p, 900); await p.screenshot({ path: `${__dirname}/mags-${nogl ? 'plain' : process.env.PATCH ? 'fixed' : 'now'}.png` }); await p.done() } })

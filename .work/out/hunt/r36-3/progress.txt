@@ -1,0 +1,15 @@
+radar-chart A=1 B=0
+gauge A=1 B=1
+battery A=0 B=0
+testimonial A=0 B=1
+analog-clock A=0 B=0
+follow-button A=0 B=0
+card-stack A=1 B=0
+transfer-list A=0 B=1
+equalizer A=0 B=0
+radial-menu A=1 B=0
+share-sheet A=0 B=0
+cookie-consent A=0 B=0
+back-to-top A=0 B=0
+scroll-progress A=0 B=0
+pdf-viewer A=0 B=1

@@ -1,0 +1,4 @@
+module.exports = async ({ open, ok }) => { for (const s of ['Box', 'Look', 'Story']) { const p = await open('dbl2/' + s, { nogl: true }); const b = await p.locator('main button').first().boundingBox(), x = b.x + 20, y = b.y + 20
+  const n = () => p.locator('dialog[open], [role=dialog]').count()
+  await p.mouse.click(x, y); await p.waitForTimeout(900); const one = await n(); await p.keyboard.press('Escape'); await p.waitForTimeout(700); await p.mouse.dblclick(x, y); await p.waitForTimeout(900); const two = await n(); if (two) { await p.keyboard.press('Escape'); await p.waitForTimeout(700) }
+  await p.mouse.click(x, y); await p.waitForTimeout(700); await p.mouse.click(5, 700); await p.waitForTimeout(900); console.log(s, 'once', one, 'double', two, 'then outside', await n()); if (s === 'Story') ok('double click leaves it open', two === 1, two); await p.done() } }

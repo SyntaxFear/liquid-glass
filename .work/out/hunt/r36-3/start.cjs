@@ -1,0 +1,1 @@
+module.exports = async ({ open, settle }) => { for (const dir of ['ltr', 'rtl']) { const p = await open('start/Scene', { nogl: true, width: 1400, height: 620, dir }); await p.screenshot({ path: `${__dirname}/start-${dir}.png` }); await p.done() } }

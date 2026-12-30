@@ -1,0 +1,6 @@
+# r36-8 (words.tsx/cjs: 18 of 20 fail now, all pass with patches.cjs)
+A1 accordion: in a centred section (`<section className="text-center"><h2>Questions…`) every answer stands centred under its question, which stands at the start; card of the pills too. Roots glass-accordion.tsx:681 and :700 + `[:where(&)]:text-start`.
+A2 dialog: it opens in the top layer but stays where it is written, so one opened from the last cell of a table row (`text-right`, or `numeric`) has its title and words at the right edge over Cancel and Delete; in a centred hero they are centred over fields that begin at the start. Sheet, Menu, Popover, Tooltip do not. glass-dialog.tsx:289 + the same.
+B1 toast (GlassToaster in a centred #root, Vite's starter), select (its label in the middle over a field at the start), RadioGroup (the same), rich-text-editor (its text centred, the bullets at the start), footer (brand and description centred over links at the start): + the same.
+A of hunter 1 (what opens in a `pointer-events-none` bar cannot be pressed) met here too: box.cjs, menu and dialog fail now, pass with r36-1's patch.
+Nothing found: the repairs of round 35 (frames.cjs, rep.cjs); done twice, two on a page, data that changes (twice.cjs).

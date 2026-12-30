@@ -1,0 +1,19 @@
+process.env.DIR = __dirname; const lib = require('../../../tools/scenes.cjs')
+const PROSE = `.x p{margin:1.25em 0;line-height:1.75}.x ul{list-style:disc;padding-left:1.6em;margin:1.25em 0}.x li{margin:.5em 0}.x a{color:#06c;text-decoration:underline}.x h2,.x h3{font-size:1.6em;margin:1.6em 0 .6em;font-weight:700}.x img,.x svg,.x canvas,.x video{max-width:100%;height:auto}.x table{width:100%;margin:2em 0}`
+const LOWP = `@layer base{${PROSE.replace(/\.x/g, ':where(.x)')}}`
+const W = { plain: {}, right: { cls: 'text-right' }, justify: { cls: 'text-justify' }, italic: { cls: 'italic underline' }, track: { cls: 'tracking-widest' }, breaks: { cls: 'break-all' }, loose: { cls: 'leading-loose' }, big: { cls: 'text-3xl' }, pre: { cls: 'whitespace-pre' }, cms: { cls: 'x', css: PROSE }, base: { cls: 'x', css: LOWP }, root18: { css: 'html{font-size:18px}' }, serif: { cls: 'font-serif font-bold' }, tw: { cls: 'x', css: `@layer base{${PROSE.replace(/\.x (\w+)/g, '.x :where($1):not(:where(.not-prose, .not-prose *))')}}` }, gprose: { tag: '1' }, narrow: { cls: 'whitespace-pre', per: 'max-w-[232px]' }, narrow0: { per: 'max-w-[232px]' }, track2: { cls: 'tracking-widest uppercase', per: 'max-w-[232px]' }, tall: { cls: 'leading-none' } }
+const grab = (p) => p.evaluate(() => [...document.querySelectorAll('[data-p]')].map((b) => { const o = b.getBoundingClientRect(); return [b.dataset.p, [...b.querySelectorAll('*')].filter((e) => !e.closest('svg') && ![...e.classList].includes('sr-only')).map((e) => { const r = e.getBoundingClientRect(), c = getComputedStyle(e), t = [...e.childNodes].filter((n) => n.nodeType === 3 && n.data.trim()); let tx, lines = 0; if (t.length) { const g = document.createRange(); g.selectNodeContents(e); const q = g.getBoundingClientRect(); tx = [Math.round(q.x - o.x), Math.round(q.width)]; lines = new Set([...g.getClientRects()].map((x) => Math.round(x.top))).size } return { tag: e.tagName.toLowerCase(), cls: String(e.className).slice(0, 60), text: t.map((n) => n.data).join('').slice(0, 24), r: [r.x - o.x, r.y - o.y, r.width, r.height].map(Math.round), tx, lines, cut: e.scrollWidth > e.clientWidth + 1 && c.overflowX !== 'visible' && c.display !== 'inline', out: r.right > innerWidth, fs: c.fontSize, lh: c.lineHeight, ta: c.textAlign, ws: c.whiteSpace } })] }))
+lib.run('main', ['hand'], async ({ open, settle }) => {
+  const p = await open('hand/Wrapped', { nogl: true, width: 1400, height: 1150, theme: process.env.THEME || 'light' }); let base
+  for (const v of (process.env.V || Object.keys(W).join(' ')).split(' ')) {
+    if (v !== 'plain' && !base) { base = await grab(p) }
+    await p.evaluate((o) => window.put(o), W[v]); await settle(p, 900); const now = await grab(p); await p.screenshot({ path: `${__dirname}/w-${v}.png` }); if (v === 'plain') { base = now; continue }
+    console.log('=====', v)
+    base.forEach(([n, was], i) => { const is = now[i][1]; const [a, b] = [was[0], is[0]]; const why = []
+      if (was.length !== is.length) why.push(`nodes ${was.length}->${is.length}`)
+      else was.forEach((x, j) => { const y = is[j]; if (!x.text) { if (y.cut && !x.cut) why.push(`cut ${y.cls}`); return } const d = []; if (x.fs !== y.fs) d.push(`fs ${x.fs}->${y.fs}`); if (['loose', 'big', 'tall', 'cms', 'base'].includes(v) && x.lh !== y.lh) d.push(`lh ${x.lh}->${y.lh}`); if (Math.abs(x.tx[0] - y.tx[0]) > 3 && !['track', 'serif', 'big'].includes(v)) d.push(`x ${x.tx[0]}->${y.tx[0]}`); if (x.lines !== y.lines) d.push(`lines ${x.lines}->${y.lines}`); if (y.cut && !x.cut) d.push('CUT'); if (d.length) why.push(`"${x.text}" ${d.join(', ')}`) })
+      const size = a.r[2] !== b.r[2] || a.r[3] !== b.r[3] ? `root ${a.r.slice(2)} -> ${b.r.slice(2)}` : ''
+      if (size || why.length) console.log(` ${n}: ${size} | ${why.slice(0, 9).join(' ; ')}${why.length > 9 ? ` +${why.length - 9}` : ''}`) })
+  }
+  await p.done()
+})

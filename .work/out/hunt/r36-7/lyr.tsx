@@ -1,0 +1,7 @@
+import { useRef, useState } from 'react'
+import { GlassLyrics } from '@/components/liquid-glass/glass-lyrics'
+const log = (...a: any[]) => void ((window as any).log = [...((window as any).log ?? []), a.join(':')])
+const song = (n: string, k = 30) => Array.from({ length: k }, (_, i) => ({ time: i * 4, text: `${n} line ${i}` }))
+export const Life = () => { const [lines, set] = useState<any[]>(song('one')), [t, setT] = useState(0), [on, show] = useState(true), [o, setO] = useState<any>({}); Object.assign(window as any, { setL: (n: string, k: number) => set(n ? song(n, k) : []), setRaw: set, setT, show, setO }); return <div className="grid w-[700px] grid-cols-2 gap-4">{on && <GlassLyrics label="A" lines={lines} value={t} onValueChange={(v) => { log(v); setT(v) }} {...o} />}<GlassLyrics label="B" lines={lines} value={t + 40} /></div> }
+export const Audio = () => { const a = useRef<HTMLAudioElement>(null), [on, show] = useState(true), [n, setN] = useState('one'); Object.assign(window as any, { show, setN, a }); return <div className="w-80"><audio ref={a} src="./tone.wav" controls />{on && <GlassLyrics media={a} lines={song(n)} />}</div> }
+export const Glass = () => <div className="w-80 text-right text-3xl leading-loose italic opacity-80"><GlassLyrics lines={[{ time: 0, text: 'خمسة أصدقاء في الطريق', translation: 'Five friends on the road' }, { time: 4, text: 'With nobody but you' }, { time: 9, text: '' }, { time: 12, text: 'Fünf Freunde gehen den langen Weg am Fluss' }]} value={5} onValueChange={() => {}} /></div>

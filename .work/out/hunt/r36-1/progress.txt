@@ -1,0 +1,15 @@
+coupon A=0 B=0
+flip-card A=0 B=0
+xy-pad A=0 B=0
+drawing-canvas A=0 B=0
+icon-picker A=0 B=0
+card-input A=0 B=0
+pricing-table A=0 B=0
+storage-meter A=0 B=2
+world-clock A=0 B=0
+language-switcher A=1 B=0
+weather-card A=0 B=0
+dynamic-island A=0 B=0
+notification-center A=0 B=0
+onboarding-checklist A=0 B=0
+sign-in-buttons A=0 B=0

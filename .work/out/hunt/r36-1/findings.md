@@ -1,0 +1,11 @@
+# r36-1
+## A1 the whole kit, met with language-switcher and icon-picker: what opens from a bar that lets presses through cannot be pressed
+Who: a developer who lays controls over a map, a picture or a film the usual way, `<div className="pointer-events-none absolute inset-x-0 top-0 …"><GlassLanguageSwitcher className="pointer-events-auto" …/></div>`. Every visitor there: the button opens its menu, but no row can be pressed; the press goes through to the map under it.
+Same with GlassMenu, Dropdown Menu, Popover, Select, Combobox, Icon Picker and Dialog (its dim too). Sheet, Hover Card right already. What opens is written beside its trigger (no portal), so it inherits `none`; in Radix and shadcn/ui it stands in body.
+glass-layer.tsx GLASS_CSS, the `@layer components` line: patches.cjs 1. bar.cjs: 8 fail, all pass with it.
+## B1 weather-card, onboarding-checklist, world-clock (every GlassItemGroup), storage-meter, sign-in-buttons: in an article (`prose` of Tailwind's typography) their own lists and paragraphs take the article's margins
+Weather Card 342 → 557 px tall, checklist 266 → 378, Storage Meter's names 59 px further down; Storage Meter also in GlassProse (+13 px, its names out of line). They lack the `not-prose` that Pricing Table, Notification Center and 50 others have. patches.cjs 2-6; wrap.cjs (V="tw gprose": five changed sizes, none with it).
+
+B2 storage-meter: on a Hebrew, Persian or Urdu page the size touches the name ("46 GB" right against it, 0 px). `ms-1.5` on the `<bdi>` goes by the bdi's own direction (left to right for "46 GB"). glass-storage-meter.tsx:333-334, patches.cjs 7-8 (space on the name's side). bdi.cjs: he and fa fail on main, all pass with it.
+
+Same A as r36-3 (gauge) and r36-6 (shopping-cart), one more place: Storage Meter's headline "77 GB of 128 GB" on RTL pages, wrong from the first look (GlassCounter, glass-storage-meter.tsx:307). NEITHER repair alone is enough here: r36-3's leaves the Arabic line in the wrong order, r36-6's still tears the word for "of" when the unit is "GB" (first letter Latin). patches-counter.cjs = r36-6's with r36-3's grouping of letters in `signs`; with it ar, fa, he read right (ar.cjs, pictures looked at, one run).

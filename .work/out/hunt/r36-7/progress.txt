@@ -1,0 +1,12 @@
+user-menu A=0 B=1
+joystick A=0 B=0
+code-editor A=0 B=1
+leaderboard A=0 B=0
+lyrics A=0 B=1
+org-chart A=0 B=1
+magnifier A=1 B=0
+lock-screen A=1 B=0
+calculator A=0 B=0
+hotspot A=0 B=0
+tilt-card A=0 B=0
+json-viewer A=0 B=2

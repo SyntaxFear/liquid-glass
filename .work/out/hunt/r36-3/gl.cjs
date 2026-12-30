@@ -1,0 +1,3 @@
+module.exports = async ({ open, settle, ok }) => { const p = await open('gl/Stage', { width: 900, height: 480, theme: process.env.THEME ?? 'light' }); const E = process.env.E || 'gl'
+ const L = (process.env.C || 'follow,stack,eq,radar,transfer,testimonial,plate,radial,battery,gauge,clock,top').split(',')
+ for (const c of L) { await p.evaluate(([c, o]) => window.put(c, o), [c, process.env.O ?? 'scale-95 rotate-1 opacity-80 overflow-hidden rounded-3xl cursor-pointer']); await settle(p, 1500); if (c === 'top') { await p.evaluate(() => (document.querySelector('[data-long]').scrollTop = 600)); await settle(p, 700) } await p.screenshot({ path: `${__dirname}/${E}-${c}.png` }) } await p.done() }

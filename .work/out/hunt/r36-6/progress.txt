@@ -1,0 +1,15 @@
+shortcut-recorder A=0 B=1
+page-header A=0 B=0
+shopping-cart A=1 B=0
+spotlight-card A=0 B=0
+gantt-chart A=0 B=1
+browser-tabs A=0 B=0
+stopwatch A=0 B=0
+bento-grid A=0 B=0
+hold-button A=0 B=0
+masonry-grid A=0 B=0
+dock A=0 B=0
+control-center A=0 B=0
+confetti A=0 B=0
+country-picker A=0 B=0
+duration-picker A=0 B=0

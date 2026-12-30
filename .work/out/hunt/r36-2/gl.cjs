@@ -1,0 +1,6 @@
+// Real glass, light and dark, in a centred section.
+module.exports = async ({ open }) => { const shots = []
+  for (const S of process.env.ONLY.split(',')) for (const theme of ['light', 'dark']) { const p = await open(`gl/${S}`, { theme, width: 860, height: 560, quiet: true, wait: 1500 }); await p.evaluate(() => { mount(false); document.getElementById('root').className = 'text-center' }); await p.waitForTimeout(50); await p.evaluate(() => mount(true)); await p.waitForTimeout(1500)
+    if (S === 'Cascader') await p.click('[data-cascader-field] button'); else if (S === 'TimeZone') { await p.click('input'); await p.keyboard.type('new') } else if (/Treemap|Candles/.test(S)) { const b = await p.locator('[data-place] [role=slider]').first().boundingBox(); await p.mouse.move(b.x + b.width * 0.4, b.y + b.height * 0.42); await p.mouse.move(b.x + b.width * 0.405, b.y + b.height * 0.4) } else if (S === 'Scatter') { const b = await p.locator('[data-place] [role=slider]').first().boundingBox(); await p.mouse.move(b.x + 247, b.y + 40); await p.mouse.move(b.x + 247, b.y + 44) }
+    await p.waitForTimeout(1200); await p.screenshot({ path: `${process.env.DIR}/pic-${S}-${theme}.png`, timeout: 40000 }); await p.done() }
+}
