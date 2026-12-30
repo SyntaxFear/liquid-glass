@@ -317,7 +317,7 @@ export function GlassDownloadButton({
       return void start()
     }
     // (Not seen to run yet: the second click of a double one.)
-    if (said !== 'pending') return
+    if (said !== 'pending' || event.detail > 1) return
     running.current = undefined
     run.abort()
     setSaid('idle')

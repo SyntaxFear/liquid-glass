@@ -843,9 +843,9 @@ export function useHoldsFocus<V, D extends { reason: string; event?: Event; canc
 // ── Double clicks ───────────────────────────────────────────────────────────
 
 /** The last two clicks on the page, the newest first, and all that each of them went through (what was pressed may be gone by the next). */
-let clicks: { at: number; x: number; y: number; path: EventTarget[] }[] = []
+let clicks: { click: Event; at: number; x: number; y: number; path: EventTarget[] }[] = []
 const note = (event: globalThis.MouseEvent) => {
-  clicks = [{ at: event.timeStamp, x: event.clientX, y: event.clientY, path: event.composedPath() }, ...clicks.slice(0, 1)]
+  clicks = [{ click: event, at: event.timeStamp, x: event.clientX, y: event.clientY, path: event.composedPath() }, ...clicks.slice(0, 1)]
 }
 /** For whatever opens over the button that opens it: the clicks are kept from here on. (Heard once for all: the page takes the same listener only once.) */
 export function useClicks() {
@@ -862,9 +862,10 @@ const DOUBLE = { time: 400, way: 10 }
 const isSecondHalf = (event: Event, pane?: Element) =>
   event.isTrusted &&
   'clientX' in event &&
-  clicks.some(({ at, x, y, path }) => {
+  clicks.some(({ click, at, x, y, path }) => {
     const since = event.timeStamp - at
-    return since > 0 && since < DOUBLE.time && !(pane && path.includes(pane)) && Math.hypot(x - (event as PointerEvent).clientX, y - (event as PointerEvent).clientY) < DOUBLE.way
+    // (Itself it has not followed. By the time alone that can't be told: a careful browser gives all presses of a tenth of a second the same.)
+    return click !== event && since >= 0 && since < DOUBLE.time && !(pane && path.includes(pane)) && Math.hypot(x - (event as PointerEvent).clientX, y - (event as PointerEvent).clientY) < DOUBLE.way
   })
 /** What opens over a pane and holds choices or a question: a list, a menu, a calendar. (What only says something is none, and a dialog on a dialog shields it itself.) */
 const OVER = ':is([data-slot$=-content],[data-slot$=-popup]):popover-open:not([data-slot=tooltip-content],[data-slot=hover-card-content],[data-slot$=dialog-content],[data-slot=drawer-content])'

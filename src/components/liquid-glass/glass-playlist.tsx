@@ -405,7 +405,7 @@ function Songs({
                   disabled={one.disabled}
                   swipeActions={trackActions?.(one)}
                   moreLabel={moreLabel}
-                  onClick={() => press(one)}
+                  onClick={(event) => (event.detail > 1 && now && (audio.current?.currentTime ?? 0) < 0.6 ? undefined : press(one))}
                   className={`group/song ${tracks.length > MANY ? '[content-visibility:auto] [contain-intrinsic-size:auto_56px]' : ''}`}
                 />
               )

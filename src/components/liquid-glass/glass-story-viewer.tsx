@@ -683,7 +683,7 @@ function Viewer({ people: given, index: place, setPerson, seen, onShown, open, a
       {/* (One element for the dark and the blur: under a parent that fades there would be no page to blur.) */}
       <div
         data-glass-skip=""
-        onClick={(event) => away('outside-press', event.nativeEvent)}
+        onClick={(event) => event.detail < 2 && away('outside-press', event.nativeEvent)}
         className="absolute inset-0 bg-black/75 backdrop-blur-xl transition-opacity duration-200 ease-out group-data-[ending-style]/story:opacity-0 group-data-[ending-style]/story:duration-150 group-data-[starting-style]/story:opacity-0"
       />
       <div ref={frame} className={`relative size-full ${CARD}`}>
