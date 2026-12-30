@@ -159,8 +159,13 @@ const press = (event: globalThis.MouseEvent) => {
   const now = document.activeElement
   pressed = now !== button && now?.contains(button) ? button : null
 }
-const taken = () => {
+/** What had the focus before a pane whose field takes it by `autoFocus`: React does that before UI SDK looks, and says nothing of it. */
+const before = new WeakMap<Element, HTMLElement>()
+const paneOf = (from: EventTarget | null) => (from instanceof Element ? from.closest('[role=dialog],[role=alertdialog]') : null)
+const taken = ({ target, relatedTarget }: globalThis.FocusEvent) => {
   pressed = null
+  const pane = paneOf(target)
+  if (pane && !before.has(pane) && relatedTarget instanceof HTMLElement && !pane.contains(relatedTarget)) before.set(pane, relatedTarget)
 }
 
 /**
@@ -179,7 +184,12 @@ export function useOpener() {
   }, [])
   return useMemo(
     () => ({
-      finalFocus: () => from.current.button,
+      finalFocus: () => {
+        const pane = paneOf(document.activeElement)
+        const had = pane && before.get(pane)
+        if (pane) before.delete(pane)
+        return from.current.button ?? (had?.isConnected && had.checkVisibility() ? had : null)
+      },
       seen: ({ currentTarget: pane }: FocusEvent<HTMLElement>) => {
         const button = pressed && !pane.contains(pressed) ? pressed : null
         if (button || from.current.pane !== pane) from.current = { pane, button }
