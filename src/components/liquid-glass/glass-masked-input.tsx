@@ -176,6 +176,8 @@ export function GlassMaskedInput({
     const written = now.slice(begin)
     let from = was.at.filter((at) => at < begin).length
     let to = was.at.filter((at) => at < end).length
+    // (Written over all that was there: it begins anew, as in an empty field.)
+    if (written && !begin && !after) typed = ''
     const forward = inputType.endsWith('Forward')
 
     let next: Held
