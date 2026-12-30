@@ -1028,8 +1028,9 @@ const groundOf = (el: Element | null): { by: Element | null; color: string; imag
   let images = ''
   for (let a = el; a; a = a.parentElement) {
     watchGround?.(a)
-    const { backgroundColor: color, backgroundImage } = getComputedStyle(a)
+    const { backgroundColor: color, backgroundImage, opacity } = getComputedStyle(a)
     if (backgroundImage !== 'none') images += backgroundImage
+    if (opacity !== '1') images += opacity
     // (5% of white on a dark card is no white ground: the glass on it is told by the card.)
     if (isVisibleColor(color) && (a.hasAttribute('data-glass-host') || !isFaint(color))) {
       // (A class further out may colour this one: `.dark` on a section around it.)
@@ -3661,6 +3662,13 @@ function createEngine(): GlassEngine | null {
     requestAnimationFrame(coast)
   }
 
+  /** Where in the page each glass stood as it last pictured it (`shifted`). */
+  const stood = new WeakMap<Element, string>()
+  const placeOf = (host: Element) => {
+    const { left, top } = host.getBoundingClientRect()
+    return `${Math.round(left + scrollX)} ${Math.round(top + scrollY)}`
+  }
+
   let raf = 0
   let last = 0
   const frame = (now: number) => {
@@ -3731,6 +3739,10 @@ function createEngine(): GlassEngine | null {
         const kept = !(moving || glowing || v.dirty || again || relight)
         const refresh = v.dirty
         v.dirty = false
+        if (refresh) {
+          const host = hostOf(v)
+          if (host) stood.set(host, placeOf(host))
+        }
         v.repaint = false
         // Only the light moved: the layers are as they were, so they are not painted again.
         const lightOnly = !(moving || glowing || refresh || again)
@@ -3835,6 +3847,7 @@ function createEngine(): GlassEngine | null {
       else for (const el of removedNodes) if (el instanceof Element && el.isConnected) touch(el)
     }
     if (!heard) return
+    shifted()
     clearTimeout(groundTimer)
     groundTimer = window.setTimeout(regrounded, GROUND_REST)
   })
@@ -4158,7 +4171,7 @@ function createEngine(): GlassEngine | null {
     'load',
     (e) => {
       const image = e.target
-      if (!(image instanceof HTMLImageElement)) return
+      if (!(image instanceof HTMLImageElement || image instanceof SVGImageElement)) return
       const at = image.getBoundingClientRect()
       for (const v of views) {
         const host = hostOf(v)
@@ -4173,9 +4186,16 @@ function createEngine(): GlassEngine | null {
   // What comes into sight takes its glass along (a section that fades or slides in): the glass has pictured
   // it on its way, or before it was there at all. Once it has come, all glass in it looks again.
   const come = (what: Element) => {
+    // (Beside the glass in the page, a picture that fades or slides in under it.)
+    const pictures = [...what.querySelectorAll('img,video'), ...(what.matches('img,video') || getComputedStyle(what).backgroundImage !== 'none' ? [what] : [])].map((el) => el.getBoundingClientRect())
     for (const v of views) {
       const host = hostOf(v)
-      if (host && host !== what && what.contains(host)) v.dirty = true
+      if (!host || host === what || v.dirty) continue
+      if (what.contains(host)) v.dirty = true
+      else if (pictures.length && !host.contains(what)) {
+        const box = host.getBoundingClientRect()
+        if (pictures.some((at) => box.right > at.left && box.left < at.right && box.bottom > at.top && box.top < at.bottom)) v.dirty = true
+      }
     }
     wake()
   }
@@ -4204,7 +4224,6 @@ function createEngine(): GlassEngine | null {
   // Something over a glass comes, goes or grows, and pushes it over another piece of what lies behind; or the page's own
   // gradient stretches with it. Nobody tells the glass: once that has rested, glass that stands elsewhere now looks again.
   const SHIFT_REST = 80
-  const stood = new WeakMap<Element, string>()
   const spanned = new WeakMap<Element, boolean>()
   const stretched = new Set<Element>()
   let shiftTimer = 0
@@ -4215,11 +4234,8 @@ function createEngine(): GlassEngine | null {
       for (const v of views) {
         const host = hostOf(v)
         if (!host) continue
-        const { left, top } = host.getBoundingClientRect()
-        const at = `${Math.round(left + scrollX)} ${Math.round(top + scrollY)}`
         const was = stood.get(host)
-        stood.set(host, at)
-        if ((was !== undefined && was !== at) || [...stretched].some((el) => el !== host && el.contains(host))) v.dirty = moved = true
+        if ((was !== undefined && was !== placeOf(host)) || [...stretched].some((el) => el !== host && el.contains(host))) v.dirty = moved = true
       }
       stretched.clear()
       if (moved) wake()
@@ -4229,16 +4245,21 @@ function createEngine(): GlassEngine | null {
     for (const { target } of entries) {
       // (The first word is only that it is watched.)
       if (spanned.get(target) && getComputedStyle(target).backgroundImage !== 'none') stretched.add(target)
-      spanned.set(target, true)
+      if (spanned.has(target)) spanned.set(target, true)
     }
     shifted()
   })
-  const comings = new MutationObserver(shifted)
+  // (What stands beside them too: in a box that keeps its height, it is all that grows.)
+  const comings = new MutationObserver((changes) => {
+    for (const { addedNodes } of changes) for (const el of addedNodes) if (el instanceof Element) spans.observe(el)
+    shifted()
+  })
   watchShifts = (host) => {
     for (let el = host.parentElement; el && !spanned.has(el); el = el.parentElement) {
       spanned.set(el, false)
       spans.observe(el)
       comings.observe(el, { childList: true })
+      for (const beside of el.children) if (!spanned.has(beside)) spans.observe(beside)
     }
     shifted()
   }
