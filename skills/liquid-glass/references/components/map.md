@@ -222,7 +222,7 @@ A view is its middle and its zoom. At zoom 0 the world is 256 px wide, and every
 | `labels` | `GlassMapLabels` | — | Its words: `zoomIn`, `zoomOut`, `close`, `cluster`, `position`, `error`, `retry`. |
 | `locale` | `string` | `<html lang>` | The language of numbers. |
 | `ref` | `Ref<GlassMapHandle>` | — | `goTo(view)` and `fit(ids?)`. |
-| `className` | `string` | — | On the whole: its width, its height (`h-80` by default) and its corners. |
+| `className` | `string` | — | On the whole: its width, its height (`h-80` by default) and its corners. In a flex column that scrolls, a `max-h-*` needs `shrink-0` beside it. |
 
 ## Accessibility
 
