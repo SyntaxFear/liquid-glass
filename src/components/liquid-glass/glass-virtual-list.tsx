@@ -96,14 +96,13 @@ function useMore(rows: Rows, foot: RefObject<HTMLElement | null>, last: RowKey |
   const [loading, setLoading] = useState(false)
   const latest = useRef(onReachEnd)
   latest.current = onReachEnd
-  const state = useRef({ asked: undefined as RowKey | null | undefined, busy: false, gone: false })
+  const state = useRef({ asked: undefined as RowKey | null | undefined, busy: false })
   const more = !!onReachEnd
   // (Before the page is painted: no word of an empty list where the first ones are on their way.)
   useLayoutEffect(() => {
     const viewport = foot.current?.closest<HTMLElement>('[data-slot=scroll-area-viewport]')
     if (!viewport || !more) return
     const s = state.current
-    s.gone = false
     const now = last ?? null
     const ask = () => {
       // (A tab that is not open is not at its end.)
@@ -117,7 +116,6 @@ function useMore(rows: Rows, foot: RefObject<HTMLElement | null>, last: RowKey |
       setLoading(true)
       const done = () => {
         s.busy = false
-        if (s.gone) return
         setLoading(false)
       }
       work.then(done, (error) => {
@@ -131,7 +129,6 @@ function useMore(rows: Rows, foot: RefObject<HTMLElement | null>, last: RowKey |
     size.observe(viewport)
     viewport.addEventListener('scroll', ask, { passive: true })
     return () => {
-      s.gone = true
       size.disconnect()
       viewport.removeEventListener('scroll', ask)
     }
