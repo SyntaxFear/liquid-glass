@@ -41,7 +41,7 @@ import { Children, cloneElement, createContext, useContext, useId, type AnchorHT
 import { GlassCollapsible, GlassCollapsibleContent, GlassCollapsibleTrigger, type GlassCollapsibleProps } from './glass-collapsible'
 import { joined } from './glass-layer'
 import { GlassPanel } from './glass-panel'
-import { EDGE, FOCUS, INK, QUIET, fills, giveWay, onlyChild } from './glass-parts'
+import { EDGE, FOCUS, INK, QUIET, fills, giveWay, onlyChild, useWritten } from './glass-parts'
 import { GlassSeparator } from './glass-separator'
 
 export type GlassFooterProps = {
@@ -175,8 +175,10 @@ export function GlassFooterLinks({ children, 'aria-label': label = 'Footer', cla
 /** Links that belong together. */
 export function GlassFooterGroup({ title, children, open, defaultOpen, onOpenChange, className = '', ...rest }: GlassFooterGroupProps) {
   const id = useId()
+  // (A server writes a bare `hidden`, whose `display: none !important` no rule of ours can beat: until a script runs a class folds it.)
+  const written = useWritten()
   return (
-    <div className={`min-w-0 ${UNFOLDED} ${className}`} {...rest}>
+    <div className={`min-w-0 ${UNFOLDED} ${written ? '[&_[data-slot=collapsible-panel][data-closed]]:hidden' : ''} ${className}`} {...rest}>
       <GlassCollapsible open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange}>
         <GlassCollapsibleTrigger className={ROW}>
           <span className="min-w-0 wrap-anywhere">{title}</span>
@@ -184,7 +186,7 @@ export function GlassFooterGroup({ title, children, open, defaultOpen, onOpenCha
         <div id={id} className={`pb-2 text-sm leading-5 font-medium wrap-anywhere ${HEADING}`}>
           {title}
         </div>
-        <GlassCollapsibleContent className="p-0 pb-2 @2xl/footer:pb-0">
+        <GlassCollapsibleContent render={(props) => <div {...props} hidden={written ? undefined : props.hidden} />} className="p-0 pb-2 @2xl/footer:pb-0">
           <InGroup.Provider value={id}>
             <ul aria-labelledby={id}>{children}</ul>
           </InGroup.Provider>

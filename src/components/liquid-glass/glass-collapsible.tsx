@@ -47,7 +47,7 @@ export type GlassCollapsibleContentProps = {
   children?: ReactNode
   /** On the box inside: its room (any `p-*` replaces the default), its text. */
   className?: string
-} & Omit<ComponentProps<typeof CollapsiblePanel>, 'children' | 'className' | 'render'>
+} & Omit<ComponentProps<typeof CollapsiblePanel>, 'children' | 'className'>
 
 export type GlassReadMoreProps = {
   children?: ReactNode
