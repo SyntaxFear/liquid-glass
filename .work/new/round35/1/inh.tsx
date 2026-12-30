@@ -1,0 +1,6 @@
+import * as X from './lay'
+const w = (S: () => any, c: string) => () => <div className={c}><S /></div>
+const A = 'text-center', B = 'text-center whitespace-nowrap', C = 'text-xs leading-none font-bold uppercase'
+export const A_font = w(X.S_font, A), A_user = w(X.S_user, A), A_quick = w(X.S_quick, A), A_share = w(X.S_share, A), A_story = w(X.S_story, A), A_thread = w(X.S_thread, A), A_vlist = w(X.S_vlist, A), A_short = w(X.S_short, A), A_result = w(X.S_result, A), A_header = w(X.S_header, A), A_stack = w(X.S_stack, A), A_sankey = w(X.S_sankey, A), A_stick = w(X.S_stick, A)
+export const B_font = w(X.S_font, B), B_user = w(X.S_user, B), B_quick = w(X.S_quick, B), B_share = w(X.S_share, B), B_story = w(X.S_story, B), B_thread = w(X.S_thread, B), B_vlist = w(X.S_vlist, B), B_short = w(X.S_short, B), B_result = w(X.S_result, B), B_header = w(X.S_header, B), B_stack = w(X.S_stack, B), B_sankey = w(X.S_sankey, B), B_stick = w(X.S_stick, B)
+export const C_font = w(X.S_font, C), C_user = w(X.S_user, C), C_quick = w(X.S_quick, C), C_share = w(X.S_share, C), C_story = w(X.S_story, C), C_thread = w(X.S_thread, C), C_vlist = w(X.S_vlist, C), C_short = w(X.S_short, C), C_result = w(X.S_result, C), C_header = w(X.S_header, C), C_stack = w(X.S_stack, C), C_sankey = w(X.S_sankey, C), C_stick = w(X.S_stick, C)

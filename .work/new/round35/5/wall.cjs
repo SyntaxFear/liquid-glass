@@ -1,0 +1,4 @@
+// A wall of CSS columns: each pane's canvas stands on its own card (it was torn between two columns).
+module.exports = async ({ open, ok }) => { for (const n of ['Wall', 'Plain', 'Row']) { const p = await open('wall/' + n, { width: 760, height: 560, wait: 2500 })
+  const r = await p.evaluate(() => [...document.querySelectorAll('glass-canvas')].map((g) => { const h = g.parentElement.getClientRects(), c = g.getClientRects(), k = g.firstElementChild.getBoundingClientRect(), b = h[0]; return { host: h.length, own: c.length, off: Math.round(Math.max(Math.abs(c[0].x - b.x), Math.abs(k.x + k.width / 2 - b.x - b.width / 2), Math.abs(k.y + k.height / 2 - b.y - b.height / 2))) } }))
+  ok(`${n}: every pane behind its own card`, r.length > 1 && r.every((x) => x.own === 1 && x.off < 3), JSON.stringify(r)); await p.done() } }

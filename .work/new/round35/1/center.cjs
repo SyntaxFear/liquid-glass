@@ -1,0 +1,6 @@
+// B1. A page that centres its words (`<main className="text-center">`): what stands in one column in a part keeps one left edge. Fails 4 of 4 now, passes with PATCH=patches.cjs
+process.env.DIR = __dirname; const lib = require('../../../tools/scenes.cjs')
+if (require.main === module) lib.run(process.env.TREE || 'main', ['lay', 'inh'], async ({ open, ok, settle }) => {
+  const x = (p, a, b) => p.evaluate(([a, b]) => [a, b].map((t) => { const w = document.createTreeWalker(document.getElementById('root'), 4); let n; while ((n = w.nextNode())) if (n.data.startsWith(t) && !n.parentElement.closest('[inert]') && n.parentElement.getBoundingClientRect().width > 1) { const r = document.createRange(); r.selectNodeContents(n); return Math.round(r.getClientRects()[0].left) } }), [a, b])
+  for (const [k, a, b] of [['header', 'Svaneti', 'Six days'], ['thread', 'Ana Beridze', 'The bridge'], ['vlist', 'Order 1', 'Order 10'], ['font', 'System', 'Sans serif']]) { const p = await open('inh/A_' + k, { nogl: true, width: 600 }); if (k === 'font') { await p.locator('input').first().click(); await settle(p, 500) } const [l, r] = await x(p, a, b); ok(`${k}: one left edge`, k === 'vlist' ? l < 60 : Math.abs(l - r) <= 1, `${l} and ${r}`); await p.done() }
+})

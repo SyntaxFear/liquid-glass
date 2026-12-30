@@ -1,0 +1,6 @@
+process.env.DIR = __dirname
+require('/home/user/liquid-glass/.work/tools/scenes.cjs').run(process.env.TREE || 'main', ['ofk'], async ({ open, ok, settle }) => {
+  const p = await open('ofk/Org', { nogl: true, width: 800, height: 600 }), said = () => p.evaluate(() => { const s = window.said ?? []; window.said = []; return s.join('|') || '.' })
+  console.log(await p.locator('[data-card]').evaluateAll((e) => e.map((x) => x.dataset.card + JSON.stringify(Object.values(x.getBoundingClientRect().toJSON()).slice(0, 4).map(Math.round))).join(' ')))
+  const out = []; for (let y = 40; y < 420; y += 30) { const row = []; for (let x = 30; x < 780; x += 50) { const on = await p.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest('[data-card]')?.dataset.card, [x, y]); if (on) { row.push('[' + on + ']'); continue } await p.mouse.click(250, 258); await settle(p, 30); await said(); await p.mouse.click(x, y); await settle(p, 40); const s = await said(); row.push(on ? `[${on}]` : s); if (/e/.test(s)) await p.mouse.click(x, y), await settle(p, 300), await said() } console.log(y, row.join(' ')); out.push(...row.filter((s) => s[0] !== '[' && s !== '.')) } ok('a press beside the plates chooses nobody', !out.length, out.length + ' presses did'); await p.done()
+})
