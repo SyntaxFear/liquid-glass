@@ -286,7 +286,7 @@ export function GlassDialogContent({ children, className = '', dim = DIM, tint =
             tint={tint}
             blur={blur}
             optics={glass}
-            className={`group/glass ${place} inset-0 m-auto flex ${ownHeight(className) ? '' : 'h-fit'} ${giveWay(className, `${within} ${WIDTH[parts === ALERT ? 'alert' : 'dialog']} ${PANE_LAYOUT}`)} ${noWider(className, 'max-w-[calc(100%-2rem)]')} overflow-visible! text-[15px] outline-none ${MOTION} ${className}`}
+            className={`group/glass ${place} inset-0 m-auto flex ${ownHeight(className) ? '' : 'h-fit'} ${giveWay(className, `${within} ${WIDTH[parts === ALERT ? 'alert' : 'dialog']} ${PANE_LAYOUT}`)} ${noWider(className, 'max-w-[calc(100%-2rem)]')} overflow-visible! [:where(&)]:text-start text-[15px] outline-none ${MOTION} ${className}`}
           />
         }
         {...rest}

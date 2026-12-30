@@ -238,7 +238,7 @@ export function GlassMenuGroup({ className = '', ...rest }: { className?: string
 
 /** The quiet heading of a group. (An arrow key that brings the row after it into sight brings it too.) */
 export function GlassMenuLabel({ className = '', ...rest }: { className?: string } & Omit<ComponentProps<typeof MenuGroupLabel>, 'className' | 'render'>) {
-  return <MenuGroupLabel className={`px-3.5 pt-2 pb-1 text-xs font-medium opacity-55 select-none [&+*]:scroll-mt-7 ${className}`} {...rest} />
+  return <MenuGroupLabel className={`px-3.5 pt-2 pb-1 text-start text-xs font-medium opacity-55 select-none [&+*]:scroll-mt-7 ${className}`} {...rest} />
 }
 
 /** The keys of its item's `shortcut`, at the item's end: `⌘S`, or `Ctrl+S`. With children it says those. */

@@ -678,7 +678,7 @@ export function GlassAccordion({ children, className = '', variant = 'pills', bo
   if (variant === 'tiles')
     return (
       <GlassContext.Provider value={glass}>
-        <Accordion ref={root} className={`flex ${ownWidth(className) ? '' : 'w-full'} flex-col ${className}`} controller={given} onKeyDown={onKeyDown} {...options}>
+        <Accordion ref={root} className={`flex ${ownWidth(className) ? '' : 'w-full'} flex-col [:where(&)]:text-start ${className}`} controller={given} onKeyDown={onKeyDown} {...options}>
           {children}
         </Accordion>
       </GlassContext.Provider>
@@ -697,7 +697,7 @@ export function GlassAccordion({ children, className = '', variant = 'pills', bo
       <Accordion
         ref={root}
         data-glass-accordion=""
-        className={`@container relative isolate ${fills(className)} ${className}`}
+        className={`@container relative isolate ${fills(className)} [:where(&)]:text-start ${className}`}
         controller={controller}
         onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
           onKeyDown?.(event)

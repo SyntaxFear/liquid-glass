@@ -125,7 +125,7 @@ function put(asChild: boolean, children: ReactNode, props: AnchorHTMLAttributes<
 
 export function GlassFooter({ children, variant = 'plain', className = '', ref, ...rest }: GlassFooterProps) {
   const inside = <div className="mx-auto flex max-w-5xl flex-col gap-x-12 gap-y-8 @2xl/footer:flex-row @2xl/footer:flex-wrap @2xl/footer:gap-y-10">{children}</div>
-  const all = `not-prose @container/footer ${fills(className)}`
+  const all = `not-prose @container/footer ${fills(className)} [:where(&)]:text-start`
   if (variant === 'plain')
     return (
       // (A row of a folded group is a little wider than its words. With little room of yours at the edges it ends there, and not past the page.)

@@ -764,7 +764,7 @@ export function GlassRichTextEditor({
 
   return (
     <EditorContext.Provider value={shared}>
-      <div className={`flex min-w-0 flex-col gap-2 ${ownWidth(className) ? '' : 'w-full'} ${className}`}>
+      <div className={`flex min-w-0 flex-col gap-2 ${ownWidth(className) ? '' : 'w-full'} [:where(&)]:text-start ${className}`}>
         {toolbar !== false && !readOnly && (
           <div
             ref={tools}
