@@ -111,6 +111,9 @@ export function GlassTiltCard({ tilt = TILT, variant = 'glass', className = '', 
       el.style.transform = leaning
       const across = ((event.clientX - box.left) / box.width) * 2 - 1
       const down = ((event.clientY - box.top) / box.height) * 2 - 1
+      // (Nor is a list that has opened from a control on it: that would sway under the hand.)
+      const over = (under as Element | null)?.closest?.('[popover], dialog')
+      if (over && over !== el && el.contains(over)) return rest()
       // (What lies over it, a dialog, is not it. Beside its edge one is on what holds it.)
       if (!(Math.abs(across) <= 1 && Math.abs(down) <= 1) || !under || !(el.contains(under) || under.contains(el))) return rest()
       to.x = across
