@@ -20,6 +20,7 @@ const RULES = [
   [/^(?!.*viewBox=).*transition-\[rotate[\],](?!.*duration-200 ease-\[cubic-bezier\(0\.2,0\.8,0\.2,1\)\])/, 'something that turns with a time of its own: TURNS, 200 ms on the kit\'s curve'],
   [/(has-checked|has-\[:checked\]|data-\[selected\]|aria-selected):bg-\[#/, 'a chosen row in a colour: current/10'],
   [/name="search"[^>]*\bsize-3(\.5)?\b/, 'a search glass that is not 16 px'],
+  [/`(?=[^`]*\$\{className\})[^`]*(?<![\w:\]-])(relative|inline-(flex|grid|block))(?![\w-])/, 'a place or a display that wins over the one in `className`: `[:where(&)]:relative`, `[:where(&)]:inline-flex`'],
   [/\bbg-(blue-600|\[#007AFF\]) text-white/i, 'the meant button: #0088ff / #0091ff'],
 ]
 // Also where a `kit-ok` says that the box is a page: that lets its white pass, not its corners.

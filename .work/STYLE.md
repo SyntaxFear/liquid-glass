@@ -47,7 +47,7 @@ A part of the kit is never drawn again. If it cannot be used (hundreds of rows, 
 - What sticks in it (a header, a first column) needs a ground of its own while something is under it: the panel has no solid colour to borrow. A frost, and not inside a mask or an opacity, where a frost sees nothing.
 - No glass control on a fill (`PLATE`, a chosen row, `bg-current/*`): glass takes a half-clear ground for a solid one, and 5% of black turns it black. A soft button there. On the panel itself, or a panel in a panel, it is right.
 - One pane to a list. Over 2400 px, or 3 million px², it stays CSS frost.
-- Its place (`absolute`, `fixed`, `sticky`) goes in `className`, on its own and not behind a breakpoint.
+- Its place (`absolute`, `fixed`, `sticky`) goes in `className`, and so does `hidden sm:flex`: a root writes its own as `[:where(&)]:relative` and `[:where(&)]:inline-flex`, which weigh nothing.
 
 ## Soft buttons side by side
 
