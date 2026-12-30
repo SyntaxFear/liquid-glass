@@ -198,14 +198,14 @@ export function GlassWheelPicker<V extends GlassWheelValue = GlassWheelValue>({
         ref={hold}
         data-wheels=""
         data-wheel-waits={waits ? '' : undefined}
-        className={`relative isolate inline-flex min-w-0 shrink-0 ${givesWay(className)} justify-center select-none ${MANY} ${hugs(className)} ${noWider(className)} ${OFF_AROUND} ${off ? 'opacity-40' : ''} ${className}`}
+        className={`[:where(&)]:relative isolate [:where(&)]:inline-flex min-w-0 shrink-0 ${givesWay(className)} justify-center select-none ${MANY} ${hugs(className)} ${noWider(className)} ${OFF_AROUND} ${off ? 'opacity-40' : ''} ${className}`}
       >
         {/* The band: one flat fill across every wheel, behind the entry each one holds. */}
         <div
           aria-hidden
           // kit-ok: the Date Reel's band, its corners with it
-          className={`pointer-events-none absolute inset-x-0 z-[1] rounded-xl bg-black/[0.05] dark:bg-white/[0.1] [[data-glass-tone=dark]_&]:bg-white/[0.1] [[data-glass-tone=light]_&]:bg-black/[0.05] ${SHAPED}`}
-          style={{ top: HEIGHT / 2 - DATE_REEL.row / 2, height: DATE_REEL.row }}
+          className={`pointer-events-none relative z-[1] -me-[100%] w-full shrink-0 rounded-xl bg-black/[0.05] dark:bg-white/[0.1] [[data-glass-tone=dark]_&]:bg-white/[0.1] [[data-glass-tone=light]_&]:bg-black/[0.05] ${SHAPED}`}
+          style={{ height: DATE_REEL.row, marginBlock: (HEIGHT - DATE_REEL.row) / 2 }}
         />
         {one ? (
           <GlassWheel
@@ -603,7 +603,7 @@ export function GlassWheel<V extends GlassWheelValue = GlassWheelValue>({
         up(e)
       }}
       // kit-ok: the focus ring is the Date Reel's, its corners with it
-      className={`relative flex min-w-11 grow justify-center overflow-y-clip rounded-xl px-1 text-lg before:w-1 before:shrink-[9999999] after:w-1 after:shrink-[9999999] ${unit || longest.some((label) => label.length > 4) ? '' : 'shrink-0'} tabular-nums outline-none focus-visible:not-data-pressed:outline-2 focus-visible:not-data-pressed:outline-solid focus-visible:not-data-pressed:outline-[#3291FF] ${fixed ? 'cursor-default' : 'cursor-grab touch-none data-dragging:cursor-grabbing'} ${disabled && !group.off ? 'opacity-40' : ''} ${className}`}
+      className={`[:where(&)]:relative flex min-w-11 grow justify-center overflow-y-clip rounded-xl px-1 text-lg before:w-1 before:shrink-[9999999] after:w-1 after:shrink-[9999999] ${unit || longest.some((label) => label.length > 4) ? '' : 'shrink-0'} tabular-nums outline-none focus-visible:not-data-pressed:outline-2 focus-visible:not-data-pressed:outline-solid focus-visible:not-data-pressed:outline-[#3291FF] ${fixed ? 'cursor-default' : 'cursor-grab touch-none data-dragging:cursor-grabbing'} ${disabled && !group.off ? 'opacity-40' : ''} ${className}`}
       style={{ height: HEIGHT, ...rest.style }}
     >
       <span aria-hidden className="relative block h-full min-w-0">
