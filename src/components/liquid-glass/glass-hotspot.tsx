@@ -70,9 +70,16 @@ export function GlassHotspot({ x, y, label, children, mark, side = 'bottom', ali
   const opens = children != null && children !== false
   // (On a phone there is room for the card on neither side of a point in the middle: there it stands under it.)
   const [under, setUnder] = useState(false)
-  const measure = (el: HTMLDivElement | null) => {
-    const at = el?.parentElement?.closest<HTMLElement>('[data-glass-hotspot-card]'), from = place.current?.getBoundingClientRect()
-    if (at && from) setUnder(Math.max(from.left, document.documentElement.clientWidth - from.right) < at.offsetWidth + 18)
+  const measure = (el: HTMLDivElement) => {
+    const look = () => {
+      const at = el.parentElement?.closest<HTMLElement>('[data-glass-hotspot-card]'), from = place.current?.getBoundingClientRect()
+      if (at && from) setUnder(Math.max(from.left, document.documentElement.clientWidth - from.right) < at.offsetWidth + 18)
+    }
+    look()
+    // (Open from the start, the card is there before the point is; and a phone is turned.)
+    const size = new ResizeObserver(look)
+    size.observe(document.documentElement)
+    return () => size.disconnect()
   }
   const place = useRef<HTMLDivElement>(null)
   // (Without WebGL2 a button is 10% white on a dark page. Here it lies on a picture, as bright as that is: it is as dark as a field.)
