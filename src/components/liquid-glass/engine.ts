@@ -4185,6 +4185,15 @@ function createEngine(): GlassEngine | null {
   )
   // What comes into sight takes its glass along (a section that fades or slides in): the glass has pictured
   // it on its way, or before it was there at all. Once it has come, all glass in it looks again.
+  const meets = (a: DOMRect, b: DOMRect) => a.right > b.left && a.left < b.right && a.bottom > b.top && a.top < b.bottom
+  /** It comes before the glass in the page, and so lies behind it; or in the flow of a page that scrolls under it. */
+  const beneath = (el: Element, host: Element) => !host.contains(el) && (!!(el.compareDocumentPosition(host) & Node.DOCUMENT_POSITION_FOLLOWING) || (!/fixed|absolute/.test(getComputedStyle(el).position) && rides(host, el)))
+  /** Glass that stays where it is while the page around `el` moves: pinned to the window, or outside the box that `el` scrolls in. */
+  const rides = (host: Element, el: Element) => {
+    for (let a: Element | null = host; a; a = a.parentElement) if (/fixed|sticky/.test(getComputedStyle(a).position)) return !a.contains(el)
+    for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) if (/auto|scroll/.test(getComputedStyle(a).overflowY)) return !a.contains(host)
+    return false
+  }
   const come = (what: Element) => {
     // (Beside the glass in the page, a picture that fades or slides in under it.)
     const pictures = [...what.querySelectorAll('img,video'), ...(what.matches('img,video') || getComputedStyle(what).backgroundImage !== 'none' ? [what] : [])].map((el) => el.getBoundingClientRect())
@@ -4192,6 +4201,7 @@ function createEngine(): GlassEngine | null {
       const host = hostOf(v)
       if (!host || host === what || v.dirty) continue
       if (what.contains(host)) v.dirty = true
+      else if (beneath(what, host) && meets(what.getBoundingClientRect(), host.getBoundingClientRect())) v.dirty = true
       else if (pictures.length && !host.contains(what)) {
         const box = host.getBoundingClientRect()
         if (pictures.some((at) => box.right > at.left && box.left < at.right && box.bottom > at.top && box.top < at.bottom)) v.dirty = true
@@ -4200,6 +4210,10 @@ function createEngine(): GlassEngine | null {
     wake()
   }
   const comes = (e: TransitionEvent | AnimationEvent) => {
+    if (e.target instanceof Element && (!('propertyName' in e) || /height|width|grid-template|margin|padding/.test(e.propertyName)) && getComputedStyle(e.target).position !== 'fixed') {
+      pushed.add(e.target)
+      shifted()
+    }
     if (e.target instanceof Element && (!('propertyName' in e) || /^(opacity|transform|translate|scale|rotate|filter)$/.test(e.propertyName))) come(e.target)
   }
   document.addEventListener('transitionend', comes)
@@ -4228,29 +4242,35 @@ function createEngine(): GlassEngine | null {
   const measured = new WeakSet<Element>()
   const stretched = new Set<Element>()
   const added = new Set<Element>()
+  const pushed = new Set<Element>()
   let shiftTimer = 0
   const shifted = () => {
     clearTimeout(shiftTimer)
     shiftTimer = window.setTimeout(() => {
       let moved = false
-      for (const el of added) if (el.isConnected && !/fixed|absolute/.test(getComputedStyle(el).position)) stretched.add(el)
+      for (const el of added) if (el.isConnected && getComputedStyle(el).position !== 'fixed') {
+        stretched.add(el)
+        if (getComputedStyle(el).position !== 'absolute' && el.parentElement !== document.body) pushed.add(el.parentElement!)
+      }
+      const below = [...pushed].filter((el) => el.isConnected).map((el) => ({ el, top: el.getBoundingClientRect().top }))
       const under = [...stretched].map((el) => ({ el, at: el.getBoundingClientRect() }))
       for (const v of views) {
         const host = hostOf(v)
         if (!host) continue
         const was = stood.get(host)
         const box = host.getBoundingClientRect()
-        if ((was !== undefined && was !== placeOf(host)) || under.some(({ el, at }) => box.right > at.left && box.left < at.right && box.bottom > at.top && box.top < at.bottom && !host.contains(el))) v.dirty = moved = true
+        if ((was !== undefined && was !== placeOf(host)) || under.some(({ el, at }) => box.right > at.left && box.left < at.right && box.bottom > at.top && box.top < at.bottom && !host.contains(el) && (beneath(el, host) || !/absolute/.test(getComputedStyle(el).position))) || below.some(({ el, top }) => box.bottom > top && !host.contains(el) && rides(host, el))) v.dirty = moved = true
       }
       stretched.clear()
       added.clear()
+      pushed.clear()
       if (moved) wake()
     }, SHIFT_REST)
   }
   const spans = new ResizeObserver((entries) => {
     for (const { target } of entries) {
       // (The first word is only that it is watched.)
-      if (measured.has(target) && (target.matches('img,video') || getComputedStyle(target).backgroundImage !== 'none')) stretched.add(target)
+      if (measured.has(target) && (target.matches('img,video,:has(> img, > video, > picture)') || getComputedStyle(target).backgroundImage !== 'none')) stretched.add(target)
       measured.add(target)
     }
     shifted()
@@ -4264,9 +4284,12 @@ function createEngine(): GlassEngine | null {
   // (What lies over the page, a dialog or a menu, is not behind it.)
   new MutationObserver((changes) => {
     if (dead || !views.size) return
-    for (const { addedNodes } of changes) for (const el of addedNodes) if (el instanceof HTMLElement && el.localName !== 'glass-canvas') added.add(el)
-    if (added.size) shifted()
-  }).observe(document.body, { childList: true, subtree: true })
+    for (const { type, target, addedNodes, removedNodes } of changes) {
+      for (const el of addedNodes) if (el instanceof HTMLElement && el.localName !== 'glass-canvas') added.add(el)
+      if (target !== document.body && (type === 'attributes' || [...removedNodes].some((el) => el instanceof HTMLElement && el.localName !== 'glass-canvas'))) pushed.add((type === 'attributes' && target.parentElement) || (target as Element))
+    }
+    if (added.size || pushed.size) shifted()
+  }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'open'] })
   watchShifts = (host) => {
     for (let el = host.parentElement; el && !spanned.has(el); el = el.parentElement) {
       spanned.add(el)

@@ -222,6 +222,16 @@ function drawSvg(ctx: CanvasRenderingContext2D, svg: SVGSVGElement, color: strin
     image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(clone))}`
     // (Until the new one has loaded the last one stands for it, or a drawing that changes would blink under glass.)
     entry = { key, image, before: entry && (entry.image.complete ? entry.image : entry.before) }
+    if (!svgCache.has(svg)) {
+      let rest = 0
+      new MutationObserver(() => {
+        clearTimeout(rest)
+        rest = window.setTimeout(() => {
+          const now = svgCache.get(svg)
+          if (now) now.key = ''
+        }, 60)
+      }).observe(svg, { attributes: true, childList: true, characterData: true, subtree: true })
+    }
     svgCache.set(svg, entry)
   }
   const image = isLoaded(entry.image, onStale) ? entry.image : entry.before
