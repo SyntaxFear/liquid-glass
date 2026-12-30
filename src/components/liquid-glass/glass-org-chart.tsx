@@ -23,7 +23,7 @@
 // COPY VERBATIM. MIT, see LICENSE.
 
 import { Tree, TreeGroup, TreeItem, TreeItemIndicator, TreeItemLabel } from '@ui-sdk/react/tree'
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type HTMLAttributes, type MouseEvent, type ReactNode } from 'react'
 
 import { getGlassEngine } from './engine'
 import { GlassAvatar } from './glass-avatar'
@@ -397,6 +397,8 @@ export function GlassOrgChart({
             expanded={[...shown]}
             onExpandedChange={(next: string[]) => setShown(next)}
             expandOnPress={false}
+            // (Beside a plate there is nobody: it is no press on the one they all report to. A screen reader's own press has no `detail`.)
+            onClickCapture={(event: MouseEvent) => event.detail > 0 && !(event.target as Element).closest('[data-card]') && event.stopPropagation()}
             disabled={disabled}
             className={`flex outline-none ${look.rows ? 'justify-center' : 'flex-col'}`}
             style={look.rows ? { gap: GAP.x, paddingInlineEnd: past(given[given.length - 1], 0, look) } : { gap: GAP.first }}
