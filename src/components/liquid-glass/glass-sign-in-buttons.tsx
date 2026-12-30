@@ -208,10 +208,10 @@ export function GlassSignInButton({ value, icon, asChild = false, disabled = fal
     <>
       {glass && <GlassLayer surface={surface} pull />}
       {/* The icon's place is there also without one, for the spinner: nothing moves as it comes. */}
-      <span aria-hidden className={`grid shrink-0 place-items-center justify-self-start ${mark} ${row && !icon ? 'absolute start-4' : ''}`}>
+      <span aria-hidden className={`grid shrink-0 place-items-center justify-self-start ${mark} ${row && !icon ? 'absolute inset-0 m-auto' : ''}`}>
         <GlassSwap>{mine ? <GlassSpinner size="sm" label="" /> : (icon ?? null)}</GlassSwap>
       </span>
-      <span className={`min-w-0 leading-5 text-balance wrap-anywhere ${row ? 'text-start' : 'text-center'}`}>
+      <span className={`min-w-0 leading-5 text-balance wrap-anywhere ${row ? 'text-start' : 'text-center'} ${mine && row && !icon ? 'opacity-0' : ''}`}>
         {words}
         {/* (Under the name and not at the end: a narrow button has no room beside it.) */}
         {last === value && lastLabel && (

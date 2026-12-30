@@ -167,7 +167,7 @@ export function GlassOnboardingChecklist<T extends string>({
       const to = next && rows[steps.indexOf(next)]
       ;(to?.querySelector<HTMLElement>('button') ?? to?.querySelector('input') ?? root.current!.querySelector('button'))?.focus()
     }
-    setChosen(next?.value ?? null)
+    setChosen(next?.value)
   })
 
   const Heading = `h${level}` as const

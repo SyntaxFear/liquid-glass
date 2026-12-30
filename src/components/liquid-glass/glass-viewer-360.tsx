@@ -161,7 +161,7 @@ function usePhotos(images: string[], near: boolean, first: number, came: () => v
       gone = true
     }
   }, [key, near, came])
-  return { photos, all: done === key }
+  return { photos, all: !key || done === key }
 }
 
 // ── The ring ────────────────────────────────────────────────────────────────
