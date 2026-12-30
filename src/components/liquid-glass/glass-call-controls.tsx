@@ -145,7 +145,7 @@ export function GlassCallControls({ children, startedAt, status, size = 'lg', sh
     // (The film beside the discs can still be pressed.)
     <div className={`pointer-events-none flex min-w-0 flex-col items-center gap-4 ${noWider(className)} ${className}`} {...rest}>
       {(says || startedAt != null) && (
-        <p role={status ? 'status' : 'timer'} className={`max-w-full truncate px-3 text-[13px] leading-[26px] font-medium tabular-nums ${FROST_PILL} ${INK} ${says ? '' : 'invisible'}`}>
+        <p role={status ? 'status' : 'timer'} className={`*:pointer-events-auto max-w-full truncate px-3 text-[13px] leading-[26px] font-medium tabular-nums ${FROST_PILL} ${INK} ${says ? '' : 'invisible'}`}>
           {status || clock.show(seconds ?? 0)}
         </p>
       )}
