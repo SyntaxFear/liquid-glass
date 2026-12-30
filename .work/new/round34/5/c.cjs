@@ -1,0 +1,14 @@
+module.exports = async ({ open, ok, settle }) => {
+  const W = (p, f, a) => p.evaluate(f, a); let p = await open('c/Joys', { nogl: true })
+  ok('joy sizes', true, JSON.stringify(await W(p, () => [...document.querySelectorAll('[role=slider]')].map((b) => [b.offsetWidth, b.getAttribute('aria-valuetext'), b.closest('[id^=j-]')?.title]))))
+  let b = await p.locator('#j-md [role=slider]').boundingBox(); await p.mouse.move(b.x + 66, b.y + 66); await p.mouse.down(); await p.mouse.move(b.x + 66 + 19, b.y + 66, { steps: 3 }); ok('half out', true, JSON.stringify(await W(p, () => [window.v, document.querySelectorAll('[role=slider]')[1].getAttribute('aria-valuetext')]))); await p.mouse.up(); ok('0', await W(p, () => window.v.x === 0 && window.v.y === 0))
+  await p.locator('#j-de [role=slider]').focus(); await p.keyboard.down('ArrowRight'); await settle(p, 1000); ok('de words', true, await p.locator('#j-de [role=slider]').getAttribute('aria-valuetext')); await p.keyboard.up('ArrowRight'); ok('200 px a second', true, JSON.stringify(await W(p, () => [window.sum, window.n]))); await p.done()
+  p = await open('c/Json', { nogl: true, height: 1400 }); const paths = (id) => W(p, (id) => [...document.querySelectorAll(`#${id} [data-json-path]`)].map((e) => e.dataset.jsonPath + (e.getAttribute('aria-expanded') === 'true' ? '+' : '')).join(' '), id)
+  ok('first', true, await paths('un')); const was = await paths('un'), wasC = await paths('con')
+  for (const [id, name] of [['un', 'Find'], ['con', 'Look']]) {
+    const f = p.getByRole('textbox', { name }); await f.fill('visitor'); await settle(p, 500); ok(id + ' found', true, await paths(id)); await p.locator(`#${id} [data-json-path="/visitor"]`).click({ position: { x: 60, y: 12 } }); await settle(p, 400); ok(id + ' opened in the search', true, await paths(id)); ok(id + ': what is opened while something is searched is not told', !(await W(p, (id) => window["told" + id], id)), JSON.stringify(await W(p, (id) => window["told" + id], id)))
+    await f.press('Escape'); await settle(p, 500); const now = await paths(id); ok(id + ': all is open as it was', now === (id === 'un' ? was : wasC), now)
+  }
+  ok('Map row', true, await paths('un')); ok('labels', true, await W(p, () => document.querySelector('#w').innerText.replace(/\n/g, ' '))); ok('bare lg rows', true, JSON.stringify(await W(p, () => [...document.querySelectorAll('#w [data-json-path]')].map((e) => e.offsetHeight)))); await p.done()
+  p = await open('c/Clocks', { nogl: true }); ok('clocks', true, JSON.stringify(await W(p, () => ['a', 'b', 'c', 'd'].map((i) => { const e = document.getElementById(i); return [e.offsetWidth, e.querySelectorAll('text').length, e.querySelectorAll('[data-clock-hand]').length, e.querySelector('.sr-only').textContent, [...e.querySelectorAll('[data-clock-hand]')].map((h) => h.style.rotate).join(), getComputedStyle([...e.querySelectorAll('[data-clock-hand]')].at(-1) ?? e).color] })))); await p.done()
+}
