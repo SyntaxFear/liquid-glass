@@ -71,13 +71,11 @@ const HEAD = 32
 const TALL = 7 * CELL
 /** Rows over and under the ones in sight, so that a quick turn of the wheel meets no gap. */
 const SPARE = 4
-/** As many kinds stand beside one another; more of them are a row that scrolls sideways. */
-const KINDS = 9
 
 type Row<T> = { top: number; tall: number; head?: string; list: T[] }
 
 /** Where every row stands. (Not one of them needs to be on the page for that: they have two heights.) */
-function rowsOf<T>(sections: { id: string | null; list: T[] }[]) {
+function rowsOf<T>(sections: { id: string | null; list: T[] }[], across: number) {
   const rows: Row<T>[] = []
   const starts: { id: string; top: number }[] = []
   let top = 0
@@ -87,8 +85,8 @@ function rowsOf<T>(sections: { id: string | null; list: T[] }[]) {
       rows.push({ top, tall: HEAD, head: id, list: [] })
       top += HEAD
     }
-    for (let i = 0; i < list.length; i += ACROSS) {
-      rows.push({ top, tall: CELL, list: list.slice(i, i + ACROSS) })
+    for (let i = 0; i < list.length; i += across) {
+      rows.push({ top, tall: CELL, list: list.slice(i, i + across) })
       top += CELL
     }
   }
@@ -141,13 +139,15 @@ export function GlassPickerBoard<T>({ groups, find, onPick, keyOf, nameOf, draw,
   // The first row in sight, and the kind it belongs to.
   const [at, setAt] = useState({ row: 0, kind: groups[0]?.id ?? '' })
   const [view, setView] = useState(TALL)
+  // (In a narrow place fewer stand in a row, or the last of each would be out of sight.)
+  const [across, setAcross] = useState(ACROSS)
   useRoving(tabs, 'button')
 
   const searching = query.trim() !== ''
   // (One kind alone needs no heading and no row of kinds.)
   const kinds = groups.length > 1
-  const everything = useMemo(() => rowsOf(groups.map(({ id, list }) => ({ id: kinds ? id : null, list }))), [groups, kinds])
-  const { rows, starts, tall } = useMemo(() => (searching ? rowsOf([{ id: null, list: find(query) }]) : everything), [everything, find, query, searching])
+  const everything = useMemo(() => rowsOf(groups.map(({ id, list }) => ({ id: kinds ? id : null, list })), across), [groups, kinds, across])
+  const { rows, starts, tall } = useMemo(() => (searching ? rowsOf([{ id: null, list: find(query) }], across) : everything), [everything, find, query, searching])
   const count = searching ? rows.reduce((sum, row) => sum + row.list.length, 0) : 0
 
   const look = useCallback(() => {
@@ -164,8 +164,13 @@ export function GlassPickerBoard<T>({ groups, find, onPick, keyOf, nameOf, draw,
   useLayoutEffect(() => {
     const el = grid.current
     if (!el) return
+    const fit = () => {
+      if (el.clientWidth) setAcross(Math.max(1, Math.min(ACROSS, Math.floor(el.clientWidth / CELL))))
+    }
+    fit()
     const size = new ResizeObserver(() => {
       if (el.clientHeight) setView(el.clientHeight)
+      fit()
       look()
     })
     size.observe(el)
@@ -201,8 +206,8 @@ export function GlassPickerBoard<T>({ groups, find, onPick, keyOf, nameOf, draw,
     })
     seen.observe(el)
     return () => seen.disconnect()
-    // (As it opens, and never while somebody looks around.)
-  }, [])
+    // (As it opens or gets another width, and never while somebody looks around.)
+  }, [across])
 
   // A press on a kind goes there at once: past a thousand emoji there is nothing to see on the way.
   const goal = useRef<string | null>(null)
@@ -324,13 +329,15 @@ export function GlassPickerBoard<T>({ groups, find, onPick, keyOf, nameOf, draw,
     under.current = { at: to, until: now + 600 }
   }, [current])
   const strip = useRef<HTMLDivElement>(null)
-  useSideFade(strip, groups.length > KINDS)
+  // (Of 28 px each, with 4 between them: what does not fit scrolls sideways.)
+  const crowded = groups.length * 32 - 4 > across * CELL
+  useSideFade(strip, crowded)
   useLayoutEffect(() => {
     const [box, one] = [strip.current, tabs.current?.querySelector('[aria-current]')].map((el) => el?.getBoundingClientRect())
     if (strip.current && box && one) strip.current.scrollLeft += one.left + one.width / 2 - box.left - box.width / 2
   }, [current])
   const row = (
-    <div ref={tabs} role="group" aria-label={labels.kinds} className={`relative isolate flex gap-1 ${groups.length > KINDS ? 'w-max' : ''}`}>
+    <div ref={tabs} role="group" aria-label={labels.kinds} className={`relative isolate flex gap-1 ${crowded ? 'w-max' : ''}`}>
       <span ref={disc} aria-hidden className={`absolute start-0 top-0 -z-1 size-7 rounded-full bg-current/10 transition-opacity duration-150 ${current < 0 ? 'opacity-0' : ''} translate-x-[calc(var(--glass-kind)*2rem)] rtl:translate-x-[calc(var(--glass-kind)*-2rem)]`} style={{ '--glass-kind': Math.max(0, current) } as CSSProperties} />
       {groups.map((group, i) => (
         <GlassSoftButton
@@ -393,7 +400,7 @@ export function GlassPickerBoard<T>({ groups, find, onPick, keyOf, nameOf, draw,
         id={`${id}-grid`}
         aria-label={searching ? labels.found(count) : labels.open}
         aria-rowcount={rows.length}
-        aria-colcount={ACROSS}
+        aria-colcount={across}
         onScroll={look}
         onPointerMove={onPointerMove}
         onPointerLeave={() => active?.by === 'pointer' && setActive(null)}
@@ -436,7 +443,7 @@ export function GlassPickerBoard<T>({ groups, find, onPick, keyOf, nameOf, draw,
             <span className={QUIET_ON_GLASS}>{labels.hint}</span>
           )}
         </div>
-        {kinds && (groups.length > KINDS ? <div ref={strip} className={`-ms-1 -me-3 -my-1 overflow-x-auto overscroll-x-contain p-1 pe-3 ${NO_BARS}`}>{row}</div> : row)}
+        {kinds && (crowded ? <div ref={strip} className={`-ms-1 -me-3 -my-1 overflow-x-auto overscroll-x-contain p-1 pe-3 ${NO_BARS}`}>{row}</div> : row)}
       </div>
     </div>
   )
