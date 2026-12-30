@@ -1,0 +1,6 @@
+ Img light city: same px 0 
+ Img light city only: DIFF px 34744 (179, 178, 661, 287) 
+ Two light slides in: DIFF px 120 (680, 98, 695, 367) ["DIV.pointer-events-none absolute inset|",72,72,608,108] fresh [8,72,736,108] ; ["DIV.pointer-events-none absolute inset|",72,248,608,240] fresh [8,248,736,240]
+ Radials light shown: DIFF px 461 (135, 86, 406, 320) ["DIV.absolute flex|",272,206,48,48] fresh [214,66,48,48] ; ["BUTTON.inline-flex shrink-0 cursor-pointe|",272,206,48,48] fresh [214,66,48,48] ; ["GLASS-CANVAS.|",273,207,46,46] fresh [215,67,46,46] ; ["SPAN.flex shrink-0|",287,221,18,18] fresh [229,81,18,18]
+ Radials light fade: same px 0 
+ Radials light dialog fade: DIFF px 92 (178, 385, 345, 396) 

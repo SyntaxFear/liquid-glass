@@ -1,0 +1,12 @@
+const cp = require('child_process'), path = require('path'), D = __dirname
+exports.rnd = (s) => () => { s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 0x7fffffff }
+exports.boxes = (p, sel = '[data-lab]') => p.evaluate((sel) => { const r = document.querySelector(['cookie', 'share'].includes(window.st?.c) ? 'body' : sel), o = r.getBoundingClientRect(), out = []; for (const e of r.querySelectorAll('*')) { if (e.closest('[data-lab] [role=slider]') || (e.closest('[data-glass-lock]') && e.closest('[data-glass-slide]')) || e.closest('table,.sr-only,mask,clipPath,[role=status]')) continue; const b = e.getBoundingClientRect(), c = getComputedStyle(e); if (!b.width && !b.height) continue; let op = 1; for (let a = e; a && a !== r; a = a.parentElement) op *= +getComputedStyle(a).opacity; if (op < 0.02) continue; if (e.tagName === 'DETAILS' || (e.tagName === 'DIV' && e.parentElement.tagName !== 'DETAILS' && e.parentElement === r)) continue; const t = [...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.data).join('').trim(); out.push([e.tagName.toLowerCase(), ...[b.x - o.x, b.y - o.y, b.width, b.height].map((v) => Math.round(v)), 'o' + (+c.opacity).toFixed(1), t.slice(0, 20)].join(' ')) } return out }, sel)
+exports.near = (a, b) => { const P = (l) => l.split(' '); if (a.length !== b.length) return [`count ${a.length} / ${b.length}`, ...a.filter((x) => !b.includes(x)).slice(0, 4).map((x) => 'now ' + x), ...b.filter((x) => !a.includes(x)).slice(0, 4).map((x) => 'fresh ' + x)]; const out = []; a.forEach((x, i) => { const [m, n] = [P(x), P(b[i])]; if (m.some((v, k) => (k > 0 && k < 5 ? Math.abs(v - n[k]) > 1 : v !== n[k]))) out.push(`${x}  |fresh|  ${b[i]}`) }); return out }
+exports.pic = (a, b) => cp.spawnSync('python3', ['-c', `import sys
+from PIL import Image,ImageChops
+a,b=[Image.open(x).convert('RGB') for x in sys.argv[1:3]]
+if a.size!=b.size: print('size',a.size,b.size);sys.exit()
+d=ImageChops.difference(a,b).convert('L').point(lambda v:255 if v>24 else 0);n=d.histogram()[255];print(n,d.getbbox() if n else '')`, a, b], { encoding: 'utf8' }).stdout.trim()
+
+// until two pictures, 1.3 s apart, are the same (at most `most` ms), at the least `least` ms
+exports.rest = async (p, f, least = 3200, most = 9000) => { const t = Date.now(); await p.waitForTimeout(least); let was = null; for (;;) { const b = await p.screenshot(f ? { path: f } : {}); if ((was && b.equals(was)) || Date.now() - t > most) return; was = b; await p.waitForTimeout(1300) } }
