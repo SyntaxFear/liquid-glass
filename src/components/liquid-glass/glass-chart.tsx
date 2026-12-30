@@ -1313,7 +1313,7 @@ export function GlassChart<Row extends object>({
                 ))}
               {children?.({ left: layout.left, right: layout.right, top: layout.top, bottom: layout.bottom, x: (index) => layout.xs[index], y: layout.y })}
             </svg>
-            <div {...reading.props} data-drawer-no-drag="" data-carousel-no-drag="" aria-label={caption} aria-labelledby={labelledBy} className={`absolute -inset-x-1.5 inset-y-0 touch-pan-y rounded-[14px] select-none [-webkit-touch-callout:none] ${FOCUS}`} />
+            <div {...reading.props} data-drawer-no-drag="" data-carousel-no-drag="" aria-label={caption} aria-labelledby={labelledBy} className={`absolute inset-0 touch-pan-y rounded-[8px] select-none [-webkit-touch-callout:none] ${FOCUS} focus-visible:outline-offset-8!`} />
             {read !== null && (
               <ReadingGlass
                 open={reading.active !== null}
@@ -1519,7 +1519,7 @@ export function GlassSparkline({ data, tone, color, area = false, dot = true, mi
   const last = ys.reduce((found, v, i) => (v === v ? i : found), -1)
   const ink = inkOf({ tone: tone ?? 'blue', color }, 0)
   const pen = { fill: 'none', stroke: INK, strokeLinecap: 'round', strokeLinejoin: 'round', vectorEffect: 'non-scaling-stroke' } as const
-  const size = `${ownHeight(className) ? '' : 'h-8'} ${ownWidth(className) ? '' : 'w-24'}`
+  const size = `${ownHeight(className) ? '' : 'h-8'} ${ownWidth(className) ? across(className) : 'w-24'}`
   return (
     <svg
       role={label ? 'img' : undefined}

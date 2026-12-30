@@ -553,7 +553,7 @@ export function GlassSankeyChart({
                 )
               })}
             </div>
-            <div {...reading.props} data-drawer-no-drag="" data-carousel-no-drag="" aria-label={caption} aria-labelledby={labelledBy} className={`absolute -inset-x-1.5 inset-y-0 touch-pan-y rounded-[14px] select-none [-webkit-touch-callout:none] ${FOCUS}`} />
+            <div {...reading.props} data-drawer-no-drag="" data-carousel-no-drag="" aria-label={caption} aria-labelledby={labelledBy} className={`absolute inset-0 touch-pan-y rounded-[8px] select-none [-webkit-touch-callout:none] ${FOCUS} focus-visible:outline-offset-8!`} />
             {spot && reads && (
               <ReadingGlass open={reading.active !== null} at={spot.x} across={spot.y} where={where} width={LENS.slim} height={heights} corners="rounded-[14px]" room={{ width: layout.width, height }} rtl={layout.rtl} level optics={RIM} keyed={reading.keyed} follow={follow}>
                 <p className="flex flex-wrap items-center gap-x-1 text-xs leading-4 wrap-anywhere opacity-70">

@@ -328,7 +328,7 @@ export function GlassRadarChart<Row extends object>({
               ))}
             </div>
             {/* (It runs clockwise on every page, and so do its keys.) */}
-            <div {...reading.props} dir="ltr" data-drawer-no-drag="" data-carousel-no-drag="" aria-label={caption} aria-labelledby={labelledBy} className={`absolute -inset-x-1.5 inset-y-0 touch-pan-y rounded-[14px] select-none [-webkit-touch-callout:none] ${FOCUS}`} />
+            <div {...reading.props} dir="ltr" data-drawer-no-drag="" data-carousel-no-drag="" aria-label={caption} aria-labelledby={labelledBy} className={`absolute inset-0 touch-pan-y rounded-[8px] select-none [-webkit-touch-callout:none] ${FOCUS} focus-visible:outline-offset-8!`} />
             {read !== null && (
               <ReadingGlass ring open={reading.active !== null} at={read / n} where={where} width={LENS.round} height={LENS.round} corners="rounded-full" room={{ width: layout.width, height }} rtl={layout.rtl} dots={inks} keyed={reading.keyed} follow={follow} least={roomy.value + (series.length > 1 ? BEFORE.sample + Math.min(roomy.series, BEFORE.name) : 0)}>
                 <p className="text-xs leading-4 wrap-anywhere opacity-70" style={{ minWidth: Math.min(roomy.name, layout.width / 2 - 80) }}>

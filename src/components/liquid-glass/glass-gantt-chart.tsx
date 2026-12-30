@@ -784,7 +784,7 @@ export function GlassGanttChart<T extends GlassGanttTask = GlassGanttTask>({
               aria-label={caption}
               aria-labelledby={labelledBy}
               aria-describedby={movable ? help : undefined}
-              className={`absolute -inset-x-1.5 inset-y-0 touch-pan-y rounded-[14px] select-none [-webkit-touch-callout:none] ${held?.by === 'pointer' ? (held.what === 'end' ? 'cursor-ew-resize!' : 'cursor-grabbing!') : ''} ${FOCUS}`}
+              className={`absolute inset-0 touch-pan-y rounded-[8px] select-none [-webkit-touch-callout:none] ${held?.by === 'pointer' ? (held.what === 'end' ? 'cursor-ew-resize!' : 'cursor-grabbing!') : ''} ${FOCUS} focus-visible:outline-offset-8!`}
             />
             {readAt && reads && (
               <ReadingGlass
