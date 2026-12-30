@@ -86,10 +86,8 @@ const SIZES = {
 } as const
 
 const DOTS = [6, 12, 18].flatMap((y) => [6, 12, 18].map((x) => `M${x} ${y}h.01`)).join('')
-/** How wide one app is, what is between two, and the room around the grid with the pane's edge (px). */
+/** How wide one app is (px). */
 const CELL = 84
-const GAP = 4
-const ROOM = 11
 
 export function GlassAppSwitcher({
   apps,
@@ -117,6 +115,9 @@ export function GlassAppSwitcher({
   const [open, setOpen] = useValue(isOpen, defaultOpen)
   const [controller] = useState(() => createPopoverController<string>())
   const list = useRef<HTMLUListElement>(null)
+  /** The address it began at. */
+  const begun = useRef('')
+  useEffect(() => void (begun.current = location.href), [])
   // (No wider than what is in it, and never nothing.)
   const across = Math.max(1, Math.min(Math.floor(columns) || 1, apps.length || 3))
   const onSelect = (app: GlassApp, event: MouseEvent) => {
@@ -124,7 +125,7 @@ export function GlassAppSwitcher({
     if (app.href && (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)) return
     controller.close()
     // (Its address would load the page again.)
-    if (app.target !== '_blank' && app.value === now.current && app.value === (given === undefined ? defaultValue : given)) event.preventDefault()
+    if (app.target !== '_blank' && app.value === now.current && (given !== undefined ? app.value === given : app.value === defaultValue && [begun.current, (event.currentTarget as HTMLAnchorElement).href].includes(location.href))) event.preventDefault()
     if (app.target !== '_blank' && app.value !== now.current) choose(app.value)
   }
   return (
@@ -146,7 +147,7 @@ export function GlassAppSwitcher({
         )}
       </Opener>
       {/* (Opened, the focus is on the app that is open, and else on the first.) */}
-      <GlassPopoverContent over="edge" align={align} aria-label={label} initialFocus={() => list.current?.querySelector<HTMLElement>('[aria-current]') ?? list.current?.querySelector<HTMLElement>('[data-glass-app]:not([aria-disabled])')} className="p-2.5" style={{ width: across * (CELL + GAP) - GAP + 2 * ROOM }}>
+      <GlassPopoverContent over="edge" align={align} aria-label={label} initialFocus={() => list.current?.querySelector<HTMLElement>('[aria-current]') ?? list.current?.querySelector<HTMLElement>('[data-glass-app]:not([aria-disabled])')} className="p-2.5" style={{ width: `calc(${across * CELL + 2}px + ${(across - 1) * 0.25 + 1.25}rem)` }}>
         {apps.length ? <Grid list={list} apps={apps} value={value} onSelect={onSelect} /> : <p className={`px-2 py-4 text-center text-sm ${QUIET}`}>{empty}</p>}
         {children != null && (
           <div className="flex flex-col gap-2.5">
@@ -225,7 +226,7 @@ function Grid({ list, apps, value, onSelect }: { list: RefObject<HTMLUListElemen
             else cell.removeAttribute('title')
           },
           onClick: (event: MouseEvent) => (app.disabled ? event.preventDefault() : onSelect(app, event)),
-          className: `group/app flex size-full flex-col items-center gap-1.5 rounded-2xl px-1 pt-2.5 pb-2 text-center text-[13px] leading-4 no-underline outline-none select-none [-webkit-touch-callout:none] focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-[#3291FF] ${current ? `bg-current/10 font-semibold ${FRAMED}` : 'font-medium'} ${app.disabled ? 'cursor-not-allowed opacity-40' : 'cursor-pointer hover:bg-current/10'}`,
+          className: `group/app flex size-full flex-col items-center gap-1.5 rounded-2xl px-1 pt-2.5 pb-2 text-center text-[13px] leading-4 text-inherit no-underline outline-none select-none [-webkit-touch-callout:none] focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-[#3291FF] ${current ? `bg-current/10 font-semibold ${FRAMED}` : 'font-medium'} ${app.disabled ? 'cursor-not-allowed opacity-40' : 'cursor-pointer hover:bg-current/10'}`,
           children: (
             <>
               <span aria-hidden style={{ backgroundColor: app.color }} className={`grid size-12 place-items-center overflow-clip rounded-[14px] text-xl leading-none font-semibold [&>img]:size-full [&>img]:object-cover [&_svg]:size-6 ${app.color ? 'text-white forced-color-adjust-none' : 'bg-current/10 has-[>img]:bg-transparent'}`}>
