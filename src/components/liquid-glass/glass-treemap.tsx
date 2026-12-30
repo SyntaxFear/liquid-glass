@@ -271,7 +271,7 @@ export function GlassTreemap({
   const goal = useSame(layout?.goal ?? null)
   const born = useSame(layout?.born ?? null)
   // (Words that come or go have to be put in their place, though nothing moves.)
-  useMoves(goal, born, layout ? layout.named.map(({ i }) => i).join() : '', place, seen, paint, () => pictureAgain(svg.current))
+  useMoves(goal, born, layout ? `${layout.named.map(({ i }) => i)} ${drawn.join('|')}` : '', place, seen, paint, () => pictureAgain(svg.current))
 
   const spotOf = (i: number) => layout?.goal[tiles[i].id] ?? [0, 0, 0, 0]
   const find = (px: number, py: number) => {
