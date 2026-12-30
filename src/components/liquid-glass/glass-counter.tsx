@@ -137,16 +137,18 @@ const HEBREW = /((?:\u200e[-+−]|[\p{Sc}#])?\p{Nd}+(?:[.,:/٫٬’'-]\p{Nd}+)*[
 function buildColumns(root: HTMLElement, text: string): Column[] {
   root.replaceChildren()
   const right = isRtl(text)
-  root.dir = right ? 'rtl' : 'ltr'
+  // (Only where it is another: whatever is written there has every glass of the page look again.)
+  if (root.dir !== (right ? 'rtl' : 'ltr')) root.dir = right ? 'rtl' : 'ltr'
   if (!right) return signs(root, text)
   // Its words stand whole (sign by sign their letters would come apart, and backwards), and its figures from the left, with
   // the signs that go along with them: a minus of Intl's, and what touches them, but for figures after Arabic letters, as the browser has it.
   return text.split(/^\P{Nd}*(?:\u061c|(?=\p{L})\p{Script=Arabic})/u.test(text) ? ARABIC : HEBREW).flatMap((part, i) => {
     if (!part) return []
-    const el = root.appendChild(document.createElement('span'))
+    const el = document.createElement('span')
     el.className = i % 2 ? 't-reel' : 't-reel-sep'
     if (i % 2) el.dir = 'ltr'
     else el.textContent = part
+    root.appendChild(el)
     return i % 2 ? signs(el, part) : []
   })
 }
