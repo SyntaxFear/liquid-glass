@@ -568,7 +568,7 @@ export function GlassTreeTable<Row>({
             {!shown.length && (
               <GlassTableRow className={PLAIN}>
                 <GlassTableCell colSpan={columns.length} className={WHOLE}>
-                  <div className="sticky start-0 w-full max-w-[100cqi] whitespace-normal">{nothing}</div>
+                  <div className={`sticky start-0 w-full max-w-[100cqi] whitespace-normal ${typeof empty === 'string' ? '' : 'grid place-items-center p-3'}`}>{nothing}</div>
                 </GlassTableCell>
               </GlassTableRow>
             )}
