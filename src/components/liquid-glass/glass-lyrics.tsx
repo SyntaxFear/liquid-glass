@@ -203,7 +203,7 @@ export function GlassLyrics({ lines, media, value, onValueChange, size = 'md', v
     const [a, b] = [box.getBoundingClientRect(), line?.getBoundingClientRect()]
     // (Before the first line, the beginning.)
     const to = b ? Math.max(0, Math.min(box.scrollHeight - box.clientHeight, box.scrollTop + b.top - a.top + Math.min(b.height / 2 - a.height * EYE, -32))) : 0
-    if (Math.abs(to - box.scrollTop) > 1) box.scrollTo({ top: to, behavior: still() ? 'instant' : behavior })
+    box.scrollTo({ top: to, behavior: still() ? 'instant' : behavior })
   }, [])
   const first = useRef(true)
   // (Another song: a hand that was in the one before does not hold this one.)
