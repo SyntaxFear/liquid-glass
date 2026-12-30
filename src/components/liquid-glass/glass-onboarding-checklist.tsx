@@ -173,7 +173,7 @@ export function GlassOnboardingChecklist<T extends string>({
   const Heading = `h${level}` as const
   const words = progressLabel(count, steps.length)
   // (Its own width, as a card; no wider than its place.)
-  const shared = { ref: hold, ...rest, className: `${ownWidth(className) ? '' : 'w-88'} max-w-full min-w-0 ${variant === 'bare' ? '' : 'p-2'} [:where(&)]:text-start ${className}` }
+  const shared = { ref: hold, ...rest, className: `not-prose ${ownWidth(className) ? '' : 'w-88'} max-w-full min-w-0 ${variant === 'bare' ? '' : 'p-2'} [:where(&)]:text-start ${className}` }
   const inside = (
     <GlassCollapsible open={open} onOpenChange={setOpen}>
       <div className="flex items-center gap-1 ps-2">

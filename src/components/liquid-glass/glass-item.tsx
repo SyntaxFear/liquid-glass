@@ -678,7 +678,7 @@ export function GlassItemGroup({ children, variant = 'panel', size = 'md', class
   const width = ownWidth(className) ? '' : 'w-full'
   // (6 px around the rows: their corners run inside the pane's.)
   const list = (look: string) => (
-    <ul ref={rows} role="list" className={`flex min-w-0 flex-col text-start ${look}`} {...rest}>
+    <ul ref={rows} role="list" className={`not-prose flex min-w-0 flex-col text-start ${look}`} {...rest}>
       <ItemGroup.Provider value={shape}>{children}</ItemGroup.Provider>
     </ul>
   )

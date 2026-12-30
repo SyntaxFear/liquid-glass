@@ -158,7 +158,7 @@ export function GlassSignInButtons({
   const row = layout === 'row'
   return (
     <AroundContext.Provider value={{ busy, last, lastLabel, row, glass: variant === 'glass', size, disabled, press }}>
-      <div role="group" aria-label={label} aria-busy={busy !== null || undefined} className={`flex min-w-0 flex-col ${fills(className)} ${className}`} {...rest}>
+      <div role="group" aria-label={label} aria-busy={busy !== null || undefined} className={`not-prose flex min-w-0 flex-col ${fills(className)} ${className}`} {...rest}>
         <GlassStyles />
         <div className={`flex gap-2 ${row ? 'flex-wrap' : 'flex-col'}`}>{children}</div>
         {/* (There from the start, or a screen reader would not hear what comes into it.) */}

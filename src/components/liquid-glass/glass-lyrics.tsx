@@ -289,7 +289,7 @@ export function GlassLyrics({ lines, media, value, onValueChange, size = 'md', v
   }
 
   const s = SIZES[size]
-  const look = `flex min-w-0 flex-col ${noWider(className)} ${ownWidth(className) ? '' : 'w-full'} ${ownHeight(className) || /(^|\s)!?max-h-/.test(className) ? '' : 'h-80'}`
+  const look = `not-prose flex min-w-0 flex-col ${noWider(className)} ${ownWidth(className) ? '' : 'w-full'} ${ownHeight(className) || /(^|\s)!?max-h-/.test(className) ? '' : 'h-80'}`
   const text = (
     <GlassScrollArea aria-label={label} className={`min-h-0 flex-1 ${variant === 'panel' ? 'rounded-[inherit]' : ''}`} contentClassName={variant === 'panel' ? s.room : ''}>
       <ul

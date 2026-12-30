@@ -405,7 +405,7 @@ export function GlassJsonViewer({
         <span aria-hidden className={`grid w-4 shrink-0 place-items-center ${s.mark}`}>
           {opens(row) && <Glyph name="chevron-right" className={`opacity-60 rtl:scale-x-100! ${TURNS} ${open ? 'rotate-90' : ''}`} />}
         </span>
-        <span id={`${id}-${i}`} className="min-w-0 flex-1 wrap-anywhere whitespace-pre-wrap">
+        <span id={`${id}-${i}`} className="min-w-0 flex-1 wrap-anywhere whitespace-pre-wrap normal-case">
           {name !== null && (
             <>
               <span className={row.place ? QUIET : `${KIND.name} ${valued && !named ? 'opacity-60' : ''}`}>{matched(name === '' ? '""' : name, row.place ? '' : wanted)}</span>
@@ -434,7 +434,7 @@ export function GlassJsonViewer({
   const all = copy && <GlassCopyButton variant="soft" size="sm" iconOnly value={() => textOf(data)} label={copyLabel} className="shrink-0" />
   const named = title !== undefined && title !== null
   return (
-    <Ground {...rest} ref={root} className={`flex min-w-0 flex-col overflow-clip [:where(&)]:text-start ${INK} ${placed(className)} ${height} ${className}`}>
+    <Ground {...rest} ref={root} className={`not-prose flex min-w-0 flex-col overflow-clip [:where(&)]:text-start ${INK} ${placed(className)} ${height} ${className}`}>
       {named && (
         <div className="flex min-h-11 shrink-0 items-center gap-3 border-b border-current/15 ps-4 pe-2">
           <span id={`${id}-title`} className={`min-w-0 flex-1 truncate font-medium ${s.head} ${QUIET}`}>

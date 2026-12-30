@@ -325,7 +325,7 @@ export function GlassWeatherCard({
     'aria-labelledby': rest['aria-label'] ? undefined : `${id}-place`,
     ...rest,
     ref,
-    className: `isolate flex min-w-[min(100%,11rem)] flex-col text-start ${ownWidth(className) ? '' : 'w-full'} ${noWider(className, 'max-w-[min(100%,20rem)]')} ${noContent(className, '[--glass-own:20rem]')} ${className}`,
+    className: `not-prose isolate flex min-w-[min(100%,11rem)] flex-col text-start ${ownWidth(className) ? '' : 'w-full'} ${noWider(className, 'max-w-[min(100%,20rem)]')} ${noContent(className, '[--glass-own:20rem]')} ${className}`,
   }
   return glass ? <GlassCard {...root}>{inside}</GlassCard> : <GlassPanel {...root}>{inside}</GlassPanel>
 }
