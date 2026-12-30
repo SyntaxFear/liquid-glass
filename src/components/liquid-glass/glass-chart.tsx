@@ -701,7 +701,7 @@ export function ReadingGlass({
         const fits = under + h <= room.height
         // (On one that fills nearly all there is they stand on it, at its foot: past the drawing a Dialog or a Popover would cut them off.)
         if (large && !fits && over < 0 && w + 2 * BESIDE <= width && h + 4 * BESIDE <= height) return { x: rtl ? x - width / 2 + BESIDE : x + width / 2 - BESIDE - w, y: y + height / 2 - BESIDE - h }
-        if (large || fits || over >= 0) return { x: clamp(x - w / 2, 0, Math.max(0, room.width - w)), y: fits || over < 0 ? under : over }
+        if (large || fits || over >= 0) return { x: clamp(x - w / 2, 0, Math.max(0, room.width - w)), y: fits ? under : over >= 0 ? over : Math.max(0, room.height - h) }
       }
       return { x: me.side > 0 ? right : left, y: !latest.current.level && latest.current.height > latest.current.width ? 0 : clamp(y - h / 2, 0, Math.max(0, room.height - h)) }
     }
