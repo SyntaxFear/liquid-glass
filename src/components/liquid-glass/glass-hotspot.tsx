@@ -120,7 +120,7 @@ export function GlassHotspot({ x, y, label, children, mark, side = 'bottom', ali
             side={under && (side === 'left' || side === 'right') ? 'bottom' : side}
             align={align}
             sideOffset={10}
-            render={<GlassCard {...SURFACE_CARD} className={`group/glass ${ownWidth(cardClassName) ? '' : 'w-64'} ${noWider(cardClassName, 'max-w-[calc(100vw-1rem)]')} ${OPENED_ROOM} rounded-[26px] text-start text-[15px] leading-5 wrap-break-word overflow-visible! outline-none ${POP} ${cardClassName}`} />}
+            render={<GlassCard {...SURFACE_CARD} className={`group/glass ${ownWidth(cardClassName) ? '' : 'w-64'} ${noWider(cardClassName, 'max-w-[calc(100vw-1rem)]')} ${OPENED_ROOM} rounded-[26px] text-start whitespace-normal text-[15px] leading-5 wrap-break-word overflow-visible! outline-none ${POP} ${cardClassName}`} />}
           >
             <div ref={measure} className={`flex max-h-[inherit] flex-col gap-3 overflow-x-hidden overflow-y-auto overscroll-contain rounded-[inherit] p-4 *:shrink-0 ${NO_BARS}`}>{children}</div>
             <GlassScrollBar />
