@@ -167,7 +167,9 @@ export function GlassWordCloud({
     if (!place || !some) return null
     const [wide, tall] = [Math.max(STEP, place.width - 2 * EDGE), Math.max(STEP, height - 2 * EDGE)]
     const drawn = order.slice(0, MOST)
-    const widths = widthsOf(drawn.map((i) => words[i].text), place.font)
+    // (As large letters take more room than small ones: in the case the page gives them.)
+    const cased = room.current ? getComputedStyle(room.current).textTransform : 'none'
+    const widths = widthsOf(drawn.map((i) => (cased === 'uppercase' ? words[i].text.toLocaleUpperCase(locale) : cased === 'capitalize' ? words[i].text.replace(/(^|\s)\S/g, (letter) => letter.toLocaleUpperCase(locale)) : words[i].text)), place.font)
     const most = words[drawn[0]].value
     const list = drawn.map((i, k) => ({ wide: widths[k], share: Math.sqrt(words[i].value / most) }))
     // The size of the largest: what its place lets it have, and what leaves room for the others.
@@ -193,7 +195,7 @@ export function GlassWordCloud({
       born[id] = [x, y, box.size * 0.7]
     })
     return { width: place.width, rtl: place.rtl, boxes, goal, born }
-  }, [place, some, words, order, height])
+  }, [place, some, words, order, height, locale])
 
   const stops = useMemo(() => (layout ? order.filter((i) => layout.boxes.has(i)) : order), [layout, order])
   const tracks = useRef<Tracks>({})
@@ -235,7 +237,7 @@ export function GlassWordCloud({
   const caption = label ?? (labelledBy ? undefined : wordLabel)
 
   return (
-    <div ref={root} className={`not-prose relative min-w-0 ${fills(className)} ${className}`} {...rest}>
+    <div ref={root} className={`not-prose relative min-w-0 ${fills(className)} [:where(&)]:text-start ${className}`} {...rest}>
       <div ref={room} className="relative isolate" style={{ height }}>
         {!some && <div className="grid h-full place-items-center">{typeof empty === 'string' ? <GlassEmptyState size="sm" title={empty} /> : empty}</div>}
         {layout && (
@@ -248,7 +250,7 @@ export function GlassWordCloud({
                     key={words[i].id}
                     data-word={i}
                     dir="auto"
-                    className={`absolute top-0 left-0 truncate font-semibold whitespace-nowrap ${tone && tone !== 'neutral' ? (TONE[tone]?.text ?? '') : size < 16 ? QUIET : ''} ${seen ? 'transition-opacity duration-[250ms] starting:opacity-0' : ''}`}
+                    className={`absolute top-0 left-0 truncate font-semibold tracking-normal whitespace-nowrap ${tone && tone !== 'neutral' ? (TONE[tone]?.text ?? '') : size < 16 ? QUIET : ''} ${seen ? 'transition-opacity duration-[250ms] starting:opacity-0' : ''}`}
                     style={{ fontSize: px(size), lineHeight: LINE, maxWidth: Math.ceil(w) + 2 }}
                   >
                     {words[i].text}
