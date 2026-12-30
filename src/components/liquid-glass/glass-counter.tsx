@@ -131,13 +131,17 @@ const isDigit = (ch: string) => ch >= '0' && ch <= '9'
 /** Whether a text is read from the right: by its first letter, as `dir="auto"` has it. */
 const isRtl = (text: string) => /[\u0590-\u08ff\u200f\ufb1d-\ufefc]/.test(/[\p{L}\u061c\u200e\u200f]/u.exec(text)?.[0] ?? '')
 
+const ARABIC = /((?:\u200e[-+−])?\p{Nd}+(?:[.,:/٫٬’']\p{Nd}+)*)/u
+const HEBREW = /((?:\u200e[-+−]|[\p{Sc}#])?\p{Nd}+(?:[.,:/٫٬’'-]\p{Nd}+)*[%‰°\p{Sc}]*)/u
+
 function buildColumns(root: HTMLElement, text: string): Column[] {
   root.replaceChildren()
   const right = isRtl(text)
   root.dir = right ? 'rtl' : 'ltr'
   if (!right) return signs(root, text)
-  // Its words stand whole (sign by sign their letters would come apart, and backwards), and its figures from the left.
-  return text.split(/(\p{Nd}+(?:[.,:/٫٬’']\p{Nd}+)*)/u).flatMap((part, i) => {
+  // Its words stand whole (sign by sign their letters would come apart, and backwards), and its figures from the left, with
+  // the signs that go along with them: a minus of Intl's, and what touches them, but for figures after Arabic letters, as the browser has it.
+  return text.split(/^\P{Nd}*(?:\u061c|(?=\p{L})\p{Script=Arabic})/u.test(text) ? ARABIC : HEBREW).flatMap((part, i) => {
     if (!part) return []
     const el = root.appendChild(document.createElement('span'))
     el.className = i % 2 ? 't-reel' : 't-reel-sep'
