@@ -24,7 +24,7 @@ import { addDays, daysBetween, firstDayOfWeek, formatDate, isISODate, startOfWee
 import { memo, useLayoutEffect, useMemo, useRef, type FocusEvent, type HTMLAttributes, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 
 import { clamp } from './engine'
-import { INK, inkOf, LENS, LOUPE, pictureAgain, ReadingGlass, real, Sheet, useLinger, useNumbers, usePlace, useReading, useSame, useSeen, Value, widthOf, type GlassChartTone, type Ink } from './glass-chart'
+import { INK, inkOf, LENS, LOUPE, pictureAgain, ReadingGlass, real, Sheet, useLinger, useNumbers, usePlace, useReading, useSame, useSeen, Value, widthOf, writtenIn, type GlassChartTone, type Ink } from './glass-chart'
 import { spaced } from './glass-chart-scale'
 import { dayOf, usePageLocale } from './glass-dates'
 import { GlassEmptyState } from './glass-empty-state'
@@ -258,7 +258,8 @@ function Field({
   const layout = useMemo(() => {
     if (!place) return null
     const { width, rtl, font } = place
-    const start = days ? DAYS : Math.min(width * 0.36, rows.reduce((most, name) => Math.max(most, widthOf(name, font)), 0) + 1) + 12
+    const written = writtenIn(room.current)
+    const start = days ? DAYS : Math.min(width * 0.36, rows.reduce((most, name) => Math.max(most, widthOf(written(name), font)), 0) + 1) + 12
     const across = Math.max(LEAST, Math.min((width - start) / wide, days ? DAY : Infinity))
     const down = days ? across : rowOf(rows.length)
     const whole = Math.round(across * wide)
@@ -269,9 +270,9 @@ function Field({
     // (Columns with the room for a word have all their names, cut where they are longer. Of narrow ones as many as fit stand whole.)
     const all = !starts && across >= WORD
     const names = marks.map(({ column, text }) => {
-      const w = Math.min(widthOf(text, font), all ? across - 8 : whole)
+      const w = Math.min(widthOf(written(text), font), all ? across - 8 : starts ? width - start : whole)
       const at = starts ? (rtl ? left(column) + size.width - w / 2 : left(column) + w / 2) : left(column) + size.width / 2
-      return { text, w, at: clamp(at, w / 2, whole - w / 2) }
+      return { text, w, at: w > whole ? at : clamp(at, w / 2, whole - w / 2) }
     })
     const kept = all ? names.map((_, i) => i) : spaced(names.map((_, i) => i), (i) => names[i].at, (i) => names[i].w, whole, starts ? 8 : undefined)
     return { width, rtl, font, start, across, down, whole, left, top, size, names: kept.map((i) => names[i]), height: Math.round(down * rows.length) + NAMES }
@@ -415,7 +416,7 @@ function Field({
         {!some && <div className="grid h-full min-h-24 place-items-center">{typeof empty === 'string' ? <GlassEmptyState size="sm" title={empty} /> : empty}</div>}
         {layout && some && (
           <>
-            <div aria-hidden className="absolute inset-y-0 start-0 text-xs leading-4 whitespace-nowrap">
+            <div aria-hidden className="absolute inset-y-0 start-0 text-[12px] leading-4 tracking-normal whitespace-nowrap">
               {rows.map((name, r) =>
                 // (Of rows as low as days every other has its name.)
                 (r + (days ? 1 : 0)) % every === (days ? every - 1 : 0) ? (
@@ -434,7 +435,7 @@ function Field({
                     return <path key={step} d={d} fill={INK} fillOpacity={strength(Math.abs(step), scale.steps)} style={ink.style} className={`[print-color-adjust:exact] ${ink.className}`} />
                   })}
                 </svg>
-                <div aria-hidden className="absolute inset-x-0 bottom-0 text-xs leading-4 whitespace-nowrap tabular-nums">
+                <div aria-hidden className="absolute inset-x-0 bottom-0 text-[12px] leading-4 tracking-normal whitespace-nowrap tabular-nums">
                   {layout.names.map(({ text, w, at }, i) => (
                     <span key={i} className={`absolute bottom-0 -translate-x-1/2 truncate text-center ${QUIET}`} style={{ left: at, width: w + 2 }}>
                       {text}

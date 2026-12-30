@@ -25,7 +25,7 @@
 
 import { useMemo, useRef, type HTMLAttributes, type ReactNode } from 'react'
 
-import { INK, inkOf, LENS, pictureAgain, ReadingGlass, real, RIM, Sheet, useLinger, useMoves, useNumbers, usePercent, usePlace, useReading, useSame, useSeen, Value, widthOf, type Active, type GlassChartTone, type Spot, type Tracks, type Words } from './glass-chart'
+import { INK, inkOf, LENS, pictureAgain, ReadingGlass, real, RIM, Sheet, useLinger, useMoves, useNumbers, usePercent, usePlace, useReading, useSame, useSeen, Value, widthOf, writtenIn, type Active, type GlassChartTone, type Spot, type Tracks, type Words } from './glass-chart'
 import { barPath } from './glass-chart-scale'
 import { usePageLocale } from './glass-dates'
 import { GlassEmptyState } from './glass-empty-state'
@@ -131,7 +131,7 @@ export function GlassFunnelChart({
     // (Figures that are all as wide are a little wider than their width says, by a px or two in a long number.)
     const numbers = widest(values.map((v) => (v === v ? say(v) : '–'))) + 3
     const part = shares && steps.some(({ ofFirst }) => ofFirst === ofFirst) ? widest(steps.map(({ ofFirst }) => percent(ofFirst))) + 1 : 0
-    const named = Math.min(widest(names, false) + 1, width * SIDE.name, Math.max(24, width - numbers - 2 * SIDE.gap - 24))
+    const named = Math.min(widest(names.map(writtenIn(room.current, locale)), false) + 1, width * SIDE.name, Math.max(24, width - numbers - 2 * SIDE.gap - 24))
     const start = named > 1 ? named + SIDE.gap : 0
     const wide = (more: number) => width - start - numbers - SIDE.gap - more
     const shared = part > 0 && wide(part + SIDE.share) >= NARROW ? part : 0
@@ -211,7 +211,7 @@ export function GlassFunnelChart({
                 <path key={i} {...ink} data-mark={`bar ${i}`} fill={INK} />
               ))}
             </svg>
-            <div aria-hidden className="absolute inset-0 text-[12px] leading-[16px] whitespace-nowrap">
+            <div aria-hidden className="absolute inset-0 text-[12px] leading-[16px] tracking-normal whitespace-nowrap">
               {names.map((name, i) =>
                 i % layout.every ? null : (
                   <div key={i} className="absolute inset-x-0 flex -translate-y-1/2 items-center" style={{ top: layout.middles[i] }}>

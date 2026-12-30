@@ -34,10 +34,11 @@ import { addDays, addMonths, dateFormatter, firstDayOfWeek, formatDate, formatDa
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type HTMLAttributes, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 
 import { clamp, getGlassEngine } from './engine'
-import { DRAW, INK, inkOf, LENS, pictureAgain, ReadingGlass, RIM, Sheet, useAxis, useLinger, useMoves, usePercent, usePlace, useReading, useRide, useSame, useSeen, widthOf, type GlassChartTone, type Spot, type Tracks } from './glass-chart'
+import { DRAW, INK, inkOf, LENS, pictureAgain, ReadingGlass, RIM, Sheet, useAxis, useLinger, useMoves, usePercent, usePlace, useReading, useRide, useSame, useSeen, widthOf, writtenIn, type GlassChartTone, type Spot, type Tracks } from './glass-chart'
 import { usePageLocale, useToday } from './glass-dates'
 import { GlassEmptyState } from './glass-empty-state'
 import { clockOf, DAY, dayAt, midnightOf, nudged, spanOf, startOf, timesOf, type EventSpan } from './glass-event-days'
+import { zoomOf } from './controls/shared'
 import { fills, FOCUS, LINE, QUIET, still, TONE, useHeld, useValue } from './glass-parts'
 import { START } from './glass-sortable'
 
@@ -367,7 +368,11 @@ export function GlassGanttChart<T extends GlassGanttTask = GlassGanttTask>({
     if (!place || !some) return null
     const { width, rtl, font } = place
     const narrow = width < NARROW
-    const wide = narrow ? 0 : Math.min(NAMES.most, Math.floor(width * NAMES.part), Math.max(...texts.map((text) => Math.ceil(widthOf(text, font, false) * 1.05) + 2)))
+    // (Capitals and letters set apart, by the page around it, take more room.)
+    const { letterSpacing } = getComputedStyle(room.current!)
+    const written = writtenIn(room.current, locale)
+    const nameOf = (text: string) => widthOf(written(text), font, false) * 1.05 + [...text].length * (parseFloat(letterSpacing) || 0)
+    const wide = narrow ? 0 : Math.min(NAMES.most, Math.floor(width * NAMES.part), Math.max(...texts.map((text) => Math.ceil(nameOf(text)) + 2)))
     const start = (narrow ? 0 : wide + NAMES.apart) + EDGE
     const inner = Math.max(1, width - start - EDGE)
     const row = narrow ? ROW.narrow : ROW.wide
@@ -375,7 +380,7 @@ export function GlassGanttChart<T extends GlassGanttTask = GlassGanttTask>({
       const along = start + ((at - first) / (last - first)) * inner
       return rtl ? width - along : along
     }
-    return { width, rtl, font, narrow, wide, start, inner, row, x, height: TOP + row * texts.length, ticks: scaleOf([first, last], inner, locale, font) }
+    return { width, rtl, font, nameOf, narrow, wide, start, inner, row, x, height: TOP + row * texts.length, ticks: scaleOf([first, last], inner, locale, font) }
   }, [place, some, texts, first, last, locale])
   const keys = useMemo(() => {
     const taken = new Set<string>()
@@ -536,7 +541,7 @@ export function GlassGanttChart<T extends GlassGanttTask = GlassGanttTask>({
     if (event.button !== 0 || !event.isPrimary) return
     const box = room.current!.getBoundingClientRect()
     const from = { x: event.clientX, y: event.clientY }
-    const on = taken(from.x - box.left, from.y - box.top)
+    const on = taken((from.x - box.left) / zoomOf(room.current!), (from.y - box.top) / zoomOf(room.current!))
     if (!on) return
     hand.current?.abort()
     const over = new AbortController()
@@ -615,7 +620,7 @@ export function GlassGanttChart<T extends GlassGanttTask = GlassGanttTask>({
     if (has.current) return
     if (event.pointerType === 'mouse' && room.current) {
       const box = room.current.getBoundingClientRect()
-      const on = taken(event.clientX - box.left, event.clientY - box.top)
+      const on = taken((event.clientX - box.left) / zoomOf(room.current), (event.clientY - box.top) / zoomOf(room.current))
       event.currentTarget.style.cursor = !on ? '' : on.what === 'end' ? 'ew-resize' : 'grab'
     }
     reading.props.onPointerMove?.(event)
@@ -674,7 +679,7 @@ export function GlassGanttChart<T extends GlassGanttTask = GlassGanttTask>({
   const described = tasks.some(({ description }) => description)
   const ghost = held && k >= 0 && base[k] && scale && !plans[k].milestone && !same(base[k], spans[k]) ? [scale.x(base[k].from), scale.x(base[k].to)].sort((a, b) => a - b) : null
   /** Over a bar, in a narrow place: how wide its name is there. */
-  const nameWide = (i: number) => (scale ? Math.min(scale.inner, widthOf(texts[i], scale.font, false) * 1.05) + 6 : 0)
+  const nameWide = (i: number) => (scale ? Math.min(scale.inner, scale.nameOf(texts[i])) + 6 : 0)
   /** No line runs through a name: a mask for one that is at `x` and begins at `top`. */
   const beside = (x: number, top = 0) => {
     if (!scale?.narrow) return undefined

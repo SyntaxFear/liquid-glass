@@ -24,7 +24,7 @@
 
 import { useMemo, useRef, type HTMLAttributes, type ReactNode } from 'react'
 
-import { LENS, ReadingGlass, real, RIM, Sheet, useLinger, useMoves, useNumbers, usePlace, useReading, useRide, useSame, useSeen, Value, type Active, type Spot, type Tracks, type Words } from './glass-chart'
+import { LENS, ReadingGlass, real, RIM, Sheet, useLinger, useMoves, useNumbers, usePlace, useReading, useRide, useSame, useSeen, Value, writtenIn, type Active, type Spot, type Tracks, type Words } from './glass-chart'
 import { usePageLocale } from './glass-dates'
 import { GlassEmptyState } from './glass-empty-state'
 import { fills, FOCUS, QUIET, TONE, type GlassTone } from './glass-parts'
@@ -74,10 +74,10 @@ const px = (v: number) => Math.round(v * 100) / 100
 
 let pen: CanvasRenderingContext2D | null = null
 /** How wide each word is, for each px it is tall. */
-function widthsOf(words: string[], font: string) {
+function widthsOf(words: string[], font: string, style: string) {
   pen ??= document.createElement('canvas').getContext('2d')
   if (!pen) return words.map((word) => word.length * 0.6)
-  pen.font = `600 100px ${font}`
+  pen.font = `${style} 600 100px ${font}`
   return words.map((word) => pen!.measureText(word).width / 100)
 }
 
@@ -168,8 +168,8 @@ export function GlassWordCloud({
     const [wide, tall] = [Math.max(STEP, place.width - 2 * EDGE), Math.max(STEP, height - 2 * EDGE)]
     const drawn = order.slice(0, MOST)
     // (As large letters take more room than small ones: in the case the page gives them.)
-    const cased = room.current ? getComputedStyle(room.current).textTransform : 'none'
-    const widths = widthsOf(drawn.map((i) => (cased === 'uppercase' ? words[i].text.toLocaleUpperCase(locale) : cased === 'capitalize' ? words[i].text.replace(/(^|\s)\S/g, (letter) => letter.toLocaleUpperCase(locale)) : words[i].text)), place.font)
+    const written = writtenIn(room.current, locale)
+    const widths = widthsOf(drawn.map((i) => written(words[i].text)), place.font, room.current ? getComputedStyle(room.current).fontStyle : 'normal')
     const most = words[drawn[0]].value
     const list = drawn.map((i, k) => ({ wide: widths[k], share: Math.sqrt(words[i].value / most) }))
     // The size of the largest: what its place lets it have, and what leaves room for the others.

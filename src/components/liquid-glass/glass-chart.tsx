@@ -40,6 +40,7 @@ import { GlassCounter } from './glass-counter'
 import { usePageLocale } from './glass-dates'
 import { GlassEmptyState } from './glass-empty-state'
 import { GlassLayer, type GlassOptics } from './glass-layer'
+import { zoomOf } from './controls/shared'
 import { FOCUS, LINE, PANES, POP, QUIET, ROW_CORNERS, SLIDE, still, useValue, fills, ownHeight, ownWidth, type GlassTone } from './glass-parts'
 import { SURFACE_CARD } from './glass-surface'
 
@@ -293,6 +294,12 @@ export function widthOf(text: string, font: string, even = true) {
   return Math.ceil(pen.measureText(even ? text.replace(/\d/g, '0').replace(/[٠-٩۰-۹]/g, '٣') : text).width)
 }
 
+/** How the page writes a label in `el`: large letters take more room than small ones. */
+export function writtenIn(el: HTMLElement | null, locale?: string) {
+  const how = el ? getComputedStyle(el).textTransform : 'none'
+  return (text: string) => (how === 'uppercase' ? text.toLocaleUpperCase(locale) : how === 'capitalize' ? text.replace(/(^|\s)\S/g, (letter) => letter.toLocaleUpperCase(locale)) : text)
+}
+
 /** Whether a quarter of it has been on screen, or as much of the screen has been filled by it. */
 export function useSeen(ref: RefObject<HTMLElement | null>) {
   const [seen, setSeen] = useState(false)
@@ -458,10 +465,12 @@ export function useReading(root: RefObject<HTMLElement | null>, { active: given,
 
   const read = (x: number, y: number) => {
     // (The drawing's own box: what is pressed may reach a little past it, with room for the ring of the focus.)
-    const box = area.current?.parentElement?.getBoundingClientRect()
-    if (!box) return false
+    const el = area.current?.parentElement
+    const box = el?.getBoundingClientRect()
+    if (!el || !box) return false
     keyed.current = false
-    const index = find(x - box.left, y - box.top)
+    // (In a box that is drawn smaller, as a preview, the pointer's px are not the drawing's.)
+    const index = find((x - box.left) / zoomOf(el), (y - box.top) / zoomOf(el))
     set(index)
     return index !== null
   }

@@ -24,7 +24,7 @@
 import { useCallback, useMemo, useRef } from 'react'
 
 import { clamp } from './engine'
-import { DASHES, INK, inkOf, LENS, pictureAgain, ReadingGlass, real, Sample, Sheet, useLinger, useMoves, useNumbers, usePlace, useReading, useSame, useSeen, Value, widthOf, type GlassChartProps, type Spot, type Tracks } from './glass-chart'
+import { DASHES, INK, inkOf, LENS, pictureAgain, ReadingGlass, real, Sample, Sheet, useLinger, useMoves, useNumbers, usePlace, useReading, useSame, useSeen, Value, widthOf, writtenIn, type GlassChartProps, type Spot, type Tracks } from './glass-chart'
 import { niceTicks, tickFormat } from './glass-chart-scale'
 import { usePageLocale } from './glass-dates'
 import { GlassEmptyState } from './glass-empty-state'
@@ -155,8 +155,10 @@ export function GlassRadarChart<Row extends object>({
 
     // As large as the names beside it leave it, each of which may take two lines.
     const [cx, cy] = [width / 2, height / 2]
-    const wide = names.map((name) => widthOf(name, font, false) + 1)
-    const word = names.map((name) => Math.max(0, ...name.split(/\s+/).map((part) => widthOf(part, font, false) + 1)))
+    // (As large letters take more room than small ones: in the case the page gives them.)
+    const drawn = names.map(writtenIn(room.current, locale))
+    const wide = drawn.map((name) => widthOf(name, font, false) + 1)
+    const word = drawn.map((name) => Math.max(0, ...name.split(/\s+/).map((part) => widthOf(part, font, false) + 1)))
     // (Two lines where that breaks no word: one that is longer than a line ends in dots.)
     const lines = (i: number, most: number) => (wide[i] > most && word[i] <= most ? 2 : 1)
     let radius = cy
@@ -313,7 +315,7 @@ export function GlassRadarChart<Row extends object>({
                 </g>
               ))}
             </svg>
-            <div aria-hidden className={`absolute inset-0 text-xs ${QUIET}`}>
+            <div aria-hidden className={`absolute inset-0 text-xs font-normal tracking-normal ${QUIET}`}>
               {layout.rings.map(({ value, radius, text }) => (
                 <span key={value} className="absolute -translate-y-1/2 leading-4 whitespace-nowrap tabular-nums" style={{ top: layout.cy - radius, right: layout.width - layout.cx + BESIDE }}>
                   <bdi>{text}</bdi>
