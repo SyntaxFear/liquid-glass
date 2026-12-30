@@ -37,7 +37,7 @@ import { useAsked } from './glass-asked'
 import { GlassCounter } from './glass-counter'
 import { usePageLocale } from './glass-dates'
 import { useGlassInk } from './glass-ink'
-import { INK, keepsTap, OFF_AROUND, ownHeight, QUIET, upTo } from './glass-parts'
+import { INK, keepsTap, noContent, OFF_AROUND, ownHeight, QUIET, upTo } from './glass-parts'
 import { useRoving } from './glass-roving'
 
 export type GlassEqualizerBand = {
@@ -469,7 +469,7 @@ export function GlassEqualizer({
         if (typeof ref === 'function') return ref(el)
         if (ref) ref.current = el
       }}
-      className={`flex flex-col gap-1.5 ${upTo(className, 'w-80', 'w-80')} ${className}`}
+      className={`flex flex-col gap-1.5 ${upTo(className, 'w-80', 'w-80')} ${noContent(className, '[--glass-own:20rem]')} ${className}`}
     >
       {showValue && row('value')}
       <div
