@@ -392,6 +392,8 @@ export function GlassRadialMenu({
     } else if (key === 'Escape') {
       // (What it stands in, a dialog, stays open.)
       event.stopPropagation()
+      if (hand.current) clearTimeout(hand.current.timer)
+      hand.current = null
       setOpen(false)
       button()?.focus()
     } else if (key === 'Tab') {
@@ -496,7 +498,7 @@ export function GlassRadialMenu({
       data-glass-skip=""
       onKeyDown={keys}
       onBlur={(event: FocusEvent) => open && event.relatedTarget && !root.current?.contains(event.relatedTarget as Node) && setOpen(false)}
-      className={`isolate inline-flex size-fit shrink-0 ${there ? 'z-40' : ''} ${has('(absolute|fixed|sticky)') ? '' : 'relative'} ${className}`}
+      className={`isolate [:where(&)]:inline-flex size-fit shrink-0 ${there ? 'z-40' : ''} ${has('(absolute|fixed|sticky)') ? '' : '[:where(&)]:relative'} ${className}`}
     >
       <Shown.Provider value={{ icon, open }}>
         <GlassButton
