@@ -353,7 +353,7 @@ export function GlassTableHead({ numeric = false, scope = 'col', className = '',
       ref={stickyColumn && !column ? unseen : undefined}
       role={stack ? (column ? 'columnheader' : 'rowheader') : undefined}
       scope={scope}
-      className={`border-b px-3 first:ps-4 last:pe-4 ${DENSITY[density].row} ${column ? `border-current/21 [--glass-table-edge:21%] ${stickyColumn ? IN_CORNER : ''} text-[13px] font-medium ${QUIET_WORDS}` : `border-current/15 font-medium ${DENSITY[density].room} ${LAST}`} ${numeric ? 'text-end tabular-nums' : 'text-start'} ${stickyColumn ? `${PINNED} ${LOOSE} ${TWICE}` : ''} ${column && stickyHeader ? 'sticky top-0 z-4 first:z-5' : ''} ${stack && !column ? STACK.cell : ''} ${className}`}
+      className={`border-b px-3 first:ps-4 last:pe-4 ${DENSITY[density].row} ${column ? `border-current/21 [--glass-table-edge:21%] ${stickyColumn ? IN_CORNER : ''} text-[13px] font-medium ${QUIET_WORDS}` : `border-current/15 font-medium ${DENSITY[density].room} ${LAST}`} ${numeric ? 'text-end tabular-nums' : '[:where(&)]:text-start'} ${stickyColumn ? `${PINNED} ${LOOSE} ${TWICE}` : ''} ${column && stickyHeader ? 'sticky top-0 z-4 first:z-5' : ''} ${stack && !column ? STACK.cell : ''} ${className}`}
       {...rest}
     />
   )
