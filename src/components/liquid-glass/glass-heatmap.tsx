@@ -428,7 +428,7 @@ function Field({
             </div>
             <div ref={scroller} onScroll={onScroll} className={`absolute -top-1.5 -bottom-1.5 -end-1.5 overflow-x-auto overflow-y-hidden overscroll-x-contain p-1.5 ${NO_BARS}`} style={{ insetInlineStart: layout.start - 6 }}>
               <div ref={grid} className="relative" style={{ width: layout.whole, height: layout.height }}>
-                <svg ref={svg} aria-hidden width={layout.whole} height={layout.height - NAMES} className="absolute top-0 left-0 forced-color-adjust-none transition-opacity duration-[250ms] print:opacity-100!" style={{ opacity: seen ? undefined : 0 }}>
+                <svg ref={svg} onTransitionEnd={() => pictureAgain(svg.current)} aria-hidden width={layout.whole} height={layout.height - NAMES} className="absolute top-0 left-0 forced-color-adjust-none transition-opacity duration-[250ms] print:opacity-100!" style={{ opacity: seen ? undefined : 0 }}>
                   {paths.map(({ step, d }) => {
                     if (step === null) return <path key="none" d={d} fill="none" stroke="currentColor" strokeOpacity={0.15} />
                     const ink = inks[step < 0 ? 1 : 0]

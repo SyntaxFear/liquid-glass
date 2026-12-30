@@ -238,12 +238,12 @@ function unitsOf(week: number): Unit[] {
 }
 
 /** The first days of what stands over the drawing, with their names: the closest for which there is room. */
-function scaleOf([from, to]: [number, number], wide: number, locale: string, font: string) {
+function scaleOf([from, to]: [number, number], wide: number, locale: string, sizeOf: (text: string) => number) {
   const perDay = (wide * DAY) / (to - from)
   const write = (options: Intl.DateTimeFormatOptions) => (day: string) => formatDate(day, locale, options)
   const units = unitsOf(firstDayOfWeek(locale))
   const about = (unit: Unit) => (startOf(unit.next('2004-01-01')) - startOf(unit.from('2004-01-01'))) / DAY
-  const room = (unit: Unit) => widthOf(write(unit.short ?? unit.long)('2004-09-29'), font) + (unit.short?.day ? 12 : 16)
+  const room = (unit: Unit) => sizeOf(write(unit.short ?? unit.long)('2004-09-29')) + (unit.short?.day ? 12 : 16)
   const unit = units.find((one) => about(one) * perDay >= room(one)) ?? units[units.length - 1]
   const [long, short] = [write(unit.long), write(unit.short ?? unit.long)]
   const ticks: { at: number; text: string; wide: number }[] = []
@@ -251,7 +251,7 @@ function scaleOf([from, to]: [number, number], wide: number, locale: string, fon
   if (startOf(day) < from) day = unit.next(day)
   for (; startOf(day) < to; day = unit.next(day)) {
     const text = !ticks.length || unit.turns?.(day) ? long(day) : short(day)
-    ticks.push({ at: startOf(day), text, wide: widthOf(text, font) })
+    ticks.push({ at: startOf(day), text, wide: sizeOf(text) })
   }
   // (A name with its month or its year is longer: the one after it, or before it, may have no room.)
   let free = -Infinity
@@ -380,7 +380,7 @@ export function GlassGanttChart<T extends GlassGanttTask = GlassGanttTask>({
       const along = start + ((at - first) / (last - first)) * inner
       return rtl ? width - along : along
     }
-    return { width, rtl, font, nameOf, narrow, wide, start, inner, row, x, height: TOP + row * texts.length, ticks: scaleOf([first, last], inner, locale, font) }
+    return { width, rtl, font, nameOf, narrow, wide, start, inner, row, x, height: TOP + row * texts.length, ticks: scaleOf([first, last], inner, locale, (text) => widthOf(written(text), font) + [...text].length * (parseFloat(letterSpacing) || 0)) }
   }, [place, some, texts, first, last, locale])
   const keys = useMemo(() => {
     const taken = new Set<string>()
@@ -475,7 +475,7 @@ export function GlassGanttChart<T extends GlassGanttTask = GlassGanttTask>({
   const under = (x: number, [first, last]: [number, number]) => {
     const box = room.current?.getBoundingClientRect()
     if (!box || !scale) return first
-    const along = (scale.rtl ? box.right - x : x - box.left) - scale.start
+    const along = (scale.rtl ? box.right - x : x - box.left) / zoomOf(room.current!) - scale.start
     return first + (along / scale.inner) * (last - first)
   }
   const lift = (i: number, what: Held['what'], x?: number) => {

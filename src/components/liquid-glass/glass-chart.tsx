@@ -280,7 +280,13 @@ export function usePlace(ref: RefObject<HTMLElement | null>) {
     document.fonts.ready.then(measure)
     const size = new ResizeObserver(measure)
     size.observe(el)
-    return () => size.disconnect()
+    // (The page can go over to a language that runs the other way: as wide as before.)
+    const turned = new MutationObserver(measure)
+    turned.observe(document.documentElement, { subtree: true, attributeFilter: ['dir'] })
+    return () => {
+      size.disconnect()
+      turned.disconnect()
+    }
   }, [ref])
   return place
 }
@@ -334,7 +340,12 @@ export function useMoves(goal: Tracks | null, born: Tracks | null, look: string,
   latest.current = { goal, paint, landed }
   useLayoutEffect(() => {
     const me = own.current
-    if (!goal) return
+    if (!goal) {
+      // (Emptied on the way: the drive ends by itself, and the next plan begins one of its own.)
+      me.release?.()
+      me.release = null
+      return
+    }
     const engine = getGlassEngine()
     const first = seen && !me.seen
     const jump = !seen || !engine || still() || (!first && me.place !== place)
