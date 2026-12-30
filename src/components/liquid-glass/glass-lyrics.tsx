@@ -306,7 +306,7 @@ export function GlassLyrics({ lines, media, value, onValueChange, size = 'md', v
       </ul>
     </GlassScrollArea>
   )
-  const hands = { onWheel: byHand, onTouchMove: byHand, onPointerDown: (event: { target: EventTarget }) => !list.current?.contains(event.target as Node) && holdBar() }
+  const hands = { onKeyDown: ({ key }: KeyboardEvent) => /^(Page|Arrow|Home|End| )/.test(key) && byHand(), onWheel: byHand, onTouchMove: byHand, onPointerDown: (event: { target: EventTarget }) => !list.current?.contains(event.target as Node) && holdBar() }
   if (variant === 'bare')
     return (
       <div {...rest} className={`${look} ${/(^|\s)!?text-/.test(className) ? '' : INK} ${className}`}>
