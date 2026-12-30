@@ -1,0 +1,11 @@
+# r33-3
+Row 1 (lab.cjs, 5 s; nogl and with glass, after it settled): Testimonial, Joystick, Poll, Masked Input, Flow Diagram, User Menu, Language Switcher, JSON Viewer, Scroll Progress, App Switcher, Address Input, Receipt, Virtual Keyboard, Download Button: 0 frames, 0 timers, 0 mutations, 0 requests, 0 callbacks, TaskDuration 0 to 5 ms; same out of sight and open (UI SDK's popups look twice a second, 2 to 5 ms in 5 s). Flip Clock: one timer a second, 12 mutations a second, 96 ms in 5 s; out of sight the timer alone, 2 ms. Parent anew every 100 ms: no callback, nothing starts over (7 to 20 ms a render in development, JSON Viewer 41 with 300 open rows).
+Row 2 (go.cjs, 30 times, only mounted and used in between; 12 to 20 with glass): listeners, observers, timers, frames, DOM nodes, focus, scroll, inert as before, no word on the console.
+Row 3 (mid.cjs, more.cjs), row 4 (two.cjs, more.cjs), row 5 (back.cjs: display none, <Activity>, a value of the page's), row 6 (lang.cjs, bar.cjs: only Language Switcher and glass-rows.ts changed; the same widths as before everywhere but where it had gone past its place). Real glass looked at in light and dark (more.cjs PIC=1).
+
+## A: none
+## B (patches.cjs; late.cjs fails 4 now, passes with them)
+1. address-input: taken away while the chosen address is fetched it tells the rest of it afterwards (a `find` that does not mind its signal). glass-address-input.tsx: `.then(() => address(mine.signal))` -> with `throwIfAborted` after it.
+2. download-button: left while it runs and come back to in an <Activity> (a kept route of Next 16): stopped, but the ring runs on and it is called "Stop the download". Cleanup: `if (run) setSaid('idle')`.
+3. virtual-keyboard (glass-keys.tsx, so Number Keypad and Calculator too): Delete held as the window loses the focus runs on: 93 letters, 80 after 0.8 s. A `blur` on window stops what runs.
+Seen, left: Joystick held by a key as its <Activity> hides goes on saying 100% to a screen reader until the next push; Language Switcher's links taken by a router of the page leave one `pageshow` listener a choice; two Polls of one `name` in one form are one radio group to the browser; Scroll Progress `from` a text that comes to a page of exactly the same height shows with the next scroll.

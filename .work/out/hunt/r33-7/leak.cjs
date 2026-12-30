@@ -1,0 +1,7 @@
+module.exports = async ({ open, ok, settle }) => {
+  const p = await open('leak/Page', { quiet: true, nogl: !!process.env.NOGL, width: 1100, height: 900 }); const q = (f, a) => p.evaluate(f, a); const cdp = await p.context().newCDPSession(p); await cdp.send('Performance.enable')
+  const met = async () => { for (let i = 0; i < 3; i++) { await cdp.send('HeapProfiler.collectGarbage'); await settle(p, 100) } const m = Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map((m) => [m.name, m.value])); return `nodes ${m.Nodes} lis ${m.JSEventListeners} heap ${(m.JSHeapUsedSize / 1e6).toFixed(1)}` }
+  if (process.env.ISL) { await q(() => put({ names: ['island'], s: { open: true } })); let last = 0; for (let i = 0; i < 24; i++) { await settle(p, 500); const r = await q(() => [cnt.raf, cnt.mut, !!document.querySelector('[role=dialog]'), document.querySelector('[role=dialog]')?.getBoundingClientRect().height | 0]); process.stdout.write(`${r[0] - last}/${r[1]}/${r[2] ? r[3] : '-'} `); last = r[0] } console.log(); await p.done(); return }
+  for (const n of (process.env.P || 'list,tabs,island').split(',')) { console.log(n, 'before', await met()); for (let r = 0; r < +(process.env.R || 4); r++) { for (let i = 0; i < 20; i++) { await q((n) => put({ names: [n], tall: n === 'top' }), n); await settle(p, +(process.env.W || 60)); await q(() => put({ names: [] })); await settle(p, 20) } await settle(p, 800); console.log('  after', (r + 1) * 20, await met()) } await settle(p, 6000); console.log('  6 s later', await met()) }
+  await p.done()
+}

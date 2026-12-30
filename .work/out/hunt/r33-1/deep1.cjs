@@ -1,0 +1,27 @@
+module.exports = async ({ open, ok }) => {
+  const S = (process.env.S ?? 'cam,points,live').split(',')
+  if (S.includes('cam')) {
+    const p = await open('deep1/Cam', { nogl: true }); const g = (f, a) => p.evaluate(f, a), w = (ms) => p.waitForTimeout(ms)
+    await g(() => set(true)); await w(600); ok('asked once, one runs', await g(() => asked === 1 && live() === 1), await g(() => [asked, live()].join()))
+    await g(() => set(false)); await w(600); ok('shut: none runs', await g(() => live() === 0), await g(() => live())); const d = await g(() => det); await w(500); ok('and nothing is read', (await g(() => det)) === d)
+    for (const ms of [0, 10, 30, 70, 100, 130]) { await g(() => set(true)); await w(ms); await g(() => set(false)); await w(500); ok(`shut after ${ms}: none runs`, await g(() => live() === 0), await g(() => live())) }
+    await g(() => { set(true); wait = 60 }); await w(500); await g(() => face('user')); await w(20); await g(() => face('environment')); await w(20); await g(() => face('user')); await w(600); ok('turned round quickly: one runs', await g(() => live() === 1), await g(() => [live(), last].join()))
+    await g(() => dis(true)); await w(300); ok('off: none runs', await g(() => live() === 0), await g(() => live())); await g(() => dis(false)); await w(500); console.log('on again', await g(() => [live(), asked, JSON.stringify(calls)].join(' ')))
+    await g(() => { slow = 250; code = 'X1'; calls.length = 0 }); await w(150); await g(() => set(false)); await w(700); ok('gone while it reads: no call', await g(() => !calls.some((c) => c[0] === 'scan')), await g(() => JSON.stringify(calls)))
+    await g(() => { slow = 0; shut = 1; calls.length = 0; act(true); set(true) }); await w(900); ok('the page shuts it with the code: one call, none runs', await g(() => calls.filter((c) => c[0] === 'scan').length === 1 && live() === 0), await g(() => JSON.stringify([calls, live()])))
+    ok('focus back on the button', await g(() => document.activeElement?.textContent === 'Scan'), await g(() => document.activeElement?.outerHTML.slice(0, 80))); await p.done()
+    const q = await open('deep1/Cam', { nogl: true }); await q.evaluate(() => { busy = 1; go = 1; set(true) }); await q.waitForTimeout(1500); ok('a parent that draws anew: asked once', await q.evaluate(() => asked === 1 && live() === 1), await q.evaluate(() => asked)); await q.evaluate(() => (code = 'A')); await q.waitForTimeout(2200); ok('held there: read once', await q.evaluate(() => calls.filter((c) => c[0] === 'scan').length === 1), await q.evaluate(() => JSON.stringify(calls)))
+    await q.evaluate(() => { tracks.at(-1).stop(); tracks.at(-1).dispatchEvent(new Event('ended')) }); await q.waitForTimeout(400); ok('pulled out: told once', await q.evaluate(() => calls.filter((c) => c[0] === 'problem').length === 1), await q.evaluate(() => JSON.stringify(calls))); await q.done()
+  }
+  if (S.includes('points')) {
+    const p = await open('deep1/Points', { nogl: true }); await p.click('button[aria-label=Sail]'); await p.waitForTimeout(500); await p.click('button[aria-label=Hull]'); await p.waitForTimeout(600); ok('from one to the other in one press', await p.evaluate(() => document.querySelectorAll('[data-glass-hotspot-card]').length === 1 && /Hull/.test(document.querySelector('[data-glass-hotspot-card]').textContent)), await p.evaluate(() => JSON.stringify(calls)))
+    await p.keyboard.press('Escape'); await p.waitForTimeout(400); ok('Escape: the card only', await p.evaluate(() => !document.querySelector('[data-glass-hotspot-card]') && !calls.some((c) => c[0] === 'dialog')), await p.evaluate(() => JSON.stringify(calls)))
+    await p.evaluate(() => openAt('Sail')); await p.waitForTimeout(400); await p.evaluate(() => more()); await p.waitForTimeout(500); ok('its point goes while it is open: gone, focus in the dialog', await p.evaluate(() => !document.querySelector('[data-glass-hotspot-card]') && !!document.activeElement?.closest('[role=dialog]')), await p.evaluate(() => document.activeElement?.outerHTML.slice(0, 120))); await p.keyboard.press('Escape'); await p.waitForTimeout(500); ok('and Escape shuts the dialog', await p.evaluate(() => calls.some((c) => c[0] === 'dialog'))); await p.done()
+  }
+  if (S.includes('live')) {
+    const p = await open('deep1/Live', { nogl: true, height: 1000 }); const box = async (l) => p.locator(`[aria-label=${l}]`).first().boundingBox()
+    for (const l of ['T', 'H', 'D']) { const b = await box(l); await p.evaluate(() => (calls.length = 0)); await p.mouse.move(b.x + 60, b.y + 20); await p.waitForTimeout(1500); console.log(l, await p.evaluate(() => JSON.stringify(calls))) }
+    const sc = () => p.evaluate(() => [...document.querySelectorAll('.overflow-x-auto')].map((e) => Math.round(e.scrollLeft)).join()); const a = await sc(); await p.evaluate(() => [...document.querySelectorAll('.overflow-x-auto')].forEach((e) => (e.scrollLeft = 40))); await p.waitForTimeout(700); console.log('scroll', a, await sc())
+    const said = await p.evaluate(async () => { const out = []; const o = new MutationObserver(() => { const t = [...document.querySelectorAll('[role=status]')].map((e) => e.textContent).join('|'); if (out.at(-1) !== t) out.push(t) }); o.observe(document.body, { subtree: true, childList: true, characterData: true }); await new Promise((r) => setTimeout(r, 6000)); return out }); console.log('said', JSON.stringify(said)); await p.done()
+  }
+}

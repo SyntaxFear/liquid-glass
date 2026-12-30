@@ -1,0 +1,4 @@
+const { J } = require('./mid.cjs')
+module.exports = async ({ open, ok }) => { for (const t of ['dark', 'light']) { const p = await open('kit1/Scene&c=gantt', { theme: t, width: 700, height: 480, timeout: 60000, nogl: !!process.env.N }); await p.waitForTimeout(3000); await J['gantt lifted'][1](p)
+  for (let i = 0; i < 9; i++) { await p.waitForTimeout(2000); console.log(t, JSON.stringify(await p.evaluate(() => ({ bar: document.querySelector('[data-mark=bar]').getAttribute('x'), pane: document.querySelectorAll('[data-glass-skip]').length, axis: [...document.querySelectorAll('.tabular-nums.whitespace-nowrap > *')].slice(0, 40).filter((e) => e.textContent).slice(0, 4).map((e) => [e.textContent, Math.round(e.getBoundingClientRect().x), getComputedStyle(e).opacity, e.getAnimations().map((a) => a.playState + Math.round(a.currentTime))].join(' ')) })))) }
+  await p.screenshot({ path: __dirname + '/p/axis-' + t + '.png' }); await p.done() } }

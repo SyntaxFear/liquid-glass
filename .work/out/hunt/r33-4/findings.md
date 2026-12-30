@@ -1,0 +1,9 @@
+# Hunter 4, round 33
+kit.tsx: every component in one scene (`window.put({t,on,dis,two,far})`, `window.spin`); probe.cjs: counts frames, timers, mutations, observers, listeners; rest.cjs = row 1.
+## B world-clock: with `seconds` it draws 60 frames a second also when it is scrolled out of sight (380 to 480 writes a second, 90 to 125 ms of a second's work here, one city); Analog, Flip Clock and Stopwatch stop there. glass-counter.tsx, the effect of a new value (see patches.cjs 1).
+## B lock-screen: the slide's nudge every 4.2 s has no end while nobody is there (what a lock screen is for): 140 frames and 550 writes each 8.4 s, 90 to 160 ms of each second for as long as it is locked; 6 ms without it.
+(production build: five places with seconds 200 ms of every second; five Flip Clocks 40, Analog Clocks 48. still.cjs fails in main, passes with patches.cjs, also in a hidden panel.)
+churn.cjs = row 2, act.cjs = row 3 (HOW=gone,dis,blur), two.cjs = row 4, back.cjs + more.cjs + nest.cjs = row 5, opened.cjs = opened, read, playing, stopped.
+battery, analog-clock, onboarding-checklist, word-cloud, control-center, gauge, follow-button, sankey-chart, result-page, quick-look, stopwatch, shopping-cart, playlist: at rest 0 frames, 0 writes, under 1 ms a second (nogl and glass, in sight and scrolled away; a clock with seconds ticks once a second); a parent anew ten times a second: 0 calls, nothing starts over; 30 times in and out: listeners, observers, timers, nodes as before. Shopping cart keeps 208 nodes of its last tree, the same after 14 and after 30 rounds: no leak.
+playlist: plays scrolled away: the engine still follows the time on each frame (60 ms of a second with a song of 200 s). Audio Player's; a repair in glass-media.ts would make Lyrics late when its sound is out of sight. Left.
+six.cjs = row 6 (playlist, follow-button): whole; their standing tests pass.

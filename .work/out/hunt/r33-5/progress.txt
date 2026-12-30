@@ -1,0 +1,15 @@
+story-viewer A=0 B=0
+xy-pad A=0 B=0
+booking-slots A=0 B=0
+gradient-picker A=0 B=0
+time-zone-picker A=0 B=0
+card-input A=0 B=0
+radar-chart A=0 B=0
+workspace-switcher A=0 B=0
+calculator A=0 B=0
+number-keypad A=0 B=0
+product-card A=0 B=1
+cascader A=0 B=0
+pricing-table A=0 B=1
+wheel-picker A=0 B=0
+country-picker A=0 B=0

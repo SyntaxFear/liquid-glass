@@ -1,0 +1,15 @@
+testimonial A=0 B=0
+joystick A=0 B=0
+poll A=0 B=0
+masked-input A=0 B=0
+flow-diagram A=0 B=0
+user-menu A=0 B=0
+language-switcher A=0 B=0
+flip-clock A=0 B=0
+json-viewer A=0 B=0
+scroll-progress A=0 B=0
+app-switcher A=0 B=0
+address-input A=0 B=1
+receipt A=0 B=0
+virtual-keyboard A=0 B=1
+download-button A=0 B=1

@@ -1,0 +1,8 @@
+const J = JSON.stringify
+module.exports = async ({ open, ok, settle }) => {
+  const p = await open('two/Twice', { nogl: true, height: 900, width: 1400 }); const names = await p.evaluate((re) => window.names.filter((n) => new RegExp(re).test(n)), process.env.ONLY || '.'); const bad = []
+  for (const n of names) { await p.evaluate((n) => window.demo(n), n); await settle(p, 260)
+    const look = () => p.evaluate(() => { const ids = {}; for (const e of document.querySelectorAll('[id]')) if (e.id) (ids[e.id] ??= []).push(e); const dup = Object.entries(ids).filter(([, l]) => l.length > 1).map(([k, l]) => k + ' ' + l[0].tagName); const side = (e) => e.closest('[data-one]') ? 1 : e.closest('[data-two]') ? 2 : 0; const cross = []; for (const e of document.querySelectorAll('[data-two] *')) for (const a of ['aria-controls', 'aria-labelledby', 'aria-describedby', 'for', 'aria-activedescendant', 'aria-owns']) for (const id of (e.getAttribute(a) || '').split(' ').filter(Boolean)) { const t = document.getElementById(id); if (t && side(t) === 1) cross.push(a + ' ' + id) } const r = {}; for (const e of document.querySelectorAll('input[type=radio]')) if (e.name) (r[e.name + '|' + (e.form ? side(e.form) : 0)] ??= new Set()).add(side(e)); return { dup: dup.slice(0, 4), cross: [...new Set(cross)].slice(0, 4), radio: Object.entries(r).filter(([, s]) => s.size > 1).map(([k]) => k) } })
+    const a = await look(); if (a.dup.length || a.cross.length || a.radio.length) bad.push(n + ' ' + J(a)); await p.evaluate(() => window.demo(null)); await settle(p, 30) }
+  console.log(names.length + ' demos twice\n' + bad.join('\n')); await p.done()
+}

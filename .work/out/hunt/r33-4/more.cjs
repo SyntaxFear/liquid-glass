@@ -1,0 +1,10 @@
+const P = require('./probe.cjs')
+module.exports = async ({ open, ok }) => {
+  const p = await open('more/Route', { nogl: true, height: 1500 }); await P.put(p)
+  await p.getByText('Do a').click(); await p.getByRole('button', { name: 'Start' }).click(); await p.waitForTimeout(500); await p.getByText('Lap').first().click(); await p.waitForTimeout(400); await p.getByRole('button', { name: 'Stop' }).click(); await p.waitForTimeout(500)
+  const face = () => p.locator('[role=timer]').innerText(); const f = await face(); await p.getByText('Song f').last().click(); await p.locator('[data-one] [aria-label*=ncrease],[data-one] button[aria-label="Increase"]').first().click().catch(() => {})
+  await p.locator('[data-glass-item-more]').nth(-1).click(); await p.waitForTimeout(100); await p.evaluate(() => route(false)); await p.waitForTimeout(900); await p.evaluate(() => route(true)); await p.waitForTimeout(900)
+  const s = await p.evaluate(() => ({ laps: document.querySelectorAll('ul[aria-label=Laps] li').length, cart: document.querySelectorAll('[aria-label=Quantity],input[inputmode]').length, done: document.querySelector('[data-one]').textContent.match(/\d of 3 done/)?.[0], list: [...document.querySelectorAll('[data-selected]')].map((x) => x.textContent), top: Math.round(document.querySelector('[data-selected]').getBoundingClientRect().top), paused: document.querySelector('audio').paused }))
+  ok('route: time kept', f === (await face()), f + ' ' + (await face())); console.log(JSON.stringify(s)); await p.done()
+  for (const t of ['battery', 'world-clock', 'stopwatch-runs', 'follow-button', 'gauge']) { const q = await open('more/Forty', { nogl: !process.env.GL, height: 900 }); await P.put(q); await q.evaluate((t) => many(t), t); await q.waitForTimeout(3500); await P.zero(q); const a = await P.metrics(q); await q.waitForTimeout(2500); const b = await P.metrics(q), l = await P.look(q); console.log('40 ×', t, `task ${((b.task - a.task) / 2.5).toFixed(0)}ms/s raf ${l.raf / 2.5} timeout ${l.timeout / 2.5}`); await q.done() }
+}

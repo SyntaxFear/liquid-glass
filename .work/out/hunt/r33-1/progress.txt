@@ -1,0 +1,14 @@
+treemap A=0 B=0
+ticket A=0 B=0
+hotspot A=0 B=0
+barcode-scanner A=0 B=0
+code-editor A=0 B=0
+font-picker A=0 B=0
+drawing-canvas A=0 B=0
+gantt-chart A=0 B=0
+spotlight-card A=0 B=0
+icon-picker A=0 B=0
+card-stack A=0 B=0
+shortcut-recorder A=0 B=0
+lyrics A=0 B=1
+heatmap A=0 B=0

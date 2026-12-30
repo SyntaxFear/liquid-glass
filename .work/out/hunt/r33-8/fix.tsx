@@ -1,0 +1,10 @@
+import { useState } from 'react'
+import { GlassHoldButton } from '@/components/liquid-glass/glass-hold-button'
+import { GlassBrowserTabs, type GlassBrowserTab } from '@/components/liquid-glass/glass-browser-tabs'
+import { GlassVirtualList, createVirtualListController } from '@/components/liquid-glass/glass-virtual-list'
+let calls = 0
+const no = () => { calls++; throw new Error('no') }
+export const Hold = () => { const [off, set] = useState(false); const [n, say] = useState(0); const p = { onConfirm: no, onConfirmError: () => say(calls), duration: 300, errorLabel: 'Failed', disabled: off }; return <main className="flex gap-6 p-6"><GlassHoldButton {...p}>Delete</GlassHoldButton><GlassHoldButton {...p} variant="soft">Remove</GlassHoldButton><GlassHoldButton {...p} onConfirm={async () => { calls++; await new Promise((r) => setTimeout(r, 300)); throw new Error('late') }}>Later</GlassHoldButton><button onClick={() => set(!off)}>off</button><output>{n}</output></main> }
+const tab = (i: number): GlassBrowserTab => ({ value: `t${i}`, label: `Page ${i}` })
+export const Tabs = () => { const [items, set] = useState(() => [0, 1, 2].map(tab)); const [v, go] = useState<string | null>('t2'); return <main className="w-[640px] p-4"><button data-many="" onClick={() => set((l) => [...Array.from({ length: 12 }, (_, i) => tab(100 + i)), ...l])}>many</button><button data-one="" onClick={() => { set((l) => [...l, tab(200 + l.length)]); go(`t${200 + items.length}`) }}>one</button><button data-close="" onClick={() => set((l) => l.filter((x) => x.value === v))}>close others</button><GlassBrowserTabs aria-label="Open" items={items} value={v} onItemsChange={set} onValueChange={go} onAdd={() => {}} /></main> }
+export const Free = () => { const [items, set] = useState(() => [0, 1, 2].map(tab)); return <main className="w-[640px] p-4"><button data-many="" onClick={() => set((l) => [...Array.from({ length: 12 }, (_, i) => tab(100 + i)), ...l])}>many</button><GlassBrowserTabs aria-label="Open" items={items} defaultValue="t2" onItemsChange={set} /></main> }
