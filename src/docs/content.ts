@@ -4263,7 +4263,7 @@ import { GlassAvatarGroup } from '@/components/liquid-glass/glass-avatar-group'
       { type: 'demo', id: 'glass-card-widgets', title: 'Widgets over a wallpaper' },
       {
         type: 'p',
-        text: 'Over a still backdrop, like the wallpaper here, the card needs no `live`. Like every glass in the kit it repaints only when something changes, and draws nothing at rest. Turn `live` on only when content moves behind the card, as with the rows of colour above: the card then draws every frame while it is on screen. A picture that is loaded anew, or another colour or gradient on something that holds the card, it sees by itself. Where a wallpaper lies beside the card in an element of its own and changes by a class or by `style`, or what covered it is taken away, tell the glass once it has: `card.dispatchEvent(new Event(\'glass-measure\'))`.',
+        text: 'Over a still backdrop, like the wallpaper here, the card needs no `live`. Like every glass in the kit it repaints only when something changes, and draws nothing at rest. Turn `live` on only when content moves behind the card, as with the rows of colour above: the card then draws every frame while it is on screen. A picture that is loaded anew, or another colour or gradient on something that holds the card, it sees by itself. Where a wallpaper lies beside the card in an element of its own and changes by a class or by `style`, or what covered it is taken away, or where your own `style={{ display }}` shows another panel under glass that is pinned, tell the glass once it has: `card.dispatchEvent(new Event(\'glass-measure\'))`.',
       },
       {
         type: 'p',
@@ -4654,7 +4654,7 @@ const [items, setItems] = useState([
       },
       {
         type: 'p',
-        text: 'The cart does the sums and keeps nothing: the list is yours, and what is pressed is told to you. Return a Promise from `onRemove` or `onCheckout` where a server has to answer. The bin and the button wait for it and ask only once, and while the button waits nothing in the list can be changed; one that fails is still yours to catch. The total is never below nought. A row folds when your list is without it, and the focus goes on to the next.',
+        text: 'The cart does the sums and keeps nothing: the list is yours, and what is pressed is told to you. Put a new number into `items` at once and tell your server after it: one that comes back only with the server\'s answer is taken as refused. Return a Promise from `onRemove` or `onCheckout` where a server has to answer. The bin and the button wait for it and ask only once, and while the button waits nothing in the list can be changed; one that fails is still yours to catch. The total is never below nought. A row folds when your list is without it, and the focus goes on to the next.',
       },
       {
         type: 'p',
@@ -5797,7 +5797,7 @@ const [list] = useState(createVirtualListController)
       },
       {
         type: 'p',
-        text: 'Other items, as after a search, stay where the list is scrolled to. To begin at the first one: `useEffect(() => list.scrollTo(0, { align: \'start\' }), [query])`.',
+        text: 'Other items, as after a search, stay where the list is scrolled to. To begin at the first one: `useEffect(() => list.scrollTo(0, { align: \'start\' }), [query])`. Where the rows of a search come through `onReachEnd`, give the list the search as its `key` (`key={query}`): it begins anew, at the first row, and asks for the rows of that search.',
       },
       h('Examples'),
       { type: 'demo', id: 'glass-virtual-list-more', title: 'More as one goes on' },
@@ -7379,7 +7379,7 @@ export function Plan() {
       { type: 'demo', id: 'glass-gantt-chart-year', title: 'A year, only to be read' },
       {
         type: 'p',
-        text: 'Without `onTasksChange` and `onTaskChange` your `tasks` are only read. A `milestone` is a day to reach. Where one task says its `progress`, every bar shows what is done and what is not.',
+        text: 'Without `onTasksChange` and `onTaskChange` your `tasks` are only read. To open a task at a press, keep `active` with `onActiveChange` and give the element round the chart an `onClick`: it opens the one that is active, and a drag opens nothing. A `milestone` is a day to reach. Where one task says its `progress`, every bar shows what is done and what is not.',
       },
       h('API reference'),
       {
@@ -7551,7 +7551,7 @@ const spent = [
           { name: 'format', type: 'NumberFormatOptions | (value) => string', description: 'How the numbers are written.' },
           { name: 'locale', type: 'string', default: '<html lang>', description: 'The language of numbers and shares.' },
           { name: 'empty', type: 'ReactNode', default: "'Nothing here'", description: 'What is said when no part is more than nothing.' },
-          { name: 'active', type: 'number | null', description: 'The tile that is read, counted through all groups in the order of `data`; `defaultActive` for the first one, `onActiveChange` to know.' },
+          { name: 'active', type: 'number | null', description: 'The tile that is read, counted through all groups in the order of `data`; `defaultActive` for the first one, `onActiveChange` to know. To open one at a press, give the element round it an `onClick`: it opens the one that is active.' },
           { name: 'className', type: 'string', description: 'On the whole: its width.' },
         ],
       },
@@ -20683,7 +20683,7 @@ export function Header() {
     </header>
   )
 }` },
-      { type: 'p', text: 'Now everything `toast()` says is kept. For news from a server, give `items` of your own; `onItemsChange` runs with what is left, or with one that is read now. Change your list at once and tell the server after it, or what was cleared shows again until the server has answered.' },
+      { type: 'p', text: 'Now everything `toast()` says is kept. To add your server\'s to them: `setNews((now) => [...now, ...theirs])`. For news that is all the server\'s, give `items` of your own; `onItemsChange` runs with what is left, or with one that is read now. Change your list at once and tell the server after it, or what was cleared shows again until the server has answered.' },
       h('Behaviour'),
       { type: 'p', text: 'Items are shown in the order you give them, newest first, and those with the same `group` stand together under its name, the group with the newest on top. A group shows `maxVisible` of them; the rest unfolds. While the pointer or the focus is in it, groups keep their places, so nothing moves away from under a hand.' },
       { type: 'p', text: 'Each one is cleared, marked as read or as unread from its menu, or drawn aside under a finger. A cross clears a group, and Clear everything. Pressing one that has an `href` or an `onSelect` reads it.' },
@@ -22549,6 +22549,10 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'fixed', page: 'card', text: 'Every glass that stays while the page moves under it (a header, a bar at the foot, a pane over a list): right again after a question opens, a notice closes, rows are filtered out, a tab shows another panel or a picture comes late. A drawing (an inline `svg`) that changes is seen as it is now. Glass with `md:static` is drawn in its own place.' },
       { kind: 'fixed', page: 'onboarding-checklist', text: 'Every component: margins and places that begin at a breakpoint (`md:mx-8`, `lg:ml-64`, `-mx-4 md:mx-0`, `fixed inset-x-4 md:static`) leave it as wide as they say, and `mx-4 max-w-md` stays on a phone. `mx-auto` puts wheels, clocks, rows of choices and panels in the middle in a plain box too.' },
       { kind: 'fixed', page: 'call-controls', text: 'Call Controls: a button you hide on a phone takes its name and its room with it. Card Input with `max-w-full` alone is as wide as its fields. Address Input and Fieldset take `space-y-*` and `divide-y`. Page Header with `sticky={false}` takes a `top-*`. JSON Viewer and Equalizer with `w-fit`, Language Switcher with a narrow `max-w-*`, Cookie Consent with a `bottom-*`: as you would expect. Icon and Emoji Panel fill a wider one with more. A page with a chart no longer slides sideways on a phone.' },
+      { kind: 'fixed', page: 'card', text: 'Every glass: in a page that is shorter than the window (a home page over a wallpaper, an app laid over the whole window) the glass at its foot shows what lies behind it, and is no longer white. Glass that stays over a list, over panels or over rows that a class hides, shows or colours is right again once they have changed. A list that scrolls costs the other glass on the page nothing.' },
+      { kind: 'fixed', page: 'dialog', text: 'Dialog and Sheet: opened from a button of yours, with a field that takes the focus by `autoFocus`, they give the focus back to that button.' },
+      { kind: 'fixed', page: 'masked-input', text: 'Masked Input: the whole value chosen and typed anew begins anew. Seat Picker in a GlassField: a press on its label no longer picks the first seat. Story Viewer, Lightbox: a field or a button of yours in `actions` shows the story it lies on.' },
+      { kind: 'fixed', page: 'tilt-card', text: 'Tilt Card stays still while a list that opened from it is used. Gantt Chart: a drag no longer counts as a press as well. Table: `text-end` and `text-center` on a head. `useToastNotifications`: its setter takes a function, as a state does. Confetti and Number Ticker with `mx-auto`. The pages of Virtual List, Shopping Cart, Gantt Chart and Treemap say more about searching, slow servers and a press.' },
     ],
   },
   {
