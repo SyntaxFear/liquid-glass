@@ -312,6 +312,8 @@ function createLens(root: HTMLElement, content: HTMLElement, handle: HTMLElement
     if (fine?.src === detail || (!fine && !detail)) return
     fine = null
     if (!detail) return changedNow()
+    // (The window has another picture under it by now: not the larger one of the last.)
+    mirror()
     const image = new Image()
     const mine: Fine = { src: detail, image, ready: false }
     fine = mine
@@ -345,7 +347,7 @@ function createLens(root: HTMLElement, content: HTMLElement, handle: HTMLElement
   resized.observe(root)
   const changed = new MutationObserver(changedNow)
   changed.observe(content, { subtree: true, childList: true, characterData: true, attributes: true })
-  root.addEventListener('load', changedNow, true)
+  content.addEventListener('load', changedNow, true)
   const inSight = new IntersectionObserver((entries) => {
     seen = entries[entries.length - 1].isIntersecting
     if (seen && on) fetchFine()
@@ -408,7 +410,7 @@ function createLens(root: HTMLElement, content: HTMLElement, handle: HTMLElement
       resized.disconnect()
       changed.disconnect()
       inSight.disconnect()
-      root.removeEventListener('load', changedNow, true)
+      content.removeEventListener('load', changedNow, true)
       if (view) engine?.remove(view)
       delete handle.dataset.glassReady
       plain.replaceChildren()
