@@ -199,7 +199,10 @@ export function GlassDurationPicker({
     const had = rows[i] ?? []
     return n === undefined || (n <= last && n % step === 0) || had.includes(n) ? had : [...had, n]
   })
-  if (odd.of !== wheels || more.some((had, i) => had !== (rows[i] ?? had) || had.length !== (rows[i]?.length ?? 0))) setOdd({ of: wheels, rows: more })
+  if (odd.of !== wheels && value !== undefined && value !== held) {
+    setHeld(value)
+    setOdd({ of: wheels, rows: [] })
+  } else if (odd.of !== wheels || more.some((had, i) => had !== (rows[i] ?? had) || had.length !== (rows[i]?.length ?? 0))) setOdd({ of: wheels, rows: more })
 
   const options = wheels.map((wheel, i) => {
     const all = upTo(wheel.last, wheel.step)

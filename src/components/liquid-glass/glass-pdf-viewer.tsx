@@ -655,7 +655,7 @@ export function GlassPdfViewer<S = string>({
   const asked = useRef<number | null>(null)
   const fitted = useRef<GlassPdfDocument | null>(null)
   useLayoutEffect(() => {
-    if (!doc) return
+    if (!doc || shownOf.current !== src) return
     const first = fitted.current !== doc
     measure.current = first ? 1 : page !== asked.current && Number.isFinite(page) ? clamp(Math.round(page), 1, count) : at.current
     const to = fit(zoom)

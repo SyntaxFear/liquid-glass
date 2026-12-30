@@ -195,7 +195,9 @@ export function GlassBookingSlots({
   const wish = turned ?? chosen?.day ?? seen ?? all.find((slot) => !slot.disabled)?.day ?? all[0]?.day ?? null
   const day = wish && (days.has(wish) ? wish : ([...days].find((other) => other > wish) ?? [...days].at(-1) ?? null))
   const now = all.filter((slot) => slot.day === day)
-  const shown = month ?? (day ?? seen ?? today ?? clocked)?.slice(0, 7)
+  // (Times of somebody else may end before the month that was turned to: without `onMonthChange` nobody can be there.)
+  const past = !!month && !onMonthChange && !!all.length && (month < (min ?? all[0].day).slice(0, 7) || month > (max ?? all.at(-1)!.day).slice(0, 7))
+  const shown = (past ? null : month) ?? (day ?? seen ?? today ?? clocked)?.slice(0, 7)
   // (Its times are on their way: places stand there for them, and its days are not yet said to be taken.)
   if (day && day !== seen) setSeen(day)
   const waits = loading && !all.some((slot) => slot.day.slice(0, 7) === shown)
