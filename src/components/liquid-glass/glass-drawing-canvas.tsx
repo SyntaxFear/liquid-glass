@@ -247,7 +247,7 @@ export function GlassDrawingCanvas({
   const field = useFieldControl()
   const off = disabled || !!field?.disabled
   const still = off || readOnly
-  const over = children !== undefined && children !== null && children !== false
+  const over = children !== undefined && children !== null && children !== false && children !== ''
   const colors = ownColors ?? (over ? OVER : COLORS)
   const made = useGlassSurface(surface, DEFAULT_SURFACE)
   const host = useRef<HTMLDivElement>(null)

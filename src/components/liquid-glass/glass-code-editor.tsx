@@ -477,7 +477,7 @@ export function GlassCodeEditor({
   // ── How it stands ─────────────────────────────────────────────────────────
 
   const s = SIZE[size]
-  const named = title !== undefined && title !== null && title !== ''
+  const named = title !== undefined && title !== null && title !== false && title !== ''
   // (With nothing over the code, the button stands on it: a long line goes by before that, not under it.)
   const beside = copy && !named
   useSideFade(box, !wrap, beside ? BESIDE : 0)
@@ -501,7 +501,7 @@ export function GlassCodeEditor({
       ref={root}
       data-glass-code-editor=""
       style={{ ...place, ...style }}
-      className={`not-prose flex min-w-0 flex-col overflow-clip has-[textarea:disabled]:opacity-40 ${placed(className)} ${className}`}
+      className={`not-prose flex min-w-0 flex-col overflow-clip has-[textarea:disabled]:opacity-40 ${placed(className)} [:where(&)]:text-start ${className}`}
     >
       {named && (
         <div className="flex min-h-11 shrink-0 items-center gap-3 border-b border-current/15 ps-4 pe-2">
