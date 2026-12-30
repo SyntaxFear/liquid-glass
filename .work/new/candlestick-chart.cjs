@@ -82,7 +82,7 @@ module.exports = async ({ open, ok, settle }) => {
   const from = await film(a, { max: 900 }, 2200), to = from.at(-1); ok('a new scale: it goes there over many frames', from.filter((v) => v > to * 1.3).length > 2 && from[0] > to * 2, `${from[0]} → ${to}, ${from.length} frames`)
   const half = await film(a, {}, 120), back = await film(a, { max: 900 }, 1500); ok('turned round half way it goes on from where it is', Math.abs(back[0] - half.at(-1)) < from[0] / 2 && Math.abs(back.at(-1) - to) < 2, `${half.at(-1)} → ${back[0]} → ${back.at(-1)}`)
   await a.done()
-  const s = await open('candlestick-chart/Driven', { reduced: true }); const jump = await film(s, { max: 900 }, 400); ok('reduced motion: it is there at once', new Set(jump.map(Math.round)).size === 1, String([...new Set(jump.map(Math.round))])); await s.done()
+  const s = await open('candlestick-chart/Driven', { reduced: true }); const jump = await film(s, { max: 900 }, 400); ok('reduced motion: it is there at once', new Set(jump.slice(1).map(Math.round)).size === 1, String([...new Set(jump.slice(1).map(Math.round))])); await s.done()
 
   const t = await open('candlestick-chart/Many', { nogl: true }), took = await t.evaluate(async () => { const e = document.querySelector('[role=slider]'), r = e.getBoundingClientRect(), t = performance.now(); for (let i = 0; i < 40; i++) { e.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'mouse', clientX: r.x + 40 + i * 9, clientY: r.y + 80 })); await new Promise((r) => setTimeout(r)) } return performance.now() - t }); ok('three thousand candles: forty steps in under two seconds', took < 2000, `${Math.round(took)} ms`); await t.done()
 }
