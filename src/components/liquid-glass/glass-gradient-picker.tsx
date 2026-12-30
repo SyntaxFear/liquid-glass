@@ -763,7 +763,8 @@ export function GlassGradientPanel({ className = '', ref, ...props }: GlassGradi
   const maker = useMaker(props, root)
   const width = ownWidth(className) ? '' : onlyMost(className) ? 'w-[min(18rem,100%)]' : 'w-72'
   const corners = /(^|\s)!?rounded-/.test(className) ? '' : 'rounded-[32px]'
-  const own = { ...(maker.field ? maker.field.props(maker.rest) : maker.rest), ref: both(ref, root) }
+  const rest = { ...maker.rest, 'data-slot': 'color-picker' }
+  const own = { ...(maker.field ? maker.field.props(rest) : rest), ref: both(ref, root) }
   return (
     // (12 px of room around it, one of which is the card's border.)
     <GlassCard {...SURFACE_CARD} role="group" {...own} className={`${noWider(className)} min-w-0 p-[11px] ${width} ${corners} ${className}`}>
