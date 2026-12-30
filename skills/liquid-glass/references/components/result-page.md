@@ -155,7 +155,7 @@ export default function Demo() {
 | `kind` | `'done' \| 'pending' \| 'warning' \| 'error'` | `'done'` | How it went. It brings the mark and its colour. |
 | `title` | `ReactNode` | — | What it came to, in a few words: a heading. |
 | `children` | `ReactNode` | — | One or two lines more: what happens next, or what to do. |
-| `details` | `ReactNode` | — | The facts to keep: a GlassDescriptionList. |
+| `details` | `ReactNode` | — | The facts to keep: a GlassDescriptionList. A count of seconds stands here too, not in `children`: a screen reader hears each change of those. |
 | `actions` | `ReactNode` | — | Where to go from here: one GlassResultPageAction, and a `quiet` one beside it. |
 | `size` | `'md' \| 'lg'` | `'lg'` | `lg` for a page, `md` in a dialog, a panel or a card. |
 | `icon` | `ReactNode` | — | An icon of yours on the disc. |

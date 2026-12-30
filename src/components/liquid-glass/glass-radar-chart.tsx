@@ -193,7 +193,7 @@ export function GlassRadarChart<Row extends object>({
       const upright = Math.abs(dx) < 0.05
       const most = upright ? Math.min(width, 2 * radius) : dx > 0 ? width - x : x
       // (A letter or two say nothing.)
-      if (most < 24) return []
+      if (most < Math.min(24, wide[i]) - 0.5) return []
       const w = Math.min(wide[i], most)
       const h = NAMES.line * lines(i, most)
       const left = upright ? clamp(cx - w / 2, 0, width - w) : dx > 0 ? x : x - w
@@ -214,7 +214,9 @@ export function GlassRadarChart<Row extends object>({
       goal[keys[s]] = list.map(out)
       born[keys[s]] = list.map((v) => (v === v ? 0 : NaN))
     })
-    return { width, rtl, cx, cy, radius, rings, labels, goal, born }
+    // (Nor on a name.)
+    const clear = rings.map((ring) => (boxes.some((box) => box.right > cx - BESIDE - widthOf(ring.text, font) && box.left < cx - BESIDE && box.top < cy - ring.radius + 5 && box.bottom > cy - ring.radius - 5) ? { ...ring, text: '' } : ring))
+    return { width, rtl, cx, cy, radius, rings: clear, labels, goal, born }
   }, [place, some, values, keys, names, n, min, max, height, options, say, locale])
 
   const inks = series.map(inkOf)
@@ -274,7 +276,7 @@ export function GlassRadarChart<Row extends object>({
   const caption = label ?? (labelledBy ? undefined : heads.join(', '))
 
   return (
-    <div ref={root} className={`not-prose relative min-w-0 ${fills(className)} ${className}`} {...rest}>
+    <div ref={root} className={`not-prose relative min-w-0 ${fills(className)} [:where(&)]:text-start ${className}`} {...rest}>
       {legend && some && (
         <ul aria-hidden className="mb-3 flex flex-wrap justify-center gap-x-5 gap-y-1 text-[13px] leading-5">
           {series.map(({ key }, s) => (

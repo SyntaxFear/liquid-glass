@@ -35,7 +35,7 @@ export type GlassTreemapNode = {
   label: string
   /** How much it counts. One with `children` counts as much as they do together. */
   value?: number | null
-  children?: GlassTreemapNode[]
+  children?: readonly GlassTreemapNode[]
   /** Its colour, at the first level. Default: the next of Chart's six, then grey. */
   tone?: GlassChartTone
   /** A colour of your own, in place of a `tone`. */
@@ -44,7 +44,7 @@ export type GlassTreemapNode = {
 
 export type GlassTreemapProps = {
   /** The parts of the whole, in any order; a part with `children` is a group of them. */
-  data: GlassTreemapNode[]
+  data: readonly GlassTreemapNode[]
   /** The colour of all of them where there are no groups. Default `blue`. */
   tone?: GlassChartTone
   /** How tall it is, in px. Default 320. */
@@ -175,7 +175,8 @@ export function GlassTreemap({
     const all = parts.reduce((sum, part) => sum + part, 0)
     return tiles.map(({ group }, i) => ({ part: parts[i], ofAll: parts[i] / all, ofGroup: parts[i] / inGroup[group] }))
   }, [tiles])
-  const inks = groups.length ? data.map(inkOf) : [inkOf({ tone }, 0)]
+  const own = !groups.length && data.some((node) => node.tone || node.color)
+  const inks = groups.length ? data.map(inkOf) : own ? data.map((node) => inkOf(node.tone || node.color ? node : { tone }, 0)) : [inkOf({ tone }, 0)]
 
   const layout = useMemo(() => {
     if (!place || !some) return null
@@ -244,10 +245,10 @@ export function GlassTreemap({
   const stops = useMemo(() => layout?.order ?? tiles.flatMap(({ value }, i) => (value > 0 ? i : [])), [layout, tiles])
   const drawn = useMemo(() => {
     const list = inks.map((): string[] => [])
-    layout?.order.forEach((i) => list[groups.length ? tiles[i].group : 0].push(tiles[i].id))
+    layout?.order.forEach((i) => list[groups.length || own ? tiles[i].group : 0].push(tiles[i].id))
     return list
     // (`inks` is as long as `groups`.)
-  }, [layout, tiles, groups])
+  }, [layout, tiles, groups, own])
   const paint = (now: Tracks) => {
     svg.current?.querySelectorAll<SVGElement>('[data-mark]').forEach((path) => {
       const list = drawn[Number(path.dataset.mark)] ?? []
@@ -328,7 +329,7 @@ export function GlassTreemap({
   const part = tile && groups[tile.group]?.named ? groups[tile.group] : null
 
   return (
-    <div ref={root} className={`not-prose relative min-w-0 ${fills(className)} ${className}`} {...rest}>
+    <div ref={root} className={`not-prose relative min-w-0 ${fills(className)} [:where(&)]:text-start ${className}`} {...rest}>
       <div ref={room} className="relative isolate" style={{ height }}>
         {!some && <div className="grid h-full place-items-center">{typeof empty === 'string' ? <GlassEmptyState size="sm" title={empty} /> : empty}</div>}
         {layout && (

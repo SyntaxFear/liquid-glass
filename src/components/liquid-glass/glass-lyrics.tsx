@@ -35,7 +35,7 @@ export type GlassLyricsLine = {
 
 export type GlassLyricsProps = {
   /** The lines, in order. */
-  lines: GlassLyricsLine[]
+  lines: readonly GlassLyricsLine[]
   /** What is heard: the `ref` of an `<audio>` or a `<video>`, of a GlassAudioPlayer, a GlassPlaylist or a GlassVideoPlayer. */
   media?: RefObject<HTMLMediaElement | null>
   /** Where the music is (seconds), when there is no `media`. */
@@ -104,7 +104,7 @@ function useElement(media: RefObject<HTMLMediaElement | null> | undefined) {
 }
 
 /** Where the music is, and the time of the lines that are sung. (-1: none yet.) */
-function useSung(lines: GlassLyricsLine[], now: number) {
+function useSung(lines: readonly GlassLyricsLine[], now: number) {
   let begun = -1
   let next = Infinity
   for (const { time } of lines) {
@@ -185,7 +185,7 @@ const Line = memo(
 export function GlassLyrics({ lines, media, value, onValueChange, size = 'md', variant = 'panel', label = 'Lyrics', pauseLabel = 'Music', className = '', ...rest }: GlassLyricsProps) {
   const element = useElement(media)
   const [clock, setClock] = useGlassMediaTime(element, GRAIN)
-  const now = (media ? clock : value) ?? 0
+  const now = (media ? clock || media.current?.currentTime : value) ?? 0
   const { begun, share } = useSung(lines, Number.isFinite(now) ? now : 0)
   const timed = lines.some(({ time }) => time !== undefined)
   const goes = !!media || !!onValueChange
@@ -206,11 +206,19 @@ export function GlassLyrics({ lines, media, value, onValueChange, size = 'md', v
     if (Math.abs(to - box.scrollTop) > 1) box.scrollTo({ top: to, behavior: still() ? 'instant' : behavior })
   }, [])
   const first = useRef(true)
+  // (Another song: a hand that was in the one before does not hold this one.)
+  const song = lines.map(({ text }) => text).join('\n')
+  // (One more line at its end, as in a talk that is written down while it is held, is the same one.)
+  const before = useRef(song)
+  useLayoutEffect(() => {
+    if (!song.startsWith(before.current)) free.current = 0
+    before.current = song
+  }, [song])
   useLayoutEffect(() => {
     if (!timed) return
     follow(first.current ? 'instant' : 'smooth')
     first.current = false
-  }, [begun, timed, follow])
+  }, [begun, timed, follow, song])
   // (Another width, other words: it stands where it stood.)
   useEffect(() => {
     if (!list.current || !timed) return
@@ -236,7 +244,12 @@ export function GlassLyrics({ lines, media, value, onValueChange, size = 'md', v
     if (!timed) return
     clearTimeout(timer.current)
     free.current = Infinity
-    for (const end of ['pointerup', 'pointercancel']) addEventListener(end, () => list.current && free.current === Infinity && byHand(), { once: true })
+    const over = new AbortController()
+    const done = () => {
+      over.abort()
+      if (list.current && free.current === Infinity) byHand()
+    }
+    for (const end of ['pointerup', 'pointercancel']) addEventListener(end, done, { signal: over.signal })
   }
 
   // ── A press ──
@@ -293,7 +306,7 @@ export function GlassLyrics({ lines, media, value, onValueChange, size = 'md', v
       </ul>
     </GlassScrollArea>
   )
-  const hands = { onWheel: byHand, onTouchMove: byHand, onPointerDown: (event: { target: EventTarget }) => !list.current?.contains(event.target as Node) && holdBar() }
+  const hands = { onKeyDown: ({ key }: KeyboardEvent) => /^(Page|Arrow|Home|End| )/.test(key) && byHand(), onWheel: byHand, onTouchMove: byHand, onPointerDown: (event: { target: EventTarget }) => !list.current?.contains(event.target as Node) && holdBar() }
   if (variant === 'bare')
     return (
       <div {...rest} className={`${look} ${/(^|\s)!?text-/.test(className) ? '' : INK} ${className}`}>

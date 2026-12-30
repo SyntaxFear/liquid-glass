@@ -333,7 +333,7 @@ export function GlassGanttChart<T extends GlassGanttTask = GlassGanttTask>({
   const seen = useSeen(room)
   const percent = usePercent(locale)
   const today = useToday()
-  const [tasks, setTasks, current] = useHeld<T[]>(given, defaultTasks ?? [], onTasksChange)
+  const [tasks, setTasks, current] = useHeld<T[]>(useSame(given), defaultTasks ?? [], onTasksChange)
   const movable = !readOnly && (given === undefined || !!onTasksChange || !!onTaskChange)
 
   const plans = useSame(tasks.map(({ value, start, end, milestone = false, locked = false, after = [] }): Plan => ({ value: String(value), from: start, to: end, milestone, locked, after: Array.isArray(after) ? after : [after] })))
@@ -686,12 +686,17 @@ export function GlassGanttChart<T extends GlassGanttTask = GlassGanttTask>({
   const high = scale?.height ?? TOP + ROW.wide * tasks.length
 
   return (
-    <div ref={root} className={`not-prose relative min-w-0 ${fills(className)} ${className}`} {...rest}>
-      <div ref={room} className="relative isolate" style={{ height: some ? high : undefined }}>
+    <div ref={root} className={`not-prose relative min-w-0 ${fills(className)} [:where(&)]:text-start ${className}`} {...rest}>
+      <div ref={room} className="relative isolate" style={{ height: some && scale ? high : undefined }}>
+        {some && !scale && (
+          <div className="@container">
+            <div className="h-[calc(26px+var(--rows)*50px)] @min-[480px]:h-[calc(26px+var(--rows)*36px)]" style={{ '--rows': tasks.length } as object} />
+          </div>
+        )}
         {!some && <div className="grid min-h-40 place-items-center">{typeof empty === 'string' ? <GlassEmptyState size="sm" title={empty} /> : empty}</div>}
         {scale && goal && (
           <>
-            <div ref={axis} aria-hidden className="absolute inset-0 text-xs leading-4 whitespace-nowrap tabular-nums">
+            <div ref={axis} aria-hidden className="absolute inset-0 text-[12px] leading-[16px] whitespace-nowrap tabular-nums">
               {scale.ticks.map(({ at }) => (
                 <span key={`line ${at}`} className={`absolute top-0 bottom-0 w-px ${LINE}`} style={{ left: Math.round(scale.x(at)), maskImage: beside(scale.x(at)) }} />
               ))}
@@ -742,12 +747,12 @@ export function GlassGanttChart<T extends GlassGanttTask = GlassGanttTask>({
               })}
             </svg>
             {line !== null && (
-              <div aria-hidden className="absolute bottom-0 w-0" style={{ top: TOP - 6, left: line }}>
+              <div aria-hidden className="absolute bottom-0 w-px" style={{ top: TOP - 6, left: line }}>
                 <span className={`absolute inset-y-0 -left-px w-0.5 ${TONE.red.solid}`} style={{ maskImage: beside(line, TOP - 6) }} />
                 <span className={`absolute -top-1 -left-1 size-2 rounded-full ${TONE.red.solid}`} />
               </div>
             )}
-            <div ref={names} aria-hidden className="absolute inset-0 text-xs leading-4">
+            <div ref={names} aria-hidden className="absolute inset-0 text-[12px] leading-[16px]">
               {texts.map((text, i) => (
                 <span key={keys[i]} dir="auto" className={`absolute truncate ${scale.rtl ? 'text-right' : 'text-left'}`} style={scale.narrow ? { [scale.rtl ? 'right' : 'left']: EDGE, top: TOP + i * scale.row + 3, maxWidth: scale.inner } : { [scale.rtl ? 'right' : 'left']: 0, top: TOP + i * scale.row + (scale.row - 16) / 2, width: scale.wide }}>
                   {text}

@@ -176,7 +176,7 @@ Give the button the icon of the tool that is in use, and say its name in `label`
 | `surface` | `'hybrid' \| 'liquid' \| 'frosted'` | `'hybrid'` | What the glass is made of. Default: the nearest GlassSurfaceProvider's. |
 | `tint` | `number` | — | How much tint covers what is behind clear glass (0 to 1). |
 | `tempo` | `'default' \| 'quick'` | `'default'` | How fast an icon of yours gives way to the cross. |
-| `className` | `string` | — | On its place: `absolute right-4 bottom-4`. |
+| `className` | `string` | — | On its place: `absolute right-4 bottom-4`. A `style` goes there too. |
 | `buttonClassName` | `string` | — | On the glass of the button and of its actions. Other attributes and `ref` go to the button. |
 
 ## Accessibility

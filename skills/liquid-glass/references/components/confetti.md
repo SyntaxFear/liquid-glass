@@ -54,6 +54,7 @@ npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/button.json https://li
 
 ```tsx
 import { GlassConfetti } from '@/components/liquid-glass/glass-confetti'
+import { GlassProgressCircle } from '@/components/liquid-glass/glass-progress-circle'
 
 <GlassConfetti active={reached}>
   <GlassProgressCircle value={saved} label="For the bicycle" />

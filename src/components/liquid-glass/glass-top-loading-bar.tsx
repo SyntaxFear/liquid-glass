@@ -215,7 +215,7 @@ export function GlassTopLoadingBar({ controller, loading = false, delay = 120, c
       aria-valuemin={progress === null ? undefined : 0}
       aria-valuemax={progress === null ? undefined : 100}
       aria-valuenow={progress === null ? undefined : Math.round(progress * 100)}
-      className={`pointer-events-none inset-x-0 h-[3px] overflow-x-clip transition-opacity duration-150 motion-reduce:starting:opacity-0 ${phase === 'fade' ? 'opacity-0' : ''} ${place} ${top} ${has(/(^|\s)!?z-/) ? '' : 'z-50'} ${className}`}
+      className={`pointer-events-none inset-x-0 h-[3px] shrink-0 overflow-x-clip transition-opacity duration-150 motion-reduce:starting:opacity-0 ${phase === 'fade' ? 'opacity-0' : ''} ${place} ${top} ${has(/(^|\s)!?z-/) ? '' : 'z-50'} ${className}`}
       {...rest}
     >
       <GlassStyles />

@@ -182,7 +182,7 @@ npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/seat-picker.json
 | `pull` | `boolean` | `true` | Held and dragged, it follows the pointer a little way, as Button does. |
 | `tempo` | `'default' \| 'quick'` | `'default'` | `quick`: an icon of yours changes in 250 ms. Left out: the page's tempo. |
 | `disabled` | `boolean` | `false` | It cannot be pressed. |
-| `className` | `string` | — | On its place: `bottom-24`, `absolute`, a margin. |
+| `className` | `string` | — | On its place: `bottom-24`, `absolute`, a margin. A `style` goes there too. |
 | `buttonClassName` | `string` | — | On the glass, and that of the actions: its colour. |
 | `…` | `button props` | — | Every other native prop goes to the button. |
 

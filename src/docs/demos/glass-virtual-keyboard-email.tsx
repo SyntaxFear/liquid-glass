@@ -10,7 +10,7 @@ export default function Demo() {
     <GlassForm className="max-w-120" onSubmit={() => new Promise<void>((done) => setTimeout(done, 900))}>
       <GlassField name="email">
         <GlassFieldLabel>Send the receipt to</GlassFieldLabel>
-        <GlassInput type="email" inputMode="none" required defaultValue="mina@example" className="w-full" />
+        <GlassInput type="email" inputMode="none" required defaultValue="mina" className="w-full" />
         <GlassFieldError match="valueMissing">Enter an address.</GlassFieldError>
         <GlassFieldError match="typeMismatch">That is not an address yet.</GlassFieldError>
       </GlassField>

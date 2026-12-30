@@ -196,7 +196,7 @@ export function GlassFunnelChart({
   const across = layout ? Math.max(LENS.slim, Math.min(layout.thick + 2 * LENS.under, layout.band)) : LENS.slim
 
   return (
-    <div ref={root} className={`not-prose relative min-w-0 ${fills(className)} ${className}`} {...rest}>
+    <div ref={root} className={`not-prose relative min-w-0 ${fills(className)} [:where(&)]:text-start ${className}`} {...rest}>
       <div ref={room} className="relative isolate" style={{ height: some ? height : undefined }}>
         {!some && <div className="grid min-h-40 place-items-center">{typeof empty === 'string' ? <GlassEmptyState size="sm" title={empty} /> : empty}</div>}
         {layout && (
@@ -211,7 +211,7 @@ export function GlassFunnelChart({
                 <path key={i} {...ink} data-mark={`bar ${i}`} fill={INK} />
               ))}
             </svg>
-            <div aria-hidden className="absolute inset-0 text-xs leading-4 whitespace-nowrap">
+            <div aria-hidden className="absolute inset-0 text-[12px] leading-[16px] whitespace-nowrap">
               {names.map((name, i) =>
                 i % layout.every ? null : (
                   <div key={i} className="absolute inset-x-0 flex -translate-y-1/2 items-center" style={{ top: layout.middles[i] }}>

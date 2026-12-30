@@ -169,8 +169,11 @@ export function GlassBookingSlots({
   const inside = useRef<HTMLDivElement>(null)
   useGrow(root, inside, !ownHeight(className))
 
-  const all = useMemo(() => inOrder(slots), [slots])
-  const [held, setValue] = useValue(given, defaultValue ?? null, onValueChange as ((value: string | null) => void) | undefined)
+  const all = useMemo(() => inOrder(slots).filter(({ day }) => (!min || day >= min) && (!max || day <= max)), [slots, min, max])
+  const [held, setValue] = useValue<string | null>(given, defaultValue ?? null, (next) => {
+    // (A reset to none is no time that was pressed: only who keeps the value has to hear of it.)
+    if (next !== null || given !== undefined) onValueChange?.(next as string)
+  })
   // (One that was taken meanwhile is chosen no more: seen, read out and sent, it is none.)
   const chosen = all.find((slot) => slot.value === timeAt(held) && !slot.disabled) ?? null
   const value = chosen?.value ?? null
@@ -195,7 +198,9 @@ export function GlassBookingSlots({
   const wish = turned ?? chosen?.day ?? seen ?? all.find((slot) => !slot.disabled)?.day ?? all[0]?.day ?? null
   const day = wish && (days.has(wish) ? wish : ([...days].find((other) => other > wish) ?? [...days].at(-1) ?? null))
   const now = all.filter((slot) => slot.day === day)
-  const shown = month ?? (day ?? seen ?? today ?? clocked)?.slice(0, 7)
+  // (Times of somebody else may end before the month that was turned to: without `onMonthChange` nobody can be there.)
+  const past = !!month && !onMonthChange && !!all.length && (month < (min ?? all[0].day).slice(0, 7) || month > (max ?? all.at(-1)!.day).slice(0, 7))
+  const shown = (past ? null : month) ?? (day ?? seen ?? today ?? clocked)?.slice(0, 7)
   // (Its times are on their way: places stand there for them, and its days are not yet said to be taken.)
   if (day && day !== seen) setSeen(day)
   const waits = loading && !all.some((slot) => slot.day.slice(0, 7) === shown)
@@ -216,7 +221,7 @@ export function GlassBookingSlots({
   const optionOf = (time?: string) => list.current?.querySelector<HTMLElement>(`[data-slot-time="${time}"]`)
   // (The one with the focus was taken away: another has it.)
   useLayoutEffect(() => {
-    if (within.current && document.activeElement === document.body) optionOf(stop)?.focus()
+    if (within.current && document.activeElement?.matches('body, :disabled')) optionOf(stop)?.focus()
   })
 
   const choose = (slot: Slot) => {
@@ -327,7 +332,7 @@ export function GlassBookingSlots({
             nextLabel={nextLabel}
             className={`shrink-0 **:data-[glass-weeks]:transition-opacity ${waits ? '**:data-[glass-weeks]:opacity-40' : ''}`}
           />
-          <div className="flex w-56 max-w-full shrink-0 grow flex-col">
+          <div className="flex w-56 max-w-full shrink-0 grow flex-col text-start">
             {waits ? (
               places
             ) : day ? (
@@ -349,7 +354,7 @@ export function GlassBookingSlots({
                     aria-disabled={off || undefined}
                     onKeyDown={keys}
                     onFocus={() => (within.current = true)}
-                    onBlur={() => setTimeout(() => (within.current = !!list.current?.contains(document.activeElement)))}
+                    onBlurCapture={({ relatedTarget }) => void (within.current = !!list.current?.contains(relatedTarget) || !document.hasFocus())}
                   >
                     {parts.map((part, i) => (
                       <div key={part.from} role="group" aria-labelledby={`${id}-${i}`}>

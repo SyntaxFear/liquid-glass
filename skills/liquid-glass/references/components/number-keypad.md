@@ -70,7 +70,7 @@ import { GlassOtpInput } from '@/components/liquid-glass/glass-otp-input'
 
 const [pin, setPin] = useState('')
 
-<GlassOtpInput aria-label="PIN" length={4} mask value={pin} onValueChange={setPin} />
+<GlassOtpInput aria-label="PIN" length={4} mask value={pin} onValueChange={setPin} onComplete={unlock} />
 <GlassNumberKeypad value={pin} onValueChange={setPin} maxLength={4} onComplete={unlock} />
 ```
 

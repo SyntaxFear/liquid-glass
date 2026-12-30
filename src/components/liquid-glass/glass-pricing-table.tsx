@@ -30,7 +30,7 @@
 // GlassTabs and the table under them GlassTable, which need UI SDK's packages. Under reduced motion the new
 // prices are simply there. COPY VERBATIM. MIT, see LICENSE.
 
-import { Fragment, useId, useRef, useState, type HTMLAttributes, type ReactNode } from 'react'
+import { Fragment, useEffect, useId, useRef, useState, type HTMLAttributes, type ReactNode } from 'react'
 
 import { GlassAskButton } from './glass-ask-button'
 import { GlassCard } from './glass-card'
@@ -207,6 +207,16 @@ export function GlassPricingTable({
   // One is asked for at a time: a second checkout beside the first would be paid too.
   const [asking, setAsking] = useState<string | null>(null)
   const turn = useRef(0)
+  useEffect(() => {
+    // (A page the browser had kept, left for the checkout's own with the answer still on its way: nothing is asked for any more.)
+    const back = (event: PageTransitionEvent) => {
+      if (!event.persisted) return
+      turn.current++
+      setAsking(null)
+    }
+    window.addEventListener('pageshow', back)
+    return () => window.removeEventListener('pageshow', back)
+  }, [])
   const choose = (plan: string, key: string) => {
     const work = onChoose?.(plan, period)
     if (typeof (work as PromiseLike<unknown> | null | undefined)?.then === 'function') {
@@ -238,7 +248,7 @@ export function GlassPricingTable({
           </div>
         )}
         {plans.length > 0 && (
-          <ul className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(100%,220px),1fr))] gap-3 p-0">
+          <ul className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(100%,220px),1fr))] gap-3 p-0 text-start">
             {plans.map((plan) => {
               const price = at(plan.price, period)
               const href = at(plan.href, period)
@@ -336,7 +346,7 @@ export function GlassPricingTable({
               <GlassTableRow>
                 <GlassTableHead aria-label={say.feature} className="text-inherit!" />
                 {plans.map((plan) => (
-                  <GlassTableHead key={plan.value} className="max-w-48 min-w-24 text-center! text-pretty wrap-anywhere whitespace-normal text-inherit!">
+                  <GlassTableHead key={plan.value} className="max-w-48 min-w-24 text-center! text-pretty wrap-break-word whitespace-normal text-inherit!">
                     {plan.title}
                   </GlassTableHead>
                 ))}
@@ -355,14 +365,14 @@ export function GlassPricingTable({
                     </Fragment>
                   ) : (
                     <Fragment>
-                      <GlassTableHead scope="row" className="max-w-64 min-w-28 font-normal! wrap-anywhere whitespace-normal">
+                      <GlassTableHead scope="row" className="max-w-52 min-w-28 font-normal! wrap-break-word whitespace-normal sm:max-w-64">
                         {row.label}
                       </GlassTableHead>
                       {plans.map((plan) => {
                         const value = row.values && Object.hasOwn(row.values, plan.value) ? row.values[plan.value] : false
                         const has = value === true
                         return (
-                          <GlassTableCell key={plan.value} className="max-w-48 text-center wrap-anywhere whitespace-normal tabular-nums">
+                          <GlassTableCell key={plan.value} className="max-w-48 text-center wrap-break-word whitespace-normal tabular-nums">
                             {has || !isWord(value) ? (
                               // (A picture with a name, and no words out of sight: in a table that scrolls those would make the page as wide as it.)
                               <span role="img" aria-label={has ? say.included : say.notIncluded} className={`inline-flex align-middle [&_svg]:size-4 ${has ? TONE.blue.text : QUIET}`}>

@@ -220,7 +220,7 @@ function Ring({ angle, hand }: { angle: number; hand: { current: Hand } }) {
         <span className="absolute top-1/2 left-1/2" style={{ width: 2 * rx, height: 2 * RING.ry, marginLeft: -rx, marginTop: -RING.ry }}>
           <span className="absolute -inset-[3px] rounded-[50%] border-[6px] border-[#c6c5c9] dark:border-[#34353b] in-data-[glass-tone]:border-current/15! forced-colors:border-[GrayText]!" />
           {/* kit-ok: the slider's flat white thumb, not a surface */}
-          <span className="absolute -translate-1/2 rounded-full border border-black/10 bg-white forced-colors:bg-[ButtonText]" style={{ left: rx + Math.sin(turn) * rx, top: RING.ry + Math.cos(turn) * RING.ry, width: size, height: size }} />
+          <span className="absolute -translate-1/2 rounded-full border border-black/10 bg-white forced-colors:bg-[ButtonText]" style={{ left: +(rx + Math.sin(turn) * rx).toFixed(2), top: +(RING.ry + Math.cos(turn) * RING.ry).toFixed(2), width: +size.toFixed(2), height: +size.toFixed(2) }} />
         </span>
       )}
     </div>
@@ -407,6 +407,10 @@ export function GlassViewer360({
       return false
     }
     if (!playing) return false
+    if (locked()) {
+      setPlaying(false)
+      return false
+    }
     // (A `value` of yours that stands still for this long while it turns has been refused.)
     if (t.was !== latest.current.place) Object.assign(t, { was: latest.current.place, stale: 0 })
     else if (t.asked !== t.was) t.stale += dt
@@ -477,7 +481,8 @@ export function GlassViewer360({
   useEffect(() => {
     if (!disabled) return
     setPlaying(false)
-    if (drag.current) latest.current.letGo()
+    turn.current.speed = 0
+    latest.current.letGo()
   }, [disabled])
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (locked() || event.button !== 0 || drag.current) return
@@ -546,7 +551,7 @@ export function GlassViewer360({
     else to(from + (event.shiftKey ? Math.sign(by!) * LARGE : by!))
   }
   const onBlur = (event: FocusEvent<HTMLDivElement>) => {
-    delete root.current!.dataset.byHand
+    delete root.current?.dataset.byHand
     if (event.currentTarget === event.target && !drag.current && !turn.current.speed) settle()
   }
 

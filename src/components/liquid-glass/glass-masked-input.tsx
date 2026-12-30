@@ -28,6 +28,8 @@
 import { useFieldControl } from '@ui-sdk/react/field'
 import { useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 
+import { flushSync } from 'react-dom'
+
 import { tellForm, useReset } from './controls/shared'
 import { GlassInputGroup, GlassInputGroupInput, GlassInputGroupText, type GlassInputGroupInputProps, type GlassInputGroupProps } from './glass-input-group'
 import { HOLE, charsOf, isWhole, parseMasks, putIn, readKeys, readMask, takeOut, writeMask, type GlassMaskTokens, type Written } from './glass-mask'
@@ -190,6 +192,13 @@ export function GlassMaskedInput({
       }
       let one = takeOut(masks, had, from, to)
       at = forward && one.chars[from] === HOLE ? to : from
+      // (Written right behind open places, as Delete leaves the caret: it goes into the first of them, and not over what comes next.)
+      if (written && from === to) {
+        let open = at
+        while (one.chars[open - 1] === HOLE) open--
+        const [char] = charsOf(written, uppercase)
+        if (open < at && char && one.mask.slots[open](char)) at = open
+      }
       let ahead = false
       if (deletes && typed !== null) typed = after === 0 && to - from === 1 ? typed.replace(/[\p{L}\p{Nd}][^\p{L}\p{Nd}]*$/u, '') : null
       for (const char of charsOf(written, uppercase)) {
@@ -227,7 +236,8 @@ export function GlassMaskedInput({
     const place = shown.text === before && written ? begin : at >= next.chars.length ? shown.text.length : inputType.startsWith('delete') && !forward ? (at ? shown.at[at - 1] + 1 : 0) : written && at ? shown.at[at - 1] + 1 : shown.at[at]
     if (el.ownerDocument.activeElement === el) el.setSelectionRange(place, place)
     latest.current = next
-    setOwn(next)
+    // (Written at once: your handler may send the form.)
+    flushSync(() => setOwn(next))
     const say = outOf(next)
     if (say === outOf(had)) return
     tell(say)

@@ -21,7 +21,7 @@
 // `variant="glass"` is a card of glass, for one over a picture. The buttons on it are soft ones. Dates and
 // the copy button need UI SDK's packages. COPY VERBATIM. MIT, see LICENSE.
 
-import { useId, useLayoutEffect, useMemo, useRef, useState, type HTMLAttributes, type ReactNode } from 'react'
+import { useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
 
 import { GlassAskButton } from './glass-ask-button'
 import { GlassCopyButton } from './glass-copy-button'
@@ -72,6 +72,10 @@ export type GlassCouponProps = {
   className?: string
 } & Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'children' | 'className'>
 
+/** About how long the longest word is, in small Latin letters. (Capitals and other scripts are wider; Chinese, Japanese and Thai break between any two.) */
+const longest = (offer: ReactNode) =>
+  typeof offer === 'string' ? Math.max(0, ...offer.split(/[\s-]|(?=[\u0e00-\u0e7f\u3040-\u9fff\uac00-\ud7af])/).map((word) => [...word].reduce((sum, letter) => sum + (/[a-zß-ÿ\d.,%]/.test(letter) ? 1 : 1.25), 0))) : 0
+
 const isWord = (node: ReactNode) => node != null && typeof node !== 'boolean' && node !== ''
 
 /** The last day in words, with the year where it is another than this one. (Read as Greenwich has it: a day has no zone.) */
@@ -115,6 +119,9 @@ export function GlassCoupon({
   const [own, setOwn] = useState({ code, on: defaultApplied })
   const applied = given ?? (own.on && own.code === code)
 
+  // (A word that is longer than "delivery" gets a wider stub and smaller letters, and is not torn.)
+  const long = longest(offer)
+
   const taken = applied && !expired
   const now = useRef(code)
   useLayoutEffect(() => void (now.current = code), [code])
@@ -139,17 +146,17 @@ export function GlassCoupon({
       {...rest}
       variant={variant}
       side="start"
-      stubWidth="9rem"
+      stubWidth={long > 8 ? '11rem' : '9rem'}
       className={className}
       stub={
         <div className={`flex flex-1 items-center justify-center px-3 pt-4 pb-3.5 text-center @min-[25rem]/tear:py-4 ${expired ? QUIET : ''}`}>
-          <div id={`${id}-offer`} dir="auto" className="min-w-0 text-[28px] leading-8 font-semibold tracking-tight text-balance wrap-break-word">
+          <div id={`${id}-offer`} dir="auto" style={long > 8 ? { '--offer': `${Math.max(14, Math.min(28, Math.floor(232 / long)))}px`, '--offer-down': `clamp(14px, (100cqw - 24px) * ${(1.72 / long).toFixed(3)}, 28px)` } as CSSProperties : undefined} className="min-w-0 text-[length:var(--offer-down,28px)] leading-[1.15] @min-[25rem]/tear:text-[length:var(--offer,28px)] font-semibold tracking-tight text-balance wrap-break-word">
             {offer}
           </div>
         </div>
       }
     >
-      <div className="flex flex-1 flex-col justify-center gap-3 p-4">
+      <div className="flex flex-1 flex-col justify-center gap-3 p-4 text-start">
         <div className="flex flex-col">
           <div id={`${id}-title`} className={`text-[15px] leading-5 font-semibold text-pretty wrap-break-word ${expired ? QUIET : ''}`}>
             {title}

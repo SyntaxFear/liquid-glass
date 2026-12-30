@@ -67,7 +67,7 @@ import { openPdf } from './open-pdf'
 
 The worker is a file of your own site: the line with `workerSrc` puts it there, in Vite, Next.js and most others, and nothing is fetched from another server.
 
-It has the width of its place, and a height of 32rem until you give it one. Only the sheets in sight and the next ones are drawn, so a long document costs no more than a short one.
+It has the width of its place, and a height of 32rem until you give it one. In a flex column that scrolls, a height of yours needs `shrink-0` beside it. Only the sheets in sight and the next ones are drawn, so a long document costs no more than a short one.
 
 ## Examples
 
@@ -181,7 +181,7 @@ A document with a password asks for it, and `load` runs again with what was writ
 | --- | --- | --- | --- |
 | `src` | `S \| null` | — | The document: its address, or whatever your `load` takes. |
 | `load` | `(request) => Promise<GlassPdfDocument>` | — | Opens it with pdf.js. Gets `src`, the `password` that was written, and a `signal`. |
-| `page` | `number` | — | The sheet that is read, from 1. `defaultPage` to begin with, `onPageChange` to know. |
+| `page` | `number` | — | The sheet that is read, from 1. `defaultPage` to begin with, `onPageChange` to know: a `page` of yours has to follow it. |
 | `zoom` | `'width' \| 'page' \| number` | `'width'` | As wide as there is room, a whole sheet, or a number: 1 is its size on paper. The first two go by the sheet that is read when they are chosen. `defaultZoom` to begin with, `onZoomChange` to know. |
 | `minZoom, maxZoom` | `number` | `0.25, 5` | How far out and how near it goes. |
 | `controls` | `boolean` | `true` | The bar over the sheets. |

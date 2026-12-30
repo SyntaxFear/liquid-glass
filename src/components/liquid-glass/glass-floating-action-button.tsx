@@ -28,7 +28,7 @@
 // COPY VERBATIM. MIT, see LICENSE.
 
 import { createTypeahead, isTypeaheadKey } from '@ui-sdk/core'
-import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type FocusEvent, type KeyboardEvent, type MouseEvent, type ReactNode, type RefObject } from 'react'
+import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type FocusEvent, type KeyboardEvent, type MouseEvent, type ReactNode, type RefObject } from 'react'
 
 import { BUD, SPRINGS, getGlassEngine, lerp, smooth, stepSpring, type Spring } from './engine'
 import { GlassButton, type GlassButtonProps } from './glass-button'
@@ -68,10 +68,11 @@ export type GlassFloatingActionButtonProps = {
   position?: 'bottom-start' | 'bottom-center' | 'bottom-end'
   /** On its place: `bottom-24` lifts it over a tab bar, `absolute` keeps it in a frame of your own. */
   className?: string
+  style?: CSSProperties
   /** On the glass, and that of its actions: with `material="tinted"`, its colour (`bg-*`). */
   buttonClassName?: string
 } & Pick<GlassButtonProps, 'material' | 'surface' | 'tint' | 'pull' | 'tempo'> &
-  Omit<GlassButtonProps, 'children' | 'className' | 'icon' | 'iconPosition' | 'size' | 'asChild' | 'slack'>
+  Omit<GlassButtonProps, 'children' | 'className' | 'style' | 'icon' | 'iconPosition' | 'size' | 'asChild' | 'slack'>
 
 type Position = NonNullable<GlassFloatingActionButtonProps['position']>
 
@@ -228,6 +229,7 @@ export function GlassFloatingActionButton({
   position = 'bottom-end',
   className = '',
   buttonClassName = '',
+  style,
   onClick,
   material,
   surface,
@@ -319,6 +321,7 @@ export function GlassFloatingActionButton({
   return (
     <div
       ref={root}
+      style={style}
       data-glass-skip=""
       onKeyDown={keys}
       onBlur={(event: FocusEvent) => open && event.relatedTarget && !root.current?.contains(event.relatedTarget) && setOpen(false)}

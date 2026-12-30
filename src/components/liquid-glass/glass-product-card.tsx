@@ -176,7 +176,7 @@ export function GlassProductCard({
         )}
       </div>
       {(isWord(actions) || onAdd) && (
-        <div className="relative z-2 mt-3 flex *:min-w-0 *:flex-1">
+        <div className="relative z-2 mt-3 flex gap-2 *:min-w-0 *:flex-1">
           {isWord(actions) ? (
             actions
           ) : (
@@ -205,12 +205,12 @@ export function GlassProductCard({
   const root = { role: 'article', 'aria-labelledby': `${id}-title`, 'data-sold-out': soldOut ? '' : undefined, ...rest }
   if (variant === 'glass')
     return (
-      <GlassCard {...SURFACE_CARD} {...root} className={`${look} ${className}`}>
+      <GlassCard {...SURFACE_CARD} {...root} className={`${look} [:where(&)]:text-start ${className}`}>
         {inside}
       </GlassCard>
     )
   return (
-    <div {...root} className={`${look} ${PLATE} ${INK} ${has('rounded') ? '' : 'rounded-[28px]'} ${className}`}>
+    <div {...root} className={`${look} ${PLATE} ${INK} ${has('rounded') ? '' : 'rounded-[28px]'} [:where(&)]:text-start ${className}`}>
       {inside}
     </div>
   )

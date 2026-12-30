@@ -93,6 +93,12 @@ export function GlassAskButton({ label, pendingLabel, successLabel, errorLabel, 
     setAsked(of)
     setSaid('idle')
   }
+  // (Done, and taken back by the page: nothing of it is said any more.)
+  const [was, setWas] = useState(done)
+  if (was !== done) {
+    setWas(done)
+    if (!done) setSaid((now) => (now === 'done' ? 'idle' : now))
+  }
   useLayoutEffect(
     () => () => {
       turn.current++
@@ -103,7 +109,19 @@ export function GlassAskButton({ label, pendingLabel, successLabel, errorLabel, 
   )
   useEffect(() => {
     alive.current = true
+    // (Hidden meanwhile with an answer on its way, or with one just said, as an <Activity> hides a route: nobody will take that back any more.)
+    setSaid('idle')
+    // (A page the browser had kept, left for another with the answer still on its way.)
+    const back = (event: PageTransitionEvent) => {
+      if (!event.persisted || !running.current) return
+      turn.current++
+      running.current = false
+      clearTimeout(timer.current)
+      setSaid('idle')
+    }
+    window.addEventListener('pageshow', back)
     return () => {
+      window.removeEventListener('pageshow', back)
       alive.current = false
       clearTimeout(timer.current)
     }
@@ -134,6 +152,8 @@ export function GlassAskButton({ label, pendingLabel, successLabel, errorLabel, 
     void Promise.resolve(work).then(
       (answer) => say(answer === false ? 'failed' : 'done'),
       (error) => {
+        // (Called off, as the browser says it: nothing went wrong and nothing was done.)
+        if ((error as Error | undefined)?.name === 'AbortError') return say('idle')
         say('failed')
         throw error
       },

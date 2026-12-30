@@ -515,7 +515,7 @@ export function GlassItem({
       const aside = folds ? [{ part: row.current, what: 'translate' as const }, { part: tray.current, what: 'width' as const }].map((one) => ({ ...one, from: one.part ? getComputedStyle(one.part)[one.what] : '' })) : []
       queueMicrotask(() => {
         if (el.isConnected) return
-        if (el.contains(had) && next) handOn(next, had)
+        if (el.contains(had) && next && document.activeElement === document.body) handOn(next, had)
         // (Agreed to in a dialog: that gives the focus back to a menu that is gone, so the next row's has it.)
         const lost = () => document.activeElement === document.body || (!had?.closest('[data-glass-toast]') && !!document.activeElement?.closest('[data-glass-toast]'))
         const back = () => had !== document.body && lost() && next?.isConnected && handOn(next, null)
@@ -576,11 +576,12 @@ export function GlassItem({
       {media && <span className={`pointer-events-none relative z-1 flex shrink-0 items-center [&_:is(a,button,input,label,select)]:pointer-events-auto ${s.media} ${dim}`}>{media}</span>}
       <div className={`flex min-w-0 flex-1 items-center self-stretch rounded-[inherit] ${actions || isWord(meta) ? 'flex-wrap' : ''} ${s.body}`}>
         {group && <span aria-hidden className={`${HAIRLINE} ${s.line}`} />}
-        {/* (Where the words would have less than 7rem beside the actions, or 5 beside `meta`, those stand under them. With the three dots at the end it is 3.5, or they would go down alone.) */}
-        <div className={`${actions ? (swipes && menu ? 'min-w-[min(100%,3.5rem)]' : 'min-w-[min(100%,7rem)]') : isWord(meta) ? (swipes && menu ? 'min-w-[min(100%,3.5rem)]' : 'min-w-[min(100%,5rem)]') : 'min-w-0'} flex-1 rounded-[inherit] ${selected ? 'font-semibold' : 'font-medium'} text-pretty wrap-break-word ${dim}`}>
+        {/* (Where the words would have less than 7rem beside the actions, or 5 beside `meta`, those stand under them. The three dots stay at the end of the row whatever wraps: they are not of that.) */}
+        <div className={`rounded-[inherit] ${swipes && menu ? `flex min-w-0 flex-1 items-center gap-[inherit] ${actions || isWord(meta) ? 'flex-wrap' : ''}` : 'contents'}`}>
+        <div className={`${actions ? (swipes && menu ? 'min-w-[min(100%,3.5rem)]' : 'min-w-[min(100%,7rem)]') : isWord(meta) ? 'min-w-[min(100%,5rem)]' : 'min-w-0'} flex-1 rounded-[inherit] text-start ${selected ? 'font-semibold' : 'font-medium'} text-pretty wrap-break-word ${dim}`}>
           {main}
           {isWord(description) && (
-            <div id={`${id}-about`} className={`font-normal ${s.second} ${quiet}`}>
+            <div id={`${id}-about`} className={`font-normal [&_a]:relative ${s.second} ${quiet}`}>
               {description}
             </div>
           )}
@@ -593,6 +594,7 @@ export function GlassItem({
         )}
         {/* (Over the title's press, and no taller than a line of a row that has one.) */}
         {actions && <div className="relative z-1 -my-1 flex shrink-0 items-center gap-2">{actions}</div>}
+        </div>
         {swipes && menu && (
           <GlassMenu>
             <GlassMenuTrigger asChild>
@@ -676,7 +678,7 @@ export function GlassItemGroup({ children, variant = 'panel', size = 'md', class
   const width = ownWidth(className) ? '' : 'w-full'
   // (6 px around the rows: their corners run inside the pane's.)
   const list = (look: string) => (
-    <ul ref={rows} role="list" className={`flex min-w-0 flex-col ${look}`} {...rest}>
+    <ul ref={rows} role="list" className={`flex min-w-0 flex-col text-start ${look}`} {...rest}>
       <ItemGroup.Provider value={shape}>{children}</ItemGroup.Provider>
     </ul>
   )

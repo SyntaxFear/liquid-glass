@@ -93,7 +93,7 @@ export function GlassTestimonial({
   const s = SIZES[size]
   // (On clear glass 70% would not read over every picture.)
   const quiet = variant === 'glass' ? '' : QUIET
-  const words = <p className={`text-pretty wrap-anywhere ${marks ? 'before:content-[open-quote] after:content-[close-quote]' : ''}`}>{children}</p>
+  const words = <p className={`text-pretty wrap-anywhere ${marks ? "before:content-[open-quote] after:content-[close-quote] [&:lang(is,ka,mk)]:[quotes:'„'_'“'] [&:lang(be,hy,sq)]:[quotes:'«'_'»']" : ''}`}>{children}</p>
   // (Its glass, and the glass around it, must be the first child of the pane: the figure lies in it.)
   const inside = (
     <figure className={`flex h-full min-w-0 flex-col ${s.room}`}>

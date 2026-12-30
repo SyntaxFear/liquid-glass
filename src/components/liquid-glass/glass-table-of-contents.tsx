@@ -429,7 +429,10 @@ export function GlassTableOfContents({
               finalFocus={() => {
                 const heading = to.current
                 to.current = undefined
-                if (heading) focusOn(heading)
+                if (heading) {
+                  focusOn(heading)
+                  go(heading.id)
+                }
                 return heading ?? root.current?.querySelector<HTMLElement>('button')
               }}
               className="w-[max(var(--anchor-width),min(20rem,calc(100vw-1rem)))]! p-3!"
@@ -458,8 +461,10 @@ export function GlassTableOfContents({
       items={items}
       reading={reading}
       onGo={(id) => {
-        const heading = go(id)
+        // (The focus first: a Sheet scrolls to what gets it, and would call off the way there.)
+        const heading = document.getElementById(id)
         if (heading) focusOn(heading)
+        go(id)
       }}
     />
   )

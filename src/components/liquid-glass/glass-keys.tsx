@@ -21,7 +21,7 @@ export type PadSize = 'sm' | 'md' | 'lg'
 /** 40, 48 or 64 px: GlassButton's heights. A figure on it is as large as in an OTP Input of the size. The pane's corners run round those of the keys: half a key and the 8 px around it. */
 export const PAD_SIZES: Record<PadSize, { text: string; word: string; icon: string; rows: string; pane: string }> = {
   sm: { text: 'text-[17px]!', word: 'text-sm!', icon: 'size-[18px]!', rows: 'auto-rows-[minmax(40px,1fr)]', pane: 'rounded-[28px]' },
-  md: { text: 'text-xl!', word: 'text-[15px]!', icon: 'size-5!', rows: 'auto-rows-[minmax(48px,1fr)]', pane: 'rounded-[32px]' },
+  md: { text: 'text-[min(1.25rem,7cqw)]!', word: 'text-[15px]!', icon: 'size-5!', rows: 'auto-rows-[minmax(48px,1fr)]', pane: 'rounded-[32px]' },
   // kit-ok: 26 px is GlassOtpInput's large figure
   lg: { text: 'text-[26px]!', word: 'text-lg!', icon: 'size-6!', rows: 'auto-rows-[minmax(64px,1fr)]', pane: 'rounded-[40px]' },
 }
@@ -84,7 +84,7 @@ export function usePad({
   runs = [],
   early = [],
   lifted,
-  leavesFocus = false,
+  leavesFocus,
   off = false,
 }: {
   /** A key was pressed. */
@@ -127,8 +127,13 @@ export function usePad({
     const held = fingers.current
     // (What is pressed may take the pad away: the click of that press is not for what lies under it.)
     keepsTap(ref.current)
-    return () => {
+    const still = () => {
       for (const { timer } of held.values()) clearTimeout(timer)
+    }
+    window.addEventListener('blur', still)
+    return () => {
+      still()
+      window.removeEventListener('blur', still)
       held.clear()
     }
   }, [])
@@ -139,7 +144,7 @@ export function usePad({
     if (off) return
     const key = had.current
     had.current = null
-    if (key?.isConnected && (document.activeElement === document.body || !document.activeElement)) key.focus({ preventScroll: true })
+    if (key?.isConnected && (document.activeElement === document.body || !document.activeElement)) key.focus({ preventScroll: true, focusVisible: answered.current === -Infinity } as FocusOptions)
   }, [off])
 
   const handlers = {
@@ -171,7 +176,7 @@ export function usePad({
       const at = document.elementFromPoint(event.clientX, event.clientY)
       if (!at || !finger.key.contains(at)) return
       // Safari gives a button no focus: with it what is typed goes on from there. Whoever is writing in a field stays in it.
-      if (!leavesFocus && !isField(document.activeElement) && !finger.key.matches(':disabled')) finger.key.focus({ preventScroll: true, focusVisible: false } as FocusOptions)
+      if (!leavesFocus && (leavesFocus === false || !isField(document.activeElement)) && !finger.key.matches(':disabled')) finger.key.focus({ preventScroll: true, focusVisible: false } as FocusOptions)
       if (!finger.ran) fire(finger.key)
     },
     onPointerCancel: (event: PointerEvent<HTMLElement>) => void lift(event.pointerId),
@@ -193,13 +198,14 @@ export function usePad({
       finger.key.removeAttribute('data-held')
     },
     onMouseDown(event: MouseEvent<HTMLElement>) {
-      if (keyAt(event.target) && (leavesFocus || isField(document.activeElement))) event.preventDefault()
+      if (keyAt(event.target) && (leavesFocus ?? isField(document.activeElement))) event.preventDefault()
     },
     onClick(event: MouseEvent<HTMLElement>) {
       const key = keyAt(event.target)
       if (key && (event.detail === 0 || event.timeStamp - answered.current > CLICK)) fire(key)
     },
     onKeyDown(event: KeyboardEvent<HTMLElement>) {
+      answered.current = -Infinity
       const from = keyAt(event.target)
       if (!from || event.defaultPrevented || event.nativeEvent.isComposing || event.ctrlKey || event.metaKey || event.altKey) return
       const up = event.key === 'ArrowUp'

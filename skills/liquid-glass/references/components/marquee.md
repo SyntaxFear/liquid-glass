@@ -182,7 +182,7 @@ export default function Demo() {
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `children` | `ReactNode` | — | What runs, each thing once. |
+| `children` | `ReactNode` | — | What runs, each thing once. In a row a card that is as wide as its place (Testimonial, Product Card) is 20rem wide, unless you say a width. |
 | `speed` | `number` | `40` | How fast, in px a second. |
 | `direction` | `'start' \| 'end'` | `'start'` | Where it runs to: the start of the line (to the left, or up), or its end. It turns round with the direction of the text. |
 | `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | A row or a column. |

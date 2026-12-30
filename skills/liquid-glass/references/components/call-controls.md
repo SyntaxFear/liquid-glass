@@ -157,7 +157,7 @@ Return a Promise from `onAction` and the button waits until it settles. `status`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `children` | `ReactNode` | — | GlassCallControls and GlassCallActions, in order. |
+| `children` | `ReactNode` | — | GlassCallControl and GlassCallActions, in order. |
 | `startedAt` | `Date \| number \| null` | — | When the call began: over the buttons stands how long it has been. |
 | `status` | `ReactNode` | — | Words in place of that time. |
 | `size` | `'md' \| 'lg' \| 'xl'` | `'lg'` | Discs of 40, 48 or 64 px. |

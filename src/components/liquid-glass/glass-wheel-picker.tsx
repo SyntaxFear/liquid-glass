@@ -31,7 +31,7 @@ import { useFieldControl } from '@ui-sdk/react/field'
 import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type PointerEvent, type ReactNode, type Ref } from 'react'
 
 import { tellForm, useReset } from './controls/shared'
-import { INK, OFF_AROUND, SHAPED, hugs, noWider, still, useAnswers } from './glass-parts'
+import { INK, OFF_AROUND, SHAPED, givesWay, hugs, noWider, still, useAnswers } from './glass-parts'
 import { DATE_REEL, NODES, Reels, makeReel, mod, reelFade, wheelPx, type ReelSpec } from './glass-reels'
 
 export type GlassWheelValue = string | number
@@ -98,6 +98,8 @@ const entryOf = (option: GlassWheelOption): Entry =>
 const alike = (a: Entry[], b: Entry[]) => a.length === b.length && a.every((e, i) => Object.is(e.value, b[i].value) && e.label === b[i].label && e.disabled === b[i].disabled)
 
 const HEIGHT = 2 * DATE_REEL.radius * DATE_REEL.row
+/** The drum but for the band, where the sharp row stands: that one is heavier, so a long word is wider, and the quiet one would look out beside its letters. (A mask, so it needs no colour of the page behind it. gradient-ok.) */
+const BESIDE = `linear-gradient(#000 calc(50% - ${DATE_REEL.row / 2}px),transparent 0 calc(50% + ${DATE_REEL.row / 2}px),#000 0)`
 /** More than four wheels (the band is the first `div`) give way where they have to: what is out of the page cannot be reached. */
 const MANY = '[&:has(>[data-wheel]:nth-of-type(6))>[data-wheel]]:min-w-0! [&:has(>[data-wheel]:nth-of-type(6))>[data-wheel]]:shrink!'
 /** Entries on each side of the band that are in the page for a screen reader: past them a row has turned away. */
@@ -196,7 +198,7 @@ export function GlassWheelPicker<V extends GlassWheelValue = GlassWheelValue>({
         ref={hold}
         data-wheels=""
         data-wheel-waits={waits ? '' : undefined}
-        className={`relative isolate inline-flex min-w-0 justify-center select-none ${MANY} ${hugs(className)} ${noWider(className)} ${OFF_AROUND} ${off ? 'opacity-40' : ''} ${className}`}
+        className={`relative isolate inline-flex min-w-0 shrink-0 ${givesWay(className)} justify-center select-none ${MANY} ${hugs(className)} ${noWider(className)} ${OFF_AROUND} ${off ? 'opacity-40' : ''} ${className}`}
       >
         {/* The band: one flat fill across every wheel, behind the entry each one holds. */}
         <div
@@ -599,7 +601,7 @@ export function GlassWheel<V extends GlassWheelValue = GlassWheelValue>({
         up(e)
       }}
       // kit-ok: the focus ring is the Date Reel's, its corners with it
-      className={`relative flex min-w-11 grow justify-center rounded-xl px-1 text-lg before:w-1 before:shrink-[9999999] after:w-1 after:shrink-[9999999] ${unit || longest.some((label) => label.length > 4) ? '' : 'shrink-0'} tabular-nums outline-none focus-visible:not-data-pressed:outline-2 focus-visible:not-data-pressed:outline-solid focus-visible:not-data-pressed:outline-[#3291FF] ${fixed ? 'cursor-default' : 'cursor-grab touch-none data-dragging:cursor-grabbing'} ${disabled && !group.off ? 'opacity-40' : ''} ${className}`}
+      className={`relative flex min-w-11 grow justify-center overflow-y-clip rounded-xl px-1 text-lg before:w-1 before:shrink-[9999999] after:w-1 after:shrink-[9999999] ${unit || longest.some((label) => label.length > 4) ? '' : 'shrink-0'} tabular-nums outline-none focus-visible:not-data-pressed:outline-2 focus-visible:not-data-pressed:outline-solid focus-visible:not-data-pressed:outline-[#3291FF] ${fixed ? 'cursor-default' : 'cursor-grab touch-none data-dragging:cursor-grabbing'} ${disabled && !group.off ? 'opacity-40' : ''} ${className}`}
       style={{ height: HEIGHT, ...rest.style }}
     >
       <span aria-hidden className="relative block h-full min-w-0">
@@ -612,7 +614,7 @@ export function GlassWheel<V extends GlassWheelValue = GlassWheelValue>({
           ))}
         </span>
         {/* The drum: every row, faint, under the band. */}
-        <span ref={drum} className="pointer-events-none absolute inset-0 z-0 text-neutral-500 in-data-[glass-tone]:text-current/70! in-data-[wheel-waits]:opacity-0 dark:text-neutral-400" style={fade}>
+        <span ref={drum} className="pointer-events-none absolute inset-0 z-0 text-neutral-500 in-data-[glass-tone]:text-current/70! in-data-[wheel-waits]:opacity-0 in-aria-invalid:[mask-image:var(--beside)]! dark:text-neutral-400" style={{ ...fade, ...(index < 0 ? { '--beside': BESIDE } : { maskImage: BESIDE }) } as CSSProperties}>
           {nodes(rowStyle)}
         </span>
         {/* What the band holds, sharp, over it. (Nothing chosen: the quiet one of the drum is all there is.) */}
@@ -644,7 +646,7 @@ export function GlassWheel<V extends GlassWheelValue = GlassWheelValue>({
           aria-setsize={count}
           aria-posinset={i + 1}
           onClick={() => go(reels.reels.get(key)!.target + far)}
-          className="pointer-events-none absolute inset-x-0 truncate opacity-0"
+          className="pointer-events-none absolute inset-x-0 truncate opacity-0!"
           style={{ top: HEIGHT / 2 + DATE_REEL.radius * DATE_REEL.row * Math.sin(far * DATE_REEL.angle) - DATE_REEL.row / 2, height: DATE_REEL.row }}
         >
           {unit ? `${list[i].label} ${unit}` : list[i].label}

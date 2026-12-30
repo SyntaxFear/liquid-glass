@@ -59,7 +59,7 @@ const ANSWER = 300
 /** The ring of the button that is out of sight, round the card. */
 const RING = 'has-[>.peer:focus-visible]:outline-2 has-[>.peer:focus-visible]:outline-solid has-[>.peer:focus-visible]:outline-offset-2 has-[>.peer:focus-visible]:outline-[#3291FF]'
 /** What has a press of its own. */
-const PRESSED = 'a,button,input,select,textarea,label,summary,audio,video,iframe,[contenteditable],[tabindex],[role=button],[role=link],[role=slider]'
+const PRESSED = 'a,button,input,select,textarea,label,summary,audio,video,iframe,[contenteditable],[tabindex],[role=button],[role=link],[role=slider],[data-slot=input-group],[data-slot=command],[data-drawer-no-drag]'
 
 const useLayout = typeof window === 'undefined' ? useEffect : useLayoutEffect
 
@@ -191,7 +191,7 @@ export function GlassFlipCard({
       {[front, back].map((side, i) => {
         const up = flipped === (i === 1)
         return (
-          <div key={i} data-flip-side={i ? 'back' : 'front'} inert={!up} className="col-start-1 row-start-1 min-h-0 min-w-0" style={{ visibility: up ? 'visible' : 'hidden' }}>
+          <div key={i} data-flip-side={i ? 'back' : 'front'} inert={!up} className="col-start-1 row-start-1 min-h-0 min-w-0 wrap-break-word" style={{ visibility: up ? 'visible' : 'hidden' }}>
             {side}
           </div>
         )

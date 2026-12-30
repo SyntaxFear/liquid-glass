@@ -93,7 +93,7 @@ export function Header() {
   return (
     <header>
       <GlassNotificationBell items={news} onItemsChange={setNews} />
-      <GlassToaster />
+      <GlassToaster side="bottom" />
     </header>
   )
 }
@@ -209,7 +209,7 @@ A toast tells the news, and the bell keeps it. One that is read or cleared in th
 | `GlassNotificationBell label` | `string` | `'Notifications'` | What a screen reader says for the button, before how many are unread. |
 | `GlassNotificationBell readOnClose` | `boolean` | `true` | Whether all of it is read once it closes. |
 | `GlassNotificationBell align` | `'start' \| 'center' \| 'end'` | `'end'` | Which edge of the button it is in line with. |
-| `GlassNotificationBell className` | `string` | — | On the button. |
+| `GlassNotificationBell className` | `string` | — | On the button. Other attributes go to it too. |
 | `useToastNotifications({ toaster })` | `Toaster` | ``toast`` | The queue it listens to, for one of your own from `createToaster()`. |
 | `useToastNotifications({ defaultItems })` | `readonly GlassNotification[]` | `[]` | The notifications at first. |
 | `useToastNotifications({ limit })` | `number` | `50` | How many are kept; the oldest go. |

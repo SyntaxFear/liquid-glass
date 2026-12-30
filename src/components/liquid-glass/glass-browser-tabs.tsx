@@ -159,7 +159,8 @@ function useShares(bar: RefObject<HTMLElement | null>, list: RefObject<HTMLEleme
   }, [bar, list, size, held])
   const was = useRef(what)
   useLayoutEffect(() => {
-    share(was.current !== what)
+    // (Many at once are another row, as of a session that comes back: they are there at once, or what is brought into sight is measured half way.)
+    share(was.current !== what && parseInt(what) - parseInt(was.current) < 2)
     was.current = what
   }, [share, what])
   useLayoutEffect(() => {
@@ -194,6 +195,8 @@ function useMark() {
     // (Right to left it hangs by its right end.)
     const far = was ? was.left - is.left + (getComputedStyle(row).direction === 'rtl' ? was.width - is.width : 0) : 0
     const slide = was && Math.abs(far) > 1 && !still() ? mark.animate([{ translate: `${far}px 0`, width: `${was.width}px` }, { translate: '0 0', width: '100%' }], was.late ? { duration: 150, easing: 'cubic-bezier(0.23,1,0.32,1)' } : { duration: 600, easing: glide(far) }) : null
+    // (On its way from a tab that has gone it made the row wider: what fades its sides looks again.)
+    slide?.addEventListener('finish', () => row.dispatchEvent(new Event('glass-measure')))
     return () => {
       if (mark.isConnected) last.current = { ...place(), late: slide?.playState === 'running' }
     }
@@ -281,11 +284,38 @@ export function GlassBrowserTabs<T extends GlassBrowserTab = GlassBrowserTab>({
     if (!sortable) hand.check()
   }, [hand, sortable])
 
-  // The one that is seen at first is in sight. (Later ones UI SDK brings there.)
+  // The one that is seen at first is in sight, also where the tabs come later, and where the row is shown later or gets another width. (Later ones UI SDK brings there.)
+  const there = items.some((item) => item.value === value)
   useLayoutEffect(() => {
-    const [row, tab] = [list.current, list.current?.querySelector<HTMLElement>('[role=tab][aria-selected=true]')?.closest<HTMLElement>('[data-sortable-row]')]
+    const row = list.current
+    if (!row || !there) return
+    let wide = -1
+    const sight = () => {
+      if (row.clientWidth === wide) return
+      wide = row.clientWidth
+      const tab = row.querySelector<HTMLElement>('[role=tab][aria-selected=true]')?.closest<HTMLElement>('[data-sortable-row]')
+      if (tab && row.scrollWidth > wide) row.scrollLeft = tab.offsetLeft + tab.offsetWidth / 2 - wide / 2
+    }
+    sight()
+    const watch = new ResizeObserver(sight)
+    watch.observe(row)
+    return () => watch.disconnect()
+  }, [there])
+  // (Many that come at once put the same one somewhere else.)
+  const count = useRef(items.length)
+  useLayoutEffect(() => {
+    const [row, more] = [list.current, items.length - count.current > 1]
+    count.current = items.length
+    const tab = more && row?.querySelector<HTMLElement>('[role=tab][aria-selected=true]')?.closest<HTMLElement>('[data-sortable-row]')
     if (row && tab && row.scrollWidth > row.clientWidth) row.scrollLeft = tab.offsetLeft + tab.offsetWidth / 2 - row.clientWidth / 2
-  }, [])
+  }, [items.length])
+  // (Right to left a row scrolls below nought, which UI SDK does not know: it goes to its beginning.)
+  useLayoutEffect(() => {
+    const [row, tab] = [list.current, list.current?.querySelector('[role=tab][aria-selected=true]')]
+    if (!row || !tab || getComputedStyle(row).direction !== 'rtl') return
+    const [all, one] = [row.getBoundingClientRect(), tab.getBoundingClientRect()]
+    row.scrollLeft += Math.min(0, one.left - all.left) || Math.max(0, one.right - all.right)
+  }, [value])
 
   // The wheel of a mouse goes along the tabs there is no room for, and at their end the page has it again.
   useEffect(() => {

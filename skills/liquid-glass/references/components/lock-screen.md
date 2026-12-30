@@ -63,6 +63,7 @@ npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/avatar.json https://li
 ## Usage
 
 ```tsx
+import { GlassItem, GlassItemGroup } from '@/components/liquid-glass/glass-item'
 import { GlassLockScreen } from '@/components/liquid-glass/glass-lock-screen'
 
 const [locked, setLocked] = useState(false)

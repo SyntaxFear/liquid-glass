@@ -111,7 +111,7 @@ export default function Demo() {
   const [picture, setPicture] = useState<string | null>(null)
   return (
     <form
-      className="flex w-full max-w-md flex-col gap-4 text-neutral-900 dark:text-white"
+      className="flex w-full max-w-md flex-col gap-8 text-neutral-900 dark:text-white"
       onReset={() => setPicture(null)}
       onSubmit={(event) => {
         event.preventDefault()

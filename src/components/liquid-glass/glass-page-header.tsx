@@ -148,7 +148,7 @@ function Pane({ shown, surface, tells }: { shown: boolean; surface: GlassPageHea
   }, [there, tells])
   if (!there) return null
   return (
-    <div ref={box} aria-hidden className={`absolute inset-0 transition-opacity duration-150 starting:opacity-0 ${shown ? '' : 'opacity-0'}`}>
+    <div ref={box} aria-hidden className={`absolute inset-0 transition-opacity duration-150 starting:opacity-0 print:hidden ${shown ? '' : 'opacity-0'}`}>
       <GlassCard surface={surface} tintAmount={1} slack={SLACK} className={PILL} />
     </div>
   )
@@ -193,17 +193,17 @@ export function GlassPageHeader({ title, description, back, actions, children, l
       // No glass pictures it: its bar stands over the page, with its own glass.
       data-glass-skip=""
       data-small={small ? '' : undefined}
-      className={`not-prose group/page-header @container/page-header ${fills(own)} ${INK} ${sticky ? `pointer-events-none sticky *:pointer-events-auto ${/(^|\s)!?z-/.test(own) ? '' : 'z-30'}` : 'relative'} ${giveWay(own, 'pb-6')} ${own}`}
+      className={`not-prose [:where(&)]:text-start group/page-header @container/page-header ${fills(own)} ${INK} print:static! ${sticky ? `pointer-events-none sticky *:pointer-events-auto ${/(^|\s)!?z-/.test(own) ? '' : 'z-30'}` : 'relative'} ${giveWay(own, 'pb-6')} ${own}`}
       style={{ ...style, ...(sticky && { top: 'var(--glass-page-header, -100vh)' }) }}
       {...rest}
     >
       {/* (Empty it is in nobody's way.) */}
-      <div ref={bar} className={`z-10 h-14 ${sticky ? `sticky ${top || 'top-[max(0.5rem,env(safe-area-inset-top))]'}` : 'relative'} ${empty ? `pointer-events-none! -mb-14` : ''} ${beside ? 'hidden' : ''}`}>
+      <div ref={bar} className={`z-10 h-14 print:static! ${sticky ? `sticky ${top || 'top-[max(0.5rem,env(safe-area-inset-top))]'}` : 'relative'} ${empty ? `pointer-events-none! -mb-14` : ''} ${beside ? 'hidden' : ''}`}>
         {sticky && <Pane shown={small} surface={surface} tells={inside} />}
         <div ref={inside} className={`relative flex h-full items-center gap-3 ${INK} ${STAYS}`}>
           <div className={`flex min-w-0 items-center transition-[translate] ${EASE} group-data-small/page-header:translate-x-2 rtl:group-data-small/page-header:-translate-x-2`}>{back}</div>
           {/* (The name is said once: this one is for the eye.) */}
-          <div inert className={`@container/name min-w-0 flex-1 truncate px-2 text-center text-[15px] leading-6 font-semibold opacity-0 transition-[opacity,translate] ${EASE} motion-safe:translate-y-1 motion-reduce:[transition:opacity_.15s_ease-out]! group-data-small/page-header:translate-y-0 group-data-small/page-header:opacity-100`}>
+          <div inert className={`print:invisible @container/name min-w-0 flex-1 truncate px-2 text-center text-[15px] leading-6 font-semibold opacity-0 transition-[opacity,translate] ${EASE} motion-safe:translate-y-1 motion-reduce:[transition:opacity_.15s_ease-out]! group-data-small/page-header:translate-y-0 group-data-small/page-header:opacity-100`}>
             {/* (With room for a letter or two it says nothing.) */}
             {sticky && <span className="@max-[3rem]/name:hidden">{title}</span>}
           </div>
@@ -211,14 +211,14 @@ export function GlassPageHeader({ title, description, back, actions, children, l
         </div>
       </div>
       <div onFocus={goBack} className={empty || beside ? '' : 'pt-2'}>
-        <div ref={name} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 transition-opacity duration-150 group-data-small/page-header:opacity-0">
+        <div ref={name} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 transition-opacity duration-150 group-data-small/page-header:opacity-0 print:opacity-100!">
           <GlassHeading level={level} size="xl" className="min-w-0">
             {title}
           </GlassHeading>
           {beside && actions && <div className="flex items-center gap-1">{actions}</div>}
         </div>
-        {description && <div className={`transition-opacity duration-150 data-gone:opacity-0 mt-1 max-w-[65ch] text-[15px] leading-6 text-pretty wrap-anywhere ${QUIET}`}>{description}</div>}
-        {children && <div className="mt-4 transition-opacity duration-150 data-gone:opacity-0">{children}</div>}
+        {description && <div className={`transition-opacity duration-150 data-gone:opacity-0 print:opacity-100! mt-1 max-w-[65ch] text-[15px] leading-6 text-pretty wrap-anywhere ${QUIET}`}>{description}</div>}
+        {children && <div className="mt-4 transition-opacity duration-150 data-gone:opacity-0 print:opacity-100!">{children}</div>}
       </div>
     </header>
   )

@@ -206,7 +206,7 @@ A view is its middle and its zoom. At zoom 0 the world is 256 px wide, and every
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `tiles` | `string \| (tile) => string` | — | The address of the pictures, with `{z}`, `{x}`, `{y}`, and `{r}` for `@2x` on a sharp screen; or a function of `{ z, x, y, dark }`. None by default: the ground is plain. |
+| `tiles` | `string \| (tile) => string` | — | The address of the pictures, with `{z}`, `{x}`, `{y}`, and `{r}` for `@2x` on a sharp screen; or a function of `{ z, x, y, dark }`. Another address, or a function that gives another, lays the ground anew. None by default: the ground is plain. |
 | `darkTiles` | `string \| (tile) => string` | `tiles` | The same for a dark page. |
 | `tileSize, maxTileZoom` | `number` | `256, 19` | How wide a picture is, in px, and the last zoom there are pictures for. Nearer than that they are enlarged. |
 | `attribution` | `ReactNode` | — | Whose the ground is, in the corner. |
@@ -222,7 +222,7 @@ A view is its middle and its zoom. At zoom 0 the world is 256 px wide, and every
 | `labels` | `GlassMapLabels` | — | Its words: `zoomIn`, `zoomOut`, `close`, `cluster`, `position`, `error`, `retry`. |
 | `locale` | `string` | `<html lang>` | The language of numbers. |
 | `ref` | `Ref<GlassMapHandle>` | — | `goTo(view)` and `fit(ids?)`. |
-| `className` | `string` | — | On the whole: its width, its height (`h-80` by default) and its corners. |
+| `className` | `string` | — | On the whole: its width, its height (`h-80` by default) and its corners. In a flex column that scrolls, a `max-h-*` needs `shrink-0` beside it. |
 
 ## Accessibility
 

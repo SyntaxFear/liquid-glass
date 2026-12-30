@@ -26,7 +26,7 @@ const flows = (season: 'spring' | 'summer') => {
   ]
 }
 
-// A band has the colour of what it comes from, unless it has one of its own. Change the season: every bar and
+// A band has the colour of what it comes from (or, where that has none, of what it goes to), unless it has one of its own. Change the season: every bar and
 // every band goes over into its new size, and none passes another on its way.
 export default function Demo() {
   const [season, setSeason] = useState<'spring' | 'summer'>('spring')

@@ -23,7 +23,7 @@
 // COPY VERBATIM. MIT, see LICENSE.
 
 import { Tree, TreeGroup, TreeItem, TreeItemIndicator, TreeItemLabel } from '@ui-sdk/react/tree'
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type HTMLAttributes, type MouseEvent, type ReactNode } from 'react'
 
 import { getGlassEngine } from './engine'
 import { GlassAvatar } from './glass-avatar'
@@ -333,7 +333,7 @@ export function GlassOrgChart({
       >
         <div
           data-card={item.value}
-          className={`group/card relative z-1 flex min-h-13 w-(--glass-org-plate) shrink-0 items-center gap-2.5 rounded-[14px] p-2.5 text-start select-none [-webkit-touch-callout:none] ${PLATE} ${INK} ${SHAPED} [[role=treeitem]:focus-visible>&]:outline-2 [[role=treeitem]:focus-visible>&]:outline-offset-2 [[role=treeitem]:focus-visible>&]:outline-[#3291FF] [[role=treeitem]:focus-visible>&]:outline-solid ${
+          className={`group/card relative z-1 flex min-h-13 w-(--glass-org-plate) shrink-0 items-center gap-2.5 rounded-[14px] p-2.5 text-start select-none [-webkit-touch-callout:none] ${PLATE} ${INK} ${SHAPED} [[role=treeitem]:focus-visible>&]:outline-2 [[role=treeitem]:focus-visible>&]:outline-offset-2 [[role=treeitem][aria-selected=true]:focus-visible>&]:outline-offset-6 [[role=treeitem]:focus-visible>&]:outline-[#3291FF] [[role=treeitem]:focus-visible>&]:outline-solid ${
             item.disabled || disabled ? 'cursor-not-allowed opacity-40' : `cursor-pointer ${LIT}`
           }`}
         >
@@ -341,11 +341,11 @@ export function GlassOrgChart({
             {item.icon}
           </GlassAvatar>
           <span className="min-w-0 flex-1">
-            <TreeItemLabel className="line-clamp-2 text-[13px] leading-4 font-semibold wrap-break-word" dir="auto">
+            <TreeItemLabel className="line-clamp-2 text-[13px] leading-4 font-semibold wrap-break-word hyphens-auto" dir="auto">
               {item.label}
             </TreeItemLabel>
             {item.description && (
-              <span dir="auto" className={`mt-0.5 line-clamp-2 text-xs leading-4 wrap-break-word ${QUIET}`}>
+              <span dir="auto" className={`mt-0.5 line-clamp-2 text-xs leading-4 wrap-break-word hyphens-auto ${QUIET}`}>
                 {item.description}
               </span>
             )}
@@ -397,6 +397,8 @@ export function GlassOrgChart({
             expanded={[...shown]}
             onExpandedChange={(next: string[]) => setShown(next)}
             expandOnPress={false}
+            // (Beside a plate there is nobody: it is no press on the one they all report to. A screen reader's own press has no `detail`.)
+            onClickCapture={(event: MouseEvent) => event.detail > 0 && !(event.target as Element).closest('[data-card]') && event.stopPropagation()}
             disabled={disabled}
             className={`flex outline-none ${look.rows ? 'justify-center' : 'flex-col'}`}
             style={look.rows ? { gap: GAP.x, paddingInlineEnd: past(given[given.length - 1], 0, look) } : { gap: GAP.first }}

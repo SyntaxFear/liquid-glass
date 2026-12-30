@@ -561,7 +561,11 @@ export function createSortable(does: () => SortableDoes): Sortable {
       const y = toRest(on.y, SPRINGS.slide, t)
       put(row, on)
       if (x || y) moving = true
-      else slides.delete(row)
+      else {
+        slides.delete(row)
+        // (On its way it made its row wider: who fades the sides of that looks again.)
+        row.parentElement?.dispatchEvent(new Event('glass-measure'))
+      }
       changed = true
     }
     for (const [el, { to, off }] of edges) {

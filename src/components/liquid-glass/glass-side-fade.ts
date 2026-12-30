@@ -50,13 +50,19 @@ export function useSideFade(box: RefObject<HTMLElement | null>, on = true, over 
       for (const part of el.children) if (!parts.has(part)) size.observe(part), parts.add(part)
     }
     look()
-    const held = new MutationObserver(look)
+    const held = new MutationObserver(() => {
+      look()
+      // (One that goes from the end changes the size of no other.)
+      measure()
+    })
     held.observe(el, { childList: true })
     el.addEventListener('scroll', draw, { passive: true })
+    el.addEventListener('glass-measure', measure)
     return () => {
       size.disconnect()
       held.disconnect()
       el.removeEventListener('scroll', draw)
+      el.removeEventListener('glass-measure', measure)
       el.style.maskImage = ''
       setScrolls(false)
     }

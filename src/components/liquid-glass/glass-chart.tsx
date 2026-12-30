@@ -35,7 +35,7 @@ import { Fragment, memo, useEffect, useLayoutEffect, useMemo, useRef, useState, 
 
 import { clamp, getGlassEngine, SPRINGS, stepSpring, type Spring } from './engine'
 import { GlassCard } from './glass-card'
-import { areaPath, barPath, dotsPath, heightAt, linePath, niceTicks, onRing, placeOf, slicePath, spaced, tickFormat, timeWords, type GlassChartCurve, type TimeWords } from './glass-chart-scale'
+import { areaPath, barPath, dotsPath, heightAt, isMoment, linePath, niceTicks, onRing, placeOf, slicePath, spaced, tickFormat, timeWords, type GlassChartCurve, type TimeWords } from './glass-chart-scale'
 import { GlassCounter } from './glass-counter'
 import { usePageLocale } from './glass-dates'
 import { GlassEmptyState } from './glass-empty-state'
@@ -241,14 +241,18 @@ const VALUES = { omega: 16, zeta: 0.82 }
 /** A line is drawn from its first point to its last. */
 export const DRAW = { duration: 600, easing: 'cubic-bezier(0.2,0.8,0.2,1)' }
 
-export const real = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : NaN)
+export const real = (v: unknown) => {
+  const n = typeof v === 'string' && v.trim() ? Number(v) : v
+  return typeof n === 'number' && Number.isFinite(n) ? n : NaN
+}
 
+/** What `same` looks into: a plain record. (A date, an element or a thing of a class is only the same as itself.) */
+const plain = (v: unknown) => !!v && typeof v === 'object' && Object.getPrototypeOf(v) === Object.prototype && !('$$typeof' in v)
 /** Whether two lists, or two records of lists, say the same. */
 const same = (a: unknown, b: unknown): boolean => {
   if (Object.is(a, b)) return true
   if (Array.isArray(a) && Array.isArray(b)) return a.length === b.length && a.every((v, i) => same(v, b[i]))
-  if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) || Array.isArray(b)) return false
-  return same(Object.entries(a), Object.entries(b))
+  return plain(a) && plain(b) && same(Object.entries(a as object), Object.entries(b as object))
 }
 /** The last one, while the new one says the same: a list written in place is a new one on every render. */
 export function useSame<T>(value: T): T {
@@ -415,6 +419,9 @@ export function useAxis(axis: RefObject<HTMLElement | null>, layout: unknown, pl
 
 // ── Reading ─────────────────────────────────────────────────────────────────
 
+/** Another chart, or a slider of the page: what is read may be moved with it. */
+const SLIDER = '[role=slider],[type=range],[data-slot=slider]'
+
 type Reading = {
   /** The row that is read, or null. */
   active: number | null
@@ -440,7 +447,11 @@ export function useReading(root: RefObject<HTMLElement | null>, { active: given,
   const touch = useRef<{ x: number; y: number; timer: number; rested: boolean } | null>(null)
   /** It is read here, and not only in a chart beside it. */
   const here = useRef(false)
+  const own = useRef<number | null>(null)
+  // (What the page has put there since, with a slider of its own, is not read here.)
+  here.current = own.current !== null && own.current === value
   const set = (index: number | null) => {
+    own.current = index
     here.current = index !== null
     if (index !== value) setValue(index)
   }
@@ -476,7 +487,7 @@ export function useReading(root: RefObject<HTMLElement | null>, { active: given,
   useEffect(() => {
     if (!reading) return
     const onDown = (event: Event) => {
-      if (!root.current?.contains(event.target as Node)) close.current(null)
+      if (!root.current?.contains(event.target as Node) && (here.current || !(event.target as Element).closest?.(SLIDER))) close.current(null)
     }
     document.addEventListener('pointerdown', onDown, { passive: true })
     return () => document.removeEventListener('pointerdown', onDown)
@@ -534,7 +545,7 @@ export function useReading(root: RefObject<HTMLElement | null>, { active: given,
       onFocus: (event) => {
         if (active === null && event.currentTarget.matches(':focus-visible')) step(place)
       },
-      onBlur: () => set(null),
+      onBlur: (event) => (here.current || !event.relatedTarget?.closest(SLIDER)) && set(null),
       onKeyDown: (event: KeyboardEvent<HTMLDivElement>) => {
         if (event.ctrlKey || event.metaKey || event.altKey || !stops.length) return
         if (event.key === 'Escape') {
@@ -545,7 +556,7 @@ export function useReading(root: RefObject<HTMLElement | null>, { active: given,
         }
         const on = getComputedStyle(event.currentTarget).direction === 'rtl' ? 'ArrowLeft' : 'ArrowRight'
         const tenth = Math.max(1, Math.round(stops.length / 10))
-        const by = { ArrowUp: down ? -1 : 1, ArrowDown: down ? 1 : -1, ArrowLeft: -1, ArrowRight: -1, [on]: 1, PageUp: tenth, PageDown: -tenth, Home: -Infinity, End: Infinity }[event.key]
+        const by = { ArrowUp: down ? -1 : 1, ArrowDown: down ? 1 : -1, ArrowLeft: -1, ArrowRight: -1, [on]: 1, PageUp: down ? -tenth : tenth, PageDown: down ? tenth : -tenth, Home: -Infinity, End: Infinity }[event.key]
         if (!by) return
         event.preventDefault()
         // (The first key after it was put away brings it back where it was.)
@@ -626,7 +637,14 @@ export function ReadingGlass({
     const el = wrap.current
     const box = el?.parentElement?.getBoundingClientRect()
     if (!el || !box) return
-    const reach = clamp(Math.min(box.left, document.documentElement.clientWidth - box.right), 0, 64)
+    // (Nor past a box that scrolls or cuts: a sheet's body, a table.)
+    let [left, right] = [0, document.documentElement.clientWidth]
+    for (let at = el.parentElement; at && at !== document.body; at = at.parentElement) {
+      if (getComputedStyle(at).overflowX === 'visible') continue
+      const from = at.getBoundingClientRect().left + at.clientLeft
+      ;[left, right] = [Math.max(left, from), Math.min(right, from + at.clientWidth)]
+    }
+    const reach = clamp(Math.min(box.left - left, right - box.right), 0, 64)
     el.style.setProperty('--glass-chart-reach', `${reach}px`)
     own.current.spare = Math.min(BESIDE, reach)
   }, [room.width])
@@ -724,6 +742,12 @@ export function ReadingGlass({
     }
     put()
   }, [at, across, width, height, room.width, room.height, lying, rtl, ring, keyed, follow])
+  // (The figures in it roll, and are wider or narrower at the end: it keeps its place beside the lens, and inside.)
+  useEffect(() => {
+    const size = new ResizeObserver(() => follow.current?.())
+    if (card.current) size.observe(card.current)
+    return () => size.disconnect()
+  }, [follow])
 
   useEffect(() => {
     const me = own.current
@@ -936,7 +960,7 @@ export function useNames<Row extends object>(data: Row[], x: GlassChartProps<Row
       const moments = raw.map(placeOf)
       const told = moments.every((at): at is number => at !== null && at === at)
       const places = told && data.length > 0 && raw.every((at) => (typeof at === 'number') === (typeof raw[0] === 'number')) ? (moments as number[]) : null
-      const time = places && typeof raw[0] !== 'number' && !xFormat ? timeWords(places, locale, !(here && raw.some((at) => at instanceof Date))) : null
+      const time = places && typeof raw[0] !== 'number' && !xFormat ? timeWords(places, locale, !(here && raw.some(isMoment))) : null
       const write = xFormat ?? String
       return {
         names: time && places ? places.map(time.short) : raw.map(write),
@@ -1234,7 +1258,7 @@ export function GlassChart<Row extends object>({
   const caption = label ?? (labelledBy ? undefined : series.map((_, s) => name(s)).join(', '))
 
   return (
-    <div ref={root} className={`not-prose relative min-w-0 ${fills(className)} ${className}`} {...rest}>
+    <div ref={root} className={`not-prose relative min-w-0 ${fills(className)} [:where(&)]:text-start ${className}`} {...rest}>
       {legend && some && (
         <ul aria-hidden className="mb-3 flex flex-wrap gap-x-5 gap-y-1 text-[13px] leading-5">
           {series.map(({ key }, s) => (
@@ -1383,7 +1407,7 @@ export function GlassDonutChart({
   const wide = outer - inner + 36
 
   return (
-    <div ref={root} className={`not-prose relative flex min-w-0 flex-wrap items-center justify-center gap-x-8 gap-y-5 ${ownWidth(className) ? '' : 'w-full'} ${className}`} {...rest}>
+    <div ref={root} className={`not-prose relative flex min-w-0 flex-wrap items-center justify-center gap-x-8 gap-y-5 ${ownWidth(className) ? '' : 'w-full'} [:where(&)]:text-start ${className}`} {...rest}>
       {data.length === 0 && <div className="grid place-items-center" style={{ minHeight: height }}>{typeof empty === 'string' ? <GlassEmptyState size="sm" title={empty} /> : empty}</div>}
       {data.length > 0 && (
         <div className="relative isolate shrink-0" style={{ width: height, height }}>

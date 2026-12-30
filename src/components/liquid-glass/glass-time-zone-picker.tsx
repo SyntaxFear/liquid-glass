@@ -121,9 +121,11 @@ const CITIES: Record<string, string[]> = {
   'America/Halifax': [],
   'America/Los_Angeles': ['San Francisco', 'San Diego', 'San Jose', 'Seattle', 'Portland', 'Las Vegas'],
   'America/Mexico_City': ['Guadalajara'],
-  'America/New_York': ['Washington', 'Washington DC', 'Boston', 'Philadelphia', 'Atlanta', 'Miami', 'Orlando'],
+  'America/New_York': ['New York City', 'NYC', 'Washington', 'Washington DC', 'Boston', 'Philadelphia', 'Atlanta', 'Miami', 'Orlando'],
   'America/Sao_Paulo': ['Rio de Janeiro', 'Brasília'],
   'America/Toronto': ['Montreal', 'Ottawa', 'Québec'],
+  'America/Guayaquil': ['Quito'],
+  'America/Santiago': [],
   'Asia/Dubai': ['Abu Dhabi'],
   'Asia/Ho_Chi_Minh': ['Hanoi'],
   'Asia/Jerusalem': ['Tel Aviv'],
@@ -139,6 +141,7 @@ const CITIES: Record<string, string[]> = {
   'Europe/Amsterdam': ['Rotterdam', 'The Hague'],
   'Europe/Berlin': ['Munich', 'Hamburg', 'Frankfurt', 'Cologne'],
   'Europe/Istanbul': ['Ankara', 'Izmir'],
+  'Europe/Lisbon': ['Porto'],
   'Europe/London': ['British Summer Time', 'Manchester', 'Birmingham', 'Edinburgh', 'Glasgow', 'Cardiff', 'Belfast'],
   'Europe/Madrid': ['Barcelona', 'Valencia', 'Seville'],
   'Europe/Moscow': ['Saint Petersburg'],
@@ -384,7 +387,7 @@ export function GlassTimeZonePicker({ zones, suggested, suggestedLabel, allLabel
   useEffect(() => {
     if (field.current?.contains(document.activeElement)) setWanted(true)
   }, [])
-  useReset(field, local ? () => setOwn(undefined) : null)
+  useReset(field, local ? () => setOwn(undefined) : null, rest.form)
   const [now, first] = local ? [own === undefined ? today && localZone() : own] : [tidy(value), tidy(defaultValue)]
   const options = useZones({ zones, suggested, suggestedLabel, allLabel, date, locale }, today, wanted, [now, first])
   return (

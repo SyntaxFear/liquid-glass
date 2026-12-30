@@ -420,14 +420,19 @@ type ViewerProps = {
   words: Words
 }
 
-function Viewer({ people, index, setPerson, seen, onShown, open, away, buttonOf, keys, duration, actions, words }: ViewerProps) {
+function Viewer({ people: given, index: place, setPerson, seen, onShown, open, away, buttonOf, keys, duration, actions, words }: ViewerProps) {
   const root = useRef<HTMLDivElement>(null)
   const frame = useRef<HTMLDivElement>(null)
   const page = useRef<HTMLDivElement>(null)
   const track = useRef<HTMLDivElement>(null)
   const controls = useRef<HTMLDivElement>(null)
   const foot = useRef<HTMLDivElement>(null)
-  const person = people[index]
+  // (A page that puts whoever was seen at the end of its row does so at once: here they stay in the order they had as it opened, and who comes is behind them.)
+  const [order] = useState(() => given.map(({ id }) => id))
+  const rank = ({ id }: GlassStoryPerson) => (order.includes(id) ? order.indexOf(id) : order.length)
+  const people = [...given].sort((a, b) => rank(a) - rank(b))
+  const person = given[place]
+  const index = people.indexOf(person)
   const focusPane = () => root.current?.closest<HTMLElement>('[role=dialog]')?.focus({ preventScroll: true })
 
   // ── Where each of them is ──
@@ -450,8 +455,8 @@ function Viewer({ people, index, setPerson, seen, onShown, open, away, buttonOf,
   const story = person.stories[at]
   const [round, setRound] = useState(0)
   // It slides to the one beside; to one further away, or where the row itself has changed, it is there at once.
-  const [last, setLast] = useState({ id: person.id, index, slides: true })
-  if (last.id !== person.id || last.index !== index) setLast({ id: person.id, index, slides: last.id !== person.id && Math.abs(index - last.index) === 1 })
+  const [last, setLast] = useState({ id: person.id, index, count: people.length, slides: true })
+  if (last.id !== person.id || last.index !== index || last.count !== people.length) setLast({ id: person.id, index, count: people.length, slides: last.id !== person.id && last.count === people.length && Math.abs(index - last.index) === 1 })
 
   const go = (one: GlassStoryPerson, to: number) => setPlaces((was) => ({ ...was, [person.id]: { at, id: idOf(story) }, [one.id]: { at: to, id: idOf(one.stories[to]) } }))
   const turn = (by: 1 | -1) => {
@@ -486,16 +491,21 @@ function Viewer({ people, index, setPerson, seen, onShown, open, away, buttonOf,
   // (Somebody writes, or has a menu of `actions` open.)
   useEffect(() => {
     const el = root.current!
-    const look = () => setBusy(!!el.querySelector('[aria-expanded=true]') || !!el.querySelector(WRITES))
+    // (Or a dialog of the page's stands over it: the focus is in another one than ours.)
+    const own = el.closest('[role=dialog]')
+    const look = () => {
+      const at = document.activeElement?.closest('[role=dialog], [role=alertdialog]')
+      setBusy(!!el.querySelector('[aria-expanded=true]') || !!el.querySelector(WRITES) || (!!at && at !== own))
+    }
     const later = () => queueMicrotask(look)
     const watch = new MutationObserver(look)
     watch.observe(el, { subtree: true, attributeFilter: ['aria-expanded'] })
-    el.addEventListener('focusin', look)
-    el.addEventListener('focusout', later)
+    document.addEventListener('focusin', look)
+    document.addEventListener('focusout', later)
     return () => {
       watch.disconnect()
-      el.removeEventListener('focusin', look)
-      el.removeEventListener('focusout', later)
+      document.removeEventListener('focusin', look)
+      document.removeEventListener('focusout', later)
     }
   }, [])
   // (A menu shuts before the press that shuts it is told here.)
@@ -620,7 +630,7 @@ function Viewer({ people, index, setPerson, seen, onShown, open, away, buttonOf,
     const end = trail.current.at(-1)
     const time = first && end && event.timeStamp - end.t < 80 ? end.t - first.t : 0
     const [vx, vy] = time > 8 ? [((end!.x - first!.x) / time) * 1000, ((end!.y - first!.y) / time) * 1000] : [0, 0]
-    const width = track.current?.offsetWidth ?? 1
+    const width = frame.current?.offsetWidth ?? 1
     letGo()
     if (event.type !== 'pointerup') return
     // (What lies there next, or the page behind, is not pressed with the same finger.)
@@ -692,13 +702,13 @@ function Viewer({ people, index, setPerson, seen, onShown, open, away, buttonOf,
               onPointerUp={onPointerUp}
               onPointerCancel={onPointerUp}
               onContextMenu={(event) => drag.current && event.preventDefault()}
-              className={`absolute inset-0 cursor-pointer touch-none select-none [-webkit-touch-callout:none] [--story-way:-1] rtl:[--story-way:1] ${last.slides ? `transition-[translate] ${EASE}` : ''} group-data-[held]/stories:transition-none`}
-              style={{ translate: `calc(${index} * var(--story-way) * (100% + ${GAP}px) + var(--story-x,0px))` }}
+              className={`absolute inset-y-0 start-0 cursor-pointer touch-none select-none [-webkit-touch-callout:none] [--story-way:-1] rtl:[--story-way:1] ${last.slides ? `transition-[translate] ${EASE}` : ''} group-data-[held]/stories:transition-none`}
+              style={{ width: `calc(${people.length} * (100% + ${GAP}px))`, translate: `calc(${index / people.length} * var(--story-way) * 100% + var(--story-x,0px))` }}
             >
               {people.map(
                 (one, i) =>
                   Math.abs(i - index) < 2 && (
-                    <div key={one.id} inert={i !== index} className="absolute inset-y-0 w-full overflow-clip [@media(min-width:40rem)_and_(min-height:30rem)]:rounded-3xl" style={{ insetInlineStart: `calc(${i} * (100% + ${GAP}px))` }}>
+                    <div key={one.id} inert={i !== index} className="absolute inset-y-0 overflow-clip [@media(min-width:40rem)_and_(min-height:30rem)]:rounded-3xl" style={{ width: `calc(${100 / people.length}% - ${GAP - 0.01}px)`, insetInlineStart: `${(i / people.length) * 100}%` }}>
                       <Part
                         person={one}
                         at={placeOf(one)}

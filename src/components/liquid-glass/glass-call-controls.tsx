@@ -37,7 +37,7 @@ import { GlassTooltip, GlassTooltipContent, GlassTooltipShortcut, GlassTooltipTr
 export type GlassCallControlsSize = 'md' | 'lg' | 'xl'
 
 export type GlassCallControlsProps = {
-  /** GlassCallControls and GlassCallActions, in order. */
+  /** GlassCallControl and GlassCallActions, in order. */
   children?: ReactNode
   /** When the call began: over the buttons stands how long it has been. */
   startedAt?: Date | number | null
@@ -145,7 +145,7 @@ export function GlassCallControls({ children, startedAt, status, size = 'lg', sh
     // (The film beside the discs can still be pressed.)
     <div className={`pointer-events-none flex min-w-0 flex-col items-center gap-4 ${noWider(className)} ${className}`} {...rest}>
       {(says || startedAt != null) && (
-        <p role={status ? 'status' : 'timer'} className={`max-w-full truncate px-3 text-[13px] leading-[26px] font-medium tabular-nums ${FROST_PILL} ${INK} ${says ? '' : 'invisible'}`}>
+        <p role={status ? 'status' : 'timer'} className={`*:pointer-events-auto max-w-full truncate px-3 text-[13px] leading-[26px] font-medium tabular-nums ${FROST_PILL} ${INK} ${says ? '' : 'invisible'}`}>
           {status || clock.show(seconds ?? 0)}
         </p>
       )}
@@ -180,7 +180,7 @@ function Disc({ label, children, level }: { label: string; children: ReactElemen
       </span>
       {showLabels && (
         // (The disc has the same name: it is read once.)
-        <span aria-hidden className={`max-w-full px-1.5 py-0.5 text-center text-xs font-medium wrap-break-word ${NAME} ${INK}`}>
+        <span aria-hidden className={`max-w-24 ${/\S{12}/.test(label) ? 'px-0.5' : 'px-1.5'} py-0.5 text-center text-xs font-medium wrap-break-word ${NAME} ${INK}`}>
           {label}
         </span>
       )}

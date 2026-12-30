@@ -22,7 +22,7 @@ export const QUIET_ON_GLASS = 'opacity-70'
 /** The name over a field or a group of controls. */
 export const LABEL = 'min-w-0 wrap-break-word text-sm font-medium text-neutral-900 dark:text-white in-data-[glass-tone]:text-inherit!'
 /** The quiet heading over a group of rows in a list that has opened. */
-export const GROUP_LABEL = 'px-3.5 pt-2 pb-1 text-xs font-medium opacity-55 select-none'
+export const GROUP_LABEL = 'px-3.5 pt-2 pb-1 text-start text-xs font-medium opacity-55 select-none'
 
 // ── Focus ───────────────────────────────────────────────────────────────────
 
@@ -195,6 +195,8 @@ export const placed = (className: string) => `${ownWidth(className) ? '' : 'w-fu
 export const fills = (className: string) => `${ownWidth(className) ? '' : 'w-full'} ${noContent(className, '[--glass-own:100%]')}`
 /** And how high. */
 export const ownHeight = (className: string) => /(^|\s)!?(h-|size-)/.test(className)
+/** A part whose content lies over it is pressed flat by a flex column that scrolls: its own height is its least one too (`least`), unless you say how it gives way (`flex-1`, `min-h-0`). */
+export const holds = (className: string, least: string) => (/(^|[\s:])!?(min-h-|max-h-|flex-1|flex-auto|grow|shrink|basis-)/.test(className) ? '' : least)
 /**
  * A row's `onSelect` as UI SDK gets it. It would keep the menu open, over the dialog you wait for, until a Promise of yours
  * settles, and keep a failure to itself: the menu closes with the press, and your log hears of the failure. One that stays
@@ -926,6 +928,26 @@ export function ownsTap(el: HTMLElement, gone?: (touch: Touch) => boolean) {
   taps.set(el, spend)
   return spend
 }
+/** The key that has held it to the end is still down: whatever has the focus now (a dialog that shut gave it back) is not pressed by it. */
+export function spendKey(el: HTMLElement, code: string) {
+  const on = (event: KeyboardEvent) => {
+    if (event.type === 'keydown' && !event.repeat) return done()
+    if (event.target !== el) {
+      event.preventDefault()
+      event.stopImmediatePropagation()
+    }
+    if (event.type === 'keyup' && event.code === code) done()
+  }
+  const done = () => {
+    removeEventListener('keydown', on, true)
+    removeEventListener('keyup', on, true)
+    removeEventListener('blur', done)
+  }
+  addEventListener('keydown', on, true)
+  addEventListener('keyup', on, true)
+  addEventListener('blur', done)
+}
+
 /**
  * For a control that has answered by the time the finger is lifted, and has no use for the click: its page may have taken it away or
  * moved it for that (the last one of a row's count, a switch that opens something over itself). The click is only sent where the control still is.

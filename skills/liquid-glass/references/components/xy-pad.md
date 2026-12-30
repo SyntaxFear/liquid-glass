@@ -154,7 +154,7 @@ npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/card.json
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `value` | `{ x: number; y: number }` | — | The two values, when they are yours to keep. |
-| `defaultValue` | `{ x: number; y: number }` | — | The values at first, and what a double press and a form's reset go back to. By default the middle of each. |
+| `defaultValue` | `{ x: number; y: number }` | — | The values at first, and what a double press and a form's reset go back to. By default the middle of each; with a `value` of yours only if you give it. |
 | `onValueChange` | `(value: { x, y }) => void` | — | Called all the while the drop moves. |
 | `onValueCommit` | `(value: { x, y }) => void` | — | Called once the drop is let go or a key comes up: for saving. |
 | `x` | `{ label, min, max, step, format, name }` | `'X', 0 to 100 by 1` | What goes across. `format` takes `Intl.NumberFormat` options or a function of the value; `name` sends the value with a form. |

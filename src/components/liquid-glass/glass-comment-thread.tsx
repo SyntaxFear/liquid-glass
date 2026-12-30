@@ -165,7 +165,7 @@ const faceOf = (depth: number) => FACE[Math.min(depth, 1)]
 export function toCommentTree(list: readonly (Omit<GlassComment, 'replies'> & { parentId?: string | null })[]): GlassComment[] {
   const all = new Map(list.map(({ parentId: _, ...one }) => [one.id, { ...one, replies: [] as GlassComment[] }]))
   const top: GlassComment[] = []
-  for (const { id, parentId } of list) (all.get(parentId && parentId !== id ? parentId : '')?.replies ?? top).push(all.get(id)!)
+  for (const { id, parentId } of new Map(list.map((one) => [one.id, one])).values()) (all.get(parentId && parentId !== id ? parentId : '')?.replies ?? top).push(all.get(id)!)
   return top
 }
 
@@ -235,7 +235,7 @@ function Composer({ label, placeholder, text: first = '', send, onSend, onText, 
     if (!wanted || state === 'busy') return
     try {
       const answer = onSend(wanted)
-      if (answer instanceof Promise) {
+      if (typeof (answer as PromiseLike<unknown> | undefined)?.then === 'function') {
         onState('busy')
         await answer
       }
@@ -584,7 +584,7 @@ export function GlassCommentThread({
       <section
         ref={root}
         data-slot="comment-thread"
-        className={`not-prose flex min-w-0 flex-col gap-6 ${fills(className)} ${className}`}
+        className={`not-prose flex min-w-0 flex-col gap-6 [:where(&)]:text-start ${fills(className)} ${className}`}
         onFocus={(event) => {
           held.current = event.target.closest<HTMLElement>('[data-glass-comment]')?.dataset.glassComment ?? null
           onFocus?.(event)

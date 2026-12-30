@@ -100,9 +100,9 @@ function Face() {
       <Fragment key={says}>{icons[says]}</Fragment>
     </GlassSwap>
   )
-  if (iconOnly) return <span aria-hidden className={`inline-flex transition-colors duration-150 ${says === 'undo' ? TONE.red.text : ''}`}>{mark}</span>
+  if (iconOnly) return <span aria-hidden className={`pointer-events-none inline-flex transition-colors duration-150 ${says === 'undo' ? TONE.red.text : ''}`}>{mark}</span>
   return (
-    <span aria-hidden className="relative grid *:col-start-1 *:row-start-1">
+    <span aria-hidden className="pointer-events-none relative grid *:col-start-1 *:row-start-1">
       {/* (Unseen: as wide as the longest of the three. The word itself takes no room: its letters come in one by one, and so set they are a hair wider.) */}
       {(['follow', 'following', 'undo'] as const).map((each) => (
         <span key={each} className="invisible flex items-center gap-1.5">

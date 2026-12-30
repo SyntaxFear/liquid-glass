@@ -98,6 +98,7 @@ const DAY = 86_400_000
 const here = new Map<string, string>()
 /** Asked for again, by name: how often, until it is answered. */
 const asking = new Map<string, number>()
+let asks = 0
 const heard = new Set<() => void>()
 const tell = () => heard.forEach((hear) => hear())
 const listen = (hear: () => void) => {
@@ -145,7 +146,7 @@ export function useCookieConsent({ storageKey = KEY, version = 1 }: { storageKey
   const raw = useRaw(storageKey)
   const choice = useMemo(() => answerIn(raw, version), [raw, version])
   const ask = useCallback(() => {
-    asking.set(storageKey, (asking.get(storageKey) ?? 0) + 1)
+    asking.set(storageKey, ++asks)
     tell()
   }, [storageKey])
   const forget = useCallback(() => {
@@ -165,6 +166,9 @@ const COMES =
 export function GlassCookieConsent({ categories, children, policy, onConsent, choice: yours, storageKey = KEY, version = 1, days = 180, align = 'start', labels, className = '' }: GlassCookieConsentProps) {
   const raw = useRaw(storageKey)
   const again = useSyncExternalStore(listen, () => asking.get(storageKey) ?? 0, () => 0)
+  // (Held as it goes, or it would leave at once and not fade.)
+  const [asked, setAsked] = useState(again)
+  if (again && again !== asked) setAsked(again)
   const kept = useMemo(() => answerIn(raw, version), [raw, version])
   const choice = yours === undefined ? kept : yours
   // (What came with a new category was never asked.)
@@ -211,6 +215,8 @@ export function GlassCookieConsent({ categories, children, policy, onConsent, ch
           place,
         )}
       <Dialog
+        // (Asked for in a dialog that lies over it: it comes anew, on top.)
+        key={asked}
         open={open}
         modal={false}
         dismissible={answered}
@@ -233,7 +239,7 @@ export function GlassCookieConsent({ categories, children, policy, onConsent, ch
           render={
             <GlassCard
               {...SURFACE_CARD}
-              className={`group/glass fixed inset-auto start-2 end-2 bottom-[max(.5rem,env(safe-area-inset-bottom))] z-50 m-0 h-auto max-h-[calc(100dvh-1rem)] w-auto overflow-visible! rounded-[34px] p-0 text-start text-[15px] leading-5 wrap-break-word outline-none sm:bottom-4 ${align === 'end' ? 'sm:start-auto' : 'sm:end-auto'} ${PLACE[align]} ${ownWidth(className) ? '' : 'sm:w-[calc(100vw-2rem)]'} ${noWider(className, 'sm:max-w-[26rem]')} ${SURFACE_INK} ${COMES} ${className}`}
+              className={`group/glass fixed inset-auto start-2 end-2 bottom-[max(.5rem,env(safe-area-inset-bottom))] z-50 m-0 h-auto max-h-[calc(100dvh-1rem)] ${ownWidth(className) ? '' : 'w-auto'} overflow-visible! rounded-[34px] p-0 text-start text-[15px] leading-5 wrap-break-word outline-none sm:bottom-4 ${align === 'end' ? 'sm:start-auto' : 'sm:end-auto'} ${PLACE[align]} ${ownWidth(className) ? '' : 'sm:w-[calc(100vw-2rem)]'} ${noWider(className, ownWidth(className) ? 'max-w-[calc(100vw-1rem)]' : 'sm:max-w-[26rem]')} ${SURFACE_INK} ${COMES} ${className}`}
             />
           }
         >

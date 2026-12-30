@@ -267,7 +267,7 @@ export function GlassIconPanel({ icons, value, defaultValue, onValueChange, sugg
   const named = { 'aria-label': field ? undefined : (labels?.open ?? LABELS.open), ...rest }
   return (
     // (12 px of room around it, one of which is the card's border.)
-    <GlassCard role="group" {...(field ? field.props(named) : named)} {...SURFACE_CARD} inert={off || undefined} className={`flex ${noWider(className)} min-w-0 flex-col p-[11px] ${off ? 'opacity-40' : ''} ${corners} ${width} ${tall} ${className}`}>
+    <GlassCard role="group" {...(field ? field.props(named) : named)} {...SURFACE_CARD} inert={off || undefined} className={`flex ${noWider(className)} min-w-0 flex-col p-[11px] ${off ? 'opacity-40' : 'in-[fieldset:disabled]:pointer-events-none in-[fieldset:disabled]:opacity-40 in-[fieldset:disabled]:[&_:disabled]:opacity-100!'} ${corners} ${width} ${tall} ${className}`}>
       <Board {...{ icons, suggested, groupIcons, clearable, required, labels }} value={icon.value} onChoose={icon.choose} />
       <Sent icon={icon} name={name ?? field?.name} form={form} required={required} disabled={off} onPoint={(input) => input.closest('[role=group]')?.querySelector('input')?.focus()} />
     </GlassCard>

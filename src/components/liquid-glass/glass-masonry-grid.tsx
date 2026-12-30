@@ -101,7 +101,9 @@ export function GlassMasonryGrid({ columns, columnWidth, className = '', style, 
     const comers = new MutationObserver((changes) => {
       for (const { removedNodes } of changes) for (const node of removedNodes) if (node instanceof Element && node.parentElement !== grid) sizes.unobserve(node)
       watch()
-      lay(isInUse(grid))
+      // (Somebody who writes in a search over it, with the pointer left lying on the grid, has nothing in the hand.)
+      const at = document.activeElement
+      lay(isInUse(grid) && (grid.contains(at) || !at?.matches(':focus-visible')))
     })
     lay(false)
     sizes.observe(grid)
@@ -120,7 +122,7 @@ export function GlassMasonryGrid({ columns, columnWidth, className = '', style, 
       {...rest}
       ref={hold}
       data-masonry-grid=""
-      className={`grid min-w-0 items-start ${fills(className)} ${/(^|\s)!?gap-/.test(className) ? '' : 'gap-3'} ${className}`}
+      className={`grid min-w-0 items-start ${fills(className)} ${/(^|\s)!?gap-/.test(className) ? '' : 'gap-3'} [&>:is(.h-full,.size-full)]:h-auto print:[&>*]:mt-0! print:[&>*]:row-auto! print:[&>*]:col-auto! ${className}`}
       style={{ gridTemplateColumns: `repeat(auto-fill, minmax(min(100%, ${width}), 1fr))`, ...style }}
     />
   )

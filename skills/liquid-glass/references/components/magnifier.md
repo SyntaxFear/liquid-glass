@@ -149,7 +149,7 @@ What is in it can be text, a table or a drawing, as long as it is only looked at
 | `live` | `boolean` | `false` | What moves under the lens moves in it too: for a video. It is then drawn on every frame. |
 | `label` | `string` | `'Magnify'` | What a screen reader calls the button that brings the lens. |
 | `disabled` | `boolean` | `false` | No lens comes. A disabled fieldset does the same. |
-| `className` | `string` | — | On the whole of it: its shape (`aspect-video`, `h-80`) and its corners (`rounded-3xl` by default). |
+| `className` | `string` | — | On the whole of it: its shape (`aspect-video`, `h-80`) and its corners (`rounded-3xl` by default). In a flex column that scrolls, add `shrink-0`. |
 | `…` | `div props` | — | Every other native prop goes to the whole of it: `id`, `ref`, `style`, `data-*`… |
 
 ## Accessibility

@@ -184,6 +184,10 @@ export function GlassCombobox<V extends string = string>({
               onFocus?.(event)
               fresh.current = true
             }}
+            onMouseDown={(event) => {
+              rest.onMouseDown?.(event)
+              if (fresh.current && !event.button) event.currentTarget.setSelectionRange(0, 0)
+            }}
             // The press that brings the caret takes the whole name, as an address bar does: what is typed next takes its place.
             onClick={(event) => {
               onClick?.(event)

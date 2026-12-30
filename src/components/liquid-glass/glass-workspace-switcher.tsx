@@ -28,7 +28,7 @@
 // Needs @ui-sdk/core and @ui-sdk/react. Without WebGL2 it is a plain frosted list.
 // COPY VERBATIM. MIT, see LICENSE.
 
-import { useRef, useState, type ButtonHTMLAttributes, type ReactElement, type ReactNode, type Ref } from 'react'
+import { useEffect, useRef, useState, type ButtonHTMLAttributes, type ReactElement, type ReactNode, type Ref } from 'react'
 
 import { GlassAvatar, type GlassAvatarProps } from './glass-avatar'
 import { GlassMenu, GlassMenuContent, GlassMenuGroup, GlassMenuItem, GlassMenuLabel, GlassMenuRadioGroup, GlassMenuRadioItem, GlassMenuSeparator, GlassMenuTrigger, type GlassMenuContentProps, type GlassMenuProps } from './glass-menu'
@@ -173,6 +173,22 @@ export function GlassWorkspaceSwitcher({
     }
     if (mine === turn.current) setGoing(null)
   }
+
+  // (A page the browser had kept, left for the other one's own with the promise still running: here it is the one before.)
+  useEffect(() => {
+    if (going === null) return
+    const back = (event: PageTransitionEvent) => {
+      if (!event.persisted) return
+      turn.current++
+      setGoing(null)
+      if (given !== undefined) return
+      quietly.current = true
+      change(settled.current)
+      quietly.current = false
+    }
+    window.addEventListener('pageshow', back)
+    return () => window.removeEventListener('pageshow', back)
+  })
 
   const s = SIZES[size]
   const current = workspaces.find((one) => one.value === shown)

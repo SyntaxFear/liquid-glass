@@ -247,7 +247,7 @@ export function GlassDrawingCanvas({
   const field = useFieldControl()
   const off = disabled || !!field?.disabled
   const still = off || readOnly
-  const over = children !== undefined && children !== null && children !== false
+  const over = children !== undefined && children !== null && children !== false && children !== ''
   const colors = ownColors ?? (over ? OVER : COLORS)
   const made = useGlassSurface(surface, DEFAULT_SURFACE)
   const host = useRef<HTMLDivElement>(null)
@@ -512,7 +512,7 @@ export function GlassDrawingCanvas({
     // (The browser has emptied it: it says again what is shown, which may be yours to keep, or as it was at first.)
     fill()
     release(false)
-    if (given !== undefined) return
+    if (given !== undefined) return void (first.current && !sameDrawing(first.current, latest.current) && onValueChange?.(first.current))
     setSteps({ past: [], next: [] })
     show(first.current)
   }

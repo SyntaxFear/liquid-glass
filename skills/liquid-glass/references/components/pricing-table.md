@@ -87,7 +87,7 @@ import { GlassPricingTable } from '@/components/liquid-glass/glass-pricing-table
 />
 ```
 
-Return a Promise from `onChoose` and the button waits for it: it says so, then that it is done, or that it did not work where the Promise fails or gives `false`. Until then no other plan can be taken, and the period stays.
+Return a Promise from `onChoose` and the button waits for it: it says so, then that it is done, or that it did not work where the Promise fails or gives `false`. Where somebody thought better of it, as in a question you ask first, throw `new DOMException('', 'AbortError')` in it, and the button says nothing. Until then no other plan can be taken, and the period stays.
 
 A price is one number, or one for each period by its `value`. It does no sums: write what is to be read, and what it is for in `unit`. With `price: null` a `priceLabel` of yours stands there, "Let's talk", and with an `href` the button is a link.
 

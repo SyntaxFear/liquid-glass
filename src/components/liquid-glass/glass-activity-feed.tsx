@@ -35,7 +35,7 @@ import { GlassButton } from './glass-button'
 import { GlassCollapsible, GlassCollapsibleContent, GlassCollapsibleTrigger } from './glass-collapsible'
 import { usePageLocale } from './glass-dates'
 import { GlassLoadMore } from './glass-load-more'
-import { FILLED, FOCUS, TONE, fills, type GlassTone } from './glass-parts'
+import { FILLED, FOCUS, TONE, fills, useStays, type GlassTone } from './glass-parts'
 import { GlassTooltipShared, createTooltipController } from './glass-tooltip'
 
 export type GlassActivityPerson = {
@@ -153,6 +153,9 @@ export function GlassActivityFeed({ items, hold = false, groupByDay = true, size
   const s = SIZE[size]
   const root = useRef<HTMLElement>(null)
   const [tips] = useState(createTooltipController)
+  // (Under a bar that stays: as much lower as the page keeps free for one, `scroll-pt-20`.)
+  const waits = useRef<HTMLDivElement>(null)
+  useStays(waits, hold)
   // What comes after the first ones fades in.
   const [ready, setReady] = useState(false)
   useEffect(() => setReady(true), [])
@@ -184,7 +187,9 @@ export function GlassActivityFeed({ items, hold = false, groupByDay = true, size
   const [keys] = useState(() => new Map<string, string>())
   const taken = new Set<string>()
   const keyOf = (all: GlassActivityEntry[]) => {
-    const key = all.map((item) => keys.get(item.id)).find((one) => one !== undefined && !taken.has(one)) ?? all.map((item) => item.id).find((one) => !taken.has(one)) ?? all[0].id
+    const key = all.map((item) => keys.get(item.id)).find((one) => one !== undefined && !taken.has(one)) ?? all.map((item) => item.id).find((one) => !taken.has(one))
+    // (The same one twice, from two pages that overlap: it has a key of its own, which nobody else gets.)
+    if (key === undefined) return `${all[0].id} again ${taken.add(`${all[0].id} again ${taken.size}`).size - 1}`
     taken.add(key)
     for (const item of all) keys.set(item.id, key)
     return key
@@ -265,10 +270,10 @@ export function GlassActivityFeed({ items, hold = false, groupByDay = true, size
   }
 
   return (
-    <section ref={root} data-slot="activity-feed" className={`not-prose flex min-w-0 flex-col gap-6 ${fills(className)} ${className}`} {...rest}>
+    <section ref={root} data-slot="activity-feed" className={`not-prose flex min-w-0 flex-col gap-6 ${fills(className)} [:where(&)]:text-start ${className}`} {...rest}>
       {/* (It has no height: what arrives moves nothing. It stands over the first entry, and at the top of what scrolls.) */}
       {hold && (
-        <div role="status" className="sticky top-10 z-10 -mb-6 flex h-0 justify-center">
+        <div ref={waits} role="status" className="sticky top-[calc(2.5rem+var(--glass-stays-top,0px))] z-10 -mb-6 flex h-0 justify-center">
           {from > 0 && (
             <GlassButton size="sm" className="-mt-7 transition-opacity duration-150 starting:opacity-0" onClick={bring}>
               {words.fresh(from)}

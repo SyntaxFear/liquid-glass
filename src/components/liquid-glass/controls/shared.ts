@@ -28,18 +28,19 @@ export function useSyncedState<T>(value: T, onChange: ((value: T) => void) | und
 }
 
 /** A form that resets puts back what a control in `root` began with (`back`; null where the value is yours alone). UI SDK does it for a value it keeps itself, and not for one that is kept here. */
-export function useReset(root: RefObject<HTMLElement | null>, back: (() => void) | null) {
+export function useReset(root: RefObject<HTMLElement | null>, back: (() => void) | null, form?: string) {
   const latest = useRef(back)
   latest.current = back
   useEffect(() => {
     const onReset = (event: Event) => {
-      if (event.target !== root.current?.querySelector('input')?.form) return
+      // (Any of its inputs: with a `form` elsewhere on the page only the one that is sent may know it. Or the `form` itself, where that one stands outside of `root`.)
+      if (!(form && (event.target as Element).id === form) && ![...(root.current?.querySelectorAll('input') ?? [])].some((input) => input.form === event.target)) return
       // (Somebody may still stop it.)
       setTimeout(() => event.defaultPrevented || latest.current?.())
     }
     document.addEventListener('reset', onReset, true)
     return () => document.removeEventListener('reset', onReset, true)
-  }, [root])
+  }, [root, form])
 }
 
 /**

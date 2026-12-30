@@ -552,7 +552,7 @@ function How({ value, now, ask, end, off, readOnly, types, typeNames, typeLabel,
           disabled={off}
           autoComplete="off"
           dir="ltr"
-          className={`h-full w-0 min-w-9! tracking-tight tabular-nums disabled:cursor-not-allowed rtl:text-end ${FIELD_TEXT}`}
+          className={`h-full w-0 min-w-7! tracking-tight tabular-nums disabled:cursor-not-allowed rtl:text-end ${FIELD_TEXT}`}
         />
       )}
       {types.length > 1 && (
@@ -609,6 +609,7 @@ function useMaker(props: Shared, root: RefObject<HTMLDivElement | null>) {
   const asked = useAsked<GlassGradient>({
     given: given === undefined ? undefined : read(given),
     initial: read(defaultValue),
+    resets: defaultValue !== undefined,
     keyOf: formatGradient,
     onChange: (next) => onValueChange?.(formatGradient(next)),
     onCommit: (next) => onValueCommit?.(formatGradient(next)),
@@ -655,7 +656,7 @@ function Pane({ maker, className = '' }: { maker: Maker; className?: string }) {
   const still = off || readOnly
   return (
     <div className={`flex flex-col gap-3 ${className}`}>
-      <div ref={row} data-glass-list="" className={`flex flex-col gap-3 ${off ? 'opacity-40' : ''}`}>
+      <div ref={row} data-glass-list="" className={`flex flex-col gap-3 ${off ? 'opacity-40' : 'in-[fieldset:disabled]:opacity-40'}`}>
         <div data-glass-part="" className={TURN[0]}>
           <Bar {...{ value, now, ask, end, begin, picked, pick, off, readOnly, max }} stopLabel={words.stopLabel} />
         </div>
@@ -675,7 +676,7 @@ function Pane({ maker, className = '' }: { maker: Maker; className?: string }) {
               ask({ ...at, stops: put(at.stops, i, 1) })
               end()
             }}
-            className={off ? 'disabled:opacity-100!' : ''}
+            className={off ? 'disabled:opacity-100!' : 'in-[fieldset:disabled]:opacity-100!'}
           >
             <Glyph name="trash" />
           </GlassSoftButton>
@@ -697,7 +698,7 @@ function Pane({ maker, className = '' }: { maker: Maker; className?: string }) {
               ask({ ...at, stops: put(at.stops, b, 0, { color: between(at.stops, to), at: to }) })
               end()
             }}
-            className={off ? 'disabled:opacity-100!' : ''}
+            className={off ? 'disabled:opacity-100!' : 'in-[fieldset:disabled]:opacity-100!'}
           >
             <Glyph name="plus" />
           </GlassSoftButton>
@@ -710,7 +711,7 @@ function Pane({ maker, className = '' }: { maker: Maker; className?: string }) {
         </ColorPicker>
       </Field>
       {!!presets?.length && (
-        <div role="group" aria-label={words.presetsLabel} data-glass-part="" className={`${TURN[2]} grid grid-cols-[repeat(auto-fill,24px)] justify-between gap-x-1.5 gap-y-2 ${off ? 'opacity-40' : ''}`}>
+        <div role="group" aria-label={words.presetsLabel} data-glass-part="" className={`${TURN[2]} grid grid-cols-[repeat(auto-fill,24px)] justify-between gap-x-1.5 gap-y-2 ${off ? 'opacity-40' : 'in-[fieldset:disabled]:opacity-40'}`}>
           {presets.map((preset, i) => {
             const { value: given, label } = typeof preset === 'string' ? { value: preset, label: undefined } : preset
             if (!parseGradient(given)) return null
@@ -762,7 +763,8 @@ export function GlassGradientPanel({ className = '', ref, ...props }: GlassGradi
   const maker = useMaker(props, root)
   const width = ownWidth(className) ? '' : onlyMost(className) ? 'w-[min(18rem,100%)]' : 'w-72'
   const corners = /(^|\s)!?rounded-/.test(className) ? '' : 'rounded-[32px]'
-  const own = { ...(maker.field ? maker.field.props(maker.rest) : maker.rest), ref: both(ref, root) }
+  const rest = { ...maker.rest, 'data-slot': 'color-picker' }
+  const own = { ...(maker.field ? maker.field.props(rest) : rest), ref: both(ref, root) }
   return (
     // (12 px of room around it, one of which is the card's border.)
     <GlassCard {...SURFACE_CARD} role="group" {...own} className={`${noWider(className)} min-w-0 p-[11px] ${width} ${corners} ${className}`}>

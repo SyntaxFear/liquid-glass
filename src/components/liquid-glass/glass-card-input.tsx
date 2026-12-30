@@ -143,7 +143,13 @@ export function GlassCardInput({
   const tell = useAnswers(
     mine && keyOf(mine),
     () => keyOf(latest.current.card),
-    () => latest.current.mine && setCard(latest.current.mine),
+    () => {
+      const { mine } = latest.current
+      if (!mine) return
+      setCard(mine)
+      // (What was shown as wrong may be right in yours.)
+      blame([], mine)
+    },
   )
   const brand = cardBrand(card.number)
   const inputs = useRef<Partial<Record<Part, HTMLInputElement | null>>>({})
@@ -248,7 +254,7 @@ export function GlassCardInput({
     // (Whole and wrong is said at once, before anybody goes on.)
     blame(whole ? [part] : [], now)
     // (Not as the browser fills it in: that has the caret where it wants it.)
-    if (here && whole && !wrong[part] && at === shown.length && /^insert(Text|FromPaste|CompositionText)/.test(inputType) && keyOf(now) !== keyOf(had)) go(next(part), true)
+    if (here && whole && !wrong[part] && at === shown.length && /^insert(Text|FromPaste|CompositionText)/.test(inputType) && keyOf(now) !== keyOf(had)) (go(next(part), true), inputs.current[next(part)]?.select())
   }
   const paste = (part: Part, event: ClipboardEvent<HTMLInputElement>) => {
     const text = event.clipboardData.getData('text')

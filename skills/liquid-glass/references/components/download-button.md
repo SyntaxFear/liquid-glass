@@ -84,7 +84,7 @@ import { GlassDownloadButton } from '@/components/liquid-glass/glass-download-bu
 />
 ```
 
-With `href` it fetches the file and saves it under `filename`, or under the name the server gives it. With `onDownload` the work is yours: tell `progress` how far it is, from 0 to 1, stop when `signal` says so, and return the file. A file of another site that does not let your page read it is handed to the browser.
+With `href` it fetches the file and saves it under `filename`, or under the name the server gives it. With `onDownload` the work is yours: tell `progress` how far it is, from 0 to 1, stop when `signal` says so, and return the file. A file of another site that does not let your page read it is handed to the browser. A download ends with its button: in a dialog that is shut, or a list that turns its page, it is stopped. Keep the button in the page while one runs, or give a plain link with `download`.
 
 ## Examples
 
@@ -183,7 +183,7 @@ Where nobody knows how far it is, the ring runs round and `pendingLabel` stands 
 | `variant` | `'glass' \| 'soft'` | `'glass'` | `soft` stands on a panel or in a list and has no glass of its own. |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | 32, 40 or 48 px tall; `soft` is 28, 32 or 40. |
 | `locale` | `string` | — | The language of the percentage. Without it, the page's. |
-| `disabled` | `boolean` | `false` | Dimmed. A download under way goes on. |
+| `disabled` | `boolean` | `false` | Dimmed. A download under way goes on. So it is without `href` and `onDownload`, as while the address is still fetched. |
 | `material / surface / tint / pull` | `'clear' \| 'tinted' / …` | — | Button's own, for the `glass` variant. |
 | `className` | `string` | — | On the button. |
 

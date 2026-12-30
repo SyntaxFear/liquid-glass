@@ -357,7 +357,10 @@ function Lists({ options, value, anyLevel, placeholder, search, empty, noMatchLa
         {found ? (
           <div className="relative flex min-w-0 flex-1 flex-col">
             {found.length > 0 && (
-              <Listbox<string> activation="manual" id={`${own}-found`} name="" aria-label={search} data-cascader-found="" value={chosen} deselectable onValueChange={(next) => onTake(JSON.parse(next ?? chosen) as string[], true)} className={LIST}>
+              <Listbox<string> activation="manual" id={`${own}-found`} name="" aria-label={search} data-cascader-found="" value={chosen} deselectable onValueChange={(next, { cancel }) => {
+                if (next === null) cancel()
+                onTake(JSON.parse(next ?? chosen) as string[], true)
+              }} className={LIST}>
                 {found.map(({ way, names, name, icon }) => (
                   <ListboxItem key={keyOf(way)} value={keyOf(way)} label={name} className={ROW}>
                     {icon}
@@ -389,7 +392,8 @@ function Lists({ options, value, anyLevel, placeholder, search, empty, noMatchLa
                       aria-label={name}
                       data-cascader-list={level}
                       value={steps[level]?.value ?? null}
-                      onValueChange={(next, { event }) => {
+                      onValueChange={(next, { event, cancel }) => {
+                        if (next === null) cancel()
                         const option = its.find((one) => one.value === (next ?? steps[level]?.value))
                         if (option) press(level, option, event?.type === 'keydown')
                       }}
@@ -494,6 +498,24 @@ export function GlassCascader({
   const steps = value ? along(options, value, fetched) : []
   // (A step that is not known yet, as one that is still to be fetched, is told by its value.)
   const names = value?.map((step, i) => steps[i]?.label ?? step)
+  // (A way that was kept, of lists that are still to be fetched: they are asked for one after the other, for their names.)
+  const asker = useRef(loadChildren)
+  asker.current = loadChildren
+  const known = keyOf(value?.slice(0, steps.length) ?? [])
+  const unknown = !!value && steps.length > 0 && steps.length < value.length && steps.at(-1)!.children?.length === 0 && !fetched[known]
+  const last = useRef(steps.at(-1))
+  last.current = steps.at(-1)
+  useEffect(() => {
+    if (!unknown || !asker.current || !last.current) return
+    const way = new AbortController()
+    const [ask, option] = [asker.current, last.current]
+    // (One that throws at once has failed too.)
+    new Promise<GlassCascaderOption[] | void>((settle) => settle(ask(option, { signal: way.signal }))).then(
+      (come) => way.signal.aborted || onFetched(known, come ?? []),
+      () => way.signal.aborted || onFetched(known, 'error'),
+    )
+    return () => way.abort()
+  }, [unknown, known, onFetched])
 
   // The form is told once the field holds what was chosen: a `value` that is yours may come later, or not at all.
   const chosen = useRef<string | undefined>(undefined)
@@ -549,10 +571,10 @@ export function GlassCascader({
               <span className="min-w-0 truncate">{names.at(-1)}</span>
             </>
           ) : (
-            <span className="truncate font-normal opacity-60">{placeholder}</span>
+            <span className="truncate font-normal text-current/50">{placeholder}</span>
           )}
         </span>
-        <Glyph name="chevron-down" className={`-me-1 size-4! ${readOnly ? 'opacity-40' : 'opacity-60'}`} />
+        <Glyph name="chevron-down" className={`size-4! ${readOnly ? 'opacity-40' : 'opacity-60'}`} />
       </>
     ),
   }

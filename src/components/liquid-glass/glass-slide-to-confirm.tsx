@@ -42,7 +42,7 @@ import { Slider, SliderThumb } from '@ui-sdk/react/slider'
 
 import { drawAround, drawDom } from './dom-snapshot'
 import { GlassCanvas, GlassStyles } from './glass-layer'
-import { fills, SHAPED, ownsTap } from './glass-parts'
+import { fills, SHAPED, ownsTap, spendKey } from './glass-parts'
 import { DEFAULT_SURFACE, FROSTED, faceOf, useGlassSurface } from './glass-surface'
 import { SPRINGS, clamp, getGlassEngine, lerp, mixRgb, smooth, stepSpring, surfaceColorOf, type GlassView, type Rgb, type Spring } from './engine'
 
@@ -184,12 +184,12 @@ const DRAW = { omega: 13.4, zeta: 1 }
 const HOME = { omega: 22, zeta: 0.75 }
 
 // Track height, thumb (inset 4 px), the fill's box (8 px taller on both sides than the thumb),
-// and the boxes that keep both copies of the label aligned.
+// and the boxes that keep both copies of the label aligned. (The least height is the height: a flex column would press it flat, for all in it lies over it.)
 const sizes: Record<GlassSlideSize, { host: string; thumb: string; fill: string; label: string; copy: string }> = {
-  sm: { host: 'h-10 text-[13px] [&_svg]:size-4', thumb: 'size-8', fill: 'h-12 w-8', label: 'left-10', copy: 'left-9 h-10' },
-  md: { host: 'h-12 text-sm [&_svg]:size-[18px]', thumb: 'size-10', fill: 'h-14 w-10', label: 'left-12', copy: 'left-11 h-12' },
-  lg: { host: 'h-14 text-[15px] [&_svg]:size-5', thumb: 'size-12', fill: 'h-16 w-12', label: 'left-14', copy: 'left-[52px] h-14' },
-  xl: { host: 'h-24 text-[20px] [&_svg]:size-8', thumb: 'size-[88px]', fill: 'h-[104px] w-[88px]', label: 'left-24', copy: 'left-[92px] h-24' },
+  sm: { host: 'h-10 min-h-10 text-[13px] [&_svg]:size-4', thumb: 'size-8', fill: 'h-12 w-8', label: 'left-10', copy: 'left-9 h-10' },
+  md: { host: 'h-12 min-h-12 text-sm [&_svg]:size-[18px]', thumb: 'size-10', fill: 'h-14 w-10', label: 'left-12', copy: 'left-11 h-12' },
+  lg: { host: 'h-14 min-h-14 text-[15px] [&_svg]:size-5', thumb: 'size-12', fill: 'h-16 w-12', label: 'left-14', copy: 'left-[52px] h-14' },
+  xl: { host: 'h-24 min-h-24 text-[20px] [&_svg]:size-8', thumb: 'size-[88px]', fill: 'h-[104px] w-[88px]', label: 'left-24', copy: 'left-[92px] h-24' },
 }
 
 const svg = { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeLinecap: 'round', strokeLinejoin: 'round' } as const
@@ -966,6 +966,7 @@ export function GlassSlideToConfirm({
       e.preventDefault()
       if (!usable() || input === 'drag' || e.repeat) return
       nudged = true
+      spendKey(e.target as HTMLElement, e.code)
       input = 'hold'
       hold = clamp(x.x / travel)
       startLens()

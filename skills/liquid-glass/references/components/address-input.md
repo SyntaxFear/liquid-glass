@@ -104,7 +104,7 @@ const [address, setAddress] = useState<Partial<GlassAddress>>({ country: 'US' })
 
 The value is one object: `country` (an ISO code, or `null`), `line1`, `line2`, `city`, `region` and `postalCode`. `onValueChange` always gets the whole of it; what you give may leave parts out.
 
-It asks no service itself. `loadOptions` is called once typing rests, from three letters on (`minLength`), with the country that is chosen. An option's `address` is what choosing it fills in. Where your service gives that only in a second step, `address` is a function: it is called when the option is chosen, and the field shows that it waits. Whatever is written meanwhile stays, and the answer is dropped.
+It asks no service itself. `loadOptions` is called once typing rests, from three letters on (`minLength`), with the country that is chosen. An option's `address` is what choosing it fills in. Where your service gives that only in a second step, `address` is a function: it is called when the option is chosen, and the field shows that it waits. An apartment written meanwhile stays, and the rest still comes. If another part is written, that stays and the answer is dropped.
 
 Any text is right as a street: one that is not found is kept as it was typed. When another country is chosen the state is emptied, since it was one of the old country's, and so are the parts the new one does not have.
 

@@ -20,7 +20,7 @@ import { useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useSt
 import { clamp, getGlassEngine, stepSpring, type Spring } from './engine'
 import { usePageLocale } from './glass-dates'
 import { GlassEmptyState, GlassEmptyStateAction } from './glass-empty-state'
-import { FIELD_TEXT, FOCUS_INSIDE, Glyph, fills, ownHeight, still, useValue } from './glass-parts'
+import { FIELD_TEXT, FOCUS_INSIDE, Glyph, fills, ownHeight, holds, still, useValue } from './glass-parts'
 import { GlassPasswordInput } from './glass-password-input'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 import { GlassSoftButton } from './glass-soft-button'
@@ -167,6 +167,8 @@ const WHEEL = { zoom: 0.0022, pinch: 0.01, rest: 150 }
 const TELL = 120
 /** A parent has so long to answer (ms), as fields give it. */
 const ANSWER = 300
+/** And of a sheet that has gone by meanwhile it may still speak so long (ms). */
+const LATE = 3000
 
 type Size = { w: number; h: number }
 /** A run of words: where it begins from the corner of the sheet (px at zoom 1), how large it is written, how it leans, and how wide it has to be. */
@@ -323,6 +325,8 @@ function Sheet({ document: doc, number, size, near, scale, name, errorLabel, lin
     return () => {
       gone = true
       // (Far away it lets go of its picture: a long document would fill the memory with them.)
+      // (A link in it that has focus goes with it: the keys then read on in the reader.)
+      if (held?.parentElement?.contains(window.document.activeElement)) held.closest<HTMLElement>('[role=region]')?.focus({ preventScroll: true })
       release(held)
       held?.replaceChildren()
       setRuns([])
@@ -446,7 +450,7 @@ export function GlassPdfViewer<S = string>({
   const locale = usePageLocale(ownLocale)
   const digits = (n: number) => new Intl.NumberFormat(locale, { useGrouping: false }).format(n)
   const root = useRef<HTMLDivElement>(null)
-  useImperativeHandle(ref, () => root.current!)
+  useImperativeHandle(ref, () => root.current!, [])
   const box = useRef<HTMLDivElement>(null)
 
   // ── The file ──
@@ -458,6 +462,8 @@ export function GlassPdfViewer<S = string>({
   latest.current = { load, onLoad, onError }
   // (A password belongs to its file.)
   const locked = useRef<{ src: typeof src }>({ src })
+  /** Whose document it is that stands there: a `page` that comes with another `src` is one of that, not of this. */
+  const shownOf = useRef(src)
   useEffect(() => {
     if (src === null || src === undefined || (src as unknown) === '') return
     const password = locked.current.src === src ? attempt.password : undefined
@@ -474,6 +480,7 @@ export function GlassPdfViewer<S = string>({
       const { width, height } = first.getViewport({ scale: POINT })
       widest.current = 0
       setSizes({ 1: { w: width, h: height } })
+      shownOf.current = src
       setDoc(next)
       setState('there')
       latest.current.onLoad?.(next)
@@ -648,7 +655,7 @@ export function GlassPdfViewer<S = string>({
   const asked = useRef<number | null>(null)
   const fitted = useRef<GlassPdfDocument | null>(null)
   useLayoutEffect(() => {
-    if (!doc) return
+    if (!doc || shownOf.current !== src) return
     const first = fitted.current !== doc
     measure.current = first ? 1 : page !== asked.current && Number.isFinite(page) ? clamp(Math.round(page), 1, count) : at.current
     const to = fit(zoom)
@@ -668,7 +675,14 @@ export function GlassPdfViewer<S = string>({
   }, [doc, zoom, minZoom, maxZoom])
 
   // ── Which sheet is read, and which are near ──
-  const [page, setPage] = useValue(givenPage, defaultPage, onPageChange)
+  const [page, putPage] = useValue(givenPage, defaultPage, onPageChange)
+  /** The sheets that were told and not answered yet: a parent that is late says one of them, and that is no place to go to. */
+  const told = useRef<{ page: number; until: number }[]>([])
+  const setPage = (to: number) => {
+    // (What the parent has said itself needs no answer.)
+    if (onPageChange && (to !== asked.current || told.current.length)) told.current.push({ page: to, until: performance.now() + LATE })
+    putPage(to)
+  }
   const at = useRef(1)
   const going = useRef(false)
   const way = useRef({ to: 1, down: 0 })
@@ -739,14 +753,22 @@ export function GlassPdfViewer<S = string>({
   }
   // A new `page` of yours, and the one it begins with.
   const begun = useRef<GlassPdfDocument | null>(null)
+  const begunSrc = useRef(src)
   useLayoutEffect(() => {
-    if (!doc) return
+    if (!doc || shownOf.current !== src) return
     const first = begun.current !== doc
+    if (first && attempt.n && document.activeElement === document.body) box.current?.focus({ preventScroll: true })
+    // (The same one again, as after React's Activity had it away: it is read on.)
+    const to = first && begunSrc.current !== src && givenPage === undefined ? defaultPage : page
     begun.current = doc
-    asked.current = page
+    begunSrc.current = src
+    asked.current = to
     if (first) at.current = 1
-    if (page !== at.current && Number.isFinite(page)) goTo(page, 0, !first)
-    else see()
+    const echo = first ? -1 : told.current.findIndex((one) => one.page === to && performance.now() < one.until)
+    told.current = first ? [] : told.current.slice(echo + 1)
+    if (echo < 0 && to !== at.current && Number.isFinite(to)) return goTo(to, 0, !first)
+    if (to !== page) setPage(to)
+    see()
   }, [doc, page])
 
   /** A sheet that has another size than was thought: what is read stays where it is. */
@@ -986,7 +1008,7 @@ export function GlassPdfViewer<S = string>({
   }
 
   const corners = /(^|\s)!?rounded-/.test(className) ? '' : 'rounded-[28px]'
-  const height = ownHeight(className) || /(^|\s)!?aspect-/.test(className) ? '' : 'h-[32rem]'
+  const height = ownHeight(className) || /(^|\s)!?aspect-/.test(className) ? '' : `h-[32rem] ${holds(className, 'min-h-[32rem]')}`
   const number = clamp(Number.isFinite(page) ? page : 1, 1, Math.max(1, count))
   return (
     <div
@@ -1044,6 +1066,7 @@ export function GlassPdfViewer<S = string>({
                   style={{ width: `calc(${Math.max(2, digits(count).length)}ch + 1rem)` }}
                   className="h-7 rounded-full bg-current/10 text-center text-[16px] font-medium outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-[#3291FF] sm:text-sm"
                 />
+                {/* kit-ok: stronger than 70, over white paper in the dark */}
                 <span className="opacity-85">{words.of(digits(count))}</span>
               </div>
               <GlassToolbarSelect priority={1} label={words.zoom} options={zooms} value={String(shown)} onValueChange={(value) => choose(value === 'width' || value === 'page' ? value : Number(value))} />
@@ -1071,6 +1094,7 @@ export function GlassPdfViewer<S = string>({
                   }}
                   className={`${FIELD_TEXT} w-28 @max-xs:min-w-16 @md:w-44`}
                 />
+                {/* kit-ok: stronger than 70, over white paper in the dark */}
                 <span role="status" dir="auto" className="truncate pe-1 text-[13px] tabular-nums opacity-85">
                   {query.trim() && found.query === query ? (found.all.length ? words.match(digits(found.done ? spot + 1 : 1), digits(found.all.length)) : found.done ? words.noMatch : '') : ''}
                 </span>

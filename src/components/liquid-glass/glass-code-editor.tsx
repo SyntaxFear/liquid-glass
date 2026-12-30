@@ -244,6 +244,7 @@ export function GlassCodeEditor({
     },
   )
   useLayoutEffect(() => {
+    if (text !== latest.current) return
     const at = back.current
     back.current = null
     if (at) area.current?.setSelectionRange(...at)
@@ -375,6 +376,23 @@ export function GlassCodeEditor({
     setAt({ start: edit.at[0], end: edit.at[1] })
     return true
   }
+  /** A page up or down, with the caret. The browser does not: to it the text area, as tall as its text, has only one. */
+  const turn = (way: 1 | -1, marks: boolean) => {
+    const [el, scroller, rows] = [area.current, box.current, code.current?.children as HTMLCollectionOf<HTMLElement> | undefined]
+    if (!el || !scroller || !rows?.length) return
+    const back = el.selectionDirection === 'backward'
+    const [fixed, at] = back ? [el.selectionEnd, el.selectionStart] : [el.selectionStart, el.selectionEnd]
+    const from = lineAt(at)
+    const far = scroller.clientHeight - rows[from].offsetHeight * 2
+    let to = from
+    while (rows[to + way] && Math.abs(rows[to].offsetTop - rows[from].offsetTop) < far) to += way
+    const next = Math.min(begins[to] + at - begins[from], (begins[to + 1] ?? text.length + 1) - 1)
+    const [start, end] = marks ? [Math.min(fixed, next), Math.max(fixed, next)] : [next, next]
+    el.setSelectionRange(start, end, marks && next < fixed ? 'backward' : 'forward')
+    scroller.scrollTop += rows[to].offsetTop - rows[from].offsetTop
+    byKey.current = true
+    setAt({ start, end })
+  }
   const still = off || readOnly
   /** Escape was pressed: the next Tab leaves. */
   const leaves = useRef(false)
@@ -382,7 +400,12 @@ export function GlassCodeEditor({
   const keys = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     onKeyDown?.(event)
     if (event.defaultPrevented || isComposing(event)) return
-    byKey.current = !/^(Shift|Control|Alt|Meta)$/.test(event.key)
+    // (All of it is marked where one is: nothing goes to its end.)
+    byKey.current = !/^(Shift|Control|Alt|Meta)$/.test(event.key) && !((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'a')
+    if ((event.key === 'PageDown' || event.key === 'PageUp') && box.current && box.current.scrollHeight > box.current.clientHeight + 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      event.preventDefault()
+      return turn(event.key === 'PageDown' ? 1 : -1, event.shiftKey)
+    }
     if (still) return
     const el = event.currentTarget
     const [start, end] = [el.selectionStart, el.selectionEnd]
@@ -448,12 +471,13 @@ export function GlassCodeEditor({
     byKey.current = true
     setAt({ start, end: start })
     root.current?.scrollIntoView({ block: 'nearest' })
+    code.current?.children[n]?.scrollIntoView({ block: 'nearest' })
   }
 
   // ── How it stands ─────────────────────────────────────────────────────────
 
   const s = SIZE[size]
-  const named = title !== undefined && title !== null && title !== ''
+  const named = title !== undefined && title !== null && title !== false && title !== ''
   // (With nothing over the code, the button stands on it: a long line goes by before that, not under it.)
   const beside = copy && !named
   useSideFade(box, !wrap, beside ? BESIDE : 0)
@@ -477,7 +501,7 @@ export function GlassCodeEditor({
       ref={root}
       data-glass-code-editor=""
       style={{ ...place, ...style }}
-      className={`not-prose flex min-w-0 flex-col overflow-clip has-[textarea:disabled]:opacity-40 ${placed(className)} ${className}`}
+      className={`not-prose flex min-w-0 flex-col overflow-clip has-[textarea:disabled]:opacity-40 ${placed(className)} [:where(&)]:text-start ${className}`}
     >
       {named && (
         <div className="flex min-h-11 shrink-0 items-center gap-3 border-b border-current/15 ps-4 pe-2">

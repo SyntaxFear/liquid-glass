@@ -165,8 +165,10 @@ export function createRows(first: number) {
     look(view.version + 1)
   }
 
-  const placeOf = (index: number, align: RowsAlign) => {
+  const placeOf = (asked: number, align: RowsAlign) => {
     if (!box) return 0
+    // (Gone to in the moment it is added: until it is among them, the last one.)
+    const index = Math.min(plan.keys.length - 1, asked)
     const from = head()
     const [start, end] = [plan.starts[index] + from, plan.starts[index + 1] + from]
     const room = box.clientHeight
@@ -271,7 +273,7 @@ export function createRows(first: number) {
       }
     },
     scrollTo: (index: number, align: RowsAlign) => {
-      if (plan.keys.length && Number.isFinite(index)) go(Math.min(plan.keys.length - 1, Math.max(0, Math.round(index))), align)
+      if (plan.keys.length && Number.isFinite(index)) go(Math.max(0, Math.round(index)), align)
     },
     /** How far it is from what is seen to the end (px). */
     left: () => (box ? most() + over() - top() : Infinity),

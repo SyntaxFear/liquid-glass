@@ -143,7 +143,7 @@ export default function Demo() {
       <GlassPopover>
         <GlassPopoverTrigger>
           <HugeiconsIcon icon={Home01Icon} />
-          {lit ? `${lit} lights on` : 'All dark'}
+          {lit ? `${lit} ${lit === 1 ? 'light' : 'lights'} on` : 'All dark'}
         </GlassPopoverTrigger>
         <GlassPopoverContent className="w-80">
           <GlassPopoverTitle>Home</GlassPopoverTitle>

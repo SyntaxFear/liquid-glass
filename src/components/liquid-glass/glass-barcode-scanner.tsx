@@ -332,7 +332,7 @@ export function GlassBarcodeScanner({
       let last = 0
       const seen = new Map<string, number>()
       const read = async () => {
-        if (document.hidden || el.readyState < 2 || !el.videoWidth) return
+        if (document.hidden || !el.clientWidth || el.readyState < 2 || !el.videoWidth) return
         let codes: Awaited<ReturnType<GlassBarcodeDetector['detect']>> = []
         try {
           codes = await reader.detect(el)
@@ -429,10 +429,10 @@ export function GlassBarcodeScanner({
 
   // The button that was pressed goes with what it stood on, and hands the focus to the one that comes.
   const within = useRef(false)
-  if (typeof document !== 'undefined') within.current = !!stage.current?.contains(document.activeElement)
+  if (typeof document !== 'undefined') within.current = !!root.current?.contains(document.activeElement) && document.activeElement?.tagName !== 'INPUT'
   useLayoutEffect(() => {
-    if (within.current && !stage.current?.contains(document.activeElement)) stage.current?.querySelector<HTMLElement>('[data-scanner-main]')?.focus({ preventScroll: true })
-  }, [view])
+    if (within.current && !(root.current?.contains(document.activeElement) && document.activeElement?.matches(':enabled'))) stage.current?.querySelector<HTMLElement>('[data-scanner-main]')?.focus({ preventScroll: true })
+  }, [view, found])
 
   const start = () => {
     setProblem(null)

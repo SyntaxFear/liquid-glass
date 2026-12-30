@@ -618,7 +618,7 @@ const Around = 'glass-canvas' as string as 'span'
  */
 export function GlassCanvas({ ref, z = -1, style }: { ref: Ref<HTMLCanvasElement>; z?: number; style?: CSSProperties }) {
   return (
-    <Around aria-hidden="true" style={{ position: 'absolute', inset: 0, zIndex: z, contain: 'layout', pointerEvents: 'none' }}>
+    <Around aria-hidden="true" style={{ position: 'absolute', inset: 0, zIndex: z, contain: 'layout size', pointerEvents: 'none' }}>
       <canvas ref={ref} style={{ position: 'absolute', maxWidth: 'none', width: 0, height: 0, ...style }} />
     </Around>
   )

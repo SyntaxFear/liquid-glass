@@ -159,7 +159,7 @@ npm install @hugeicons/core-free-icons @hugeicons/react
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `count` | `number \| null` | — | How many there are, the visitor's own among them. Without it the button is a square for its icon. |
-| `pressed / defaultPressed` | `boolean` | `false` | Whether it is pressed. With `pressed` that is yours to keep. |
+| `pressed / defaultPressed` | `boolean` | `false` | Whether it is pressed. With `pressed` that is yours to keep. Give it together with `count`: one that comes later counts as a press. |
 | `onPressedChange` | `(pressed: boolean, details) => void \| Promise<unknown>` | — | Runs with the new state. `details.cancel()` leaves it as it was. A promise that fails takes the press back. |
 | `onPressError` | `(error: unknown) => void` | — | Runs with the reason when that promise fails. |
 | `label` | `string` | `'Like'` | What it does, for a screen reader. It stays the same when it is pressed. |

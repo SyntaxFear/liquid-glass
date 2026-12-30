@@ -196,7 +196,7 @@ export function GlassPlaylist({ tracks, value, defaultValue = null, onValueChang
   const track = tracks[at] ?? kept?.track ?? tracks.find((one) => !one.disabled) ?? tracks[0]
   const words = { ...LABELS, ...labels }
   const width = ownWidth(className) ? '' : onlyMost(className) ? 'w-[min(20rem,100%)]' : 'w-80'
-  const look = `flex min-w-0 flex-col ${noWider(className)} ${width} ${/(^|\s)!?rounded-/.test(className) ? '' : 'rounded-[28px]'} ${className}`
+  const look = `flex min-w-0 flex-col ${noWider(className)} ${width} ${/(^|\s)!?rounded-/.test(className) ? '' : 'rounded-[28px]'} [:where(&)]:text-start ${className}`
   if (!track) {
     const { shuffle, defaultShuffle, onShuffleChange, repeat, defaultRepeat, onRepeatChange, trackActions, moreLabel, speeds, tone, locale, ref, ...own } = rest
     return (
@@ -252,6 +252,9 @@ function Songs({
   const repeats = useAsked(repeat, defaultRepeat, onRepeatChange)
   const order = useOrder(tracks)
   const list = useRef<HTMLDivElement>(null)
+  /** The address it is read from. (Signed anew each time the list is fetched, it is still the same song: it goes on, and the new one is taken when it begins or the old one no longer comes.) */
+  const file = useRef(track)
+  if (file.current.id !== track.id || !audio.current?.currentTime || audio.current.error) file.current = track
 
   const again = () => {
     const el = audio.current
@@ -338,7 +341,7 @@ function Songs({
       <GlassAudioPlayer
         ref={audio}
         variant="card"
-        src={track.src}
+        src={file.current.src}
         title={track.title || words.untitled}
         artist={track.artist}
         cover={track.cover}
@@ -440,11 +443,22 @@ function useKept(list: RefObject<HTMLDivElement | null>, id: string) {
     const row = el?.querySelector<HTMLElement>('[data-glass-item-row][data-selected]')
     const once = first.current
     first.current = false
-    if (!el || !row || el.matches(':hover, :focus-within')) return
-    const a = el.getBoundingClientRect()
-    const b = row.getBoundingClientRect()
-    const by = b.top < a.top ? b.top - a.top - 6 : b.bottom > a.bottom ? b.bottom - a.bottom + 6 : 0
-    if (by) el.scrollBy({ top: by, behavior: once || still() ? 'instant' : 'smooth' })
+    if (!el || !row) return
+    const bring = (jump: boolean) => {
+      const a = el.getBoundingClientRect()
+      const b = row.getBoundingClientRect()
+      const by = b.top < a.top ? b.top - a.top - 6 : b.bottom > a.bottom ? b.bottom - a.bottom + 6 : 0
+      if (by) el.scrollBy({ top: by, behavior: jump || still() ? 'instant' : 'smooth' })
+    }
+    if (!el.matches(':hover, :focus-within')) bring(once)
+    // In a tab that opens later the list has no size yet: the song comes into sight when it has one.
+    let shut = !el.clientHeight
+    const sized = new ResizeObserver(() => {
+      if (shut && el.clientHeight) bring(true)
+      shut = !el.clientHeight
+    })
+    sized.observe(el)
+    return () => sized.disconnect()
   }, [list, id])
 }
 

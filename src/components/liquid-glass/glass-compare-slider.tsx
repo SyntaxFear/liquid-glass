@@ -28,7 +28,7 @@ import { drawDom } from './dom-snapshot'
 import { SPRINGS, clamp, getGlassEngine, lerp, rgbCss, stepSpring, surfaceColorOf, type GlassView, type Rgb, type Spring } from './engine'
 import { GlassStyles } from './glass-layer'
 import { FROST_PILL } from './glass-marker'
-import { Glyph, INK, fills, still, useValue } from './glass-parts'
+import { Glyph, INK, fills, still, useValue, useWritten } from './glass-parts'
 
 export type GlassCompareSliderProps = {
   /** What it was: a picture, or anything that is only looked at. It is on the side where the text starts, or on top. */
@@ -360,6 +360,8 @@ export function GlassCompareSlider({
   ...rest
 }: GlassCompareSliderProps) {
   const [current, setCurrent] = useValue(value, defaultValue, onValueChange)
+  // (Until a script moves them, the line and the lens stand where the server says.)
+  const written = useWritten()
   const shown = clamp(Number.isFinite(current) ? current : 50, 0, 100)
   const vertical = orientation === 'vertical'
   const root = useRef<HTMLDivElement>(null)
@@ -483,7 +485,7 @@ export function GlassCompareSlider({
         <div className={FILL}>{after}</div>
       </div>
       <div ref={one} className={SIDE}>
-        <div className={FILL}>{before}</div>
+        <div className={FILL} style={written ? { clipPath: vertical ? `inset(0 0 ${100 - shown}% 0)` : `inset(0 ${100 - shown}% 0 0)` } : undefined}>{before}</div>
       </div>
       {beforeLabel !== null && (
         <span data-compare-label="before" className={`${WORD} start-3 ${vertical ? 'top-3' : 'bottom-3'}`}>
@@ -496,7 +498,7 @@ export function GlassCompareSlider({
         </span>
       )}
       {/* The line lies on two pictures and not on the page, and is white in the lens too; its shadow is what parts it from a pale one. */}
-      <span ref={line} aria-hidden className={`pointer-events-none absolute top-0 left-0 z-10 bg-white shadow-[0_0_4px_rgb(0_0_0/0.25)] ${vertical ? '-mt-px h-0.5 w-full' : '-ml-px h-full w-0.5'}`} />
+      <span ref={line} aria-hidden style={written ? { [vertical ? 'top' : 'left']: `${shown}%` } : undefined} className={`pointer-events-none absolute top-0 left-0 z-10 bg-white shadow-[0_0_4px_rgb(0_0_0/0.25)] ${vertical ? '-mt-px h-0.5 w-full' : '-ml-px h-full w-0.5'}`} />
       <div
         data-drawer-no-drag=""
         data-carousel-no-drag=""
@@ -524,7 +526,7 @@ export function GlassCompareSlider({
         </SliderTrack>
       </div>
       {/* The lens, about its middle. (It takes no press: the whole of the picture does.) */}
-      <span ref={handle} aria-hidden className="pointer-events-none absolute top-0 left-0 z-20 size-0 group-data-[disabled]/compare:opacity-40">
+      <span ref={handle} aria-hidden style={written ? (vertical ? { left: '50%', top: `${shown}%` } : { left: `${shown}%`, top: '50%' }) : undefined} className="pointer-events-none absolute top-0 left-0 z-20 size-0 group-data-[disabled]/compare:opacity-40">
         <canvas ref={canvas} className="absolute max-w-none" style={{ width: 0, height: 0, maxWidth: 'none' }} />
         <span className="absolute -inset-[22px] flex scale-(--glass-swell,1) items-center justify-center rounded-full outline-offset-3 outline-[#3291FF] group-not-data-by-hand/compare:group-has-[:focus-visible]/compare:outline-2 group-not-data-by-hand/compare:group-has-[:focus-visible]/compare:outline-solid">
           {/* Before the glass draws, and for good without WebGL2. */}

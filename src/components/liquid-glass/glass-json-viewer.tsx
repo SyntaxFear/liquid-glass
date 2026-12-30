@@ -35,7 +35,7 @@ import { GlassEmptyState } from './glass-empty-state'
 import { followGlass } from './glass-layer'
 import { matched } from './glass-matched'
 import { GlassPanel } from './glass-panel'
-import { FOCUS_INSIDE, Glyph, heightOf, INK, ownHeight, placed, QUIET, ROW_CORNERS, SLIDE, slideHeight, still, TURNS } from './glass-parts'
+import { boardHeight, FOCUS_INSIDE, Glyph, heightOf, INK, ownHeight, placed, QUIET, ROW_CORNERS, SLIDE, slideHeight, still, TURNS } from './glass-parts'
 import { createVirtualListController, GlassVirtualList } from './glass-virtual-list'
 
 export type GlassJsonViewerProps = {
@@ -278,7 +278,7 @@ export function GlassJsonViewer({
   const rows = useMemo(() => {
     const own = (path: string, level: number, long = false) => (yours ? yours.has(path) : (level <= depth && !long) !== turned.has(path))
     const folded = shut.query === wanted ? shut.paths : null
-    if (found) return found.rows.size ? rowsOf(data, (path, level) => (found.ways.has(path) ? !folded?.has(path) : own(path, level, true)), found) : []
+    if (found) return found.rows.size ? rowsOf(data, (path, level) => (found.ways.has(path) || own(path, level, true)) !== !!folded?.has(path), found) : []
     return rowsOf(data, own, null)
   }, [data, yours, depth, turned, found, shut, wanted])
 
@@ -288,9 +288,9 @@ export function GlassJsonViewer({
     if (!them.length) return
     const drawn = [...(list.current?.children ?? [])] as HTMLElement[]
     before.current = { tops: new Map(drawn.map((el) => [el.dataset.jsonPath!, el.getBoundingClientRect().top])), tall: heightOf(root.current), path: them[0] }
-    if (found?.ways.has(them[0])) {
+    if (found) {
       const paths = new Set(shut.query === wanted ? shut.paths : [])
-      for (const path of them) paths[to ? 'delete' : 'add'](path)
+      for (const path of them) paths.delete(path) || paths.add(path)
       return setShut({ query: wanted, paths })
     }
     if (!yours) {
@@ -430,11 +430,11 @@ export function GlassJsonViewer({
   }
 
   const Ground = variant === 'panel' ? GlassPanel : 'div'
-  const height = ownHeight(className) || /(^|\s)!?max-h-/.test(className) ? '' : 'max-h-96'
+  const height = ownHeight(className) || /(^|\s)!?max-h-/.test(className) ? '' : boardHeight(className, 'max-h-96', '[contain-intrinsic-height:24rem]')
   const all = copy && <GlassCopyButton variant="soft" size="sm" iconOnly value={() => textOf(data)} label={copyLabel} className="shrink-0" />
   const named = title !== undefined && title !== null
   return (
-    <Ground {...rest} ref={root} className={`flex min-w-0 flex-col overflow-clip ${INK} ${placed(className)} ${height} ${className}`}>
+    <Ground {...rest} ref={root} className={`flex min-w-0 flex-col overflow-clip [:where(&)]:text-start ${INK} ${placed(className)} ${height} ${className}`}>
       {named && (
         <div className="flex min-h-11 shrink-0 items-center gap-3 border-b border-current/15 ps-4 pe-2">
           <span id={`${id}-title`} className={`min-w-0 flex-1 truncate font-medium ${s.head} ${QUIET}`}>

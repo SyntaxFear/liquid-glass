@@ -41,7 +41,7 @@ import { Children, cloneElement, createContext, useContext, useId, type AnchorHT
 import { GlassCollapsible, GlassCollapsibleContent, GlassCollapsibleTrigger, type GlassCollapsibleProps } from './glass-collapsible'
 import { joined } from './glass-layer'
 import { GlassPanel } from './glass-panel'
-import { EDGE, FOCUS, INK, QUIET, fills, giveWay, onlyChild } from './glass-parts'
+import { EDGE, FOCUS, INK, QUIET, fills, giveWay, onlyChild, useWritten } from './glass-parts'
 import { GlassSeparator } from './glass-separator'
 
 export type GlassFooterProps = {
@@ -175,8 +175,10 @@ export function GlassFooterLinks({ children, 'aria-label': label = 'Footer', cla
 /** Links that belong together. */
 export function GlassFooterGroup({ title, children, open, defaultOpen, onOpenChange, className = '', ...rest }: GlassFooterGroupProps) {
   const id = useId()
+  // (A server writes a bare `hidden`, whose `display: none !important` no rule of ours can beat: until a script runs a class folds it.)
+  const written = useWritten()
   return (
-    <div className={`min-w-0 ${UNFOLDED} ${className}`} {...rest}>
+    <div className={`min-w-0 ${UNFOLDED} ${written ? '[&_[data-slot=collapsible-panel][data-closed]]:hidden' : ''} ${className}`} {...rest}>
       <GlassCollapsible open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange}>
         <GlassCollapsibleTrigger className={ROW}>
           <span className="min-w-0 wrap-anywhere">{title}</span>
@@ -184,7 +186,7 @@ export function GlassFooterGroup({ title, children, open, defaultOpen, onOpenCha
         <div id={id} className={`pb-2 text-sm leading-5 font-medium wrap-anywhere ${HEADING}`}>
           {title}
         </div>
-        <GlassCollapsibleContent className="p-0 pb-2 @2xl/footer:pb-0">
+        <GlassCollapsibleContent render={(props) => <div {...props} hidden={written ? undefined : props.hidden} />} className="p-0 pb-2 @2xl/footer:pb-0">
           <InGroup.Provider value={id}>
             <ul aria-labelledby={id}>{children}</ul>
           </InGroup.Provider>
@@ -201,7 +203,7 @@ export function GlassFooterLink({ children, current = false, asChild = false, cl
     ...rest,
     'aria-current': current ? 'page' : undefined,
     // (44 px for a thumb where the groups fold.)
-    className: `-mx-1.5 inline-flex max-w-[calc(100%+0.75rem)] items-center gap-1.5 rounded-[14px] px-1.5 py-1 wrap-anywhere transition-[color] duration-150 [&_svg]:size-4 [&_svg]:shrink-0 ${inGroup ? 'min-h-11 text-sm leading-5 @2xl/footer:min-h-7' : ''} ${current ? `font-medium ${INK}` : `${QUIET} hover:text-neutral-900 dark:hover:text-white in-data-[glass-tone]:hover:text-inherit!`} ${FOCUS} ${className}`,
+    className: `-mx-1.5 inline-flex max-w-[calc(100%+0.75rem)] items-center gap-1.5 rounded-[14px] px-1.5 py-1 text-start wrap-anywhere hyphens-auto transition-[color] duration-150 [&_svg]:size-4 [&_svg]:shrink-0 ${inGroup ? 'min-h-11 text-sm leading-5 @2xl/footer:min-h-7' : ''} ${current ? `font-medium ${INK}` : `${QUIET} hover:text-neutral-900 dark:hover:text-white in-data-[glass-tone]:hover:text-inherit!`} ${FOCUS} ${className}`,
   })
   return inGroup ? <li>{link}</li> : link
 }

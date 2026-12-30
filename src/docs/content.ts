@@ -2115,7 +2115,7 @@ import { GlassSoftButton } from '@/components/liquid-glass/glass-soft-button'
           { name: 'pending', type: 'string | null', description: 'The `value` of the one that is under way, where you know it better.' },
           { name: 'pendingLabel', type: 'string', default: "'Signing in'", description: 'What a screen reader is told meanwhile.' },
           { name: 'errorLabel', type: 'ReactNode | ((error: unknown) => ReactNode)', default: "'That did not work. Try again.'", description: 'What stands under them when it failed. A function answers `null` for nothing.' },
-          { name: 'error', type: 'ReactNode', description: 'What went wrong, where you know it from elsewhere. It stands until the next press.' },
+          { name: 'error', type: 'ReactNode', description: 'What went wrong, where you know it from elsewhere. It is gone while a press runs, and stands again after it if you still give it.' },
           { name: 'disabled', type: 'boolean', default: 'false', description: 'None of them can be pressed.' },
           { name: 'label', type: 'string', default: "'Ways to sign in'", description: 'What the group is called for a screen reader.' },
           { name: 'className', type: 'string', description: 'On the group: how wide it is.' },
@@ -2713,7 +2713,7 @@ import { GlassSoftButton } from '@/components/liquid-glass/glass-soft-button'
       },
       {
         type: 'p',
-        text: 'The groups fold by the room the footer has, not by the window: under 672 px each is a row. That is CSS alone, so a page from a server is right at once, and one whose script has not run shows every link.',
+        text: 'The groups fold by the room the footer has, not by the window: where it is under 672 px between its edges each is a row. That is CSS alone, so a page from a server is right at once, and one whose script has not run shows every link.',
       },
       h('Examples'),
       { type: 'demo', id: 'glass-footer-glass', title: 'Over a picture' },
@@ -4304,6 +4304,7 @@ import { GlassScrollArea } from '@/components/liquid-glass/glass-scroll-area'
           { name: 'optics', type: 'GlassOptics', description: '`liquid` only: the fine-tuning of the glass, such as its bend and its rim.' },
           { name: 'live', type: 'boolean', default: 'false', description: 'Repaint the backdrop every frame, for content that moves behind the card.' },
           { name: 'slack', type: 'number | { x?, y?, fixedWidth? }', default: '0', description: 'For a card that moves over a page that stands still: how much wider than itself, in px, it pictures the page, so it reads from one picture as it goes.' },
+          { name: 'backdrop', type: 'string', description: 'CSS selector of an ancestor whose content it bends, for a card that lies on something of its own, a map or a picture in a dialog. Default: the page.' },
           { name: 'className', type: 'string', description: 'Size, padding, corners (`rounded-*`) and, for tinted glass, colour (`bg-*`).' },
           { name: '…rest', type: 'div attributes', description: 'Passed to the `<div>` (`role`, `aria-label`, `onClick`…).' },
           { name: 'GlassPanel live', type: 'boolean', default: 'false', description: 'Repaint what is behind it on every frame, for something that moves there.' },
@@ -5002,7 +5003,7 @@ const [items, setItems] = useState([
       },
       {
         type: 'p',
-        text: 'Return a Promise from `onChoose` and the button waits for it: it says so, then that it is done, or that it did not work where the Promise fails or gives `false`. Until then no other plan can be taken, and the period stays.',
+        text: 'Return a Promise from `onChoose` and the button waits for it: it says so, then that it is done, or that it did not work where the Promise fails or gives `false`. Where somebody thought better of it, as in a question you ask first, throw `new DOMException(\'\', \'AbortError\')` in it, and the button says nothing. Until then no other plan can be taken, and the period stays.',
       },
       {
         type: 'p',
@@ -5105,6 +5106,10 @@ const [items, setItems] = useState([
       {
         type: 'p',
         text: 'Both sides lie in the same box, which is as large as the larger one, so nothing around the card moves. `className` is the card\'s: its size, its room at the edges, its corners. Leave room for the button in the corner: `pe-8` on a title. A `transform` of yours is lost, for the card writes its own: use `translate`, `rotate` and `scale`, which are left alone.',
+      },
+      {
+        type: 'p',
+        text: 'For the next card of a pile give it a `key`: it then lies with its front up at once. New words on a card that turns back are seen on their way.',
       },
       h('Examples'),
       { type: 'demo', id: 'glass-flip-card-actions', title: 'Settings on the back' },
@@ -5342,7 +5347,7 @@ const [items, setItems] = useState([
           { name: 'GlassBentoGrid rowHeight', type: 'number', default: '176', description: 'The least height of a row, in px.' },
           { name: 'GlassBentoGrid variant', type: "'plain' | 'glass'", default: "'plain'", description: '`plain` tiles are GlassPanels; `glass` ones are GlassCards, for over a picture.' },
           { name: 'GlassBentoGrid className', type: 'string', description: 'On the board: its `gap-*`, its width.' },
-          { name: 'GlassBentoTile across', type: '1 | 2 | 3 | 4', default: '1', description: 'How many columns wide, as far as there are so many.' },
+          { name: 'GlassBentoTile across', type: '1 | 2 | 3 | 4', default: '1', description: 'How many columns wide, as far as there are so many. A tile stands straight in the grid: to make all of it a link, put the link in its `title`, with `after:absolute after:inset-0`. It lies over what is in the tile; a button there that is to work by itself gets `relative z-2`.' },
           { name: 'GlassBentoTile down', type: '1 | 2 | 3', default: '1', description: 'How many rows high; two at most where a board of three or four columns is narrow, and in one column only for a picture.' },
           { name: 'GlassBentoTile title', type: 'ReactNode', description: 'What the tile is about. Give it a heading where it is one.' },
           { name: 'GlassBentoTile description', type: 'ReactNode', description: 'What the title cannot say.' },
@@ -5483,7 +5488,7 @@ import { GlassPanel } from '@/components/liquid-glass/glass-panel'
       { type: 'demo', id: 'glass-card-stack-photos', title: 'Pictures that go round' },
       {
         type: 'p',
-        text: 'With `variant="bare"` a child is the whole card, without glass: a picture with corners of its own. With `loop` the first one comes again after the last.',
+        text: 'With `variant="bare"` a child is the whole card, without glass: a picture with corners of its own. One that can be seen through shows the cards behind it. With `loop` the first one comes again after the last.',
       },
       { type: 'demo', id: 'glass-card-stack-review', title: 'Answered, and gone' },
       {
@@ -5790,6 +5795,10 @@ const [list] = useState(createVirtualListController)
         type: 'p',
         text: 'A row that is scrolled away is taken out of the page, and what it kept to itself is gone with it. Keep what was typed, opened or chosen beside your items. The browser\'s own search, a print and "select all" find only the rows that are in the page.',
       },
+      {
+        type: 'p',
+        text: 'Other items, as after a search, stay where the list is scrolled to. To begin at the first one: `useEffect(() => list.scrollTo(0, { align: \'start\' }), [query])`.',
+      },
       h('Examples'),
       { type: 'demo', id: 'glass-virtual-list-more', title: 'More as one goes on' },
       {
@@ -5996,7 +6005,7 @@ const [list] = useState(createVirtualListController)
       { type: 'demo', id: 'glass-activity-feed-hold', title: 'What is new waits' },
       {
         type: 'p',
-        text: 'With `hold` what arrives on top does not push away what one is reading. A button says how many there are, stays in sight while the page scrolls, and brings them. Older ones that `onLoadMore` adds at the end are simply there. `groupByDay={false}` leaves out the days, and each entry says how long ago it was.',
+        text: 'With `hold` what arrives on top does not push away what one is reading. A button says how many there are, stays in sight while the page scrolls, and brings them. Under a bar that stays it keeps the room your page keeps for that bar, `scroll-pt-20` on `<html>`. Older ones that `onLoadMore` adds at the end are simply there. `groupByDay={false}` leaves out the days, and each entry says how long ago it was. If you filter the entries yourself, give the feed a `key` for each filter, or those not shown before wait as new. What somebody writes there themselves need not wait: `hold={!items[0]?.mine}`, with a mark of yours on their own entries.',
       },
       h('Languages'),
       {
@@ -7143,7 +7152,7 @@ const months = [
       { type: 'demo', id: 'glass-sankey-chart-colors', title: 'Colours, and new numbers' },
       {
         type: 'p',
-        text: 'Say a `tone` in `nodes` and all that flows out of that thing has it; a flow can have one of its own. With new numbers everything goes to its new size on a spring, and nothing changes its order.',
+        text: 'Say a `tone` in `nodes` and all that flows out of that thing has it (where it has none, a flow takes the tone of what it goes to); a flow can have one of its own. With new numbers everything goes to its new size on a spring, and nothing changes its order.',
       },
       h('API reference'),
       {
@@ -7528,7 +7537,7 @@ const spent = [
       { type: 'demo', id: 'glass-treemap-flat', title: 'Without groups, from one state to another' },
       {
         type: 'p',
-        text: 'Without groups all tiles are one colour, `tone`. In new data every tile goes to its new place and size on a spring: one with the same `label` in the same group is the same one.',
+        text: 'Without groups all tiles are one colour, `tone`, but for those with a colour of their own. In new data every tile goes to its new place and size on a spring: one with the same `label` in the same group is the same one.',
       },
       h('API reference'),
       {
@@ -7714,7 +7723,7 @@ const marks = [
           { name: 'data', type: 'Row[]', description: 'The rows, a spoke each, from the top clockwise. Three or more make a shape.' },
           { name: 'series', type: '{ key, label?, tone?, color? }[]', description: 'The shapes: the field with its numbers, its name and its colour, as in Chart.' },
           { name: 'x', type: 'keyof Row | (row) => string | number', description: 'What a row is of, written at the end of its spoke on two lines at most.' },
-          { name: 'min', type: 'number', description: 'The value in the middle. By default 0, or less where there is less. It never cuts the data.' },
+          { name: 'min', type: 'number', description: 'The value in the middle, where that is to be under 0. By default 0, or less where there is less; one over 0 changes nothing.' },
           { name: 'max', type: 'number', description: 'The value at the rim: `10` for marks out of ten. By default a round number over the highest.' },
           { name: 'height', type: 'number', default: '280', description: 'How tall it is with the names around it, in px. The width is that of its place.' },
           { name: 'legend', type: 'boolean', description: 'The names of the shapes over it. By default where there is more than one.' },
@@ -7878,7 +7887,7 @@ const days = [
         type: 'props',
         rows: [
           { name: 'data', type: 'Row[]', description: 'The rows, from the earliest to the latest, each with its `open`, `high`, `low` and `close`.' },
-          { name: 'x', type: 'keyof Row | (row) => string | number | Date', description: 'What a row is of: a day as `2026-10-16`, with a time or without, a Date, or a name.' },
+          { name: 'x', type: 'keyof Row | (row) => string | number | Date', description: 'What a row is of: a day as `2026-10-16`, with a time or without, a moment as an API writes it (`2026-10-16T09:00:00Z`), a Date, or a name.' },
           { name: 'upTone', type: 'GlassChartTone', default: "'green'", description: 'The colour of a row that closed higher than it opened, or the same.' },
           { name: 'downTone', type: 'GlassChartTone', default: "'red'", description: 'The colour of a row that closed lower.' },
           { name: 'openLabel, highLabel, lowLabel, closeLabel', type: 'string', default: "'Open', 'High', 'Low', 'Close'", description: 'What the prices are called, on the pane and in the table.' },
@@ -7989,7 +7998,7 @@ const days = [
           { name: 'legend', type: 'boolean', default: 'true', description: 'The steps and what they go from and to, under the grid.' },
           { name: 'emptyLabel', type: 'string', default: "'No data'", description: 'What is said of a cell with no value.' },
           { name: 'empty', type: 'ReactNode', default: "'Nothing here'", description: 'What stands there when no cell has a value.' },
-          { name: 'active', type: '{ row, column } | null', description: 'The cell that is read; with `GlassHeatmapDays` a date. `defaultActive` for the first one, `onActiveChange` to know.' },
+          { name: 'active', type: '{ row, column } | null', description: 'The cell that is read; with `GlassHeatmapDays` a date. `defaultActive` for the first one, `onActiveChange` to know. It is `null` again once the pointer leaves or a press lands elsewhere: for a button that acts on it, keep the last one yourself.' },
           { name: 'className', type: 'string', description: 'On the whole: its width (that of its place by default).' },
         ],
       },
@@ -8405,11 +8414,11 @@ import { GlassStat, GlassStatGroup } from '@/components/liquid-glass/glass-stat'
 <GlassStopwatch aria-label="Run" onLapsChange={setLaps} />
 
 // Whole seconds, no laps, on a surface of your own:
-<GlassStopwatch variant="plain" precision={0} lappable={false} defaultValue={spent} onRunningChange={(running, ms) => running || save(ms)} />`,
+<GlassStopwatch variant="plain" precision={0} lappable={false} defaultValue={spent} onRunningChange={(running, ms) => running || save(ms)} onReset={() => save(0)} />`,
       },
       {
         type: 'p',
-        text: 'Every length of time is a number of milliseconds. It goes by the clock, so a tab in the background or a phone that slept has lost nothing. To carry on after a reload, keep what `onRunningChange` tells you and give it back as `defaultValue`.',
+        text: 'Every length of time is a number of milliseconds. It goes by the clock, so a tab in the background or a phone that slept has lost nothing. To carry on after a reload, keep what `onRunningChange` tells you and give it back as `defaultValue`; `onReset` says when it is back at nothing.',
       },
       h('Examples'),
       { type: 'demo', id: 'glass-stopwatch-plain', title: 'The time in a task' },
@@ -8875,7 +8884,7 @@ map.current?.fit(['old-town', 'station'])`,
       {
         type: 'props',
         rows: [
-          { name: 'tiles', type: 'string | (tile) => string', description: 'The address of the pictures, with `{z}`, `{x}`, `{y}`, and `{r}` for `@2x` on a sharp screen; or a function of `{ z, x, y, dark }`. None by default: the ground is plain.' },
+          { name: 'tiles', type: 'string | (tile) => string', description: 'The address of the pictures, with `{z}`, `{x}`, `{y}`, and `{r}` for `@2x` on a sharp screen; or a function of `{ z, x, y, dark }`. Another address, or a function that gives another, lays the ground anew. None by default: the ground is plain.' },
           { name: 'darkTiles', type: 'string | (tile) => string', default: 'tiles', description: 'The same for a dark page.' },
           { name: 'tileSize, maxTileZoom', type: 'number', default: '256, 19', description: 'How wide a picture is, in px, and the last zoom there are pictures for. Nearer than that they are enlarged.' },
           { name: 'attribution', type: 'ReactNode', description: 'Whose the ground is, in the corner.' },
@@ -8891,7 +8900,7 @@ map.current?.fit(['old-town', 'station'])`,
           { name: 'labels', type: 'GlassMapLabels', description: 'Its words: `zoomIn`, `zoomOut`, `close`, `cluster`, `position`, `error`, `retry`.' },
           { name: 'locale', type: 'string', default: '<html lang>', description: 'The language of numbers.' },
           { name: 'ref', type: 'Ref<GlassMapHandle>', description: '`goTo(view)` and `fit(ids?)`.' },
-          { name: 'className', type: 'string', description: 'On the whole: its width, its height (`h-80` by default) and its corners.' },
+          { name: 'className', type: 'string', description: 'On the whole: its width, its height (`h-80` by default) and its corners. In a flex column that scrolls, a `max-h-*` needs `shrink-0` beside it.' },
         ],
       },
       h('Accessibility'),
@@ -8960,7 +8969,7 @@ import { openPdf } from './open-pdf'
       },
       {
         type: 'p',
-        text: 'It has the width of its place, and a height of 32rem until you give it one. Only the sheets in sight and the next ones are drawn, so a long document costs no more than a short one.',
+        text: 'It has the width of its place, and a height of 32rem until you give it one. In a flex column that scrolls, a height of yours needs `shrink-0` beside it. Only the sheets in sight and the next ones are drawn, so a long document costs no more than a short one.',
       },
       h('Examples'),
       { type: 'demo', id: 'glass-pdf-viewer-actions', title: 'With a download' },
@@ -9000,7 +9009,7 @@ import { openPdf } from './open-pdf'
         rows: [
           { name: 'src', type: 'S | null', description: 'The document: its address, or whatever your `load` takes.' },
           { name: 'load', type: '(request) => Promise<GlassPdfDocument>', description: 'Opens it with pdf.js. Gets `src`, the `password` that was written, and a `signal`.' },
-          { name: 'page', type: 'number', description: 'The sheet that is read, from 1. `defaultPage` to begin with, `onPageChange` to know.' },
+          { name: 'page', type: 'number', description: 'The sheet that is read, from 1. `defaultPage` to begin with, `onPageChange` to know: a `page` of yours has to follow it.' },
           { name: 'zoom', type: '\'width\' | \'page\' | number', default: '\'width\'', description: 'As wide as there is room, a whole sheet, or a number: 1 is its size on paper. The first two go by the sheet that is read when they are chosen. `defaultZoom` to begin with, `onZoomChange` to know.' },
           { name: 'minZoom, maxZoom', type: 'number', default: '0.25, 5', description: 'How far out and how near it goes.' },
           { name: 'controls', type: 'boolean', default: 'true', description: 'The bar over the sheets.' },
@@ -9082,7 +9091,7 @@ import { openPdf } from './open-pdf'
       {
         type: 'props',
         rows: [
-          { name: 'children', type: 'ReactNode', description: 'What runs, each thing once.' },
+          { name: 'children', type: 'ReactNode', description: 'What runs, each thing once. In a row a card that is as wide as its place (Testimonial, Product Card) is 20rem wide, unless you say a width.' },
           { name: 'speed', type: 'number', default: '40', description: 'How fast, in px a second.' },
           { name: 'direction', type: '\'start\' | \'end\'', default: '\'start\'', description: 'Where it runs to: the start of the line (to the left, or up), or its end. It turns round with the direction of the text.' },
           { name: 'orientation', type: '\'horizontal\' | \'vertical\'', default: '\'horizontal\'', description: 'A row or a column.' },
@@ -9806,7 +9815,7 @@ const tracks = [
         type: 'list',
         items: [
           'Each song is a button with its title as its name; the one that is on is pressed. Enter and Space play it and stop it.',
-          'The bars are a slider: the arrow keys go a second on or back, and k plays and stops, as in Audio Player.',
+          'The bars are a slider: the arrow keys go a second on or back, five in a song over a minute, and k plays and stops, as in Audio Player.',
           'Shuffle and Repeat say whether they are on, and Repeat when it is one song.',
           'The list follows the song by itself, but not while your focus is in it.',
         ],
@@ -10139,7 +10148,7 @@ const audio = useRef<HTMLAudioElement>(null)
       {
         type: 'props',
         rows: [
-          { name: 'children', type: 'ReactNode', description: 'GlassCallControls and GlassCallActions, in order.' },
+          { name: 'children', type: 'ReactNode', description: 'GlassCallControl and GlassCallActions, in order.' },
           { name: 'startedAt', type: 'Date | number | null', description: 'When the call began: over the buttons stands how long it has been.' },
           { name: 'status', type: 'ReactNode', description: 'Words in place of that time.' },
           { name: 'size', type: "'md' | 'lg' | 'xl'", default: "'lg'", description: 'Discs of 40, 48 or 64 px.' },
@@ -10566,7 +10575,7 @@ const [gain, setGain] = useState(40)
         type: 'props',
         rows: [
           { name: 'value', type: '{ x: number; y: number }', description: 'The two values, when they are yours to keep.' },
-          { name: 'defaultValue', type: '{ x: number; y: number }', description: 'The values at first, and what a double press and a form\'s reset go back to. By default the middle of each.' },
+          { name: 'defaultValue', type: '{ x: number; y: number }', description: 'The values at first, and what a double press and a form\'s reset go back to. By default the middle of each; with a `value` of yours only if you give it.' },
           { name: 'onValueChange', type: '(value: { x, y }) => void', description: 'Called all the while the drop moves.' },
           { name: 'onValueCommit', type: '(value: { x, y }) => void', description: 'Called once the drop is let go or a key comes up: for saving.' },
           { name: 'x', type: '{ label, min, max, step, format, name }', default: "'X', 0 to 100 by 1", description: 'What goes across. `format` takes `Intl.NumberFormat` options or a function of the value; `name` sends the value with a form.' },
@@ -10848,7 +10857,7 @@ const [cover, setCover] = useState('linear-gradient(90deg, #ff2d55, #6155f5)')
         type: 'props',
         rows: [
           { name: 'rows', type: '{ label, seats, gap }[]', description: 'The seats, row by row, the first one next to the stage. A seat is an id, `{ id, label, tier, icon, detail }`, or `null` for none.' },
-          { name: 'value', type: 'string[]', description: 'The ids of the picked seats, when they are yours to keep.' },
+          { name: 'value', type: 'string[]', description: 'The ids of the picked seats, when they are yours to keep. It may hold seats of another block, so they stay while people look elsewhere. For another hall give the picker another `key`.' },
           { name: 'defaultValue', type: 'string[]', default: '[]', description: 'The picked seats at first, and those a form\'s reset goes back to.' },
           { name: 'onValueChange', type: '(value: string[]) => void', description: 'Called with every picked seat, in the order they were picked.' },
           { name: 'taken', type: 'string[]', default: '[]', description: 'Seats somebody else has. A picked one that comes to be taken is let go.' },
@@ -10872,7 +10881,7 @@ const [cover, setCover] = useState('linear-gradient(90deg, #ff2d55, #6155f5)')
         type: 'list',
         items: [
           'Tab stops once: first at a seat that is picked, or else at a free one. The arrow keys go in all four directions, past aisles and taken seats; Home and End to the ends of a row, with Ctrl to the first and the last seat. Space or Enter picks.',
-          'Each seat is a checkbox with its row, its number, its tier, its price and whether it is taken: “B 4, Balcony $32”.',
+          'Each seat is a checkbox with its row, its number, its tier, its price and whether it is taken: “B 4, Balcony, $32”.',
           'A seat too many, and a picked seat that somebody else got, are said by themselves.',
           'Name the whole with an `aria-label` or a GlassField. A taken seat has a cross as well as another colour.',
           'The plan stays as the place is where the text runs from right to left. With reduced motion nothing shakes.',
@@ -13061,7 +13070,7 @@ const [folder, setFolder] = useState<string | null>('inbox')
           { name: 'countLabel', type: '(ticked, all) => string', description: 'Beside a list\'s name: `6`, or `2 of 6` while some are ticked.' },
           { name: 'movedLabel', type: '(count, list) => string', description: 'What a screen reader hears once some have gone over: `2 moved to Chosen`.' },
           { name: 'noMatchLabel', type: '(filter) => string', description: 'Where nothing matches the filter.' },
-          { name: 'className', type: 'string', description: 'On the whole: its width (that of its place by default) and its height (`h-96`); the lists are 15rem high by default. In a Dialog give it a height: one above the other they are 516 px, more than a low window has.' },
+          { name: 'className', type: 'string', description: 'On the whole: its width (that of its place by default) and its height (`h-96`); the lists are 15rem high by default. In a Dialog give it a height: one above the other they are over 510 px, more than a low window has.' },
           { name: 'ref', type: 'Ref<HTMLDivElement>', description: 'The whole.' },
           { name: '…', type: 'div props', description: 'Every other native prop goes to the whole: `aria-label`, `id`, `data-*`…' },
         ],
@@ -13131,7 +13140,7 @@ const places = [
       { type: 'demo', id: 'glass-cascader-folders', title: 'Every step, fetched as it opens' },
       {
         type: 'p',
-        text: 'With `anyLevel` every option can be chosen, not only the last. An option whose `children` are an empty list is asked for with `loadChildren` as it is opened; if that fails the list says so and has a button to try again. `search` finds a choice by any words of its way, among the options that are here.',
+        text: 'With `anyLevel` every option can be chosen, not only the last. An option whose `children` are an empty list is asked for with `loadChildren` as it is opened; if that fails the list says so and has a button to try again. For a `value` you kept, the lists on its way are asked for at once, for their names. `search` finds a choice by any words of its way, among the options that are here.',
       },
       h('API reference'),
       {
@@ -13141,7 +13150,7 @@ const places = [
           { name: 'value / defaultValue', type: 'string[] | null', description: 'The way to what is chosen.' },
           { name: 'onValueChange', type: '(value, options) => void', description: 'Runs with the new way and the options on it; `null` when it is cleared.' },
           { name: 'anyLevel', type: 'boolean', default: 'false', description: 'Every step can be chosen, and the lists stay open as you go.' },
-          { name: 'loadChildren', type: '(option, { signal }) => Promise<GlassCascaderOption[] | void>', description: 'Fetches what is in an option whose `children` are an empty list, once, as it is opened. Left meanwhile, `signal` aborts it.' },
+          { name: 'loadChildren', type: '(option, { signal }) => Promise<GlassCascaderOption[] | void>', description: 'Fetches what is in an option whose `children` are an empty list, once, as it is opened, or at once for the names on the way of a `value`. Left meanwhile, `signal` aborts it.' },
           { name: 'search', type: 'string', description: 'A field over the lists: this is its placeholder and its name.' },
           { name: 'placeholder', type: 'string', default: '\'Choose\'', description: 'What the field says while nothing is chosen.' },
           { name: 'size', type: '\'sm\' | \'md\' | \'lg\'', default: '\'md\'', description: 'A field of 32, 40 or 48 px.' },
@@ -13241,7 +13250,7 @@ const places = [
           { name: 'aria-label / aria-labelledby', type: 'string', description: 'What is chosen here, unless a Field names it.' },
           { name: 'className', type: 'string', description: 'On the picker: its width. By default it is as wide as its wheels; wider, they share the room.' },
           { name: 'GlassWheel options', type: '(string | number | { value, label?, disabled? })[]', description: 'The entries, in order.' },
-          { name: 'GlassWheel value / defaultValue / onValueChange', type: 'string | number | null', description: 'The value chosen, `null` for none. Left out, the wheel begins at its first entry.' },
+          { name: 'GlassWheel value / defaultValue / onValueChange', type: 'string | number | null', description: 'The value chosen, `null` for none. Left out, the wheel begins at its first entry. A `value` of yours that is no longer among the `options` (the 31st, in February) chooses nothing, and a form gets nothing: give another.' },
           { name: 'GlassWheel loop', type: 'boolean', default: 'false', description: 'The wheel goes round: after the last entry comes the first.' },
           { name: 'GlassWheel unit', type: 'string', description: 'A word that stands in the band after the entry, and is read out with it. Where there is too little room it goes and the entry stays; it is still read out.' },
           { name: 'GlassWheel name / form / required', type: 'string / string / boolean', description: 'Submits the value under `name`; with `required`, the form asks for a choice while there is none.' },
@@ -13946,7 +13955,7 @@ const [pinned, setPinned] = useState(false)
         type: 'props',
         rows: [
           { name: 'count', type: 'number | null', description: 'How many there are, the visitor\'s own among them. Without it the button is a square for its icon.' },
-          { name: 'pressed / defaultPressed', type: 'boolean', default: 'false', description: 'Whether it is pressed. With `pressed` that is yours to keep.' },
+          { name: 'pressed / defaultPressed', type: 'boolean', default: 'false', description: 'Whether it is pressed. With `pressed` that is yours to keep. Give it together with `count`: one that comes later counts as a press.' },
           { name: 'onPressedChange', type: '(pressed: boolean, details) => void | Promise<unknown>', description: 'Runs with the new state. `details.cancel()` leaves it as it was. A promise that fails takes the press back.' },
           { name: 'onPressError', type: '(error: unknown) => void', description: 'Runs with the reason when that promise fails.' },
           { name: 'label', type: 'string', default: "'Like'", description: 'What it does, for a screen reader. It stays the same when it is pressed.' },
@@ -14329,7 +14338,7 @@ const [align, setAlign] = useState<string | null>('left')
           { name: 'pull', type: 'boolean', default: 'true', description: 'Held and dragged, it follows the pointer a little way, as Button does.' },
           { name: 'tempo', type: "'default' | 'quick'", default: "'default'", description: '`quick`: an icon of yours changes in 250 ms. Left out: the page\'s tempo.' },
           { name: 'disabled', type: 'boolean', default: 'false', description: 'It cannot be pressed.' },
-          { name: 'className', type: 'string', description: 'On its place: `bottom-24`, `absolute`, a margin.' },
+          { name: 'className', type: 'string', description: 'On its place: `bottom-24`, `absolute`, a margin. A `style` goes there too.' },
           { name: 'buttonClassName', type: 'string', description: 'On the glass, and that of the actions: its colour.' },
           { name: '…', type: 'button props', description: 'Every other native prop goes to the button.' },
         ],
@@ -14398,7 +14407,7 @@ const [align, setAlign] = useState<string | null>('left')
         { name: 'surface', type: "'hybrid' | 'liquid' | 'frosted'", default: "'hybrid'", description: 'What the glass is made of. Default: the nearest GlassSurfaceProvider\'s.' },
         { name: 'tint', type: 'number', description: 'How much tint covers what is behind clear glass (0 to 1).' },
         { name: 'tempo', type: "'default' | 'quick'", default: "'default'", description: 'How fast an icon of yours gives way to the cross.' },
-        { name: 'className', type: 'string', description: 'On its place: `absolute right-4 bottom-4`.' },
+        { name: 'className', type: 'string', description: 'On its place: `absolute right-4 bottom-4`. A `style` goes there too.' },
         { name: 'buttonClassName', type: 'string', description: 'On the glass of the button and of its actions. Other attributes and `ref` go to the button.' },
       ] },
       h('Accessibility'),
@@ -14465,7 +14474,7 @@ const [align, setAlign] = useState<string | null>('left')
           { name: 'position', type: "'bottom-start' | 'bottom-center' | 'bottom-end'", default: "'bottom-end'", description: 'Where it stands along the bottom edge.' },
           { name: 'onClick', type: '(event) => void', description: 'Runs on a press. `event.preventDefault()` leaves the way up to you.' },
           { name: 'surface / tint / pull', type: 'GlassSurfaceOptions / number / boolean', description: 'As on Button.' },
-          { name: 'className', type: 'string', description: 'On its place: `bottom-24`, `absolute`, `z-50`.' },
+          { name: 'className', type: 'string', description: 'On its place: `bottom-24`, `absolute`, `z-50`. A `style` goes there too.' },
           { name: 'buttonClassName', type: 'string', description: 'On the glass: with Button\'s `material="tinted"`, its colour.' },
         ],
       },
@@ -14615,7 +14624,7 @@ const [align, setAlign] = useState<string | null>('left')
       },
       {
         type: 'p',
-        text: 'With `href` it fetches the file and saves it under `filename`, or under the name the server gives it. With `onDownload` the work is yours: tell `progress` how far it is, from 0 to 1, stop when `signal` says so, and return the file. A file of another site that does not let your page read it is handed to the browser.',
+        text: 'With `href` it fetches the file and saves it under `filename`, or under the name the server gives it. With `onDownload` the work is yours: tell `progress` how far it is, from 0 to 1, stop when `signal` says so, and return the file. A file of another site that does not let your page read it is handed to the browser. A download ends with its button: in a dialog that is shut, or a list that turns its page, it is stopped. Keep the button in the page while one runs, or give a plain link with `download`.',
       },
       h('Examples'),
       { type: 'demo', id: 'glass-download-button-files', title: 'In a list' },
@@ -14647,7 +14656,7 @@ const [align, setAlign] = useState<string | null>('left')
           { name: 'variant', type: "'glass' | 'soft'", default: "'glass'", description: '`soft` stands on a panel or in a list and has no glass of its own.' },
           { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: '32, 40 or 48 px tall; `soft` is 28, 32 or 40.' },
           { name: 'locale', type: 'string', description: 'The language of the percentage. Without it, the page\'s.' },
-          { name: 'disabled', type: 'boolean', default: 'false', description: 'Dimmed. A download under way goes on.' },
+          { name: 'disabled', type: 'boolean', default: 'false', description: 'Dimmed. A download under way goes on. So it is without `href` and `onDownload`, as while the address is still fetched.' },
           { name: 'material / surface / tint / pull', type: "'clear' | 'tinted' / …", description: 'Button\'s own, for the `glass` variant.' },
           { name: 'className', type: 'string', description: 'On the button.' },
         ],
@@ -16754,7 +16763,7 @@ const [address, setAddress] = useState<Partial<GlassAddress>>({ country: 'US' })
       },
       {
         type: 'p',
-        text: 'It asks no service itself. `loadOptions` is called once typing rests, from three letters on (`minLength`), with the country that is chosen. An option\'s `address` is what choosing it fills in. Where your service gives that only in a second step, `address` is a function: it is called when the option is chosen, and the field shows that it waits. Whatever is written meanwhile stays, and the answer is dropped.',
+        text: 'It asks no service itself. `loadOptions` is called once typing rests, from three letters on (`minLength`), with the country that is chosen. An option\'s `address` is what choosing it fills in. Where your service gives that only in a second step, `address` is a function: it is called when the option is chosen, and the field shows that it waits. An apartment written meanwhile stays, and the rest still comes. If another part is written, that stays and the answer is dropped.',
       },
       {
         type: 'p',
@@ -16866,7 +16875,7 @@ import { GlassMaskedInput } from '@/components/liquid-glass/glass-masked-input'
       },
       {
         type: 'p',
-        text: 'In a mask `#` is a digit, `@` a letter and `*` either. Every other character stands there by itself and nobody has to write it. After a backslash one of the three is itself, too. Whoever types what the mask begins with means that: in `20##` the keys `2`, `0` are the mask\'s own, and two more are to come. For 2020 write all four. What you get is what was written, `AB123CD`; with `literals` it is `AB-123-CD`. To show a kept value somewhere else, `maskText(\'@@-###-@@\', plate)` writes it out the same way, also on a server.',
+        text: 'In a mask `#` is a digit, `@` a letter and `*` either. Every other character stands there by itself and nobody has to write it. After a backslash one of the three is itself, too. Whoever types what the mask begins with means that: in `20##` the keys `2`, `0` are the mask\'s own, and two more are to come. For 2020 write all four. What you get is what was written, `AB123CD`; with `literals` it is `AB-123-CD`. To show a kept value somewhere else, `maskText(\'@@-###-@@\', plate)` writes it out the same way. In a component that runs on a server, import it from `@/components/liquid-glass/glass-mask`.',
       },
       h('Examples'),
       { type: 'demo', id: 'glass-masked-input-kinds', title: 'Four shapes' },
@@ -16961,13 +16970,13 @@ import { GlassField, GlassFieldError, GlassFieldLabel } from '@/components/liqui
       },
       {
         type: 'p',
-        text: 'Spaces and dashes may be written or not. `5` in the date can only be May; `12/2034`, `2034-12` and `1234` are the same date. What you get is plain: the digits of the number, `MM/YY`, and the digits of the code. The error without words of its own says what is wrong, in the words of `labels`.',
+        text: 'Spaces and dashes may be written or not. `5` in the date can only be May; `12/2034` and `1234` are the same date, and so is a pasted or filled in `2034-12`. What you get is plain: the digits of the number, `MM/YY`, and the digits of the code. The error without words of its own says what is wrong, in the words of `labels`.',
       },
       h('Examples'),
       { type: 'demo', id: 'glass-card-input-form', title: 'In a form, on two lines' },
       {
         type: 'p',
-        text: 'Give it 250 px or more, and 280 where a number may have 19 digits (in a window under 640 px, where letters are larger, 30rem on one line): in less its end is cut until one goes there. A UnionPay number may have 16 to 19 digits: there the caret goes on at 19, or with Tab. Where it is narrower than about 26rem the date, the code and the brand stand under the number. A part that is left wrong turns red as one goes on; the words come when the form is held back. A form that is held back takes the caret to the part that is wrong, which turns red. With `brands`, any other card is not accepted.',
+        text: 'Give it 250 px or more, and 280 where a number may have 19 digits (in a window under 640 px, where letters are larger, 30rem on one line): in less its end is cut until one goes there. A UnionPay number may have 16 to 19 digits: there the caret goes on at 19, or with Tab. Where it is narrower than about 28rem the date, the code and the brand stand under the number. A part that is left wrong turns red as one goes on; the words come when the form is held back. A form that is held back takes the caret to the part that is wrong, which turns red. With `brands`, any other card is not accepted.',
       },
       h('API reference'),
       {
@@ -17119,7 +17128,7 @@ import { GlassOtpInput } from '@/components/liquid-glass/glass-otp-input'
 
 const [pin, setPin] = useState('')
 
-<GlassOtpInput aria-label="PIN" length={4} mask value={pin} onValueChange={setPin} />
+<GlassOtpInput aria-label="PIN" length={4} mask value={pin} onValueChange={setPin} onComplete={unlock} />
 <GlassNumberKeypad value={pin} onValueChange={setPin} maxLength={4} onComplete={unlock} />`,
       },
       {
@@ -17238,7 +17247,7 @@ import { GlassVirtualKeyboard } from '@/components/liquid-glass/glass-virtual-ke
           'A press never takes the focus out of the field, so a screen reader reads the text as it is written.',
           'It is a group with one tab stop. The arrow keys go from key to key, Enter and Space press one, and the focus stays on it.',
           'Shift says whether it is pressed, and is Caps lock by name once it is locked.',
-          'Down to a width of 288 px every key is 24 px wide or more and 48 px tall. A narrower place is too small for ten keys in a row.',
+          'Down to a width of 292 px (320 with `qwertz`) every key is 24 px wide or more, and 48 px tall in `md`. A narrower place is too small for ten keys in a row.',
         ],
       },
     ],
@@ -18787,7 +18796,7 @@ async function remove() {
           { name: 'GlassLightboxImage width / height', type: 'number', description: 'The large picture\'s own size: its shape, before it has arrived.' },
           { name: 'GlassLightboxImage video', type: 'ReactNode', description: 'A `<video>` or a player that takes the picture\'s place. It is not zoomed.' },
           { name: 'GlassLightboxImage children', type: 'ReactNode', description: 'What stands on the page in place of the plain `<img>`. The picture flies out of the first `<img>` in it.' },
-          { name: 'GlassLightboxImage className', type: 'string', description: 'On the thumbnail: its size (`aspect-square`, `h-40`) and its corners (`rounded-2xl` by default).' },
+          { name: 'GlassLightboxImage className', type: 'string', description: 'On the thumbnail: its size (`aspect-square`, `h-40`) and its corners (`rounded-2xl` by default). In a flex column that scrolls, add `shrink-0`.' },
           { name: 'GlassLightboxAction label', type: 'string', description: 'Its name. The rest is GlassButton\'s: `onClick`, `asChild` for a link, `icon`.' },
         ],
       },
@@ -18839,7 +18848,8 @@ async function remove() {
       {
         type: 'code',
         title: 'app.tsx',
-        code: `import { GlassLockScreen } from '@/components/liquid-glass/glass-lock-screen'
+        code: `import { GlassItem, GlassItemGroup } from '@/components/liquid-glass/glass-item'
+import { GlassLockScreen } from '@/components/liquid-glass/glass-lock-screen'
 
 const [locked, setLocked] = useState(false)
 
@@ -19051,7 +19061,7 @@ const files = [
           { name: 'beforeLabel / afterLabel', type: 'ReactNode', default: "'Before' / 'After'", description: 'The words in the two corners; `null` for none.' },
           { name: 'label', type: 'string', default: "'Compare'", description: 'What a screen reader says for the lens.' },
           { name: 'disabled', type: 'boolean', default: 'false', description: 'It cannot be moved.' },
-          { name: 'className', type: 'string', description: 'On the whole of it: its width, its shape (`aspect-video`, `h-80`) and its corners (`rounded-3xl` by default).' },
+          { name: 'className', type: 'string', description: 'On the whole of it: its width, its shape (`aspect-video`, `h-80`) and its corners (`rounded-3xl` by default). In a flex column that scrolls, add `shrink-0`.' },
         ],
       },
       h('Accessibility'),
@@ -19211,7 +19221,7 @@ const photos = Array.from({ length: 36 }, (_, i) => \`/chair/\${i + 1}.jpg\`)
           { name: 'live', type: 'boolean', default: 'false', description: 'What moves under the lens moves in it too: for a video. It is then drawn on every frame.' },
           { name: 'label', type: 'string', default: "'Magnify'", description: 'What a screen reader calls the button that brings the lens.' },
           { name: 'disabled', type: 'boolean', default: 'false', description: 'No lens comes. A disabled fieldset does the same.' },
-          { name: 'className', type: 'string', description: 'On the whole of it: its shape (`aspect-video`, `h-80`) and its corners (`rounded-3xl` by default).' },
+          { name: 'className', type: 'string', description: 'On the whole of it: its shape (`aspect-video`, `h-80`) and its corners (`rounded-3xl` by default). In a flex column that scrolls, add `shrink-0`.' },
           { name: '…', type: 'div props', description: 'Every other native prop goes to the whole of it: `id`, `ref`, `style`, `data-*`…' },
         ],
       },
@@ -20606,6 +20616,7 @@ page?.end()`,
         type: 'code',
         title: 'app.tsx',
         code: `import { GlassConfetti } from '@/components/liquid-glass/glass-confetti'
+import { GlassProgressCircle } from '@/components/liquid-glass/glass-progress-circle'
 
 <GlassConfetti active={reached}>
   <GlassProgressCircle value={saved} label="For the bicycle" />
@@ -20668,7 +20679,7 @@ export function Header() {
   return (
     <header>
       <GlassNotificationBell items={news} onItemsChange={setNews} />
-      <GlassToaster />
+      <GlassToaster side="bottom" />
     </header>
   )
 }` },
@@ -20709,7 +20720,7 @@ export function Header() {
         { name: 'GlassNotificationBell label', type: 'string', default: "'Notifications'", description: 'What a screen reader says for the button, before how many are unread.' },
         { name: 'GlassNotificationBell readOnClose', type: 'boolean', default: 'true', description: 'Whether all of it is read once it closes.' },
         { name: 'GlassNotificationBell align', type: "'start' | 'center' | 'end'", default: "'end'", description: 'Which edge of the button it is in line with.' },
-        { name: 'GlassNotificationBell className', type: 'string', description: 'On the button.' },
+        { name: 'GlassNotificationBell className', type: 'string', description: 'On the button. Other attributes go to it too.' },
         { name: 'useToastNotifications({ toaster })', type: 'Toaster', default: '`toast`', description: 'The queue it listens to, for one of your own from `createToaster()`.' },
         { name: 'useToastNotifications({ defaultItems })', type: 'readonly GlassNotification[]', default: '[]', description: 'The notifications at first.' },
         { name: 'useToastNotifications({ limit })', type: 'number', default: '50', description: 'How many are kept; the oldest go.' },
@@ -20954,7 +20965,7 @@ import { GlassResultPage, GlassResultPageAction } from '@/components/liquid-glas
           { name: 'kind', type: "'done' | 'pending' | 'warning' | 'error'", default: "'done'", description: 'How it went. It brings the mark and its colour.' },
           { name: 'title', type: 'ReactNode', description: 'What it came to, in a few words: a heading.' },
           { name: 'children', type: 'ReactNode', description: 'One or two lines more: what happens next, or what to do.' },
-          { name: 'details', type: 'ReactNode', description: 'The facts to keep: a GlassDescriptionList.' },
+          { name: 'details', type: 'ReactNode', description: 'The facts to keep: a GlassDescriptionList. A count of seconds stands here too, not in `children`: a screen reader hears each change of those.' },
           { name: 'actions', type: 'ReactNode', description: 'Where to go from here: one GlassResultPageAction, and a `quiet` one beside it.' },
           { name: 'size', type: "'md' | 'lg'", default: "'lg'", description: '`lg` for a page, `md` in a dialog, a panel or a card.' },
           { name: 'icon', type: 'ReactNode', description: 'An icon of yours on the disc.' },
@@ -21189,7 +21200,8 @@ import { GlassSoftButton } from '@/components/liquid-glass/glass-soft-button'
       {
         type: 'code',
         title: 'app.tsx',
-        code: `import { GlassCookieConsent, useCookieConsent } from '@/components/liquid-glass/glass-cookie-consent'
+        code: `import { GlassButton } from '@/components/liquid-glass/glass-button'
+import { GlassCookieConsent, useCookieConsent } from '@/components/liquid-glass/glass-cookie-consent'
 
 export function Page() {
   const { choice, ask } = useCookieConsent()
@@ -21390,7 +21402,7 @@ const MINUTE = 60_000
           { name: 'onValueChange', type: '(value: number) => void', description: 'Called when a wheel stands on a new entry, with the whole of it in ms.' },
           { name: 'units', type: '(\'days\' | \'hours\' | \'minutes\' | \'seconds\')[]', default: '[\'hours\', \'minutes\']', description: 'Which wheels there are, the largest first.' },
           { name: 'step', type: 'number', default: '1', description: 'How far apart the entries of the last wheel are, in its unit.' },
-          { name: 'min / max', type: 'number', description: 'The shortest and the longest, in ms. By default from nothing to under a day, or under 31 of them with `days`.' },
+          { name: 'min / max', type: 'number', description: 'The shortest and the longest, in ms. By default from nothing to as far as the largest wheel goes: under 31 days, a day, an hour or a minute.' },
           { name: 'name / form / required', type: 'string / string / boolean', description: 'For a form: it gets the milliseconds under `name`, by default the name of the GlassField around it.' },
           { name: 'disabled / readOnly', type: 'boolean', default: 'false', description: 'It cannot be turned; or it can only be read.' },
           { name: 'intro', type: 'boolean', default: 'true', description: 'Whether the wheels turn in the first time they are seen.' },
@@ -21972,7 +21984,7 @@ import { GlassMonthPicker } from '@/components/liquid-glass/glass-month-picker'
           { name: 'onValueChange', type: '(value: string) => void', description: 'Called with the time that was pressed.' },
           { name: 'loading', type: 'boolean', default: 'false', description: 'The times of the month that is shown are on their way: until it has some, places stand there for them, and its days are dim and not yet said to be taken.' },
           { name: 'onMonthChange', type: '(month: string) => void', description: 'Called with the month that is turned to, `"2026-11"`. Without it the months end where the times do.' },
-          { name: 'min / max', type: 'string', description: 'The first and the last day that can be turned to. By default those of the first and the last time.' },
+          { name: 'min / max', type: 'string', description: 'The first and the last day that can be turned to; a time outside them is not offered. By default those of the first and the last time.' },
           { name: 'children', type: 'ReactNode', description: 'What stands under the times: whose clock it is, the price.' },
           { name: 'variant', type: '\'glass\' | \'plain\'', default: '\'glass\'', description: '`plain` leaves the glass out, for a panel, a sheet or a dialog of your own.' },
           { name: 'name', type: 'string', description: 'The form gets the value under this name. By default the name of the Field around it.' },
@@ -22500,6 +22512,89 @@ export type Release = {
 }
 
 const EVERY_RELEASE: Release[] = [
+  {
+    version: '4.34.1',
+    date: '2026-12-30',
+    title: 'The new components, used all over again.',
+    changes: [
+      { kind: 'fixed', page: 'gauge', text: 'Gauge: a figure with a decimal and a unit (25.5°C, 98.6°F) is whole in its ring.' },
+      { kind: 'fixed', page: 'language-switcher', text: 'Language Switcher: without a `value` it goes on following the page after a choice, so one in the header and one in the footer say the same, and so does Back.' },
+      { kind: 'fixed', page: 'hold-button', text: 'Hold Button: in a dialog that shuts when it is confirmed, the key that is still down no longer opens the dialog again.' },
+      { kind: 'fixed', page: 'browser-tabs', text: 'Browser Tabs: right to left, a new tab or one your app chooses comes into sight.' },
+      { kind: 'fixed', page: 'masonry-grid', text: 'Masonry Grid: a GlassImage straight in the grid has the height of its picture.' },
+      { kind: 'fixed', page: 'bento-grid', text: 'Bento Grid: a GlassImage as `media` is cut to its tile, as a plain picture is.' },
+      { kind: 'fixed', page: 'shopping-cart', text: 'Shopping Cart: four quick presses on + are four, however late your server answers.' },
+      { kind: 'fixed', page: 'marquee', text: 'Marquee: cards without a width of their own (Testimonial, Product Card, Coupon) no longer lie over each other, and one with a width of its own keeps it.' },
+      { kind: 'fixed', page: 'sign-in-buttons', text: 'Sign-in Buttons: a sign-in that fails twice with the same words says so twice, also where you clear `error` with the press, or tell of it in `pending` and `error` alone. An `error` you still give after a press stands again.' },
+      { kind: 'fixed', page: 'map', text: 'Map: another function for `tiles` lays another ground; `goTo` and `fit` work in the first effect; a name taken from a list with the keyboard keeps the focus in the map.' },
+      { kind: 'fixed', page: 'pdf-viewer', text: 'PDF Viewer: another file opens at its first page, or `defaultPage`, and not where the last one was left. After the password the keys turn the pages.' },
+      { kind: 'fixed', page: 'notification-center', text: 'Notification Center: the bell takes a GlassTooltip, an `id` and what else a button takes.' },
+      { kind: 'fixed', page: 'hotspot', text: 'Hotspot: a double click leaves the card open.' },
+      { kind: 'fixed', page: 'chart', text: 'The charts read a moment as an API writes it, `2026-10-16T09:00:00Z`, and a number that comes as text.' },
+      { kind: 'fixed', page: 'treemap', text: 'Treemap: a part without a group can have a colour of its own, as the page says.' },
+      { kind: 'fixed', page: 'slide-to-confirm', text: 'Slide to Confirm and Lock Screen: opened or paid by holding a key, the key that is still down no longer presses what has the focus next.' },
+      { kind: 'fixed', page: 'map', text: 'Map: in a panel that opens by its width it shows its places, or the one that is chosen, once it has its size, for as long as nobody has moved it.' },
+      { kind: 'fixed', page: 'pdf-viewer', text: 'PDF Viewer: a `page` that is kept in an address or on a server and comes back late no longer turns the pages to and fro.' },
+      { kind: 'fixed', page: 'playlist', text: 'Playlist: the same song with a freshly signed address plays on.' },
+      { kind: 'fixed', page: 'code-editor', text: 'Code Editor: Page Up and Page Down take the caret along, and mark with Shift.' },
+      { kind: 'fixed', page: 'virtual-list', text: 'Virtual List: an entry that comes on two pages of a server is two rows, and Tab into a long list stays where it is scrolled to.' },
+      { kind: 'fixed', page: 'poll', text: 'Poll: two answers ticked one right after the other both count when your server keeps them.' },
+      { kind: 'fixed', page: 'weather-card', text: 'Weather Card: a day of hours no longer makes a grid around it as wide as all of them.' },
+      { kind: 'fixed', page: 'card-input', text: 'Card Input: a saved card put in place of a wrong number is no longer red.' },
+      { kind: 'fixed', page: 'back-to-top', text: 'Back to Top goes when the page it stands over is changed for one that is at its top.' },
+      { kind: 'fixed', page: 'browser-tabs', text: 'Browser Tabs: files that open after the page, or in a bar shown later, bring the chosen one into sight.' },
+      { kind: 'fixed', page: 'wheel-picker', text: 'Wheel Picker: a long word is no longer seen twice in the band.' },
+      { kind: 'fixed', page: 'radial-menu', text: 'Radial Menu, Back to Top and Floating Action Button: a `style` goes where `className` goes, to its place.' },
+      { kind: 'fixed', page: 'card-stack', text: 'Card Stack: a deck that throws away what was swiped no longer shows a wrong card for a moment.' },
+      { kind: 'fixed', page: 'theme-switcher', text: 'Theme Switcher with light and dark alone marks the one that is seen.' },
+      { kind: 'fixed', page: 'coupon', text: 'Coupon: a long word ("Lieferung", "Kostenloser") is no longer torn beside the code.' },
+      { kind: 'fixed', page: 'pricing-table', text: 'Pricing Table: on a phone the words of the comparison are whole, and it scrolls sideways.' },
+      { kind: 'fixed', page: 'analog-clock', text: 'Analog Clock: its turning hands no longer make a page wider than the screen.' },
+      { kind: 'fixed', page: 'lyrics', text: 'Lyrics: opened in a Sheet during a song they stay at the line that is sung.' },
+      { kind: 'fixed', page: 'address-input', text: 'Address Input with `regions`: a state typed by its code is that state (`TX`, `NY`; `ME` is Maine and not New Mexico).' },
+      { kind: 'fixed', page: 'hotspot', text: 'Hotspot: a card that opens to the side stands under its point where a phone has room on neither side.' },
+      { kind: 'fixed', page: 'ticket', text: 'Ticket, Call Controls, Receipt, Description List, Notification Center: long words are whole in narrow places and in other languages.' },
+      { kind: 'fixed', page: 'browser-tabs', text: 'Browser Tabs: after one is closed the end of the row is no longer faded where there is room.' },
+      { kind: 'fixed', page: 'data-table', text: 'Data Table: three rows ticked quickly are three, also when your server is slow.' },
+      { kind: 'fixed', page: 'masked-input', text: 'Masked Input: after Delete, what is typed fills the empty place and no longer writes over what comes next.' },
+      { kind: 'fixed', page: 'cascader', text: 'Cascader: a choice you kept shows its names also where the lists on its way are still to be fetched.' },
+      { kind: 'fixed', page: 'booking-slots', text: 'Booking Slots in a GlassField: the next field takes the focus after a time is chosen. It used to jump back to the time.' },
+      { kind: 'fixed', page: 'story-viewer', text: 'Story Viewer goes on to the next person also where your page puts those who were seen at the end of its row.' },
+      { kind: 'fixed', page: 'activity-feed', text: 'Activity Feed: the button for what is new stands under a bar that stays, not behind it.' },
+      { kind: 'fixed', page: 'number-keypad', text: 'Number Keypad: a form that `onComplete` sends holds the last digit too.' },
+      { kind: 'fixed', page: 'org-chart', text: 'Org Chart, Gantt Chart and the other charts no longer make a sheet or a box they stand in scroll sideways as they are read.' },
+      { kind: 'fixed', page: 'back-to-top', text: 'Back to Top goes up in a Sheet too.' },
+      { kind: 'fixed', page: 'onboarding-checklist', text: 'Onboarding Checklist: a dialog opened in a step stays until it is shut, also when the step is done meanwhile.' },
+      { kind: 'fixed', page: 'wheel-picker', text: 'Wheel Picker and Duration Picker in a Popover: no second row of words lies over the wheel.' },
+      { kind: 'fixed', page: 'notification-center', text: 'Notification Center, List, Virtual List and Leaderboard in a Popover: the whole row can be pressed, not only its title.' },
+      { kind: 'fixed', page: 'popover', text: 'Popover and Menu are gone at once when they are shut, also with a Spinner, a Skeleton or an Empty State in them. Their empty pane used to stay for a minute.' },
+      { kind: 'fixed', page: 'card-stack', text: 'Card Stack with a GlassButton on each card: the button in front no longer melts with those of the cards behind.' },
+      { kind: 'fixed', page: 'back-to-top', text: 'Back to Top in a sheet, a dialog or a fixed panel, also one that scrolls itself, goes by what scrolls there, and not by the page behind.' },
+      { kind: 'fixed', page: 'story-viewer', text: 'Story Viewer waits while a dialog of your page is open over it.' },
+      { kind: 'fixed', page: 'confetti', text: 'Confetti in a sheet that comes from below or from the left is seen. It used to be thrown before the sheet was in the window. Its paper no longer leaves coloured stains in the glass.' },
+      { kind: 'fixed', page: 'pdf-viewer', text: 'PDF Viewer opens another document at the page you give with it, also where the one before was shorter.' },
+      { kind: 'fixed', page: 'radar-chart', text: 'Radar Chart keeps the names at its sides in a narrow place. A year no longer loses April and October.' },
+      { kind: 'fixed', page: 'icon-picker', text: 'Icon Panel and Emoji Panel in a narrow place put as many in a row as fit. The last ones of each row used to be out of sight.' },
+      { kind: 'fixed', page: 'browser-tabs', text: 'Browser Tabs shows the chosen tab when many tabs come at once, as when a session is brought back.' },
+      { kind: 'fixed', page: 'magnifier', text: 'Magnifier no longer keeps the browser busy without WebGL2, or with a picture from another site.' },
+      { kind: 'fixed', page: 'hold-button', text: 'Hold Button goes back to its colour when its action fails at once.' },
+      { kind: 'fixed', page: 'virtual-list', text: 'Virtual List says that it is empty also where `onReachEnd` is left out while the last rows are on their way.' },
+      { kind: 'fixed', page: 'flip-card', text: 'Flip Card stays as it is while a slider, a knob, a pad or a map on it is dragged.' },
+      { kind: 'fixed', page: 'footer', text: 'The links of Footer are there before its script has run, and without one.' },
+      { kind: 'fixed', page: 'bento-grid', text: 'A tile of Bento Grid that is a link is one all over, also where it has something under its title.' },
+      { kind: 'fixed', page: 'slide-to-confirm', text: 'Scroll Progress, Top Loading Bar, Slide to Confirm, Map and PDF Viewer keep their height in a column that scrolls.' },
+      { kind: 'fixed', page: 'flip-card', text: 'A press on the icon or the edge of a field on a Flip Card goes to the field and does not turn the card.' },
+      { kind: 'fixed', page: 'app-switcher', text: 'The app a visitor came back from with Back can be gone to again: a press only shut the switcher.' },
+      { kind: 'fixed', page: 'radial-menu', text: 'Actions open round the button also where a grid or a flex column stretches the menu.' },
+      { kind: 'fixed', page: 'duration-picker', text: 'Beside a long text the wheels keep their width; they were squeezed until their units were gone.' },
+      { kind: 'fixed', page: 'word-cloud', text: 'Words are measured as they are written, in capitals or with wider letters too; they were cut.' },
+      { kind: 'fixed', page: 'popover', text: 'Opened from a cell of a table, its words wrap and begin at the start.' },
+      { kind: 'fixed', text: 'In a section with `text-center`, parts whose words begin at the start keep them there, each line of them: Pricing Table, Item, Field, Notification Center, Charts, Kanban, Timeline and 40 more. A `text-center` on the part itself still counts.' },
+      { kind: 'fixed', text: 'A page from a server shows Checkbox, Switch, Slider, Knob, Progress and the other small controls at once, in their plain look; they were empty until the script had run.' },
+      { kind: 'fixed', text: 'Glass stands behind its own card in CSS columns; the first card of a column had its pane in the one before.' },
+      { kind: 'fixed', text: 'Smaller things: Virtual List and JSON Viewer fill a column with `flex-1`; a size in Storage Meter keeps its order in Hebrew; "Linear" in Gradient Picker is whole in wider fonts; Cascader stands beside Select with the same chevron and hint; a missing score in Leaderboard is none. Scroll Progress measures what is added to a box; figures in Gauge, Funnel and Gantt Chart hold with large letters set in the browser; a dropped bar in Gantt Chart stays while it is saved; Barcode Scanner reads nothing in a shut tab; Load More, Command, Stepper and Comment Thread wait for any promise, a lazy query too; Flip Card breaks a long word; a comment or an entry that comes twice stands once. Tree Table counts quick ticks when your server is slow; Download Button is off until there is something to fetch; Ctrl or Cmd+A in Code Editor leaves the view where it is; Event Calendar and Floating Window begin at their place in a tab that is shown later; a score that rolls while its row moves rolls to its end. Poll in two columns on a phone keeps its words; long words in Org Chart, App Switcher, Flow Diagram and Control Center break with a hyphen; a coupon taken back no longer says Applied; another song in Lyrics begins at its line; Page Down goes on past a link in PDF Viewer; Dynamic Island has its width in a box as wide as its content; Heatmap writes weekdays by one letter where short names are long; a Popover that fits shows no scroll bar; System Mono in Font Picker is monospaced everywhere. Leaderboard and Storage Meter read a number that comes as text; Time Zone Picker finds "New York City" and "NYC"; Address Input takes the state that is typed out in full, and an address your page puts in clears the messages under it; a keypad or a map used by a finger shows no focus ring; Dynamic Island has its frost without WebGL2; long words in Footer break with a hyphen; Ask Button says that something failed also after a quick yes. Round buttons in Story Viewer have the picture behind them from the second person on too; an apartment written into Address Input while the address is fetched no longer stops it; Language Switcher and Shopping Cart are right when Back brings the page back out of the browser\'s memory; Leaderboard keeps the focus on a row that climbs onto the podium; Seat Picker keeps seats that arrive together with the list of taken ones; Time Zone Picker puts Lisbon, Santiago and Guayaquil before the islands; a file from Download Button without a name is called "download"; Wheel Picker shows the first entry once when it must still be chosen; the caret in Code Editor stays when the page rewrites what is typed. Booking Slots offers no time outside `min` and `max`; XY Pad, Equalizer and Gradient Picker with a `value` go back to their `defaultValue` when a form is reset; people can come and go while Story Viewer is open without its picture sliding. A GlassField names a Knob that has a `label`; OTP Input sends what it shows after a reset; Seat Picker, Drawing Canvas and Shortcut Recorder with a `value` go back to their `defaultValue` when a form is reset; Icon Panel and Gradient Panel look and are off in a fieldset that is; a dialog in the name of a Tree Table row leaves the row alone; Table of Contents brings a chapter to the top of a Sheet too; a problem pressed in Code Editor brings its line into sight; Barcode Scanner keeps the focus after a code typed by hand. A wheel turns as fast on a busy page; a press on a Combobox that was reached by Tab or by its dialog takes the whole text; Masked Input may send its form from `onValueChange`; Cookie Consent comes over the dialog it is asked for in; the card of a Map in a dialog shows the map behind it; the focus ring in Org Chart is whole around the chosen one; Transfer List keeps its empty words in low lists; OTP Input stays where it is as it gets the focus; a wheel at the end of a Popover gives it no scroll bar; Lyrics stay where you scrolled to while lines come at their end; a <picture> in a Bento Grid is cut to fit; one alone on the podium of Leaderboard stands in its middle; a search over a Masonry Grid leaves no empty columns; Masonry Grid and Page Header print whole; a Map follows a `value` that moves many times a second; another card typed over the whole of Card Input takes the place of the old one; what is typed after a press on Calculator goes to the sum, and not to the field before; no number of a Radar Chart lies on a name; a button in Footer that wraps stands with the links; the button of a Pricing Table can be called off; Booking Slots leaves a month that has no times for somebody else; the card of a narrow Map keeps its words whole; Language Switcher stays in its place; Duration Picker leaves the old number behind when its units change; a press on Follow Button counts from the first moment; Radial Menu that is open from the start finds its room in a sheet; Virtual List goes to a row that is just being added; the hairline of a Scroll Area follows its round corners; Playlist shows its song in a tab that opens later; Theme Switcher themes a part that comes back; two charts that share one `active` are read by finger too; a Counter out of sight takes no work, nor does the slide of a Lock Screen that is locked for long; a pad key that is held stops as the window loses the focus; what is `disabled` in the middle of a press stays shut (Radial Menu) or stops (360 Viewer); Pricing Table and Workspace Switcher are free again when somebody comes back from another page; Coupon, Download Button, Map and PDF Viewer are as they should be in a route that was kept hidden; Address Input tells nothing once it is gone; a muted film stays muted under a Magnifier; the kinds of Icon and Emoji Picker come into sight with the arrow keys. Equalizer, XY Pad and Time Zone Picker go back when a form elsewhere on the page is reset; Page Down goes on through a Treemap, a Funnel and a Gantt Chart; the line of today in Gantt Chart is seen through the lens; a slider under a chart may set what is read in it; the first color of a Gradient Panel in a GlassField keeps its name; Lyrics stay where Page Up brought you; Testimonial has the right quotation marks in Georgian and five more languages; what is opened while you search in JSON Viewer is shut again after it; Storage Meter gives no color twice; a reset of Booking Slots calls nothing with an empty time; Cookie Consent takes a width of yours; a press on the open app in App Switcher only closes it; Theme Switcher with next-themes comes from a server without an error. 360 Viewer that turns by itself in a fieldset that is off can be stopped; the whole step of a Leaderboard podium takes a press; Heatmap, Gantt Chart and Compare Slider have their right height and place in a page from a server; an `empty` with a button in Tree Table has room round it; a press beside the people of Org Chart chooses nobody; two buttons in Product Card stand apart; a link in the `status` of Call Controls can be pressed; an empty description leaves no fold in Onboarding Checklist.' },
+    ],
+  },
   {
     version: '4.34.0',
     date: '2026-12-29',

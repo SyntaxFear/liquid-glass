@@ -276,6 +276,7 @@ export function GlassRadialMenu({
   tempo,
   className = '',
   buttonClassName = '',
+  style,
   onClick,
   onPointerDown,
   onPointerMove,
@@ -315,8 +316,13 @@ export function GlassRadialMenu({
       setPlace((was) => (was.rtl === next.rtl && (['left', 'top', 'right', 'bottom'] as const).every((side) => Math.abs(was.room[side] - next.room[side]) < 1) ? was : next))
     }
     look()
+    // (What they stand in may still be on its way: a sheet.)
+    const later = [300, 700, 1200].map((ms) => setTimeout(look, ms))
     addEventListener('resize', look)
-    return () => removeEventListener('resize', look)
+    return () => {
+      later.forEach(clearTimeout)
+      removeEventListener('resize', look)
+    }
   }, [open])
 
   // Scrolled along with the page they stay out, until their button has gone out of sight.
@@ -356,6 +362,8 @@ export function GlassRadialMenu({
   const keys = (event: KeyboardEvent) => {
     if (disabled || !items.length || event.altKey || event.ctrlKey || event.metaKey) return
     const { key } = event
+    // (Held, the Enter that let them out would choose one, and the next.)
+    if (event.repeat && (key === 'Enter' || key === ' ')) return event.preventDefault()
     const [forth, back] = place.rtl ? ['ArrowLeft', 'ArrowRight'] : ['ArrowRight', 'ArrowLeft']
     const step = key === 'ArrowDown' || key === forth ? 1 : key === 'ArrowUp' || key === back ? -1 : 0
     if (!open) {
@@ -393,6 +401,14 @@ export function GlassRadialMenu({
   const hand = useRef<{ id: number; x: number; y: number; by: boolean; far: boolean; at: number; timer: ReturnType<typeof setTimeout> }>(null)
   const pulled = useRef(false)
   useEffect(() => () => clearTimeout(hand.current?.timer), [])
+  // (Turned off while it is held: nothing comes of that press.)
+  useEffect(() => {
+    const press = hand.current
+    if (!disabled || !press) return
+    clearTimeout(press.timer)
+    hand.current = null
+    if (press.by) setOpen(false)
+  }, [disabled, setOpen])
   const down = (event: PointerEvent<HTMLButtonElement>) => {
     onPointerDown?.(event)
     pulled.current = false
@@ -456,10 +472,11 @@ export function GlassRadialMenu({
   return (
     <div
       ref={root}
+      style={style}
       data-glass-skip=""
       onKeyDown={keys}
       onBlur={(event: FocusEvent) => open && event.relatedTarget && !root.current?.contains(event.relatedTarget as Node) && setOpen(false)}
-      className={`isolate inline-flex shrink-0 ${there ? 'z-40' : ''} ${has('(absolute|fixed|sticky)') ? '' : 'relative'} ${className}`}
+      className={`isolate inline-flex size-fit shrink-0 ${there ? 'z-40' : ''} ${has('(absolute|fixed|sticky)') ? '' : 'relative'} ${className}`}
     >
       <Shown.Provider value={{ icon, open }}>
         <GlassButton

@@ -84,7 +84,7 @@ type Raw = Omit<Part, 'ink'> & { ink?: Ink }
 
 /** What is drawn and named: the first six (and every one with a colour of its own), then the rest as one. */
 function partsOf(data: readonly GlassStorageMeterItem[], restLabel: string): Raw[] {
-  const real = (value: number) => (value > 0 && Number.isFinite(value) ? value : 0)
+  const real = (value: number) => (value > 0 && Number.isFinite(+value) ? +value : 0)
   const own = ({ tone, color }: GlassStorageMeterItem) => !!(tone || color)
   let plain = 0
   const seen = new Map<string, number>()
@@ -150,6 +150,7 @@ function useInks(all: Raw[], here: Set<string>): Part[] {
   const [held, hold] = useState<ReadonlyMap<string, number>>(() => new Map())
   const plain = all.filter(({ ink }) => !ink).map(({ key }) => key)
   const stay = plain.filter((key) => here.has(key))
+  const given = (at: number) => all.some(({ ink }) => ink && !ink.style && ink.className === inkOf({}, at).className)
   const now = new Map<string, number>()
   // (All of them new, as in another language: from the first colour on.)
   if (stay.some((key) => held.has(key))) {
@@ -162,7 +163,8 @@ function useInks(all: Raw[], here: Set<string>): Part[] {
   const going = new Set(now.size ? plain.filter((key) => !here.has(key)).map((key) => held.get(key)) : [])
   for (const key of stay) {
     if (now.has(key)) continue
-    const free = [0, 1, 2, 3, 4, 5].filter((at) => !taken.has(at))
+    // (One that has been given by hand goes last: two pieces of one colour would be one.)
+    const free = [0, 1, 2, 3, 4, 5].filter((at) => !taken.has(at)).sort((a, b) => +given(a) - +given(b))
     const at = free.find((at) => !going.has(at)) ?? free[0]
     taken.add(at)
     now.set(key, at)
@@ -260,7 +262,7 @@ function Tube(props: BarProps) {
 
 export function GlassStorageMeter({
   data,
-  max,
+  max: given,
   label,
   format,
   size = 'md',
@@ -279,6 +281,7 @@ export function GlassStorageMeter({
 }: GlassStorageMeterProps) {
   const locale = usePageLocale(ownLocale)
   const [bar, { width }] = useElementSize<HTMLSpanElement>()
+  const max = Number(given)
   const none = !(max > 0) || !Number.isFinite(max)
   const parts = partsOf(data, restLabel)
   const here = new Set(parts.map(({ key }) => key))
@@ -298,7 +301,7 @@ export function GlassStorageMeter({
       <Meter value={none ? 0 : Math.min(used, max)} min={0} max={none ? 100 : max} getValueLabel={() => words} aria-label={ariaLabel} aria-labelledby={labelledBy} className="flex flex-col gap-2">
         {((label != null && label !== '') || showValue) && (
           <span className="flex flex-wrap items-start justify-between gap-x-3 px-1 text-[13px] leading-5 font-medium">
-            {label != null && label !== '' ? <MeterLabel className="min-w-[min(100%,5rem)] flex-1 wrap-anywhere">{label}</MeterLabel> : <span />}
+            {label != null && label !== '' ? <MeterLabel className="min-w-[min(100%,5rem)] flex-1 text-start wrap-anywhere">{label}</MeterLabel> : <span />}
             {showValue && (
               <span aria-hidden className={`max-w-full text-end wrap-anywhere tabular-nums ${QUIET}`}>
                 {none || tight ? words : <GlassCounter value={used} text={words} follow />}
@@ -328,7 +331,7 @@ const Name = ({ label, size, ink }: { label: string; size: string; ink?: Ink }) 
   <li className="flex max-w-full min-w-0 items-center">
     <span aria-hidden className={`me-2 size-2.5 shrink-0 rounded-[3px] forced-color-adjust-none [print-color-adjust:exact] ${ink ? ink.className : 'bg-[#c6c5c9] ring-1 ring-current/15 ring-inset dark:bg-[#34353b]'}`} style={ink && { background: CHART_INK, ...ink.style }} />
     <span className="min-w-0 truncate">{label}</span>
-    <span className={`ms-1.5 shrink-0 tabular-nums ${QUIET}`}>{size}</span>
+    <bdi className={`ms-1.5 shrink-0 tabular-nums ${QUIET}`}>{size}</bdi>
   </li>
 )
 

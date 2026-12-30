@@ -31,7 +31,7 @@ import { ControlCanvas, useGlassCanvas } from './controls/glass/useGlassCanvas'
 import { GlassCounter } from './glass-counter'
 import { usePageLocale } from './glass-dates'
 import { GlassStyles } from './glass-layer'
-import { INK, noWider, QUIET } from './glass-parts'
+import { givesWay, INK, noWider, QUIET } from './glass-parts'
 import { apart, COLOURS, FILL, FILL_CSS, MARGIN, share, TRACK, TUBE } from './glass-progress-circle'
 
 export type GlassGaugeSize = 'sm' | 'md' | 'lg'
@@ -97,18 +97,18 @@ const SIZES: Record<GlassGaugeSize, { box: number; ring: number; text: number }>
 }
 /** The figure's sizes, and how wide a character of it is at most (× its size), with a little air. */
 const FIGURES: [px: number, className: string][] = [
-  [30, 'text-3xl'],
-  [24, 'text-2xl'],
-  [20, 'text-xl'],
+  [30, 'text-[30px]'],
+  [24, 'text-[24px]'],
+  [20, 'text-[20px]'],
   [17, 'text-[17px]'],
   [15, 'text-[15px]'],
   [13, 'text-[13px]'],
-  [12, 'text-xs'],
+  [12, 'text-[12px]'],
   [10, 'text-[10px] tracking-tighter'],
 ]
 const WIDE = 0.6
 /** How many figures wide it is: a point, a comma or a space is narrower. */
-const figuresOf = (text: string) => [...text].reduce((sum, one) => sum + (/[.,'’°\s٬٫]/.test(one) ? 0.4 : 1), 0)
+const figuresOf = (text: string) => [...text].reduce((sum, one) => sum + (/[.,'’\s٬٫]/.test(one) ? 0.4 : one === '°' ? 0.7 : /[MW%]/.test(one) ? 1.6 : /[mw]/.test(one) ? 1.4 : /\p{Lu}/u.test(one) ? 1.2 : 1), 0)
 /** Knob's ring: three quarters of the way round and open at the bottom, in shares of a turn from the top. */
 const START = 0.625
 const SWEEP = 0.75
@@ -328,7 +328,7 @@ export function GlassGauge({
       min={min}
       max={max}
       getValueLabel={() => said}
-      className={`inline-flex ${noWider(className)} shrink-0 flex-col items-center gap-2 ${className}`}
+      className={`inline-flex ${noWider(className)} shrink-0 ${givesWay(className)} flex-col items-center gap-2 ${className}`}
       {...rest}
     >
       <span className="relative block shrink-0" style={{ width: s.box, height: s.box }}>

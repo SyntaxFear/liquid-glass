@@ -24,7 +24,7 @@
 // Under reduced motion it fades. Without WebGL2 its glass is plain and frosted. COPY VERBATIM. MIT, see LICENSE.
 
 import { Dialog, DialogContent, DialogTitle } from '@ui-sdk/react/dialog'
-import { useImperativeHandle, useLayoutEffect, useRef, useState, useSyncExternalStore, type ComponentProps, type ReactNode } from 'react'
+import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, useSyncExternalStore, type ComponentProps, type ReactNode } from 'react'
 
 import { usePageLocale } from './glass-dates'
 import { GlassOtpInput } from './glass-otp-input'
@@ -150,8 +150,18 @@ function Ask({ check, length, words, open, back }: AskProps) {
     // (What was refused is gone, so that no digit of it is left in the next one. A right one stays to be seen as the pane fades.)
     const empty = () => setCode((now) => (now === code ? '' : now))
     if (right !== true) return empty()
+    // (Who ends a code with Enter finds it open by then: that key is not for what has the focus again, the button that locks it.)
+    const late = (event: KeyboardEvent) => {
+      if (event.key !== 'Enter') return
+      event.preventDefault()
+      event.stopImmediatePropagation()
+    }
+    addEventListener('keydown', late, true)
     open()
-    setTimeout(empty, 600)
+    setTimeout(() => {
+      removeEventListener('keydown', late, true)
+      empty()
+    }, 600)
   }
   return (
     <div
@@ -245,6 +255,12 @@ function Inside({ open, check, codeLength = 4, wallpaper, dim = 0.5, time, timeZ
   const [asks, setAsks] = useState(false)
   const foot = useRef<HTMLDivElement>(null)
   const returned = useRef(false)
+  // (It may stay locked for hours: by then nobody is there to be shown that it slides.)
+  const [hints, setHints] = useState(true)
+  useEffect(() => {
+    const timer = setTimeout(() => setHints(false), 15000)
+    return () => clearTimeout(timer)
+  }, [])
   useLayoutEffect(() => {
     if (!asks && returned.current) foot.current?.querySelector<HTMLElement>('input')?.focus()
   }, [asks])
@@ -286,7 +302,7 @@ function Inside({ open, check, codeLength = 4, wallpaper, dim = 0.5, time, timeZ
             {/* (In a narrow one the buttons stand over the slide, as on a phone: it needs its way, and its words.) */}
             <div ref={foot} className="flex w-full max-w-sm shrink-0 flex-wrap items-center justify-between gap-3 @min-[28rem]:flex-nowrap">
               {start && <div className="-order-2">{start}</div>}
-              <GlassSlideToConfirm size="lg" fill={false} onConfirm={() => (check ? setAsks(true) : open())} resetAfter={AGAIN} className={`min-w-0 basis-full @min-[28rem]:basis-0 @min-[28rem]:grow ${READ} ${wallpaper ? BED : ''}`}>
+              <GlassSlideToConfirm size="lg" fill={false} hint={hints} onConfirm={() => (check ? setAsks(true) : open())} resetAfter={AGAIN} className={`min-w-0 basis-full @min-[28rem]:basis-0 @min-[28rem]:grow ${READ} ${wallpaper ? BED : ''}`}>
                 {words.slide}
               </GlassSlideToConfirm>
               {end && <div className="-order-1 ms-auto @min-[28rem]:order-1">{end}</div>}

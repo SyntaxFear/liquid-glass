@@ -40,7 +40,7 @@ import { GlassInput } from './glass-input'
 import { followGlass } from './glass-layer'
 import { GlassMenu, GlassMenuCheckboxItem, GlassMenuContent, GlassMenuTrigger } from './glass-menu'
 import { GlassPagination } from './glass-pagination'
-import { Glyph, INK, fills, POP, QUIET, SLIDE, heightOf, isShown, slideHeight, useValue } from './glass-parts'
+import { Glyph, INK, fills, POP, QUIET, SLIDE, heightOf, isShown, slideHeight, useHeld, useValue } from './glass-parts'
 import { GlassSkeleton } from './glass-skeleton'
 import { GlassSoftButton } from './glass-soft-button'
 import { GlassTable, GlassTableBody, GlassTableCell, GlassTableHead, GlassTableHeader, GlassTableRow, type GlassTableProps } from './glass-table'
@@ -598,19 +598,27 @@ export function GlassDataTable<Row>({
   const isChosen = useMemo(() => new Set(chosen), [chosen])
   const here = order.filter((id) => isChosen.has(id)).length
 
-  const latest = useRef({ chosen, order, setSelected })
-  latest.current = { chosen, order, setSelected }
+  // (The next tick goes on from what was asked for: a list of yours may come late.)
+  const [, hold, held] = useHeld(givenSelected && JSON.stringify(givenSelected), '[]')
+  const picked = () => (givenSelected ? (JSON.parse(held.current) as string[]).filter((id) => manual || known.has(id)) : chosen)
+  const pick = (next: string[]) => {
+    if (givenSelected) hold(JSON.stringify(next))
+    setSelected(next)
+  }
+  const latest = useRef({ picked, order, pick })
+  latest.current = { picked, order, pick }
   const last = useRef<string | null>(null)
   // (Firefox does not say of a press from the keyboard that Shift was down.)
   const shift = useRef(false)
   const withShift = (press: Event) => press instanceof globalThis.MouseEvent && (press.shiftKey || (!press.detail && shift.current))
   const [act] = useState<Act>(() => ({
     select(id, on, press) {
-      const { chosen, order, setSelected } = latest.current
+      const { picked, order, pick } = latest.current
+      const chosen = picked()
       const [a, b] = [order.indexOf(withShift(press) && last.current !== null ? last.current : id), order.indexOf(id)]
       const taken = a < 0 ? [id] : order.slice(Math.min(a, b), Math.max(a, b) + 1)
       last.current = id
-      setSelected(on ? [...new Set([...chosen, ...taken])] : chosen.filter((one) => !taken.includes(one)))
+      pick(on ? [...new Set([...chosen, ...taken])] : chosen.filter((one) => !taken.includes(one)))
     },
     open(id) {
       setOpened((before) => (before.includes(id) ? before.filter((one) => one !== id) : [...before, id]))
@@ -618,7 +626,7 @@ export function GlassDataTable<Row>({
   }))
   const selectAll = (on: boolean) => {
     last.current = null
-    setSelected(on ? [...new Set([...chosen, ...order])] : chosen.filter((id) => !order.includes(id)))
+    pick(on ? [...new Set([...picked(), ...order])] : picked().filter((id) => !order.includes(id)))
   }
 
   /** None, up, down, none. With Shift the others stay, and this one comes after them. */
@@ -856,8 +864,8 @@ export function GlassDataTable<Row>({
                 <Chosen count={chosen.length} words={labels.selected(chosen.length)} />
               </GlassButtonGroupText>
               <GlassButtonGroupSeparator />
-              {selectionActions?.(chosen, () => setSelected([]))}
-              <GlassButtonGroupItem aria-label={labels.clearSelection} className="w-8 px-0!" onClick={() => setSelected([])}>
+              {selectionActions?.(chosen, () => pick([]))}
+              <GlassButtonGroupItem aria-label={labels.clearSelection} className="w-8 px-0!" onClick={() => pick([])}>
                 <Glyph name="close" />
               </GlassButtonGroupItem>
             </GlassButtonGroup>

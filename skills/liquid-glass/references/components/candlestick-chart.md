@@ -140,7 +140,7 @@ New rows go to their places on a spring, from the shape the old ones had. What y
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `data` | `Row[]` | — | The rows, from the earliest to the latest, each with its `open`, `high`, `low` and `close`. |
-| `x` | `keyof Row \| (row) => string \| number \| Date` | — | What a row is of: a day as `2026-10-16`, with a time or without, a Date, or a name. |
+| `x` | `keyof Row \| (row) => string \| number \| Date` | — | What a row is of: a day as `2026-10-16`, with a time or without, a moment as an API writes it (`2026-10-16T09:00:00Z`), a Date, or a name. |
 | `upTone` | `GlassChartTone` | `'green'` | The colour of a row that closed higher than it opened, or the same. |
 | `downTone` | `GlassChartTone` | `'red'` | The colour of a row that closed lower. |
 | `openLabel, highLabel, lowLabel, closeLabel` | `string` | `'Open', 'High', 'Low', 'Close'` | What the prices are called, on the pane and in the table. |

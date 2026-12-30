@@ -80,7 +80,8 @@ const SIDES = {
 function Edge({ axis, end, blur }: Side & { blur: boolean }) {
   const { place, band, line, out, gone } = SIDES[`${axis}-${end ? 'end' : 'start'}`]
   const base = `pointer-events-none absolute z-1 transition-opacity duration-150 ${place} ${gone}`
-  if (!blur) return <span aria-hidden className={`${base} ${line} ${LINE}`} />
+  // (Upright it is cut out of a sheet as round as the area: a line laid across would stand out at round corners.)
+  if (!blur) return axis === 'y' ? <span aria-hidden className={`${base} h-full rounded-[inherit] ${LINE}`} style={{ clipPath: end ? 'inset(calc(100% - 1px) 0 0)' : 'inset(0 0 calc(100% - 1px))' }} /> : <span aria-hidden className={`${base} ${line} ${LINE}`} />
   // (Each fades by itself: under a parent that is half clear a frost has nothing behind it.)
   return BLUR.map(({ blur: px, from, to }) => {
     const mask = `linear-gradient(${out},transparent ${from}%,#000 ${to}%)`

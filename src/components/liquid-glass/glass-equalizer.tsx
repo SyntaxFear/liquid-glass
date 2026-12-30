@@ -323,6 +323,7 @@ export function GlassEqualizer({
   const { value: kept, now: asked, begin, ask, end } = useAsked<number[]>({
     given: given && whole(given),
     initial: first,
+    resets: defaultValue !== undefined,
     keyOf,
     onChange: onValueChange,
     onCommit: onValueCommit,

@@ -253,7 +253,7 @@ export default function Demo() {
 | `GlassLightboxImage width / height` | `number` | — | The large picture's own size: its shape, before it has arrived. |
 | `GlassLightboxImage video` | `ReactNode` | — | A `<video>` or a player that takes the picture's place. It is not zoomed. |
 | `GlassLightboxImage children` | `ReactNode` | — | What stands on the page in place of the plain `<img>`. The picture flies out of the first `<img>` in it. |
-| `GlassLightboxImage className` | `string` | — | On the thumbnail: its size (`aspect-square`, `h-40`) and its corners (`rounded-2xl` by default). |
+| `GlassLightboxImage className` | `string` | — | On the thumbnail: its size (`aspect-square`, `h-40`) and its corners (`rounded-2xl` by default). In a flex column that scrolls, add `shrink-0`. |
 | `GlassLightboxAction label` | `string` | — | Its name. The rest is GlassButton's: `onClick`, `asChild` for a link, `icon`. |
 
 ## Accessibility

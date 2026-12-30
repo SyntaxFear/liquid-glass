@@ -166,7 +166,7 @@ ${[...RIDE, '--glass-list-lit'].map((name) => `@property ${name}{syntax:'*';inhe
 @supports not (color:rgb(from red r g b)){:is(.dark,[data-theme=dark]) [data-glass-popup][data-glass-off]{background:rgb(23 23 23 / .86);border-color:rgb(255 255 255 / .14)}}
 @supports (color:rgb(from red r g b)){[data-glass-popup][data-glass-off]{--glass-words:(.21*r + .72*g + .07*b - 128)*99;--glass-ground:clamp(23,0 - var(--glass-words),255);--glass-line:clamp(0,var(--glass-words),255);background:rgb(from currentColor var(--glass-ground) var(--glass-ground) var(--glass-ground) / .86);border-color:rgb(from currentColor var(--glass-line) var(--glass-line) var(--glass-line) / clamp(.1,var(--glass-words),.14))}}
 [data-glass-popup]:not([data-glass-off]) :is([role=listbox],[role=menu],[data-glass-list]){opacity:var(--glass-out,0)}
-[data-glass-popup]:not([data-glass-off]) :is([role=option],[role=menuitem],[data-glass-item],[data-glass-part]){--glass-in:clamp(0,calc((var(--glass-items,0) - min(var(--glass-i,0),${LAST_STAGGERED_PLACE}) * var(--glass-gap)) / var(--glass-fade)),1);opacity:calc(var(--glass-base,1) * var(--glass-in));translate:0 calc((1 - var(--glass-in)) * 6px)}
+[data-glass-popup]:not([data-glass-off]) :is([role=option],[role=menuitem],[data-glass-item]:where(:not([data-glass-item-press])),[data-glass-part]){--glass-in:clamp(0,calc((var(--glass-items,0) - min(var(--glass-i,0),${LAST_STAGGERED_PLACE}) * var(--glass-gap)) / var(--glass-fade)),1);opacity:calc(var(--glass-base,1) * var(--glass-in));translate:0 calc((1 - var(--glass-in)) * 6px)}
 [data-glass-popup] :is([role=option],[role=menuitem],[data-glass-item],[data-glass-part])[data-disabled]{--glass-base:.4}
 [data-glass-popup][data-glass-off] :is([role=option],[role=menuitem],[data-glass-item],[data-glass-part])[data-disabled]{opacity:.4}
 [data-glass-popup][data-glass-arriving] :is([role=listbox],[role=menu],[data-glass-list]){overflow:hidden}
@@ -402,7 +402,11 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
 
   const isOpen = () => !!content && (kept || (content.hasAttribute('data-open') && !content.hasAttribute('data-ending-style')))
   // The closing popup leaves the moment the glass is back inside the trigger.
-  const release = () => holdEl?.getAnimations().forEach((a) => a.finish())
+  // (An endless one of yours in it, a skeleton's or a spinner's, is ended too: it would be waited for.)
+  const release = () => {
+    if (content?.hasAttribute('data-ending-style')) for (const a of content.getAnimations({ subtree: true })) if (a.effect?.getComputedTiming().endTime === Infinity) a.cancel()
+    holdEl?.getAnimations().forEach((a) => a.finish())
+  }
   // The list comes in once the panel is open, one option after another (`reveal` = seconds since
   // the first one started); closing fades them out together.
   let reveal = 0

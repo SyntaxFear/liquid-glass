@@ -138,6 +138,7 @@ export function GlassShortcutRecorder({
   useReset(host, () => {
     fill()
     setKeys(value ?? first)
+    if (value !== undefined && defaultValue !== undefined && defaultValue !== value) onValueChange?.(defaultValue)
   })
 
   const [recording, setRecording] = useState(false)

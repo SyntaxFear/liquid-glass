@@ -207,6 +207,8 @@ function createFloat(id: string, host: HTMLElement, pane: HTMLElement, pill: HTM
   /** The screen (over a keyboard that is up, inside a phone's cutouts), or the box around it, less the edge it keeps from. */
   const measureRoom = () => {
     const box = rules().inline ? (host.offsetParent as HTMLElement | null) : null
+    // (In a tab that is not shown it has no box yet.)
+    if (rules().inline && !box) return
     const seen = box ? null : window.visualViewport
     const zoomed = seen && Math.abs(seen.scale - 1) > 0.01
     const page = document.documentElement
@@ -286,7 +288,7 @@ function createFloat(id: string, host: HTMLElement, pane: HTMLElement, pill: HTM
     return moving
   }
   const go = (how: Pace | null) => {
-    if (drag) return
+    if (drag || !room.w) return
     const next = target()
     hang()
     if (started && SHAPE.every((key) => next[key] === goal[key])) return
@@ -466,7 +468,10 @@ function createFloat(id: string, host: HTMLElement, pane: HTMLElement, pill: HTM
     if (room.w) go(null)
   }
   const grown = new ResizeObserver(() => {
-    if (!started) return fit()
+    if (!started) {
+      if (rules().inline && host.offsetParent) around.observe(host.offsetParent)
+      return fit()
+    }
     // (Its own height, once pulled, is not what it holds.)
     if (!drag) go(PACE.grow)
   })

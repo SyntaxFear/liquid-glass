@@ -348,12 +348,12 @@ export function GlassFlowDiagram({
   const seen = useSeen(room)
 
   const ways = useSame(data.map(({ from, to, label }) => ({ from: String(from ?? ''), to: String(to ?? ''), label: label ?? '' })))
-  const first = useSame(nodes?.map(({ id }) => id) ?? [])
+  const first = useSame(nodes?.map(({ id }) => String(id)) ?? [])
   const graph = useMemo(() => graphOf(ways, first), [ways, first])
   const { ids, rows, all, lanes } = graph
   const loops = useMemo(() => new Set(graph.loops.map(({ key }) => key)), [graph])
   const some = ids.length > 0
-  const said = new Map(nodes?.map((node) => [node.id, node]))
+  const said = new Map(nodes?.map((node) => [String(node.id), node]))
   const nameOf = (id: string) => said.get(id)?.label ?? id
 
   const gaps = rows.slice(1).map((_, i) => (graph.spoken.has(i) ? (across ? STEP.across : STEP.words) : STEP.gap))
@@ -508,7 +508,7 @@ export function GlassFlowDiagram({
   const come = drawn ? 'transition-opacity duration-150 starting:opacity-0' : ''
 
   return (
-    <div ref={root} className={`not-prose relative min-w-0 ${fills(className)} ${className}`} {...rest}>
+    <div ref={root} className={`not-prose relative min-w-0 ${fills(className)} [:where(&)]:text-start ${className}`} {...rest}>
       <div ref={room} className="relative isolate rounded-[14px] has-[[role=slider]:focus-visible]:outline-2 has-[[role=slider]:focus-visible]:outline-offset-2 has-[[role=slider]:focus-visible]:outline-[#3291FF] has-[[role=slider]:focus-visible]:outline-solid">
         {!some && <div className="grid min-h-40 place-items-center">{typeof empty === 'string' ? <GlassEmptyState size="sm" title={empty} /> : empty}</div>}
         {some && (
@@ -561,7 +561,7 @@ export function GlassFlowDiagram({
               })}
               {all.map(({ label, key }) =>
                 label ? (
-                  <span key={key} data-word={key} aria-hidden dir="auto" className={`pointer-events-none absolute top-0 left-0 line-clamp-2 w-max text-center text-xs leading-[14px] font-medium wrap-break-word ${across || loops.has(key) ? 'max-w-16' : 'max-w-24'} ${QUIET} ${come}`} style={{ opacity: ready ? undefined : 0 }}>
+                  <span key={key} data-word={key} aria-hidden dir="auto" className={`pointer-events-none absolute top-0 left-0 line-clamp-2 w-max text-center text-xs leading-[14px] font-medium wrap-break-word hyphens-auto ${across || loops.has(key) ? 'max-w-16' : 'max-w-24'} ${QUIET} ${come}`} style={{ opacity: ready ? undefined : 0 }}>
                     {label}
                   </span>
                 ) : null,

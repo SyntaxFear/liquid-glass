@@ -29,7 +29,7 @@ import { PULL, SPRINGS, clamp, getGlassEngine, rubberBand, stepSpring, type Spri
 import { GlassButtonGroup, GlassButtonGroupItem } from './glass-button-group'
 import { GlassCard } from './glass-card'
 import { usePageLocale } from './glass-dates'
-import { FOCUS_INSIDE, Glyph, QUIET, TRACED, fills, ownHeight, still, useValue } from './glass-parts'
+import { FOCUS_INSIDE, Glyph, QUIET, TRACED, fills, ownHeight, holds, still, useValue } from './glass-parts'
 import { useRoving } from './glass-roving'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 import { GlassSoftButton } from './glass-soft-button'
@@ -539,6 +539,7 @@ function createMap({ root, ground, layer, canvas, probe }: Parts, rules: () => R
   }
   const go = (next: Motion, byHand: boolean) => {
     motion = next
+    home = null
     mine = byHand
     if (still()) {
       release?.()
@@ -569,6 +570,7 @@ function createMap({ root, ground, layer, canvas, probe }: Parts, rules: () => R
     const world = toWorld(to.lat, to.lng)
     const end = { x: world.x - Math.round(world.x - x), y: inWorld(world.y, zoom), z: zoom }
     if (at || !size.w) {
+      home = null
       stop()
       ;({ x, y, z } = end)
       return write(true)
@@ -637,6 +639,7 @@ function createMap({ root, ground, layer, canvas, probe }: Parts, rules: () => R
   }
   const pull = () => {
     if (!from) return
+    home = null
     const { at, apart } = hold()
     const want = from.apart > 0 && apart > 0 ? from.z + Math.log2(apart / from.apart) : from.z
     const kept = inZoom(want)
@@ -739,7 +742,7 @@ function createMap({ root, ground, layer, canvas, probe }: Parts, rules: () => R
     if (held) {
       settle(thrown)
       // (It is the map's from now on, as after a press.)
-      if (!ground.contains(document.activeElement)) (ground.querySelector('[role=application]') as HTMLElement | null)?.focus({ preventScroll: true })
+      if (!ground.contains(document.activeElement)) (ground.querySelector('[role=application]') as HTMLElement | null)?.focus({ preventScroll: true, focusVisible: false } as FocusOptions)
       return letGo()
     }
     letGo()
@@ -829,19 +832,27 @@ function createMap({ root, ground, layer, canvas, probe }: Parts, rules: () => R
   const system = matchMedia('(prefers-color-scheme: dark)')
   let first: (() => GlassMapView) | null = null
   let sized: (() => void) | null = null
+  /** The view it began with, for as long as nobody has looked elsewhere: a box that is still opening has a first size that says nothing. */
+  let home: (() => GlassMapView) | null = null
   const box = new ResizeObserver(() => {
     own()
     const next = { w: ground.clientWidth, h: ground.clientHeight }
     if (!next.w || !next.h || (next.w === size.w && next.h === size.h)) return
     size = next
     if (first) {
-      const to = first()
+      const to = first
       first = null
-      flyTo(to, false, true)
+      flyTo(to(), false, true)
       sized?.()
-      return void (sized = null)
+      return void (home = to)
     }
     if (motion) land()
+    if (home) {
+      const to = home
+      flyTo(to(), false, true)
+      sized?.()
+      return void (home = to)
+    }
     z = inZoom(z)
     y = inWorld(y)
     write(true)
@@ -863,8 +874,14 @@ function createMap({ root, ground, layer, canvas, probe }: Parts, rules: () => R
 
   return {
     now,
+    /** Where somebody has moved it to. */
+    moved: () => (size.w && !home ? now() : undefined),
     /** Where it looks first, once it has a size. */
-    begin: (view: () => GlassMapView) => void (size.w ? flyTo(view(), false, true) : (first = view)),
+    begin: (view: () => GlassMapView) => {
+      if (!size.w) return void (first = view)
+      flyTo(view(), false, true)
+      home = view
+    },
     /** Does this once the map has a size, and looks where it looks first. */
     once: (does: (() => void) | null) => void (sized = does),
     flyTo,
@@ -893,13 +910,23 @@ function createMap({ root, ground, layer, canvas, probe }: Parts, rules: () => R
       // (No further than it has to: what was looked at round it stays in sight. From far away it comes to the middle.)
       const [low, high] = [44, Math.max(44, free - 60)]
       const to = middleFor(point, seen.x > -size.w && seen.x < 2 * size.w && seen.y > -size.h && seen.y < 2 * size.h ? { x: clamp(seen.x, Math.min(56, size.w / 2), Math.max(size.w / 2, size.w - 88)), y: clamp(seen.y, low, high) } : { x: size.w / 2, y: (low + high) / 2 }, z)
+      // (Shown, and not looked elsewhere: in another size it begins where it began, with this place in sight.)
+      const kept = home
       flyTo(toView(to.x, inWorld(to.y), z), true, at)
+      home = kept
     },
     shapes: (next: Line[]) => {
       lines = next
       draw()
     },
     /** Other pictures, or other limits. */
+    /** Whether a tile that lies here has another address by now. */
+    stale: () => {
+      const [tile] = tiles.values()
+      if (!tile) return false
+      const n = 2 ** tile.z
+      return (addressOf({ z: tile.z, x: ((tile.x % n) + n) % n, y: tile.y, dark }) ?? '') !== (tile.img.getAttribute('src') ?? '')
+    },
     relay: () => {
       clear()
       if (size.w) write(true)
@@ -977,6 +1004,7 @@ export function GlassMap({
   const pinRow = useRef<HTMLDivElement>(null)
   const card = useRef<HTMLDivElement>(null)
   const live = useRef<Live | null>(null)
+  const left = useRef<GlassMapView>(undefined)
   const [selected, select] = useValue(givenSelected, defaultSelected, onSelectedChange)
   /** The places of a disc that no zoom takes apart: they are a list on the card. */
   const [group, setGroup] = useState<string[] | null>(null)
@@ -1068,8 +1096,10 @@ export function GlassMap({
     if (!root.current || !ground.current || !layer.current || !canvas.current || !probe.current) return
     const map = createMap({ root: root.current, ground: ground.current, layer: layer.current, canvas: canvas.current, probe: probe.current }, () => latest.current.rules, () => latest.current.does)
     live.current = map
-    map.begin(() => viewFrom(latest.current.value ?? defaultValue, map.viewOf(latest.current.everything())))
+    // (Kept hidden by React's Activity and shown again, it looks where it was left.)
+    map.begin(() => viewFrom(latest.current.value ?? left.current ?? defaultValue, map.viewOf(latest.current.everything())))
     return () => {
+      left.current = map.moved() ?? left.current
       clearTimeout(answer.current)
       map.destroy()
       live.current = null
@@ -1082,7 +1112,7 @@ export function GlassMap({
   const laid = useRef('')
   useLayoutEffect(() => {
     const key = [address(tiles), address(darkTiles), tileSize, maxTileZoom].join('\n')
-    if (laid.current && laid.current !== key) live.current?.relay()
+    if (laid.current && (laid.current !== key || live.current?.stale())) live.current?.relay()
     laid.current = key
   }, [tiles, darkTiles, tileSize, maxTileZoom])
   useLayoutEffect(() => live.current?.shapes(lines), [lines, shapes])
@@ -1092,7 +1122,7 @@ export function GlassMap({
     if (!waits.current || value || defaultValue || !everything().length) return
     waits.current = false
     const map = live.current
-    if (map?.ready() && !map.busy()) map.flyTo(map.viewOf(everything()), false, true)
+    if (map?.ready() && !map.busy()) map.begin(() => map.viewOf(latest.current.everything()))
   }, [pins, lines])
   const { lat, lng, zoom } = value ?? {}
   useEffect(() => {
@@ -1102,16 +1132,22 @@ export function GlassMap({
     // An answer to what the map has just said is no wish of the parent's; a place far from there is.
     const far = Math.abs(to.zoom - at.zoom) > 0.5 || !map.near(toWorld(to.lat, to.lng), 0)
     if (map.held() || ((map.busy() || answer.current) && !far)) return
-    if (!same(to, at)) map.flyTo(to, false)
+    // (A step of a few px is one of many, as of a car that is followed: a flight would leave out the next ones.)
+    const [a, b] = [toWorld(to.lat, to.lng), toWorld(at.lat, at.lng)]
+    if (!same(to, at)) map.flyTo(to, false, Math.abs(to.zoom - at.zoom) < 0.3 && Math.hypot(a.x - b.x, a.y - b.y) * WORLD * 2 ** at.zoom < 12)
   }, [lat, lng, zoom])
 
   const goTo = (to: Partial<GlassMapView>) => {
     waits.current = false
-    live.current?.flyTo(viewFrom(to, live.current.now()), true)
+    const map = live.current
+    if (map?.ready()) map.flyTo(viewFrom(to, map.now()), true)
+    else map?.begin(() => viewFrom(to, viewFrom(value ?? defaultValue, map.viewOf(everything()))))
   }
   const fit = (ids?: string[]) => {
     const map = live.current
-    if (map?.ready()) map.flyTo(map.viewOf(ids ? pins.filter((pin) => ids.includes(pin.id)) : everything()), true)
+    const view = () => map!.viewOf(ids ? pins.filter((pin) => ids.includes(pin.id)) : everything())
+    if (map?.ready()) map.flyTo(view(), true)
+    else map?.begin(view)
   }
   useImperativeHandle(ref, () => ({ goTo, fit }))
 
@@ -1137,15 +1173,15 @@ export function GlassMap({
     if (!chosen) return void (begun.current = true)
     // (Open from the start, it is there from the start: the map has no size before its first measure.)
     const at = !begun.current
-    const show = () => {
+    const show = (at: boolean) => {
       const foot = card.current && ground.current ? ground.current.getBoundingClientRect().bottom - card.current.getBoundingClientRect().top : 0
       live.current?.reveal(chosen, foot, at)
     }
     begun.current = true
     // (A view of the parent's own is kept.)
     if (at && value) return
-    if (live.current?.ready()) return show()
-    live.current?.once(show)
+    if (live.current?.ready()) show(at)
+    live.current?.once(() => show(true))
     return () => live.current?.once(null)
   }, [chosen?.id])
   const close = () => {
@@ -1211,7 +1247,7 @@ export function GlassMap({
     does()
   }
   const corners = /(^|\s)!?rounded-/.test(className) ? '' : 'rounded-[28px]'
-  const height = ownHeight(className) || /(^|\s)!?aspect-/.test(className) ? '' : 'h-80'
+  const height = ownHeight(className) || /(^|\s)!?aspect-/.test(className) ? '' : `h-80 ${holds(className, 'min-h-80')}`
   return (
     <div
       {...rest}
@@ -1235,7 +1271,7 @@ export function GlassMap({
           speak(() => fit())()
         }
       }}
-      className={`not-prose group/map relative isolate overflow-clip bg-[#e6e9ec] text-neutral-900 dark:bg-[#1c1d20] dark:text-white ${corners} ${height} ${fills(className)} ${className}`}
+      className={`not-prose group/map relative isolate overflow-clip bg-[#e6e9ec] text-neutral-900 dark:bg-[#1c1d20] dark:text-white ${corners} ${height} ${fills(className)} [:where(&)]:text-start ${className}`}
     >
       <div
         ref={ground}
@@ -1280,14 +1316,15 @@ export function GlassMap({
       </div>
       {/* A hairline round it, over what lies at its edge. */}
       <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[inherit] inset-ring inset-ring-black/8 dark:inset-ring-white/8" />
-      <div className="pointer-events-none absolute inset-3 grid grid-cols-[minmax(0,1fr)_auto] grid-rows-[minmax(0,1fr)_auto] gap-2 *:pointer-events-auto">
+      <div className="pointer-events-none @container absolute inset-3 grid grid-cols-[minmax(0,1fr)_auto] grid-rows-[minmax(0,1fr)_auto] gap-2 *:pointer-events-auto">
         {shown ? (
           <GlassCard
             id={cardId}
             role="region"
+            backdrop="[data-glass-map]"
             aria-label={shown.pin ? shown.pin.place.label : words.cluster(count(shown.list.length))}
             inert={!open}
-            className={`col-start-1 row-start-1 flex max-h-full w-full max-w-80 ${OVER_LIGHT} self-end overflow-hidden rounded-3xl transition-opacity duration-150 starting:opacity-0 ${open ? '' : 'opacity-0'}`}
+            className={`col-start-1 row-start-1 @max-[15rem]:z-1 @max-[15rem]:col-end-3 flex max-h-full w-full max-w-80 ${OVER_LIGHT} self-end overflow-hidden rounded-3xl transition-opacity duration-150 starting:opacity-0 ${open ? '' : 'opacity-0'}`}
           >
             <div ref={card} className={`min-h-0 w-full min-w-0 overflow-y-auto overscroll-contain p-4 ${NO_BARS}`}>
               {/* (The room for the cross is on the page's side, whichever way the name runs.) */}
@@ -1299,7 +1336,7 @@ export function GlassMap({
                 <ul className="mt-2 flex flex-wrap gap-1.5">
                   {shown.list.map((pin) => (
                     <li key={pin.id} className="max-w-full">
-                      <GlassSoftButton className="max-w-full" onClick={() => select(pin.id)}>
+                      <GlassSoftButton className="max-w-full" onClick={() => (stage.current?.focus({ preventScroll: true }), select(pin.id))}>
                         <span dir="auto" className="truncate">
                           {pin.place.label}
                         </span>

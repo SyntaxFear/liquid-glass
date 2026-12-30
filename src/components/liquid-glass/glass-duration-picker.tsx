@@ -23,7 +23,7 @@
 // the wheels go to an entry at once. COPY VERBATIM. MIT, see LICENSE.
 
 import { useFieldControl } from '@ui-sdk/react/field'
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type HTMLAttributes, type Ref } from 'react'
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type HTMLAttributes, type Ref } from 'react'
 
 import { tellForm, useReset } from './controls/shared'
 import { usePageLocale } from './glass-dates'
@@ -199,7 +199,10 @@ export function GlassDurationPicker({
     const had = rows[i] ?? []
     return n === undefined || (n <= last && n % step === 0) || had.includes(n) ? had : [...had, n]
   })
-  if (odd.of !== wheels || more.some((had, i) => had !== (rows[i] ?? had) || had.length !== (rows[i]?.length ?? 0))) setOdd({ of: wheels, rows: more })
+  if (odd.of !== wheels && value !== undefined && value !== held) {
+    setHeld(value)
+    setOdd({ of: wheels, rows: [] })
+  } else if (odd.of !== wheels || more.some((had, i) => had !== (rows[i] ?? had) || had.length !== (rows[i]?.length ?? 0))) setOdd({ of: wheels, rows: more })
 
   const options = wheels.map((wheel, i) => {
     const all = upTo(wheel.last, wheel.step)
@@ -224,6 +227,15 @@ export function GlassDurationPicker({
     tells.current = false
   }, [held])
   const root = useRef<HTMLDivElement | null>(null)
+  // (The same function from render to render, or a `ref` of yours would be called on each of them.)
+  const hold = useCallback(
+    (el: HTMLDivElement | null) => {
+      root.current = el
+      if (typeof ref === 'function') return ref(el)
+      if (ref) ref.current = el
+    },
+    [ref],
+  )
   const began = useRef(real(defaultValue))
   useReset(root, () => {
     if (value === undefined) {
@@ -248,11 +260,7 @@ export function GlassDurationPicker({
   return (
     <GlassWheelPicker
       {...rest}
-      ref={(el) => {
-        root.current = el
-        if (typeof ref === 'function') return ref(el)
-        if (ref) ref.current = el
-      }}
+      ref={hold}
       intro={intro}
       disabled={disabled}
       readOnly={readOnly}

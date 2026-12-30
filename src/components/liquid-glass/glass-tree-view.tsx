@@ -747,7 +747,7 @@ export function GlassTreeView<Multiple extends boolean = false>({
   const width = placed(className)
   if (variant === 'glass') {
     return (
-      <GlassCard {...SURFACE_CARD} className={`flex min-w-0 flex-col ${width} ${/(^|\s)!?rounded-/.test(className) ? '' : 'rounded-[20px]'} ${className}`}>
+      <GlassCard {...SURFACE_CARD} className={`flex min-w-0 flex-col ${width} ${/(^|\s)!?rounded-/.test(className) ? '' : 'rounded-[20px]'} [:where(&)]:text-start ${className}`}>
         {rows}
         <GlassScrollBar />
         {nothing}
@@ -756,7 +756,7 @@ export function GlassTreeView<Multiple extends boolean = false>({
     )
   }
   return (
-    <GlassPanel className={`flex min-w-0 flex-col ${width} ${className}`}>
+    <GlassPanel className={`flex min-w-0 flex-col ${width} [:where(&)]:text-start ${className}`}>
       {rows}
       <GlassScrollBar />
       {nothing}

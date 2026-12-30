@@ -267,6 +267,7 @@ export function GlassDownloadButton({
       const run = running.current
       running.current = undefined
       run?.abort()
+      if (run) setSaid('idle')
     },
     [],
   )
@@ -287,7 +288,7 @@ export function GlassDownloadButton({
       if (!mine()) return
       const got = onDownload ? own && (own instanceof Response ? { blob: await read(own, { signal, progress }), name: nameOf(own) } : { blob: own, name: own instanceof File ? own.name : undefined }) : href ? await fetchFile(href, { signal, progress }) : undefined
       if (!mine()) return
-      if (got) save(got.blob, filename || got.name || endOf(href ?? '') || 'download')
+      if (got) save(got.blob, filename || got.name || (href ? endOf(href) : '') || 'download')
       if (got === null) {
         // Handed over: how it goes on is the browser's to show. (In a tab of its own, or a picture would take the place of this page.)
         Object.assign(document.createElement('a'), { href, download: filename ?? '', target: '_blank', rel: 'noopener' }).click()
@@ -333,6 +334,7 @@ export function GlassDownloadButton({
   const all = {
     ...rest,
     ref: button,
+    disabled: rest.disabled || (!href && !onDownload),
     onClick: press,
     'data-state': said,
     // (`aria-label` of yours says which file: it stands while a press downloads it.)

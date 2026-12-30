@@ -123,6 +123,8 @@ export function GlassAppSwitcher({
     // A link that is opened beside this page changes nothing here.
     if (app.href && (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)) return
     controller.close()
+    // (Its address would load the page again.)
+    if (app.target !== '_blank' && app.value === now.current && app.value === (given === undefined ? defaultValue : given)) event.preventDefault()
     if (app.target !== '_blank' && app.value !== now.current) choose(app.value)
   }
   return (
@@ -229,7 +231,7 @@ function Grid({ list, apps, value, onSelect }: { list: RefObject<HTMLUListElemen
               <span aria-hidden style={{ backgroundColor: app.color }} className={`grid size-12 place-items-center overflow-clip rounded-[14px] text-xl leading-none font-semibold [&>img]:size-full [&>img]:object-cover [&_svg]:size-6 ${app.color ? 'text-white forced-color-adjust-none' : 'bg-current/10 has-[>img]:bg-transparent'}`}>
                 {app.icon ?? [...app.label.trim()][0]}
               </span>
-              <span dir="auto" className="line-clamp-2 w-full wrap-anywhere">
+              <span dir="auto" className="line-clamp-2 w-full wrap-anywhere hyphens-auto">
                 {app.label}
               </span>
             </>

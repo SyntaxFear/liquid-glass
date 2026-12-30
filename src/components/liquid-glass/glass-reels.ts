@@ -120,7 +120,7 @@ export class Reels<T extends string = string> {
       if (this.step(reel, dt)) moving = true
       this.draw(reel)
     }
-    if (moving) this.wake()
+    if (moving) this.raf = requestAnimationFrame(this.frame)
   }
 
   /** Sends a reel to an entry on the spring, from where it is and as fast as it goes. */

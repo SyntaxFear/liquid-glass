@@ -27,7 +27,7 @@ import { createContext, useContext, useEffect, useImperativeHandle, useLayoutEff
 
 import { BUTTON_SQUARE, GlassButton, type GlassButtonProps } from './glass-button'
 import { GlassLayer, GlassSwap } from './glass-layer'
-import { Glyph, ownWidth, still, type GlassTone } from './glass-parts'
+import { Glyph, ownWidth, spendKey, still, type GlassTone } from './glass-parts'
 import { useRefusal } from './glass-pressed'
 import { GlassSoftButton } from './glass-soft-button'
 import { GlassSpinner } from './glass-spinner'
@@ -212,6 +212,7 @@ export function GlassHoldButton({
         if (alive.current) {
           setState('idle')
           setFailed(true)
+          if (way.current.runs.length) go.current(0, BACK)
         }
         onConfirmError?.(error)
       },
@@ -297,8 +298,9 @@ export function GlassHoldButton({
         setFailed(false)
         go.current(1, Math.max(0, duration))
       },
-      onHold: () => {
+      onHold: ({ event }) => {
         if (spoilt.current) return false
+        if ('code' in event) spendKey(el, event.code)
         live.current.confirm()
       },
       onEnd: ({ held }) => {

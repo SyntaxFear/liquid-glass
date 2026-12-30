@@ -151,7 +151,7 @@ With `filterable` each list has a field over it. What it hides stays ticked, and
 | `countLabel` | `(ticked, all) => string` | — | Beside a list's name: `6`, or `2 of 6` while some are ticked. |
 | `movedLabel` | `(count, list) => string` | — | What a screen reader hears once some have gone over: `2 moved to Chosen`. |
 | `noMatchLabel` | `(filter) => string` | — | Where nothing matches the filter. |
-| `className` | `string` | — | On the whole: its width (that of its place by default) and its height (`h-96`); the lists are 15rem high by default. In a Dialog give it a height: one above the other they are 516 px, more than a low window has. |
+| `className` | `string` | — | On the whole: its width (that of its place by default) and its height (`h-96`); the lists are 15rem high by default. In a Dialog give it a height: one above the other they are over 510 px, more than a low window has. |
 | `ref` | `Ref<HTMLDivElement>` | — | The whole. |
 | `…` | `div props` | — | Every other native prop goes to the whole: `aria-label`, `id`, `data-*`… |
 

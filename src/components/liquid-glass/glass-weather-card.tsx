@@ -273,7 +273,8 @@ export function GlassWeatherCard({
       {hours.length > 0 && (
         <>
           <span aria-hidden className={`mx-4 h-px ${LINE}`} />
-          <GlassScrollArea orientation="horizontal" aria-label={hoursLabel}>
+          <span aria-hidden className="grid h-0 grid-cols-[minmax(0,20rem)]" />
+          <GlassScrollArea orientation="horizontal" aria-label={hoursLabel} className="w-0 min-w-full">
             <ul className="flex gap-4 px-4 py-3 text-[13px] leading-5 font-medium">
               {hours.map((hour, i) => (
                 <li key={i} className="relative flex min-w-8 flex-col items-center gap-1 whitespace-nowrap tabular-nums">

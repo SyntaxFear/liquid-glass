@@ -108,18 +108,18 @@ const LABELS: GlassLeaderboardLabels = {
 
 /** The steps, by place: how high they are, the face on them, and where they stand from left to right. */
 const STEPS = [
-  { height: 'h-24', face: 'xl', order: 'order-2' },
+  { height: 'h-24', face: 'xl', order: 'order-2 col-start-2' },
   { height: 'h-16', face: 'lg', order: 'order-1' },
   { height: 'h-12', face: 'lg', order: 'order-3' },
 ] as const
 
-const hasScore = (score: number | null): score is number => score !== null && !Number.isNaN(score)
+const hasScore = (score: number | null): score is number => typeof score === 'number' && !Number.isNaN(score)
 type Placed = GlassLeaderboardEntry & { place: number | null }
 
 /** In their order, each with a place. (Who is as good as another stays in the order they were given in.) */
 function placeAll(items: readonly GlassLeaderboardEntry[], goodWhen: 'up' | 'down'): Placed[] {
   const way = goodWhen === 'up' ? -1 : 1
-  const sorted = [...items].sort((a, b) => (hasScore(a.score) && hasScore(b.score) ? (a.score === b.score ? 0 : (a.score < b.score ? -1 : 1) * way) : Number(!hasScore(a.score)) - Number(!hasScore(b.score))))
+  const sorted = items.map((one) => (typeof one.score === 'string' ? { ...one, score: parseFloat(one.score) } : one)).sort((a, b) => (hasScore(a.score) && hasScore(b.score) ? (a.score === b.score ? 0 : (a.score < b.score ? -1 : 1) * way) : Number(!hasScore(a.score)) - Number(!hasScore(b.score))))
   let place = 0
   return sorted.map((item, i) => {
     if (!i || item.score !== sorted[i - 1].score) place = i + 1
@@ -256,10 +256,10 @@ export function GlassLeaderboard({ items, podium = false, max, goodWhen = 'up', 
     // (Pressed anywhere, as a row is.)
     const press = `outline-none before:absolute before:inset-0 before:rounded-2xl hover:before:bg-current/5 ${FOCUS_INSIDE.replaceAll('focus-visible:', 'focus-visible:before:')}`
     return (
-      <li key={one.id} className={`flex min-w-0 flex-col justify-end ${order}`}>
-        <div data-glass-leader={one.id} className="relative isolate flex min-w-0 flex-col items-center gap-1 px-0.5 pt-2 pb-3 text-center">
+      <li key={one.id} className={`@container flex min-w-0 flex-col justify-end ${order}`}>
+        <div data-glass-leader={one.id} className="relative isolate flex min-w-0 flex-col items-center gap-1 pt-2 pb-3 text-center">
           <GlassAvatar aria-hidden size={face} name={one.name} src={one.src} />
-          <span className="mt-1 max-w-full text-[15px] leading-5 font-semibold wrap-anywhere">
+          <span className="mt-1 max-w-full text-[length:clamp(12px,12cqw,15px)] leading-5 font-semibold wrap-anywhere">
             {one.href !== undefined ? (
               <a href={one.href} onClick={one.onSelect} className={press}>
                 {one.name}
@@ -274,9 +274,9 @@ export function GlassLeaderboard({ items, podium = false, max, goodWhen = 'up', 
             )}
           </span>
           {you(one)}
-          {one.description && <span className="max-w-full text-[13px] leading-[18px] wrap-anywhere opacity-70">{one.description}</span>}
+          {one.description && <span className="pointer-events-none max-w-full text-[13px] leading-[18px] wrap-anywhere opacity-70 [&_:is(a,button)]:pointer-events-auto">{one.description}</span>}
           <span className="flex flex-wrap items-center justify-center gap-x-2 text-[13px] leading-[18px] tabular-nums">
-            <span className="opacity-70">{score(one)}</span>
+            <span className="pointer-events-none opacity-70">{score(one)}</span>
             {change(one)}
           </span>
         </div>

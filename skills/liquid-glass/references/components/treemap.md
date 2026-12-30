@@ -140,7 +140,7 @@ This example also uses Tabs:
 npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/tabs.json
 ```
 
-Without groups all tiles are one colour, `tone`. In new data every tile goes to its new place and size on a spring: one with the same `label` in the same group is the same one.
+Without groups all tiles are one colour, `tone`, but for those with a colour of their own. In new data every tile goes to its new place and size on a spring: one with the same `label` in the same group is the same one.
 
 ## API reference
 
