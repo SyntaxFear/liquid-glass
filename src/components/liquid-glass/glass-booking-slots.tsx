@@ -170,7 +170,10 @@ export function GlassBookingSlots({
   useGrow(root, inside, !ownHeight(className))
 
   const all = useMemo(() => inOrder(slots).filter(({ day }) => (!min || day >= min) && (!max || day <= max)), [slots, min, max])
-  const [held, setValue] = useValue(given, defaultValue ?? null, onValueChange as ((value: string | null) => void) | undefined)
+  const [held, setValue] = useValue<string | null>(given, defaultValue ?? null, (next) => {
+    // (A reset to none is no time that was pressed: only who keeps the value has to hear of it.)
+    if (next !== null || given !== undefined) onValueChange?.(next as string)
+  })
   // (One that was taken meanwhile is chosen no more: seen, read out and sent, it is none.)
   const chosen = all.find((slot) => slot.value === timeAt(held) && !slot.disabled) ?? null
   const value = chosen?.value ?? null
