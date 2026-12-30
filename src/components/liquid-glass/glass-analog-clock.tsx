@@ -22,7 +22,7 @@ import { useCallback, useRef, type HTMLAttributes, type ReactNode, type Ref } fr
 import { useClock } from './glass-clock'
 import { usePageLocale } from './glass-dates'
 import { GlassPanel } from './glass-panel'
-import { givesWay, INK, noContent, noWider, ownWidth, SPRING } from './glass-parts'
+import { inline, givesWay, INK, noContent, noWider, ownWidth, SPRING } from './glass-parts'
 
 export type GlassAnalogClockSize = 'sm' | 'md' | 'lg'
 
@@ -179,7 +179,7 @@ export function GlassAnalogClock({
   const box = `aspect-square shrink-0 rounded-full ${ownWidth(className) ? 'w-full' : `${s.width} max-w-full`}`
   return (
     // (A name of yours wants something to be the name of.)
-    <div ref={joined} role={rest['aria-label'] || rest['aria-labelledby'] ? 'group' : undefined} className={`[:where(&)]:inline-flex min-h-fit ${noWider(className)} ${noContent(className, s.own)} shrink-0 flex-col items-center gap-2 ${givesWay(className)} ${className}`} {...rest}>
+    <div ref={joined} role={rest['aria-label'] || rest['aria-labelledby'] ? 'group' : undefined} className={`${inline(className)} min-h-fit ${noWider(className)} ${noContent(className, s.own)} shrink-0 flex-col items-center gap-2 ${givesWay(className)} ${className}`} {...rest}>
       {variant === 'panel' ? <GlassPanel className={box}>{face}</GlassPanel> : <span className={`relative block ${box} ${INK}`}>{face}</span>}
       {label != null && label !== '' && <span className={`max-w-full text-center text-[13px] leading-5 font-medium text-pretty wrap-anywhere ${INK}`}>{label}</span>}
       {time !== null && (time ? <time dateTime={new Date(time.at).toISOString()} className="sr-only fixed!">{time.text}</time> : <span className="sr-only fixed!">{emptyLabel}</span>)}

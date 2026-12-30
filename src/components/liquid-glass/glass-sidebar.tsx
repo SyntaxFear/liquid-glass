@@ -299,7 +299,7 @@ export function GlassSidebar({ children, label = 'Sidebar', side = 'start', vari
         data-side={side}
         // (A script may have folded it before React came.)
         suppressHydrationWarning
-        className={`group/sidebar [:where(&)]:relative shrink-0 transition-[width] max-md:hidden ${EASE} ${ownWidth(className) ? '' : width.open} ${width.folded} ${side === 'end' ? 'order-1' : ''} ${glass ? `py-3 ${side === 'end' ? 'pe-3' : 'ps-3'}` : ''} ${className}`}
+        className={`group/sidebar [:where(&)]:relative shrink-0 transition-[width] max-md:hidden ${EASE} ${ownWidth(className) ? across(className) : width.open} ${width.folded} ${side === 'end' ? 'order-1' : ''} ${glass ? `py-3 ${side === 'end' ? 'pe-3' : 'ps-3'}` : ''} ${className}`}
         {...rest}
       >
         {written && storageKey && (

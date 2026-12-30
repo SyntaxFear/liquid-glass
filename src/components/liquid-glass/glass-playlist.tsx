@@ -29,7 +29,7 @@ import { GlassEmptyState } from './glass-empty-state'
 import { GlassItem, GlassItemGroup, type GlassItemSwipeAction } from './glass-item'
 import { play, useGlassClock, useGlassMedia } from './glass-media'
 import { GlassPanel } from './glass-panel'
-import { FOCUS_INSIDE, Glyph, TONE, noWider, onlyMost, ownHeight, ownWidth, still, useValue, type GlassTone } from './glass-parts'
+import { FOCUS_INSIDE, Glyph, TONE, noWider, mostly, onlyMost, ownHeight, across, ownWidth, still, useValue, type GlassTone } from './glass-parts'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 import { GlassSoftButton } from './glass-soft-button'
 
@@ -195,7 +195,7 @@ export function GlassPlaylist({ tracks, value, defaultValue = null, onValueChang
   const kept = last && last.track.id === song.now ? last : null
   const track = tracks[at] ?? kept?.track ?? tracks.find((one) => !one.disabled) ?? tracks[0]
   const words = { ...LABELS, ...labels }
-  const width = ownWidth(className) ? '' : onlyMost(className) ? 'w-[min(20rem,100%)]' : 'w-80'
+  const width = ownWidth(className) ? across(className) : onlyMost(className) ? mostly(className, 'w-[min(20rem,100%)]') : 'w-80'
   const look = `flex min-w-0 flex-col ${noWider(className)} ${width} ${/(^|\s)!?rounded-/.test(className) ? '' : 'rounded-[28px]'} [:where(&)]:text-start ${className}`
   if (!track) {
     const { shuffle, defaultShuffle, onShuffleChange, repeat, defaultRepeat, onRepeatChange, trackActions, moreLabel, speeds, tone, locale, ref, ...own } = rest

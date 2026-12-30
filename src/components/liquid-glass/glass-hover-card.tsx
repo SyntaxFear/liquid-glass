@@ -33,7 +33,7 @@ import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, t
 import { getGlassEngine, stepSpring, type Spring } from './engine'
 import { GlassCard } from './glass-card'
 import { useGrow } from './glass-grow'
-import { AsOpen, FOCUS, noWider, ownWidth, POP, SETTLE, useGoesAlong, usePageBody, Holding, useHold, useHoldsFocus, onlyChild } from './glass-parts'
+import { AsOpen, FOCUS, noWider, across, ownWidth, POP, SETTLE, useGoesAlong, usePageBody, Holding, useHold, useHoldsFocus, onlyChild } from './glass-parts'
 import { SURFACE_CARD } from './glass-surface'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 
@@ -117,7 +117,7 @@ export function GlassHoverCardTrigger({ children, asChild = false, className = '
 
 /** The card, under its link unless `side` says otherwise (it flips when there is no room). It is as tall as what it holds. */
 export function GlassHoverCardContent<Payload = unknown>({ children, className = '', sideOffset = 8, ...rest }: GlassHoverCardContentProps<Payload>) {
-  const width = ownWidth(className) ? '' : 'w-72'
+  const width = ownWidth(className) ? across(className) : 'w-72'
   const corners = /(^|\s)!?rounded-/.test(className) ? '' : 'rounded-[26px]'
   return (
     <HoverCardContent

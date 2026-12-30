@@ -22,7 +22,7 @@ import { tellForm, useReset } from './controls/shared'
 import type { GlassTempo } from './engine'
 import { BUTTON_FALLBACK } from './glass-button'
 import { GlassCard } from './glass-card'
-import { FOCUS, giveWay, Glyph, noWider, onlyChild, onlyMost, ownHeight, ownWidth, POP, SURFACE_INK, useOpenAlong, useValue } from './glass-parts'
+import { FOCUS, giveWay, Glyph, noWider, onlyChild, mostly, onlyMost, ownHeight, across, ownWidth, POP, SURFACE_INK, useOpenAlong, useValue } from './glass-parts'
 import { GlassPickerBoard, PANE, rankOf, wordsOf, type GlassPickerGroup } from './glass-picker-board'
 import { GlassPopupAnchor, GlassPopupSurface, SURFACE_CARD, useGlassPopup } from './glass-popup'
 import { GlassSoftButton } from './glass-soft-button'
@@ -262,7 +262,7 @@ export function GlassIconPanel({ icons, value, defaultValue, onValueChange, sugg
   const off = disabled || !!field?.disabled
   const icon = useIcon({ icons, value, defaultValue, onValueChange })
   const corners = /(^|\s)!?rounded-/.test(className) ? '' : 'rounded-[32px]'
-  const width = ownWidth(className) ? '' : onlyMost(className) ? 'w-[min(19.5rem,100%)]' : 'w-78'
+  const width = ownWidth(className) ? across(className) : onlyMost(className) ? mostly(className, 'w-[min(19.5rem,100%)]') : 'w-78'
   const tall = ownHeight(className) ? '' : 'max-h-108'
   const named = { 'aria-label': field ? undefined : (labels?.open ?? LABELS.open), ...rest }
   return (

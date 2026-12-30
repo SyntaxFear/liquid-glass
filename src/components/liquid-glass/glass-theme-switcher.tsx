@@ -27,7 +27,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useSyncExternalStore, type ReactNode, type Ref } from 'react'
 
 import { GlassButton, type GlassButtonProps } from './glass-button'
-import { useHeld, useWritten } from './glass-parts'
+import { inlineFit, useHeld, useWritten } from './glass-parts'
 import { GlassSoftButton } from './glass-soft-button'
 import type { GlassSurface } from './glass-surface'
 import { GlassTabs } from './glass-tabs'
@@ -271,7 +271,7 @@ export function GlassThemeSwitcher(props: GlassThemeSwitcherProps) {
   }
   const shown: { value: GlassTheme; label: ReactNode; icon?: ReactNode; 'aria-label'?: string }[] = options.filter(isTheme).map((one) => ({ value: one, ...(showLabel ? { label: words[one], icon: <Sign of={one} /> } : { label: <Sign of={one} />, 'aria-label': words[one] }) }))
   return (
-    <span ref={take} id={id} className={`[:where(&)]:inline-flex max-w-full ${disabled ? 'pointer-events-none opacity-40' : ''} ${className}`}>
+    <span ref={take} id={id} className={`${inlineFit(className)} max-w-full ${disabled ? 'pointer-events-none opacity-40' : ''} ${className}`}>
       {/* (Off by the browser's own word, so that it is still read out, as off.) */}
       <fieldset role="none" disabled={disabled} className="contents">
         <GlassTabs aria-label={label} options={shown} value={value === 'system' && !options.includes(value) ? seen : value} onValueChange={(next) => root.current && press(next, root.current)} size={size} surface={variant === 'plain' ? 'liquid' : surface} className="flex-auto" />

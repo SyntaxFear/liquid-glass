@@ -35,6 +35,7 @@ import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, useS
 
 import { tellForm } from './controls/shared'
 import { inFullYear, readDayHours } from './glass-dates'
+import { inlineFit } from './glass-parts'
 import { DATE_REEL, NODES, Reels, makeReel, mod, reelFade, reelIndex, reelValue, wheelPx, type ReelSpec } from './glass-reels'
 
 export { DATE_REEL }
@@ -289,7 +290,7 @@ export function GlassDateReel({
   }
 
   return (
-    <div ref={root} data-reel-intro={introState === 'wait' ? '' : undefined} className={`[:where(&)]:relative [:where(&)]:inline-flex select-none ${className}`}>
+    <div ref={root} data-reel-intro={introState === 'wait' ? '' : undefined} className={`[:where(&)]:relative ${inlineFit(className)} select-none ${className}`}>
       {mode === 'time' ? (
         <TimeInput {...(shared as ComponentProps<typeof TimeInput>)}>{render as never}</TimeInput>
       ) : (

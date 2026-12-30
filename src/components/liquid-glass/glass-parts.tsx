@@ -148,11 +148,13 @@ const bySides = (className: string) => {
  * between them (`mx-auto`).
  */
 export const ownWidth = (className: string) => /(^|\s)!?(w-|size-)/.test(className) || (bySides(className) && !/(^|\s)!?mx?-auto/.test(className))
-/** Whether you keep it away from the sides of its place (`mx-4`): all of its place is then what that leaves. (A share of 100% takes no notice of it, and runs out on the right.) */
-const aside = (className: string) => /(^|\s)!?m[xselr]?-(?!auto|0(\s|$))/.test(className)
+/** Whether you keep it away from the sides of its place, or pull it out over them (`mx-4`, `-mx-4 md:mx-0`, `lg:ml-64`, `md:absolute md:inset-x-4`): all of its place is then what that leaves. (A share of 100% takes no notice of it, and runs out on the right.) */
+const aside = (className: string) => /(^|[\s:])!?(-?m[xselr]?-(?!auto|0(\s|$))|inset-(?!y-|(x-)?auto))/.test(className)
 /** For what fills its place unless you say how wide it is, whatever is in it. */
 export const across = (className: string) =>
-  ownWidth(className) || bySides(className) ? '' : aside(className) ? 'w-full supports-[width:-webkit-fill-available]:w-[-webkit-fill-available]' : 'w-full'
+  /(^|\s)!?(w-|size-)/.test(className) ? '' : bySides(className) ? LEFT : aside(className) ? `w-full ${LEFT}` : 'w-full'
+/** What its sides, its margins and its neighbours leave of its place. (Also where it lies by both its sides on a phone and in the page from a breakpoint on, `fixed inset-x-4 md:static`: as wide as its place there, as any box, and not as nothing.) */
+const LEFT = 'supports-[width:-webkit-fill-available]:w-[-webkit-fill-available]'
 /** Where you ask for the width of its content (`w-fit`, `w-auto`, `w-min`, `w-max`): '' for at all times, `sm:` from there on. */
 const byContent = (className: string) => [...className.matchAll(/(?:^|\s)([\w-]+:)?!?(?:w|size)-(?:fit|auto|min|max)(?=!|\s|$)/g)].map(([, at = '']) => at)
 /** The same as `ownWidth` where `max-w-full` alone means as wide as what is in it, and no wider than its place: a field, a row of words. */
@@ -168,6 +170,8 @@ export const FullWidth = ({ of }: { of: number }) => <span aria-hidden className
 export const isFit = (className: string) => fitWidth(className) || byContent(className).length > 0
 /** Whether you say only how wide it may be at most (`max-w-60`). */
 export const onlyMost = (className: string) => !fitWidth(className) && /(^|\s)!?max-w-(?!none)/.test(className)
+/** Its own width, but never more than its place (`max-w-md`). With margins too (`mx-4 max-w-md`), on a phone it fills what they leave. */
+export const mostly = (className: string, width: string) => (aside(className) ? `${width} max-sm:supports-[width:-webkit-fill-available]:w-[-webkit-fill-available]` : width)
 /** For what is as wide as its content, with a most of yours alone: no wider than its place either. (A grid whose column may be less than what is in it. A row is never less than that, and yours has taken the place of `max-w-full`.) */
 export const FITS_PLACE = '[:where(&)]:inline-grid grid-cols-[minmax(0,1fr)] min-w-0 shrink!'
 /** A share of the place (`w-full`, `w-1/2`) gives way beside a neighbour in a row, or it would push that one out: for what else holds its width. (Not where you say `shrink-0`, nor with a height of yours: what gives way in a row does so in a low column too, and there it would lose that.) */
@@ -198,7 +202,7 @@ export const noContent = (className: string, own: string) => {
  * `max-w-full` alone it is as wide as its content, or `bare`, where that has no width.
  */
 export const upTo = (className: string, width: string, bare = '') =>
-  `min-w-0 ${noWider(className)} ${ownWidth(className) ? '' : onlyMost(className) ? across(className) : fitWidth(className) ? bare : width}`
+  `min-w-0 ${noWider(className)} ${ownWidth(className) || onlyMost(className) || (width === 'w-full' && !fitWidth(className)) ? across(className) : fitWidth(className) ? bare : width}`
 /** For a row of choices on a ground of its own, a segmented control: as wide as they are, also in a column or a grid, which would stretch it and leave the ground empty after the last. (`w-full` stretches it.) */
 export const hugs = (className: string) => (/(^|\s)!?(w-|size-)/.test(className) ? '' : 'w-fit')
 /** For what fills its place unless you say how wide: with `w-fit` it is as wide as its content, and no wider than its place. */
@@ -209,7 +213,9 @@ export const fills = (className: string) => `${across(className)} ${noContent(cl
 export const ownHeight = (className: string) =>
   /(^|\s)!?(h-|size-)/.test(className) || (/(^|\s)!?(absolute|fixed)!?(\s|$)/.test(className) && /(^|\s)!?inset-(?!x-|(y-)?auto)/.test(className) && !/(^|\s)!?my?-auto/.test(className))
 /** A field you put in the middle (`mx-auto`): what stands in a line of words, as a field does, takes no notice of that. */
-export const inline = (className: string, kind: 'flex' | 'grid' = 'flex') => (/(^|\s)!?mx?-auto/.test(className) ? `[:where(&)]:${kind}` : kind === 'flex' ? '[:where(&)]:inline-flex' : '[:where(&)]:inline-grid')
+export const inline = (className: string, kind: 'flex' | 'grid' = 'flex') => (/(^|[\s:])!?mx?-auto/.test(className) ? `[:where(&)]:${kind}` : kind === 'flex' ? '[:where(&)]:inline-flex' : '[:where(&)]:inline-grid')
+/** The same for what is as wide as what is in it (a row of choices, a clock). */
+export const inlineFit = (className: string, kind: 'flex' | 'grid' = 'flex') => (/(^|[\s:])!?mx?-auto/.test(className) ? `${inline(className, kind)} ${hugs(className)}` : inline(className, kind))
 /** A part whose content lies over it is pressed flat by a flex column that scrolls: its own height is its least one too (`least`), unless you say how it gives way (`flex-1`, `min-h-0`). */
 export const holds = (className: string, least: string) => (/(^|[\s:])!?(min-h-|max-h-|flex-1|flex-auto|grow|shrink|basis-)/.test(className) ? '' : least)
 /**

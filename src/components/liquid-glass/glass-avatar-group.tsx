@@ -24,7 +24,7 @@ import { TooltipTrigger } from '@ui-sdk/react/tooltip'
 import { Children, createElement, isValidElement, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type HTMLAttributes, type MouseEvent, type ReactElement, type ReactNode } from 'react'
 
 import { AVATAR, AVATAR_CORNER, AVATAR_EDGE, GlassAvatarContext, roundHole, type GlassAvatarProps, type GlassAvatarShape, type GlassAvatarSize } from './glass-avatar'
-import { EASE, FOCUS, INK, PLATE, PRESS, settled, SPRING } from './glass-parts'
+import { inlineFit, EASE, FOCUS, INK, PLATE, PRESS, settled, SPRING } from './glass-parts'
 import { useRoving } from './glass-roving'
 import { GlassTooltip, GlassTooltipContent, createTooltipController } from './glass-tooltip'
 
@@ -183,7 +183,7 @@ export function GlassAvatarGroup({ children, max = Infinity, total, size = 'md',
       data-apart={at === null ? undefined : ''}
       onPointerLeave={() => leave('pointer')}
       onBlur={(event) => !event.currentTarget.contains(event.relatedTarget) && leave('focus')}
-      className={`group/avatars [:where(&)]:relative isolate [:where(&)]:inline-flex shrink-0 align-middle [--glass-start:left] [--glass-way:1] rtl:[--glass-start:right] rtl:[--glass-way:-1] ${className}`}
+      className={`group/avatars [:where(&)]:relative isolate ${inlineFit(className)} shrink-0 align-middle [--glass-start:left] [--glass-way:1] rtl:[--glass-start:right] rtl:[--glass-way:-1] ${className}`}
       {...rest}
       style={{ '--glass-avatars-apart': `${at === null ? 0 : apart}px`, '--glass-avatars-shift': `${middle * apart}px`, ...style } as CSSProperties}
     >

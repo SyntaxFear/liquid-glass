@@ -31,7 +31,7 @@ import { GlassCard } from './glass-card'
 import { usePageLocale, useToday } from './glass-dates'
 import { GlassEmptyState } from './glass-empty-state'
 import { clockOf } from './glass-event-days'
-import { FRAMED, Glyph, noWider, ownHeight, ownWidth, softButton, useInputShake, useValue } from './glass-parts'
+import { FRAMED, Glyph, noWider, ownHeight, across, ownWidth, softButton, useInputShake, useValue } from './glass-parts'
 import { GlassScrollArea } from './glass-scroll-area'
 import { GlassSkeleton } from './glass-skeleton'
 import { useGrow } from './glass-grow'
@@ -308,7 +308,7 @@ export function GlassBookingSlots({
       aria-label={names['aria-label']}
       aria-labelledby={names['aria-labelledby']}
       aria-busy={loading || undefined}
-      className={`group/glass [:where(&)]:relative ${ownWidth(className) ? '' : 'w-fit'} ${noWider(className)} ${corners} ${room} ${className}`}
+      className={`group/glass [:where(&)]:relative ${ownWidth(className) ? across(className) : 'w-fit'} ${noWider(className)} ${corners} ${room} ${className}`}
     >
       <div className="h-full overflow-clip [overflow-clip-margin:0.75rem]">
         <div ref={inside} className="flex flex-wrap justify-center gap-x-6 gap-y-3">

@@ -29,7 +29,7 @@ import { PRESS, pressedLens, sliderOptics, stepSpring, type Spring } from './con
 import { glassTokens } from './controls/glass/tokens'
 import { ControlCanvas, useGlassCanvas } from './controls/glass/useGlassCanvas'
 import { usePageLocale } from './glass-dates'
-import { givesWay, INK, keepsTap, noWider, OFF_AROUND, SPRING } from './glass-parts'
+import { inlineFit, givesWay, INK, keepsTap, noWider, OFF_AROUND, SPRING } from './glass-parts'
 
 export type GlassJoystickSize = 'sm' | 'md' | 'lg'
 
@@ -499,7 +499,7 @@ export function GlassJoystick({
   const around = useFieldControl()
   const off = disabled || !!around?.disabled
   const pad = <Pad {...{ onValueChange, onHold, axis, directions, deadZone, size, format, locale, color, disabled: off }} aria-label={ariaLabel} aria-labelledby={labelledBy} aria-describedby={describedBy} />
-  const frame = `[:where(&)]:inline-flex ${noWider(className)} min-w-min shrink-0 ${givesWay(className)} flex-col items-center gap-1.5 ${className}`
+  const frame = `${inlineFit(className)} ${noWider(className)} min-w-min shrink-0 ${givesWay(className)} flex-col items-center gap-1.5 ${className}`
   // (In a field of yours it has none of its own, which would keep that one's name from it.)
   if (label === undefined) return <div {...others} className={frame}>{pad}</div>
   return (

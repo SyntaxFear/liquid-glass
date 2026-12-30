@@ -30,7 +30,7 @@ import { BUD, SPRINGS, getGlassEngine, lerp, smooth, stepSpring, type Spring } f
 import { GlassButton, type GlassButtonProps } from './glass-button'
 import { GlassSwap } from './glass-layer'
 import { zoomOf } from './controls/shared'
-import { Glyph, SPRING, useValue } from './glass-parts'
+import { inline, Glyph, SPRING, useValue } from './glass-parts'
 import { GlassTooltip, GlassTooltipContent } from './glass-tooltip'
 
 export type GlassRadialMenuItem = {
@@ -498,7 +498,7 @@ export function GlassRadialMenu({
       data-glass-skip=""
       onKeyDown={keys}
       onBlur={(event: FocusEvent) => open && event.relatedTarget && !root.current?.contains(event.relatedTarget as Node) && setOpen(false)}
-      className={`isolate [:where(&)]:inline-flex size-fit shrink-0 ${there ? 'z-40' : ''} ${has('(absolute|fixed|sticky)') ? '' : '[:where(&)]:relative'} ${className}`}
+      className={`isolate ${inline(className)} size-fit shrink-0 ${there ? 'z-40' : ''} ${has('(absolute|fixed|sticky)') ? '' : '[:where(&)]:relative'} ${className}`}
     >
       <Shown.Provider value={{ icon, open }}>
         <GlassButton

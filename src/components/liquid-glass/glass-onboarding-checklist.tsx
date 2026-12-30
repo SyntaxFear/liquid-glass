@@ -28,7 +28,7 @@ import { useCallback, useId, useLayoutEffect, useRef, useState, type ComponentPr
 import { CheckboxPlain } from './controls/Checkbox'
 import { GlassCard } from './glass-card'
 import { GlassCollapsible, GlassCollapsibleContent, GlassCollapsibleTrigger } from './glass-collapsible'
-import { Glyph, INK, PICKED, QUIET_ON_GLASS, SHAPED, onlyMost, ownWidth, useAnswers, useValue } from './glass-parts'
+import { Glyph, INK, PICKED, QUIET_ON_GLASS, SHAPED, noWider, mostly, onlyMost, across, ownWidth, useAnswers, useValue } from './glass-parts'
 import { GlassPanel } from './glass-panel'
 import { GlassProgressCircle } from './glass-progress-circle'
 import { GlassSoftButton } from './glass-soft-button'
@@ -173,7 +173,7 @@ export function GlassOnboardingChecklist<T extends string>({
   const Heading = `h${level}` as const
   const words = progressLabel(count, steps.length)
   // (Its own width, as a card; no wider than its place.)
-  const shared = { ref: hold, ...rest, className: `not-prose ${ownWidth(className) ? '' : onlyMost(className) ? 'w-[min(22rem,100%)]' : 'w-88'} max-w-full min-w-0 ${variant === 'bare' ? '' : 'p-2'} [:where(&)]:text-start ${className}` }
+  const shared = { ref: hold, ...rest, className: `not-prose ${ownWidth(className) ? across(className) : onlyMost(className) ? mostly(className, 'w-[min(22rem,100%)]') : 'w-88'} ${noWider(className)} min-w-0 ${variant === 'bare' ? '' : 'p-2'} [:where(&)]:text-start ${className}` }
   const inside = (
     <GlassCollapsible open={open} onOpenChange={setOpen}>
       <div className="flex items-center gap-1 ps-2">

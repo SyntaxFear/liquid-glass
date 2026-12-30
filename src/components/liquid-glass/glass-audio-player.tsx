@@ -35,7 +35,7 @@ import { useElementSize } from './controls/shared'
 import { getGlassEngine, surfaceColorOf } from './engine'
 import { play, setRate, useGlassClock, useGlassMedia, useGlassMediaTime } from './glass-media'
 import { GlassPanel } from './glass-panel'
-import { Glyph, INK, PLATE, QUIET_ON_GLASS, TONE, ownWidth, type GlassTone, noWider, onlyMost } from './glass-parts'
+import { Glyph, INK, PLATE, QUIET_ON_GLASS, TONE, across, ownWidth, type GlassTone, noWider, mostly, onlyMost } from './glass-parts'
 import { GlassSoftButton } from './glass-soft-button'
 import { GlassSpinner } from './glass-spinner'
 
@@ -482,7 +482,7 @@ export function GlassAudioPlayer({
         </svg>
       </GlassSoftButton>
     )
-  const width = ownWidth(className) ? '' : onlyMost(className) ? 'w-[min(20rem,100%)]' : 'w-80'
+  const width = ownWidth(className) ? across(className) : onlyMost(className) ? mostly(className, 'w-[min(20rem,100%)]') : 'w-80'
   const digits = 'shrink-0 text-[13px] leading-5 font-medium tabular-nums'
   const sound = (
     <audio ref={audio} src={src || undefined} preload="metadata" {...rest}>

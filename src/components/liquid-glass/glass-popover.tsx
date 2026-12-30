@@ -26,7 +26,7 @@ import { Popover, PopoverClose, PopoverContent, PopoverDescription, PopoverTitle
 import { useContext, type ButtonHTMLAttributes, type ComponentProps, type ReactNode } from 'react'
 
 import type { GlassTempo } from './engine'
-import { AsOpen, giveWay, noWider, OPENED_ROOM, ownWidth, useGoesAlong, Holding, useHold, useHoldsFocus } from './glass-parts'
+import { AsOpen, giveWay, noWider, OPENED_ROOM, across, ownWidth, useGoesAlong, Holding, useHold, useHoldsFocus } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupContext, GlassPopupSurface, OVER_CENTER, OVER_EDGE, OVER_ROOM, spellLabel, useGlassPopup } from './glass-popup'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 import type { GlassSurface } from './glass-surface'
@@ -109,7 +109,7 @@ export function GlassPopoverTrigger({ children, className = '', ...rest }: Glass
     >
       {popup && <GlassPopupAnchor popup={popup} />}
       {/* One element: the label goes as the glass leaves, and its text comes back letter by letter. */}
-      <span className="inline-flex items-center gap-[inherit]">{spellLabel(children)}</span>
+      <span className="inline-flex items-center gap-[inherit] align-middle">{spellLabel(children)}</span>
     </PopoverTrigger>
   )
 }
@@ -127,7 +127,7 @@ export function GlassPopoverContent({ children, className = '', over = 'center',
       side={over === 'center' ? 'bottom' : side}
       align={align}
       sideOffset={sideOffset ?? 0}
-      className={`group/glass flex ${ownWidth(className) ? '' : 'w-72 has-[[data-slot=calendar]:not([data-slot=popover-content]_[data-slot=popover-content]_*)]:w-min [[data-slot=popover-content]_&]:has-data-[slot=calendar]:w-min'} ${noWider(className, 'max-w-[calc(100vw-1rem)]')} flex-col [:where(&)]:text-start [:where(&)]:whitespace-normal rounded-[26px] ${/(^|\s)!?p-/.test(className) ? '' : 'p-4'} text-[15px] wrap-break-word text-neutral-900 outline-none dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900 ${sideOffset === undefined ? `${OVER[over]} ${OVER_ROOM[over]}` : OPENED_ROOM} ${className}`}
+      className={`group/glass flex ${ownWidth(className) ? across(className) : 'w-72 has-[[data-slot=calendar]:not([data-slot=popover-content]_[data-slot=popover-content]_*)]:w-min [[data-slot=popover-content]_&]:has-data-[slot=calendar]:w-min'} ${noWider(className, 'max-w-[calc(100vw-1rem)]')} flex-col [:where(&)]:text-start [:where(&)]:whitespace-normal rounded-[26px] ${/(^|\s)!?p-/.test(className) ? '' : 'p-4'} text-[15px] wrap-break-word text-neutral-900 outline-none dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900 ${sideOffset === undefined ? `${OVER[over]} ${OVER_ROOM[over]}` : OPENED_ROOM} ${className}`}
       {...(rest['aria-label'] && { 'aria-labelledby': '' })}
       {...rest}
     >

@@ -39,7 +39,7 @@ import { GlassCard } from './glass-card'
 import { EMOJI_DATA } from './glass-emoji-data'
 import type { GlassTempo } from './engine'
 import { zoomOf } from './controls/shared'
-import { FOCUS, Glyph, noWider, onlyMost, ownHeight, ownWidth, POP, SPRING, SURFACE_INK, useValue, useOpenAlong, ownsTap, onlyChild } from './glass-parts'
+import { FOCUS, Glyph, noWider, mostly, onlyMost, ownHeight, across, ownWidth, POP, SPRING, SURFACE_INK, useValue, useOpenAlong, ownsTap, onlyChild } from './glass-parts'
 import { GlassPickerBoard, PANE, rankOf, wordsOf } from './glass-picker-board'
 import { GlassPopupAnchor, GlassPopupSurface, SURFACE_CARD, useGlassPopup } from './glass-popup'
 import { useRoving } from './glass-roving'
@@ -388,7 +388,7 @@ function Tones({ label, names, tone, onChoose, onLeave }: { label: string; names
 /** The pane alone, always open, in the page. */
 export function GlassEmojiPanel({ onEmojiSelect, skinTone, defaultSkinTone, onSkinToneChange, storageKey, frequent, labels, className = '', ...rest }: GlassEmojiPanelProps) {
   const corners = /(^|\s)!?rounded-/.test(className) ? '' : 'rounded-[32px]'
-  const width = ownWidth(className) ? '' : onlyMost(className) ? 'w-[min(19.5rem,100%)]' : 'w-78'
+  const width = ownWidth(className) ? across(className) : onlyMost(className) ? mostly(className, 'w-[min(19.5rem,100%)]') : 'w-78'
   const tall = ownHeight(className) ? '' : 'h-108'
   return (
     // (12 px of room around it, one of which is the card's border.)

@@ -26,7 +26,7 @@ import { useLayoutEffect, useMemo, useRef, type ComponentProps, type CSSProperti
 
 import { drawDom } from './dom-snapshot'
 import { GlassButton } from './glass-button'
-import { Glyph, ownWidth } from './glass-parts'
+import { inline, Glyph, across, ownWidth } from './glass-parts'
 import { QUIET_ZONE, drawQr, encodeQr, qrDamage, type GlassQr, type GlassQrLevel } from './glass-qr-encoder'
 
 export { type GlassQrLevel } from './glass-qr-encoder'
@@ -138,13 +138,13 @@ export function GlassQrCode({
     }
   }, [])
 
-  const width = ownWidth(className) ? '' : sizes[size]
+  const width = ownWidth(className) ? across(className) : sizes[size]
   const corners = /(^|\s)!?rounded-/.test(className)
   const ink = color ? darkened(color, background ? Y.dark : Y.darkOnWhite) : '#000'
   return (
     <div
       ref={ref}
-      className={`[:where(&)]:inline-flex shrink-0 flex-col items-center gap-3 align-top ${width} ${className}`}
+      className={`${inline(className)} shrink-0 flex-col items-center gap-3 align-top ${width} ${className}`}
       // Its corners run alongside the eyes', so that the quiet around the code is as wide there as at its sides.
       style={{ borderRadius: corners ? undefined : `${((QUIET_ZONE + 2.25) / wide) * 100}%`, ...style }}
       {...rest}

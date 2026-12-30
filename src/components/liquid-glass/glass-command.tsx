@@ -580,7 +580,7 @@ export function GlassCommandDialog({ children, shortcut = 'mod+k', open: given, 
   const open = useOpenAlong(shown, () => change(false))
   const optics = usePaneGlass()
   const opener = useOpener()
-  const width = ownWidth(className) ? '' : 'w-[min(36rem,calc(100%-2rem))]'
+  const width = ownWidth(className) ? across(className) : 'w-[min(36rem,calc(100%-2rem))]'
   return (
     <Dialog open={open} onOpenChange={heedless((next: boolean) => change(next))}>
       {children}

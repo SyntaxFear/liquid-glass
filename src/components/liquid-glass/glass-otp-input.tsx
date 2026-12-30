@@ -29,7 +29,7 @@ import { useReset } from './controls/shared'
 import { INPUT_GLASS, INPUT_SIZES, useInputShake, type GlassInputSize } from './glass-input'
 import { GlassLayer, lightGlass } from './glass-layer'
 import { glide } from './glass-listbox'
-import { INK, noWider, onlyMost, SPRING } from './glass-parts'
+import { inlineFit, INK, noWider, onlyMost, SPRING } from './glass-parts'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
 
 export { createOTPInputController } from '@ui-sdk/react/otp-input'
@@ -214,7 +214,7 @@ export function GlassOtpInput({
         if (!hit.hasAttribute('data-disabled')) lightGlass(hit)
       }}
       // (With a most of yours alone it is a grid, whose columns may be less than the cells: a row is never less, and stood out of a place with less room.)
-      className={`group/otp ${onlyMost(className) ? '[:where(&)]:inline-grid auto-cols-[minmax(0,max-content)] grid-flow-col' : `[:where(&)]:inline-flex ${noWider(className)}`} items-center align-middle [&_input]:forced-color-adjust-none [&_input]:autofill:[transition:background-color_999999s_step-end] data-disabled:opacity-40 has-[input:disabled]:opacity-40 ${/(^|\s)!?gap-/.test(className) ? '' : 'gap-2'} ${className}`}
+      className={`group/otp ${onlyMost(className) ? `${inlineFit(className, 'grid')} auto-cols-[minmax(0,max-content)] grid-flow-col` : `${inlineFit(className)} ${noWider(className)}`} items-center align-middle [&_input]:forced-color-adjust-none [&_input]:autofill:[transition:background-color_999999s_step-end] data-disabled:opacity-40 has-[input:disabled]:opacity-40 ${/(^|\s)!?gap-/.test(className) ? '' : 'gap-2'} ${className}`}
       {...rest}
     >
       {(state) => (
