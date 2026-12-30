@@ -123,6 +123,8 @@ export function GlassAppSwitcher({
     // A link that is opened beside this page changes nothing here.
     if (app.href && (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)) return
     controller.close()
+    // (Its address would load the page again.)
+    if (app.target !== '_blank' && app.value === now.current) event.preventDefault()
     if (app.target !== '_blank' && app.value !== now.current) choose(app.value)
   }
   return (
