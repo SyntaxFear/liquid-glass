@@ -29,6 +29,7 @@ import { createContext, useContext, useEffect, useId, useLayoutEffect, useMemo, 
 import { BUD, SPRINGS, getGlassEngine, lerp, smooth, stepSpring, type Spring } from './engine'
 import { GlassButton, type GlassButtonProps } from './glass-button'
 import { GlassSwap } from './glass-layer'
+import { zoomOf } from './controls/shared'
 import { Glyph, SPRING, useValue } from './glass-parts'
 import { GlassTooltip, GlassTooltipContent } from './glass-tooltip'
 
@@ -350,6 +351,21 @@ export function GlassRadialMenu({
     return () => document.removeEventListener('pointerdown', press, true)
   }, [open, setOpen])
 
+  // Cards lie over the ones before them, and would lie over the actions: what it stands in comes up with it.
+  useLayoutEffect(() => {
+    const back: (() => void)[] = []
+    for (let up = there ? root.current?.parentElement : null; up && up !== document.body; up = up.parentElement) {
+      const el = up
+      const { position, zIndex, isolation, transform, scale, translate, rotate, opacity, filter, willChange } = getComputedStyle(el)
+      const own = zIndex === '0' || (zIndex === 'auto' && (isolation === 'isolate' || opacity !== '1' || willChange !== 'auto' || [transform, scale, translate, rotate, filter].some((is) => is !== 'none')))
+      if (position === 'static' || !own) continue
+      const was = el.style.zIndex
+      el.style.zIndex = '1'
+      back.push(() => (el.style.zIndex = was))
+    }
+    return () => back.forEach((put) => put())
+  }, [there])
+
   const button = () => root.current?.querySelector<HTMLElement>(':scope > button')
   const all = () => [...(list.current?.querySelectorAll<HTMLElement>('[role=menuitem]') ?? [])]
   /** Which action has the focus once they are out: opened by a key, one of them does. */
@@ -437,7 +453,8 @@ export function GlassRadialMenu({
       }
     }
     const box = root.current!.getBoundingClientRect()
-    const [x, y] = [event.clientX - box.left - box.width / 2, event.clientY - box.top - box.height / 2]
+    const by = zoomOf(root.current!)
+    const [x, y] = [(event.clientX - box.left - box.width / 2) / by, (event.clientY - box.top - box.height / 2) / by]
     const far = Math.hypot(x, y)
     const angle = Math.atan2(x, -y)
     // The ring it is over, or the last one before it; and there the one whose direction is nearest.
