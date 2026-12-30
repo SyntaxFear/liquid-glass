@@ -142,7 +142,7 @@ export function GlassScrollProgress({ from, color, className = '', ref, ...rest 
       ref={hold}
       aria-hidden
       data-glass-skip=""
-      className={`pointer-events-none inset-x-0 h-[3px] overflow-x-clip opacity-0 transition-opacity duration-150 data-shown:opacity-100 print:hidden ${place} ${has(/(^|\s)!?-?top-/) ? '' : 'top-[env(safe-area-inset-top,0px)]'} ${has(/(^|\s)!?z-/) ? '' : 'z-50'} ${className}`}
+      className={`pointer-events-none inset-x-0 h-[3px] shrink-0 overflow-x-clip opacity-0 transition-opacity duration-150 data-shown:opacity-100 print:hidden ${place} ${has(/(^|\s)!?-?top-/) ? '' : 'top-[env(safe-area-inset-top,0px)]'} ${has(/(^|\s)!?z-/) ? '' : 'z-50'} ${className}`}
       {...rest}
     >
       <GlassStyles />

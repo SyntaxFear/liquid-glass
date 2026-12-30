@@ -20,7 +20,7 @@ import { useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useSt
 import { clamp, getGlassEngine, stepSpring, type Spring } from './engine'
 import { usePageLocale } from './glass-dates'
 import { GlassEmptyState, GlassEmptyStateAction } from './glass-empty-state'
-import { FIELD_TEXT, FOCUS_INSIDE, Glyph, fills, ownHeight, still, useValue } from './glass-parts'
+import { FIELD_TEXT, FOCUS_INSIDE, Glyph, fills, ownHeight, holds, still, useValue } from './glass-parts'
 import { GlassPasswordInput } from './glass-password-input'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 import { GlassSoftButton } from './glass-soft-button'
@@ -1008,7 +1008,7 @@ export function GlassPdfViewer<S = string>({
   }
 
   const corners = /(^|\s)!?rounded-/.test(className) ? '' : 'rounded-[28px]'
-  const height = ownHeight(className) || /(^|\s)!?aspect-/.test(className) ? '' : 'h-[32rem]'
+  const height = ownHeight(className) || /(^|\s)!?aspect-/.test(className) ? '' : `h-[32rem] ${holds(className, 'min-h-[32rem]')}`
   const number = clamp(Number.isFinite(page) ? page : 1, 1, Math.max(1, count))
   return (
     <div

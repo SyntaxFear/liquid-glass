@@ -195,6 +195,8 @@ export const placed = (className: string) => `${ownWidth(className) ? '' : 'w-fu
 export const fills = (className: string) => `${ownWidth(className) ? '' : 'w-full'} ${noContent(className, '[--glass-own:100%]')}`
 /** And how high. */
 export const ownHeight = (className: string) => /(^|\s)!?(h-|size-)/.test(className)
+/** A part whose content lies over it is pressed flat by a flex column that scrolls: its own height is its least one too (`least`), unless you say how it gives way (`flex-1`, `min-h-0`). */
+export const holds = (className: string, least: string) => (/(^|[\s:])!?(min-h-|max-h-|flex-1|flex-auto|grow|shrink|basis-)/.test(className) ? '' : least)
 /**
  * A row's `onSelect` as UI SDK gets it. It would keep the menu open, over the dialog you wait for, until a Promise of yours
  * settles, and keep a failure to itself: the menu closes with the press, and your log hears of the failure. One that stays

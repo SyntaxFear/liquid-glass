@@ -29,7 +29,7 @@ import { PULL, SPRINGS, clamp, getGlassEngine, rubberBand, stepSpring, type Spri
 import { GlassButtonGroup, GlassButtonGroupItem } from './glass-button-group'
 import { GlassCard } from './glass-card'
 import { usePageLocale } from './glass-dates'
-import { FOCUS_INSIDE, Glyph, QUIET, TRACED, fills, ownHeight, still, useValue } from './glass-parts'
+import { FOCUS_INSIDE, Glyph, QUIET, TRACED, fills, ownHeight, holds, still, useValue } from './glass-parts'
 import { useRoving } from './glass-roving'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 import { GlassSoftButton } from './glass-soft-button'
@@ -1247,7 +1247,7 @@ export function GlassMap({
     does()
   }
   const corners = /(^|\s)!?rounded-/.test(className) ? '' : 'rounded-[28px]'
-  const height = ownHeight(className) || /(^|\s)!?aspect-/.test(className) ? '' : 'h-80'
+  const height = ownHeight(className) || /(^|\s)!?aspect-/.test(className) ? '' : `h-80 ${holds(className, 'min-h-80')}`
   return (
     <div
       {...rest}
