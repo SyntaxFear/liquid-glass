@@ -550,6 +550,12 @@ export function GlassGanttChart<T extends GlassGanttTask = GlassGanttTask>({
     let x = from.x
     const take = () => {
       has.current = true
+      // (The click at the end of a drag is a press on nothing.)
+      const hush = new AbortController()
+      const how = { signal: hush.signal, capture: true }
+      window.addEventListener('click', (click) => { if (click.detail) { click.stopPropagation(); click.preventDefault() } }, how)
+      window.addEventListener('pointerdown', () => hush.abort(), how)
+      window.addEventListener('pointerup', () => setTimeout(() => hush.abort(), touch ? 300 : 0), how)
       getGlassEngine()?.dim(event.pointerId)
       latest.current.reading.set(on.i)
       latest.current.lift(on.i, on.what, from.x)
