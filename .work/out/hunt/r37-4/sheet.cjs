@@ -1,0 +1,1 @@
+const lib = require('../../../tools/lib.cjs'), fs = require('fs'); (async () => { const [, , out, cols, w, ...n] = process.argv; const b = await lib.launch(); await lib.montage(b, out, +cols, +w, n.map((x) => [x.split('/').pop(), x])); await b.close() })()

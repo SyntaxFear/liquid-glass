@@ -1,0 +1,6 @@
+module.exports = async ({ open, ok, settle }) => { const p = await open('quick/Q', { nogl: true })
+  await p.getByRole('button', { name: 'Open' }).dblclick(); await settle(p, 900); ok('a double click opens it', await p.getByRole('dialog').count() === 1)
+  await p.getByText('Further').dblclick(); await settle(p, 100); ok('two quick presses are two steps', await p.evaluate(() => window.n) === 2)
+  await p.getByRole('button', { name: 'Close' }).dblclick(); await settle(p, 700); ok('shut', await p.getByRole('dialog').count() === 0)
+  await p.evaluate(async () => { for (let i = 0; i < 60; i++) { window.go(Math.round(Math.sin(i / 5) * 5000)); await new Promise((r) => setTimeout(r, 25)) } window.go(-1234.5) }); await settle(p, 2800)
+  const r = await p.evaluate(() => [...document.querySelectorAll('[data-l]')].map((e) => { const w = document.createTreeWalker(e.querySelector('.t-reel'), 4); let s = '', n; while ((n = w.nextNode())) if (n.parentElement.className !== 't-reel-sizer' && getComputedStyle(n.parentElement).opacity !== '0') s += n.data; return [e.dataset.l, s === e.querySelector('.sr-only').textContent, s] })); ok('after sixty quick changes it says its number', r.every((x) => x[1]), JSON.stringify(r)); await p.done() }

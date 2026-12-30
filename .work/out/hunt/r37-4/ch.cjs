@@ -1,0 +1,1 @@
+module.exports = async ({ open, settle }) => { for (const s of ['Cloud']) { const p = await open('ch/' + s, { timeout: 40000, width: 640, height: 360, theme: 'light' }); await settle(p, 6000); await p.screenshot({ path: `${__dirname}/ch-${s}.png` }); await p.done() } }

@@ -1,0 +1,33 @@
+module.exports = async ({ open, ok, settle }) => {
+  let p = await open('app/AtDocs', { width:1200, height:900, nogl:true }); let L=require('./lib.js')(p,ok,settle)
+  await settle(p,2000)
+  if(!process.env.PDF) await L.step('report', async()=>{
+    const from=p.getByRole('button',{name:/^From/}), to=p.getByRole('button',{name:/^To/}), pane=p.getByRole('dialog').last()
+    await from.click(); await settle(p,400); await pane.locator('button',{hasText:/^Nov/}).first().click(); await settle(p,500)
+    await p.getByRole('button',{name:'Make a report'}).click(); await settle(p,900)
+    ok('to before from: held back and said', !(await L.got('report')).length && await L.vis('Before the first month.')); console.log(await L.focus())
+    await to.click(); await settle(p,400); await pane.locator('button',{hasText:/^Dec/}).first().click(); await settle(p,500)
+    await p.evaluate(()=>window.fail=1); await p.getByRole('button',{name:'Make a report'}).click(); await settle(p,900); ok('fail said', await L.vis('That did not work. Try again.'))
+    await p.getByRole('button',{name:'Make a report'}).click(); await settle(p,900); ok('report sent', JSON.stringify((await L.got('report')).at(-1).body)==='{"from":"2026-11","to":"2026-12"}', JSON.stringify(await L.got('report'))); ok('said sent', await L.vis('On its way to you.'))
+  })
+  await L.step('pdf', async()=>{
+    const v=p.locator('[aria-label="Prices and terms"]').first()
+    await p.getByRole('button',{name:'Next page'}).click(); await settle(p,900); ok('sheet 2', (await L.store()).sheet===2,(await L.store()).sheet)
+    await p.getByRole('button',{name:'Next page'}).click(); await p.getByRole('button',{name:'Next page'}).click(); await settle(p,1200); ok('sheet 4', (await L.store()).sheet===4,(await L.store()).sheet)
+    await p.getByRole('button',{name:'Read',exact:true}).click(); await settle(p,900); ok('read 4', (await L.got('read')).at(-1).body===4)
+    await p.getByRole('link',{name:'Home',exact:true}).click(); await settle(p,300); await p.getByRole('link',{name:'Documents'}).click(); await settle(p,2500); ok('back at 4', (await L.store()).sheet===4 && await p.getByRole('textbox',{name:/page/i}).inputValue().catch(()=>'')==='4',(await L.store()).sheet+' '+await p.getByRole('toolbar').innerText())
+    await p.screenshot({path:__dirname+'/x-pdf.png'})
+    await p.getByRole('radio',{name:'Contract'}).click({force:true}); await settle(p,1800); console.log('missing:', (await p.locator('#main').innerText()).slice(-300)); await p.screenshot({path:__dirname+'/x-pdf2.png'})
+    await p.getByRole('radio',{name:'Prices'}).click({force:true}); await settle(p,2500); ok('first sheet again',(await L.store()).sheet===1)
+    await p.getByRole('button',{name:/find|search/i}).click(); await settle(p,400); await p.keyboard.type('harbour',{delay:30}); await settle(p,1500); await p.keyboard.press('Enter'); await settle(p,900); console.log('find', (await p.getByRole('toolbar').allInnerTexts()).join('/').replace(/\n/g,' '), await L.focus()); await p.screenshot({path:__dirname+'/x-find.png'}); await p.keyboard.press('Escape'); await settle(p,400); console.log(await L.focus())
+  })
+  if(!process.env.PDF) await L.step('share', async()=>{
+    await p.getByRole('button',{name:'Share'}).click(); await settle(p,900); const d=p.getByRole('dialog'); await p.screenshot({path:__dirname+'/x-share.png'})
+    await p.evaluate(()=>window.fail=1); await d.getByRole('button',{name:/Levan/}).click(); await settle(p,300); await d.getByRole('button',{name:/Mum/}).click({force:true}); await settle(p,900)
+    ok('refused stays open', await d.isVisible() && await d.getByText('Not sent').first().isVisible(), JSON.stringify(await L.got('send')))
+    await d.getByRole('button',{name:/Levan/}).click(); await settle(p,1900); ok('sent once, closed', (await L.got('send')).filter(x=>x.body).length===1 && !(await d.isVisible()), JSON.stringify(await L.got('send'))); console.log(await L.focus()); ok('toast', await L.vis('Sent to Levan'))
+    await p.getByRole('button',{name:'Share'}).click(); await settle(p,900); await p.context().grantPermissions(['clipboard-read','clipboard-write']).catch(()=>{}); ok('no old error', !(await d.getByText('Not sent').first().isVisible().catch(()=>false)))
+    await d.getByRole('button',{name:'Copy link'}).click(); await settle(p,400); console.log('copied', await p.evaluate(()=>window.copied)); await p.screenshot({path:__dirname+'/x-share2.png'}); await settle(p,1500); if(await d.isVisible()) {await d.getByRole('button',{name:'Close'}).click(); await settle(p,800)} ok('closed', !(await d.isVisible()))
+  })
+  await p.done()
+}

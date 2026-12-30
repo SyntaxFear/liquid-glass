@@ -1,0 +1,20 @@
+# Hunter 7, round 37
+Lantern Desk: a help desk for hotels and shops, whose nine people answer guests in six languages by letter and by call, and look up a device by its label.
+Whoever uses it: Nino (mouse, in a hurry), Mateo (phone, on the way), Salma (keyboard and screen reader, Arabic page).
+
+## A1. A page that goes over to Arabic or Hebrew while a chart is on it (funnel-chart, and with it 11 more)
+Who: a visitor of any app with a Language Switcher that sets `lang` and `dir` on `<html>` (what its page tells one to do) and a chart on the screen. No reload. What: the names, the numbers and the table's side go over (CSS), the bars, the scale and the lines stay: in Funnel the names lie on the bars, in Chart and Candlestick the last days lie under the figures of the scale, in Flow Diagram and Org Chart the lines lead to nobody, in Gantt the bars run the wrong way, in Choice Card the blue edge stands round a card that is not chosen (Standard is chosen, Pick up is framed), in Compare Slider "Evening" stands on noon. It stays so until the window gets another width.
+Where: `usePlace` in glass-chart.tsx:267 measures the direction only when the width changes; the same in glass-choice-card.tsx (useEdge) and glass-compare-slider.tsx (measure). The kit follows `<html lang>` as it changes (usePageLocale), so half of it goes over.
+Repair: patches.cjs (a MutationObserver on `dir`), 12 of 12 with it. Shown: turn.cjs (12 FAILED in main, twice; ALL PASS with PATCH), and in the app itself (Mateo, Report).
+## A2. A bell with something unread at the end of a Navbar: the links are gone, on a computer too (notification-center in navbar)
+Who: every app that puts `<GlassNotificationBell variant="plain">` last in GlassNavbarActions, as its page says it is for, while something is unread. What: Trips, Places, Journal are away and a menu button stands there, at 1200 px, until all is read and the bar renders again; in the app the four links went at the first change of page. 12 of 12 (sm, md, lg, 120 unread; both directions; 800 and 1200 px). With an avatar after the bell it is right.
+Where: glass-navbar.tsx:190 `const wide = el.scrollWidth - 2 > el.clientWidth`: scrollWidth counts the red number, which stands 3 to 19 px past the button.
+Repair: patches.cjs: ask the parts' boxes. bar.cjs: 12 FAILED in main, ALL PASS with it; fold.cjs: folds and unfolds at the same widths as before (pill, bar, no actions, both directions).
+## A3. The same change of language, with the glass drawn: the cross of Cascader and Combobox stands on the wrong side, and buttons wear what was under their old place (cascader; every glass host)
+Who: as A1; every page with a field that has something chosen. What: in real glass the drop that holds the cross stays at the right, empty, with "A stay" written across the gap, and the cross floats in the body of the field; Tabs, buttons, Workspace Switcher keep a picture of where they stood (orange over a blue ground). Still so after 5.5 s; a scroll or a new size heals the picture.
+Where: engine.ts:4126 the observer that re-reads everything on a new theme does not hear of `dir`; glass-popup.tsx:1181 reads `rtl` only when it is drawn anew.
+Repair: engine.ts: `'dir'` into both attributeFilters (4128, 4130). glass.cjs pictures live (after 1.5 and 5.5 s) and mounted anew: with it all three alike.
+## B1. flip-card, `variant="bare"` with its button (the default): the button is a tenth of the page's ink on the picture
+A dark arrow on a dark photograph on a light page (white on a light one in the dark theme) is hardly seen. glass-flip-card.tsx `<GlassSoftButton {...toggle} iconOnly className="absolute! end-3 top-3 z-1">` → with `bg-white/75! backdrop-blur-md dark:bg-[#2c2d31]/75!` where bare (as the kit's pill over pictures). props.tsx, One. Tried, looked at.
+## Seen, left
+Scanner `h-40`: the start button is cut at its foot. Confetti around a block that is centred: its box is as wide as the child (give it `w-full`). Closing a letter by the cross and answering the dialog puts the focus into the next letter's field.

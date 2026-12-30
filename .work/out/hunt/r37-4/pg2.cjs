@@ -1,0 +1,9 @@
+module.exports = async ({ open, ok, settle }) => {
+  const p = await open('pg/Spots', { nogl: true, timeout: 5000, width: 390, height: 844, touch: true })
+  await p.evaluate(() => { window.scrollTo(0, 9999); window.w = []; let last = scrollY, busy = 0
+    const sy = Object.getOwnPropertyDescriptor(window, 'scrollY').get
+    const wrap = (o, k) => { const d = Object.getOwnPropertyDescriptor(o, k); const f = d.value ?? d.get; const g = function (...a) { if (busy) return f.apply(this, a); busy = 1; const s0 = sy.call(window), sh0 = document.documentElement.scrollHeight; busy = 0; const r = f.apply(this, a); busy = 1; const s1 = sy.call(window); if (s1 !== last) { const e = document.querySelector('[data-glass-hotspot-card]'); const cs = e && getComputedStyle(e); window.w.push([k, a.join().slice(0, 60), 'before call', s0, 'after', s1, 'sh', sh0, document.documentElement.scrollHeight, 'inner', innerWidth, innerHeight, 'scale', visualViewport.scale, e && [cs.position, cs.top, cs.left, cs.width, e.isConnected, e.getAttribute('style')?.slice(0, 120)], new Error().stack.split('\n').slice(2, 9).map((s) => s.trim()).join(' < ')].join(' ')); last = s1 } busy = 0; return r }; Object.defineProperty(o, k, d.value ? { ...d, value: g } : { ...d, get: g }) }
+    wrap(HTMLElement.prototype, 'showPopover'); wrap(HTMLElement.prototype, 'focus'); wrap(Element.prototype, 'setAttribute'); wrap(Element.prototype, 'getBoundingClientRect'); wrap(Node.prototype, 'appendChild'); wrap(Node.prototype, 'insertBefore'); wrap(CSSStyleDeclaration.prototype, 'setProperty'); wrap(HTMLElement.prototype, 'offsetWidth'); wrap(HTMLElement.prototype, 'offsetHeight') })
+  await settle(p, 300); const r = await p.getByRole('button', { name: 'Weather' }).boundingBox(); await p.touchscreen.tap(r.x + 16, r.y + 16); await settle(p, 600)
+  console.log((await p.evaluate(() => window.w)).join('\n\n')); await p.done()
+}

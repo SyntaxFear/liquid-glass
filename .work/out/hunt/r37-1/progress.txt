@@ -1,0 +1,14 @@
+virtual-list A=0 B=1
+gauge A=1 B=0
+wheel-picker A=0 B=1
+number-keypad A=0 B=0
+stopwatch A=0 B=1
+result-page A=0 B=0
+footer A=0 B=0
+scatter-plot A=0 B=0
+radar-chart A=0 B=0
+word-cloud A=0 B=0
+theme-switcher A=0 B=0
+receipt A=0 B=0
+country-picker A=0 B=0
+magnifier A=0 B=0

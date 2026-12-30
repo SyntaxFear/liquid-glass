@@ -1,0 +1,6 @@
+# r37-5
+The app: "Kolkhida Stays", 30 holiday houses by the Black Sea. Guests find a house on a map, book a visit or an arrival and check in at a screen in the hall; the hosts keep houses, icons, shortcuts and a league of their own at a desk.
+## A booking-slots: once a time is chosen, a page that shows no times while it asks (`slots={loading ? [] : slots}`) throws the visitor back
+They press 9:00 on 16 October, then Next: November comes, its times arrive, and the month springs back to October. November cannot be reached. The same as the page asks anew while they look at the 17th: back to the 16th. A regression of round 36's B4 repair (docs3 passes): the chosen time goes with the empty list and comes back with the full one, and that is now taken for a time set from outside. glass-booking-slots.tsx:189 to 199, compare what is held (`held`) and not what is chosen of the list (`value`). m1.cjs: 2 of 4 fail in main, all pass in docs3 and with patches.cjs 1.
+Kind of page: A only for one that empties the list while it asks and then gives the old times back with the new. A page that keeps `slots` (as the docs say) or shows one month's times alone is right today.
+## The other 14: no A, no B. Seen, left: on a 390 px map the name of the southernmost place can lie half under `attribution` in the first view (FIT.room 48 px, glass-map.tsx:173; no small repair tried).

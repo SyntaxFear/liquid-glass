@@ -1,0 +1,5 @@
+module.exports = async ({ open, ok, settle }) => {
+ for (const S of ['Empties', 'Keeps']) { const p = await open('more/' + S, { nogl: true }); const ev = (f) => p.evaluate(f), head = () => p.locator('[aria-live], h2, button').filter({ hasText: /20\d\d/ }).first().innerText()
+  await p.getByRole('option', { name: '9:00 AM' }).click(); await settle(p, 200); await p.getByRole('button', { name: 'Next' }).click(); await settle(p, 900); ok(`${S}: turned to November and stays there`, /November/.test(await head()), await head() + ' ' + (await ev(() => window.slot)))
+  if (/November/.test(await head())) { await p.getByRole('button', { name: 'Previous' }).click(); await settle(p, 700) } await p.getByRole('gridcell', { name: /October 17/ }).click(); await settle(p, 200); const day = () => p.locator('[id$="-day"]').innerText(); const was = await day(); await ev(() => window.again()); await settle(p, 800); ok(`${S}: asked anew, the day looked at stays`, (await day()) === was, `${was} → ${await day()}`); await p.done() }
+}

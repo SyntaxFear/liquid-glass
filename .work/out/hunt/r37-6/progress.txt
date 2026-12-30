@@ -1,0 +1,15 @@
+battery A=0 B=0
+flip-clock A=0 B=0
+card-input A=0 B=0
+like-button A=0 B=0
+treemap A=0 B=0
+share-sheet A=0 B=0
+pdf-viewer A=0 B=0
+playlist A=0 B=0
+month-picker A=0 B=0
+tree-table A=0 B=0
+user-menu A=0 B=0
+code-editor A=0 B=0
+json-viewer A=0 B=0
+lyrics A=0 B=1
+dynamic-island A=0 B=1
