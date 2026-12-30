@@ -812,6 +812,13 @@ export function drawDom(ctx: CanvasRenderingContext2D, root: Element, options: D
   const lang = localeOf(document.documentElement.lang)
   const range = document.createRange()
 
+  /**
+   * A box outside the region (or with no size) that shows in it all the same, by what it holds: the track of a slider
+   * that has gone on, a page of `height: 100%` that is scrolled, a plain box, a link or a `<picture>` round a picture that fills another.
+   */
+  const spills = (element: Element, rect: DOMRect, style: CSSStyleDeclaration) =>
+    element instanceof HTMLElement && !!element.firstElementChild && (style.overflow === 'visible' || element === document.body) && (isEmpty(rect) || element.scrollWidth > element.clientWidth + 1 || element.scrollHeight > element.clientHeight + 1)
+
   const walk = (element: Element, parentOpacity: number, isDeferred = false, style = getComputedStyle(element), measured?: DOMRect) => {
     if (skip?.(element)) return
     // (Each of these is read once: a computed value is worked out again on every read.)
@@ -848,7 +855,7 @@ export function drawDom(ctx: CanvasRenderingContext2D, root: Element, options: D
         const position = childStyle.position
         if (position !== 'fixed' && position !== 'sticky' && childStyle.display !== 'contents') {
           rect = node.getBoundingClientRect()
-          if (isEmpty(rect) || !intersects(rect)) continue
+          if ((isEmpty(rect) || !intersects(rect)) && !spills(node, rect, childStyle)) continue
         }
         const [layer, z] = layerOf(childStyle, inFlexOrGrid)
         children.push({ node, childStyle, layer, z, rect })
@@ -873,7 +880,7 @@ export function drawDom(ctx: CanvasRenderingContext2D, root: Element, options: D
     const rect = measured ?? element.getBoundingClientRect()
     // Screen-reader-only text (a 1 px square) and empty boxes are not painted, a hairline is;
     // nothing outside the region is visited.
-    if (isEmpty(rect) || !intersects(rect)) return
+    if ((isEmpty(rect) || !intersects(rect)) && !spills(element, rect, style)) return
     if (found) {
       if (isDeferred) found.touched = true
       else if (!found.loose) {
