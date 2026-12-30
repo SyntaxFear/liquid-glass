@@ -274,9 +274,9 @@ export function GlassLeaderboard({ items, podium = false, max, goodWhen = 'up', 
             )}
           </span>
           {you(one)}
-          {one.description && <span className="max-w-full text-[13px] leading-[18px] wrap-anywhere opacity-70">{one.description}</span>}
+          {one.description && <span className="pointer-events-none max-w-full text-[13px] leading-[18px] wrap-anywhere opacity-70 [&_:is(a,button)]:pointer-events-auto">{one.description}</span>}
           <span className="flex flex-wrap items-center justify-center gap-x-2 text-[13px] leading-[18px] tabular-nums">
-            <span className="opacity-70">{score(one)}</span>
+            <span className="pointer-events-none opacity-70">{score(one)}</span>
             {change(one)}
           </span>
         </div>
