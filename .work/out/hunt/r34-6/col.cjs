@@ -1,0 +1,1 @@
+module.exports = async ({ open, ok }) => { for (const [n, nogl] of [['Column', true], ['Column', false], ['Shrink', true], ['Shrink', false]]) { const p = await open('col/' + n, { nogl }); await p.waitForTimeout(1500); const h = (await p.locator('#v').boundingBox()).height; ok(n + ' 512 high', h === 512, String(h)); await p.done() } }

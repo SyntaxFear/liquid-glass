@@ -1,0 +1,14 @@
+ticket A=0 B=1
+spotlight-card A=0 B=0
+page-header A=0 B=0
+bento-grid A=1 B=0
+joystick A=0 B=0
+json-viewer A=0 B=1
+analog-clock A=0 B=0
+lock-screen A=0 B=0
+leaderboard A=0 B=0
+org-chart A=0 B=0
+storage-meter A=0 B=1
+share-sheet A=0 B=0
+notification-center A=0 B=0
+sign-in-buttons A=0 B=0

@@ -1,0 +1,1 @@
+module.exports=async({open,settle})=>{const p=await open('ex-gantt-chart-1/default',{shape:2}); const q=await p.locator('[role=slider]').boundingBox(); await p.mouse.move(q.x+180,q.y+70); await p.mouse.move(q.x+185,q.y+80); await settle(p,3000); await p.screenshot({path:__dirname+'/red.png',clip:{x:300,y:20,width:420,height:200}}); await p.done()}

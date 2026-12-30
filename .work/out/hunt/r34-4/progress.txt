@@ -1,0 +1,14 @@
+treemap A=0 B=1
+gantt-chart A=0 B=1
+tree-table A=0 B=0
+map A=0 B=0
+language-switcher A=0 B=0
+flip-clock A=0 B=0
+download-button A=0 B=0
+workspace-switcher A=0 B=0
+country-picker A=0 B=0
+masonry-grid A=0 B=0
+story-viewer A=0 B=0
+gradient-picker A=0 B=1
+dynamic-island A=0 B=0
+browser-tabs A=0 B=0

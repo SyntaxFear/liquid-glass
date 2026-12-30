@@ -1,0 +1,13 @@
+const J = JSON.stringify
+module.exports = async ({ open, ok, settle }) => {
+  // what is seen of each reel: the cell that shows, or text; against what is said
+  const read = (p) => p.evaluate(() => Object.fromEntries([...document.querySelectorAll('[data-k]')].map((k) => { const l = [...k.querySelectorAll('.t-reel')].map((r) => { const seen = [...r.childNodes].map((c) => (c.className === 't-reel-col' ? [...c.querySelectorAll('.t-reel-digit')].find((d) => +getComputedStyle(d).opacity > 0.9)?.textContent ?? '?' : c.textContent)).join(''); return [seen, r.nextElementSibling?.textContent ?? ''] }); return [k.dataset.k, l] })))
+  const bad = (r) => Object.entries(r).flatMap(([k, l]) => l.filter(([a, b]) => a !== b).map((x) => `${k} ${x}`))
+  const turning = async (p) => { const a = await p.evaluate(() => [...document.querySelectorAll('[data-k]')].map((k) => [k.dataset.k, [...k.querySelectorAll('.t-reel-digit')].some((d) => /blur|translateY\((?!0)/.test(d.style.cssText) && d.style.transform !== 'none')])); return a.filter((x) => x[1]).map((x) => x[0]) }
+  for (const o of [{}, { dir: 'rtl' }, { lang: 'ar', dir: 'rtl' }]) for (const s of ['Below', 'Box', 'Dia']) {
+    const p = await open('count/' + s, { nogl: true, height: 800, ...o }), n = s + J(o); await settle(p, 500)
+    if (s === 'Dia') { await p.evaluate(() => window.v(1300)); await p.getByRole('button', { name: 'Open' }).click(); await settle(p, 120); await p.evaluate(() => window.v(5678 - 4000)); await settle(p, 3500); ok(n + ' changed as it opens: right in the end', !bad(await read(p)).length, J(bad(await read(p)))) }
+    else { await p.evaluate(() => window.v(1678)); await settle(p, 200); const t = await turning(p); await settle(p, 300); const r = await read(p); ok(n + ' out of sight it is the new one at once (Box: it turns there)', s === 'Box' || (!t.length && !bad(r).filter((x) => !x.startsWith('ticker')).length), J([t, bad(r)])); await p.evaluate(() => { const k = document.querySelector('[data-k]'); k.scrollIntoView({ block: 'start' }) }); await settle(p, 3800); ok(n + ' in sight: right', !bad(await read(p)).length, J(bad(await read(p)))) }
+    await p.evaluate(() => window.v(1999)); await settle(p, 250); const t = await turning(p); await settle(p, 4500); const e = bad(await read(p)); ok(n + ' then it turns, and is right', t.includes('counter') && !e.length, J([t, e])); await p.evaluate(() => window.v(3)); await settle(p, 200); await p.evaluate(() => window.v(1010)); await settle(p, 4500); ok(n + ' fewer digits and more, quickly', !bad(await read(p)).length, J(bad(await read(p)))); await p.done()
+  }
+}

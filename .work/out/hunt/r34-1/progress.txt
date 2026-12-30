@@ -1,0 +1,15 @@
+equalizer A=0 B=1
+coupon A=0 B=0
+viewer-360 A=0 B=0
+dock A=0 B=0
+flow-diagram A=0 B=0
+address-input A=0 B=0
+control-center A=0 B=0
+stopwatch A=0 B=0
+xy-pad A=0 B=1
+time-zone-picker A=0 B=0
+cascader A=0 B=0
+hold-button A=0 B=0
+tilt-card A=0 B=0
+confetti A=0 B=0
+magnifier A=0 B=0

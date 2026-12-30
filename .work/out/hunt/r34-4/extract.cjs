@@ -1,0 +1,3 @@
+// every tsx block of the docs pages of my list → ex-<slug>-<n>.tsx (usage snippets with bare JSX are wrapped)
+const fs=require('fs'),D=__dirname,L='treemap gantt-chart tree-table map language-switcher flip-clock download-button story-viewer gradient-picker workspace-switcher country-picker masonry-grid dynamic-island browser-tabs'.split(' ')
+for(const s of L){const m=fs.readFileSync('.output/public/docs/'+s+'.md','utf8');let n=0;for(const [,c0] of m.matchAll(/```tsx\n([\s\S]*?)```/g)){n++;let c=c0;if(!/export /.test(c)){const at=c.search(/^</m);if(at>=0)c=c.slice(0,at)+'export default function X() { return (<>\n'+c.slice(at)+'\n</>) }\n';else c+='\nexport {}\n'};fs.writeFileSync(`${D}/ex-${s}-${n}.tsx`,c)};console.log(s,n)}

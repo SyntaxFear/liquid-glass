@@ -1,0 +1,7 @@
+// Footer. A server writes a bare `hidden` on a folded group (React knows no "until-found"), and `[hidden] { display: none !important }` of Tailwind's and UI SDK's first layers beats every rule of UNFOLDED. So what a server writes has no `hidden`: a class folds it, and gives way to UNFOLDED.
+module.exports = [
+  ['glass-footer.tsx', "import { EDGE, FOCUS, INK, QUIET, fills, giveWay, onlyChild } from './glass-parts'", "import { EDGE, FOCUS, INK, QUIET, fills, giveWay, onlyChild, useWritten } from './glass-parts'"],
+  ['glass-footer.tsx', "  const id = useId()\n  return (\n    <div className={`min-w-0 ${UNFOLDED} ${className}`} {...rest}>", "  const id = useId()\n  // (A server writes a bare `hidden`, whose `display: none !important` no rule of ours can beat: until a script runs a class folds it.)\n  const written = useWritten()\n  return (\n    <div className={`min-w-0 ${UNFOLDED} ${written ? '[&_[data-slot=collapsible-panel][data-closed]]:hidden' : ''} ${className}`} {...rest}>"],
+  ['glass-footer.tsx', '<GlassCollapsibleContent className="p-0 pb-2 @2xl/footer:pb-0">', '<GlassCollapsibleContent render={(props) => <div {...props} hidden={written ? undefined : props.hidden} />} className="p-0 pb-2 @2xl/footer:pb-0">'],
+  ['glass-collapsible.tsx', "} & Omit<ComponentProps<typeof CollapsiblePanel>, 'children' | 'className' | 'render'>", "} & Omit<ComponentProps<typeof CollapsiblePanel>, 'children' | 'className'>"],
+]

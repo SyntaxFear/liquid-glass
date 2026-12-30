@@ -1,0 +1,2 @@
+const fs=require('fs');const S='equalizer coupon viewer-360 dock flow-diagram address-input control-center stopwatch xy-pad time-zone-picker cascader hold-button tilt-card confetti magnifier'.split(' ')
+for(const s of S){const t=fs.readFileSync(`/home/user/liquid-glass/.output/public/docs/${s}.md`,'utf8');let i=0;for(const m of t.matchAll(/```tsx\n([\s\S]*?)```/g)){if(/export default function/.test(m[1])){fs.writeFileSync(__dirname+`/ex-${s}-${i++}.tsx`,m[1])}}console.log(s,i)}

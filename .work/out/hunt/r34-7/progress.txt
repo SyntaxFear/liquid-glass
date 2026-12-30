@@ -1,0 +1,13 @@
+barcode-scanner A=0 B=0
+card-stack A=0 B=0
+activity-feed A=0 B=0
+cookie-consent A=0 B=1
+masked-input A=0 B=1
+app-switcher A=0 B=1
+word-cloud A=0 B=0
+sankey-chart A=0 B=1
+calculator A=0 B=0
+playlist A=0 B=1
+product-card A=0 B=0
+weather-card A=0 B=0
+call-controls A=0 B=0

@@ -1,0 +1,4 @@
+module.exports = async ({ open, ok, settle }) => { const W = (p, f, a) => p.evaluate(f, a)
+  for (const nogl of [true, false]) { const p = await open('e/LockCode', { nogl, width: 390, height: 800 }); await p.getByRole('button', { name: 'Lock the page' }).click(); await settle(p, 700); await p.getByRole('dialog').getByRole('slider').focus(); await p.keyboard.press('End')
+    const t = Date.now(); await p.getByText('Enter your code').waitFor(); ok('there', true, String(Date.now() - t)); await settle(p, 300); await p.keyboard.type('1111', { delay: 40 }); const log = []; for (let i = 0; i < 14; i++) { log.push((await p.getByRole('dialog').getByRole('status').allTextContents()).join('/') + ':' + await W(p, () => document.querySelector('[role=dialog] input')?.value)); await settle(p, 150) } ok('log', true, log.join(' ')); await p.done() }
+}

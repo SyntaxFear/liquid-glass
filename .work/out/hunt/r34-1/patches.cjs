@@ -1,0 +1,1 @@
+module.exports = [['controls/shared.ts', "if (event.target !== root.current?.querySelector('input')?.form) return", "if (![...(root.current?.querySelectorAll('input') ?? [])].some((input) => input.form === event.target)) return"]]

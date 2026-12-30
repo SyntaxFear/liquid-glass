@@ -1,0 +1,6 @@
+module.exports = async ({ open, ok, settle }) => {
+  for (const [s, themes] of [['Funnel', ['light', 'dark']], ['Tiers', ['dark']], ['Words', ['dark']], ['Wheel', ['dark']]]) for (const theme of themes) { const p = await open('gap/' + s, { theme, width: 760, height: 560, wait: 1500 }); await p.screenshot({ path: `${__dirname}/p-${s}-${theme}.png` }); await p.done() }
+  const p = await open('gap/CartSheet', { nogl: true, width: 390, touch: true }); await p.getByRole('button', { name: 'Cart' }).tap(); await settle(p, 1200); const row = await p.getByText('Ridge backpack').boundingBox(), cdp = await p.context().newCDPSession(p), y = row.y + 8, t = (type, x) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: x ? [{ x, y }] : [] })
+  await t('touchStart', 300); for (let x = 290; x >= 200; x -= 10) { await t('touchMove', x); await settle(p, 16) } await t('touchEnd'); await settle(p, 900); await p.screenshot({ path: `${__dirname}/p-Z.png` })
+  const under = await p.evaluate((y) => { const e = document.elementFromPoint(350, y + 20)?.closest('button'); return e && (e.getAttribute('aria-label') ?? e.textContent) }, y); console.log('LOG under', under); await p.touchscreen.tap(350, y + 20); await settle(p, 1200); eqc = await p.getByText('Ridge backpack').count(); console.log('LOG left', eqc); ok('aside', !!under); await p.done()
+}

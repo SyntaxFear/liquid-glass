@@ -1,0 +1,1 @@
+{"extends":"../../../../tsconfig.json","compilerOptions":{"noEmit":true,"incremental":false,"noUnusedLocals":false,"noUnusedParameters":false,"paths":{"@/*":["../../../../src/*"],"#/*":["../../../../src/*"]}},"include":["ex-*.tsx","../../../../src/vite-env.d.ts"],"exclude":[]}

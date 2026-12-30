@@ -1,0 +1,21 @@
+# Round 34, hunter 1
+Tools: `extract.cjs` (the examples of each page, one file each), `exrun.cjs <theme> <width> slugs` (opens them), scripts `a.cjs`…
+
+equalizer: tried by hand in a.cjs (numbers, keys, names, unit, locale, form, field, dialog, size); 1 failed. The finger, 31 bands, late and refusing parents, reduced motion: read in the standing test equalizer.cjs, not run again.
+B1 (equalizer, xy-pad) glass controls/shared.ts:36 `useReset` asks the FIRST input of the part for its form. In these two the first is the range, which has no `form` attribute (the hidden one beside it has). So with `form="far"` the form's Reset leaves the drops where they are, though the page says of `defaultValue` "what a form's reset goes back to" and of `form` "the id of a form elsewhere". Script far.cjs (two lines fail, with patches.cjs pass; the wheel, native input beside them do go back). Time Zone Picker with `defaultValue="local"` the same (its text input has no form; not mended by the line): seen, left.
+coupon: tried in a.cjs (names, words, waiting, no, taken, kept by the page, 400 px, last day, width and corners); none failed. Copying and the day after the last: read in coupon.cjs, not run again.
+viewer-360: b.cjs, b2.cjs: usage, keys, Escape, the example's three buttons pressed while it turns by itself (each goes there and it stops), the shorter way, ratio, fit, ring, label, locale, off, height, a turn in 2.00 s; none failed. End (the last photo) is not on the page: seen, left.
+dock: b.cjs, real glass: usage as it stands, half as large again (48 to 72 px), box unmoved, keys, off, link, words, sizes, a face, nothing in it, 24 px above; none failed.
+flow-diagram: b.cjs: usage as it stands, ends, question, table words, empty, defaultActive, Escape; none failed.
+address-input: c.cjs: usage as it stands with an answering /api, two letters and three, whole value, France, minLength, empty, a second step (apartment kept, another part drops the answer, failure said), form, one country, regions by code, labels, autoComplete, suggested, 480 px; none failed. Round 33's `throwIfAborted` is whole: read, and the dropped answer tried.
+control-center: c.cjs, real glass: usage as it stands, pull, keys, cancel, pressedIcon, off, format, tile, link, 4/6/8 square cells, bare in a sheet; none failed.
+stopwatch: c.cjs: both usages as they stand, a reload, laps, words, sizes, precision 0 and 1; none failed.
+xy-pad: d.cjs: usage as it stands, 18rem and two thirds, all keys, h-40, own axes, form, reset; 2 failed: B1 above, and
+B2 (words) the row of `defaultValue`: "what a double press and a form's reset go back to. By default the middle of each." With a `value` and no `defaultValue` (the page's own third example, Without figures) a double press leaves the drop where it was pressed (glass-xy-pad.tsx, `again && (defaultValue || !given)`), and a reset too. d.cjs, line NOTE. The code means it; the sentence should say it.
+time-zone-picker: d.cjs: usage as it stands, seven ways to find a zone, Escape, clear, reset, headings, date, zones, start, the hook in a Combobox; none failed.
+cascader: d.cjs: usage as it stands, way and options, names fetched at once, loading, failure, again, any level, search, words, form, reset; none failed.
+hold-button: e.cjs, e2.cjs, e3.cjs: 1200 ms (1202), 400 ms, let go, pending, success, resetAfter, a throw, Space, a click asks and the second confirms, sizes, off; none failed (the 1200 ms line and "Deleting" failed in e.cjs, where a picture was taken in the middle of the hold; alone in e2.cjs both pass).
+tilt-card: e.cjs, e2.cjs, f.cjs: 10 degrees, own place, layer, 0, bare with rotate and translate, button, link, reduced; none failed (two lines failed in e.cjs for want of a pause, pass in e2.cjs).
+confetti: e.cjs: thrown over all, onEnd, gone, box, the promise, true from the start, reduced; none failed.
+magnifier: e2.cjs to e4.cjs, f.cjs: 3/2, detail only with the lens, sizes, live, a picture from elsewhere, off, keys, Escape, a finger held and moved; none failed. Round 33's muted copy and the ref: read, not tried.
+Examples: all 35 with real glass, light 640 px and dark (390 px; address-input, cascader 640 px), looked at, fine. At 390 px hold-button, stopwatch, time-zone-picker usage 65 px wider: the grid behind the demos, known.

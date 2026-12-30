@@ -1,0 +1,5 @@
+export { default as CartSheet } from '@/docs/demos/glass-shopping-cart-sheet'
+export { default as Funnel } from '@/docs/demos/glass-funnel-chart-weeks'
+export { default as Tiers } from '@/docs/demos/glass-seat-picker-tiers'
+export { default as Words } from '@/docs/demos/glass-follow-button-words'
+export { default as Wheel } from '@/docs/demos/glass-wheel-picker-basic'

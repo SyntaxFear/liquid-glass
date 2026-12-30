@@ -1,0 +1,3 @@
+module.exports=async({open,ok,settle})=>{const p=await open('gf/Two',{nogl:true,width:800});await settle(p,300);const g=await p.locator('#root').ariaSnapshot();ok('the first colour keeps its name in a Field',/slider "Color stop 1"/.test(g)&&/group "Poster"/.test(g),g);
+await p.getByText('Poster').click();await settle(p,100);console.log('focus after label:',await p.evaluate(()=>document.activeElement.getAttribute('aria-label')));
+await p.locator('#g').getByLabel('Add a color').click();await p.locator('#g [role=slider]').first().focus();await p.keyboard.press('Delete');await settle(p,100);console.log(await p.locator('#g').ariaSnapshot());await p.done()}

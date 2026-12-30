@@ -1,0 +1,1 @@
+const N=require('./names.json');module.exports=async({open,ok,settle})=>{const only=process.env.ONLY?.split(',');for(const n of N){if(only&&!only.some(o=>n.startsWith(o)))continue;for(const theme of ['light','dark']){const p=await open(n+'/default',{theme,wait:2200,width:760,height:620});await p.screenshot({path:__dirname+'/'+n+'-'+theme+'.png'});await p.done()}}ok('shown',true)}

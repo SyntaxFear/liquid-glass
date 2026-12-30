@@ -1,0 +1,6 @@
+module.exports = async ({ open, ok, settle }) => {
+  const p = await open('f/MaText', { nogl: true, width: 640, height: 900, touch: true }); const m = p.getByLabel('Lupe md'); const at = () => m.evaluate((e) => { const t = [...e.parentElement.querySelectorAll('*')].map((x) => x.style?.transform).find((x) => /^translate/.test(x || '')); return (/translate\(([-\d.]+)px/.exec(t) || [])[1] * 1 })
+  const r = await m.boundingBox(), c = await p.context().newCDPSession(p), t = (type, x, y) => c.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] })
+  const rest = await at(); await t('touchStart', r.x + 350, r.y + 90); await settle(p, 700); const held = await at(); ok('a finger held: the lens comes', held > rest + 100, [rest, held].join()); await t('touchMove', r.x + 250, r.y + 90); await settle(p, 500); ok('goes with it', (await at()) < held - 50, await at()); await t('touchEnd'); await settle(p, 900); console.log('after the finger:', await at()); await p.done()
+  const q = await open('f/TiUsage', { nogl: true, reduced: true }); const a = await q.locator('#a').boundingBox(); await q.mouse.move(a.x + 280, a.y + 50); await settle(q, 600); console.log('tilt, reduced:', await q.locator('#a').evaluate((e) => e.style.transform)); await q.done()
+}
