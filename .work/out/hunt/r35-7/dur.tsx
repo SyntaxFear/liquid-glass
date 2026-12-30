@@ -1,0 +1,11 @@
+import type { ReactNode } from 'react'
+import { GlassDurationPicker } from '@/components/liquid-glass/glass-duration-picker'
+import { GlassWheel, GlassWheelPicker } from '@/components/liquid-glass/glass-wheel-picker'
+import { GlassOnboardingChecklist } from '@/components/liquid-glass/glass-onboarding-checklist'
+const D = (p: any) => <GlassDurationPicker aria-label="A" defaultValue={5400000} step={5} intro={false} {...p} />
+const Row = ({ id, text, className = 'items-center justify-between', children }: { id: string; text: string; className?: string; children: ReactNode }) => <div id={id} className={`flex gap-4 ${className}`}><div><p className="font-medium">Cook for</p><p className="text-sm">{text}</p></div>{children}</div>
+const SHORT = 'How long the oven stays on.', MID = 'The oven turns itself off after this time and rings.', LONG = 'The oven turns itself off after this time, rings three times, and keeps the food warm for another half an hour if nobody comes.'
+export const Rows = () => <main className="grid gap-6 p-4"><Row id="short" text={SHORT}><D /></Row><Row id="mid" text={MID}><D /></Row><Row id="long" text={LONG}><D /></Row><Row id="full" text={SHORT}><D className="w-full" /></Row><Row id="wide" text={LONG}><D className="w-48" /></Row><Row id="secs" text={MID}><D units={['hours', 'minutes', 'seconds']} /></Row><Row id="four" text={LONG}><D units={['days', 'hours', 'minutes', 'seconds']} /></Row>
+  <Row id="wheel" text={LONG}><GlassWheelPicker><GlassWheel aria-label="Weight" unit="kg" defaultValue="70" options={['68', '69', '70', '71']} /><GlassWheel aria-label="City" defaultValue="Bosnia and Herzegovina" options={['Bosnia and Herzegovina', 'Bern']} /></GlassWheelPicker></Row>
+  <div id="narrow" className="w-24"><D /></div><div id="col" className="flex h-40 flex-col gap-4 overflow-y-auto"><D /><p>{LONG}</p></div><div id="two" className="flex gap-2"><D /><D /></div></main>
+export const Steps = () => <main className="p-10"><GlassOnboardingChecklist title="Go" steps={[{ value: 'a', label: 'One', description: 'x' }, { value: 'b', label: 'Cond', action: false }, { value: 'c', label: 'Empty', description: '' }, { value: 'd', label: 'Zero', description: 0 }]} /></main>

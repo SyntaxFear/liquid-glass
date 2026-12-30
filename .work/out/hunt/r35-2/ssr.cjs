@@ -1,0 +1,14 @@
+// Row 1: the server's page without a script, and then alive. ONLY=Coupon,… PIC=1
+const lib = require('../../../tools/scenes.cjs')
+const M = () => { const v = (e) => { const r = e.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)].join('x') }; const main = document.querySelector('main'); const k = main.firstElementChild; const vis = (e) => { for (let a = e; a && a !== document.body; a = a.parentElement) { const s = getComputedStyle(a); if (s.display === 'none' || s.visibility === 'hidden' || +s.opacity < 0.05) return false } return true }; const t = []; const w = document.createTreeWalker(main, 4); while (w.nextNode()) { const e = w.currentNode.parentElement; if (w.currentNode.data.trim() && !/STYLE|SCRIPT/.test(e.tagName) && vis(e) && !e.closest('.sr-only')) { const r = e.getBoundingClientRect(); if (r.width > 1) t.push(w.currentNode.data.trim()) } } return { size: v(k), text: t.join('|'), icons: [...main.querySelectorAll('svg,img')].filter((e) => vis(e) && e.getBoundingClientRect().width > 1).length, scroll: document.documentElement.scrollWidth } }
+lib.run('main', ['kit'], async ({ open, ok, html, browser }) => {
+  let p = await open('kit/Coupon', { nogl: true }); const css = await p.evaluate(() => [...document.styleSheets].flatMap((s) => [...s.cssRules]).map((r) => r.cssText).join('')); await p.done()
+  for (const s of (process.env.ONLY || 'Coupon,Xy,Code,Draw,Heat,Days,Cart1,Map1,Grad,Gpan,Spot,Lead,Icon,Ipan,Pdf,Play,Prog').split(',')) {
+    if (html['kit/' + s].startsWith('ERROR')) { ok(s + ' server', false, html['kit/' + s].slice(0, 600)); continue }
+    for (const js of [true, false]) { const c = await browser.newContext({ viewport: { width: 390, height: 844 }, javaScriptEnabled: js }), q = await c.newPage(); await q.setContent(`<!doctype html><html data-theme="light"><meta name="viewport" content="width=device-width"><style>${css}</style><body class="bg-stage"><div id="root">${html['kit/' + s]}</div>`); if (process.env.PIC && js) await q.screenshot({ path: `${__dirname}/ssr-${s}.png` }); if (js) { global.before = await q.evaluate(M) } else { const b = await q.evaluate(M).catch(() => null); if (b && JSON.stringify(b) !== JSON.stringify(global.before)) console.log('  noscript differs', JSON.stringify(b).slice(0, 500)) } await c.close() }
+    p = await open('kit/' + s, { nogl: true, width: 390, height: 844, ssr: true, wait: 1500 }); const after = await p.evaluate(M), errs = await p.evaluate(() => window.errs.join())
+    ok(s + ' hydrates', !errs, errs); const b = global.before
+    ok(s + ' the same before its script', b.size === after.size && b.text === after.text && b.icons === after.icons, `\n   before ${b.size} i${b.icons} ${b.text.slice(0, 420)}\n   after  ${after.size} i${after.icons} ${after.text.slice(0, 420)}`)
+    if (process.env.PIC) await p.screenshot({ path: `${__dirname}/ssr-${s}-b.png` }); await p.done()
+  }
+}, { ssr: true })

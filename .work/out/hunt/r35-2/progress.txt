@@ -1,0 +1,14 @@
+coupon A=0 B=0
+xy-pad A=0 B=0
+code-editor A=0 B=1
+drawing-canvas A=0 B=1
+heatmap A=0 B=1
+shopping-cart A=0 B=0
+map A=0 B=0
+gradient-picker A=0 B=0
+spotlight-card A=0 B=0
+leaderboard A=0 B=2
+icon-picker A=0 B=0
+scroll-progress A=0 B=0
+pdf-viewer A=0 B=0
+playlist A=0 B=0

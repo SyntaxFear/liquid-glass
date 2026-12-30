@@ -1,0 +1,1 @@
+module.exports = async ({ open }) => { for (const n of ['Wall', 'Plain', 'Row']) { const p = await open('wall/' + n, { width: 760, height: 560, wait: 3000 }); await p.screenshot({ path: __dirname + `/wall-${n}.png` }); await p.done() } }

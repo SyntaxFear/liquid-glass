@@ -1,0 +1,5 @@
+# r35-8 (repairs of round 34, parts of the first 120)
+A1 every control on the small renderer (controls/glass/useGlassCanvas.ts): in the page as a server sends it, Checkbox, Switch, Radio Group, Range Slider, Progress, Stepper, Choice Card's mark, Knob, Gauge, Progress Circle, Storage Meter, XY Pad, Equalizer, Joystick and the drops of the colour panels show NOTHING until the renderer has loaded: words without boxes, no telling which is chosen; Stepper's numbers white on the light page. The plain CSS look is there already (`failed`), only not used. patches.cjs entries 1 to 7. first.cjs (8 marks of 1 colour now; all drawn with it), more.cjs (hydration). Pictures side.png, side2.png (now | with it | alive).
+B1 compare-slider from the server: lens and line in the top left corner, only `before` seen, then a jump. patches.cjs 8 to 12, comp.cjs, side3.png.
+B2 lightbox (sentence): GlassLightboxImage `aspect-square` in a flex column that scrolls is 0 px high; Compare Slider and Magnifier say "add shrink-0", its className (content.ts:18799) does not. lay.cjs.
+B3 map (sentence): `max-h-48` in a flex column that scrolls: 0 px high (`holds` steps back for max-h-). lay.cjs.

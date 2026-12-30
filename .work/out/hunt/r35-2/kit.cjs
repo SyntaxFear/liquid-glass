@@ -1,0 +1,1 @@
+module.exports = async ({ open }) => { for (const [s, theme] of [['Pdf', 'dark'], ['Play', 'light'], ['Play', 'dark']]) { const p = await open('kit/' + s, { theme, width: 390, height: 640, wait: 3000 }); await p.screenshot({ path: `${__dirname}/g-${s}-${theme}.png` }); await p.done() } }

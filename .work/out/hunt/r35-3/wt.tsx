@@ -1,0 +1,15 @@
+import { useState } from 'react'
+import { GlassWorkspaceSwitcher } from '@/components/liquid-glass/glass-workspace-switcher'
+import { GlassBrowserTabs, GlassBrowserTabsPanel, type GlassBrowserTab } from '@/components/liquid-glass/glass-browser-tabs'
+import { GlassMenuItem } from '@/components/liquid-glass/glass-menu'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
+import { GlassInput } from '@/components/liquid-glass/glass-input'
+import { GlassAvatar } from '@/components/liquid-glass/glass-avatar'
+import { GlassPanel } from '@/components/liquid-glass/glass-panel'
+const say = (x: unknown) => void ((window as any).said ??= []).push(x)
+const spaces = [{ value: 'h', name: 'Harbour', detail: '24 members' }, { value: 's', name: 'North Studio', detail: '6 members' }, { value: 'x', name: 'A workspace with a name that goes on for longer than there is', detail: 'x', disabled: true }]
+export const Work = () => <div className="flex flex-col items-start gap-3 p-4"><GlassWorkspaceSwitcher workspaces={spaces} onValueChange={(v) => say(v)} onAdd={() => say('add')} addLabel={<b>New one</b>} heading={<>All <i>of them</i></>}><GlassMenuItem onSelect={() => say('manage')}>Manage</GlassMenuItem></GlassWorkspaceSwitcher>
+  <GlassWorkspaceSwitcher workspaces={spaces} defaultValue="s" compact label="Compact" onValueChange={(v) => say('c' + v)} heading={null} /><GlassWorkspaceSwitcher workspaces={spaces} defaultValue={null} label="None" variant="plain" />
+  <GlassWorkspaceSwitcher workspaces={spaces} onValueChange={(v) => say('t' + v)} trigger={<GlassButton>Own trigger</GlassButton>} /><GlassWorkspaceSwitcher workspaces={[]} label="Empty" placeholder="Nothing yet" onAdd={() => say('add2')} /></div>
+export const Bar = () => { const [n, s] = useState(0); const [items, set] = useState<GlassBrowserTab[]>([{ value: 'p', label: 'Home', pinned: true }, { value: 'a', label: 'Trip', icon: <GlassAvatar name="Ann B" size="xs" /> }, { value: 'b', label: 'Map', icon: '🗺' }, { value: 'c', label: 'Photos of the summer that was longer than any', unsaved: true }]); return <div className="p-4"><GlassBrowserTabs aria-label="P" items={items} onItemsChange={(i) => { set(i); say('i' + i.map((x) => x.value)) }} onValueChange={(v) => say('v' + v)} defaultValue="a" onAdd={() => { say('add'); s(n + 1); set([...items, { value: 'n' + n, label: 'New ' + n }]) }}><GlassBrowserTabsPanel value="a" keepMounted><GlassInput aria-label="in a" /></GlassBrowserTabsPanel><GlassBrowserTabsPanel value="b">Map</GlassBrowserTabsPanel></GlassBrowserTabs></div> }
+export const Rows = () => <div className="flex flex-col gap-4 p-4"><div className="flex gap-3"><GlassPanel className="h-24 w-24 shrink-0" /><GlassBrowserTabs aria-label="P" defaultItems={[{ value: 'a', label: 'Trip' }, { value: 'b', label: 'Map' }]} /></div><div className="flex h-60 flex-col gap-3 overflow-y-auto border p-2"><GlassBrowserTabs aria-label="Q" defaultItems={[{ value: 'a', label: 'Trip' }, { value: 'b', label: 'Map' }]}><GlassBrowserTabsPanel value="a">{'Words of it. '.repeat(120)}</GlassBrowserTabsPanel></GlassBrowserTabs></div></div>

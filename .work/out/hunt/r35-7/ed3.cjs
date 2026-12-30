@@ -1,0 +1,4 @@
+module.exports = async ({ open, ok, settle }) => {
+  const m = (p) => p.evaluate(() => { const r = document.querySelector('#x'), h = r.firstElementChild, row = h.querySelector('[data-glass-dock-part]').parentElement; const g = (e) => { const b = e.getBoundingClientRect(); return Math.round(b.left) + '..' + Math.round(b.right) }; return JSON.stringify({ main: g(document.querySelector('main')), root: g(r), host: g(h), row: g(row), sw: row.scrollWidth, cw: row.clientWidth, scrolls: getComputedStyle(row).overflowX, iw: innerWidth, dw: document.documentElement.clientWidth, sx: scrollX }) })
+  for (const o of [{ width: 390 }, { width: 390, touch: true }, { width: 420, touch: true }, { width: 360, touch: true }, { width: 360 }]) { const p = await open('ed3/E_dock', { nogl: true, height: 800, ...o }); console.log(JSON.stringify(o), await m(p)); await p.done() }
+}

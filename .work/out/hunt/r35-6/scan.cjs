@@ -1,0 +1,8 @@
+module.exports = async ({ open, ok, settle }) => {
+  for (const touch of [false, true]) {
+    const p = await open('scan/Column', { nogl: true, width: 390, height: 700, touch }); const b = p.getByRole('button', { name: /Start/ }); await b.scrollIntoViewIfNeeded(); const r = await b.boundingBox(); const [x, y] = [r.x + 10, r.y + r.height * 0.3]; touch ? await p.touchscreen.tap(x, y) : await p.mouse.click(x, y); await settle(p, 700); await p.screenshot({ path: `${__dirname}/s1.png` }); await settle(p, 2200); ok('read once', (await p.evaluate(() => window.log.join())) === 'activetrue,scanA1,activefalse' || (await p.evaluate(() => window.log.filter((l) => /scan/.test(l)).length)) === 1, await p.evaluate(() => window.log.join())); await p.screenshot({ path: `${__dirname}/s2.png` })
+    const f = p.getByRole('textbox').first(); await f.click(); await p.keyboard.type('77'); await p.keyboard.press('Enter'); await settle(p, 300); ok('typed', await p.evaluate(() => window.log.includes('scan77')), await p.evaluate(() => window.log.join())); await p.done()
+  }
+  let p = await open('scan/Two', { nogl: true, width: 390, height: 700 }); await p.getByRole('button', { name: /Start/ }).nth(0).click(); await settle(p, 300); await p.getByRole('button', { name: /Start/ }).last().click(); await settle(p, 2600); await p.screenshot({ path: `${__dirname}/s3.png` }); console.log(await p.evaluate(() => window.log.join())); await p.done()
+  p = await open('scan/Later', { nogl: true, width: 390, height: 700 }); await p.getByText('show').click(); await settle(p, 300); await p.getByRole('button', { name: /Start/ }).click(); await settle(p, 2500); await p.screenshot({ path: `${__dirname}/s4.png` }); console.log(await p.evaluate(() => window.log.join())); await p.done()
+}

@@ -1,0 +1,4 @@
+import { P } from './parts'
+import { GlassBackToTop } from '@/components/liquid-glass/glass-back-to-top'
+export const Page = () => <main className="flex flex-col gap-4 p-4 text-center uppercase whitespace-nowrap"><div className="whitespace-normal">{'Words that go by under it, line after line. '.repeat(300)}</div><GlassBackToTop showProgress extended /><GlassBackToTop position="bottom-start" /></main>
+export const Box = () => <div className="grid grid-cols-2 gap-4 p-4"><div className="relative h-80 rounded-2xl border"><div className="h-full overflow-y-auto p-4">{'Words that go by. '.repeat(400)}</div><GlassBackToTop className="absolute" showProgress /></div><div className="flex h-80 flex-col"><div className="relative min-h-0 flex-1"><div className="h-full overflow-y-auto p-4">{'Words that go by. '.repeat(400)}</div><GlassBackToTop className="absolute" size="md" /></div></div></div>

@@ -1,0 +1,5 @@
+import sys
+from PIL import Image
+ims=[Image.open(f) for f in sys.argv[2:]]; w=sum(i.width for i in ims)+8*len(ims); h=max(i.height for i in ims); o=Image.new('RGB',(w,h),'#f0f'); x=0
+for i in ims: o.paste(i,(x,0)); x+=i.width+8
+o.save(sys.argv[1])

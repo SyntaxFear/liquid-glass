@@ -1,0 +1,1 @@
+module.exports = async ({ open, ok }) => { const p = await open('st/S', { nogl: true, width: 700, height: 500 }); const h = await p.locator('[data-glass-host]').evaluateAll((e) => e.map((x) => [x.offsetHeight, x.offsetWidth].join('x'))); ok('as tall as its size, whatever is beside it', h.map((x) => x.split('x')[0]).join() === '32,40,48,40,40,40', h.join()); await p.done() }

@@ -1,0 +1,5 @@
+import { GlassTestimonial } from '@/components/liquid-glass/glass-testimonial'
+const T = ['We were open again by noon.', 'I changed the date twice and never had to call anyone. The second time was half past eleven at night, from a bus with one bar of signal.', 'It says what it will cost, and then it costs that.', 'Quiet, clean, and the coffee is better than at home. We came for two nights and stayed for six.', 'They remembered my son.']
+export const Wall = () => <main className="p-5"><div className="columns-2 gap-4 space-y-4">{T.map((t, i) => <GlassTestimonial key={t} name={'Name ' + i} description="Somewhere" rating={5} lines={3} className="break-inside-avoid">{t}</GlassTestimonial>)}</div></main>
+export const Plain = () => <main className="p-5"><div className="columns-2 gap-4 space-y-4">{T.map((t, i) => <GlassTestimonial key={t} name={'Name ' + i} description="Somewhere" rating={5}>{t}</GlassTestimonial>)}</div></main>
+export const Row = () => <main className="p-5"><div className="flex gap-4">{T.slice(0, 3).map((t, i) => <GlassTestimonial key={t} name={'Name ' + i} description="Somewhere" rating={5}>{t}</GlassTestimonial>)}</div></main>

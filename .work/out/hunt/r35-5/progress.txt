@@ -1,0 +1,15 @@
+flow-diagram A=0 B=0
+hold-button A=0 B=0
+testimonial A=1 B=0
+world-clock A=0 B=1
+candlestick-chart A=0 B=0
+seat-picker A=0 B=0
+funnel-chart A=0 B=0
+language-switcher A=0 B=0
+masonry-grid A=0 B=0
+hotspot A=1 B=0
+radial-menu A=1 B=0
+poll A=0 B=0
+back-to-top A=0 B=0
+masked-input A=0 B=0
+weather-card A=0 B=0

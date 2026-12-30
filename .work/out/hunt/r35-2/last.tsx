@@ -1,0 +1,17 @@
+import { useState } from 'react'
+import { GlassGradientPicker, GlassGradientPanel } from '@/components/liquid-glass/glass-gradient-picker'
+import { GlassField, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
+import { GlassSpotlightCard, GlassSpotlightGroup } from '@/components/liquid-glass/glass-spotlight-card'
+import { GlassScrollProgress } from '@/components/liquid-glass/glass-scroll-progress'
+import { GlassPdfViewer } from '@/components/liquid-glass/glass-pdf-viewer'
+import { GlassToolbarButton } from '@/components/liquid-glass/glass-toolbar'
+import { GlassPlaylist } from '@/components/liquid-glass/glass-playlist'
+import { GlassSoftButton } from '@/components/liquid-glass/glass-soft-button'
+const log = (n: string) => () => { const w = window as any; (w.log ??= []).push(n) }
+export const Grad = () => { const [v, set] = useState('linear-gradient(90deg, #ff2d55, #6155f5)'); return <main className="flex flex-col gap-3 p-4"><form onSubmit={(e) => { e.preventDefault(); (window as any).sent = new FormData(e.currentTarget).get('g') }}><GlassField name="g"><GlassFieldLabel>Cover</GlassFieldLabel><GlassGradientPicker value={v} onValueChange={set} showValue={false} /></GlassField><button>Send</button></form><GlassGradientPicker value="nonsense" /><GlassGradientPicker value="" aria-label="none" /><p id="v">{v}</p><GlassGradientPanel className="w-full" types={['linear']} maxStops={2} /></main> }
+export const Spot = () => <main className="p-4"><GlassSpotlightGroup className="grid grid-cols-2 gap-3">{['plain', 'glass'].map((v: any) => <GlassSpotlightCard key={v} variant={v} data-k={v} className="overflow-hidden p-0"><img alt="" className="h-20 w-full bg-red-300" /><div className="p-4">{v} <GlassSoftButton onClick={log(v)}>Go</GlassSoftButton></div></GlassSpotlightCard>)}</GlassSpotlightGroup><GlassSpotlightCard className="flex h-40 items-center justify-center" data-k="flex">middle</GlassSpotlightCard><GlassSpotlightCard className="absolute right-2 bottom-2 w-20" data-k="abs">corner</GlassSpotlightCard></main>
+export const Prog = () => { const [n, set] = useState(1); return <main><GlassScrollProgress from="article" className="top-14" /><button onClick={() => set(3)}>More</button><article>{Array.from({ length: n * 30 }, (_, i) => <p key={i} className="p-3">Line {i}</p>)}</article><footer style={{ height: 900 }}>foot</footer></main> }
+const doc: any = { numPages: 3, getPage: async () => ({ getViewport: ({ scale }: any) => ({ width: 300 * scale, height: 400 * scale, transform: [scale, 0, 0, -scale, 0, 400 * scale] }), render: () => ({ promise: Promise.resolve(), cancel() {} }), getTextContent: async () => ({ items: [], styles: {} }) }) }
+const load = async () => doc
+export const Pdf = () => { const [src, set] = useState<string | null>(null); return <main className="p-4"><button onClick={() => set('a')}>Open</button><GlassPdfViewer data-k="" src={src} load={load} actions={<><GlassToolbarButton label="Print" icon={<b>P</b>} onSelect={log('print')} /><GlassToolbarButton asChild label="Get" icon={<b>G</b>}><a href="#get" onClick={(e) => { e.preventDefault(); log('get')() }} /></GlassToolbarButton></>} /></main> }
+export const Play = () => <main className="p-4"><div className="flex h-96 flex-col"><GlassPlaylist data-k="" className="min-h-0 flex-1" tracks={Array.from({ length: 20 }, (_, i) => ({ id: 's' + i, title: 'Song ' + i, src: '', duration: 9 }))} /></div></main>

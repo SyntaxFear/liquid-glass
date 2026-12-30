@@ -1,0 +1,9 @@
+module.exports = async ({ open, ok, settle }) => {
+  const said = (p) => p.evaluate(() => { const s = window.said ?? []; window.said = []; return s })
+  let p = await open('ci/Out', { nogl: true, width: 390, height: 500 })
+  await p.getByRole('button', { name: 'Pay' }).click(); await settle(p, 300); console.log('empty', JSON.stringify(await said(p)), await p.evaluate(() => document.activeElement.autocomplete), await p.locator('[role=alert],[data-slot*=error]').allInnerTexts())
+  await p.keyboard.type('4242424242424242123499912'.slice(0, 23)); await settle(p, 200); console.log(await p.getByRole('textbox').evaluateAll((e) => e.map((x) => x.value).join('|')), await p.getByRole('img').count()); await said(p)
+  await p.keyboard.press('Enter'); await settle(p, 200); console.log('enter', JSON.stringify(await said(p)))
+  await p.getByRole('button', { name: 'Reset' }).click(); await settle(p, 200); console.log('reset', await p.getByRole('textbox').evaluateAll((e) => e.map((x) => x.value).join('|')), JSON.stringify(await said(p)), 'alerts', await p.locator('[data-slot*=error]').allInnerTexts()); await p.getByRole('textbox').first().fill('5555555555554444'); await settle(p, 200); await p.screenshot({ path: __dirname + '/ci1.png' }); await p.done()
+  p = await open('ci/Flip', { width: 390, height: 440, theme: 'dark' }); await p.getByText('Front').click(); await settle(p, 900); const t = p.getByRole('textbox', { name: 'Number' }).first(); await t.click(); await p.keyboard.type('4242424242424242'); await settle(p, 300); const b = await t.boundingBox(); await p.mouse.click(b.x - 14, b.y + 10); await p.mouse.click(b.x + 100, b.y + 20 + 39); await settle(p, 700); console.log('flip', JSON.stringify((await said(p)).at(-1)), await t.isVisible()); await p.screenshot({ path: __dirname + '/ci2.png' }); await p.done()
+}

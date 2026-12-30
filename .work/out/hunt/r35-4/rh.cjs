@@ -1,0 +1,4 @@
+module.exports=async({open,ok,settle})=>{ const all=(p)=>p.evaluate(()=>[...document.querySelectorAll('svg path')].map(e=>[getComputedStyle(e).stroke+'/'+getComputedStyle(e).fill,Math.round(e.getBoundingClientRect().top),Math.round(e.getBoundingClientRect().height)].join(' ')).filter(s=>!/none.none/.test(s)&&/0, 136|234, 82|0, 145/.test(s)))
+ let p=await open('rh/Seen',{nogl:true,wait:4000}); console.log('seen',JSON.stringify(await all(p))); await p.done()
+ for(const nogl of [true,false]){ p=await open('rh/Hid',{nogl}); await p.evaluate(()=>window.show(true)); for(const ms of [300,1000,3000]){ await settle(p,ms); console.log('hid',nogl,ms,JSON.stringify(await all(p))) } await p.done() }
+ p=await open('rh/Gl',{width:1440,height:1560,timeout:60000}); await p.evaluate(()=>window.show()); for(let i=0;i<7;i++){ await settle(p,4000); console.log('all',i,JSON.stringify((await all(p)).slice(0,6)))} await p.done() }

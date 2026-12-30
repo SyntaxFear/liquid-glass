@@ -1,0 +1,14 @@
+viewer-360 A=0 B=1
+time-zone-picker A=0 B=0
+lyrics A=0 B=0
+card-input A=0 B=0
+treemap A=0 B=0
+gantt-chart A=0 B=1
+tree-table A=0 B=1
+workspace-switcher A=0 B=0
+browser-tabs A=0 B=0
+org-chart A=0 B=1
+flip-card A=0 B=0
+number-keypad A=0 B=0
+activity-feed A=0 B=0
+word-cloud A=1 B=0

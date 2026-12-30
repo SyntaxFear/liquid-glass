@@ -1,0 +1,3 @@
+import { GlassBrowserTabs, GlassBrowserTabsPanel } from '@/components/liquid-glass/glass-browser-tabs'
+const T = ({ size, className }: any) => <GlassBrowserTabs size={size} className={className} aria-label="P" defaultItems={[{ value: 'a', label: 'Trip' }, { value: 'b', label: 'Map' }]} onAdd={() => {}}><GlassBrowserTabsPanel value="a" className="hidden">x</GlassBrowserTabsPanel></GlassBrowserTabs>
+export const S = () => <div className="p-4">{(['sm', 'md', 'lg'] as const).map((s) => <div key={s} className="mb-3 flex gap-3"><div className="h-16 w-16 shrink-0 bg-black/10" /><T size={s} /></div>)}<div className="grid grid-cols-[4rem_1fr] gap-3"><div className="h-16 bg-black/10" /><T /></div><div className="mt-3 flex flex-col"><T /><T className="w-60" /></div></div>

@@ -1,0 +1,1 @@
+module.exports = async ({ open }) => { const p = await open('st2/S', { nogl: true, width: 700, height: 200 }); console.log(await p.locator('[data-glass-host]').evaluateAll((e) => e.map((x) => x.offsetHeight).join())); console.log(await p.evaluate(() => [...document.querySelector('.flex.gap-3').children].map((e) => e.offsetHeight).join())); await p.done() }

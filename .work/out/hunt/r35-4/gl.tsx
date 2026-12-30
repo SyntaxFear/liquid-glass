@@ -1,0 +1,8 @@
+import { useState } from 'react'
+import { PARTS } from './parts'
+import { GlassBookingSlots } from '@/components/liquid-glass/glass-booking-slots'
+import { GlassStorageMeter } from '@/components/liquid-glass/glass-storage-meter'
+export function Gl() { const [on, set] = useState(false); (window as any).show = () => set(true); const H = ({ k, w }: any) => <div style={{ width: w }}>{PARTS[k]}</div>
+ return <main className="p-4"><div style={on ? undefined : { display: 'none' }} className="flex flex-wrap items-start gap-5">{[['equalizer', 320], ['stopwatch', 288], ['magnifier', 330], ['pricing', 480], ['footer', 700], ['radar', 320], ['wheels', 150], ['ticket', 480], ['bento', 660], ['storage', 380], ['booking', 554], ['transfer', 520], ['calculator', 288], ['product', 240], ['lock', 330]].map(([k, w]) => <H key={k} k={k} w={w} />)}</div></main> }
+export function Rep() { const [v, set] = useState<any>('2026-10-16T09:30'); const [d, setD] = useState<any[]>([{ label: 'Photos', value: 40, tone: 'blue' }, { label: 'Apps', value: 20 }, { label: 'Films', value: 10, tone: 'orange' }, { label: 'Music', value: 10 }, { label: 'A', value: 4 }, { label: 'B', value: 4 }]); (window as any).setD = setD
+ return <main className="p-4"><form id="f"><GlassBookingSlots name="t" aria-label="V" today="2026-10-14" slots={['2026-10-16T09:00', '2026-10-16T09:30']} value={v} onValueChange={(n) => { ((window as any).told ??= []).push(n); set(n) }} /><GlassBookingSlots name="u" aria-label="U" today="2026-10-14" slots={['2026-10-16T09:00', '2026-10-16T09:30']} onValueChange={(n) => ((window as any).told2 ??= []).push(n)} /><button type="reset">Reset</button></form><GlassStorageMeter label="m" max={100} format={String} data={d} /></main> }

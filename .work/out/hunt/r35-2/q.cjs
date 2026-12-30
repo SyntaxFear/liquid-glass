@@ -1,0 +1,5 @@
+module.exports = async ({ open, settle }) => {
+  let p = await open('two2/Cart', { nogl: true, width: 390, height: 900, touch: true }); await p.locator('#show').click(); await settle(p, 600)
+  const b = await p.getByRole('button', { name: 'Remove Mug' }).boundingBox(); for (const [x, y] of [[4, b.height - 4], [7, b.height - 7]]) { console.log(JSON.stringify(b), await p.evaluate(([x, y]) => document.elementFromPoint(x, y).outerHTML.slice(0, 160), [b.x + x, b.y + y])); await p.touchscreen.tap(b.x + x, b.y + y); await settle(p, 900); console.log(await p.evaluate(() => (window.log ?? []).join())) } await p.done()
+  for (const later of [true, false]) { p = await open('two2/' + (later ? 'Icon' : 'Now'), { nogl: true, width: 390, height: 900 }); if (later) { await p.locator('#show').click(); await settle(p, 600) } console.log(later, await p.evaluate(() => [...document.querySelectorAll('[data-k] *')].filter((e) => e.scrollHeight > e.clientHeight + 40 && /auto|scroll/.test(getComputedStyle(e).overflowY)).map((e) => e.scrollTop + '/' + e.scrollHeight).join())); await p.done() }
+}
