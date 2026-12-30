@@ -27,7 +27,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useSyncExternalStore, type ReactNode, type Ref } from 'react'
 
 import { GlassButton, type GlassButtonProps } from './glass-button'
-import { useHeld } from './glass-parts'
+import { useHeld, useWritten } from './glass-parts'
 import { GlassSoftButton } from './glass-soft-button'
 import type { GlassSurface } from './glass-surface'
 import { GlassTabs } from './glass-tabs'
@@ -215,12 +215,13 @@ export function GlassThemeSwitcher(props: GlassThemeSwitcherProps) {
   const { value: given, defaultValue = 'system', onValueChange, options = ALL, compact = false, showLabel = false, labels, label = 'Theme', size = 'md', variant = 'glass', storageKey = 'theme', target, turn, disabled = false, surface, className = '', ref, id } = props
   // (A `value` that is there and says nothing yet is a value of yours.)
   const yours = 'value' in props
+  const written = useWritten()
   const words = { ...WORDS, ...labels }
   const first = useRef(defaultValue)
   const store = useCallback(() => storeOf(storageKey, target, first.current), [storageKey, target])
   const listen = useCallback((hear: () => void) => (yours ? () => {} : store().listen(hear)), [yours, store])
   const own = useSyncExternalStore<GlassTheme | null>(listen, () => (yours ? null : store().get()), () => null)
-  const [value, change] = useHeld<GlassTheme | null>(yours ? (isTheme(given) ? given : null) : own, null, (next) => {
+  const [value, change] = useHeld<GlassTheme | null>(yours ? (!written && isTheme(given) ? given : null) : own, null, (next) => {
     if (!next) return
     if (!yours) store().set(next)
     onValueChange?.(next)
