@@ -861,6 +861,8 @@ export function GlassPdfViewer<S = string>({
       across = el.clientWidth
       if (missed.current) hands.current.goTo(at.current, 0, false)
       hands.current.see()
+      // (Of another height, the bar lies over another place of the sheet.)
+      tell()
     })
     size.observe(el)
     el.addEventListener('wheel', wheel, { passive: false })
