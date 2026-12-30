@@ -137,7 +137,7 @@ export function GlassTicket({ title, description, details = [], code, number, st
           {description != null && <div dir="auto" className={`w-fit max-w-full [text-align:-webkit-match-parent] [text-align:match-parent] text-[13px] leading-[18px] text-pretty wrap-anywhere ${QUIET}`}>{description}</div>}
         </div>
         {details.length > 0 && (
-          <dl className="mt-auto grid grid-cols-[repeat(auto-fit,minmax(5.25rem,1fr))] gap-x-4 gap-y-3">
+          <dl className="mt-auto grid text-start grid-cols-[repeat(auto-fit,minmax(5.25rem,1fr))] gap-x-4 gap-y-3">
             {details.map(({ label, value, wide = typeof value === 'string' && LONG.test(value) }, i) => (
               <div key={i} className={`min-w-0 ${wide ? 'col-span-full' : ''}`}>
                 <dt className={`text-[12px] leading-4 wrap-anywhere ${QUIET}`}>{label}</dt>

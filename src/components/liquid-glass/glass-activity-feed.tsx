@@ -270,7 +270,7 @@ export function GlassActivityFeed({ items, hold = false, groupByDay = true, size
   }
 
   return (
-    <section ref={root} data-slot="activity-feed" className={`not-prose flex min-w-0 flex-col gap-6 ${fills(className)} ${className}`} {...rest}>
+    <section ref={root} data-slot="activity-feed" className={`not-prose flex min-w-0 flex-col gap-6 ${fills(className)} [:where(&)]:text-start ${className}`} {...rest}>
       {/* (It has no height: what arrives moves nothing. It stands over the first entry, and at the top of what scrolls.) */}
       {hold && (
         <div ref={waits} role="status" className="sticky top-[calc(2.5rem+var(--glass-stays-top,0px))] z-10 -mb-6 flex h-0 justify-center">

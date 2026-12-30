@@ -578,10 +578,10 @@ export function GlassItem({
         {group && <span aria-hidden className={`${HAIRLINE} ${s.line}`} />}
         {/* (Where the words would have less than 7rem beside the actions, or 5 beside `meta`, those stand under them. The three dots stay at the end of the row whatever wraps: they are not of that.) */}
         <div className={`rounded-[inherit] ${swipes && menu ? `flex min-w-0 flex-1 items-center gap-[inherit] ${actions || isWord(meta) ? 'flex-wrap' : ''}` : 'contents'}`}>
-        <div className={`${actions ? (swipes && menu ? 'min-w-[min(100%,3.5rem)]' : 'min-w-[min(100%,7rem)]') : isWord(meta) ? 'min-w-[min(100%,5rem)]' : 'min-w-0'} flex-1 rounded-[inherit] ${selected ? 'font-semibold' : 'font-medium'} text-pretty wrap-break-word ${dim}`}>
+        <div className={`${actions ? (swipes && menu ? 'min-w-[min(100%,3.5rem)]' : 'min-w-[min(100%,7rem)]') : isWord(meta) ? 'min-w-[min(100%,5rem)]' : 'min-w-0'} flex-1 rounded-[inherit] text-start ${selected ? 'font-semibold' : 'font-medium'} text-pretty wrap-break-word ${dim}`}>
           {main}
           {isWord(description) && (
-            <div id={`${id}-about`} className={`font-normal ${s.second} ${quiet}`}>
+            <div id={`${id}-about`} className={`font-normal [&_a]:relative ${s.second} ${quiet}`}>
               {description}
             </div>
           )}
@@ -678,7 +678,7 @@ export function GlassItemGroup({ children, variant = 'panel', size = 'md', class
   const width = ownWidth(className) ? '' : 'w-full'
   // (6 px around the rows: their corners run inside the pane's.)
   const list = (look: string) => (
-    <ul ref={rows} role="list" className={`flex min-w-0 flex-col ${look}`} {...rest}>
+    <ul ref={rows} role="list" className={`flex min-w-0 flex-col text-start ${look}`} {...rest}>
       <ItemGroup.Provider value={shape}>{children}</ItemGroup.Provider>
     </ul>
   )

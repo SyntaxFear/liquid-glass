@@ -301,7 +301,7 @@ export function GlassStorageMeter({
       <Meter value={none ? 0 : Math.min(used, max)} min={0} max={none ? 100 : max} getValueLabel={() => words} aria-label={ariaLabel} aria-labelledby={labelledBy} className="flex flex-col gap-2">
         {((label != null && label !== '') || showValue) && (
           <span className="flex flex-wrap items-start justify-between gap-x-3 px-1 text-[13px] leading-5 font-medium">
-            {label != null && label !== '' ? <MeterLabel className="min-w-[min(100%,5rem)] flex-1 wrap-anywhere">{label}</MeterLabel> : <span />}
+            {label != null && label !== '' ? <MeterLabel className="min-w-[min(100%,5rem)] flex-1 text-start wrap-anywhere">{label}</MeterLabel> : <span />}
             {showValue && (
               <span aria-hidden className={`max-w-full text-end wrap-anywhere tabular-nums ${QUIET}`}>
                 {none || tight ? words : <GlassCounter value={used} text={words} follow />}

@@ -107,7 +107,7 @@ export function GlassField({ children, orientation = 'vertical', name, invalid, 
         if (told && name !== undefined) form?.clear(name)
       }}
       // (A GlassSelect's own label is for screen readers here: the field's stands in its place.)
-      className={`group/field grid ${fieldWidth(className)} transition-opacity duration-150 data-waits:opacity-60 [&_[data-slot=select-label]]:sr-only ${LAYOUT[orientation]} ${className}`}
+      className={`group/field grid ${fieldWidth(className)} transition-opacity duration-150 data-waits:opacity-60 [&_[data-slot=select-label]]:sr-only ${LAYOUT[orientation]} [:where(&)]:text-start ${className}`}
       {...rest}
     >
       <Horizontal.Provider value={orientation === 'horizontal'}>
@@ -202,7 +202,7 @@ export function GlassFieldError({ children, match, hideAfter = 0, onShownChange,
 
 /** Fields that belong together, under a GlassFieldsetLegend. `disabled` goes to every control in it. */
 export function GlassFieldset({ className = '', ...rest }: GlassFieldsetProps) {
-  return <FieldSet className={`m-0 flex ${fieldWidth(className)} min-w-0 flex-col gap-5 border-0 p-0 ${className}`} {...rest} />
+  return <FieldSet className={`m-0 flex ${fieldWidth(className)} min-w-0 flex-col gap-5 border-0 p-0 [:where(&)]:text-start ${className}`} {...rest} />
 }
 
 /** The group's name, a step over the labels in it. Its first child; a GlassFieldHint for the group stands right under it. */

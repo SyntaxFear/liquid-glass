@@ -248,7 +248,7 @@ export function GlassPricingTable({
           </div>
         )}
         {plans.length > 0 && (
-          <ul className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(100%,220px),1fr))] gap-3 p-0">
+          <ul className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(100%,220px),1fr))] gap-3 p-0 text-start">
             {plans.map((plan) => {
               const price = at(plan.price, period)
               const href = at(plan.href, period)

@@ -332,7 +332,7 @@ export function GlassBookingSlots({
             nextLabel={nextLabel}
             className={`shrink-0 **:data-[glass-weeks]:transition-opacity ${waits ? '**:data-[glass-weeks]:opacity-40' : ''}`}
           />
-          <div className="flex w-56 max-w-full shrink-0 grow flex-col">
+          <div className="flex w-56 max-w-full shrink-0 grow flex-col text-start">
             {waits ? (
               places
             ) : day ? (

@@ -119,7 +119,7 @@ const DOUBLE = { ms: 350, px: 12 }
 const WHEEL = { px: 2000, rest: 200 }
 
 /** A point of the ring, `part` of the way round. */
-const point = (part: number, radius: number) => [Math.cos(START + part * SWEEP) * radius, Math.sin(START + part * SWEEP) * radius] as const
+const point = (part: number, radius: number) => [Math.round(Math.cos(START + part * SWEEP) * radius * 1000) / 1000, Math.round(Math.sin(START + part * SWEEP) * radius * 1000) / 1000] as const
 
 type DialProps = Pick<GlassKnobProps, 'color' | 'marks'> & {
   size: GlassKnobSize

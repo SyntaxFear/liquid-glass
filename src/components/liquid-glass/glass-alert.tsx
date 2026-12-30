@@ -201,7 +201,7 @@ export function GlassAlert({
     role: rest.role ?? (urgent ? 'alert' : 'status'),
     'data-folded': folded ? '' : undefined,
     inert: folded,
-    className: `${FOLD} text-sm leading-5 ${corners} ${glass ? '' : `isolate overflow-clip ${PLATE} ${INK}`} ${className}`,
+    className: `${FOLD} text-sm leading-5 ${corners} ${glass ? '' : `isolate overflow-clip ${PLATE} ${INK}`} [:where(&)]:text-start ${className}`,
   }
   // The buttons stand under the words, or at the end of a line that is alone.
   const alone = !children || !title

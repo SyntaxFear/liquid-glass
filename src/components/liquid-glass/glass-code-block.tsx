@@ -286,7 +286,7 @@ export function GlassCodeBlock({
     // (`not-prose`: a GlassProse around it leaves it alone. Its corners are the panel's own, or yours.)
     <Ground
       ref={root}
-      className={`not-prose flex min-w-0 flex-col overflow-clip ${placed(className)} ${className}`}
+      className={`not-prose flex min-w-0 flex-col overflow-clip ${placed(className)} [:where(&)]:text-start ${className}`}
       style={{ ...place, ...style }}
       {...rest}
     >

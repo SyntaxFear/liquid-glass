@@ -317,7 +317,7 @@ export function GlassTransferList<V extends string = string>({
 
   const names = { ...rest, id: rest.id ?? id }
   return (
-    <div role="group" {...(field ? field.props(names) : names)} ref={root} onChange={(event) => event.target !== (sent.current as EventTarget | null) && event.stopPropagation()} className={`@container/transfer relative flex min-w-0 flex-col ${INK} ${fills(className)} ${className}`}>
+    <div role="group" {...(field ? field.props(names) : names)} ref={root} onChange={(event) => event.target !== (sent.current as EventTarget | null) && event.stopPropagation()} className={`@container/transfer relative flex min-w-0 flex-col [:where(&)]:text-start ${INK} ${fills(className)} ${className}`}>
       {/* (A Field of its own: the one around it names the whole, and not the first of what is in it.) */}
       <Field disabled={off} className="flex min-h-0 flex-1 gap-3 @max-[480px]/transfer:flex-col">
         {side('from')}

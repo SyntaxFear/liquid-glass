@@ -584,7 +584,7 @@ export function GlassCommentThread({
       <section
         ref={root}
         data-slot="comment-thread"
-        className={`not-prose flex min-w-0 flex-col gap-6 ${fills(className)} ${className}`}
+        className={`not-prose flex min-w-0 flex-col gap-6 [:where(&)]:text-start ${fills(className)} ${className}`}
         onFocus={(event) => {
           held.current = event.target.closest<HTMLElement>('[data-glass-comment]')?.dataset.glassComment ?? null
           onFocus?.(event)

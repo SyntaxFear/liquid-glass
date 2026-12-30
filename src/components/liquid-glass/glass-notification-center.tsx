@@ -585,7 +585,7 @@ export function GlassNotificationCenter({
       rest.onBlur?.(event)
       if (!event.currentTarget.contains(event.relatedTarget)) setWithin(false)
     },
-    className: `not-prose flex flex-col ${most} ${corners} ${upTo(className, variant === 'bare' ? 'w-full' : 'w-88')} ${FOCUS} ${className}`,
+    className: `not-prose flex flex-col [:where(&)]:text-start ${most} ${corners} ${upTo(className, variant === 'bare' ? 'w-full' : 'w-88')} ${FOCUS} ${className}`,
   } as ComponentProps<'div'>
   if (variant === 'bare') return <div {...own} className={`${INK} ${own.className}`}>{inside}</div>
   if (variant === 'glass')

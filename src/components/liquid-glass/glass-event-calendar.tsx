@@ -1713,7 +1713,7 @@ export function GlassEventCalendar<T extends GlassEventCalendarEvent = GlassEven
   const [first, last] = shown === 'week' ? [startOfWeek(date, weekStartsOn), addDays(startOfWeek(date, weekStartsOn), 6)] : [date, date]
   const title = formatDateRange(first, last, locale, { month: 'long', year: 'numeric' })
   return (
-    <div ref={root} className={`@container/events flex min-w-0 flex-col gap-3 ${INK} ${fills(className)} ${boardHeight(className, 'h-[38rem]', '[contain-intrinsic-height:38rem]')} ${className.includes('[--hour:') ? '' : '[--hour:3.25rem]'} ${here ? '' : 'invisible'} ${className}`} {...rest}>
+    <div ref={root} className={`@container/events flex min-w-0 flex-col gap-3 ${INK} ${fills(className)} ${boardHeight(className, 'h-[38rem]', '[contain-intrinsic-height:38rem]')} ${className.includes('[--hour:') ? '' : '[--hour:3.25rem]'} ${here ? '' : 'invisible'} [:where(&)]:text-start ${className}`} {...rest}>
       <div className="flex flex-wrap items-center gap-x-2 gap-y-3">
         {/* The arrows are buttons: this is what is read out as the days go by. */}
         <h2 aria-live={here ? 'polite' : undefined} className="relative me-auto truncate px-1 text-xl leading-10 font-semibold tracking-tight">

@@ -1271,7 +1271,7 @@ export function GlassMap({
           speak(() => fit())()
         }
       }}
-      className={`not-prose group/map relative isolate overflow-clip bg-[#e6e9ec] text-neutral-900 dark:bg-[#1c1d20] dark:text-white ${corners} ${height} ${fills(className)} ${className}`}
+      className={`not-prose group/map relative isolate overflow-clip bg-[#e6e9ec] text-neutral-900 dark:bg-[#1c1d20] dark:text-white ${corners} ${height} ${fills(className)} [:where(&)]:text-start ${className}`}
     >
       <div
         ref={ground}

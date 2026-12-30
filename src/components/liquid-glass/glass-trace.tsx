@@ -330,7 +330,7 @@ export function GlassTrace({ steps, running: given, duration, open, defaultOpen,
 
   const known = time !== undefined && time > 0
   return (
-    <div className={`not-prose ${ownWidth(className) ? '' : 'w-full'} text-sm leading-5 ${className}`} {...rest}>
+    <div className={`not-prose ${ownWidth(className) ? '' : 'w-full'} text-sm leading-5 [:where(&)]:text-start ${className}`} {...rest}>
       <GlassCollapsible {...root}>
         <GlassCollapsibleTrigger asChild>
           {/* A line of text that is pressed, as the lines of its steps are */}

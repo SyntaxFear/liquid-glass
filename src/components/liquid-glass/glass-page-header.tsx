@@ -193,7 +193,7 @@ export function GlassPageHeader({ title, description, back, actions, children, l
       // No glass pictures it: its bar stands over the page, with its own glass.
       data-glass-skip=""
       data-small={small ? '' : undefined}
-      className={`not-prose group/page-header @container/page-header ${fills(own)} ${INK} print:static! ${sticky ? `pointer-events-none sticky *:pointer-events-auto ${/(^|\s)!?z-/.test(own) ? '' : 'z-30'}` : 'relative'} ${giveWay(own, 'pb-6')} ${own}`}
+      className={`not-prose [:where(&)]:text-start group/page-header @container/page-header ${fills(own)} ${INK} print:static! ${sticky ? `pointer-events-none sticky *:pointer-events-auto ${/(^|\s)!?z-/.test(own) ? '' : 'z-30'}` : 'relative'} ${giveWay(own, 'pb-6')} ${own}`}
       style={{ ...style, ...(sticky && { top: 'var(--glass-page-header, -100vh)' }) }}
       {...rest}
     >

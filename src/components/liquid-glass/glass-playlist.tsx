@@ -196,7 +196,7 @@ export function GlassPlaylist({ tracks, value, defaultValue = null, onValueChang
   const track = tracks[at] ?? kept?.track ?? tracks.find((one) => !one.disabled) ?? tracks[0]
   const words = { ...LABELS, ...labels }
   const width = ownWidth(className) ? '' : onlyMost(className) ? 'w-[min(20rem,100%)]' : 'w-80'
-  const look = `flex min-w-0 flex-col ${noWider(className)} ${width} ${/(^|\s)!?rounded-/.test(className) ? '' : 'rounded-[28px]'} ${className}`
+  const look = `flex min-w-0 flex-col ${noWider(className)} ${width} ${/(^|\s)!?rounded-/.test(className) ? '' : 'rounded-[28px]'} [:where(&)]:text-start ${className}`
   if (!track) {
     const { shuffle, defaultShuffle, onShuffleChange, repeat, defaultRepeat, onRepeatChange, trackActions, moreLabel, speeds, tone, locale, ref, ...own } = rest
     return (

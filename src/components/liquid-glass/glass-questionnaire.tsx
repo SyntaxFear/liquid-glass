@@ -615,7 +615,7 @@ export function GlassQuestionnaire({ questions, onComplete, defaultAnswers, onAn
   // (In the order of the questions, whichever is leaving: neither is moved in the page, and keeps what it has.)
   const steps = (left === undefined || left === step || (left !== null && place(left) < 0) ? [step] : [left, step]).sort((a, b) => place(a) - place(b))
   return (
-    <GlassCard {...SURFACE_CARD} role="group" aria-disabled={disabled || undefined} className={`group/glass relative ${corners} ${width} ${className}`} {...rest}>
+    <GlassCard {...SURFACE_CARD} role="group" aria-disabled={disabled || undefined} className={`group/glass relative ${corners} ${width} [:where(&)]:text-start ${className}`} {...rest}>
       {/* A press anywhere in the card brings the focus into it, and the keys with it. */}
       <div
         ref={(el) => {

@@ -318,7 +318,7 @@ export function GlassScatterPlot<Row extends object>({
   const row = read === null ? null : points[read]
 
   return (
-    <div ref={root} className={`not-prose relative min-w-0 ${fills(className)} ${className}`} {...rest}>
+    <div ref={root} className={`not-prose relative min-w-0 ${fills(className)} [:where(&)]:text-start ${className}`} {...rest}>
       {(legend ?? groups.length > 1) && some && (
         <ul aria-hidden className="mb-3 flex flex-wrap gap-x-5 gap-y-1 text-[13px] leading-5">
           {groups.map(({ key }, g) => (

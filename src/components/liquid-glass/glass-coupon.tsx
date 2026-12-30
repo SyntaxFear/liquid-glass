@@ -156,7 +156,7 @@ export function GlassCoupon({
         </div>
       }
     >
-      <div className="flex flex-1 flex-col justify-center gap-3 p-4">
+      <div className="flex flex-1 flex-col justify-center gap-3 p-4 text-start">
         <div className="flex flex-col">
           <div id={`${id}-title`} className={`text-[15px] leading-5 font-semibold text-pretty wrap-break-word ${expired ? QUIET : ''}`}>
             {title}

@@ -643,7 +643,7 @@ export function GlassMessage({
           // (A tap gives nothing the focus everywhere, and the focus is what shows the actions.)
           if (does && !plain && !event.currentTarget.contains(document.activeElement)) event.currentTarget.focus({ preventScroll: true })
         }}
-        className={`group/message relative grid scroll-my-2 text-[15px] leading-5 outline-none ${s.row} ${INK} ${className}`}
+        className={`group/message relative grid scroll-my-2 text-[15px] leading-5 outline-none ${s.row} ${INK} [:where(&)]:text-start ${className}`}
         {...rest}
       >
         <style href="glass-message" precedence="default">

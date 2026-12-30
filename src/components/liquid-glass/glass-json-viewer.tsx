@@ -434,7 +434,7 @@ export function GlassJsonViewer({
   const all = copy && <GlassCopyButton variant="soft" size="sm" iconOnly value={() => textOf(data)} label={copyLabel} className="shrink-0" />
   const named = title !== undefined && title !== null
   return (
-    <Ground {...rest} ref={root} className={`flex min-w-0 flex-col overflow-clip ${INK} ${placed(className)} ${height} ${className}`}>
+    <Ground {...rest} ref={root} className={`flex min-w-0 flex-col overflow-clip [:where(&)]:text-start ${INK} ${placed(className)} ${height} ${className}`}>
       {named && (
         <div className="flex min-h-11 shrink-0 items-center gap-3 border-b border-current/15 ps-4 pe-2">
           <span id={`${id}-title`} className={`min-w-0 flex-1 truncate font-medium ${s.head} ${QUIET}`}>

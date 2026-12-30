@@ -328,7 +328,7 @@ export function GlassStopwatch({
         {laps.length > 0 && (
           <>
             {/* (Half a row at its foot says that there are more.) */}
-            <ul role="list" aria-label={lapsLabel} className={`mt-4 max-h-[13.75rem] overflow-y-auto ${variant === 'glass' ? 'px-3' : ''} ${NO_BARS}`}>
+            <ul role="list" aria-label={lapsLabel} className={`mt-4 max-h-[13.75rem] overflow-y-auto text-start ${variant === 'glass' ? 'px-3' : ''} ${NO_BARS}`}>
               <li className={`${row} border-t border-current/15`}>
                 <span className="min-w-0 flex-1 wrap-anywhere">{lapName(laps.length + 1)}</span>
                 <span ref={lapNow} dir="ltr" />

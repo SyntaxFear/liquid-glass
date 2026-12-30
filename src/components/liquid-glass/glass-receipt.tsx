@@ -244,7 +244,7 @@ export function GlassReceipt({
       aria-labelledby={`${id}-title`}
       {...rest}
       // (The slot it comes out of is its own upper edge, where it is cut on the way.)
-      className={`not-prose min-w-0 ${paper ? `${upTo(className, 'w-80')} ${INK} [clip-path:inset(0_-1rem_-1rem)]` : placed(className)} ${className}`}
+      className={`not-prose min-w-0 [:where(&)]:text-start ${paper ? `${upTo(className, 'w-80')} ${INK} [clip-path:inset(0_-1rem_-1rem)]` : placed(className)} ${className}`}
     >
       <div
         className={`flex flex-col gap-4 ${paper ? 'relative isolate px-5 pt-5 pb-7' : ''} ${
