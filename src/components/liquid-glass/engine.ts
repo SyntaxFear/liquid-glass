@@ -1028,8 +1028,8 @@ const groundOf = (el: Element | null): { by: Element | null; color: string; imag
   let images = ''
   for (let a = el; a; a = a.parentElement) {
     watchGround?.(a)
-    const { backgroundColor: color, backgroundImage, opacity } = getComputedStyle(a)
-    if (backgroundImage !== 'none') images += backgroundImage
+    const { backgroundColor: color, backgroundImage, backgroundPosition, backgroundSize, opacity } = getComputedStyle(a)
+    if (backgroundImage !== 'none') images += backgroundImage + backgroundPosition + backgroundSize
     if (opacity !== '1') images += opacity
     // (5% of white on a dark card is no white ground: the glass on it is told by the card.)
     if (isVisibleColor(color) && (a.hasAttribute('data-glass-host') || !isFaint(color))) {
@@ -4224,28 +4224,34 @@ function createEngine(): GlassEngine | null {
   // Something over a glass comes, goes or grows, and pushes it over another piece of what lies behind; or the page's own
   // gradient stretches with it. Nobody tells the glass: once that has rested, glass that stands elsewhere now looks again.
   const SHIFT_REST = 80
-  const spanned = new WeakMap<Element, boolean>()
+  const spanned = new WeakSet<Element>()
+  const measured = new WeakSet<Element>()
   const stretched = new Set<Element>()
+  const added = new Set<Element>()
   let shiftTimer = 0
   const shifted = () => {
     clearTimeout(shiftTimer)
     shiftTimer = window.setTimeout(() => {
       let moved = false
+      for (const el of added) if (el.isConnected && !/fixed|absolute/.test(getComputedStyle(el).position)) stretched.add(el)
+      const under = [...stretched].map((el) => ({ el, at: el.getBoundingClientRect() }))
       for (const v of views) {
         const host = hostOf(v)
         if (!host) continue
         const was = stood.get(host)
-        if ((was !== undefined && was !== placeOf(host)) || [...stretched].some((el) => el !== host && el.contains(host))) v.dirty = moved = true
+        const box = host.getBoundingClientRect()
+        if ((was !== undefined && was !== placeOf(host)) || under.some(({ el, at }) => box.right > at.left && box.left < at.right && box.bottom > at.top && box.top < at.bottom && !host.contains(el))) v.dirty = moved = true
       }
       stretched.clear()
+      added.clear()
       if (moved) wake()
     }, SHIFT_REST)
   }
   const spans = new ResizeObserver((entries) => {
     for (const { target } of entries) {
       // (The first word is only that it is watched.)
-      if (spanned.get(target) && getComputedStyle(target).backgroundImage !== 'none') stretched.add(target)
-      if (spanned.has(target)) spanned.set(target, true)
+      if (measured.has(target) && (target.matches('img,video') || getComputedStyle(target).backgroundImage !== 'none')) stretched.add(target)
+      measured.add(target)
     }
     shifted()
   })
@@ -4254,9 +4260,16 @@ function createEngine(): GlassEngine | null {
     for (const { addedNodes } of changes) for (const el of addedNodes) if (el instanceof Element) spans.observe(el)
     shifted()
   })
+  // What is put into the page under glass that stays (the next page of a router under a header): that glass looks again.
+  // (What lies over the page, a dialog or a menu, is not behind it.)
+  new MutationObserver((changes) => {
+    if (dead || !views.size) return
+    for (const { addedNodes } of changes) for (const el of addedNodes) if (el instanceof HTMLElement && el.localName !== 'glass-canvas') added.add(el)
+    if (added.size) shifted()
+  }).observe(document.body, { childList: true, subtree: true })
   watchShifts = (host) => {
     for (let el = host.parentElement; el && !spanned.has(el); el = el.parentElement) {
-      spanned.set(el, false)
+      spanned.add(el)
       spans.observe(el)
       comings.observe(el, { childList: true })
       for (const beside of el.children) if (!spanned.has(beside)) spans.observe(beside)
