@@ -508,11 +508,11 @@ export function GlassFlowDiagram({
   const come = drawn ? 'transition-opacity duration-150 starting:opacity-0' : ''
 
   return (
-    <div ref={root} className={`not-prose relative min-w-0 ${fills(className)} [:where(&)]:text-start ${className}`} {...rest}>
-      <div ref={room} className="relative isolate rounded-[14px] has-[[role=slider]:focus-visible]:outline-2 has-[[role=slider]:focus-visible]:outline-offset-2 has-[[role=slider]:focus-visible]:outline-[#3291FF] has-[[role=slider]:focus-visible]:outline-solid">
+    <div ref={root} className={`not-prose [:where(&)]:relative min-w-0 ${fills(className)} [:where(&)]:text-start ${className}`} {...rest}>
+      <div ref={room} style={{ '--glass-flow-least': `${Math.ceil(steps * STEP.least + beside)}px` } as CSSProperties} className="relative isolate rounded-[14px] has-[[role=slider]:focus-visible]:outline-2 has-[[role=slider]:focus-visible]:outline-offset-2 has-[[role=slider]:focus-visible]:outline-[#3291FF] has-[[role=slider]:focus-visible]:outline-solid">
         {!some && <div className="grid min-h-40 place-items-center">{typeof empty === 'string' ? <GlassEmptyState size="sm" title={empty} /> : empty}</div>}
         {some && (
-          <GlassScrollArea orientation="horizontal" className="w-full" contentClassName="w-full!" onScroll={() => follow.current?.()}>
+          <GlassScrollArea orientation="horizontal" className="w-full" contentClassName="w-full! min-w-(--glass-flow-least)!" onScroll={() => follow.current?.()}>
             <div ref={grid} className="relative mx-auto grid" style={sizes}>
               <svg ref={svg} aria-hidden width={measured?.width ?? 0} height={measured?.height ?? 0} className="pointer-events-none absolute top-0 left-0 overflow-visible print:opacity-100!" style={{ opacity: ready ? undefined : 0 }}>
                 <mask id={mask} maskUnits="userSpaceOnUse" x={0} y={0} width={measured?.width ?? 0} height={measured?.height ?? 0}>
