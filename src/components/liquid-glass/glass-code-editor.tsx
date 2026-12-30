@@ -385,7 +385,7 @@ export function GlassCodeEditor({
     const from = lineAt(at)
     const far = scroller.clientHeight - rows[from].offsetHeight * 2
     let to = from
-    while (rows[to + way] && Math.abs(rows[to].offsetTop - rows[from].offsetTop) < far) to += way
+    while (rows[to + way] && (to === from || Math.abs(rows[to].offsetTop - rows[from].offsetTop) < far)) to += way
     const next = Math.min(begins[to] + at - begins[from], (begins[to + 1] ?? text.length + 1) - 1)
     const [start, end] = marks ? [Math.min(fixed, next), Math.max(fixed, next)] : [next, next]
     el.setSelectionRange(start, end, marks && next < fixed ? 'backward' : 'forward')
