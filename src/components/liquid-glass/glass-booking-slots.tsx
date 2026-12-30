@@ -186,12 +186,12 @@ export function GlassBookingSlots({
   const [month, setMonth] = useState<string | null>(null)
   // (A time that you choose from outside is shown; one that was pressed here, and comes late, turns nothing back.)
   const [pressed, setPressed] = useState<string | null>(null)
-  const [was, setWas] = useState(value)
-  if (value !== was) {
-    setWas(value)
-    if (value !== pressed) {
+  const [was, setWas] = useState(held)
+  if (held !== was) {
+    setWas(held)
+    if (timeAt(held) !== pressed) {
       setPressed(null)
-      if (value) {
+      if (held) {
         setTurned(null)
         setMonth(null)
       }
