@@ -23,6 +23,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type Compone
 import { drawDom } from './dom-snapshot'
 import { SPRINGS, clamp, getGlassEngine, lerp, rgbCss, stepSpring, surfaceColorOf, type GlassView, type Rgb, type Spring } from './engine'
 import { GlassStyles } from './glass-layer'
+import { zoomOf } from './controls/shared'
 import { fills, still } from './glass-parts'
 
 export type GlassMagnifierProps = {
@@ -200,7 +201,9 @@ function createLens(root: HTMLElement, content: HTMLElement, handle: HTMLElement
       const z = zoom()
       const reach = half() * ROOM
       const box = root.getBoundingClientRect()
-      const [boxX, boxY] = [box.left + root.clientLeft, box.top + root.clientTop]
+      // (How much larger the page around it makes it.)
+      const by = zoomOf(root)
+      const [boxX, boxY] = [box.left + root.clientLeft * by, box.top + root.clientTop * by]
       const { x, y, seeX, seeY } = place()
       return {
         left: -reach,
@@ -228,18 +231,18 @@ function createLens(root: HTMLElement, content: HTMLElement, handle: HTMLElement
           paint: (back) => {
             back.fillStyle = rgbCss(ground)
             back.fillRect(0, 0, 2 * reach, 2 * reach)
-            const origin = { left: boxX + seeX - reach / z, top: boxY + seeY - reach / z }
+            const origin = { left: boxX + (seeX - reach / z) * by, top: boxY + (seeY - reach / z) * by }
             back.save()
-            back.scale(z, z)
-            const options = { origin, region: { ...origin, right: origin.left + (2 * reach) / z, bottom: origin.top + (2 * reach) / z }, onStale: poke }
+            back.scale(z / by, z / by)
+            const options = { origin, region: { ...origin, right: origin.left + ((2 * reach) / z) * by, bottom: origin.top + ((2 * reach) / z) * by }, onStale: poke }
             // (On a card: words with nothing of their own behind them lie on its glass.)
             const card = root.closest('[data-glass-host]')
             if (card) drawDom(back, card, { ...options, skip: (el) => el === root })
             drawDom(back, content, options)
             if (fine?.ready) {
               const { naturalWidth: w, naturalHeight: h } = fine.image
-              const k = Math.max(size.w / w, size.h / h)
-              back.drawImage(fine.image, boxX - origin.left + (size.w - w * k) / 2, boxY - origin.top + (size.h - h * k) / 2, w * k, h * k)
+              const k = Math.max(size.w / w, size.h / h) * by
+              back.drawImage(fine.image, boxX - origin.left + (size.w * by - w * k) / 2, boxY - origin.top + (size.h * by - h * k) / 2, w * k, h * k)
             }
             back.restore()
           },
@@ -251,8 +254,8 @@ function createLens(root: HTMLElement, content: HTMLElement, handle: HTMLElement
           frost: 0,
           bezel: { depth: r * GLASS.rim, bend: r * GLASS.rim * GLASS.bend, split: GLASS.split, shine: GLASS.shine },
         },
-        screenX: boxX + x,
-        screenY: boxY + y,
+        screenX: boxX + x * by,
+        screenY: boxY + y * by,
       }
     },
     drawn: () => void (handle.dataset.glassReady = ''),
@@ -526,7 +529,9 @@ export function GlassMagnifier({ children, zoom = 2, size = 'md', rest, detail, 
   const point = (event: { clientX: number; clientY: number }) => {
     const el = root.current as HTMLElement
     const box = el.getBoundingClientRect()
-    return { x: (event.clientX - box.left - el.clientLeft) / Math.max(1, el.clientWidth), y: (event.clientY - box.top - el.clientTop) / Math.max(1, el.clientHeight) }
+    // (How much larger the page around it makes it.)
+    const by = zoomOf(el as HTMLElement)
+    return { x: (event.clientX - box.left - el.clientLeft * by) / Math.max(1, el.clientWidth * by), y: (event.clientY - box.top - el.clientTop * by) / Math.max(1, el.clientHeight * by) }
   }
   const down = (event: PointerEvent<HTMLDivElement>) => {
     onPointerDown?.(event)

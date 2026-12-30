@@ -39,6 +39,7 @@ import { GlassLayer } from './glass-layer'
 import { play, setRate, useGlassClock, useGlassMedia, useGlassMediaTime, type GlassMediaState } from './glass-media'
 import { FROST_PILL } from './glass-marker'
 import { GlassMenu, GlassMenuCheckboxItem, GlassMenuContent, GlassMenuGroup, GlassMenuItem, GlassMenuLabel, GlassMenuRadioGroup, GlassMenuRadioItem, GlassMenuSeparator, GlassMenuTrigger } from './glass-menu'
+import { zoomOf } from './controls/shared'
 import { Glyph, fills } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupContext } from './glass-popup'
 import { GlassSoftButton } from './glass-soft-button'
@@ -251,7 +252,7 @@ function Timeline({ video, media, clock, label, color, onHold }: TimelineProps) 
     const { left, width } = event.currentTarget.getBoundingClientRect()
     if (!duration || (event.pointerType !== 'mouse' && !held.current)) return
     const x = Math.min(width, Math.max(0, event.clientX - left))
-    setUnder({ x, time: (x / width) * duration })
+    setUnder({ x: x / zoomOf(event.currentTarget), time: (x / width) * duration })
   }
   const release = () => {
     if (!held.current) return

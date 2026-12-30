@@ -42,6 +42,7 @@ import { Slider, SliderThumb } from '@ui-sdk/react/slider'
 
 import { drawAround, drawDom } from './dom-snapshot'
 import { GlassCanvas, GlassStyles } from './glass-layer'
+import { zoomOf } from './controls/shared'
 import { fills, SHAPED, ownsTap, spendKey } from './glass-parts'
 import { DEFAULT_SURFACE, FROSTED, faceOf, useGlassSurface } from './glass-surface'
 import { SPRINGS, clamp, getGlassEngine, lerp, mixRgb, smooth, stepSpring, surfaceColorOf, type GlassView, type Rgb, type Spring } from './engine'
@@ -900,7 +901,8 @@ export function GlassSlideToConfirm({
     // (Confirmed, it may be gone from under the finger.)
     const spend = ownsTap(root)
     const usable = () => !locked && !root.hasAttribute('data-disabled') && live.current.state === 'idle'
-    const localX = (e: PointerEvent) => e.clientX - root.getBoundingClientRect().left
+    // (How much larger the page around it makes it does not count.)
+    const localX = (e: PointerEvent) => (e.clientX - root.getBoundingClientRect().left) / zoomOf(root)
     const onMove = (e: PointerEvent) => {
       if (input !== 'drag' || e.pointerId !== finger) return
       dragGoal = localX(e) - grab

@@ -38,6 +38,7 @@ import { GlassButtonGroup, GlassButtonGroupItem, GlassButtonGroupSeparator, type
 import { GlassCard } from './glass-card'
 import { EMOJI_DATA } from './glass-emoji-data'
 import type { GlassTempo } from './engine'
+import { zoomOf } from './controls/shared'
 import { FOCUS, Glyph, noWider, onlyMost, ownHeight, ownWidth, POP, SPRING, SURFACE_INK, useValue, useOpenAlong, ownsTap, onlyChild } from './glass-parts'
 import { GlassPickerBoard, PANE, rankOf, wordsOf } from './glass-picker-board'
 import { GlassPopupAnchor, GlassPopupSurface, SURFACE_CARD, useGlassPopup } from './glass-popup'
@@ -502,7 +503,7 @@ export function GlassReactionBar({ value: given, defaultValue = null, onValueCha
     const box = event.currentTarget.getBoundingClientRect()
     const first = event.currentTarget.querySelector('button')?.getBoundingClientRect()
     if (!first) return null
-    const x = isRtl(event.currentTarget) ? first.right - event.clientX : event.clientX - first.left
+    const x = (isRtl(event.currentTarget) ? first.right - event.clientX : event.clientX - first.left) / zoomOf(event.currentTarget as HTMLElement)
     return x >= 0 && x <= s.px * list.length && event.clientY > box.top - 32 && event.clientY < box.bottom + 32 ? x : null
   }
   const choose = (bar: Element | null, emoji: string) => {

@@ -27,6 +27,12 @@ export function useSyncedState<T>(value: T, onChange: ((value: T) => void) | und
   return [state, update] as const
 }
 
+/** How large it is seen, against its own px: in a box the page draws smaller, the pointer's px are not its own. (`offsetWidth` is a whole number: less than a px apart they are the same.) */
+export const zoomOf = (el: HTMLElement) => {
+  const { width } = el.getBoundingClientRect()
+  return Math.abs(width - el.offsetWidth) < 1 ? 1 : width / (el.offsetWidth || 1) || 1
+}
+
 /** A form that resets puts back what a control in `root` began with (`back`; null where the value is yours alone). UI SDK does it for a value it keeps itself, and not for one that is kept here. */
 export function useReset(root: RefObject<HTMLElement | null>, back: (() => void) | null, form?: string) {
   const latest = useRef(back)

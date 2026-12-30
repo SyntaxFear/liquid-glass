@@ -30,6 +30,7 @@ import { SPRINGS, clamp, getGlassEngine, stepSpring, type GlassTempo } from './e
 import { BUTTON_FALLBACK } from './glass-button'
 import { GlassCounter } from './glass-counter'
 import { GlassLayer } from './glass-layer'
+import { zoomOf } from './controls/shared'
 import { LINE, PICKED_RED, hugs, noWider, onlyChild, softButton, still } from './glass-parts'
 import { NO_BARS } from './glass-scroll-bar'
 import { useSideFade } from './glass-side-fade'
@@ -209,7 +210,7 @@ function useMagnify(root: RefObject<HTMLDivElement | null>, host: RefObject<HTML
       go(middle === null || still() ? 0 : 1, middle ?? place)
     }
     /** Where the pointer is, along the row. */
-    const under = () => clamp(over - frame.getBoundingClientRect().left, 0, frame.offsetWidth)
+    const under = () => clamp((over - frame.getBoundingClientRect().left) / zoomOf(frame), 0, frame.offsetWidth)
     const onMove = (event: PointerEvent) => {
       if (event.pointerType === 'touch' || still()) return
       byHand = true

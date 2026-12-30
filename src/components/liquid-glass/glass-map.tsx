@@ -29,6 +29,7 @@ import { PULL, SPRINGS, clamp, getGlassEngine, rubberBand, stepSpring, type Spri
 import { GlassButtonGroup, GlassButtonGroupItem } from './glass-button-group'
 import { GlassCard } from './glass-card'
 import { usePageLocale } from './glass-dates'
+import { zoomOf } from './controls/shared'
 import { FOCUS_INSIDE, Glyph, QUIET, TRACED, fills, ownHeight, holds, still, useValue } from './glass-parts'
 import { useRoving } from './glass-roving'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
@@ -619,7 +620,8 @@ function createMap({ root, ground, layer, canvas, probe }: Parts, rules: () => R
   let tap = { t: -Infinity, x: 0, y: 0 }
   const placeOf = (event: { clientX: number; clientY: number }): Point => {
     const box = ground.getBoundingClientRect()
-    return { x: event.clientX - box.left, y: event.clientY - box.top }
+    const by = zoomOf(ground)
+    return { x: (event.clientX - box.left) / by, y: (event.clientY - box.top) / by }
   }
   const hold = () => {
     const points = [...fingers.values()]
@@ -1379,7 +1381,7 @@ export function GlassMap({
                 </GlassSoftButton>
               </p>
             )}
-            {attribution && <div dir="auto" className={`ms-auto max-w-full rounded-full px-2 py-0.5 text-[11px] leading-4 wrap-break-word [&_a]:underline-offset-2 [&_a:hover]:underline ${PAPER}`}>{attribution}</div>}
+            {attribution && <div dir="auto" className={`ml-auto max-w-full rtl:mr-auto rtl:ml-0 rounded-full px-2 py-0.5 text-[11px] leading-4 wrap-break-word [&_a]:underline-offset-2 [&_a:hover]:underline ${PAPER}`}>{attribution}</div>}
           </div>
         )}
       </div>
