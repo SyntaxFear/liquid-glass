@@ -476,7 +476,7 @@ export function GlassRadialMenu({
       data-glass-skip=""
       onKeyDown={keys}
       onBlur={(event: FocusEvent) => open && event.relatedTarget && !root.current?.contains(event.relatedTarget as Node) && setOpen(false)}
-      className={`isolate inline-flex shrink-0 ${there ? 'z-40' : ''} ${has('(absolute|fixed|sticky)') ? '' : 'relative'} ${className}`}
+      className={`isolate inline-flex size-fit shrink-0 ${there ? 'z-40' : ''} ${has('(absolute|fixed|sticky)') ? '' : 'relative'} ${className}`}
     >
       <Shown.Provider value={{ icon, open }}>
         <GlassButton
