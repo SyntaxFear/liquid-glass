@@ -4190,9 +4190,19 @@ function createEngine(): GlassEngine | null {
   const beneath = (el: Element, host: Element) => !host.contains(el) && (!!(el.compareDocumentPosition(host) & Node.DOCUMENT_POSITION_FOLLOWING) || (!/fixed|absolute/.test(getComputedStyle(el).position) && rides(host, el)))
   /** Glass that stays where it is while the page around `el` moves: pinned to the window, or outside the box that `el` scrolls in. */
   const rides = (host: Element, el: Element) => {
-    for (let a: Element | null = host; a; a = a.parentElement) if (/fixed|sticky/.test(getComputedStyle(a).position)) return !a.contains(el)
-    for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) if (/auto|scroll/.test(getComputedStyle(a).overflowY)) return !a.contains(host)
+    for (let a: Element | null = host; a; a = a.parentElement) if (/fixed|sticky/.test(getComputedStyle(a).position) && !a.contains(el)) return true
+    for (let a: Element | null = el; a && a !== document.body; a = a.parentElement) if (/auto|scroll/.test(getComputedStyle(a).overflowY)) return !a.contains(host) && meets(a.getBoundingClientRect(), host.getBoundingClientRect())
     return false
+  }
+  /** What of it is to be seen: a list that scrolls has rows past its own ends. */
+  const shows = (el: Element) => {
+    let { left, top, right, bottom } = el.getBoundingClientRect()
+    for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
+      if (getComputedStyle(a).overflow === 'visible') continue
+      const b = a.getBoundingClientRect()
+      ;[left, top, right, bottom] = [Math.max(left, b.left), Math.max(top, b.top), Math.min(right, b.right), Math.min(bottom, b.bottom)]
+    }
+    return new DOMRect(left, top, Math.max(0, right - left), Math.max(0, bottom - top))
   }
   const come = (what: Element) => {
     // (Beside the glass in the page, a picture that fades or slides in under it.)
@@ -4201,7 +4211,7 @@ function createEngine(): GlassEngine | null {
       const host = hostOf(v)
       if (!host || host === what || v.dirty) continue
       if (what.contains(host)) v.dirty = true
-      else if (beneath(what, host) && meets(what.getBoundingClientRect(), host.getBoundingClientRect())) v.dirty = true
+      else if (beneath(what, host) && [what, ...what.children].some((el) => meets(el.getBoundingClientRect(), host.getBoundingClientRect()))) v.dirty = true
       else if (pictures.length && !host.contains(what)) {
         const box = host.getBoundingClientRect()
         if (pictures.some((at) => box.right > at.left && box.left < at.right && box.bottom > at.top && box.top < at.bottom)) v.dirty = true
@@ -4253,7 +4263,7 @@ function createEngine(): GlassEngine | null {
         if (getComputedStyle(el).position !== 'absolute' && el.parentElement !== document.body) pushed.add(el.parentElement!)
       }
       const below = [...pushed].filter((el) => el.isConnected).map((el) => ({ el, top: el.getBoundingClientRect().top }))
-      const under = [...stretched].map((el) => ({ el, at: el.getBoundingClientRect() }))
+      const under = [...stretched].map((el) => ({ el, at: shows(el) })).filter(({ at }) => at.width && at.height)
       for (const v of views) {
         const host = hostOf(v)
         if (!host) continue
@@ -4280,6 +4290,20 @@ function createEngine(): GlassEngine | null {
     for (const { addedNodes } of changes) for (const el of addedNodes) if (el instanceof Element) spans.observe(el)
     shifted()
   })
+  let restTimer = 0
+  // What a class shows, hides, colours or makes smaller, and words that become others, once they have rested. (A timer of their own: a stopwatch never rests, and must not hold up the rest.)
+  new MutationObserver((changes) => {
+    if (dead || !views.size) return
+    for (const { type, target } of changes) {
+      const el = type === 'attributes' ? (target as Element) : target.parentElement
+      if (!el) continue
+      if (type === 'characterData') stretched.add(el)
+      else if (el.parentElement && el !== document.body) pushed.add(el.parentElement)
+    }
+    if (!pushed.size && !stretched.size) return
+    clearTimeout(restTimer)
+    restTimer = window.setTimeout(shifted, SHIFT_REST)
+  }).observe(document.body, { subtree: true, characterData: true, attributes: true, attributeFilter: ['class'] })
   // What is put into the page under glass that stays (the next page of a router under a header): that glass looks again.
   // (What lies over the page, a dialog or a menu, is not behind it.)
   new MutationObserver((changes) => {

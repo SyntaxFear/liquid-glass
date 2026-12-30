@@ -821,13 +821,15 @@ export function drawDom(ctx: CanvasRenderingContext2D, root: Element, options: D
     !region || (rect.right > region.left && rect.left < region.right && rect.bottom > region.top && rect.top < region.bottom)
   const lang = localeOf(document.documentElement.lang)
   const range = document.createRange()
+  /** Where a page ends that is shorter than the window: what is pinned in it, or laid by its sides, may lie past that end and all its parents. */
+  const foot = region && root === document.body && document.documentElement.scrollHeight <= innerHeight + 1 ? Math.min(region.bottom, innerHeight) : -Infinity
 
   /**
    * A box outside the region (or with no size) that shows in it all the same, by what it holds: the track of a slider
    * that has gone on, a page of `height: 100%` that is scrolled, a plain box, a link or a `<picture>` round a picture that fills another.
    */
   const spills = (element: Element, rect: DOMRect, style: CSSStyleDeclaration) =>
-    element instanceof HTMLElement && !!element.firstElementChild && (style.overflow === 'visible' || element === document.body) && (isEmpty(rect) || element.scrollWidth > element.clientWidth + 1 || element.scrollHeight > element.clientHeight + 1)
+    element instanceof HTMLElement && !!element.firstElementChild && (style.overflow === 'visible' || element === document.body) && (isEmpty(rect) || element.scrollWidth > element.clientWidth + 1 || element.scrollHeight > element.clientHeight + 1 || element.parentElement!.getBoundingClientRect().bottom < foot)
 
   const walk = (element: Element, parentOpacity: number, isDeferred = false, style = getComputedStyle(element), measured?: DOMRect) => {
     if (skip?.(element)) return
@@ -1068,6 +1070,8 @@ export function drawDom(ctx: CanvasRenderingContext2D, root: Element, options: D
   ctx.globalAlpha = 1
 }
 
+/** What lies over the whole page and is a page of its own to the glass in it (a field in a story's answer line): that glass sees it, and not the page beneath. */
+export const OVER_PAGE = '[data-glass-story-viewer],[data-glass-lightbox]'
 /**
  * Paints what surrounds a box of the viewport, `reach` px past it on every side, with the box's
  * top-left on the context's origin: what a glass rim mirrors (`GlassLens.reflection`).
