@@ -37,7 +37,7 @@ import { GlassTooltip, GlassTooltipContent, GlassTooltipShortcut, GlassTooltipTr
 export type GlassCallControlsSize = 'md' | 'lg' | 'xl'
 
 export type GlassCallControlsProps = {
-  /** GlassCallControls and GlassCallActions, in order. */
+  /** GlassCallControl and GlassCallActions, in order. */
   children?: ReactNode
   /** When the call began: over the buttons stands how long it has been. */
   startedAt?: Date | number | null
