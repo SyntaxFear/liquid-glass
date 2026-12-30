@@ -574,6 +574,8 @@ export function GlassWheel<V extends GlassWheelValue = GlassWheelValue>({
   return (
     <div
       {...rest}
+      id={rest.id ?? key}
+      aria-labelledby={rest['aria-labelledby'] ?? (rest['aria-label'] ? (rest.id ?? key) : undefined)}
       ref={hold}
       role="listbox"
       tabIndex={off ? -1 : 0}

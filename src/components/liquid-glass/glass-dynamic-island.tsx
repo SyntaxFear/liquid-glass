@@ -203,7 +203,8 @@ function Slot({ activity, open, onOpenChange, onClosed, round = false, beside = 
       surface={surface}
       tempo={tempo}
       open={open}
-      onOpenChange={(next) => {
+      onOpenChange={(next, details) => {
+        if (!next && !byHand && details.reason === 'focus-out') return details.cancel()
         setByHand(next)
         onOpenChange(next)
       }}

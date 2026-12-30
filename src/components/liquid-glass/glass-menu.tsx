@@ -168,7 +168,7 @@ export function GlassMenuContent({
 }) {
   const popup = useContext(GlassPopupContext)
   return (
-    <MenuContent data-glass-popup="" data-glass-skip="" side={side} align={align} sideOffset={sideOffset} className={`group/glass ${roomy(className)} ${MENU_SCROLLS} ${className}`} {...rest}>
+    <MenuContent data-glass-popup="" data-glass-skip="" side={side} align={align} sideOffset={sideOffset} className={`group/glass ${roomy(className)} ${MENU_SCROLLS} ${className}`} {...(rest['aria-label'] && { 'aria-labelledby': '' })} {...rest}>
       {popup && <GlassPopupSurface popup={popup} />}
       {behind ?? (popup && <GlassPopupPoint popup={popup} />)}
       {/* A submenu inside is a surface of its own, not this menu's. */}
@@ -345,6 +345,7 @@ export function GlassMenuSubContent({ children, className = '', side, sideOffset
       // (Never a scroll box itself: the glass is drawn a little past the card's own box. The list in it is.)
       // The glass of the menu it lies beside, not a card's own.
       render={<GlassCard {...SURFACE_CARD} className={`${roomy(className)} ${OPENED_ROOM} flex flex-col overflow-visible! origin-(--transform-origin) transition-[opacity,scale] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] data-[ending-style]:duration-100 data-[ending-style]:scale-[0.97] data-[ending-style]:opacity-0 data-[starting-style]:scale-[0.97] data-[starting-style]:opacity-0 motion-reduce:scale-100! ${tone} ${className}`} />}
+      {...(rest['aria-label'] && { 'aria-labelledby': '' })}
       {...rest}
     >
       <div ref={list} className={`flex min-h-0 flex-col overflow-y-auto overscroll-contain rounded-[18px] *:shrink-0 ${NO_BARS}`}>

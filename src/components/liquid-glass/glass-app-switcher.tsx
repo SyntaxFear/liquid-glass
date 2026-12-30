@@ -150,7 +150,7 @@ export function GlassAppSwitcher({
       <GlassPopoverContent over="edge" align={align} aria-label={label} initialFocus={() => list.current?.querySelector<HTMLElement>('[aria-current]') ?? list.current?.querySelector<HTMLElement>('[data-glass-app]:not([aria-disabled])')} className="p-2.5" style={{ width: `calc(${across * CELL + 2}px + ${(across - 1) * 0.25 + 1.25}rem)` }}>
         {apps.length ? <Grid list={list} apps={apps} value={value} onSelect={onSelect} /> : <p className={`px-2 py-4 text-center text-sm ${QUIET}`}>{empty}</p>}
         {children != null && (
-          <div className="flex flex-col gap-2.5">
+          <div className="flex flex-col gap-2.5" onClick={(event) => !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) && (event.target as Element).closest('a[href]') && controller.close()}>
             <div role="separator" className={`mx-1 h-px ${LINE}`} />
             {children}
           </div>

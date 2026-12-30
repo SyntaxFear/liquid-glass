@@ -202,7 +202,7 @@ export function GlassLyrics({ lines, media, value, onValueChange, size = 'md', v
     const line = el.querySelector<HTMLElement>('[data-sung]')
     const [a, b] = [box.getBoundingClientRect(), line?.getBoundingClientRect()]
     // (Before the first line, the beginning.)
-    const to = b ? Math.max(0, Math.min(box.scrollHeight - box.clientHeight, box.scrollTop + b.top + b.height / 2 - a.top - a.height * EYE)) : 0
+    const to = b ? Math.max(0, Math.min(box.scrollHeight - box.clientHeight, box.scrollTop + b.top - a.top + Math.min(b.height / 2 - a.height * EYE, -32))) : 0
     if (Math.abs(to - box.scrollTop) > 1) box.scrollTo({ top: to, behavior: still() ? 'instant' : behavior })
   }, [])
   const first = useRef(true)

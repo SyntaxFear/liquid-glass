@@ -71,10 +71,10 @@ const BLUR = [
 type Side = { axis: Axis; end: boolean }
 /** Where a side is, which way out it looks, and when it has nothing more to show. (An element of the root's own: another scroll area around this one says nothing about it.) */
 const SIDES = {
-  'y-start': { place: 'inset-x-0 top-0', band: 'h-8', line: 'h-px', out: 'to top', gone: '[[data-at-y-start]>&]:opacity-0' },
-  'y-end': { place: 'inset-x-0 bottom-0', band: 'h-8', line: 'h-px', out: 'to bottom', gone: '[[data-at-y-end]>&]:opacity-0' },
-  'x-start': { place: 'inset-y-0 start-0', band: 'w-8', line: 'w-px', out: 'var(--glass-scroll-back)', gone: '[[data-at-x-start]>&]:opacity-0' },
-  'x-end': { place: 'inset-y-0 end-0', band: 'w-8', line: 'w-px', out: 'var(--glass-scroll-way)', gone: '[[data-at-x-end]>&]:opacity-0' },
+  'y-start': { place: 'inset-x-0 top-0', band: 'h-8 rounded-t-[inherit]', line: 'h-px', out: 'to top', gone: '[[data-at-y-start]>&]:opacity-0' },
+  'y-end': { place: 'inset-x-0 bottom-0', band: 'h-8 rounded-b-[inherit]', line: 'h-px', out: 'to bottom', gone: '[[data-at-y-end]>&]:opacity-0' },
+  'x-start': { place: 'inset-y-0 start-0', band: 'w-8 rounded-s-[inherit]', line: 'w-px', out: 'var(--glass-scroll-back)', gone: '[[data-at-x-start]>&]:opacity-0' },
+  'x-end': { place: 'inset-y-0 end-0', band: 'w-8 rounded-e-[inherit]', line: 'w-px', out: 'var(--glass-scroll-way)', gone: '[[data-at-x-end]>&]:opacity-0' },
 } as const
 
 function Edge({ axis, end, blur }: Side & { blur: boolean }) {

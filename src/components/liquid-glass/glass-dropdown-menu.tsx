@@ -142,6 +142,7 @@ export function GlassDropdownMenuContent({ children, className = '', sideOffset,
       sideOffset={sideOffset ?? (over ? 0 : 12)}
       align={align}
       className={`group/glass min-w-44 ${noWider(className, 'max-w-[calc(100vw-1rem)]')} rounded-3xl ${/(^|\s)!?p-/.test(className) ? '' : 'p-1.5'} text-[15px] text-neutral-900 outline-none dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900 flex flex-col ${over && sideOffset === undefined ? (centered ? `${OVER_CENTER} ${OVER_ROOM.center}` : `${OVER_EDGE} ${OVER_ROOM.edge}`) : OPENED_ROOM} ${className}`}
+      {...(rest['aria-label'] && { 'aria-labelledby': '' })}
       {...rest}
       {...(centered ? { side: 'bottom' as const } : null)}
     >
