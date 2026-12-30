@@ -4125,9 +4125,9 @@ function createEngine(): GlassEngine | null {
   }
   new MutationObserver(themeTurned).observe(document.documentElement, {
     attributes: true,
-    attributeFilter: ['class', 'data-theme', 'data-mode', 'style'],
+    attributeFilter: ['class', 'data-theme', 'data-mode', 'style', 'dir'],
   })
-  new MutationObserver(themeTurned).observe(document.body, { attributes: true, attributeFilter: ['data-theme'], subtree: true })
+  new MutationObserver(themeTurned).observe(document.body, { attributes: true, attributeFilter: ['data-theme', 'dir'], subtree: true })
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', themeTurned)
   // A page whose colours fade into the other theme only has them once they have: what the glass read
   // as the theme turned were the old ones, and nothing would ask it again. Only glass with the faded

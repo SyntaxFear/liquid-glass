@@ -153,7 +153,11 @@ function useEdge(group: RefObject<HTMLElement | null>, edge: RefObject<HTMLEleme
     place(false)
     const changes = new MutationObserver((list) => place(!(list.some((change) => change.type === 'childList') && watch())))
     changes.observe(el, { subtree: true, childList: true, attributeFilter: ['data-checked', 'data-disabled'] })
+    // (A page that runs the other way now: the cards change places and keep their size.)
+    const turned = new MutationObserver(() => place(false))
+    turned.observe(document.documentElement, { subtree: true, attributeFilter: ['dir'] })
     return () => {
+      turned.disconnect()
       changes.disconnect()
       size.disconnect()
       el.removeAttribute('data-choice-edge')
