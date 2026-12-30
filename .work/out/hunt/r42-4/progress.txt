@@ -1,0 +1,15 @@
+page-header A=0 B=0
+analog-clock A=0 B=0
+shopping-cart A=0 B=1
+follow-button A=0 B=0
+theme-switcher A=0 B=0
+language-switcher A=0 B=0
+footer A=0 B=0
+app-switcher A=0 B=0
+treemap A=0 B=0
+onboarding-checklist A=0 B=0
+gantt-chart A=0 B=2
+gradient-picker A=0 B=0
+xy-pad A=0 B=0
+cascader A=0 B=0
+activity-feed A=0 B=0

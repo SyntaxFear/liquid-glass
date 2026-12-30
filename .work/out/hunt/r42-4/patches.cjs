@@ -1,0 +1,3 @@
+module.exports = [
+  ['glass-gantt-chart.tsx', "    const take = () => {\n      has.current = true\n", "    const take = () => {\n      has.current = true\n      // (The click at the end of a drag is a press on nothing.)\n      const hush = new AbortController()\n      const how = { signal: hush.signal, capture: true }\n      window.addEventListener('click', (click) => { if (click.detail) { click.stopPropagation(); click.preventDefault() } }, how)\n      window.addEventListener('pointerdown', () => hush.abort(), how)\n      window.addEventListener('pointerup', () => setTimeout(() => hush.abort(), touch ? 300 : 0), how)\n"],
+]

@@ -1,0 +1,4 @@
+const out = __dirname + '/pic/'
+module.exports = async ({ open, settle }) => { const touch = !!process.env.M; const p = await open('form/Team', { width: touch ? 390 : 1060, height: 800, touch, theme: process.env.TH, quiet: true, reduced: true, wait: 600 }); p.setDefaultTimeout(60000); const n = (touch ? 'm' : 'w') + process.env.TH, pic = (i) => p.screenshot({ path: out + n + i + '.png', timeout: 60000 }); await settle(p, 2500)
+  if (process.env.W === 'page') { await pic(1); await p.evaluate(() => scrollTo(0, 520)); await settle(p, 900); await pic(2) } else { await p.getByRole('button', { name: 'Edit project' }).click(); await settle(p, 3500); await p.getByRole('button', { name: process.env.W === 'casc' ? /Folder/ : /gradient/ }).click(); await settle(p, 6000); await pic(process.env.W) }
+  await p.done() }

@@ -1,0 +1,3 @@
+const { cmp } = require('./h.cjs')
+module.exports = async ({ open, ok, settle }) => { for (const s of process.env.S.split(' ')) { const p = await open('ser/' + s, { width: 520, height: 620, wait: 3000, quiet: true }); await p.evaluate(() => act()); const shots = []; const t = Date.now(); for (let i = 0; i < 8; i++) { await settle(p, 1000); shots.push([Date.now() - t, await p.screenshot()]) }
+  await p.evaluate(() => dispatchEvent(new Event('resize'))); await settle(p, 2500); const z = await p.screenshot(); const r = []; for (const [t, x] of shots) r.push(t + ':' + (await cmp(p, x, z)).join('/')); ok(s, r.at(-1).split(':')[1].split('/')[0] < 60, r.join(' ')); await p.done() } }

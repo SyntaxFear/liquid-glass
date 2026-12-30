@@ -1,0 +1,27 @@
+import { useEffect, useState } from 'react'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
+import { GlassCard } from '@/components/liquid-glass/glass-card'
+import { GlassInput } from '@/components/liquid-glass/glass-input'
+import { GlassMap } from '@/components/liquid-glass/glass-map'
+import { GlassTabs } from '@/components/liquid-glass/glass-tabs'
+import { GlassMessageScroller } from '@/components/liquid-glass/glass-message-scroller'
+import { GlassMessage } from '@/components/liquid-glass/glass-message'
+import { GlassNavbar, GlassNavbarBrand, GlassNavbarLink, GlassNavbarLinks } from '@/components/liquid-glass/glass-navbar'
+import { GlassSheet, GlassSheetClose, GlassSheetContent, GlassSheetFooter, GlassSheetTitle, GlassSheetTrigger } from '@/components/liquid-glass/glass-sheet'
+import { GlassDropdownMenu, GlassDropdownMenuContent, GlassDropdownMenuItem, GlassDropdownMenuTrigger } from '@/components/liquid-glass/glass-dropdown-menu'
+import { GlassTabBar } from '@/components/liquid-glass/glass-tab-bar'
+const C = ['#2f6f8f', '#e8b020', '#c8402f', '#205030', '#7a4fc0', '#111111']
+const act = (f: () => void) => { (window as any).act = f }
+const press = (t: string) => ([...document.querySelectorAll('button')].filter((b) => b.textContent!.trim() === t).at(-1) as HTMLElement).click()
+const photo = (a: string, b: string) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600"><path fill="${a}" d="M0 0h900v600H0z"/><path fill="${b}" d="M450 0h450v600H450zM0 0h200v300H0z"/></svg>`)}`
+const Head = () => <GlassNavbar><GlassNavbarBrand href="#">Bay</GlassNavbarBrand><GlassNavbarLinks><GlassNavbarLink href="#">Rooms</GlassNavbarLink></GlassNavbarLinks></GlassNavbar>
+// a shop: the filter in a sheet at the foot, a bar with the cart pinned
+export function Shop() { const [only, set] = useState(false); useEffect(() => { scrollTo(0, 200); act(() => { press('Filter'); setTimeout(() => press('Only blue'), 1800); setTimeout(() => press('Show'), 2500) }) }, []); return <div><Head /><main className="grid grid-cols-2 gap-3 p-4">{Array.from({ length: 30 }, (_, i) => i).filter((i) => !only || i % 6 === 0 || i % 6 === 4).map((i) => <figure key={i}><img src={photo(C[i % 6], C[(i + 1) % 6])} alt="" className="h-36 w-full rounded-2xl object-cover" /><figcaption>Lamp {i}</figcaption></figure>)}</main>
+  <div className="fixed inset-x-4 bottom-4 z-10"><GlassCard className="flex items-center justify-between p-3"><span>2 in the cart</span><GlassSheet><GlassSheetTrigger>Filter</GlassSheetTrigger><GlassSheetContent><GlassSheetTitle>Filter</GlassSheetTitle><button onClick={() => set(true)}>Only blue</button><GlassSheetFooter><GlassSheetClose variant="solid">Show</GlassSheetClose></GlassSheetFooter></GlassSheetContent></GlassSheet></GlassCard></div></div> }
+// a map with a card of the page's own over it
+const places = [{ id: 'a', lat: 55.67, lng: 12.56, label: 'Harbour', title: 'Harbour', name: 'Harbour' }, { id: 'b', lat: 55.69, lng: 12.6, label: 'Mill', title: 'Mill', name: 'Mill' }] as any
+export function MapCard() { useEffect(() => act(() => { (document.querySelector('[aria-label*="oom in" i]') as HTMLElement)?.click() }), []); return <div className="relative h-[560px] w-[460px]"><GlassMap aria-label="Town" places={places} tiles={((x: number, y: number, z: number) => photo(C[(x + y) % 6], C[(x + 2 * y + z) % 6])) as any} className="h-full" /><div className="absolute bottom-10 left-4 z-10"><GlassCard className="w-56 p-4">Three places are open now</GlassCard></div></div> }
+// a chat whose answer comes in under the composer
+export function Chat() { const [n, set] = useState(9), [w, more] = useState(1); useEffect(() => act(() => { set(10); let i = 1; const t = setInterval(() => { more(++i); if (i > 20) clearInterval(t) }, 80) }), []); return <div className="relative h-[560px] w-[460px]"><GlassMessageScroller aria-label="Chat" className="h-full"><>{Array.from({ length: n }, (_, i) => <GlassMessage key={i} from={i % 2 ? 'me' : 'them'}>{i === 9 ? 'We come at nine, and bring the dog. '.repeat(w) : 'Is there a room by the water left for the last week of June, and may we bring the dog?'}</GlassMessage>)}</><div className="h-20" /></GlassMessageScroller><div className="absolute inset-x-4 bottom-4 z-10"><GlassInput placeholder="Message" /></div></div> }
+// a short page over a wallpaper that stays: tabs, a menu opened at the foot, a tab bar
+export function Home() { useEffect(() => act(() => press('More')), []); return <div><img src={photo('#2f6f8f', '#c8402f')} alt="" className="fixed inset-0 -z-10 size-full object-cover" /><h1 className="text-3xl text-white">Good morning</h1><div className="fixed inset-x-4 bottom-32"><GlassTabs aria-label="Range" defaultValue="day" options={[{ value: 'day', label: 'Day' }, { value: 'week', label: 'Week' }]} {...({} as any)} /></div><div className="fixed inset-x-4 bottom-52 flex gap-3"><GlassDropdownMenu><GlassDropdownMenuTrigger>More</GlassDropdownMenuTrigger><GlassDropdownMenuContent><GlassDropdownMenuItem>Rename</GlassDropdownMenuItem><GlassDropdownMenuItem>Share</GlassDropdownMenuItem></GlassDropdownMenuContent></GlassDropdownMenu><GlassInput placeholder="Search" /></div><div className="fixed inset-x-4 bottom-4"><GlassTabBar aria-label="Main" items={[{ value: 'a', label: 'Home', icon: <b>H</b> }, { value: 'b', label: 'Rooms', icon: <b>R</b> }] as any} /></div></div> }

@@ -1,0 +1,4 @@
+import { GlassTable, GlassTableBody, GlassTableRow, GlassTableCell, GlassTableHeader, GlassTableHead } from '@/components/liquid-glass/glass-table'
+import { GlassBattery } from '@/components/liquid-glass/glass-battery'
+const C = ['', 'text-right', 'text-end', 'text-center', 'text-left']
+export const T = () => <div className="space-y-4 text-center">{[{}, { stickyHeader: true, stickyColumn: true }, { stack: true }, { variant: 'bare' as const }].map((o, i) => <GlassTable key={i} {...o}><GlassTableHeader><GlassTableRow>{C.map((c) => <GlassTableHead key={c} className={c}>H</GlassTableHead>)}<GlassTableHead numeric>H</GlassTableHead></GlassTableRow></GlassTableHeader><GlassTableBody><GlassTableRow>{C.map((c, k) => k ? <GlassTableCell key={c} className={c}><GlassBattery value={40} aria-label="x" /></GlassTableCell> : <GlassTableHead key={c} scope="row">row</GlassTableHead>)}<GlassTableCell numeric>12</GlassTableCell></GlassTableRow></GlassTableBody></GlassTable>)}</div>

@@ -1,0 +1,14 @@
+masked-input A=1 B=0
+sign-in-buttons A=0 B=0
+duration-picker A=1 B=0
+confetti A=0 B=1
+dock A=0 B=0
+time-zone-picker A=0 B=0
+leaderboard A=0 B=0
+dynamic-island A=0 B=0
+pricing-table A=0 B=0
+card-input A=0 B=0
+weather-card A=0 B=0
+font-picker A=0 B=0
+back-to-top A=0 B=0
+map A=0 B=0

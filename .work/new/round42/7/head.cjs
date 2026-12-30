@@ -1,0 +1,2 @@
+module.exports = async ({ open, ok }) => { for (const dir of ['ltr', 'rtl']) { const p = await open('head/T', { nogl: true, dir }); const r = await p.evaluate(() => [...document.querySelectorAll('table')].map((t) => [...t.querySelectorAll('th')].map((h) => getComputedStyle(h).textAlign).join(' ')))
+  for (const [i, x] of r.entries()) ok(`${dir} table ${i}: the head stands as its class says`, x === 'start right end center left end start', x); await p.done() } }

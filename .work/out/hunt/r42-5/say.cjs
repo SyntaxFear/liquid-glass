@@ -1,0 +1,25 @@
+module.exports = async ({ open, ok }) => {
+  let p = await open('say/Meter', { nogl: true })
+  const t = (k) => p.locator(`[data-t=${k}]`).innerText().then((s) => s.replace(/\n/g, ' '))
+  const ink = () => p.evaluate(() => Object.fromEntries([...document.querySelectorAll('[data-t=a] li')].map((l) => [l.children[1].textContent, getComputedStyle(l.children[0]).backgroundColor])))
+  const first = await ink(); console.log(JSON.stringify(first), await t('b'), '|', await t('c'), '|', await t('d'))
+  ok('red stands for itself, rest is one', first.h && first['The rest'] && !first.g, '')
+  console.log(await p.locator('[data-t=a] [role=meter]').evaluate((e) => e.getAttribute('aria-label') + ' ' + e.getAttribute('aria-valuetext')))
+  await p.getByText('next').click(); await p.waitForTimeout(900); const r = await ink(); console.log('reversed', JSON.stringify(r))
+  await p.getByText('next').click(); await p.waitForTimeout(900); const g = await ink(); console.log('without b', JSON.stringify(g))
+  ok('a tiny one is seen', (await p.locator('[data-t=d] [data-storage-part]').boundingBox()).width >= 2.9, '')
+  await p.done()
+  p = await open('say/Charts', { nogl: true, height: 1300 })
+  const v = (n) => p.locator(`[role=slider][aria-label=${n}]`)
+  for (const n of ['R', 'F', 'S']) { await v(n).focus(); const said = []; for (const key of ['Home', 'ArrowRight', 'ArrowRight', 'ArrowRight', 'End']) { await p.keyboard.press(key); await p.waitForTimeout(120); said.push(await v(n).getAttribute('aria-valuetext')) } console.log(n, JSON.stringify(said)) }
+  console.log('pane', (await p.locator('#root main main').innerText()).slice(-160).replace(/\n/g, '|'))
+  await p.getByText('next').click(); await p.waitForTimeout(900)
+  for (const n of ['R', 'F', 'S']) { await v(n).focus(); await p.keyboard.press('Home'); await p.waitForTimeout(120); console.log(n, await v(n).getAttribute('aria-valuetext')) }
+  ok('own line', (await p.locator('[data-mine]').count()) === 1); console.log(await p.locator('table').allInnerTexts())
+  await p.getByText('next').click(); await p.waitForTimeout(500); ok('empty words', (await p.getByText('Noch nichts').count()) === 1); await p.done()
+  p = await open('say/Spots', { nogl: true })
+  const lit = () => p.evaluate(() => [...document.querySelectorAll('[data-spotlight-card]')].map((c) => (c.hasAttribute('data-lit') ? 'L' : '-') + (c.hasAttribute('data-under') ? 'U' : '-')).join(' '))
+  await p.getByText('add').click(); await p.getByText('add').click(); await p.waitForTimeout(100)
+  const b = await p.locator('[data-n="3"]').boundingBox(); await p.mouse.move(b.x + 5, b.y + 5); await p.waitForTimeout(100); console.log(await lit(), 'later card is lit')
+  await p.getByText('Buy 3').click(); ok('button in it', (await p.evaluate(() => window.hit)) === 3); await p.mouse.move(990, 750); await p.waitForTimeout(100); console.log(await lit()); await p.done()
+}
