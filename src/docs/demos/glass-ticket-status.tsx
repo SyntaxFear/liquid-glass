@@ -1,5 +1,3 @@
-'use client'
-
 import { useState } from 'react'
 
 import { GlassTicket } from '@/components/liquid-glass/glass-ticket'
