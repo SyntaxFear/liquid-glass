@@ -742,7 +742,7 @@ export function GlassGanttChart<T extends GlassGanttTask = GlassGanttTask>({
               })}
             </svg>
             {line !== null && (
-              <div aria-hidden className="absolute bottom-0 w-0" style={{ top: TOP - 6, left: line }}>
+              <div aria-hidden className="absolute bottom-0 w-px" style={{ top: TOP - 6, left: line }}>
                 <span className={`absolute inset-y-0 -left-px w-0.5 ${TONE.red.solid}`} style={{ maskImage: beside(line, TOP - 6) }} />
                 <span className={`absolute -top-1 -left-1 size-2 rounded-full ${TONE.red.solid}`} />
               </div>
