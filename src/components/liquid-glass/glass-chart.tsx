@@ -480,7 +480,7 @@ export function useReading(root: RefObject<HTMLElement | null>, { active: given,
   useEffect(() => {
     if (!reading) return
     const onDown = (event: Event) => {
-      if (!root.current?.contains(event.target as Node)) close.current(null)
+      if (!root.current?.contains(event.target as Node) && (here.current || !(event.target as Element).closest?.('[role=slider]'))) close.current(null)
     }
     document.addEventListener('pointerdown', onDown, { passive: true })
     return () => document.removeEventListener('pointerdown', onDown)
@@ -538,7 +538,7 @@ export function useReading(root: RefObject<HTMLElement | null>, { active: given,
       onFocus: (event) => {
         if (active === null && event.currentTarget.matches(':focus-visible')) step(place)
       },
-      onBlur: () => set(null),
+      onBlur: (event) => (here.current || !event.relatedTarget?.closest('[role=slider]')) && set(null),
       onKeyDown: (event: KeyboardEvent<HTMLDivElement>) => {
         if (event.ctrlKey || event.metaKey || event.altKey || !stops.length) return
         if (event.key === 'Escape') {
