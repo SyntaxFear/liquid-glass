@@ -1,0 +1,4 @@
+module.exports = async ({ open, ok }) => {
+  for (const s of ['Out', 'Later', 'Both', 'Middle']) for (const width of [390, 1000]) { const p = await open('margin/' + s, { width, height: 800, nogl: true }); const [r, ...o] = await p.evaluate(() => { const b = (e) => { const q = e.getBoundingClientRect(); return [Math.round(q.x), Math.round(q.width)] }; const f = document.querySelector('[data-ref]'); return [b(f), ...[...f.parentElement.children].slice(1).filter((e) => e.tagName !== 'STYLE' && e.getBoundingClientRect().width > 2).map(b)] })
+    ok(`${s} ${width}: each stands where a plain div does (${r})`, o.every(([x, w]) => Math.abs(x - r[0]) < 2 && Math.abs(w - r[1]) < 2), JSON.stringify(o)); ok(`${s} ${width}: no wider than the page`, await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); await p.done() }
+}

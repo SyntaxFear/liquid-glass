@@ -1,0 +1,6 @@
+# Round 41, list 3
+A1. **A margin behind a breakpoint runs the part out of the page** (`md:mx-8`, `max-md:mx-4`, `md:ml-64`, `md:m-4`; also `md:absolute md:inset-x-4`): PDF Viewer, Receipt `bare`, Sign-in Buttons, Treemap, Comment Thread; everything that uses `across`/`fills`/`placed`. A plain div keeps inside. parts.cjs with B=bp, bp.cjs. Same cause as round 40's A2 (`mx-4`), whose `aside` looks at classes without a prefix only. patches.cjs 1.
+A2. **Flip Clock with `fixed inset-x-4 bottom-4 md:static` (or `md:inset-x-auto md:right-4`) is 0 px wide on the desktop: gone.** Came with round 40 (docs3: 198 px). patches.cjs 2.
+B1. **`mx-auto` on Flip Clock and Gradient Picker in a plain block: at the left**, not in the middle (`w-full max-w-md mx-auto`: 0 / 800). Round 40 repaired it for the fields. patches-b.cjs, parts.cjs B=mid.
+B2. **Treemap from side to side makes the page 6 px wider** (396 at 390, 1286 at 1280; in an `overflow-x-auto` box a bar to the side and one down): its reading area is `-inset-1.5`. edge.cjs, patches-b2.cjs. Chart, Sankey, Scatter Plot, Candlestick, Funnel, Radar, Word Cloud, Gantt have `-inset-x-1.5` in the same place (Chart measured, the others only read).
+A1, A2 proof: bp.cjs (13 fail now; with patches-all.cjs all pass). In docs3 A1 is the same, A2 is not there.

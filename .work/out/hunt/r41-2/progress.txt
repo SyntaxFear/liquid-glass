@@ -1,0 +1,15 @@
+confetti A=0 B=0
+dock A=0 B=0
+tree-table A=1 B=0
+spotlight-card A=0 B=0
+time-zone-picker A=0 B=1
+candlestick-chart A=0 B=1
+drawing-canvas A=0 B=0
+leaderboard A=0 B=0
+result-page A=0 B=0
+word-cloud A=0 B=0
+follow-button A=0 B=0
+wheel-picker A=0 B=0
+country-picker A=0 B=0
+icon-picker A=0 B=1
+dynamic-island A=0 B=0

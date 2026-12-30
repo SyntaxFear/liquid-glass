@@ -1,0 +1,15 @@
+download-button A=0 B=0
+stopwatch A=0 B=0
+pdf-viewer A=1 B=0
+lock-screen A=0 B=0
+scroll-progress A=0 B=0
+gradient-picker A=0 B=1
+receipt A=0 B=0
+story-viewer A=0 B=0
+sign-in-buttons A=0 B=0
+theme-switcher A=0 B=0
+treemap A=0 B=1
+comment-thread A=0 B=0
+flip-clock A=1 B=0
+month-picker A=0 B=0
+masked-input A=0 B=0

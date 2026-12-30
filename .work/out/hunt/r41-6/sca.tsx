@@ -1,0 +1,5 @@
+import { useState } from 'react'
+import { GlassScatterPlot } from '@/components/liquid-glass/glass-scatter-plot'
+const rows = Array.from({ length: 24 }, (_, i) => ({ km: ((i * 7) % 24) / 3 + 0.3, price: 60 + ((i * 37) % 150), name: `House ${i}`, place: ['By the water', 'In town', 'In the hills'][i % 3], guests: 10 + i * 9 }))
+export const Phone = () => { const [a, set] = useState<number | null>(null); const [pl, setPl] = useState('all'); const data = pl === 'all' ? rows : rows.filter((r) => r.place === pl)
+ return <main className="p-4"><h1 className="text-xl font-semibold">Houses</h1><select aria-label="Where" value={pl} onChange={(e) => { setPl(e.target.value); set(null) }}><option>all</option><option>In town</option></select><GlassScatterPlot aria-label="Houses" data={data} x="km" xLabel="Distance" y="price" yLabel="A night" label="name" group="place" size="guests" sizeLabel="Guests" active={a} onActiveChange={set} className="mt-4 text-sm" /><p data-a>{a === null ? 'none' : data[a]?.name}</p><div className="h-[1200px]" /></main> }

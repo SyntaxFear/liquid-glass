@@ -1,0 +1,3 @@
+# Round 41: cases that failed before the repairs
+
+`node .work/new/round41/run.cjs <tree> <n/case …>`; the folder is the hunter's number. Those that tell the old from the new: `1/a`, `1/b` (its lines "from hidden to seen" are only a list: a block in place of a row is as wide as its place), `2/margin`, `2/board`, `2/edge`, `3/bp`, `3/edge`, `4/stat` (and with `GL=1`), `4/edge`, `5/edge`, `6/margin`, `6/set`, `7/bleed`, `8/static`, `8/place`, `8/svg`, `8/pin` (`S="Faq Notice …"`: a few at a time, it is slow; `Cover` is left as it is and is named on Card's page). `4/a` ends with one failure on purpose: a shop's own "no". `7j/cook` needs `HH=<this folder>/7j/h.cjs`.

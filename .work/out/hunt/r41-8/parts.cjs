@@ -1,0 +1,4 @@
+module.exports = async ({ open, ok }) => { const out = {}
+  for (const width of [1000, 390]) { const p = await open('parts/Box', { nogl: true, width, height: 700, quiet: true, wait: 2500, timeout: 60000 })
+    Object.assign(out, await p.evaluate((width) => Object.fromEntries([...document.querySelectorAll('[data-k]')].map((w) => { const e = [...w.children].filter((x) => !/style|input/.test(x.localName)).sort((a, b) => b.getBoundingClientRect().width - a.getBoundingClientRect().width)[0]; const a = w.getBoundingClientRect(), b = e?.getBoundingClientRect(); return [[width, w.dataset.k, w.dataset.w, w.dataset.c].join('|'), e ? [b.width, b.height, b.left - a.left, b.top - a.top].map(Math.round).join(' ') : 'none'] })), width)); await p.done() }
+  require('fs').writeFileSync(__dirname + '/parts-' + process.env.T + '.json', JSON.stringify(out)); ok('read', true, String(Object.keys(out).length)) }

@@ -1,0 +1,6 @@
+module.exports = async ({ open, ok, settle }) => {
+  for (const [w, touch] of [[1000], [390, true], [320, true]]) for (const s of ['Board', 'Emoji']) { const p = await open('board/' + s, { width: w, height: 900, nogl: true, touch }); if (s === 'Board') { await p.getByRole('button', { name: /Icon of the/ }).click() } else await p.getByRole('button', { name: 'Mood' }).click(); await settle(p, 600)
+    const g = await p.evaluate(() => [...document.querySelectorAll('[role=grid]')].map((e) => { const r = [...e.querySelectorAll('[role=row]')].map((x) => [...x.querySelectorAll('[role=gridcell]')]).sort((a, b) => b.length - a.length)[0], end = r.at(-1).getBoundingClientRect().right; return [r.length, Math.round(e.getBoundingClientRect().right - 11 - end)] })); console.log(w, s, JSON.stringify(g)); for (const [n, left] of g) ok(`${s} ${w}: ${n} in a row, less than one more has room`, left < 36 && left > -11, left)
+    if (s === 'Board' && !touch) { await p.keyboard.press('Escape'); await settle(p, 400); const i = p.locator('main main input').last(); await i.focus(); for (const k of ['ArrowDown', 'End', 'ArrowDown', 'Enter']) { await p.keyboard.press(k); await settle(p, 80) } console.log(await p.textContent('[data-out]')) }
+    await p.screenshot({ path: `${__dirname}/b-${s}-${w}.png` }); await p.done() }
+}

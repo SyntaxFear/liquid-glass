@@ -1,0 +1,5 @@
+import { GlassBentoGrid, GlassBentoTile } from '@/components/liquid-glass/glass-bento-grid'
+import { GlassHotspots, GlassHotspot } from '@/components/liquid-glass/glass-hotspot'
+const T = ['', 'hidden md:flex', 'hidden md:block', 'md:hidden', 'sm:p-8', 'md:col-span-2', 'bg-[#0a84ff] text-white', 'rounded-none', 'self-start', 'relative', 'min-h-80', 'order-last']
+export const Tiles = () => <div className="p-2">{(['plain', 'glass'] as const).map((v) => <GlassBentoGrid key={v} variant={v} columns={3} className="mb-8">{T.map((c, i) => <GlassBentoTile key={i} className={c} title={c || 'none'} description="words" data-t={v + '|' + c} />)}</GlassBentoGrid>)}<div className="grid grid-cols-3">{T.map((c, i) => <div key={i} className={`flex ${c}`} data-d={c}>x</div>)}</div></div>
+export const Spots = () => <div className="p-4"><GlassHotspots className="h-60 w-full bg-[#ddd]"><GlassHotspot x={2} y={50} label="Edge" cardClassName="w-80">Wide</GlassHotspot><GlassHotspot x={98} y={95} label="Corner" className="hidden md:inline-flex">x</GlassHotspot><GlassHotspot x={50} y={50} label="Blue" className="bg-[#0a84ff] text-white">x</GlassHotspot></GlassHotspots></div>

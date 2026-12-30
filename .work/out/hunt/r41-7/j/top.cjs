@@ -1,0 +1,4 @@
+const { spy, rest } = require(process.env.HH)
+module.exports = async ({ open, ok }) => {
+  for (const [w, t] of [[390, 'light'], [1280, 'dark']]) { const q = await open('top/Flows', { width: w, height: 1100, theme: t, wait: 1200 }); await q.click('#long'); await q.waitForTimeout(1500); { const b = await q.locator('[data-step]').nth(4).boundingBox(); await q.mouse.move(b.x + 40, b.y + 15) }; await q.waitForTimeout(700); await q.screenshot({ path: `${__dirname}/../p-Long-${w}-${t}.png` }); await q.done() }
+  for (const [w, t] of [[390, 'dark'], [1280, 'light']]) { const q = await open('top/Article', { width: w, height: 760, theme: t, wait: 900 }); await q.mouse.wheel(0, 2500); await q.waitForTimeout(1300); await q.screenshot({ path: `${__dirname}/../p-Art-${w}-${t}.png` }); await q.done() } }

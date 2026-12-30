@@ -1,0 +1,18 @@
+import { useEffect, useRef, useState } from 'react'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
+import { GlassCard } from '@/components/liquid-glass/glass-card'
+import { GlassCarousel, GlassCarouselControls, GlassCarouselItem, GlassCarouselNext, GlassCarouselSlides } from '@/components/liquid-glass/glass-carousel'
+import { GlassSheet, GlassSheetContent, GlassSheetTitle, GlassSheetTrigger } from '@/components/liquid-glass/glass-sheet'
+import { GlassResizableHandle, GlassResizablePanel, GlassResizablePanels } from '@/components/liquid-glass/glass-resizable-panels'
+const act = (f: () => void) => { (window as any).act = f }
+const click = (n: string) => ([...document.querySelectorAll('button')].find((b) => (b.getAttribute('aria-label') ?? b.textContent ?? '').includes(n)) as HTMLElement).click()
+const bands = 'linear-gradient(90deg,#2f6f8f 0 25%,#e8b020 25% 50%,#c8402f 50% 75%,#205030 75%)'
+const Pane = () => <GlassCard className="w-56 p-4"><p>By the water</p><GlassButton>Book a room</GlassButton></GlassCard>
+export function Lost() { const [n, set] = useState(0); useEffect(() => { act(() => {}); (window as any).more = () => set(1) }, []); return <div className="h-[600px] w-[460px] space-y-4 p-6" style={{ background: bands }}><Pane />{n ? <Pane /> : null}</div> }
+export function Sheet() { const [more, set] = useState(false); useEffect(() => act(() => { click('Filters'); setTimeout(() => set(true), 1500) }), []); return <div className="h-[600px] w-[460px] p-6" style={{ background: bands }}><GlassSheet><GlassSheetTrigger>Filters</GlassSheetTrigger><GlassSheetContent><GlassSheetTitle>Filters</GlassSheetTitle><div className="space-y-4 rounded-2xl p-4" style={{ background: bands }}>{more && <p className="h-24 bg-black text-white">New</p>}<GlassButton>Show rooms</GlassButton><GlassCard className="p-4">In it</GlassCard></div></GlassSheetContent></GlassSheet></div> }
+export function Panels() { useEffect(() => act(() => { const h = document.querySelector('[role=separator]') as HTMLElement; h.focus(); for (let i = 0; i < 6; i++) h.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true })) }), []); return <GlassResizablePanels className="h-[500px] w-[480px]"><GlassResizablePanel><p>List</p></GlassResizablePanel><GlassResizableHandle aria-label="Width" /><GlassResizablePanel><div className="h-full p-4" style={{ background: bands }}><Pane /></div></GlassResizablePanel></GlassResizablePanels> }
+export function Slides() { useEffect(() => act(() => click('ext')), []); return <div className="relative w-[460px]"><GlassCarousel label="Rooms"><GlassCarouselSlides>{['#2f6f8f', '#e8b020', '#c8402f'].map((c) => <GlassCarouselItem key={c}><div className="h-72 w-full" style={{ background: c }} /></GlassCarouselItem>)}</GlassCarouselSlides><GlassCarouselControls><GlassCarouselNext /></GlassCarouselControls></GlassCarousel><div className="pointer-events-none absolute left-6 top-10"><Pane /></div></div> }
+export function Fill() { const [on, set] = useState(false); useEffect(() => act(() => set(true)), []); return <div className="relative h-72 w-[460px]"><svg className="absolute inset-0 size-full"><rect width="460" height="300" className={on ? 'fill-red-600' : 'fill-sky-700'} /></svg><div className="absolute left-6 top-10"><Pane /></div></div> }
+const gc = HTMLCanvasElement.prototype.getContext as any
+;(window as any).gls = []
+HTMLCanvasElement.prototype.getContext = function (this: any, k: string, ...a: any[]) { const x = gc.call(this, k, ...a); if (/webgl/.test(k) && x && !(window as any).gls.includes(x)) (window as any).gls.push(x); return x } as any

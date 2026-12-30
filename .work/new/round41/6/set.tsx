@@ -1,0 +1,17 @@
+import { useState } from 'react'
+import { GlassFontPicker } from '@/components/liquid-glass/glass-font-picker'
+import { GlassLanguageSwitcher } from '@/components/liquid-glass/glass-language-switcher'
+import { GlassShortcutRecorder } from '@/components/liquid-glass/glass-shortcut-recorder'
+import { GlassControlCenter, GlassControlGroup, GlassControlTile, GlassControlToggle, GlassControlSlider, GlassControlButton } from '@/components/liquid-glass/glass-control-center'
+import { GlassField, GlassFieldLabel, GlassFieldHint } from '@/components/liquid-glass/glass-field'
+import { GlassPanel } from '@/components/liquid-glass/glass-panel'
+const I = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="8" /></svg>
+export const Page = () => { const [f, setF] = useState<string | null>('Georgia'), [l, setL] = useState('en'), [k, setK] = useState<Record<string, string>>({ Search: 'mod+k', Share: '' })
+ return <main className="mx-auto max-w-2xl p-4 md:p-8"><header className="mb-6 flex items-center justify-between"><h1 className="text-2xl font-semibold">Settings</h1><GlassLanguageSwitcher languages={['en', 'de', 'ka', 'pt-BR', 'ar']} value={l} onValueChange={setL} align="end" /></header>
+ <GlassPanel className="grid gap-5 p-5 md:grid-cols-2"><GlassField name="font"><GlassFieldLabel>Font</GlassFieldLabel><GlassFontPicker value={f} onValueChange={setF} clearLabel="Clear font" className="w-full" suggested={['Georgia', 'Verdana']} /><GlassFieldHint>For headings.</GlassFieldHint></GlassField>
+ {Object.keys(k).map((a) => <GlassField key={a} name={a}><GlassFieldLabel>{a}</GlassFieldLabel><GlassShortcutRecorder className="w-full" value={k[a]} onValueChange={(v) => setK((w) => ({ ...w, [a]: v }))} refuse={(v) => a === 'Share' && v === k.Search && 'Used by Search'} /></GlassField>)}</GlassPanel><p data-s>{JSON.stringify([f, l, k])}</p></main> }
+export const Control = () => { const [s, set] = useState({ wifi: true, light: 60, vol: 30, n: 0, c: 0 }); return <main className="flex justify-center p-4 md:p-8"><div><GlassControlCenter aria-label="House">
+ <GlassControlGroup label="Net"><GlassControlToggle label="Wi-Fi" icon={<I />} pressed={s.wifi} onPressedChange={(wifi) => set((x) => ({ ...x, wifi, n: x.n + 1 }))} /><GlassControlToggle label="Bluetooth" icon={<I />} /><GlassControlToggle label="Data" tone="green" icon={<I />} defaultPressed /><GlassControlToggle label="Plane" icon={<I />} /></GlassControlGroup>
+ <GlassControlSlider label="Light" icon={<I />} value={s.light} onValueChange={(light) => set((x) => ({ ...x, light }))} onValueCommit={() => set((x) => ({ ...x, c: x.c + 1 }))} /><GlassControlSlider label="Volume" icon={<I />} defaultValue={30} />
+ <GlassControlToggle columns={2} label="Focus" description="Until 6 pm" icon={<I />} /><GlassControlButton label="Timer" icon={<I />} /><GlassControlButton label="Torch" icon={<I />} /><GlassControlTile label="Playing"><p className="p-3 text-sm">Now playing: Sea</p></GlassControlTile><GlassControlSlider orientation="horizontal" label="Music" icon={<I />} defaultValue={40} /></GlassControlCenter><p data-s>{JSON.stringify(s)}</p></div></main> }
+export const Most = () => <main className="p-4"><GlassLanguageSwitcher languages={['pt-BR', 'pt-PT']} value="pt-BR" className="max-w-28" /><br /><GlassLanguageSwitcher variant="plain" languages={['pt-BR', 'pt-PT']} value="pt-BR" className="max-w-28" /></main>

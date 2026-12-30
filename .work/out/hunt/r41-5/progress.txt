@@ -1,0 +1,14 @@
+onboarding-checklist A=1 B=0
+bento-grid A=0 B=0
+duration-picker A=0 B=1
+xy-pad A=0 B=0
+card-input A=1 B=0
+poll A=0 B=0
+code-editor A=0 B=0
+cascader A=0 B=0
+json-viewer A=0 B=1
+user-menu A=0 B=0
+app-switcher A=0 B=0
+weather-card A=0 B=0
+playlist A=0 B=0
+hotspot A=0 B=0

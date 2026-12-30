@@ -1,0 +1,10 @@
+const path = require('path')
+module.exports = async ({ open, ok }) => {
+ let p = await open('sca/Phone', { width: 390, height: 800, touch: true, wait: 2000 }); const s = p.getByRole('slider'), b = await s.boundingBox(), a = () => p.locator('[data-a]').innerText(); p.on('framenavigated', (f) => console.log('NAV', f.url())); p.on('crash', () => console.log('CRASH'));
+ await p.touchscreen.tap(b.x + b.width * 0.4, b.y + b.height * 0.5); await p.waitForTimeout(700); const one = await a(); ok('tap reads', one !== 'none', one); await p.screenshot({ path: path.join(__dirname, 'shot-sca.png') })
+ const c = await p.context().newCDPSession(p); const t = (type, x, y) => c.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] })
+ const y = b.y + b.height * 0.5; await t('touchStart', b.x + 60, y); const seen = new Set(); for (let x = 60; x < b.width - 30; x += 12) { await t('touchMove', b.x + x, y); await p.waitForTimeout(25); seen.add(await a()) } await t('touchEnd'); ok('a finger sideways reads along', seen.size > 4, seen.size)
+ await t('touchStart', b.x + 100, y); for (let d = 0; d < 200; d += 20) { await t('touchMove', b.x + 100, y - d); await p.waitForTimeout(16) } await t('touchEnd'); await p.waitForTimeout(500); ok('a finger up scrolls', (await p.evaluate(() => scrollY)) > 80, await p.evaluate(() => scrollY))
+ await p.evaluate(() => scrollTo(0, 0)); await p.locator('select').selectOption('In town'); await p.waitForTimeout(900); ok('filtered, none read', (await a()) === 'none'); await p.locator('select').selectOption('all'); await p.waitForTimeout(900); await p.touchscreen.tap(b.x + b.width * 0.4, b.y + b.height * 0.5); await p.waitForTimeout(500); ok('and once more', (await a()) === one, await a()); await p.done()
+ p = await open('sca/Phone', { nogl: true, width: 1000 }); await p.getByRole('slider').focus(); for (let i = 0; i < 50; i++) await p.keyboard.press(i % 25 < 24 ? 'ArrowRight' : 'Home'); ok('fifty keys', (await p.locator('[data-a]').innerText()) !== 'none'); await p.keyboard.press('Escape'); ok('Escape', (await p.locator('[data-a]').innerText()) === 'none'); await p.done()
+}
