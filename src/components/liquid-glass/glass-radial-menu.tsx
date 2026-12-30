@@ -320,9 +320,12 @@ export function GlassRadialMenu({
     // (What they stand in may still be on its way: a sheet.)
     const later = [300, 700, 1200].map((ms) => setTimeout(look, ms))
     addEventListener('resize', look)
+    const size = new ResizeObserver(look)
+    size.observe(el)
     return () => {
       later.forEach(clearTimeout)
       removeEventListener('resize', look)
+      size.disconnect()
     }
   }, [open])
 
