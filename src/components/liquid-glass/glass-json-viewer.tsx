@@ -278,7 +278,7 @@ export function GlassJsonViewer({
   const rows = useMemo(() => {
     const own = (path: string, level: number, long = false) => (yours ? yours.has(path) : (level <= depth && !long) !== turned.has(path))
     const folded = shut.query === wanted ? shut.paths : null
-    if (found) return found.rows.size ? rowsOf(data, (path, level) => (found.ways.has(path) ? !folded?.has(path) : own(path, level, true)), found) : []
+    if (found) return found.rows.size ? rowsOf(data, (path, level) => (found.ways.has(path) || own(path, level, true)) !== !!folded?.has(path), found) : []
     return rowsOf(data, own, null)
   }, [data, yours, depth, turned, found, shut, wanted])
 
@@ -288,9 +288,9 @@ export function GlassJsonViewer({
     if (!them.length) return
     const drawn = [...(list.current?.children ?? [])] as HTMLElement[]
     before.current = { tops: new Map(drawn.map((el) => [el.dataset.jsonPath!, el.getBoundingClientRect().top])), tall: heightOf(root.current), path: them[0] }
-    if (found?.ways.has(them[0])) {
+    if (found) {
       const paths = new Set(shut.query === wanted ? shut.paths : [])
-      for (const path of them) paths[to ? 'delete' : 'add'](path)
+      for (const path of them) paths.delete(path) || paths.add(path)
       return setShut({ query: wanted, paths })
     }
     if (!yours) {
