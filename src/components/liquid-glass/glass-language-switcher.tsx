@@ -20,7 +20,7 @@ import type { GlassTempo } from './engine'
 import { countryNames, Globe } from './glass-countries'
 import { usePageLocale } from './glass-dates'
 import { GlassMenu, GlassMenuContent, GlassMenuItem, GlassMenuRadioGroup, GlassMenuRadioItem, GlassMenuTrigger, type GlassMenuContentProps } from './glass-menu'
-import { giveWay, Glyph, QUIET_ON_GLASS } from './glass-parts'
+import { noWider, giveWay, Glyph, QUIET_ON_GLASS } from './glass-parts'
 import { GlassSoftButton } from './glass-soft-button'
 import type { GlassSurface } from './glass-surface'
 
@@ -195,12 +195,12 @@ export function GlassLanguageSwitcher({ languages, value: given, defaultValue, o
   return (
     <GlassMenu {...{ open, defaultOpen, onOpenChange, surface, tempo }}>
       {variant === 'glass' ? (
-        <GlassMenuTrigger {...button} className={`max-w-full *:min-w-0 *:max-w-full ${giveWay(className, `${s.box} ${s.text} ${shown ? s.pad : s.round}`)} ${className}`}>
+        <GlassMenuTrigger {...button} className={`${noWider(className)} *:min-w-0 *:max-w-full ${giveWay(className, `${s.box} ${s.text} ${shown ? s.pad : s.round}`)} ${className}`}>
           {inside}
         </GlassMenuTrigger>
       ) : (
         <GlassMenuTrigger asChild>
-          <GlassSoftButton {...button} variant="bare" size={PLAIN[size]} iconOnly={!shown} className={`max-w-full data-[open]:opacity-100 *:min-w-0 *:max-w-full ${className}`}>
+          <GlassSoftButton {...button} variant="bare" size={PLAIN[size]} iconOnly={!shown} className={`${noWider(className)} data-[open]:opacity-100 *:min-w-0 *:max-w-full ${className}`}>
             {inside}
           </GlassSoftButton>
         </GlassMenuTrigger>
