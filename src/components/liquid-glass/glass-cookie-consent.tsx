@@ -239,7 +239,7 @@ export function GlassCookieConsent({ categories, children, policy, onConsent, ch
           render={
             <GlassCard
               {...SURFACE_CARD}
-              className={`group/glass fixed inset-auto start-2 end-2 bottom-[max(.5rem,env(safe-area-inset-bottom))] z-50 m-0 h-auto max-h-[calc(100dvh-1rem)] w-auto overflow-visible! rounded-[34px] p-0 text-start text-[15px] leading-5 wrap-break-word outline-none sm:bottom-4 ${align === 'end' ? 'sm:start-auto' : 'sm:end-auto'} ${PLACE[align]} ${ownWidth(className) ? '' : 'sm:w-[calc(100vw-2rem)]'} ${noWider(className, 'sm:max-w-[26rem]')} ${SURFACE_INK} ${COMES} ${className}`}
+              className={`group/glass fixed inset-auto start-2 end-2 bottom-[max(.5rem,env(safe-area-inset-bottom))] z-50 m-0 h-auto max-h-[calc(100dvh-1rem)] ${ownWidth(className) ? '' : 'w-auto'} overflow-visible! rounded-[34px] p-0 text-start text-[15px] leading-5 wrap-break-word outline-none sm:bottom-4 ${align === 'end' ? 'sm:start-auto' : 'sm:end-auto'} ${PLACE[align]} ${ownWidth(className) ? '' : 'sm:w-[calc(100vw-2rem)]'} ${noWider(className, ownWidth(className) ? 'max-w-[calc(100vw-1rem)]' : 'sm:max-w-[26rem]')} ${SURFACE_INK} ${COMES} ${className}`}
             />
           }
         >
