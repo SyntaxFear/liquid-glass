@@ -749,7 +749,9 @@ export function useToastNotifications({ toaster = pageToaster, defaultItems = []
   }, [toaster])
 
   const change = useCallback(
-    (next: Items) => {
+    (next: Items | ((now: Items) => Items)) => {
+      // (`setItems((now) => [...now, ...yours])`, as with a state: what the toaster has said meanwhile stays.)
+      if (typeof next === 'function') return setItems(next)
       const unread = new Set(next.filter((item) => !item.read).map(idOf))
       setItems(next)
       for (const one of toaster.toasts()) if (!unread.has(one.id) && latest.current.items.some((item) => item.id === one.id)) toaster.dismiss(one.id)
