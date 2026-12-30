@@ -22514,7 +22514,7 @@ export type Release = {
 const EVERY_RELEASE: Release[] = [
   {
     version: '4.34.1',
-    date: '2026-12-29',
+    date: '2026-12-30',
     title: 'The new components, used all over again.',
     changes: [
       { kind: 'fixed', page: 'gauge', text: 'Gauge: a figure with a decimal and a unit (25.5°C, 98.6°F) is whole in its ring.' },
