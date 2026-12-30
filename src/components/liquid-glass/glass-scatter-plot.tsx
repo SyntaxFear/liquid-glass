@@ -272,7 +272,7 @@ export function GlassScatterPlot<Row extends object>({
   const goal = useSame(layout?.goal ?? null)
   const born = useSame(layout?.born ?? null)
   // (Who is in which group decides what is painted where, though nothing moves.)
-  useMoves(goal, born, groupAt.join(), place, seen, paint, () => pictureAgain(svg.current))
+  useMoves(goal, born, `${JSON.stringify(groups)} ${groupAt}`, place, seen, paint, () => pictureAgain(svg.current))
   useAxis(axis, layout, place, false, () => pictureAgain(svg.current))
 
   const spotOf = (i: number) => layout?.goal[ids[i]] ?? [0, 0, 0]
