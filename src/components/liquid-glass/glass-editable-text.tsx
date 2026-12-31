@@ -256,6 +256,8 @@ export function GlassEditableText({
     // (Marked with the pointer, to be copied: it is only text.)
     const marked = getSelection()
     if (marked && !marked.isCollapsed && event.currentTarget.contains(marked.anchorNode)) return
+    // (The press is taken: a row it stands in is not opened or ticked by it too.)
+    event.preventDefault()
     const onText = words.current?.contains(event.target as Node)
     caret.current = onText && words.current && shown ? letterAt(words.current, event.clientX, event.clientY) : null
     setWrong(null)
