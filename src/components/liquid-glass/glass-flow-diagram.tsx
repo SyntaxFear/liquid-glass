@@ -444,13 +444,20 @@ export function GlassFlowDiagram({
     return track && size ? { x: track[0] + size.w / 2, y: track[1] + size.h / 2 } : null
   })
   const spot = box && { x: box.x + box.w / 2, y: box.y + box.h / 2, width: box.w + 2 * OVER, height: box.h + 2 * OVER, side: free(1) ? (1 as const) : free(-1) ? (-1 as const) : undefined }
-  useLayoutEffect(() => {
-    const [box, el] = [now !== null ? measured?.boxes[now] : null, view()]
-    if (!reading.keyed.current || !box || !el || !wider) return
+  const bring = (step: number | null) => {
+    const [box, el] = [step !== null ? measured?.boxes[step] : null, view()]
+    if (!box || !el || !wider) return
     const [from, to] = [grid.current!.getBoundingClientRect().left - el.getBoundingClientRect().left + box.x, box.w]
     const more = from < 32 ? from - 32 : from + to > el.clientWidth - 32 ? from + to - el.clientWidth + 32 : 0
     if (more) el.scrollBy({ left: more, behavior: still() ? 'instant' : 'smooth' })
+  }
+  useLayoutEffect(() => {
+    if (reading.keyed.current) bring(now)
   }, [now])
+  // (And the step your `active` names. Under a pointer or a finger the drawing stays where it is.)
+  useLayoutEffect(() => {
+    if (at >= 0 && !root.current?.matches(':hover')) bring(items[at])
+  }, [at, wider])
 
   // ── Moving ──
   const paint = (now: Tracks) => {

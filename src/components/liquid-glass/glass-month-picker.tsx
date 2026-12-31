@@ -278,6 +278,8 @@ export function GlassMonthPicker({
   )
 
   const text = value && formatDate(`${value}-01`, locale, { month: 'long', year: 'numeric' })
+  // (For a narrow field, by its class: the text of the field stays one.)
+  const short = value && formatDate(`${value}-01`, locale, { month: 'short', year: 'numeric' })
   const said = { id, 'aria-label': label && `${label}, ${text ?? placeholder}`, 'aria-labelledby': labelledBy, 'aria-describedby': describedBy }
   const names = field ? field.props(said) : said
   const corners = /(^|\s)!?rounded-/.test(className) ? '' : 'rounded-full'
@@ -294,8 +296,8 @@ export function GlassMonthPicker({
     children: (
       <>
         <GlassPopupAnchor popup={popup} field glass={INPUT_GLASS} />
-        <span id={made} className={`min-w-0 flex-1 truncate text-start ${text ? '' : 'font-normal opacity-60'}`}>
-          {text ?? placeholder}
+        <span id={made} className={`@container min-w-0 flex-1 truncate text-start [contain-intrinsic-inline-size:8.5em] ${text ? '' : 'font-normal opacity-60'}`}>
+          {text ? <><span className="@max-[8em]:hidden">{text}</span><span data-short={short} className="before:content-[attr(data-short)] @min-[8em]:hidden" /></> : placeholder}
         </span>
         <Glyph name="calendar" className="opacity-60" />
       </>
