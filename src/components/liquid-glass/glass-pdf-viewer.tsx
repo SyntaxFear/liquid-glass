@@ -719,7 +719,7 @@ export function GlassPdfViewer<S = string>({
     // (On its way to a sheet it says nothing of those that go by.)
     settle.current = window.setTimeout(() => {
       // (Between two slow frames it is quiet as well, and not there yet.)
-      if (going.current && waits > 0 && Math.abs((box.current?.scrollTop ?? 0) - sent.current) > 2) return scrolled(waits - 1)
+      if (going.current && !landing.current && waits > 0 && Math.abs((box.current?.scrollTop ?? 0) - sent.current) > 2) return scrolled(waits - 1)
       // (On a way that was called off, as sheets got their size, the browser may have gone on a little.)
       const again = landing.current && Math.abs((box.current?.scrollTop ?? 0) - sent.current) > 2
       landing.current = false
