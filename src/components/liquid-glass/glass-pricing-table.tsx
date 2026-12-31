@@ -283,7 +283,7 @@ export function GlassPricingTable({
                   {buttons && (
                     <div className="flex min-w-0 pt-1">
                       {mine ? (
-                        <GlassAskButton {...button} label={say.current} pendingLabel={say.pending} successLabel={say.current} errorLabel={say.error} about={name} done className={`${button.className} opacity-100!`} />
+                        <GlassAskButton {...button} label={say.current} pendingLabel={say.pending} successLabel={say.current} errorLabel={say.error} about={name} of={key} done className={`${button.className} opacity-100!`} />
                       ) : href !== undefined ? (
                         <GlassSoftButton {...button} asChild disabled={off}>
                           <a id={`${name}-go`} href={href} aria-labelledby={`${name}-go ${name}`}>
