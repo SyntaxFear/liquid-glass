@@ -56,7 +56,7 @@ export type GlassThemeSwitcherProps = {
   size?: 'sm' | 'md' | 'lg'
   /** `plain`: no glass of its own, for a bar or a panel that is glass already. Default `glass`. */
   variant?: 'glass' | 'plain'
-  /** The name it is remembered by in this browser; `null`: not at all. Default `theme`. */
+  /** The name it is remembered by in this browser; `null`: not at all. Default `theme`, with a `target` a name of its own. */
   storageKey?: string | null
   /** CSS selector of what is themed. Default: the page. */
   target?: string
@@ -212,7 +212,7 @@ function TheOther() {
 const SQUARE: Record<'sm' | 'md' | 'lg', string> = { sm: 'size-8 px-0! [&_svg]:size-4!', md: 'size-10 px-0! [&_svg]:size-[18px]!', lg: 'size-12 px-0! [&_svg]:size-5!' }
 
 export function GlassThemeSwitcher(props: GlassThemeSwitcherProps) {
-  const { value: given, defaultValue = 'system', onValueChange, options = ALL, compact = false, showLabel = false, labels, label = 'Theme', size = 'md', variant = 'glass', storageKey = 'theme', target, turn, disabled = false, surface, className = '', ref, id } = props
+  const { value: given, defaultValue = 'system', onValueChange, options = ALL, compact = false, showLabel = false, labels, label = 'Theme', size = 'md', variant = 'glass', target, storageKey = target && target !== 'html' ? `theme ${target}` : 'theme', turn, disabled = false, surface, className = '', ref, id } = props
   // (A `value` that is there and says nothing yet is a value of yours.)
   const yours = 'value' in props
   const written = useWritten()
