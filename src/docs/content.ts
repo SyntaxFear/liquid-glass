@@ -22568,6 +22568,8 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'fixed', page: 'card', text: 'Glass over a list that scrolls shows the rows where they came to rest. Pinned glass also sees a section that folds by a script or by your own `style`, a text or a field that grows, a picture or a font that comes late.' },
       { kind: 'fixed', page: 'xy-pad', text: 'Parts whose `value` your page sets a frame later, or in a transition, are no longer taken for refused: XY Pad, 360 Viewer, Equalizer, Shopping Cart and the rest.' },
       { kind: 'fixed', page: 'booking-slots', text: 'Booking Slots: a press on a time that is taken no longer scrolls the list. Tree Table and JSON Viewer: two quick presses before your answer are two. Like Button and Follow Button too. Radial Menu: the first quick pull in a corner picks what lies there. Masonry Grid: a tile whose padding grows makes room.' },
+      { kind: 'fixed', page: 'navbar', text: 'Glass over a page where something moves all the time (a line of news, a counter, sparks): it follows at once as a tab, a filter or a color changes under it.' },
+      { kind: 'fixed', page: 'masonry-grid', text: 'Masonry Grid: no column stays empty after several notes were deleted in the same place. Map: a press that moves nothing no longer calls `onValueCommit`. 360 Viewer: photos that come later start from the angle you gave.' },
     ],
   },
   {
