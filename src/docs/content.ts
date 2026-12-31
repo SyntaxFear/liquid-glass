@@ -14454,7 +14454,7 @@ const [align, setAlign] = useState<string | null>('left')
       },
       {
         type: 'p',
-        text: 'Put it once, anywhere on the page. It finds what scrolls by itself: the page, or the box it lies over. In a frame of your own that is `relative`, beside the box that scrolls, give it `className="absolute"`. Beside a Floating Action Button, lift it with `bottom-24`.',
+        text: 'Put it once, anywhere on the page. It finds what scrolls by itself: the page, or the box it lies over. In a frame of your own that is `relative`, beside the box that scrolls, give it `className="absolute"`. Beside a Floating Action Button, lift it with `bottom-24`: it goes while that button has its actions out.',
       },
       h('Examples'),
       { type: 'demo', id: 'glass-back-to-top-progress', title: 'With progress and words' },
@@ -22573,6 +22573,10 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'fixed', page: 'virtual-keyboard', text: 'Virtual Keyboard: in a field with a pattern (a number plate, a date) a wrong key is only refused, and the next ones go on where one was.' },
       { kind: 'fixed', page: 'card', text: 'Pinned glass and open menus follow the page also while an answer is still being written into it, word by word.' },
       { kind: 'fixed', page: 'icon-picker', text: 'Icon Picker in a dialog: opened by its label, it gives the focus back to its button. Language Switcher: opened with the keys, the focus stands on the language you see.' },
+      { kind: 'fixed', page: 'story-viewer', text: 'Story Viewer: a story one goes back to plays on by itself, and so does one that was answered through an Emoji Picker or another field in `actions`.' },
+      { kind: 'fixed', page: 'hold-button', text: 'Hold Button in a Sheet, Dialog or Popover on a phone: a second try after one that failed no longer shuts what it stands in.' },
+      { kind: 'fixed', page: 'back-to-top', text: 'Back to Top goes while a Floating Action Button at the same corner has its actions out: a press on the first action no longer scrolls up.' },
+      { kind: 'fixed', page: 'tooltip', text: 'Tooltip: its words go as a context menu opens. Editable Text in a row of a Tree Table: a press on it does not open or tick the row too. Scroll Progress: `from` may also be the box that scrolls itself.' },
     ],
   },
   {
