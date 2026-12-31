@@ -341,7 +341,7 @@ function Bar({ value, now, picked, pick, ask, begin, end, off, readOnly, max, st
     const stop = { ...from.stops[i], at: placed(at) }
     const others = from.stops.filter((_, other) => other !== i)
     const to = others.filter((other, n) => other.at < stop.at || (other.at === stop.at && n < i)).length
-    pick(to)
+    pick((latestPicked.current = to))
     // (It takes the place of the one that was picked: nothing is picked anew, and the focus still goes along.)
     if (to === picked && bar.current!.contains(document.activeElement)) buttons()[to]?.focus({ preventScroll: true })
     ask({ ...from, stops: put(others, to, 0, stop) })
