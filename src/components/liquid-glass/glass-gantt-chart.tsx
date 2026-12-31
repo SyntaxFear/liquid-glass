@@ -32,6 +32,7 @@
 
 import { addDays, addMonths, dateFormatter, firstDayOfWeek, formatDate, formatDateRange, startOfWeek } from '@ui-sdk/react/date'
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type HTMLAttributes, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
+import { flushSync } from 'react-dom'
 
 import { clamp, getGlassEngine } from './engine'
 import { DRAW, INK, inkOf, LENS, pictureAgain, ReadingGlass, RIM, Sheet, useAxis, useLinger, useMoves, usePercent, usePlace, useReading, useRide, useSame, useSeen, widthOf, writtenIn, type GlassChartTone, type Spot, type Tracks } from './glass-chart'
@@ -557,8 +558,11 @@ export function GlassGanttChart<T extends GlassGanttTask = GlassGanttTask>({
       window.addEventListener('pointerdown', () => hush.abort(), how)
       window.addEventListener('pointerup', () => setTimeout(() => hush.abort(), touch ? 300 : 0), how)
       getGlassEngine()?.dim(event.pointerId)
-      latest.current.reading.set(on.i)
-      latest.current.lift(on.i, on.what, from.x)
+      // (Drawn before the next move: on a slow machine that, or the end of it, comes before React's own turn.)
+      flushSync(() => {
+        latest.current.reading.set(on.i)
+        latest.current.lift(on.i, on.what, from.x)
+      })
       const more = window.setInterval(() => latest.current.shift(x, true), MORE.every)
       over.signal.addEventListener('abort', () => clearInterval(more))
     }
@@ -576,13 +580,15 @@ export function GlassGanttChart<T extends GlassGanttTask = GlassGanttTask>({
           if (touch) return over.abort()
           take()
         }
-        return
+        if (!has.current) return
       }
       latest.current.shift((x = move.clientX))
     })
     listen('pointerup', (up) => {
       if (up.pointerId !== event.pointerId) return
       const had = has.current
+      // (Where it is let go counts, also if the last move has not been drawn yet.)
+      if (had) flushSync(() => latest.current.shift(up.clientX))
       latest.current.drop()
       const box = room.current?.getBoundingClientRect()
       // (Let go outside, nothing tells the drawing that the pointer has left it.)
