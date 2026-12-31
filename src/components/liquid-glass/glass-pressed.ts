@@ -4,7 +4,7 @@
 // once, before the answer; where the answer is no, the button goes back to what stands.
 // GlassLikeButton and GlassFollowButton keep themselves with it. COPY VERBATIM. MIT, see LICENSE.
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 import { INPUT_SHAKE, startNow, still, useValue } from './glass-parts'
 
@@ -48,7 +48,8 @@ export function usePressed<D extends Details>({ pressed, defaultPressed = false,
   /** What was asked of a parent, and when. */
   const told = useRef({ on, at: -Infinity })
   const shown = useRef(on)
-  shown.current = on
+  // (Once it is there to be seen: React may draw it in a transition and be stopped by the next press.)
+  useLayoutEffect(() => void (shown.current = on))
   const change = useCallback(
     (asked: boolean, details: D) => {
       const { on: before, at } = told.current

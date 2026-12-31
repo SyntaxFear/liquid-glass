@@ -282,6 +282,8 @@ export function GlassJsonViewer({
     return rowsOf(data, own, null)
   }, [data, yours, depth, turned, found, shut, wanted])
 
+  /** The last answer asked of you, which may be on its way. */
+  const asked = useRef<{ at: number; all?: ReadonlySet<string> }>({ at: -Infinity })
   const before = useRef<{ tops: Map<string, number>; tall?: number; path: string } | null>(null)
   const turn = (turns: Row[], to: boolean) => {
     const them = turns.filter((row) => opens(row) && row.open !== to).map((row) => row.path)
@@ -298,8 +300,9 @@ export function GlassJsonViewer({
       for (const path of them) next.delete(path) || next.add(path)
       setTurned(next)
     }
-    const now = new Set(yours ?? rows.filter((row) => row.open).map((row) => row.path))
+    const now = new Set((yours && performance.now() - asked.current.at < 300 && asked.current.all) || yours || rows.filter((row) => row.open).map((row) => row.path))
     for (const path of them) now[to ? 'add' : 'delete'](path)
+    asked.current = { at: performance.now(), all: now }
     onExpandedChange?.([...now])
   }
 
