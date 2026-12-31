@@ -132,7 +132,7 @@ export function GlassForm<Values extends object = GlassFormValues>({ children, o
   const refused = useRef<EventTarget | null>(null)
   useEffect(() => () => void (running.current = 0), [])
 
-  const answer = (said: GlassFormErrors | null, failed = false) => {
+  const answer = (said: GlassFormErrors | null, failed = false, by?: HTMLElement | null) => {
     running.current = 0
     // What no field here is called is about the form.
     const fields = new Map(Array.from(form.current?.querySelectorAll<HTMLElement>('[data-slot="field"][data-name]') ?? [], (field) => [field.dataset.name, field]))
@@ -143,7 +143,7 @@ export function GlassForm<Values extends object = GlassFormValues>({ children, o
     }
     if (!said) return show()
     // The first field with a message gets the focus, unless the user has gone on to something outside the form.
-    const here = nowhere() || !!form.current?.contains(document.activeElement)
+    const here = nowhere() || document.activeElement === by || !!form.current?.contains(document.activeElement)
     if (here)
       for (const name of Object.keys(said)) {
         // An `invalid`, as after the browser's own checks: the glass shakes, and the field does not have its message read
@@ -183,11 +183,11 @@ export function GlassForm<Values extends object = GlassFormValues>({ children, o
       left.current = document.activeElement as HTMLElement
     }
     void Promise.resolve(result).then(
-      (said) => id === running.current && answer(errorsOf(said)),
+      (said) => id === running.current && answer(errorsOf(said), false, submitter),
       (error: unknown) => {
         if (id !== running.current) return
         const said = errorsOf(error)
-        answer(said, !said)
+        answer(said, !said, submitter)
         if (!said) onSubmitError?.(error)
       },
     )
