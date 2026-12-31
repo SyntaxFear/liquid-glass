@@ -145,7 +145,8 @@ function strike(el: HTMLElement, key: string, aside: boolean) {
       if (aside) el.dispatchEvent(new Event('change', { bubbles: true }))
       send(el)
     } else if (aside && isField(el)) writeAside(el, key === DELETE ? null : key === ENTER ? '\n' : key)
-    else {
+    // (What is written by a command the browser does not tell of before: a field that has to know where its caret was hears it from here.)
+    else if (!isField(el) || el.dispatchEvent(new InputEvent('beforeinput', { bubbles: true, cancelable: true, inputType: key === DELETE ? 'deleteContentBackward' : key === ENTER ? 'insertLineBreak' : 'insertText', data: key === DELETE || key === ENTER ? null : key }))) {
       // (The browser's own way: it can be undone, and is an edit to whoever listens.)
       const done = key === DELETE ? command('delete') : key !== ENTER ? command('insertText', key) : isField(el) ? command('insertText', '\n') : command('insertParagraph')
       // (Nothing to delete says no, too.)
