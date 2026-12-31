@@ -1,0 +1,4 @@
+import { GlassSignInButton, GlassSignInButtons } from '@/components/liquid-glass/glass-sign-in-buttons'
+const B = ({ row }: { row?: boolean }) => <GlassSignInButtons variant="glass" layout={row ? 'row' : 'stack'} onSignIn={() => Promise.reject(new Error('x'))} className="max-w-sm"><GlassSignInButton value="a">Passkey</GlassSignInButton><GlassSignInButton value="b">Phone</GlassSignInButton></GlassSignInButtons>
+// The docs' second example, with a way that fails; the same over a dark photo, over a bright one, and on the page.
+export const Demo = () => <div className="grid w-full gap-4 md:grid-cols-2">{['#0f766e', '#1e293b', '#7dd3fc', ''].map((c, i) => <div key={c} data-box="" className="flex min-h-56 items-center justify-center rounded-3xl p-6" style={{ background: c }}><B row={i % 2 === 0} /></div>)}</div>

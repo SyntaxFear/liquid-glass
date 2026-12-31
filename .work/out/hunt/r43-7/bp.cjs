@@ -1,0 +1,1 @@
+module.exports = require('./pic.js')('bp', [['DlVar', 360, 420], ['DlPage', 760, 700], ['JsVar', 760, 620], ['JsPage', 1100, 700]], async (p, s) => { if (s === 'DlVar') { for (const b of await p.locator('[data-run]').all()) await b.click(); await p.waitForTimeout(1200) } })

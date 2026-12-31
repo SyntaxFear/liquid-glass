@@ -1,0 +1,12 @@
+const J = JSON.stringify
+module.exports = async ({ open, ok, settle }) => {
+  let p = await open('g/Ends', { nogl: true })
+  const g = (f, a) => p.evaluate(f, a), set = async (o, t = 700) => { await g((o) => window.set(o), { k: J(o), ...o }); await settle(p, t) }, snap = async () => (await p.locator('#v').ariaSnapshot()).replace(/\n\s*/g, ' ')
+  console.log(await snap())
+  await p.getByRole('checkbox').first().check(); await settle(p, 600); console.log('tick', J(await g(() => window.value)), await snap()); await p.getByRole('button', { name: 'Invite' }).click(); ok('action', await g(() => window.invite?.length === 1)); await p.getByRole('checkbox').nth(2).check(); await p.getByRole('checkbox').first().uncheck(); console.log(J(await g(() => window.value)), await p.getByRole('checkbox').nth(3).isDisabled())
+  await p.getByRole('button', { name: /Get ready/ }).click(); await settle(p, 500); console.log('fold', J(await g(() => window.opened)), await snap())
+  for (const o of [{ readOnly: true, value: ['home', 'plain'], doneLabel: 'Fertig' }, { defaultOpen: false }, { dismiss: 1, dismissLabel: 'Weg' }, { level: 4, progressLabel: undefined }, { steps: [] }, { value: ['home', 'friends', 'plain', 'later'], doneTitle: 'Ready' }, { value: ['nope'] }, { open: false }]) { await set(o); console.log(J(o), await snap(), o.dismiss ? (await p.getByRole('button', { name: 'Weg' }).click(), await g(() => window.bye.length)) : '') }
+  await p.done()
+  p = await open('g/App', { nogl: true }); await p.getByRole('button', { name: 'Do it' }).focus(); await p.keyboard.press('Enter'); await settle(p, 700); console.log('app', (await p.locator('main').ariaSnapshot()).replace(/\n\s*/g, ' '), '| focus', await g(() => document.activeElement.textContent)); await g(() => window.setV(['home', 'friends', 'plain', 'later'])); await settle(p, 900); console.log('all', (await p.locator('main').ariaSnapshot()).replace(/\n\s*/g, ' '), '| focus', await g(() => document.activeElement.textContent)); await g(() => window.setV([])); await settle(p, 900); console.log('anew', (await p.locator('main').ariaSnapshot()).replace(/\n\s*/g, ' ')); await p.done()
+  for (const [w, th] of [[1280, 'light'], [390, 'dark']]) { p = await open('g/Pics', { width: w, height: w > 500 ? 1100 : 2000, theme: th, wait: 4000, timeout: 40000 }); await p.screenshot({ path: `${__dirname}/pic-${w}.png` }); ok('width ' + w, await g(() => document.documentElement.scrollWidth <= innerWidth), await g(() => document.documentElement.scrollWidth)); await p.done() }
+}

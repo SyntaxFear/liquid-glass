@@ -1,0 +1,41 @@
+import { useState } from 'react'
+import { GlassLockScreen } from '@/components/liquid-glass/glass-lock-screen'
+import { GlassItem, GlassItemGroup } from '@/components/liquid-glass/glass-item'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
+import { GlassMenuItem } from '@/components/liquid-glass/glass-menu'
+import { GlassAvatar } from '@/components/liquid-glass/glass-avatar'
+import { GlassCard } from '@/components/liquid-glass/glass-card'
+import { GlassField, GlassFieldError, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
+import { GlassCommentThread, toCommentTree } from '@/components/liquid-glass/glass-comment-thread'
+import { GlassCookieConsent, useCookieConsent } from '@/components/liquid-glass/glass-cookie-consent'
+import { GlassFlipClock } from '@/components/liquid-glass/glass-flip-clock'
+import { GlassLikeButton, createToggleController } from '@/components/liquid-glass/glass-like-button'
+import { GlassMonthPicker } from '@/components/liquid-glass/glass-month-picker'
+const w = (typeof window === 'undefined' ? {} : window) as any
+const log = (...v: unknown[]) => void (w.said = [...(w.said ?? []), v])
+const useP = (first: any = {}) => { const [p, set] = useState<any>(first); w.set = (n: any) => set((o: any) => ({ ...o, ...n })); return p }
+const Page = ({ children }: any) => <main className="p-6">{[...Array(8)].map((_, i) => <p key={i} className="py-3">A line of the page {i}</p>)}{children}</main>
+const Msg = () => <GlassItemGroup><GlassItem title="Ana Beridze" description="The jeep leaves at six" meta="2 min" /></GlassItemGroup>
+export const Lock = () => { const p = useP(); return <Page><button id="b">b</button><GlassLockScreen id="ls" onLockedChange={(l) => log(l)} {...p}><Msg /></GlassLockScreen></Page> }
+export const LockDocs = () => { const [locked, setLocked] = useState(false); return <Page><GlassButton onClick={() => setLocked(true)}>Lock</GlassButton><GlassLockScreen locked={locked} onLockedChange={setLocked}><Msg /></GlassLockScreen></Page> }
+const Round = ({ n }: any) => <GlassButton size="lg" className="w-12 px-0!" aria-label={n}>o</GlassButton>
+export const LockBox = () => { const p = useP(); return <main className="grid gap-6 p-6 md:grid-cols-2"><div className="relative h-[34rem] overflow-hidden rounded-3xl"><p>beneath</p><GlassLockScreen inline time={new Date('2026-10-16T09:05:00Z')} timeZone="Asia/Tbilisi" hour12 wallpaper={<div style={{ background: 'linear-gradient(#fa0,#08f)' }} />} dim={0.2} start={<Round n="torch" />} end={<Round n="camera" />} labels={{ slide: 'Schieben' }} locale="de" {...p}><Msg /></GlassLockScreen></div><div className="relative h-[34rem] overflow-hidden rounded-3xl"><p>beneath text text text</p><GlassLockScreen inline defaultLocked time={new Date('2026-10-16T09:05:00Z')} hour12={false} /></div></main> }
+const T0 = Date.UTC(2026, 11, 30, 9)
+const LIST = [
+  { id: '1', author: 'Ana', time: T0, body: 'First\nline two', likes: 3, liked: true, href: '#ana', badge: <b>Author</b> },
+  { id: '2', parentId: '1', author: 'Me', time: T0, body: 'Mine', mine: true, edited: true },
+  { id: '3', parentId: '2', author: 'Bo', time: T0, body: 'Deep' }, { id: '4', parentId: '3', author: 'Cy', time: T0, body: 'Deeper' },
+  { id: '5', author: 'Gone', removed: true }, { id: '6', parentId: '5', author: 'Dee', body: <i>node body</i>, mine: true },
+  { id: '7', author: 'Long', time: T0, body: 'word '.repeat(200) }, { id: '8', parentId: 'nobody', author: 'Orphan', body: 'x', likes: 0 },
+]
+export const Talk = () => { const p = useP(); const [all, setAll] = useState<any[]>(LIST); return <main className="p-6"><GlassCommentThread aria-label="Comments" id="ct" comments={toCommentTree(all)} avatar={<GlassAvatar name="Me" aria-hidden />} onSend={async (body, to) => { log('send', body, to?.id); await new Promise((r) => setTimeout(r, 100)); if (body === 'fail') throw 0; setAll((a) => [...a, { id: String(a.length + 1), parentId: to?.id, author: 'Me', body, mine: true }]) }} onLike={(c, l) => { log('like', c.id, l); setAll((a) => a.map((x) => x.id === c.id ? { ...x, liked: l, likes: (x.likes ?? 0) + (l ? 1 : -1) } : x)) }} onEdit={(c, b) => { log('edit', c.id, b); setAll((a) => a.map((x) => x.id === c.id ? { ...x, body: b } : x)) }} onRemove={(c) => { log('rm', c.id); setAll((a) => a.filter((x) => x.id !== c.id)) }} menu={(c) => c.id === '1' && <GlassMenuItem onSelect={() => log('report')}>Report</GlassMenuItem>} {...p} /></main> }
+export const TalkCard = () => <main className="p-6"><GlassCard className="max-w-xl p-5"><GlassCommentThread aria-label="c" comments={toCommentTree(LIST)} maxDepth={0} lines={2} onLoadMore={() => new Promise((r) => setTimeout(r, 300))} labels={{ to: 'an', edited: 'Bearbeitet', removed: 'Weg', loadMore: 'Mehr', replies: (n) => `${n} Antw.` }} locale="de" /></GlassCard></main>
+const CATS = [{ id: 'necessary', label: 'Necessary', description: 'Your basket, and that you are signed in.', required: true }, { id: 'statistics', label: 'Statistics', description: 'Which pages are read, without your name.' }]
+export const Cookie = () => { const p = useP(); const { choice, ask, forget } = useCookieConsent({ storageKey: p.storageKey, version: p.version }); w.choice = choice; return <Page><GlassCookieConsent policy={<a href="/privacy">Read more</a>} categories={CATS} onConsent={(c) => log(c)} {...p} />{choice?.statistics && <p id="stat">stats</p>}<GlassButton onClick={ask}>Cookies</GlassButton><button id="forget" onClick={forget}>forget</button></Page> }
+export const Clock = () => { const p = useP({ at: '2026-10-16T09:00Z', timeZone: 'Asia/Tokyo' }); return <main className="p-6"><GlassFlipClock id="fc" {...p} /></main> }
+export const ClockAll = () => <main className="flex flex-wrap gap-8 p-6"><GlassFlipClock seconds aria-label="Local time" at={T0} timeZone="UTC" /><GlassFlipClock label="Tokyo" timeZone="Asia/Tokyo" hour12={false} at={T0} size="sm" /><GlassFlipClock at={T0} timeZone="UTC" size="lg" locale="ko" /><GlassFlipClock at="nonsense" label="broken" /><GlassFlipClock className="w-full" at={T0} timeZone="UTC" /></main>
+const c = createToggleController()
+export const Like = () => { const p = useP(); return <main className="p-6 flex gap-4"><GlassLikeButton id="lb" count={1283} controller={c} onPressedChange={(on, d) => { log(on); if (w.cancel) d.cancel(); if (w.fail) return Promise.reject(new Error('no')) }} onPressError={(e: any) => log('err', e.message)} {...p} /><button id="ctl" onClick={() => c.toggle?.()}>ctl</button></main> }
+export const LikeAll = () => <main className="grid gap-6 p-6">{(['neutral', 'blue', 'green', 'orange', 'red', 'yellow'] as const).map((t, i) => <div key={t} className="flex flex-wrap gap-3"><GlassLikeButton tone={t} defaultPressed count={i ? 1283 * i : 1} size={(['sm', 'md', 'lg'] as const)[i % 3]} /><GlassLikeButton tone={t} variant="soft" showLabel label="Gefällt mir" pressed count={7} size={(['sm', 'md', 'lg'] as const)[i % 3]} /><GlassLikeButton tone={t} surface={i % 2 ? 'liquid' : 'frosted'} tint={0.7} pull={false} disabled={i === 3} format={{}} count={12345} /><GlassLikeButton /></div>)}</main>
+export const Month = () => { const p = useP(); return <main className="p-6"><form id="f" onSubmit={(e) => { e.preventDefault(); log('sent', [...new FormData(e.currentTarget)]) }}><GlassField name="month"><GlassFieldLabel>Billing month</GlassFieldLabel><GlassMonthPicker id="mp" title="tt" today="2026-10-16" onValueChange={(v) => log(v)} onOpenChange={(o) => log('o', o)} {...p} /><GlassFieldError match="valueMissing">Choose a month.</GlassFieldError><GlassFieldError match="rangeUnderflow">early</GlassFieldError><GlassFieldError match="rangeOverflow">late</GlassFieldError></GlassField><button>go</button><button type="reset">reset</button></form></main> }
+export const MonthAll = () => <main className="grid gap-4 p-6"><GlassMonthPicker aria-label="a" size="sm" defaultValue="2026-10" surface="frosted" /><GlassMonthPicker aria-label="b" size="lg" disabled surface="liquid" /><GlassMonthPicker aria-label="c" readOnly defaultValue="2026-10" className="w-full" /><GlassMonthPicker aria-label="d" defaultOpen today="2026-10-16" defaultValue="2026-04" tempo="quick" currentLabel="Dieser" clearLabel="Weg" min="2026-02" max="2027-01" locale="de" /></main>

@@ -1,0 +1,17 @@
+const J = JSON.stringify
+module.exports = async ({ open, ok, settle }) => {
+  let p = await open('h/Ends', { nogl: true, wait: 1500 })
+  const g = (f, a) => p.evaluate(f, a), set = async (o, t = 900) => { await g((o) => window.set(o), { k: J(o), ...o }); await settle(p, t) }
+  const look = () => g(() => { const t = document.querySelector('#v table'); return t ? [...t.rows].map((r) => [...r.cells].map((c) => c.textContent).join(',')) : document.querySelector('#v').innerText })
+  const bar = (i) => p.locator(`#v [data-mark=bar][data-one="${i}"]`).boundingBox()
+  console.log(J(await look()))
+  const b = await bar(0); await p.mouse.move(b.x + 20, b.y + 9); await settle(p, 300); await p.mouse.down(); const day = (await bar(0)).width / 5; await p.mouse.move(b.x + 20 + day * 3, b.y + 9, { steps: 6 }); await settle(p, 300); await p.mouse.up(); await settle(p, 700)
+  console.log('drag', day, J(await look())); console.log(J(await g(() => [window.all?.length, window.one?.map(([a, b]) => [a.value, a.start, b.start]), window.press])))
+  await p.mouse.click(b.x + day * 3 + 30, b.y + 9); console.log('press', J(await g(() => [window.press, window.act.at(-1)])))
+  await p.locator('#v [role=slider]').focus(); await p.keyboard.press('Home'); await p.keyboard.press(' '); await p.keyboard.press('Shift+ArrowRight'); await p.keyboard.press(' '); await settle(p, 500); console.log('keys', J((await look()).slice(1)), await p.locator('#v [aria-live]').innerText())
+  await g(() => { window.one = []; window.all = [] })
+  for (const o of [{ readOnly: true }, { tasks: undefined, defaultTasks: [] }, { defaultTasks: [], empty: 'Leer' }, { locale: 'de', labels: { task: 'Aufgabe', start: 'Beginn', end: 'Ende', done: 'Fertig', after: 'Nach', description: 'Wer', help: 'Hilfe' } }, { defaultTasks: [{ value: 'x', label: 'Backwards', start: '2026-10-12', end: '2026-10-01' }, { value: 'y', label: 'No day', start: '' }, { value: 'z', label: 'Over', start: '2026-10-12', end: '2026-10-14', progress: 140 }, { value: 'q', label: 'Under', start: '2026-10-12', progress: -5 }] }, { active: 'walls' }, { active: 'nobody' }, { defaultActive: 'in' }, { now: '2026-10-14T18:00' }, { now: 'x' }]) { await set(o); console.log(J(o).slice(0, 60), J(await look()).slice(0, 420), J(await g(() => [document.querySelector('#v [role=slider]')?.getAttribute('aria-valuetext'), document.querySelector('#v [class*="w-0.5"]')?.getBoundingClientRect().left, document.querySelector('#v [role=slider]')?.getAttribute('aria-describedby')]))) }
+  await set({ readOnly: true }); const c = await bar(0); await p.mouse.move(c.x + 10, c.y + 9); await p.mouse.down(); await p.mouse.move(c.x + 200, c.y + 9, { steps: 5 }); await p.mouse.up(); ok('readOnly', await g(() => !window.one.length)); await p.done()
+  p = await open('h/Plan', { nogl: true, wait: 1200 }); const d = await p.locator('[data-mark=bar][data-one="0"]').boundingBox(); await p.mouse.move(d.x + d.width - 2, d.y + 9); await p.mouse.down(); await p.mouse.move(d.x + d.width - 2 + d.width / 5 * 2, d.y + 9, { steps: 5 }); await p.mouse.up(); await settle(p, 600); console.log('usage', J(await g(() => window.tasks))); await p.done()
+  for (const [w, th] of [[1280, 'dark'], [390, 'light']]) { p = await open('h/Pics', { width: w, height: w > 500 ? 900 : 1150, theme: th, wait: 4500, timeout: 40000 }); await p.screenshot({ path: `${__dirname}/pic-${w}.png` }); ok('width ' + w, await g(() => document.documentElement.scrollWidth <= innerWidth), await g(() => document.documentElement.scrollWidth)); await p.done() }
+}

@@ -1,0 +1,2 @@
+// LOOK=<file>:<Scene>
+module.exports = async ({ open, ok, settle }) => { const [f,s]=process.env.LOOK.split(':'); for (const [t,wd] of process.env.TH?[process.env.TH==='dark'?['dark',390]:['light',1000]]:[['light',1000],['dark',390]]) { const p = await open(`${f}/${s}`,{theme:t,width:wd,height:+(process.env.H||900),wait:2500}); const o=await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth); ok(`${s} ${wd} no wider`,o<=0,o); await p.screenshot({path:__dirname+`/looks-${s}-${t}.png`,fullPage:true}); await p.done() } }

@@ -1,0 +1,21 @@
+import { useState } from 'react'
+import { GlassHoldButton } from '@/components/liquid-glass/glass-hold-button'
+import { GlassReceipt } from '@/components/liquid-glass/glass-receipt'
+import { GlassCard } from '@/components/liquid-glass/glass-card'
+import { GlassPanel } from '@/components/liquid-glass/glass-panel'
+import A from '@/docs/demos/glass-hold-button-basic'
+import B from '@/docs/demos/glass-hold-button-panel'
+import C from '@/docs/demos/glass-hold-button-tones'
+import D from '@/docs/demos/glass-receipt-basic'
+import E from '@/docs/demos/glass-receipt-dialog'
+const W = () => window as any
+const I = () => <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="8" /></svg>
+export const Demos = () => <div className="grid gap-8 md:grid-cols-2"><div className="flex flex-col gap-6"><B /><C /><E /></div><D /></div>
+export function Hold() { const [o, set] = useState<any>({}); W().set = (x: any) => set((a: any) => ({ ...a, ...x })); W().log ??= []
+  return <div className="flex gap-4 p-4"><GlassHoldButton id="h" data-k="1" name="n" title="tt" ref={(e) => { W().el = e }} duration={400} pendingLabel="Deleting" successLabel="Deleted" onConfirm={() => { W().log.push('go'); return W().how?.() }} onConfirmError={(e) => W().log.push(String(e))} {...o}>Hold to delete</GlassHoldButton><button>x</button></div> }
+export const HoldVar = () => <div className="grid gap-5 md:grid-cols-2">
+  <div className="flex flex-wrap items-center gap-3 rounded-3xl bg-[#0f766e] p-5">{(['red', 'blue', 'green', 'orange', 'neutral'] as const).map((t, i) => <GlassHoldButton key={t} data-h="" tone={t} size={(['sm', 'md', 'lg'] as const)[i % 3]} surface={(['hybrid', 'liquid', 'frosted'] as const)[i % 3]} tint={0.3} pull={false} icon={i % 2 ? <I /> : undefined} duration={3000} onConfirm={() => {}}>{`Hold ${t}`}</GlassHoldButton>)}<GlassHoldButton data-h="" iconOnly icon={<I />} duration={3000} onConfirm={() => {}}>Lock</GlassHoldButton><GlassHoldButton disabled onConfirm={() => {}}>Off</GlassHoldButton></div>
+  <GlassPanel className="flex flex-wrap items-center gap-3 p-5">{(['red', 'blue', 'green', 'orange', 'neutral'] as const).map((t, i) => <GlassHoldButton key={t} data-h="" variant="soft" tone={t} size={(['sm', 'md', 'lg'] as const)[i % 3]} icon={<I />} iconOnly={i === 4} duration={3000} className={i === 3 ? 'w-full' : ''} onConfirm={() => {}}>{`Hold ${t}`}</GlassHoldButton>)}</GlassPanel></div>
+export const Paper = () => <GlassReceipt id="r" data-k="1" title={<b>Shop</b>} description={'One\nTwo'} details={[{ label: 'No', value: <i>12</i>, copy: 'twelve' }, { label: 'By', value: 'Ana', copy: false }]} items={[{ id: 'a', title: 'Half', price: 3.333, quantity: 1.5 }, { id: 'b', title: 'None', price: null }, { id: 'c', title: 'Zero', price: 5, quantity: 0 }, { id: 'd', title: 'Free thing', price: 0 }]} adjustments={[{ label: 'Tax', amount: null }, { label: 'Off', amount: -1 }]} total={0} payments={[{ label: 'Card', amount: 'Later' }]} currency="EUR" locale="de" format={{ minimumFractionDigits: 2 }} labels={{ subtotal: 'Zwischensumme', total: 'Summe', item: 'Ding', amount: 'Betrag', noAmount: 'Kein Betrag', copy: 'Kopieren', code: 'Beleg' }} code="x">{0}</GlassReceipt>
+export const Usage = () => <GlassReceipt title="North & Pine" details={[{ label: 'Order', value: 'NP-20417', copy: true }]} items={[{ id: 'mug', title: 'Enamel mug', price: 24, quantity: 2 }, { id: 'lamp', title: 'Reading lamp', price: 89.5 }]} adjustments={[{ label: 'Delivery', amount: 4.5 }]} payments={[{ label: 'Visa ending 4242', amount: 142 }]} code="https://northandpine.example/r/20417">Thank you.</GlassReceipt>
+export const PaperVar = () => <div className="flex flex-wrap items-start gap-6"><GlassReceipt title="Tokyo" prints={false} currency="JPY" className="w-60" items={[{ id: '1', title: 'Ramen', price: 1200, quantity: 3 }]} /><div className="rounded-3xl bg-[#0a5fd6] p-5"><GlassCard className="w-72 p-5"><GlassReceipt variant="bare" title="On glass" description="Quiet" code="abc" items={[{ id: '1', title: 'A thing with a very long name that goes on over the line', price: 1200000, quantity: 1000 }]} adjustments={[{ label: 'Delivery', amount: 'Free' }]} payments={[{ label: 'Card', amount: 1 }]}>Thanks</GlassReceipt></GlassCard></div><Paper /></div>

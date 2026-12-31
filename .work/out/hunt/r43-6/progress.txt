@@ -1,0 +1,15 @@
+dock A=0 B=0
+duration-picker A=0 B=0
+scroll-progress A=0 B=0
+bento-grid A=0 B=0
+magnifier A=0 B=0
+gauge A=0 B=0
+analog-clock A=0 B=0
+xy-pad A=0 B=0
+radial-menu A=0 B=0
+radar-chart A=0 B=0
+browser-tabs A=0 B=0
+call-controls A=0 B=0
+number-keypad A=0 B=0
+flip-card A=0 B=0
+testimonial A=0 B=0

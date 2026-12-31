@@ -1,0 +1,15 @@
+dynamic-island A=0 B=0
+font-picker A=0 B=0
+workspace-switcher A=0 B=0
+tilt-card A=0 B=0
+product-card A=0 B=1
+ticket A=0 B=0
+gradient-picker A=0 B=0
+language-switcher A=0 B=0
+wheel-picker A=0 B=0
+scatter-plot A=0 B=0
+masonry-grid A=0 B=0
+country-picker A=0 B=0
+equalizer A=0 B=1
+icon-picker A=0 B=0
+control-center A=0 B=0

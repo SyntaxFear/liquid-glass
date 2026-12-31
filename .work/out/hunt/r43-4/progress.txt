@@ -1,0 +1,14 @@
+leaderboard A=0 B=0
+back-to-top A=0 B=0
+calculator A=0 B=0
+masked-input A=0 B=0
+address-input A=0 B=1
+flow-diagram A=0 B=0
+storage-meter A=0 B=0
+quick-look A=0 B=0
+lock-screen A=0 B=0
+comment-thread A=0 B=1
+cookie-consent A=0 B=1
+flip-clock A=0 B=0
+like-button A=0 B=0
+month-picker A=0 B=0

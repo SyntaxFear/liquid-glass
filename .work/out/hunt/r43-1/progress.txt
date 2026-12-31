@@ -1,0 +1,15 @@
+sankey-chart A=0 B=0
+seat-picker A=0 B=0
+stopwatch A=0 B=0
+shortcut-recorder A=0 B=0
+word-cloud A=0 B=0
+coupon A=0 B=0
+follow-button A=0 B=0
+app-switcher A=0 B=0
+result-page A=0 B=0
+booking-slots A=0 B=1
+barcode-scanner A=0 B=0
+joystick A=0 B=0
+playlist A=0 B=0
+drawing-canvas A=0 B=0
+hotspot A=0 B=0

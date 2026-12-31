@@ -1,0 +1,3 @@
+module.exports = async ({ open, ok, settle }) => { const J=JSON.stringify; const use=(p,q)=>p.evaluate((q)=>window.use(q),q)
+ for (const q of [{disabled:true},{readOnly:true}]) { let p=await open('p4b/Panel',{nogl:true}); await use(p,q); await settle(p,300); const o=p.getByRole('option',{name:'Grass'}); await o.click({force:true}); await o.focus().catch(()=>{}); await p.keyboard.press('Enter'); ok('swatch does nothing '+J(q), (await p.evaluate(()=>window.heard)).length===0, J(await p.evaluate(()=>window.heard))); console.log(await o.getAttribute('aria-disabled'), await o.evaluate(e=>[e.tabIndex,getComputedStyle(e.parentElement).opacity,e.closest('[role=listbox]').ariaDisabled])); await p.done() }
+}

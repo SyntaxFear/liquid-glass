@@ -1,0 +1,3 @@
+module.exports = async ({ open, ok, settle }) => { const p = await open('emoji/Emoji', { nogl: true })
+  for (const n of ['plain', 'emoji', 'tsx']) { const a = p.getByLabel(n, { exact: true }); await a.focus(); const [i, l] = await a.evaluate((e) => [e.value.lastIndexOf('('), e.value.length]); await p.keyboard.press('End'); for (let k = l; k > i; k--) await p.keyboard.press('ArrowLeft'); ok('caret', (await a.evaluate((e) => e.selectionStart)) === i); await settle(p, 300); const m = await p.evaluate(() => [...document.querySelectorAll('code [class*="bg-current/15"]')].map((e) => e.textContent).join('')); ok(`${n}: the two brackets are marked`, m === '()', JSON.stringify(m)) }
+  await p.done() }

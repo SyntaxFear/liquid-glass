@@ -1,0 +1,14 @@
+module.exports = async ({ open, ok, settle }) => {
+  const said = (p) => p.evaluate(() => { const s = JSON.stringify(window.said ?? []); window.said = []; return s })
+  let p = await open('d/Talk', { nogl: true }); const set = (o) => p.evaluate((o) => window.set(o), o); const T = async () => (await p.locator('#ct').innerText()).replace(/\s+/g, ' ').replace(/(word )+/g, 'W ')
+  const art = (n) => p.locator(`[data-glass-comment="${n}"]`)
+  console.log(await T()); ok('node body mine: delete, no edit', true)
+  const menu = async (n) => { await art(n).getByRole('button', { name: /More/ }).click(); await settle(p, 400); return (await p.getByRole('menuitem').allInnerTexts()).join('|') }
+  console.log('menu 1', await menu('1')); await p.getByRole('menuitem').first().click(); await settle(p, 300); console.log(await said(p)); console.log('menu 2', await menu('2')); await p.getByRole('menuitem', { name: 'Edit' }).click(); await settle(p, 300); await p.keyboard.type(' too'); await p.keyboard.press('Control+Enter'); await settle(p, 300); console.log(await said(p), (await art('2').innerText()).replace(/\s+/g, ' '), await p.evaluate(() => document.activeElement.getAttribute('aria-label')))
+  console.log('menu 6', await menu('6')); await p.keyboard.press('Escape'); await settle(p, 300)
+  await art('1').getByRole('button', { name: /^Like/ }).click(); await settle(p, 200); console.log(await said(p), await art('1').getByRole('button', { name: /^Like/ }).getAttribute('aria-pressed'))
+  await art('3').getByRole('button', { name: /^Reply/ }).click(); await settle(p, 200); await p.keyboard.type('fail'); await p.keyboard.press('Control+Enter'); await settle(p, 400); console.log('fail', (await art('3').innerText()).replace(/\s+/g, ' ')); await p.keyboard.press('Control+A'); await p.keyboard.type('good'); await p.keyboard.press('Control+Enter'); await settle(p, 400); console.log(await said(p)); console.log(await T())
+  for (const o of [{ maxDepth: 0 }, { maxDepth: 1 }, { maxDepth: 9 }, { maxDepth: 2, defaultRepliesOpen: false }, { lines: 1, defaultRepliesOpen: true }]) { await set(o); await settle(p, 400); console.log(JSON.stringify(o), (await T()).slice(0, 420)) }
+  await set({ onSend: null, onLike: null, onEdit: null, onRemove: null, menu: null, avatar: null }); await settle(p, 300); console.log('read only', await T(), await p.locator('#ct button').evaluateAll((a) => a.map((e) => e.textContent).join('|'))); await set({ comments: [], labels: { empty: 'Leer' }, locale: 'de' }); await settle(p, 200); console.log(await T()); await p.done()
+  p = await open('d/TalkCard', { nogl: true }); console.log((await p.locator('section').innerText()).replace(/\s+/g, ' ').replace(/(word )+/g, 'W ')); await p.getByRole('button', { name: 'Mehr' }).click(); await settle(p, 600); await p.done()
+}

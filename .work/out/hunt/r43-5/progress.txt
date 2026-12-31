@@ -1,0 +1,14 @@
+confetti A=0 B=0
+pricing-table A=0 B=0
+pdf-viewer A=0 B=0
+org-chart A=0 B=0
+notification-center A=0 B=0
+virtual-keyboard A=0 B=0
+treemap A=0 B=0
+onboarding-checklist A=0 B=0
+gantt-chart A=0 B=1
+share-sheet A=0 B=0
+candlestick-chart A=0 B=0
+lyrics A=0 B=0
+heatmap A=0 B=0
+battery A=0 B=0

@@ -1,0 +1,7 @@
+module.exports = async ({ open, ok, settle }) => { const t0 = Date.now(); for (const s of process.env.S.split(' ')) { if (Date.now() - t0 > 78000) { console.log('NOT RUN', s); continue }
+  const p = await open((process.env.F ?? 'work') + '/' + s, { width: 1000, height: 620, wait: 100, quiet: true })
+  await p.evaluate(() => { window.pics = window.draws = window.long = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) window.long += e.duration }).observe({ entryTypes: ['longtask'] }); for (const [k, v] of [['texImage2D', 'pics'], ['texSubImage2D', 'pics'], ['drawArrays', 'draws']]) { const f = WebGL2RenderingContext.prototype[k]; WebGL2RenderingContext.prototype[k] = function (...a) { window[v]++; return f.apply(this, a) } } })
+  const read = () => p.evaluate(() => { const r = [window.pics, window.draws, Math.round(window.long)]; window.pics = window.draws = window.long = 0; return r })
+  for (let i = 0; i < 14; i++) { await settle(p, 900); const r = await read(); if (i > 2 && !r[0] && !r[1]) break } await settle(p, 1000); const idle = await read()
+  await p.evaluate(() => window.act()); const busy = []; for (let i = 0; i < +(process.env.N ?? 8); i++) { await settle(p, 1000); busy.push((await read()).join('/')) } const after = busy.at(-1)
+  const end = await p.evaluate(() => { const b = [...document.querySelectorAll('#v *')].find((e) => e.scrollHeight > e.clientHeight + 200); return b ? b.scrollTop : 0 }); ok(s, true, end + ' ' + JSON.stringify({ idle, busy, after })); await p.done() } }
