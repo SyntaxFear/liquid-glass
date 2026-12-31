@@ -129,7 +129,7 @@ export function GlassForm<Values extends object = GlassFormValues>({ children, o
   const running = useRef(0)
   const count = useRef(0)
   /** One has been refused in this turn: it has the focus. */
-  const refused = useRef(false)
+  const refused = useRef<EventTarget | null>(null)
   useEffect(() => () => void (running.current = 0), [])
 
   const answer = (said: GlassFormErrors | null, failed = false) => {
@@ -209,9 +209,11 @@ export function GlassForm<Values extends object = GlassFormValues>({ children, o
       onSubmit={submit}
       // (The browser goes to the first control whose `invalid` nobody has taken: a Checkbox or a Select with a label of its own, however far down, past the fields that have said it already.)
       onInvalidCapture={(event) => {
-        if (refused.current) return event.preventDefault()
-        refused.current = true
-        setTimeout(() => (refused.current = false))
+        // (Asked twice in one turn, `checkValidity()` and then `reportValidity()`, the first is the first again. One that is not to be seen takes no focus.)
+        if (refused.current && refused.current !== event.target) return event.preventDefault()
+        if ((event.target as HTMLElement).checkVisibility?.() === false) return
+        refused.current = event.target
+        setTimeout(() => (refused.current = null))
       }}
       onReset={(event) => {
         onReset?.(event)
