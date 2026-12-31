@@ -128,6 +128,8 @@ export function GlassForm<Values extends object = GlassFormValues>({ children, o
   // The submit that is running: its number, and 0 for none. A reset or an unmount drops its answer.
   const running = useRef(0)
   const count = useRef(0)
+  /** One has been refused in this turn: it has the focus. */
+  const refused = useRef(false)
   useEffect(() => () => void (running.current = 0), [])
 
   const answer = (said: GlassFormErrors | null, failed = false) => {
@@ -205,6 +207,12 @@ export function GlassForm<Values extends object = GlassFormValues>({ children, o
       ref={form}
       aria-busy={pending || undefined}
       onSubmit={submit}
+      // (The browser goes to the first control whose `invalid` nobody has taken: a Checkbox or a Select with a label of its own, however far down, past the fields that have said it already.)
+      onInvalidCapture={(event) => {
+        if (refused.current) return event.preventDefault()
+        refused.current = true
+        setTimeout(() => (refused.current = false))
+      }}
       onReset={(event) => {
         onReset?.(event)
         if (event.defaultPrevented || event.target !== event.currentTarget) return
@@ -244,7 +252,7 @@ function Summary({ heading }: { heading: ReactNode }) {
       const next = Array.from(form.querySelectorAll<HTMLElement>(WRONG), (field) => ({
         field,
         // (The label's first part: the word after it, Optional, is not its name. A Checkbox brings a label of its own.)
-        label: (field.querySelector('label > :first-child') ?? field.querySelector('label'))?.textContent ?? '',
+        label: ((label) => label?.firstElementChild ?? label)(field.querySelector('[data-slot="field-label"]') ?? field.querySelector('label'))?.textContent ?? '',
         message: field.querySelector('[data-slot="field-error"]')?.textContent ?? field.querySelector<HTMLInputElement>(':invalid')?.validationMessage ?? '',
       }))
       setWrong((before) => (before.length === next.length && next.every((w, i) => w.field === before[i].field && w.message === before[i].message) ? before : next))
