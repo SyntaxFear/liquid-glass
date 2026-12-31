@@ -53,7 +53,7 @@ function goesBy(line: Element, box: Element) {
 /** What the line is about: the box around the text, or the innermost one that it lies in or over. */
 function boxOf(line: Element, text: Element | null) {
   if (text) {
-    for (let at = text.parentElement; at; at = at.parentElement) if (scrolls(at)) return at
+    for (let at: Element | null = text; at; at = at.parentElement) if (scrolls(at)) return at
     return null
   }
   // (One beside it, in the frame that both stand in.)
@@ -68,7 +68,7 @@ function boxOf(line: Element, text: Element | null) {
 
 /** How much of it has gone by, 0 to 1; null where there is nothing to say. */
 function shareOf(box: Element, text: Element | null) {
-  if (!text) return clamp(box.scrollTop / (box.scrollHeight - box.clientHeight))
+  if (!text || text === box) return clamp(box.scrollTop / (box.scrollHeight - box.clientHeight))
   if (!text.getClientRects().length) return null
   const { top, bottom, height } = text.getBoundingClientRect()
   const view = box === page() ? { top: 0, bottom: innerHeight } : box.getBoundingClientRect()
