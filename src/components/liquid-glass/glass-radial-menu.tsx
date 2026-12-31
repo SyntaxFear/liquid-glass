@@ -435,6 +435,8 @@ export function GlassRadialMenu({
     pulled.current = false
     if (event.defaultPrevented || event.button !== 0 || !event.isPrimary || disabled || !items.length) return
     event.currentTarget.setPointerCapture(event.pointerId)
+    // (A quick pull is over before they are out: where they will stand is known by then.)
+    if (!open) setPlace({ room: roomOf(root.current!), rtl: getComputedStyle(root.current!).direction === 'rtl' })
     const press = { id: event.pointerId, x: event.clientX, y: event.clientY, by: false, far: false, at: -1, timer: setTimeout(() => letOut(), HOLD) }
     const letOut = () => {
       if (hand.current !== press || open) return

@@ -95,7 +95,7 @@ export function GlassMasonryGrid({ columns, columnWidth, className = '', style, 
       else if (entries.some(({ target }) => target === grid)) lay(true)
     })
     const watch = () => {
-      for (const item of grid.children) sizes.observe(item)
+      for (const item of grid.children) sizes.observe(item, { box: 'border-box' })
     }
     // (The page says what stands in it, not `children`: that may be a component of yours, or come later.)
     const comers = new MutationObserver((changes) => {
