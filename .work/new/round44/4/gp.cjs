@@ -1,0 +1,2 @@
+const { pics } = require('./lib.js')
+module.exports = async (x) => { const { settle } = x; for (const n of ['Radar', 'Funnel', 'Plot']) await pics(x, 'g/' + n, async (p, t) => { await p.evaluate(() => { step(1); setTimeout(() => step(2), 200) }); await settle(p, 400); const b = await p.locator(`[aria-label=${n}]`).first().boundingBox(); for (let i = 0; i < 8; i++) { await p.mouse.move(b.x + b.width * (0.3 + i * 0.05), b.y + b.height * (0.2 + i * 0.05)); await settle(p, 30) } }, { w: 700 }) }

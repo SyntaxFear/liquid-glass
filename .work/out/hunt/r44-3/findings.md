@@ -1,0 +1,5 @@
+# r44-3
+A gantt-chart | a visitor on a slow machine (or with a quick hand) who drags a bar | `drop` reads `held` of the last render: moves not drawn yet are lost (bar 1–3 days short), and if the lift itself was not drawn, nothing moves and the chart stays "in the hand" (grabbing, "lifted") for good. Fails at normal speed with 3 moves in one frame, at 4x with 100–130 ms drags. g1.cjs; patches.cjs (4 lines).
+A card-input, masked-input (and phone-input, old) | who types while something else on the page counts or loads (a clock "held for 9:58", prices) on a slow machine | their layout effect writes the old text back when a render comes between the browser's letter and React's onInput (UI SDK's own listener ends -> microtask -> pending render): the digit is gone. k2.cjs (every digit), k1.cjs (at 90 ms a key, 4x: 1 of 6 card numbers; 6x: 1 of 4).
+B radial-menu | first quick pull before anything was measured, one frame | acts on the full circle's places: another action runs. r1.cjs
+B like-button | quick like and unlike under a page that answers in a transition, 4x | the second press is lost (s1.cjs; found by r44-4 for follow-button too) | glass-pressed.ts

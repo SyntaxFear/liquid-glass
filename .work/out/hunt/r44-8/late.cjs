@@ -1,0 +1,3 @@
+const { stale } = require('./h.cjs')
+module.exports = async ({ open, ok, settle }) => { for (const s of (process.env.S ?? 'Card List').split(' ')) { const p = await open('late/' + s, { width: 420, height: 420, wait: 5000, quiet: true })
+  for (const [k, v] of [['act', 45], ['act', 70], ['drag', 300], ['drag', 500], ['drag', 700]]) { if (process.uptime() > 82) break; await p.evaluate(() => { document.getElementById('b').scrollTop = 0 }); await settle(p, 1200); await p.evaluate(([k, v]) => window[k](v), [k, v]); await settle(p, 1800); const [n, m] = await stale(p, settle, 0); ok(`${s} ${k} ${v}`, n < 60, `${n} px off, most ${m}`) } await p.done() } }

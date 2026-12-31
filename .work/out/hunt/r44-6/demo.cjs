@@ -1,0 +1,1 @@
+module.exports = async ({ open, ok }) => { for (const [d, theme] of [['glass-weather-card-basic', 'dark'], ['glass-product-card-basic', 'dark'], ['glass-notification-center-basic', 'dark']]) { const p = await open(d, { theme, width: 760, height: 560 }); await p.waitForTimeout(1200); await p.screenshot({ path: __dirname + '/pic/' + d + '.png' }); await p.context().close() } }

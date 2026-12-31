@@ -1,0 +1,9 @@
+import { useState, startTransition, useDeferredValue } from 'react'
+import { GlassSankeyChart } from '@/components/liquid-glass/glass-sankey-chart'
+import { GlassLineChart } from '@/components/liquid-glass/glass-chart'
+const flows = [{ from: 'Salary', to: 'Budget', value: 3200 }, { from: 'Budget', to: 'Home', value: 1750 }, { from: 'Budget', to: 'Food', value: 780 }]
+const rows = Array.from({ length: 12 }, (_, i) => ({ month: 'M' + i, sold: 20 + ((i * 7) % 13) }))
+export const Own = () => <div className="flex max-w-xl flex-col gap-10"><GlassSankeyChart aria-label="a" data={flows} /><GlassLineChart aria-label="b" data={rows} x="month" series={[{ key: 'sold', label: 'Sold' }] as any} /></div>
+export const Plain = () => { const [a, A] = useState<any>(null), [b, B] = useState<any>(null); return <div className="flex max-w-xl flex-col gap-10"><GlassSankeyChart aria-label="a" data={flows} active={a} onActiveChange={A} /><GlassLineChart aria-label="b" data={rows} x="month" series={[{ key: 'sold', label: 'Sold' }] as any} active={b} onActiveChange={B} /></div> }
+export const Transition = () => { const [a, A] = useState<any>(null), [b, B] = useState<any>(null); return <div className="flex max-w-xl flex-col gap-10"><GlassSankeyChart aria-label="a" data={flows} active={a} onActiveChange={(v) => startTransition(() => A(v))} /><GlassLineChart aria-label="b" data={rows} x="month" series={[{ key: 'sold', label: 'Sold' }] as any} active={b} onActiveChange={(v) => startTransition(() => B(v))} /></div> }
+export const Deferred = () => { const [a, A] = useState<any>(null), [b, B] = useState<any>(null), c = useDeferredValue(a), d = useDeferredValue(b); return <div className="flex max-w-xl flex-col gap-10"><GlassSankeyChart aria-label="a" data={flows} active={c} onActiveChange={A} /><GlassLineChart aria-label="b" data={rows} x="month" series={[{ key: 'sold', label: 'Sold' }] as any} active={d} onActiveChange={B} /></div> }

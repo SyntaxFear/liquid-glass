@@ -1,0 +1,21 @@
+import { lazy, startTransition, Suspense, useEffect, useState } from 'react'
+import { GlassCallAction, GlassCallControl, GlassCallControls } from '@/components/liquid-glass/glass-call-controls'
+import { GlassCascader } from '@/components/liquid-glass/glass-cascader'
+import { GlassMagnifier } from '@/components/liquid-glass/glass-magnifier'
+import { useLate } from '/home/user/liquid-glass/.work/out/hunt/r44-2/late'
+const w = () => window as any
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
+export const Call = () => {
+  const [mute, setMute] = useLate(false, 'mute'); const [cam, setCam] = useLate(false, 'cam'); const [hand, setHand] = useState(false); const [on, setOn] = useState(true); const [start] = useState(() => Date.now() - 58000); const [level, setLevel] = useState(0)
+  useEffect(() => { w().calls = 0; w().level = setLevel; const t = setInterval(() => setLevel((l) => (l + 0.37) % 1), 100); return () => clearInterval(t) }, [])
+  return <div className="relative grid h-72 w-full max-w-xl place-items-end bg-[linear-gradient(120deg,#255,#a63_60%,#fc8)] p-6">{on ? <GlassCallControls startedAt={start} className="mx-auto">
+    <GlassCallControl kind="microphone" pressed={mute} onPressedChange={setMute} level={level} shortcut="mod+d" /><GlassCallControl kind="camera" pressed={cam} onPressedChange={setCam} /><GlassCallControl kind="hand" pressed={hand} onPressedChange={setHand} />
+    <GlassCallAction onAction={async () => { w().calls++; await wait(500); if (w().fail) throw new Error('no'); startTransition(() => setOn(false)) }} onActionError={() => { w().failed = 1 }} /></GlassCallControls> : <p>Left</p>}</div>
+}
+const WORLD = [{ value: 'eu', label: 'Europe', children: [{ value: 'pt', label: 'Portugal', children: [{ value: 'lis', label: 'Lisbon' }, { value: 'opo', label: 'Porto' }] }, { value: 'fr', label: 'France', children: [{ value: 'par', label: 'Paris' }] }] }, { value: 'as', label: 'Asia', children: [{ value: 'ge', label: 'Georgia', children: [{ value: 'tbs', label: 'Tbilisi' }] }] }, { value: 'mars', label: 'Mars' }]
+export const Casc = () => { const [v, set] = useLate<string[] | null>(['eu', 'pt', 'lis']); return <div className="pt-4"><form><GlassCascader aria-label="Place" name="place" options={WORLD} value={v} onValueChange={set} search="Find a place" /></form></div> }
+export const Any = () => { const [v, set] = useLate<string[] | null>(['as']); return <div className="pt-4"><GlassCascader aria-label="Place" anyLevel options={WORLD} value={v} onValueChange={set} /></div> }
+export const Fetch = () => { const [v, set] = useLate<string[] | null>(null); return <div className="pt-4"><GlassCascader aria-label="Folder" options={[{ value: 'a', label: 'Slow', children: [] }, { value: 'b', label: 'Fast', children: [] }, { value: 'c', label: 'Fails', children: [] }]} loadChildren={async (o) => { (w().asked ??= []).push(o.value); await wait(o.value === 'a' ? 700 : 120); if (o.value === 'c' && w().asked.filter((x: any) => x === 'c').length < 3) throw new Error('x'); return [1, 2, 3].map((n) => o.value.length < 2 ? { value: o.value + n, label: o.label + ' ' + n, children: [] } : { value: o.value + n, label: o.label + '.' + n }) }} value={v} onValueChange={set} /></div> }
+const pic = (c: string) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600"><path fill="${c}" d="M0 0h900v600H0z"/>${Array.from({ length: 24 }, (_, i) => `<circle cx="${(i % 6) * 150 + 75}" cy="${Math.floor(i / 6) * 150 + 75}" r="40" fill="hsl(${i * 40} 70% 60%)"/><text x="${(i % 6) * 150 + 55}" y="${Math.floor(i / 6) * 150 + 85}" font-size="30">${i}</text>`).join('')}</svg>`)}`
+export const Mag = () => { const [s, set] = useState<string>(); const [d, setD] = useState<string>(); useEffect(() => { setTimeout(() => set(pic('#dde')), 700); w().pic = (c: string) => set(pic(c)); w().detail = (c: string) => setD(pic(c)) }, []); return <div className="max-w-md"><GlassMagnifier detail={d}><img src={s} width={900} height={600} alt="Map" /></GlassMagnifier></div> }
+export const Rest = () => <div className="max-w-md"><GlassMagnifier rest={{ x: 30, y: 40 }}><img src={pic('#223')} width={900} height={600} alt="Map" /></GlassMagnifier></div>

@@ -1,0 +1,21 @@
+const G = 'glass-gantt-chart.tsx'
+module.exports = [
+  [G, "} from 'react'\n", "} from 'react'\nimport { flushSync } from 'react-dom'\n"],
+  [G, "      latest.current.reading.set(on.i)\n      latest.current.lift(on.i, on.what, from.x)", "      // (Drawn before the next move: on a slow machine that, or the end of it, comes before React's own turn.)\n      flushSync(() => {\n        latest.current.reading.set(on.i)\n        latest.current.lift(on.i, on.what, from.x)\n      })"],
+  [G, "          take()\n        }\n        return\n      }", "          take()\n        }\n        if (!has.current) return\n      }"],
+  [G, "      const had = has.current\n      latest.current.drop()", "      const had = has.current\n      // (Where it is let go counts, also if the last move has not been drawn yet.)\n      if (had) flushSync(() => latest.current.shift(up.clientX))\n      latest.current.drop()"],
+  ['glass-radial-menu.tsx', "    event.currentTarget.setPointerCapture(event.pointerId)\n    const press", "    event.currentTarget.setPointerCapture(event.pointerId)\n    // (A quick pull is over before they are out: where they will stand is known by then.)\n    if (!open) setPlace({ room: roomOf(root.current!), rtl: getComputedStyle(root.current!).direction === 'rtl' })\n    const press"],
+  ["glass-parts.tsx", "const never = () => () => {}\n", "/**\n * The same for a field that keeps its own text and is told of another in an effect: whether the browser has written in\n * `field` and React has not told of it yet. That effect waits then, or the letter would be gone; who hears of it sets it back.\n */\nexport function useLetter(field: RefObject<HTMLElement | null>) {\n  const comes = useRef(false)\n  useEffect(() => {\n    const el = field.current\n    const note = () => {\n      comes.current = true\n      setTimeout(() => (comes.current = false))\n    }\n    el?.addEventListener('input', note, true)\n    return () => el?.removeEventListener('input', note, true)\n  }, [field])\n  return comes\n}\n\nconst never = () => () => {}\n"],
+  ["glass-card-input.tsx", "useAnswers } from './glass-parts'", "useAnswers, useLetter } from './glass-parts'"],
+  ["glass-card-input.tsx", "  useLayoutEffect(() => {\n    for (const part of PARTS) {", "  const root = useRef<HTMLDivElement>(null)\n  const letter = useLetter(root)\n  useLayoutEffect(() => {\n    if (letter.current) return\n    for (const part of PARTS) {"],
+  ["glass-card-input.tsx", "    if (isComposing) return\n    const el", "    if (isComposing) return\n    letter.current = false\n    const el"],
+  ["glass-card-input.tsx", "  const root = useRef<HTMLDivElement>(null)\n  useReset(root", "  useReset(root"],
+  ["glass-masked-input.tsx", "useAnswers } from './glass-parts'", "useAnswers, useLetter } from './glass-parts'"],
+  ["glass-masked-input.tsx", "  useLayoutEffect(() => {\n    const el = input.current\n    if (!el || el.value === text || composing.current) return", "  const letter = useLetter(input)\n  useLayoutEffect(() => {\n    const el = input.current\n    if (!el || el.value === text || composing.current || letter.current) return"],
+  ["glass-masked-input.tsx", "    if (isComposing || composing.current) return\n", "    if (isComposing || composing.current) return\n    letter.current = false\n"],
+  ["glass-phone-input.tsx", "useAnswers, useGoesAlong, useWritten }", "useAnswers, useGoesAlong, useLetter, useWritten }"],
+  ["glass-phone-input.tsx", "  useLayoutEffect(() => {\n    if (input.current && input.current.value !== text)", "  const letter = useLetter(input)\n  useLayoutEffect(() => {\n    if (!letter.current && input.current && input.current.value !== text)"],
+  ["glass-phone-input.tsx", "    if ((event.nativeEvent as InputEvent).isComposing) return\n", "    if ((event.nativeEvent as InputEvent).isComposing) return\n    letter.current = false\n"],
+  ['glass-pressed.ts', "  shown.current = on\n", "  // (Once it is there to be seen: React may draw it in a transition and be stopped by the next press.)\n  useLayoutEffect(() => void (shown.current = on))\n"],
+  ['glass-pressed.ts', "useCallback, useEffect, useRef, useState }", "useCallback, useEffect, useLayoutEffect, useRef, useState }"],
+]

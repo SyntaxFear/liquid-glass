@@ -1,0 +1,14 @@
+seat-picker A=0 B=0
+workspace-switcher A=0 B=0
+user-menu A=0 B=0
+card-input A=1 B=0
+masked-input A=0 B=0
+like-button A=0 B=1
+radial-menu A=0 B=1
+leaderboard A=0 B=0
+result-page A=0 B=0
+back-to-top A=0 B=0
+gantt-chart A=1 B=0
+lock-screen A=0 B=0
+wheel-picker A=0 B=0
+duration-picker A=0 B=0

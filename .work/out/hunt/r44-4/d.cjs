@@ -1,0 +1,5 @@
+const { J, slow } = require('./lib.js')
+module.exports = async ({ open, ok, settle }) => { for (const s of (process.env.ONLY ?? 'Transition,Deferred').split(',')) for (const rate of (process.env.RATES ?? '1,4').split(',').map(Number)) for (const gap of [0, 250, 700]) { const p = await open('a/Dra' + s, { nogl: true }); await slow(p, rate)
+  const h = await p.evaluate(() => { const e = [...document.querySelectorAll('[data-glass-drawing] *')].filter((e) => e.clientHeight > 200).at(-1).getBoundingClientRect(); return [e.x, e.y] })
+  const t = []; for (let k = 0; k < 5; k++) { const a = Date.now(); await p.mouse.move(h[0] + 40, h[1] + 40 + k * 35); await p.mouse.down(); for (let i = 1; i <= 10; i++) { await p.mouse.move(h[0] + 40 + i * 20, h[1] + 40 + k * 35 + (i % 2) * 4); await settle(p, 16) } await p.mouse.up(); t.push(Date.now() - a); await settle(p, gap) }
+  await settle(p, 900); const e = await p.evaluate(() => [window.draw?.strokes.length ?? 0, window.drawn]); ok(`${s} ${rate}x, ${gap} ms between lines: 5 lines`, e[0] === 5, J(e) + ' each took ' + t); await p.done() } }

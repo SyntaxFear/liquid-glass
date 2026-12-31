@@ -1,0 +1,4 @@
+const { J, slow } = require('./lib.js')
+module.exports = async ({ open, ok, settle }) => { for (const rate of (process.env.RATES ?? '1,2,4,6').split(',').map(Number)) { const p = await open('r/Real', { nogl: true, height: 900, wait: 3000 }); await slow(p, rate); const N = await p.getByRole('button', { name: 'Next page' }).boundingBox(); const n = await p.locator('input[aria-label=Page] + span').innerText(); const r = []
+  for (let k = 0; k < 3; k++) { await p.evaluate(() => (window.pages = [])); for (let i = 0; i < 3; i++) { await p.mouse.click(N.x + 10, N.y + 10); await settle(p, 250) } await settle(p, 1800); const [pages, to] = await p.evaluate(() => [window.pages, window.page]); r.push([to, pages, to === 4 && J(pages) === '[2,3,4]']); await p.locator('input[aria-label=Page]').fill('1'); await p.keyboard.press('Enter'); await settle(p, 1200) }
+  ok(`${rate}x, real file (${n}): three Next are three on`, r.every((x) => x[2]), J(r)); await p.done() } }

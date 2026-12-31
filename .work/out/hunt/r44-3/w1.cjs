@@ -1,0 +1,7 @@
+module.exports = async ({ open, ok, settle }) => {
+  const stands = (l) => l.evaluate((e) => { const o = document.getElementById(e.getAttribute('aria-activedescendant')); const w = [...e.querySelectorAll('[data-wheel-window] > *')].filter((x) => +x.style.opacity > 0).map((x) => ({ t: x.textContent, y: Math.abs(new DOMMatrix(getComputedStyle(x).transform).m42) })).sort((a, b) => a.y - b.y)[0]; return `${o?.textContent} ${o?.ariaSelected} ${w?.t} ${w?.y.toFixed(0)}` })
+  for (const reduced of [false, true]) { const p = await open('w1/Late', { nogl: true, wait: 700, reduced, height: 1000 }); const c = await p.context().newCDPSession(p); await c.send('Emulation.setCPUThrottlingRate', { rate: 4 }); const at = (id, k = 0) => p.locator(`[data-l=${id}] [data-wheel]`).nth(k), r = await at('b').boundingBox(), x = r.x + r.width / 2, y = r.y + r.height / 2
+    ok('first part', /^12 true 12/.test(await stands(at('a'))), await stands(at('a'))); await p.mouse.move(x, y); await p.mouse.down(); for (let i = 1; i <= 12; i++) { await p.mouse.move(x, y - i * 7); await settle(p, 90) } await settle(p, 300); await p.mouse.up(); await settle(p, 2200)
+    const s = await p.evaluate(() => ({ ...window.is, own: window.own })), a = await stands(at('a')), b = await stands(at('b')), h = [await stands(at('c')), await stands(at('c', 1))]
+    ok(`late options, one held meanwhile, reduced ${reduced}`, a === '12 true 12 0' && b === `${s.own} true ${s.own} 0` && h[0] === '1 hr true 1 0' && h[1] === '15 min true 15 0', JSON.stringify([a, b, h, s])); await p.done() }
+}

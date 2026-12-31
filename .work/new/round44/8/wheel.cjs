@@ -1,0 +1,7 @@
+// the hand: wheel, keys, a finger that lets go
+const { stale } = require('./h.cjs')
+module.exports = async ({ open, ok, settle }) => { for (const s of (process.env.S ?? 'Card List').split(' ')) { const p = await open('wheel/' + s, { width: 420, height: 420, wait: 5000, quiet: true, touch: true }), cdp = await p.context().newCDPSession(p)
+  const touch = async (way, ms) => { const t0 = Date.now(), at = (type, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: 200, y }] }); await at('touchStart', 280); for (;;) { const t = Math.min(1, (Date.now() - t0) / ms); await at('touchMove', 280 - way * t); if (t === 1) break; await settle(p, 8) } await at('touchEnd') }
+  for (const [k, f] of [['wheel', async () => { await p.mouse.move(200, 150); for (let i = 0; i < 4; i++) { await p.mouse.wheel(0, 60); await settle(p, 70) } }], ['page down', async () => { await p.evaluate(() => { const b = document.getElementById('b'); b.tabIndex = 0; b.focus() }); await p.keyboard.press('PageDown') }],
+    ['finger', () => touch(230, 460)], ['flick', () => touch(200, 170)]]) for (let n = 0; n < 2; n++) {
+    if (process.uptime() > 86) { console.log('NOT RUN', s, k); continue } await p.evaluate(() => { document.getElementById('b').scrollTop = 0 }); await settle(p, 1100); await f(); await settle(p, 2000); const [d, m] = await stale(p, settle, 0); ok(`${s} ${k}`, d < 60, `${d} px off, most ${m}, at ${await p.evaluate(() => Math.round(document.getElementById('b').scrollTop))}`) } await p.done() } }

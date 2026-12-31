@@ -1,0 +1,5 @@
+exports.J = JSON.stringify
+exports.slow = async (p, rate = 4) => { const c = p.cdp ??= await p.context().newCDPSession(p); await c.send('Emulation.setCPUThrottlingRate', { rate }); return c }
+// two pictures in real glass: light on a phone, dark and wide, after `act`
+exports.pics = async ({ open, settle }, scene, act, o = {}) => { if (process.env.SC && !new RegExp(process.env.SC).test(scene)) return; for (const [n, a] of [['light', { theme: 'light', width: 390, height: 760, touch: true }], ['dark', { theme: 'dark', width: o.w ?? 900, height: 700 }]].filter(([n]) => !process.env.N || n === process.env.N)) { const p = await open(scene, { ...a, wait: 1500 }); await exports.slow(p, 2); await act(p, n); await exports.slow(p, 1); await settle(p, 1500); await p.screenshot({ path: `${__dirname}/pic-${scene.replace('/', '-')}-${n}.png` }); await p.done() } }
+exports.touch = async (p, type, pts) => (p.cdp ??= await p.context().newCDPSession(p)).send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], id) => ({ x, y, id })) })

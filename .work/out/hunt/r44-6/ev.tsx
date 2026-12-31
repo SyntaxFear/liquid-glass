@@ -1,0 +1,1 @@
+export const S = () => <div id="d" className="h-60 w-80 bg-white" ref={(el) => { if (!el) return; const w = window as any; w.log = []; for (const t of ['pointerdown', 'pointermove', 'pointerup']) el.addEventListener(t, (e: any) => w.log.push([t.slice(7), Math.round(e.clientX), Math.round(e.timeStamp % 10000), e.buttons, e.getCoalescedEvents?.().length])) }} />
