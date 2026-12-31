@@ -224,6 +224,14 @@ function drawSvg(ctx: CanvasRenderingContext2D, svg: SVGSVGElement, color: strin
       for (const name of [...PARTS, ...(moved ? [...PLACES, 'transform-origin', 'transform-box'] : []), ...(style.stroke === 'none' ? [] : LINES), ...(original instanceof SVGTextContentElement ? WORDS : [])])
         if (!target.style.getPropertyValue(name) && (name !== 'opacity' || still)) target.style.setProperty(name, style.getPropertyValue(name))
     })
+    // (What it takes from elsewhere on the page, an icon of a sprite or a gradient, comes along; and the paleness of the whole is not there twice.)
+    clone.style.opacity = '1'
+    const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs')
+    for (const id of new Set([...clone.outerHTML.matchAll(/(?:href="|url\((?:&quot;|"|')?)#([^"')&]+)/g)].map(([, id]) => id))) {
+      const of = clone.querySelector(`[id="${CSS.escape(id)}"]`) ? null : document.getElementById(id)
+      if (of instanceof SVGElement) defs.append(of.cloneNode(true))
+    }
+    if (defs.firstChild) clone.append(defs)
     clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg')
     clone.setAttribute('width', String(box.w))
     clone.setAttribute('height', String(box.h))
