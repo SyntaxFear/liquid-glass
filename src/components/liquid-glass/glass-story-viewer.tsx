@@ -316,7 +316,8 @@ function Scene({ story, front, runs, loud, first, words, onReady, onMoves, onEnd
             setDead(true)
             onReady(null)
           }}
-          className="absolute inset-0 size-full object-contain"
+          // (The press is the picture's under it, which stays: a finger's on a film that is gone as it is lifted counts as one outside, and shuts it all.)
+          className="pointer-events-none absolute inset-0 size-full object-contain"
         />
       )}
       {front && !there && late && <GlassSpinner delay={first ? LATE : 0} size="lg" label={words.loading} className="absolute! inset-0 m-auto w-fit text-white drop-shadow-md" />}
