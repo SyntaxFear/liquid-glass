@@ -4274,8 +4274,11 @@ function createEngine(): GlassEngine | null {
   const stretched = new Set<Element>()
   const added = new Set<Element>()
   const pushed = new Set<Element>()
-  let shiftTimer = 0
+  let [shiftTimer, shiftBy, restBy] = [0, 0, 0]
+  /** What never rests (an answer that streams in, lights that run) is not waited for longer than this. */
+  const SHIFT_MOST = 500
   const look = () => {
+    shiftBy = 0
     if (dead) return
     let moved = false
     for (const el of added) if (el.isConnected) {
@@ -4302,8 +4305,10 @@ function createEngine(): GlassEngine | null {
     if (moved) wake()
   }
   const shifted = () => {
+    const now = performance.now()
+    shiftBy ||= now + SHIFT_MOST
     clearTimeout(shiftTimer)
-    shiftTimer = window.setTimeout(look, SHIFT_REST)
+    shiftTimer = window.setTimeout(look, Math.min(SHIFT_REST, shiftBy - now))
   }
   /** Of what has rested already: things that come and go on every frame (sparks, a chat) must not hold it up. */
   const lookSoon = () => window.setTimeout(look, SHIFT_REST)
@@ -4358,8 +4363,13 @@ function createEngine(): GlassEngine | null {
       wordTimer = window.setTimeout(lookSoon, SHIFT_REST)
     }
     if (!told) return
+    const now = performance.now()
+    restBy ||= now + SHIFT_MOST
     clearTimeout(restTimer)
-    restTimer = window.setTimeout(lookSoon, SHIFT_REST)
+    restTimer = window.setTimeout(() => {
+      restBy = 0
+      lookSoon()
+    }, Math.min(SHIFT_REST, restBy - now))
   }).observe(document.body, { subtree: true, characterData: true, attributes: true })
   // What is put into the page under glass that stays (the next page of a router under a header): that glass looks again.
   // (What lies over the page, a dialog or a menu, is not behind it.)
