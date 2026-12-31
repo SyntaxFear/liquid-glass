@@ -260,6 +260,10 @@ function Scene({ story, front, runs, loud, first, words, onReady, onMoves, onEnd
     const timer = setTimeout(() => setLate(true), LATE)
     return () => clearTimeout(timer)
   }, [there])
+  // (Back at one that lies there still: its picture does not load anew.)
+  useEffect(() => {
+    if (front && there && (!video || dead)) onReady(null)
+  }, [front])
   const plays = front && runs && !dead
   const silenced = useRef(onSilenced)
   silenced.current = onSilenced
@@ -499,7 +503,7 @@ function Viewer({ people: given, index: place, setPerson, seen, onShown, open, a
     }
     const later = () => queueMicrotask(look)
     const watch = new MutationObserver(look)
-    watch.observe(el, { subtree: true, attributeFilter: ['aria-expanded'] })
+    watch.observe(el, { subtree: true, childList: true, attributeFilter: ['aria-expanded'] })
     document.addEventListener('focusin', look)
     document.addEventListener('focusout', later)
     return () => {
