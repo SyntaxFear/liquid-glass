@@ -33,7 +33,7 @@ import { flushSync } from 'react-dom'
 import { tellForm, useReset } from './controls/shared'
 import { GlassInputGroup, GlassInputGroupInput, GlassInputGroupText, type GlassInputGroupInputProps, type GlassInputGroupProps } from './glass-input-group'
 import { HOLE, charsOf, isWhole, parseMasks, putIn, readKeys, readMask, takeOut, writeMask, type GlassMaskTokens, type Written } from './glass-mask'
-import { useAnswers } from './glass-parts'
+import { useAnswers, useLetter } from './glass-parts'
 
 export { maskText, type GlassMaskTokens } from './glass-mask'
 
@@ -141,9 +141,10 @@ export function GlassMaskedInput({
     el?.addEventListener('beforeinput', note)
     return () => el?.removeEventListener('beforeinput', note)
   }, [])
+  const letter = useLetter(input)
   useLayoutEffect(() => {
     const el = input.current
-    if (!el || el.value === text || composing.current) return
+    if (!el || el.value === text || composing.current || letter.current) return
     // (The caret stays where it was. In a text that comes back, because your code refused the next one, it is where it was in that.)
     const caret = text === prior.current.text ? prior.current.caret : el.selectionStart === el.value.length ? text.length : (el.selectionStart ?? 0)
     keys.current = null
@@ -154,6 +155,7 @@ export function GlassMaskedInput({
   const write = (event: FormEvent<HTMLInputElement>) => {
     const { isComposing, inputType = '' } = event.nativeEvent as InputEvent
     if (isComposing || composing.current) return
+    letter.current = false
     const el = event.currentTarget
     const had = latest.current
     const was = writeMask(had, had.ahead)

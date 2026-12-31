@@ -32,7 +32,7 @@ import { useId, useImperativeHandle, useLayoutEffect, useRef, useState, type Cli
 import { tellForm, useReset } from './controls/shared'
 import { CARD_BRANDS, cardBrand, cardDigits, cardExpiryProblem, isCardCode, isCardNumber, isUsualLength, readCardExpiry, readCardNumber, writeCardExpiry, writeCardNumber, type GlassCardBrand, type GlassCardValue } from './glass-card-number'
 import { GlassInputGroup, GlassInputGroupInput, GlassInputGroupSeparator, GlassInputGroupText, type GlassInputGroupProps } from './glass-input-group'
-import { LINE, TONE, noContent, ownWidth, useAnswers } from './glass-parts'
+import { LINE, TONE, noContent, ownWidth, useAnswers, useLetter } from './glass-parts'
 
 export type { GlassCardBrand, GlassCardValue } from './glass-card-number'
 
@@ -156,7 +156,10 @@ export function GlassCardInput({
   useImperativeHandle(ref, () => inputs.current.number as HTMLInputElement, [])
 
   // The inputs keep their own text, and are told of one they do not have: a value of yours, a digit your code refused.
+  const root = useRef<HTMLDivElement>(null)
+  const letter = useLetter(root)
   useLayoutEffect(() => {
+    if (letter.current) return
     for (const part of PARTS) {
       const el = inputs.current[part]
       const text = written(card, part)
@@ -219,6 +222,7 @@ export function GlassCardInput({
   const write = (part: Part, event: FormEvent<HTMLInputElement>) => {
     const { isComposing, inputType = '' } = event.nativeEvent as InputEvent
     if (isComposing) return
+    letter.current = false
     const el = event.currentTarget
     const caret = el.selectionStart ?? el.value.length
     let before = el.value.slice(0, caret)
@@ -277,7 +281,6 @@ export function GlassCardInput({
     go(to, key !== 'ArrowRight')
   }
 
-  const root = useRef<HTMLDivElement>(null)
   useReset(root, () => {
     // (The browser has emptied the inputs: they say again what is shown, which may be yours to keep.)
     setRed([])

@@ -8,7 +8,7 @@
 // Tailwind reads class names from the source as they are written.)
 // COPY VERBATIM. MIT, see LICENSE.
 
-import { Children, createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, use as waitFor, type ComponentProps, type DOMAttributes, type FocusEvent, type MouseEvent, type ReactElement, type ReactNode, type Ref, type RefObject } from 'react'
+import { Children, createContext, useCallback, useContext, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, use as waitFor, type ComponentProps, type DOMAttributes, type FocusEvent, type MouseEvent, type ReactElement, type ReactNode, type Ref, type RefObject } from 'react'
 import { flushSync } from 'react-dom'
 
 // ── Words ───────────────────────────────────────────────────────────────────
@@ -633,13 +633,16 @@ const ANSWER = 300
  */
 export function useAnswers<T>(value: T | undefined, now: () => T, put: (waits: boolean) => void) {
   // (`prompt`: this parent has answered at once.)
-  const told = useRef({ all: [] as T[], turn: 0, value, prompt: false })
+  const told = useRef({ all: [] as T[], turn: 0, value, prompt: false, drawn: true })
   const [turn, setTurn] = useState(0)
+  // (Whether React is through with all that waits, a transition of the parent's too: on a slow machine that is late, and no refusal.)
+  const through = useDeferredValue(turn) === turn
   useLayoutEffect(() => {
     const t = told.current
     const said = t.turn !== turn
     const moved = t.value !== value
     Object.assign(t, { turn, value })
+    if (said) t.drawn = true
     if (value === undefined) return
     const back = () => {
       const waits = t.all.length > 0
@@ -656,13 +659,18 @@ export function useAnswers<T>(value: T | undefined, now: () => T, put: (waits: b
     if (!t.all.length || value === now()) return
     // One that answers at once and has not is one that refused; another is given a moment.
     if (t.prompt && said && !moved) return back()
+    if (!through) return
     const timer = setTimeout(() => flushSync(back), ANSWER)
     return () => clearTimeout(timer)
-  }, [value, turn])
+  }, [value, turn, through])
   return (text: T) => {
     if (value === undefined) return
-    told.current.all.push(text)
+    const t = told.current
+    t.all.push(text)
+    t.drawn = false
     setTurn((n) => n + 1)
+    // (React draws a move of the pointer later, maybe with what you set a frame after it: that would look like an answer at once.)
+    queueMicrotask(() => t.drawn || flushSync(() => setTurn((n) => n + 1)))
   }
 }
 
@@ -733,6 +741,24 @@ function useTyped<E extends HTMLInputElement | HTMLTextAreaElement>(value: Compo
 /** The native input and textarea of every field whose `value` may be yours: what goes in the `render` of UI SDK's. */
 export const TypedInput = ({ value, onInputCapture, onInput, ...rest }: ComponentProps<'input'>) => <input {...rest} {...useTyped(value, onInputCapture, onInput)} />
 export const TypedTextarea = ({ value, onInputCapture, onInput, ...rest }: ComponentProps<'textarea'>) => <textarea {...rest} {...useTyped(value, onInputCapture, onInput)} />
+
+/**
+ * The same for a field that keeps its own text and is told of another in an effect: whether the browser has written in
+ * `field` and React has not told of it yet. That effect waits then, or the letter would be gone; who hears of it sets it back.
+ */
+export function useLetter(field: RefObject<HTMLElement | null>) {
+  const comes = useRef(false)
+  useEffect(() => {
+    const el = field.current
+    const note = () => {
+      comes.current = true
+      setTimeout(() => (comes.current = false))
+    }
+    el?.addEventListener('input', note, true)
+    return () => el?.removeEventListener('input', note, true)
+  }, [field])
+  return comes
+}
 
 const never = () => () => {}
 /** The page's `body`, for what is to stand in it and not where it is written. `undefined` on the server and in the first render, so that both write the same. */
