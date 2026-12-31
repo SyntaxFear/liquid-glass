@@ -1,0 +1,5 @@
+const { drags, kit } = require('./lib.cjs')
+module.exports = async (x) => { for (const how of ['Popover']) await drags(x, 'glass-duration-picker-form', how, { at: [[0.35, 0.45]] })
+ const p = await kit(x, 'glass-duration-picker-basic', 'Sheet'); await p.setViewportSize({ width: 760, height: 390 }); await p.w(700); await p.pic('dur-land'); console.log(await p.shut(), await p.at(380, 200)); const w = p.locator('[data-inside] [data-wheel]').first(); await w.scrollIntoViewIfNeeded(); const [X, Y] = await p.mid(w); await p.drag(X, Y, 0, -60); console.log(await p.inn.locator('input').evaluateAll((l) => l.map((e) => e.value))); await p.setViewportSize({ width: 390, height: 760 }); await p.w(600); await p.pic('dur-back')
+ // pressed again while it turns
+ const q = p.locator('[data-inside] [data-wheel]').nth(1), [a, b] = await p.mid(q); await p.drag(a, b, 0, -90, { n: 3, gap: 10, after: 120 }); await p.hold(a, b, 60, 30); await p.hold(a, b + 40, 60, 900); console.log('after flick+stop+tap', await p.inn.locator('input').evaluateAll((l) => l.map((e) => e.value)), await p.shut()); await p.done() }

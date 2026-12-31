@@ -1,0 +1,13 @@
+module.exports = async (x) => { const { ok, settle } = x, L = require('./lib.cjs')(x), J = JSON.stringify
+ const key = (p, n) => p.locator('[role=group][aria-label=Calculator]').getByRole('button', { name: n, exact: true })
+ for (const S of ['CalcPage', 'CalcSheet', 'CalcDialog', 'CalcPop']) { const p = await L.phone('a/' + S); const lay = S !== 'CalcPage', D = p.getByRole('dialog'); if (lay) { await p.getByRole('button', { name: 'Open' }).tap(); await settle(p, 1000) } await L.heard(p)
+  for (const n of ['1', '2', 'Times', '3', 'Equals']) await key(p, n).tap(); await settle(p, 100); let h = await L.heard(p); ok(S + ' 12x3', h.at(-1).startsWith('r 36'), J(h))
+  await L.hold(p, key(p, 'Plus'), 500); await L.hold(p, key(p, '4'), 700); await L.hold(p, key(p, 'Equals'), 600); h = await L.heard(p); ok(S + ' by holds', h.at(-1).startsWith('r 40'), J(h)); ok(S + ' open', !lay || (await D.count()) === 1)
+  for (const n of ['9', '9', '9', '9', '9', '9']) await key(p, n).tap(); await L.hold(p, key(p, 'Delete'), 1600); h = await L.heard(p); ok(S + ' held delete', h.at(-1) === 'v 0', J(h.slice(-3)))
+  const y0 = lay ? (await D.boundingBox()).y : await L.y(p); await L.drag(p, key(p, '5'), 0, lay ? 90 : -160, { ms: 250, after: 900 }); h = await L.heard(p); console.log(S, 'after a drag from a key', lay ? await D.count() : (await L.y(p)) - y0, J(h))
+  if (lay && !(await D.count())) { await p.done(); continue }
+  for (const n of ['7', 'Divided by', '0', 'Equals']) await key(p, n).tap(); console.log(await p.locator('[role=group][aria-label=Calculator]').innerText().then((t) => J(t.slice(0, 40))))
+  for (const n of ['All clear', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'Plus', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'Plus', '1', '2', '3', '4', '5', '6', '7', '8', '9']) await key(p, n).tap(); await settle(p, 300)
+  const sum = p.locator('[role=group][aria-label=Calculator] .overflow-x-auto'); console.log('scroll room', await sum.evaluate((e) => [e.scrollWidth, e.clientWidth, e.scrollLeft])); await L.drag(p, sum, 120, 0, { ms: 300 }); console.log('after a pull', await sum.evaluate((e) => e.scrollLeft)); ok(S + ' still there', !lay || (await D.count()) === 1); await key(p, 'Equals').tap(); h = await L.heard(p); ok(S + ' sum', h.at(-1).startsWith('r 370370367'), h.at(-1))
+  await p.setViewportSize({ width: 760, height: 390 }); await settle(p, 600); const k = key(p, 'Equals'); await k.scrollIntoViewIfNeeded(); await settle(p, 200); const t = await L.top(k); ok(S + ' turned =', t.mine && t.b < 392, J(t)); await p.setViewportSize({ width: 390, height: 760 }); await settle(p, 500); ok(S + ' back', (await L.top(key(p, '1'))).mine && (await L.wide(p)) <= 0); await p.done() }
+}

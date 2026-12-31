@@ -1,0 +1,19 @@
+const L = require('./lib.cjs')
+module.exports = async ({ open, ok, settle }) => {
+ const one = async (how) => { const p = await open('g/All', { nogl: true, touch: true, width: 390, height: 760 }), f = await L.finger(p), wait = (ms) => settle(p, ms); const show = async (id) => { await p.evaluate(() => hide()); await wait(500); await p.evaluate(([i, h]) => { shut.length = 0; scrollTo(0, 0); show('', h); show(i, h) }, [id, how]); await wait(1300) }
+  const I = p.locator('[data-inside]'), alive = async () => (await I.count()) === 1 && !(await L.shut(p)), box = () => I.evaluate((e) => Math.round(e.getBoundingClientRect().top))
+  let m;
+
+  // wheels
+  await show('glass-wheel-picker-basic'); await wait(2500); const W = I.locator('[data-wheel]'), val = () => W.evaluateAll((q) => q.map((e) => e.querySelector('[aria-selected=true]')?.textContent).join(' ')), band = () => W.evaluateAll((q) => q.map((e) => { const l = e.querySelector('[data-wheel-window]').getBoundingClientRect(); return [...e.querySelectorAll('[data-wheel-window] > span')].filter((s) => +s.style.opacity > 0.3).map((s) => s.textContent + '@' + Math.round(s.getBoundingClientRect().top + s.getBoundingClientRect().height / 2 - l.top - l.height / 2)).join() }).join(' / '))
+  await p.screenshot({ path: `${L.F}wh-${how}.png` }); console.log(how, 'at rest', await val(), band ? await band() : ''); const a = await f.mid(W.nth(0)), b = await f.mid(W.nth(1)), top = await box()
+  await f.drag([a[0], a[1] + 20], [a[0], a[1] - 60], { n: 10, rest: 200 }); await wait(1200); console.log(how, 'hours slow up', await val(), await band()); ok(`${how} wheel: slow drag, layer still`, await alive() && (await box()) === top, await box() + ' was ' + top)
+  await f.drag([b[0], b[1] - 40], [b[0], b[1] + 60], { n: 5 }); await wait(2500); console.log(how, 'minutes flick down', await val(), await band()); ok(`${how} wheel: flick down, layer still`, await alive() && (await box()) === top, await box() + ' was ' + top)
+  await f.tap(a[0], a[1] + 36); await wait(1200); console.log(how, 'tap the next hour', await val(), await band()); await f.tap(a[0], a[1] + 36, 700); await wait(1200); console.log(how, 'held on next', await val(), await band())
+  await f.drag([a[0], a[1]], [a[0], a[1] - 80], { n: 4 }); await wait(100); { const r = await f.mid(I.getByRole("button", { name: "Roast" })); await f.tap(r[0], r[1]) }; await wait(2200); ok(`${how} wheel: Roast in the middle of a glide`, (await val()) === '2 h 30 min', await val() + ' ' + await band())
+  await f.drag([b[0], b[1]], [b[0] + 60, b[1] - 8], { n: 8 }); await wait(1200); console.log(how, 'sideways', await val(), await band())
+  await p.setViewportSize({ width: 760, height: 390 }); await wait(500); const c = await f.mid(W.nth(1)); console.log(how, 'turned', c.slice(0, 2).map(Math.round), await val(), await band()); await p.setViewportSize({ width: 390, height: 760 }); await wait(500)
+  await show('glass-wheel-picker-form'); await wait(2000); const S = I.getByRole('button', { name: /Sav/ }); const press = async (l, ms) => { const m = await f.mid(l); await f.tap(m[0], m[1], ms) }
+  await press(S, 500); await wait(600); ok(`${how} form: asks`, /Choose a size/.test(await I.innerText()) && await alive()); let w = await f.mid(W.first()); await p.screenshot({ path: `${L.F}wf-${how}.png` }); await f.tap(w[0], w[1]); await wait(900); ok(`${how} form: a tap in the band chooses`, (await val()) === 'Extra small', await val()); await f.drag([w[0], w[1]], [w[0], w[1] - 90], { n: 5 }); await wait(60); await press(S); await wait(900); const t = await S.innerText(), v = await val(); await wait(1500); ok(`${how} form: a flick, then Save at once`, t.includes(v) && (await val()) === v, `${t} / ${v} / ${await val()}`)
+  await p.done() }
+ await Promise.all((process.env.HOWS || 'App,Sheet,Dialog,Popover').split(',').map((h) => one(h).catch((e) => ok(h + ' ran', false, e.message.slice(0, 300))))) }

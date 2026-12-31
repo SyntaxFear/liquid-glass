@@ -1,0 +1,7 @@
+const L = require('./lib.cjs')
+module.exports = async ({ open, ok, settle }) => { const p = await open('g/All', { nogl: true, touch: true, width: 390, height: 760 }), f = await L.finger(p), wait = (ms) => settle(p, ms), I = p.locator('[data-inside]')
+ await p.evaluate(() => { window.E = []; for (const t of ['pointerdown', 'pointerup', 'pointercancel', 'click']) addEventListener(t, (e) => E.push(t + '>' + e.target.tagName + '.' + (e.target.closest?.('button')?.getAttribute('aria-label') || String(e.target.className.baseVal ?? e.target.className).slice(0, 30)) + '@' + Math.round(performance.now()) + ' ' + Math.round(e.clientY)), true) })
+ for (const id of (process.env.IDS || 'glass-result-page-basic').split(',')) for (const way of ['double', 'up,double', 'up', 'slowup,tap', 'double']) { await p.evaluate(() => hide()); await wait(700); await p.evaluate((i) => { shut.length = 0; show('', 'Sheet'); show(i, 'Sheet') }, id); await wait(4600); const c = I.getByRole('button', { name: /Copy/ }).first(); await p.evaluate(() => { E.length = 0 }); const m = await f.mid(c); const [x, y] = m
+  for (const w of way.split(',')) { if (w === 'double') { await f.tap(x, y); await wait(90); await f.tap(x, y) } if (w === 'tap') await f.tap(x, y); if (w === 'up') await f.drag([x, y], [x, y - 150], { n: 12 }); if (w === 'slowup') await f.drag([x, y], [x, y - 60], { n: 12, ms: 40, rest: 200 }); await wait(600) }
+  console.log(id, way, 'shut:', await L.shut(p), 'alive', await I.count(), JSON.stringify(await p.evaluate(() => E))) }
+ await p.done() }

@@ -1,0 +1,10 @@
+module.exports = async (x) => { const { ok, settle } = x, L = require('./lib.cjs')(x), J = JSON.stringify
+ for (const S of (process.env.W || 'PeoplePage PeopleSheet PeopleDialog PeoplePop').split(' ')) { const p = await L.phone('b/' + S), lay = S !== 'PeoplePage', D = p.getByRole('dialog'), up = async () => !lay || (await D.count()) === 1; if (lay) { await p.getByRole('button', { name: 'Open', exact: true }).tap(); await settle(p, 1000) } await L.heard(p)
+  const f = (n) => p.getByRole('button', { name: 'Follow ' + n, exact: true }), on = (n) => f(n).getAttribute('aria-pressed'), said = (n) => f(n).evaluate((e) => e.innerText.replace(/\n/g, '|'))
+  await f('Nino').tap(); await settle(p, 100); ok(S + ' at once', (await on('Nino')) === 'true', await said('Nino')); await settle(p, 900); ok(S + ' stays, no Unfollow', (await on('Nino')) === 'true' && (await up()), await said('Nino'))
+  await L.hold(p, f('Nino'), 600, 900); let h = await L.heard(p); ok(S + ' a hold: once', h.filter((v) => v.startsWith('Nino')).length === 2 && (await up()), J([h, await on('Nino')]))
+  await f('Emre').tap(); await settle(p, 300); await f('Emre').tap(); await settle(p, 1600); ok(S + ' refused goes back', (await on('Emre')) === 'false' && (await up()), J([await L.heard(p), await said('Emre')])); await f('Emre').tap(); await settle(p, 1200); ok(S + ' again', (await on('Emre')) === 'false' && (await up()), J(await L.heard(p)))
+  const m = await L.mid(f('Aiko')); await p.touchscreen.tap(m.x, m.y); await p.touchscreen.tap(m.x, m.y); await settle(p, 1500); console.log(S, 'double tap', J(await L.heard(p)), await on('Aiko'), await said('Aiko'))
+  await L.drag(p, f('Tom'), 0, -120, { ms: 250, after: 700 }); ok(S + ' scroll on it', (await on('Tom')) === 'false' && (await up()), J(await L.heard(p)))
+  await p.setViewportSize({ width: 760, height: 390 }); await settle(p, 500); await f('Ed').scrollIntoViewIfNeeded(); await f('Ed').tap(); await settle(p, 300); ok(S + ' turned', (await on('Ed')) === 'true' && (await up())); await p.done() }
+}

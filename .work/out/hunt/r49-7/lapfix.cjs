@@ -1,0 +1,3 @@
+// B3: `min-h-*` on the card keeps the buttons where they are
+module.exports = async (x) => { const { ok, settle } = x, L = require('./lib.cjs')(x)
+ for (const min of ['', '27rem']) { const p = await L.go('ShWatch'); if (min) await p.addStyleTag({ content: `[role=group][aria-label=Run]{min-height:${min}}` }); await settle(p, 500); await p.getByRole('button', { name: 'Start', exact: true }).tap(); await settle(p, 300); const [X, Y] = await L.mid(p.getByRole('button', { name: 'Lap', exact: true })); for (let i = 0; i < 6; i++) await L.hold(p, X, Y, 60, 500); const h = await L.heard(p); ok(`min-height ${min || 'none'}: six taps on one spot are six laps`, h.includes('["laps",6]'), h); await L.pic(p, 'p-lap' + (min ? 1 : 0)); await p.done() } }

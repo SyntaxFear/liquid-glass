@@ -1,0 +1,2 @@
+// PIC=<id>:<how>:<theme>,… real glass
+module.exports = async (L, { settle }) => { for (const s of process.env.PIC.split(',')) { const [id, how = 'Page', theme = 'light', w = 390] = s.split(':'); const p = await L.phone(id, how, { nogl: false, theme, shape: 2, width: +w }); await settle(p, 1200); await L.shot(p, `${id}-${how}-${theme}`); console.log(s, JSON.stringify(await L.state(p))); await p.done() } }

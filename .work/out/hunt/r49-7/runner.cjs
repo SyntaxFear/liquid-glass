@@ -1,0 +1,4 @@
+// node runner.cjs build <name> | node runner.cjs run <name> <script>: scenes.cjs with the page built once.   PATCH and PROD as there.
+const S = require('/home/user/liquid-glass/.work/tools/scenes.cjs'), fs = require('fs'), path = require('path'); const [what, name, script] = process.argv.slice(2), D = __dirname + '/.built/' + name
+if (what === 'build') { process.env.DIR = __dirname; const o = S.build('main', [process.env.SRC || 'a']); fs.rmSync(D, { recursive: true, force: true }); fs.cpSync(o, D, { recursive: true }); console.log('built', name) }
+else { S.build = () => D; const t0 = Date.now(); S.run('main', ['a'], async (x) => { console.log('ran after', Date.now() - t0); try { await require('./' + script + '.cjs')(x) } catch (e) { x.ok(script + ' ran to the end', false, e.message.slice(0, 400)) } }) }

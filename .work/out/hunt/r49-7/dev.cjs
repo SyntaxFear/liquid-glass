@@ -1,0 +1,3 @@
+// Development, StrictMode: each opened in a sheet, its first buttons pressed: is a word on the console?
+module.exports = async (x) => { const { ok, settle } = x, L = require('./lib.cjs')(x)
+ for (const k of ['Gauge', 'Heat', 'Ticket', 'Watch', 'Keys', 'Pricing', 'Clock', 'Receipt', 'Coupon', 'Down', 'Funnel', 'Call', 'Spot']) { const p = await L.go('Sh' + k); const b = p.locator('[data-comp] button, [data-comp] [role=slider]'); for (let i = 0; i < Math.min(3, await b.count()); i++) { const q = await b.nth(i).boundingBox(); if (q) await L.hold(p, q.x + q.width / 2, q.y + q.height / 2, 60, 400) } ok(k + ': quiet', !p.errs.length, p.errs.join().slice(0, 300)); await p.done() } }

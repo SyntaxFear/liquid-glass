@@ -1,0 +1,4 @@
+module.exports = async (x) => { const { ok, settle } = x, L = require('./lib.cjs')(x), J = JSON.stringify
+ for (const ms of [1300, 1600, 2200]) for (const n of ['Rug', 'Lamp', 'Vase']) { const p = await L.phone('a/HoldAnd'); await p.evaluate(() => { for (const t of ['pointerdown', 'pointerup', 'pointercancel', 'touchend', 'mousedown', 'click', 'contextmenu']) addEventListener(t, (e) => (window.tr ??= []).push(t + ':' + (e.isTrusted ? '' : 'synthetic ') + e.target.tagName + '.' + (e.target.textContent || '').slice(0, 20)), true) })
+  await p.getByRole('button', { name: n, exact: true }).tap(); await settle(p, 900); await p.evaluate(() => (window.tr = [])); await L.hold(p, p.getByRole('dialog').getByRole('button'), ms, 1200); const h = await L.heard(p); ok(`${ms} ${n}: only it is deleted`, J(h) === J([`del ${n}`]), J([h, await p.evaluate(() => window.tr)])); await p.done() }
+}

@@ -1,0 +1,4 @@
+// Coupon and Receipt: copied by finger, the docs' dialog of a receipt, page errors; real glass
+module.exports = async (x) => { const { ok, settle } = x, L = require('./lib.cjs')(x)
+ let p
+ for (const k of ['ShReceipt', 'ShCoupon']) { p = await L.go(k, { theme: 'dark', nogl: false }); await p.context().grantPermissions(['clipboard-read', 'clipboard-write']); const b = p.getByRole('button', { name: /Copy/ }).first(); const [a, c] = await L.mid(b); await L.hold(p, a, c, 80, 300); const t = await p.evaluate(() => navigator.clipboard.readText()); await L.hold(p, a, c, 400, 100); await L.hold(p, a, c, 80, 1500); await L.hold(p, a, c, 700, 700); ok(`${k}: copied, pressed again and again, stays`, await L.layer(p) === 1 && /NP-20417|HELLO20/.test(t), t); await L.pic(p, 'g-' + k + '-dark'); await p.done() } }

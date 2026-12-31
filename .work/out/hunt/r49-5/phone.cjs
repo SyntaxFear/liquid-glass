@@ -1,0 +1,1 @@
+module.exports = async (x) => { for (const n of (process.env.T || '').split(',')) { console.log('##', n); try { await require('./t-' + n + '.cjs')(require('./lib.cjs')(x), x) } catch (e) { console.log('STOPPED', e.message.slice(0, 600)) } } }

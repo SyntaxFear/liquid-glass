@@ -1,0 +1,4 @@
+module.exports = async (L, x) => { const LL = require('./lib.cjs')({ ...x, open: (d, q) => x.open('own/ListSheet', q) }); const f = await LL.app('', ''), { p } = f, vp = p.locator('[data-slot=scroll-area-viewport]').first(), n = () => p.getByRole('button').first()
+  const see = async (t) => L.log(t, await p.evaluate(() => ({ log: log.splice(0), dlg: document.querySelectorAll('[role=dialog]').length, btn: [...document.querySelectorAll('button')].slice(0, 2).map((b) => b.innerText + JSON.stringify(b.getBoundingClientRect().toJSON()) + !!b.closest('[inert],[aria-hidden=true]')), act: document.activeElement.tagName, over: document.elementFromPoint(60, 35)?.outerHTML.slice(0, 80) })))
+  await f.tap(n(), 900); await see('open'); await f.drag(vp, 0, -200, { n: 4, gap: 8, after: 40 }); await f.tap(vp, 1100); await see('chosen'); await f.tap(n(), 1000); await see('again'); 
+  await p.touchscreen.tap(60, 35); await f.s(1000); await see('third'); await f.done() }

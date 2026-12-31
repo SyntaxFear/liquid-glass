@@ -1,0 +1,1 @@
+const path=require('path'); module.exports=async(x)=>{const L=require('./lib.cjs')(x);for(const s of process.env.S.split(',')){try{await require(path.join(__dirname,s+'.cjs'))(L,x)}catch(e){x.ok(s+' ran to the end',false,e.stack.slice(0,900))}}}

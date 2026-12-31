@@ -1,0 +1,7 @@
+module.exports = async (x) => { const { ok, settle } = x, L = require('./lib.cjs')(x), J = JSON.stringify
+ for (const S of ['CalcSheet', 'CalcDialog', 'PinSheet']) for (const first of [0, 1]) { const p = await L.phone('a/' + S, first ? { width: 760, height: 390 } : {}); const o = p.getByRole('button', { name: 'Open' }); await o.scrollIntoViewIfNeeded(); await o.tap(); await settle(p, 1000); if (!first) { await p.setViewportSize({ width: 760, height: 390 }); await settle(p, 900) }
+  const D = p.getByRole('dialog'), k = p.getByRole('dialog').getByRole('button', { name: S[0] === 'C' ? 'Equals' : '0', exact: true }), b = p.getByRole('dialog').getByRole('button', { name: S[0] === 'C' ? 'Cancel' : 'Delete', exact: true })
+  const sc = () => D.evaluate((d) => [d, ...d.querySelectorAll('*')].concat(d.parentElement, d.parentElement.parentElement).filter((e) => e.scrollHeight > e.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(e).overflowY)).map((e) => [e.className.slice(0, 50), e.scrollHeight, e.clientHeight, e.scrollTop]))
+  console.log(S, first ? 'opened so' : 'turned', J(await D.boundingBox()), J(await sc()), 'key', J(await L.top(k)))
+  for (let i = 0; i < 4; i++) await L.drag(p, { x: 380, y: 230 }, 0, -180, { ms: 250, after: 400 })
+  const t = await L.top(k), u = await L.top(b); ok(`${S} ${first}: reached by a finger`, (await D.count()) === 1 && t.b <= 390 && u.b <= 392, J([t, u, await sc()])); if (first === 0) await p.screenshot({ path: __dirname + '/land-' + S + '.png' }); await p.done() } }

@@ -1,0 +1,5 @@
+module.exports = async (x) => { const { ok, settle } = x, L = require('./lib.cjs')(x), J = JSON.stringify
+ for (const S of ['JsonSheet', 'PeopleSheet', 'JsonDialog']) for (const [dy, ms] of [[600, 120], [300, 300], [500, 700]]) { const p = await L.phone('b/' + S, { height: 600 }), D = p.getByRole('dialog'); await p.getByRole('button', { name: 'Open', exact: true }).tap(); await settle(p, 1000)
+  const it = S[0] === 'J' ? p.getByRole('tree').getByRole('treeitem').nth(4) : D.getByRole('listitem').nth(3)
+  const box = () => it.evaluate((e) => { const o = []; let a = e; while (a) { if (/auto|scroll/.test(getComputedStyle(a).overflowY) && a.scrollHeight > a.clientHeight + 1) o.push(Math.round(a.scrollTop)); a = a.parentElement } return o })
+  await L.drag(p, it, 0, -150, { ms: 250, after: 900 }); const b = await box(); await L.drag(p, D.getByRole(S[0] === 'J' ? 'tree' : 'list'), 0, dy, { ms, after: 1200 }); console.log(S, dy, ms, 'before', J(b), 'after: open', await D.count(), (await D.count()) ? J(await box()) : '', J(await L.heard(p))); await p.done() } }

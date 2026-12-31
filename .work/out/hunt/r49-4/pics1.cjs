@@ -1,0 +1,3 @@
+const { kit } = require('./lib.cjs')
+const all = ['duration-picker-basic','code-editor-basic','scroll-progress-article','sign-in-buttons-glass','org-chart-basic','month-picker-basic','product-card-options','drawing-canvas-over','seat-picker-tiers','masonry-grid-basic','like-button-comments','booking-slots-basic','gradient-picker-panel','address-input-basic','magnifier-print']
+module.exports = async (x) => { for (const [i, id] of all.entries()) if (process.env.G.split(',').includes(String(i))) { const p = await kit(x, 'glass-' + id, i % 3 ? 'Sheet' : 'Page', { nogl: false, theme: i % 4 > 1 ? 'dark' : 'light' }); await p.w(300); await p.pic('g-' + String(i).padStart(2, 0)); await p.done() } }

@@ -1,0 +1,10 @@
+// A tap on Copy that is under way while its icon changes (as "Copied" goes back, 2000 ms after the last one; or the second tap of two): does the layer shut?
+const L = require('./lib.cjs')
+const GAPS = (process.env.GAPS || '1850,1900,1940,1970,1990,2010').split(',').map(Number), HELD = +(process.env.HELD || 100)
+module.exports = async ({ open, ok, settle }) => { for (const S of (process.env.S || 'Sheet,Dialog,Popover').split(',')) await Promise.all([['[aria-label="Copy icon"]', 'icon'], ['[data-word]', 'word']].map(async ([sel, name]) => { const got = []
+  const p = await open('cp/' + S, { nogl: true, touch: true, width: 390, height: 760 }), f = await L.finger(p)
+  await p.evaluate(() => { window.E = []; for (const t of ['pointerdown', 'click']) addEventListener(t, (e) => { if (t === 'pointerdown') window.D = e.target; E.push(t + ' ' + e.target.tagName + (t === 'click' ? ' down-target in page: ' + D.isConnected : '')) }, true) })
+  for (const g of GAPS) { await settle(p, 600); if (S === 'Popover' && !(await p.locator(sel).count())) { await f.on(p.getByRole('button', { name: 'Open' })); await settle(p, 600) }
+    const [x, y, b] = await f.mid(sel), at = name === 'icon' ? x : b.x + 24; await p.evaluate(() => { shut.length = 0; E.length = 0 }); await f.tap(at, y); await p.waitForTimeout(g - 60); await f.tap(at, y, HELD); await settle(p, 300)
+    const s = await L.shut(p); got.push(g + ':' + (s || 'open') + (await p.evaluate(() => ' ' + E.slice(-1)))); if (s && S !== 'Popover') { await p.reload(); await settle(p, 1500); await p.evaluate(() => { window.E = []; for (const t of ['pointerdown', 'click']) addEventListener(t, (e) => { if (t === 'pointerdown') window.D = e.target; E.push(t + ' ' + e.target.tagName + (t === 'click' ? ' down-target in page: ' + D.isConnected : '')) }, true) }) } else await settle(p, 2300) }
+  console.log(S, name, '\n  ' + got.join('\n  ')); ok(`${S}: Copy (${name}) pressed as its icon changes leaves it open`, !got.some((x) => !x.includes(':open'))); await p.done() })) }

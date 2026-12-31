@@ -1,0 +1,7 @@
+module.exports = async (x) => { const L = require('./lib.cjs')(x), { ok } = x; const y = (p, s) => p.evaluate((s) => Math.round(s ? document.querySelector(s).scrollTop : scrollY), s)
+ { const p = await L.page('a/Top'); const up = p.getByRole('button', { name: 'Back to top' }); for (let i = 0; i < 2; i++) { await p.evaluate(() => scrollTo(0, 3500)); await p.w(600); await p.tap2(up, 60, 180); await p.t('touchStart', [200, 400]); await p.w(50); const b = await y(p); await p.w(500); const c = await y(p); ok('a resting finger stops it', Math.abs(b - c) < 60, `${b} ${c}`); await p.t('touchEnd'); await p.w(600); console.log(await y(p)) } await p.done() }
+ { const p = await L.page('a/TopSheet'); await p.tap2(p.getByRole('button', { name: 'Terms' }), 60, 1000); const up = p.getByRole('dialog').getByRole('button', { name: 'Back to top' })
+  const st = () => p.evaluate(() => [...document.querySelectorAll('[role=dialog] *')].filter((e) => e.scrollTop > 0).map((e) => e.scrollTop) + '')
+  for (const ms of [60, 700, 60]) { await p.drag([200, 600], 0, -300); await p.drag([200, 600], 0, -300); await p.w(500); ok('sheet: it is there', await up.count() === 1); if (ms === 700) await p.pic('top-sheet'); await p.tap2(up, ms, 1500); ok('sheet: up', !(await st()) && !(await p.shut()), await st()) }
+  await p.flick([200, 700], 0, -400); await p.w(300); await p.tap2(up, 60, 150); await p.drag([200, 300], 0, 300); console.log('pull while it rises: open', await p.getByRole('dialog').count(), await p.shut(), await st()); await p.done() }
+}

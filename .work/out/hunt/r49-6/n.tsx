@@ -1,0 +1,1 @@
+export const Plain = () => <main className="p-4"><div data-d="" className="h-60 bg-red-200" style={{ touchAction: 'none' }}>drag</div><button data-b="" className="mt-4 h-12 w-32 bg-blue-200" onClick={() => ((globalThis as any).N = ((globalThis as any).N ?? 0) + 1)}>B</button><div className="h-[1200px]" /></main>

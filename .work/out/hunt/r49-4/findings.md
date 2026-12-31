@@ -1,0 +1,6 @@
+# r49-4
+## A1 every glass button (GlassButton, GlassSoftButton, GlassFormSubmit…, GlassSwap): its words or its icon change under a finger, and the Sheet, Dialog or Popover around it shuts
+Who: a visitor on a phone who presses a button in a sheet that says how far something is ("Cancel, 43 %", "Resend, 12 s"): 10 of 10 taps shut the sheet and the button does nothing. Once a second: 3 of 10. Address Input's own form in a sheet: Save pressed again while it says "Saving", the answer comes under the finger: the sheet is gone with all that was typed (8 of 8 held 600 ms; 2 of 14 runs of twelve quick taps, rapid.cjs). On the page itself nothing is lost.
+Why: GlassSwap builds the letters / the icon anew; the touch's target leaves the page; UI SDK judges the click by the first target (layers.js) and takes it for a press outside. As Hold Button (r47), Story Viewer and the rolling figures (r48): this one is under all buttons.
+Repair: patches.cjs 1, one CSS rule in glass-layer.tsx, `GLASS_STYLES`: in a button letters and what is swapped take no press of their own. busy.cjs, swap.cjs: fail now, 0 with it.
+No A or B in the other fourteen. Seen, left: two quick taps on Org Chart's folding disc in a sheet: the sheet gets shorter and the second tap falls beside it, which shuts it; Scroll Progress alone in a Dialog or Sheet runs over the pane's round corner.

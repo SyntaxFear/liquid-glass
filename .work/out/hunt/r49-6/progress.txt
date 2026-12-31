@@ -1,0 +1,15 @@
+weather-card A=0 B=0
+workspace-switcher A=0 B=0
+radar-chart A=0 B=0
+wheel-picker A=0 B=0
+flip-card A=0 B=0
+candlestick-chart A=0 B=0
+scatter-plot A=0 B=0
+lyrics A=0 B=0
+tree-table A=0 B=0
+card-input A=0 B=0
+country-picker A=0 B=0
+quick-look A=0 B=0
+pdf-viewer A=1 B=0
+page-header A=0 B=0
+result-page A=0 B=1

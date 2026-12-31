@@ -1,0 +1,6 @@
+// Download Button by finger: tapped, stopped, failed, again, held as it is done, in layers
+module.exports = async (x) => { const { ok, settle } = x, L = require('./lib.cjs')(x)
+ for (const f of (process.env.F || 'Sh,Po').split(',')) { const p = await L.go(f + 'Down'); const b = p.locator('[data-state]').nth(0), st = () => b.getAttribute('data-state').catch(() => 'gone'); const [X, Y] = await L.mid(p.locator('[data-comp] button').first()); const S = () => p.locator('[data-comp] button').first().getAttribute('data-state').catch(() => 'gone'); const say = async (n, want) => { const s = await S(); ok(`${f}: ${n}`, s === want && await L.layer(p) === 1, s + ' ' + await L.heard(p)) }
+  await L.hold(p, X, Y, 60, 900); await say('runs', 'pending'); await L.hold(p, X, Y, 60, 400); await say('a tap stops it', 'idle'); await L.hold(p, X, Y, 60, 1000); await L.hold(p, X, Y, 500, 400); await say('a hold stops it', 'idle')
+  await L.hold(p, X, Y, 60, 2900); await say('fails', 'failed'); await L.hold(p, X, Y, 60, 3000); await say('done', 'success')
+  await L.hold(p, X, Y, 60, 1900); await L.hold(p, X, Y, 700, 500); ok(`${f}: held as it comes to its end`, await L.layer(p) === 1, await S() + await L.heard(p)); await p.done() } }

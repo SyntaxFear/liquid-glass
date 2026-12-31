@@ -1,0 +1,12 @@
+# r49-8, the first 120 by finger
+## A1 Sortable List / Kanban / Tree View (onMove) / Event Calendar with a Context Menu on their rows: every drag by finger of more than half a second opens the menu in its middle (sm.tsx/cjs, tr.tsx/cjs)
+glass-sortable.ts:835, glass-event-calendar.tsx:723, glass-tree-view.tsx:418 keep the finger's moves from the document (window, capture), where UI SDK's hold listens (10 px) to be called off: its 500 ms run on, the menu opens over the board and stays after the drop. Repair: patches.cjs, the finger is told as cancelled to the document once the row is under way. (Letting one move through instead was tried first; in one run the sheet around a Kanban moved with it.)
+## A2 Tree View inside a Context Menu's trigger: no row can be dragged (mouse, finger), Shift+click takes nothing (tm.tsx/cjs; Bare passes)
+glass-tree-view.tsx:169 rowsIn leaves out every row with a `[data-closed]` above it; the trigger of a shut menu says data-closed. Repair in patches.cjs (only a shut one within the tree).
+## B floating-action-button.tsx:92 a chosen Action Bar in a page that is kept but hidden (`hidden`, <Activity>) keeps Add and Back to Top away on every other page (b.tsx/b.cjs P=2; patch passes). Box: also gone where the bar stands in a scroll box of its own mid-page.
+## B back-to-top.tsx rise(): a finger that takes hold of the page does not stop the glide (P=3): at 8454, half a second later 1497, then the top. Its own comment says it does. Patch passes.
+## B questionnaire (and whatever else changes under the finger) in a Sheet or Dialog: an answer pressed again 0.3 s after, the finger resting 0.45 s: the question has gone when it lifts, the pane shuts, the answers are lost (q.cjs). General repair in glass-parts.tsx heedless: a press that began in a pane is none beside it. Cures the class of rounds 47/48 (hold, download, radial) at one place.
+Same class: Action Button (glass-action-button.tsx:359, letters keyed by state) pressed again while it pays, the finger still on it as it turns to Paid: Sheet and Dialog shut (q.cjs IDS=glass-sweep-basic NAME='Pay now' G=[[90,330,450]]). B by its timing; the same general repair.
+
+## Not a fault
+Colour panel, Prompt Input's lists and Questionnaire's Other in a Sheet lie out of sight for a moment as the window becomes 400 high here (no browser scrolling to the field); typing brings them back. resizable-panels-rail shut its Dialog once in the sweep, never again in 14 tries. With real glass here a frame takes 0.7 s, so the menu can still come in a picture: nogl is the measure.

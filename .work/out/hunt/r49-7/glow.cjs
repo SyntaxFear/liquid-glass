@@ -1,0 +1,1 @@
+module.exports = async (x) => { const { settle } = x, L = require('./lib.cjs')(x); const p = await L.go('ShReceipt', { nogl: false, theme: 'dark' }); const [a, c] = await L.mid(p.getByRole('button', { name: /Copy/ }).first()); await L.hold(p, a, c, 700, 700); await L.pic(p, 'glow-1'); await settle(p, 3000); await L.pic(p, 'glow-2'); await p.done() }
