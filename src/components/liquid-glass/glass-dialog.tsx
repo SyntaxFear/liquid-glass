@@ -44,7 +44,7 @@ import { GlassCard, type GlassCardProps } from './glass-card'
 import { useFullWindow } from './glass-gutter'
 import type { GlassOptics } from './glass-layer'
 import { AsOpen, giveWay, heedless, heedlessClick, noWider, ownHeight, useClicks, useGoesAlong, KEEPS_FOCUS, SHAPED, onlyChild } from './glass-parts'
-import { GlassScrollBar, NO_BARS, useCut } from './glass-scroll-bar'
+import { GlassScrollBar, NO_BARS, useCut, useWordsStop } from './glass-scroll-bar'
 
 export { createAlertDialogController, createConfirm }
 export { createDialogController }
@@ -337,9 +337,10 @@ const LINES = 60
  * A description with more words than the window has room for scrolls, and the title and the answers stay. Only then is it a
  * box that scrolls. It is then as wide as the pane, so that the bar lies beside its words.
  */
-export function useScrollingWords(given?: Ref<HTMLElement>) {
-  const { ref, cut } = useCut(given, LINES)
-  return { ref, className: cut ? `-mx-[22px] overflow-y-auto overscroll-contain px-[22px] ${NO_BARS}` : '', bar: cut && <GlassScrollBar /> }
+export function useScrollingWords(given?: Ref<HTMLElement>, still?: boolean) {
+  const { ref, cut, box } = useCut(given, LINES)
+  const tabIndex = useWordsStop(box, cut, still)
+  return { ref, tabIndex, className: cut ? `-mx-[22px] overflow-y-auto overscroll-contain px-[22px] focus-visible:-outline-offset-2 ${NO_BARS}` : '', bar: cut && <GlassScrollBar /> }
 }
 
 /** Says what the title cannot (a `p`): short, in whole sentences, and only when it adds something. With more than there is room for, it scrolls. */
@@ -348,7 +349,7 @@ export function GlassDialogDescription({ className = '', ref, ...rest }: { class
   const words = useScrollingWords(ref as Ref<HTMLElement>)
   return (
     <>
-      <DialogDescription ref={words.ref} className={`-mt-2.5 text-[15px] leading-5 text-pretty opacity-70 ${words.className} ${className}`} {...rest} />
+      <DialogDescription ref={words.ref} tabIndex={words.tabIndex} className={`-mt-2.5 text-[15px] leading-5 text-pretty opacity-70 ${words.className} ${className}`} {...rest} />
       {words.bar}
     </>
   )

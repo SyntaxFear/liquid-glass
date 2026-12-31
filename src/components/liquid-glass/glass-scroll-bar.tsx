@@ -15,7 +15,7 @@
 // nothing else would say that there is more. It finds the box by itself: the element before it, or the
 // one you hand over as `of`.
 
-import { useCallback, useLayoutEffect, useRef, useState, type Ref, type RefObject } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type Ref, type RefObject } from 'react'
 
 /** For the box: the browser's own bars out of sight. */
 export const NO_BARS = '[scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
@@ -56,7 +56,33 @@ export function useCut(given?: Ref<HTMLElement>, least?: number) {
     },
     [given, measure],
   )
-  return { ref, cut }
+  return { ref, cut, box }
+}
+
+const STOPS = 'a[href],button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled),summary,[tabindex]:not([tabindex="-1"]),[contenteditable]'
+/**
+ * The `tabIndex` of a box of words in a pane: once they scroll (`cut`) and nothing in them can be reached, the box is a stop
+ * of its own. A browser would stop there by itself, but the pane keeps Tab to itself and passes over it.
+ * `still`: in a Drawer, which scrolls what gets the focus into sight and would take the box itself for a field.
+ */
+export function useWordsStop(box: RefObject<HTMLElement | null>, cut: boolean, still = false) {
+  const [stop, setStop] = useState(false)
+  useEffect(() => {
+    // (Not before the pane has given the focus away: that stays as it was. Nor is a box that has the focus turned off.)
+    const later = setTimeout(() => {
+      const el = box.current
+      if (el) setStop((was) => (cut && !el.querySelector(STOPS)) || (was && el === document.activeElement))
+    }, 50)
+    return () => clearTimeout(later)
+  })
+  useEffect(() => {
+    const el = box.current
+    if (!still || !el) return
+    const hold = (event: Event) => void (event.target === el && event.stopPropagation())
+    el.addEventListener('focusin', hold)
+    return () => el.removeEventListener('focusin', hold)
+  }, [box, still])
+  return stop ? 0 : undefined
 }
 
 /** What is seen of a thumb, here and in GlassScrollArea: drawn at the outer side of the 14 px that can be held. */

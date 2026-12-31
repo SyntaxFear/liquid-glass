@@ -31,14 +31,14 @@
 // it is a plain frosted panel. COPY VERBATIM. MIT, see LICENSE.
 
 import { Drawer, DrawerBackdrop, DrawerClose, DrawerContent, DrawerDescription, DrawerHandle, DrawerTitle, DrawerTrigger, createDrawerController, type DrawerProps } from '@ui-sdk/react/drawer'
-import { createContext, useContext, useLayoutEffect, useMemo, useRef, type ComponentProps, type CSSProperties, type HTMLAttributes, type ReactNode, type Ref } from 'react'
+import { createContext, useContext, useLayoutEffect, useMemo, useRef, type ComponentProps, type CSSProperties, type ReactNode, type Ref } from 'react'
 
 import { GlassButton, type GlassButtonProps } from './glass-button'
 import { GlassCard, type GlassCardProps } from './glass-card'
 import { GlassDialogClose, GlassDialogFooter, PANE_GLASS, PANE_SHADOW, paneButton, useOpener, usePaneGlass, useScrollingWords, type GlassDialogCloseProps } from './glass-dialog'
 import { followGlass } from './glass-layer'
 import { AsOpen, giveWay, heedless, heedlessClick, noWider, useGoesAlong, usePageBody, KEEPS_FOCUS, onlyChild } from './glass-parts'
-import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
+import { GlassScrollBar, NO_BARS, useCut, useWordsStop } from './glass-scroll-bar'
 
 export { createDrawerController }
 
@@ -274,20 +274,22 @@ export function GlassSheetTitle({ className = '', ...rest }: { className?: strin
 
 /** Says what the title cannot (a `p`): short, in whole sentences, and only when it adds something. With more than there is room for, it scrolls. */
 export function GlassSheetDescription({ className = '', ref, ...rest }: { className?: string } & Omit<ComponentProps<typeof DrawerDescription>, 'className' | 'render'>) {
-  const words = useScrollingWords(ref as Ref<HTMLElement>)
+  const words = useScrollingWords(ref as Ref<HTMLElement>, true)
   return (
     <>
-      <DrawerDescription ref={words.ref} className={`-mt-2.5 text-[15px] leading-5 text-pretty opacity-70 ${words.className} ${className}`} {...rest} />
+      <DrawerDescription ref={words.ref} tabIndex={words.tabIndex} className={`-mt-2.5 text-[15px] leading-5 text-pretty opacity-70 ${words.className} ${className}`} {...rest} />
       {words.bar}
     </>
   )
 }
 
 /** What the sheet holds. It takes the room that is left and scrolls in it; at its top, pulling on moves the sheet. */
-export function GlassSheetBody({ className = '', ...rest }: { className?: string } & Omit<HTMLAttributes<HTMLDivElement>, 'className'>) {
+export function GlassSheetBody({ className = '', ref, ...rest }: { className?: string } & Omit<ComponentProps<'div'>, 'className'>) {
+  const words = useCut(ref as Ref<HTMLElement>)
+  const tabIndex = useWordsStop(words.box, words.cut, true)
   return (
     <>
-      <div className={`-mx-[22px] -my-1.5 min-h-0 flex-1 overflow-y-auto overscroll-contain px-[22px] py-1.5 ${NO_BARS} ${className}`} {...rest} />
+      <div ref={words.ref} tabIndex={tabIndex} className={`-mx-[22px] -my-1.5 min-h-0 flex-1 focus-visible:-outline-offset-2 overflow-y-auto overscroll-contain px-[22px] py-1.5 ${NO_BARS} ${className}`} {...rest} />
       <GlassScrollBar />
     </>
   )
