@@ -369,7 +369,7 @@ export function GlassBrowserTabs<T extends GlassBrowserTab = GlassBrowserTab>({
     follow.current = !!list.current.querySelector(`[data-sortable-row="${CSS.escape(item.value)}"]`)?.contains(document.activeElement) || (document.activeElement === shuts.current && !(after && canClose(after)))
     if (seen.current === item.value) choose(after?.value ?? null)
     change(next)
-    say(labels.closed(item.label))
+    say((last) => (last === labels.closed(item.label) ? `${last}\u00a0` : labels.closed(item.label)))
   }
   useLayoutEffect(() => {
     if (!follow.current) return

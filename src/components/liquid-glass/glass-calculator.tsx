@@ -249,6 +249,8 @@ export function GlassCalculator({
         const n = write.read(event.clipboardData.getData('text/plain'))
         if (n === null) return
         event.preventDefault()
+        // (Who pastes writes: Enter is `=` from here on.)
+        walks.current = false
         const { parts, result } = latest.current
         take({ ...sumOf(n), parts: result === null ? parts : [] })
       }}
