@@ -352,7 +352,7 @@ export function GlassViewer360({
   if (set.current.count !== count) {
     const t = turn.current
     const same = (at: number) => placeOf(at * set.current.step)
-    Object.assign(t, { asked: set.current.count ? same(t.asked) : place, from: t.from === null ? null : same(t.from), was: place, stale: 0 })
+    Object.assign(t, { at: set.current.count ? t.at : angle, asked: set.current.count ? same(t.asked) : place, from: t.from === null ? null : same(t.from), was: place, stale: 0 })
     set.current = { count, step }
   }
   if (!hand.current.held && !playing && !turn.current.speed && turn.current.from === null && given === undefined) {
