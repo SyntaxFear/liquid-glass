@@ -61,6 +61,10 @@ export type GlassProductCardProps = {
   rating?: number | null
   /** How many of them there are, beside the figure. Left out, only the stars are there. */
   ratingCount?: number
+  /** What a screen reader says for the stars. Default `4.3 of 5 stars`. */
+  ratingLabel?: (value: number, max: number) => string
+  /** What it calls `ratingCount`. Default `128 ratings`. */
+  countLabel?: (count: number) => string
   /** A word on the picture: "New", "−25%". */
   badge?: ReactNode
   /** On the other corner of the picture: a GlassToggle that keeps it for later. */
@@ -114,6 +118,8 @@ export function GlassProductCard({
   format = SHORT,
   rating,
   ratingCount,
+  ratingLabel,
+  countLabel,
   badge,
   mediaAction,
   children,
@@ -167,7 +173,7 @@ export function GlassProductCard({
           {href === undefined ? title : <a href={href} target={target} rel={rel}>{title}</a>}
         </div>
         {isWord(description) && <div className={`mt-0.5 text-[13px] leading-[18px] text-pretty wrap-break-word ${QUIET}`}>{description}</div>}
-        {isAmount(rating) && <GlassRating readOnly size="sm" value={rating} count={ratingCount} locale={locale} className="mt-1.5 flex-wrap" />}
+        {isAmount(rating) && <GlassRating readOnly size="sm" value={rating} count={ratingCount} valueLabel={ratingLabel} countLabel={countLabel} locale={locale} className="mt-1.5 flex-wrap" />}
         {children && <div className="relative z-2 mt-2.5 w-fit max-w-full empty:hidden">{children}</div>}
         {price !== undefined && (
           <div className="mt-auto pt-2.5 text-[17px] leading-6 font-semibold">

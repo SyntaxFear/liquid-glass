@@ -356,7 +356,12 @@ export function GlassBookingSlots({
                     aria-readonly={readOnly || undefined}
                     aria-disabled={off || undefined}
                     onKeyDown={keys}
-                    onFocus={() => (within.current = true)}
+                    tabIndex={-1}
+                    // (A press on the label of the Field goes to the list, and from it to a time.)
+                    onFocus={({ target }) => {
+                      within.current = true
+                      if (target === list.current) optionOf(stop)?.focus()
+                    }}
                     onBlurCapture={({ relatedTarget }) => void (within.current = !!list.current?.contains(relatedTarget) || !document.hasFocus())}
                   >
                     {parts.map((part, i) => (
