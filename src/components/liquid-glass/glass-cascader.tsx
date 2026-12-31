@@ -305,7 +305,7 @@ function Lists({ options, value, anyLevel, placeholder, search, empty, noMatchLa
       if (to || !listAt(goes.current)) goes.current = null
     }
     // The row with the focus is taken away: the last list has it.
-    if (held.current && document.activeElement === document.body) (rowIn(listAt(lists.length - 1)) ?? rowIn(listAt(0)))?.focus({ preventScroll: true })
+    if (held.current && document.activeElement === document.body) (rowIn(listAt(lists.length - 1)) ?? rowIn(listAt(lists.length - 2)) ?? rowIn(listAt(0)))?.focus({ preventScroll: true })
     if (shown.current === shape) return
     const before = shown.current === null ? null : seen.current
     shown.current = shape

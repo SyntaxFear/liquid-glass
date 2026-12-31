@@ -565,7 +565,7 @@ function Viewer({ people: given, index: place, setPerson, seen, onShown, open, a
   // (The focus was in what is gone with the person: the keys go on from here.)
   useLayoutEffect(() => {
     if (document.activeElement === document.body) focusPane()
-  }, [person.id])
+  }, [person.id, idOf(story)])
 
   // It comes out of the picture in the row, and goes back to the one it was browsed to.
   useLayoutEffect(() => {
