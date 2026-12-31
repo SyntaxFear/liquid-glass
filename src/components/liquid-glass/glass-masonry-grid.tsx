@@ -62,6 +62,7 @@ export function GlassMasonryGrid({ columns, columnWidth, className = '', style, 
     let across = 0
 
     const lay = (keep: boolean) => {
+      if (!grid.isConnected) return
       const { rowGap, columnGap, paddingLeft, paddingRight } = getComputedStyle(grid)
       const gap = parseFloat(rowGap) || 0
       const beside = parseFloat(columnGap) || 0
