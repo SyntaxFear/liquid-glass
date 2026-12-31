@@ -1,0 +1,22 @@
+const { focus, pic, wide } = require('./h.cjs')
+module.exports = async ({ open, ok, settle }) => {
+  // the phone, by a finger, real glass in the end
+  const p = await open('rental/App', { nogl: true, width: 390, height: 844, touch: true })
+  await pic(p, 'r3a'); ok('no wider', (await wide(p)) <= 0, String(await wide(p)))
+  await p.getByRole('button', { name: /^Like Lark/ }).tap(); await settle(p, 500)
+  await p.getByRole('tab', { name: 'Liked' }).or(p.getByRole('radio', { name: 'Liked' })).first().tap(); await settle(p, 800); await pic(p, 'r3b')
+  await p.getByRole('button', { name: /^Like Lark/ }).tap(); await settle(p, 900); await pic(p, 'r3c')
+  await p.getByText('Estate, diesel').tap(); await settle(p, 900); await p.getByRole('button', { name: 'See when it is free' }).tap(); await settle(p, 1500); await pic(p, 'r3d')
+  const v = await p.getByRole('slider').first().boundingBox(); console.log('viewer', JSON.stringify(v))
+  await p.getByRole('option', { name: /9:00/ }).tap(); await settle(p, 300); await pic(p, 'r3e')
+  await p.getByLabel('Name on the licence').tap(); await p.keyboard.type('Ines'); await p.getByRole('button', { name: 'Book', exact: true }).tap(); await settle(p, 1700); await pic(p, 'r3f')
+  await p.getByRole('option', { name: /2:00/ }).tap(); await settle(p, 300); await p.getByRole('button', { name: 'Book', exact: true }).tap(); await settle(p, 3300); await pic(p, 'r3g')
+  await p.getByRole('button', { name: 'To my trips' }).tap(); await settle(p, 600)
+  await p.getByRole('button', { name: 'Cancel trip' }).tap(); await settle(p, 900); await pic(p, 'r3h')
+  await p.getByRole('button', { name: 'Undo' }).tap(); await settle(p, 900); await pic(p, 'r3i')
+  await p.getByRole('button', { name: /^Notifications/ }).tap(); await settle(p, 1000); await pic(p, 'r3j'); console.log(await p.getByRole('dialog').first().innerText())
+  await p.touchscreen.tap(200, 650); await settle(p, 700)
+  await p.getByRole('button', { name: 'Menu' }).tap(); await settle(p, 800); await p.getByRole('link', { name: 'After a bump' }).tap(); await settle(p, 1200); await pic(p, 'r3k')
+  await p.getByText('Tow truck').first().tap({ force: true }); await settle(p, 900); await pic(p, 'r3l'); console.log(await p.locator('[data-step]').textContent()); ok('no wider', (await wide(p)) <= 0)
+  await p.done()
+}

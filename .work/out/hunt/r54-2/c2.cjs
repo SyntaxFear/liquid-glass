@@ -1,0 +1,5 @@
+module.exports = async (x) => { const { open, ok, settle } = x, tag = 'c2', M = require('./lib.cjs'), L = M(x, tag), { step } = L
+  const p = await open('claim/App', { width: 1100, height: 760, wait: 2500 }), b = (n, o = {}) => p.getByRole('button', { name: n, ...o })
+  await b(/^Letter/).click(); await step(p, 'letter', 1700); await p.keyboard.press('Escape'); await settle(p, 900); await b('Withdraw').click(); await settle(p, 1200); const r = await b('Hold to withdraw').boundingBox(); await p.mouse.move(r.x + r.width / 2, r.y + r.height / 2); await p.mouse.down(); await step(p, 'half', 600); await p.mouse.up(); await p.keyboard.press('Escape'); await settle(p, 900); await p.evaluate(() => scrollTo(0, 9999)); await step(p, 'quote', 1500)
+  await b(/^Mette/).last().click(); await step(p, 'menu', 1500); await p.getByRole('menuitem', { name: 'Dark' }).click(); await step(p, 'dark', 1700); await b(/^Mette/).last().click(); await settle(p, 900); await p.getByRole('menuitem', { name: /desk/ }).click(); await step(p, 'locked', 1800)
+  L.sheet(3, 660); await p.done() }

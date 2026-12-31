@@ -1,0 +1,5 @@
+// real glass at 390 px, a finger: wall, foot with back to top in words, menu of accounts, font list, sheet
+module.exports = async (x) => { const { open, ok, settle } = x, tag = 'p4', M = require('./lib.cjs'), L = M(x, tag), { step } = L
+  const p = await open('press/App', { width: 390, height: 844, touch: true, wait: 2000 }), b = (n, o = {}) => p.getByRole('button', { name: n, ...o })
+  await step(p, 'wall', 500); await p.evaluate(() => scrollTo(0, 99999)); await step(p, 'foot', 1500); await b('Back to top').tap(); await settle(p, 1500); await b(/^Account/).tap(); await step(p, 'accounts', 1300); await p.getByRole('menuitemradio', { name: /Daughters/ }).tap(); await settle(p, 1500); await b('Dusk').tap(); await step(p, 'dusk', 1200); await p.getByRole('combobox', { name: 'Font' }).tap(); await step(p, 'fonts', 1300); await p.getByRole('option', { name: 'Arial' }).tap(); await settle(p, 900); await b(/^Account/).tap(); await settle(p, 900); await p.getByRole('menuitem', { name: 'Dark' }).tap(); await step(p, 'dark', 1500); await b('Order 50').tap(); await step(p, 'sheet dark', 1800)
+  L.sheet(4, 500); await p.done() }

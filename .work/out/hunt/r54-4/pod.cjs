@@ -1,0 +1,46 @@
+module.exports = require('./drv.cjs')('pod/App', 'p', async ({ p, w, btn, press, key, step, phone, dark, mid, f, tree, ok }) => {
+  const P = process.env.PART ?? '1', K = process.env.KEYS, go = async (l) => { l = l.first(); if (K) { await l.focus(); await key('Enter') } else await press(l) }
+  const nav = async (n) => { if (phone) { await p.locator('[role=region][aria-label=Notifications] li').first().waitFor({ state: 'detached', timeout: 9000 }).catch(() => {}); await press(btn(/sidebar/i).first()); await w(900) } await go(btn(n, true)); await w(phone ? 900 : 100) }
+  if (P === '1') {
+    if (phone) { await press(btn(/sidebar/i).first()); await w(900) }
+    await step('apps before they come', () => go(btn('Apps')), 700)
+    await step('they come', () => {}, 2300)
+    await step('shut', () => key('Escape'), 800)
+    if (phone) { await key('Escape'); await w(900) }
+    await step('numbers', () => go(btn(/Numbers of The light/)), 1100)
+    await step('read', async () => { const c = p.getByRole('slider', { name: /Listening/ }); if (K) { await c.focus(); await key('ArrowDown') } else { const b = await c.boundingBox(); phone ? await f.tap(b.x + b.width / 2, b.y + b.height * .4) : await p.mouse.move(b.x + b.width / 2, b.y + b.height * .4, { steps: 4 }) } }, 900)
+    await step('next one', () => go(btn('Next one')), 1100)
+    await step('close', () => go(btn('Close', true)), 900)
+    await step('fetch two', async () => { await go(btn('Fetch Salt')); await w(100); await go(btn('Fetch Fog')) }, 500)
+    await step('one to the top meanwhile', async () => { await go(btn('More for Fog')); await w(600); await go(p.getByRole('menuitem', { name: 'To the top' })) }, 1800)
+    await step('trim', async () => { await go(btn('Length of Fog')); await w(900); for (const c of '20') { K ? await p.keyboard.press(c) : await press(btn(c, true)); await w(80) } }, 500)
+    await step('trim it', () => go(btn('Trim it')), 900)
+    await step('add', () => go(btn('Add')), 900)
+    await step('episode', () => go(p.getByRole('menuitem', { name: 'Episode' })), 1300)
+    await step('friday', async () => { const l = p.getByRole('listbox', { name: 'Day' }); if (K) { await l.focus(); await key('ArrowUp') } else { const [x, y] = await mid(l); if (phone) await f.drag([x, y], [x, y + 36], { rest: 120 }); else { await p.mouse.move(x, y); await p.mouse.wheel(0, -36) } } }, 1100)
+    await step('made', () => go(btn('Make it')), 1100)
+    await step('ten thousand', async () => { await go(btn(/listeners/)); await go(btn(/listeners/)) }, 700)
+    await step('dark', dark, 1000)
+    await step('take off', async () => { await go(btn('More for Salt')); await w(600); await go(p.getByRole('menuitem', { name: 'Take off' })) }, 900)
+    await step('undo', () => go(btn('Undo')), 900)
+  } else {
+    await step('guests', () => nav('Guests'), 900)
+    await step('follow, fails', () => go(btn(/Follow Sam/)), 1000)
+    await step('follow', () => go(btn(/Follow Sam/)), 900)
+    await step('contract missing', () => nav('Contract'), 1500)
+    await step('newer', () => go(btn('Newer version')), 2200)
+    await step('find', async () => { if (phone) { await go(btn(/^more/i).last()); await w(700); await go(p.getByRole('menuitem', { name: /^find/i })) } else await go(btn('Find')); await w(700); await p.keyboard.type('boat'); await key('Enter', 'Enter') }, 1200)
+    await step('note', () => go(btn('Note this sheet')), 500)
+    await step('wider', async () => { const h = p.getByRole('separator', { name: 'Width' }); if (K) { await h.focus(); await key('ArrowLeft', 'ArrowLeft', 'ArrowLeft') } else { const [x, y] = await mid(h); if (phone) await f.drag([x, y], [x - 60, y], { rest: 100 }); else { await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x - 160, y, { steps: 10 }); await p.mouse.up() } } }, 900)
+    await step('newer still', () => go(btn('Newer version')), 1800)
+    await step('events', () => nav('Events'), 900)
+    await step('open stops', async () => { const r = p.getByRole('treeitem', { name: /stops/ }).first(); if (K) { await r.focus(); await key('ArrowRight', 'End') } else { await press(r); await w(400); const [x, y] = await mid(p.getByRole('tree')); phone ? await f.drag([x, y + 60], [x, y - 200]) : (await p.mouse.move(x, y), await p.mouse.wheel(0, 900)) } }, 1300)
+    await step('another event', () => go(p.getByRole('option', { name: /ev_2/ })), 900)
+    await step('a small one', () => go(p.getByRole('option', { name: /ev_3/ })), 900)
+    await step('back to a long one', () => go(p.getByRole('option', { name: /ev_4/ })), 900)
+    await step('question', () => nav('Question'), 700)
+    await step('eels', async () => { const r = p.getByRole('radio', { name: 'Eels' }); if (K) { await r.focus(); await key('Space') } else await press(r) }, 1200)
+    await step('ice', async () => { const r = p.getByRole('radio', { name: 'Ice' }); if (K) { await r.focus(); await key('Space') } else await press(r) }, 1200)
+    await step('foot', async () => { const l = p.locator('footer').getByRole('button', { name: 'Listen' }); if (phone) await press(l); await p.locator('footer').scrollIntoViewIfNeeded(); await go(p.locator('footer').getByRole('button').last()) }, 900)
+  }
+})

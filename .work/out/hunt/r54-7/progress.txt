@@ -1,0 +1,13 @@
+org-chart A=0 B=0
+transfer-list A=0 B=0
+pricing-table A=0 B=0
+calculator A=0 B=0
+virtual-list A=1 B=0
+comment-thread A=0 B=0
+card-input A=0 B=0
+world-clock A=0 B=0
+lyrics A=0 B=0
+word-cloud A=0 B=0
+bento-grid A=0 B=0
+dock A=0 B=0
+onboarding-checklist A=0 B=0

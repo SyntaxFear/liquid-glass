@@ -1,0 +1,15 @@
+wheel-picker A=0 B=0
+battery A=0 B=0
+analog-clock A=0 B=0
+app-switcher A=0 B=1
+pdf-viewer A=0 B=0
+follow-button A=0 B=0
+funnel-chart A=0 B=0
+radial-menu A=0 B=0
+radar-chart A=0 B=0
+number-keypad A=0 B=0
+poll A=0 B=0
+download-button A=0 B=0
+confetti A=0 B=0
+footer A=0 B=0
+json-viewer A=0 B=0

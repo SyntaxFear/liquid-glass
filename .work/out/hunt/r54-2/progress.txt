@@ -1,0 +1,14 @@
+masonry-grid A=0 B=0
+story-viewer A=0 B=0
+back-to-top A=0 B=0
+joystick A=0 B=0
+lock-screen A=0 B=0
+quick-look A=0 B=0
+control-center A=0 B=0
+address-input A=0 B=1
+font-picker A=0 B=0
+testimonial A=0 B=0
+hold-button A=0 B=0
+user-menu A=0 B=0
+weather-card A=0 B=0
+spotlight-card A=0 B=0

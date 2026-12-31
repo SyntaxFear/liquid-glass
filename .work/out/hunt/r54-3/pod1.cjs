@@ -1,0 +1,17 @@
+const { focus, pic, wide } = require('./h.cjs')
+module.exports = async ({ open, ok, settle }) => {
+  const p = await open('podcast/App', { nogl: true, width: 1280, height: 900 })
+  const go = (n) => p.getByRole('link', { name: n, exact: true }).click(), log = () => p.locator('[data-log]').textContent()
+  await pic(p, 'p1a'); await settle(p, 1200); await pic(p, 'p1b')
+  const hm = p.getByRole('slider', { name: 'Plays by the hour' }), b = await hm.boundingBox(); console.log(JSON.stringify(b))
+  await p.mouse.move(b.x + b.width * 0.7, b.y + 70, { steps: 8 }); await settle(p, 400); await pic(p, 'p1c')
+  await p.mouse.down(); await p.mouse.up(); await settle(p, 900); await pic(p, 'p1d'); console.log(await p.getByRole('dialog').innerText())
+  await p.getByRole('button', { name: 'Plan it' }).click(); await settle(p, 900); await pic(p, 'p1e'); console.log('focus', await focus(p))
+  const tm = p.getByRole('slider', { name: 'Listeners by country' }); await tm.scrollIntoViewIfNeeded(); const t = await tm.boundingBox(); await p.mouse.move(t.x + 80, t.y + 120, { steps: 6 }); await settle(p, 400); await pic(p, 'p1f')
+  await p.getByRole('tab', { name: 'Last episode' }).or(p.getByRole('radio', { name: 'Last episode' })).first().click(); await settle(p, 1900); await tm.scrollIntoViewIfNeeded(); await pic(p, 'p1g')
+  const t2 = await tm.boundingBox(); await p.mouse.move(t2.x + 60, t2.y + 90, { steps: 6 }); await p.mouse.down(); await p.mouse.up(); await settle(p, 1100); await pic(p, 'p1h'); console.log((await p.getByRole('dialog').innerText()).slice(0, 200))
+  await p.keyboard.press('Escape'); await settle(p, 800); console.log('focus', await focus(p))
+  await tm.focus(); const seen = []; for (let i = 0; i < 9; i++) { await p.keyboard.press('ArrowRight'); seen.push(await tm.getAttribute('aria-valuetext')) } console.log(seen.join(' | ')); await p.keyboard.press('Enter'); await settle(p, 600); console.log('dialogs', await p.getByRole('dialog').count())
+  await p.getByRole('slider', { name: 'Episodes' }).scrollIntoViewIfNeeded(); await p.getByRole('slider', { name: 'Episodes' }).focus(); await p.keyboard.press('ArrowLeft'); await settle(p, 500); await pic(p, 'p1i'); console.log(await p.getByRole('slider', { name: 'Episodes' }).getAttribute('aria-valuetext'))
+  await p.done()
+}

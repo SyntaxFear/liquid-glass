@@ -1,0 +1,10 @@
+const D='dom-snapshot.ts',W='glass-wheel-picker.tsx'
+module.exports=[
+[D,"const LINES = [","const STOPS = ['stop-color', 'stop-opacity']\nconst LINES = ["],
+[D,"...(original instanceof SVGTextContentElement ? WORDS : [])]","...(original instanceof SVGTextContentElement ? WORDS : []), ...(original instanceof SVGStopElement ? STOPS : [])]"],
+[D,"    clone.style.opacity = '1'\n","    clone.style.cssText += ';opacity:1;position:static;margin:0'\n"],
+[D,"    for (const id of new Set([...clone.outerHTML.matchAll(/(?:href=\"|url\\((?:&quot;|\"|')?)#([^\"')&]+)/g)].map(([, id]) => id))) {\n      const of = clone.querySelector(`[id=\"${CSS.escape(id)}\"]`) ? null : document.getElementById(id)\n      if (of instanceof SVGElement) defs.append(of.cloneNode(true))\n    }\n",
+"    const bring = (from: Element) => {\n      for (const id of new Set([...from.outerHTML.matchAll(/(?:href=\"|url\\((?:&quot;|\"|')?)#([^\"')&]+)/g)].map(([, id]) => id))) {\n        const of = [clone, defs].some((el) => el.querySelector(`[id=\"${CSS.escape(id)}\"]`)) ? null : document.getElementById(id)\n        if (!(of instanceof SVGElement)) continue\n        defs.append(of.cloneNode(true))\n        bring(of)\n      }\n    }\n    bring(clone)\n"],
+[W,"      const whole = find.active() ? -1 : list.findIndex((entry) => !entry.disabled && entry.label === e.key)\n      const next = find(e.key, list.map((entry) => (entry.disabled ? '' : entry.label)), mod(at, count))\n      const to = whole < 0 ? next : whole\n",
+"      const digit = /\\d/.test(e.key)\n      const type = () => {\n        const whole = find.active() ? -1 : list.findIndex((entry) => !entry.disabled && (entry.label === e.key || (digit && entry.label[0] === e.key && !/\\d/.test(entry.label[1]))))\n        const next = find(e.key, list.map((entry) => (entry.disabled ? '' : entry.label)), mod(at, count))\n        return whole < 0 ? next : whole\n      }\n      let to = type()\n      // (05 is five, also where the wheel says 5.)\n      if (to < 0 && digit) {\n        find.reset()\n        to = type()\n      }\n"],
+]

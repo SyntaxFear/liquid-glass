@@ -1,0 +1,3 @@
+import { GlassCascader } from '@/components/liquid-glass/glass-cascader'
+const O = [{ value: 'p', label: 'While it was parked', children: [{ value: 's', label: 'A scratch, and nobody there' }, { value: 't', label: 'A dent' }, { value: 'u', label: 'A very long name that has no end and never will, my friend' }] }]
+export const Ways = () => <div className="flex flex-col items-start gap-3 p-4">{['s', 't', 'u'].flatMap((v) => (['sm', 'md', 'lg'] as const).flatMap((size) => [150, 200, 240, 256, 270, 290, 320, 400].map((w) => <div key={v + size + w} style={{ width: w }}><GlassCascader aria-label="x" size={size} options={O} defaultValue={['p', v]} className="w-full" /></div>)))}</div>

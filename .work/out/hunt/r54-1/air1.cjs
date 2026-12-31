@@ -1,0 +1,14 @@
+module.exports = async (x) => { const { open, ok, settle } = x, L = require('./lib.cjs')(x, 'air1'), { step } = L
+  const p = await open('air/Air', { nogl: true, width: 1280, height: 800, wait: 500 }), b = (n, o = {}) => p.getByRole('button', { name: n, ...o }), tab = (n) => p.getByRole('tab', { name: n }).click()
+  await b('Find my trip').click(); await step(p, 'too early')
+  await p.getByLabel('Booking code').click(); await p.keyboard.type('qk7l'); await b('Find my trip').click(); await step(p, 'half a code')
+  await p.getByLabel('Booking code').click(); await p.keyboard.press('End'); await p.keyboard.type('mx'); await p.getByLabel('Family name').fill('Duarte'); await p.getByLabel('Miles number').click(); await p.keyboard.type('123456789'); await b('Find my trip').click(); await step(p, 'miles unwhole', 900)
+  await p.getByLabel('Miles number').click(); await p.keyboard.press('End'); await p.keyboard.press('Backspace'); await p.keyboard.press('Backspace'); await p.keyboard.press('Backspace'); await p.keyboard.press('Enter'); await step(p, 'miles 5', 900)
+  await p.keyboard.type('6'); await p.keyboard.press('Enter'); await step(p, 'wrong code', 1200)
+  await p.getByLabel('Booking code').click(); await p.keyboard.press('End'); await p.keyboard.press('Backspace'); await p.keyboard.type('P'); await step(p, 'P'); await p.keyboard.press('Enter'); await step(p, 'found', 1300)
+  await b('Choose a seat').click(); await step(p, 'sheet', 1200); await p.getByRole('checkbox', { name: /^4 C/ }).click(); await step(p, 'picked 4C'); await b(/Take 4C/).click(); await step(p, 'lost it', 1200)
+  await p.getByRole('checkbox', { name: /^4 D/ }).click(); await b(/Take 4D/).click(); await step(p, 'taken', 1500); await b('Receipt').last().click(); await step(p, 'receipt', 1000); await p.keyboard.press('Escape'); await step(p, 'shut')
+  await b('Another seat').click(); await settle(p, 1200); await p.getByRole('checkbox', { name: /^2 C/ }).click(); await b(/Take 2C/).click(); await step(p, 'second', 1500); await b('Receipt').first().click(); await step(p, 'receipt 2', 1000); await p.keyboard.press('Escape'); await settle(p, 600)
+  await b('Way to the gate').click(); await step(p, 'map', 1500); await p.getByRole('list', { name: 'Places' }).getByText('Bag drop').click(); await step(p, 'bag drop', 1500); await p.evaluate(() => gate()); await step(p, 'gate moved', 2000)
+  await tab('News'); await step(p, 'news'); await p.evaluate(() => gate()); await step(p, 'held'); await tab('Trip'); await step(p, 'trip'); await p.getByText('Night').click(); await tab('Bags'); await step(p, 'bags'); await p.mouse.move(600, 400); await p.mouse.wheel(0, 700); await step(p, 'down', 900); await tab('News'); await step(p, 'news again'); await tab('Trip'); await p.evaluate(() => setTrip(t => ({ ...t, status: 'used' }))); await step(p, 'boarded', 1000)
+  L.sheet(5, 520); await p.done() }

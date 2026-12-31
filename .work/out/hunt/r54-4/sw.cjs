@@ -1,0 +1,4 @@
+const L = require('./lib.cjs')
+module.exports = async ({ open, ok }) => { for (const [width, touch] of [[1000, false], [390, true]]) { const p = await open('sw/Many', { nogl: true, width, touch, height: 900, wait: 1800 })
+  const torn = await p.evaluate(() => [...document.querySelectorAll('[role=dialog] li')].map((li) => { const w = document.createTreeWalker(li, 4); let t, o = null; while ((t = w.nextNode())) if (t.data.length > 3) { const r = document.createRange(); r.selectNodeContents(t); const s = getComputedStyle(t.parentElement); o = [t.data, new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size, Math.round(t.parentElement.getBoundingClientRect().width), s.fontSize, s.fontWeight] } return o }).filter(Boolean))
+  console.log(JSON.stringify(torn)); const bad = torn.filter((t) => t[1] > 1).map((t) => t[0]); ok(`no name torn in the middle of its one word, ${width}`, !bad.length, bad.join(', ')); await L.shot(p, 'sw' + width); await p.done() } }

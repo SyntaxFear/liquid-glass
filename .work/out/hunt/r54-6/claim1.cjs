@@ -1,0 +1,11 @@
+const H = require('./h.cjs')
+module.exports = async (x) => { const { p, M, press, step, L, get, keys, log } = await H.start(x, 'claim/App', process.env.TOUCH ? 'b' : 'a'), { settle } = x
+  const F = await L.finger(p), hit = async (l, t = 800) => { try { M ? await l.tap() : await l.click(); await settle(p, t) } catch (e) { console.log('!!', e.message.slice(0, 300)) } }
+  await step('first'); await press('button', 'Go on', { t: 1000 }); await step('too early'); await press('button', 'Got it'); await step('cookie ok?')
+  await press('combobox', /^Country/); await p.keyboard.type('trin', { delay: 40 }); await settle(p, 400); await p.keyboard.press('Tab'); await settle(p, 500); await step('trin, tab'); await press('combobox', /^Country/); await p.keyboard.press('Control+A'); await p.keyboard.type('fr', { delay: 40 }); await p.keyboard.press('Enter'); await settle(p, 400)
+  await press('button', /^Insured since Choose/); await press('gridcell', /May/); await press('textbox', /What happened/); await press('button', 'ф', { t: 200 }); await press('button', 'Shift', { t: 200 }); await press('button', 'я', { t: 200 }); await step('typed'); await press('button', 'Go on', { t: 1100 }); await step('not in france')
+  await press('combobox', /^Country/); await p.keyboard.press('Control+A'); await p.keyboard.type('uk', { delay: 40 }); await p.keyboard.press('Enter'); await settle(p, 500); await press('button', 'Go on', { t: 1300 }); await step('things')
+  const row = (n) => p.getByRole('row', { name: n }).first(); await hit(row(/Kitchen/).getByRole('checkbox')); await hit(row(/Wine/).getByRole('checkbox')); await step('ticked'); await press('button', 'Add to Hall', { t: 1000 }); await press('textbox', 'What'); await p.keyboard.type('Mirror'); await press('textbox', 'Worth'); await p.keyboard.type('75'); await press('button', 'Add it', { t: 1300 }); await step('mirror'); console.log(await p.locator('[data-sum]').innerText())
+  await press('button', 'Remove Wine', { t: 1200 }); await step('wine gone'); await press('button', 'Undo', { t: 1200 }); await step('wine back'); console.log(await p.locator('[data-sum]').innerText())
+  await press('button', 'To the shares', { t: 900 }); await step('shares')
+  await p.done() }

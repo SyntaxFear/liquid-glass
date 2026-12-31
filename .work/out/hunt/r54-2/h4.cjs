@@ -1,0 +1,6 @@
+// real glass, dark and light; the hide gone while the stick is held
+module.exports = async (x) => { const { open, ok, settle } = x, tag = 'h4', M = require('./lib.cjs'), L = M(x, tag), { step } = L
+  const p = await open('hide/App', { width: 1180, height: 700, wait: 2500 }), b = (n, o = {}) => p.getByRole('button', { name: n, ...o })
+  const s = await p.locator('[aria-label="Turn the camera"]').first().boundingBox(), c = [s.x + s.width / 2, s.y + s.height / 2]; await p.mouse.move(...c); await p.mouse.down(); await p.mouse.move(c[0] - 40, c[1] + 20, { steps: 4 }); await step(p, 'held', 900); await p.mouse.up(); await b('Night light').click(); await settle(p, 1200); await b('Night light').click(); await b('Record').click(); await step(p, 'night', 1500)
+  await b('Look home').click(); await b('Night light').click(); await b('Dark').click(); await step(p, 'dark', 1500); await b('Take').click(); await p.getByRole('radio', { name: /Pictures/ }).click(); await settle(p, 900); await b(/Reed bed 1/).click(); await step(p, 'glance', 1800); await p.keyboard.press('Escape'); await settle(p, 800); await b('Lock').click(); await settle(p, 900); await p.evaluate(() => bird('A bittern')); await step(p, 'locked', 1500)
+  await p.keyboard.press('Tab'); L.sheet(2, 1000); await p.done() }
