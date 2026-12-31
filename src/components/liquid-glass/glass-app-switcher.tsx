@@ -88,6 +88,8 @@ const SIZES = {
 const DOTS = [6, 12, 18].flatMap((y) => [6, 12, 18].map((x) => `M${x} ${y}h.01`)).join('')
 /** How wide one app is (px). */
 const CELL = 84
+/** The same where a name has a word of more than ten letters (`Presentations`), or it would be torn. */
+const wide = (apps: readonly GlassApp[]) => (apps.some((app) => app.label.split(/[\s-]+/).some((word) => [...word].length > 10)) ? 104 : CELL)
 
 export function GlassAppSwitcher({
   apps,
@@ -147,7 +149,7 @@ export function GlassAppSwitcher({
         )}
       </Opener>
       {/* (Opened, the focus is on the app that is open, and else on the first.) */}
-      <GlassPopoverContent over="edge" align={align} aria-label={label} initialFocus={() => list.current?.querySelector<HTMLElement>('[aria-current]') ?? list.current?.querySelector<HTMLElement>('[data-glass-app]:not([aria-disabled])')} className="p-2.5" style={{ width: `calc(${across * CELL + 2}px + ${(across - 1) * 0.25 + 1.25}rem)` }}>
+      <GlassPopoverContent over="edge" align={align} aria-label={label} initialFocus={() => list.current?.querySelector<HTMLElement>('[aria-current]') ?? list.current?.querySelector<HTMLElement>('[data-glass-app]:not([aria-disabled])')} className="p-2.5" style={{ width: `calc(${across * wide(apps) + 2}px + ${(across - 1) * 0.25 + 1.25}rem)` }}>
         {apps.length ? <Grid list={list} apps={apps} value={value} onSelect={onSelect} /> : <p className={`px-2 py-4 text-center text-sm ${QUIET}`}>{empty}</p>}
         {children != null && (
           <div className="flex flex-col gap-2.5" onClick={(event) => !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) && (event.target as Element).closest('a[href]') && controller.close()}>
@@ -211,7 +213,7 @@ function Grid({ list, apps, value, onSelect }: { list: RefObject<HTMLUListElemen
   }
   return (
     // (Safari takes a list without marks for no list, unless it says so.)
-    <ul ref={list} role="list" onKeyDown={onKeyDown} className="grid grid-cols-[repeat(auto-fill,minmax(84px,1fr))] gap-1">
+    <ul ref={list} role="list" onKeyDown={onKeyDown} className="grid gap-1" style={{ gridTemplateColumns: `repeat(auto-fill, minmax(${wide(apps)}px, 1fr))` }}>
       {apps.map((app) => {
         const current = app.value === value
         const props = {

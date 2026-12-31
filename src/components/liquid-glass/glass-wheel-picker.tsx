@@ -530,9 +530,18 @@ export function GlassWheel<V extends GlassWheelValue = GlassWheelValue>({
       return go(spec.cyclic ? at - mod(at, count) + (seek(e.key === 'Home' ? 0 : last, e.key === 'Home' ? 1 : -1) ?? 0) : seek(e.key === 'Home' ? 0 : last, e.key === 'Home' ? 1 : -1))
     }
     if (isTypeaheadKey(e.nativeEvent)) {
-      const whole = find.active() ? -1 : list.findIndex((entry) => !entry.disabled && entry.label === e.key)
-      const next = find(e.key, list.map((entry) => (entry.disabled ? '' : entry.label)), mod(at, count))
-      const to = whole < 0 ? next : whole
+      const digit = /\d/.test(e.key)
+      const type = () => {
+        const whole = find.active() ? -1 : list.findIndex((entry) => !entry.disabled && (entry.label === e.key || (digit && entry.label[0] === e.key && !/\d/.test(entry.label[1]))))
+        const next = find(e.key, list.map((entry) => (entry.disabled ? '' : entry.label)), mod(at, count))
+        return whole < 0 ? next : whole
+      }
+      let to = type()
+      // (05 is five, also where the wheel says 5.)
+      if (to < 0 && digit) {
+        find.reset()
+        to = type()
+      }
       if (to === undefined || to < 0) return
       e.preventDefault()
       let way = to - mod(at, count)

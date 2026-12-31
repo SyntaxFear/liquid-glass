@@ -563,12 +563,12 @@ export function GlassCascader({
     children: (
       <>
         {steps.length === value?.length && steps.at(-1)?.icon}
-        <span id={made} className="flex min-w-0 flex-1 text-start whitespace-pre">
+        <span id={made} className="flex h-lh min-w-0 flex-1 flex-wrap-reverse content-end overflow-hidden text-start whitespace-pre">
           {names ? (
             <>
               {/* (Where there is no room for all of it, the way there gives way to what is chosen.) */}
-              {names.length > 1 && <span className="min-w-0 shrink-[9999] truncate opacity-60"><Way names={names.slice(0, -1)} />{' /\u00a0'}</span>}
-              <span className="min-w-0 truncate">{names.at(-1)}</span>
+              {names.length > 1 && <span className="max-w-max min-w-0 grow basis-[2em] truncate opacity-60"><Way names={names.slice(0, -1)} />{' /\u00a0'}</span>}
+              <span className="max-w-full min-w-0 truncate">{names.at(-1)}</span>
             </>
           ) : (
             <span className="truncate font-normal text-current/50">{placeholder}</span>
