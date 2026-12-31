@@ -170,10 +170,12 @@ export function GlassActionBar({
           ref={place}
           data-glass-skip=""
           data-folded={folded ? '' : undefined}
+          // (At its own place it takes a phone's whole foot: GlassFloatingActionButton and GlassBackToTop go meanwhile.)
+          data-glass-foot={open && !has('bottom') && !has('top') ? '' : undefined}
           inert={!open}
           onFocus={enter}
           // (The room at the end of the page is there at once, and folds away after it: it is the glass that moves.)
-          className={`${FOLD} not-data-folded:[transition:opacity_.15s_ease-out]! ${placed} ${has('z') ? '' : 'z-40'} ${has('bottom') ? '' : 'bottom-[max(1rem,env(safe-area-inset-bottom))]'} ${has('m') || has('mt') ? '' : 'mt-4'} mx-auto ${hugs(className)} ${has('max-w') ? '' : 'max-w-[calc(100%-1rem)]'} content-end items-end ${className}`}
+          className={`${FOLD} not-data-folded:[transition:opacity_.15s_ease-out]! ${placed} ${has('z') ? '' : 'z-41'} ${has('bottom') ? '' : 'bottom-[max(1rem,env(safe-area-inset-bottom))]'} ${has('m') || has('mt') ? '' : 'mt-4'} mx-auto ${hugs(className)} ${has('max-w') ? '' : 'max-w-[calc(100%-1rem)]'} content-end items-end ${className}`}
           {...rest}
         >
           <Going open={open}>

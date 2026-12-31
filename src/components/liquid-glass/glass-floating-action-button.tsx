@@ -88,11 +88,13 @@ const PLACE: Record<Position, string> = {
   'bottom-center': 'inset-x-0 mx-auto w-fit',
   'bottom-end': 'end-[max(1rem,env(safe-area-inset-left),env(safe-area-inset-right))]',
 }
+/** On a phone GlassActionBar takes the whole foot: what stands there goes meanwhile. */
+const FOOT = 'transition-[opacity,visibility] duration-150 ease-out max-md:in-[body:has([data-glass-foot])]:invisible max-md:in-[body:has([data-glass-foot])]:opacity-0'
 /** Over the page at the foot of it, wherever your `className` does not say otherwise: GlassBackToTop's too. */
 export const floats = (className: string, position: Position) => {
   const placed = /(^|\s)!?(absolute|relative|sticky|static)(\s|$)/.test(className) ? '' : 'fixed'
   const has = (side: string) => new RegExp(`(^|\\s)!?-?${side}-`).test(className)
-  return `${has('z') ? '' : 'z-40'} ${placed} ${has('bottom') || has('top') ? '' : EDGE} ${has('start') || has('end') || has('left') || has('right') || has('inset') ? '' : PLACE[position]}`
+  return `${has('z') ? '' : 'z-40'} ${placed} ${has('bottom') || has('top') ? '' : `${EDGE} ${FOOT}`} ${has('start') || has('end') || has('left') || has('right') || has('inset') ? '' : PLACE[position]}`
 }
 const dials: Position[] = []
 const hears = new Set<() => void>()
