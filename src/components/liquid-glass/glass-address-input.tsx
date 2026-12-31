@@ -337,6 +337,8 @@ export function GlassAddressInput({
     now.current = next
     setOwn(next)
   }
+  // (The one country may come later, with what your server says of the shop.)
+  if (only && own.country !== only) put({ ...own, country: only })
   const tell = useAnswers(value === undefined ? undefined : keyOf(whole(value, only)), () => keyOf(now.current), (waits) => {
     stop()
     const next = whole(value, only)
