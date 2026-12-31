@@ -7,6 +7,7 @@ Read `.work/HUNT.md` (why, what a finding is), `.work/STYLE.md`, section 4 of `.
 
 ## Limits
 - **Edit no source, commit nothing, push nothing, install nothing, start no agents.** Write only in your folder `/home/user/liquid-glass/.work/out/hunt/r49-<your number>/`. No pictures left that you do not need.
+- The machine has become slower: put `WAIT=60000` in front of a run whose clicks give up after 15 s; that is no fault of the kit.
 - One browser run at a time, each about a minute at most, `timeout 110` in front; `nogl: true` wherever the glass is not the question (real glass at least once a component, light and dark, and look at the picture). Eight of you share 4 cores: no judgement of speed; a timing that fails is tried alone again.
 - No sound is heard, no real microphone or camera, no page of a test reaches the outside. Stop only what you started, by its process id. Nothing on the owner's computer; no message to anyone (but for the count below): your final message is your report.
 - Trees: `main` = now (with the repairs of rounds 44 to 48). `docs3` = before all five (02b26328). `live` = online, before those of rounds 36 to 48. `b100` = before the hundred. `old` = the original.

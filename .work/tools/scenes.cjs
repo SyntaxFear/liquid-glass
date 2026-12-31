@@ -33,7 +33,7 @@ exports.run = async (t, slugs, fn, { ssr } = {}) => {
       const { theme = 'light', dir = 'ltr', lang = 'en', width = 1000, height = 760, touch, reduced, nogl, forced, zone = 'America/Los_Angeles', shape = 1, wait = 900 } = o
       const c = await browser.newContext({ viewport: { width, height }, ...(touch ? { hasTouch: true, isMobile: true } : {}), deviceScaleFactor: shape, colorScheme: theme, timezoneId: zone, locale: o.locale ?? 'en-US', reducedMotion: reduced ? 'reduce' : 'no-preference', forcedColors: forced ? 'active' : 'none' })
       if (nogl) await c.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k, ...a) { return /webgl/.test(k) ? null : g.call(this, k, ...a) } })
-      const p = await c.newPage(); p.setDefaultTimeout(o.timeout ?? 15000); p.errs = []; const where = `${d}${o.in ? ' in ' + o.in : ''}`
+      const p = await c.newPage(); p.setDefaultTimeout(o.timeout ?? (+process.env.WAIT || 15000)); p.errs = []; const where = `${d}${o.in ? ' in ' + o.in : ''}`
       p.on('pageerror', (e) => { p.errs.push(e.message); ok(`page error, ${where}`, false, e.message.slice(0, 400)) })
       p.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && !/404|favicon|GPU stall|GL Driver|fonts|renderer unavailable|WebGL/.test(m.text())) { p.errs.push(m.text()); if (!o.quiet) ok(`console, ${where}`, false, m.text().slice(0, 500)) } })
       if (o.ssr) await p.route(/index\.html/, async (r) => { const a = await r.fetch(); await r.fulfill({ response: a, body: (await a.text()).replace('<div id="root"></div>', () => `<div id="root">${html[d]}</div>`) }) })
