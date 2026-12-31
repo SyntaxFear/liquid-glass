@@ -4263,7 +4263,7 @@ import { GlassAvatarGroup } from '@/components/liquid-glass/glass-avatar-group'
       { type: 'demo', id: 'glass-card-widgets', title: 'Widgets over a wallpaper' },
       {
         type: 'p',
-        text: 'Over a still backdrop, like the wallpaper here, the card needs no `live`. Like every glass in the kit it repaints only when something changes, and draws nothing at rest. Turn `live` on only when content moves behind the card, as with the rows of colour above: the card then draws every frame while it is on screen. A picture that is loaded anew, or another colour or gradient on something that holds the card, it sees by itself. Where a wallpaper lies beside the card in an element of its own and changes by a class or by `style`, or what covered it is taken away, or where your own `style={{ display }}` shows another panel under glass that is pinned, tell the glass once it has: `card.dispatchEvent(new Event(\'glass-measure\'))`.',
+        text: 'Over a still backdrop, like the wallpaper here, the card needs no `live`. Like every glass in the kit it repaints only when something changes, and draws nothing at rest. Turn `live` on only when content moves behind the card, as with the rows of colour above: the card then draws every frame while it is on screen. A picture that is loaded anew, or another colour or gradient on something that holds the card, it sees by itself. Where a wallpaper lies beside the card in an element of its own and changes by a class or by `style`, or what covered it is taken away, tell the glass once it has: `card.dispatchEvent(new Event(\'glass-measure\'))`.',
       },
       {
         type: 'p',
@@ -22560,6 +22560,14 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'improved', page: 'comment-thread', text: 'Comment Thread: `readMore` and `readLess` in `labels`. Product Card: `ratingLabel` and `countLabel`, for a page that is not in English.' },
       { kind: 'fixed', page: 'gantt-chart', text: 'Gantt Chart: the names of its scale come evenly. Tree Table with `stickyColumn` no longer scrolls sideways as an empty row opens. Booking Slots: a press on its field\'s label goes to the times. Address Input: one country that comes later from your server is the country. Cookie Consent takes `days={Infinity}`. Code Editor: the frame of a pair of brackets stands right after an emoji. A `ref` of yours that is a function is no longer called at every render of Equalizer, Gradient Picker, Seat Picker, XY Pad and 360 Viewer.' },
       { kind: 'fixed', page: 'card', text: 'A page that changes in the very moment its glass appears: a button on a card or a bar no longer keeps the picture of what was there before.' },
+      { kind: 'fixed', page: 'card-input', text: 'Card Input, Masked Input and Phone Input: a digit is no longer lost when the page draws something else in the very moment it is typed (a clock that counts down).' },
+      { kind: 'fixed', page: 'gantt-chart', text: 'On a slow machine a quick drag lands where you let go: Gantt Chart, and the colours of Gradient Picker, which no longer stop at their neighbour.' },
+      { kind: 'fixed', page: 'card-stack', text: 'Card Stack and rows that are swiped: a quick flick counts on a slow phone too.' },
+      { kind: 'fixed', page: 'sankey-chart', text: 'The charts: a pointer that passes quickly over the edge leaves no lens behind.' },
+      { kind: 'fixed', page: 'pdf-viewer', text: 'PDF Viewer: zoomed with the wheel, it no longer jumps back between two notches, and Next pressed quickly counts every time on a slow machine.' },
+      { kind: 'fixed', page: 'card', text: 'Glass over a list that scrolls shows the rows where they came to rest. Pinned glass also sees a section that folds by a script or by your own `style`, a text or a field that grows, a picture or a font that comes late.' },
+      { kind: 'fixed', page: 'xy-pad', text: 'Parts whose `value` your page sets a frame later, or in a transition, are no longer taken for refused: XY Pad, 360 Viewer, Equalizer, Shopping Cart and the rest.' },
+      { kind: 'fixed', page: 'booking-slots', text: 'Booking Slots: a press on a time that is taken no longer scrolls the list. Tree Table and JSON Viewer: two quick presses before your answer are two. Like Button and Follow Button too. Radial Menu: the first quick pull in a corner picks what lies there. Masonry Grid: a tile whose padding grows makes room.' },
     ],
   },
   {
