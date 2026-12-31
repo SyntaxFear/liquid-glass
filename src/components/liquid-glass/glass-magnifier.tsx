@@ -583,7 +583,7 @@ export function GlassMagnifier({ children, zoom = 2, size = 'md', rest, detail, 
   const onClick = (event: MouseEvent<HTMLButtonElement>) => {
     // (Safari gives a button no focus of itself, and without it the lens would not hear of its end.)
     event.currentTarget.focus({ preventScroll: true })
-    if (spent.current) return void (spent.current = false)
+    if (spent.current && event.detail) return void (spent.current = false)
     if (now.current === 'put') return leave()
     // (A mouse has it already.)
     if (now.current === 'over' && event.detail) return
