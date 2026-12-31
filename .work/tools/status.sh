@@ -8,4 +8,4 @@ echo "Round $N: $n of 100 looked at ($n%) · serious faults found ${A:-0} · sma
 echo; [ "$N" -gt 1 ] && echo "✓ Rounds 1 to $((N-1)): all 100 looked at each time, everything found repaired"
 [ "$N" -gt 1 ] && echo "✓ New GitHub front page pictures"
 [ "$N" -gt 14 ] && echo "✓ Repairs of rounds 1 to 14: full test passed and online (30 December). Later ones are repaired and tested, and wait for your yes"
-echo "✱ Round $N: on slow machines and with late answers, and what round 22 changed ($(TZ=UTC date +%H:%M) UTC)"; echo "○ Check and repair what round $N finds"; echo "○ Repeat rounds until one finds no serious fault"; echo "○ Full check again, and put it online once you say yes"
+echo "✱ Round $N: as it will be published, used from beginning to end, and what round 23 changed ($(TZ=UTC date +%H:%M) UTC)"; echo "○ Check and repair what round $N finds"; echo "○ Repeat rounds until one finds no serious fault"; echo "○ Full check again, and put it online once you say yes"
