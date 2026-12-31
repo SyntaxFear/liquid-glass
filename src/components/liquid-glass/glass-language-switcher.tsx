@@ -147,6 +147,8 @@ function Reveal({ rows }: { rows: RefObject<HTMLElement | null> }) {
       if (list.scrollHeight <= list.clientHeight) return
       const [box, own] = [list.getBoundingClientRect(), row.getBoundingClientRect()]
       list.scrollTop += own.top + own.height / 2 - box.top - box.height / 2
+      // (With the keys the focus is on the first row, which is out of sight now.)
+      if (rows.current?.contains(document.activeElement)) row.focus({ preventScroll: true })
       size.disconnect()
     })
     size.observe(list)
