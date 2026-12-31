@@ -81,7 +81,7 @@ const HOURS_SHORT = strokes(12, 43.5)
 
 /** The kit's blue, by the page and by the tone of the glass around it. */
 const BLUE = 'text-[#0088ff] dark:text-[#0091ff] [[data-glass-tone=light]_&]:text-[#0088ff] [[data-glass-tone=dark]_&]:text-[#0091ff]'
-const LAYER = 'pointer-events-none absolute inset-0 size-full'
+const LAYER = 'pointer-events-none absolute inset-0 size-full!'
 
 /** One hand: a layer of its own as large as the face, which the compositor turns while the page is busy. */
 function Hand({ angle, ticks, from = 0, to, width }: { angle: number; ticks: boolean; from?: number; to: number; width: number }) {

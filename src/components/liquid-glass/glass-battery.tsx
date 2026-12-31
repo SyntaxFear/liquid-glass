@@ -103,7 +103,7 @@ function Plain({ size, glass, part, color, charging }: CellProps) {
     </g>
   )
   return (
-    <svg aria-hidden="true" viewBox={`0 0 ${box.width} ${box.height}`} className="pointer-events-none absolute inset-0 size-full">
+    <svg aria-hidden="true" viewBox={`0 0 ${box.width} ${box.height}`} className="pointer-events-none absolute inset-0 size-full!">
       <clipPath id={`${id}-body`}>
         <rect x={room} y={room} width={s.w} height={s.h} rx={s.radius} />
       </clipPath>
