@@ -190,6 +190,11 @@ function drawFitted(ctx: CanvasRenderingContext2D, source: Drawable, sw: number,
 }
 
 const svgCache = new WeakMap<Element, { key: string; image: HTMLImageElement; before?: HTMLImageElement }>()
+/** What classes and the page give the parts of an SVG beside their colours: its image has neither, so it is written on them. */
+const PARTS = ['display', 'visibility', 'opacity', 'fill-opacity']
+const PLACES = ['translate', 'rotate', 'scale']
+const LINES = ['stroke-width', 'stroke-opacity', 'stroke-dasharray', 'stroke-linecap', 'stroke-linejoin']
+const WORDS = ['font-family', 'font-size', 'font-weight', 'font-style', 'letter-spacing', 'text-anchor', 'dominant-baseline']
 /** Set when this browser treats an SVG image as unreadable: icons are then left out. */
 let svgTaints = false
 
@@ -213,6 +218,11 @@ function drawSvg(ctx: CanvasRenderingContext2D, svg: SVGSVGElement, color: strin
       target.style.fill = style.fill
       target.style.stroke = style.stroke
       target.style.animation = 'none'
+      // (The opacity and the place of the whole are drawn with its box, and what moves by itself stays as it was written.)
+      const still = i > 0 && style.animationName === 'none'
+      const moved = still && PLACES.some((name) => style.getPropertyValue(name) !== 'none')
+      for (const name of [...PARTS, ...(moved ? [...PLACES, 'transform-origin', 'transform-box'] : []), ...(style.stroke === 'none' ? [] : LINES), ...(original instanceof SVGTextContentElement ? WORDS : [])])
+        if (!target.style.getPropertyValue(name) && (name !== 'opacity' || still)) target.style.setProperty(name, style.getPropertyValue(name))
     })
     clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg')
     clone.setAttribute('width', String(box.w))
@@ -224,13 +234,15 @@ function drawSvg(ctx: CanvasRenderingContext2D, svg: SVGSVGElement, color: strin
     entry = { key, image, before: entry && (entry.image.complete ? entry.image : entry.before) }
     if (!svgCache.has(svg)) {
       let rest = 0
-      new MutationObserver(() => {
+      const changed = () => {
         clearTimeout(rest)
         rest = window.setTimeout(() => {
           const now = svgCache.get(svg)
           if (now) now.key = ''
         }, 60)
-      }).observe(svg, { attributes: true, childList: true, characterData: true, subtree: true })
+      }
+      svg.addEventListener('transitionend', changed)
+      new MutationObserver(changed).observe(svg, { attributes: true, childList: true, characterData: true, subtree: true })
     }
     svgCache.set(svg, entry)
   }
