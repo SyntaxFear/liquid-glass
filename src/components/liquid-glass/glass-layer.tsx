@@ -960,7 +960,7 @@ export function GlassLayer({
         return a || b || c || d || e || greeting || nodding || nodDue || bend > 0 || fading || veiling || answering || (clear && live && view.visible)
       },
       lens: (refresh) => {
-        asked = refresh
+        asked ||= refresh
         if (refresh) {
           w = host.offsetWidth
           h = host.offsetHeight
@@ -1329,7 +1329,7 @@ export function GlassLayer({
                   clearTimeout(page.timer)
                   page.timer = 0
                   if (page.ctx && again) {
-                    page.stale = false
+                    asked = page.stale = false
                     page.key = key
                     page.at = now
                     page.size = `${target.width}:${target.height}`
@@ -1550,6 +1550,7 @@ export function GlassLayer({
         const a = box.getBoundingClientRect()
         const b = canvas.getBoundingClientRect()
         if (!(a.right > b.left && a.left < b.right && a.bottom > b.top && a.top < b.bottom)) return
+        asked = true
       }
       view.repaint = true
       engine.wake()

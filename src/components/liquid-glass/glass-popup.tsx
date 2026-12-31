@@ -1071,7 +1071,7 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
             )
           }
           if (page.ctx && again) {
-            page.stale = false
+            asked = page.stale = false
             page.key = key
             page.at = now
             page.size = `${target.width}:${target.height}`
@@ -1445,7 +1445,7 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
         return stepSwell(dt, snap) || morphing || budding
       },
       lens: (refresh) => {
-        asked = refresh
+        asked ||= refresh
         if (refresh) readColours()
         const s = shape()
         if (!s) return null
@@ -1606,6 +1606,7 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
     // (When it is the page that scrolls, the glass and what is behind it go by together.)
     const onScroll = (ev: Event) => {
       if (!(ev.target instanceof Element)) for (const p of [...pages, panelPage]) if (p) p.scrolled = true
+      if (ev.target instanceof Element) asked = true
       if (triggerView) triggerView.repaint = true
       if (panelView) panelView.repaint = true
       e.wake()
@@ -1711,7 +1712,7 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
       choices: grows,
       step: () => moving,
       lens: (refresh) => {
-        asked = refresh
+        asked ||= refresh
         if (refresh) readColours()
         const s = shape()
         if (!s?.c || (s.t < 0.004 && !isOpen())) {

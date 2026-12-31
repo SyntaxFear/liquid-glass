@@ -4179,10 +4179,14 @@ function createEngine(): GlassEngine | null {
         const box = host.getBoundingClientRect()
         if (box.right > at.left && box.left < at.right && box.bottom > at.top && box.top < at.bottom) v.dirty = true
       }
+      if (image.parentElement && image.parentElement !== document.body) pushed.add(image.parentElement)
+      shifted()
       wake()
     },
     true,
   )
+  // The page's own letters have come: every line may stand elsewhere.
+  document.fonts.addEventListener('loadingdone', () => invalidateAll())
   // What comes into sight takes its glass along (a section that fades or slides in): the glass has pictured
   // it on its way, or before it was there at all. Once it has come, all glass in it looks again.
   const meets = (a: DOMRect, b: DOMRect) => a.right > b.left && a.left < b.right && a.bottom > b.top && a.top < b.bottom
@@ -4191,6 +4195,8 @@ function createEngine(): GlassEngine | null {
   /** Glass that stays where it is while the page around `el` moves: pinned to the window, or outside the box that `el` scrolls in. */
   const rides = (host: Element, el: Element) => {
     for (let a: Element | null = host; a; a = a.parentElement) if (/fixed|sticky/.test(getComputedStyle(a).position) && !a.contains(el)) return true
+    // (Or a layer of its own behind glass that stands in the flow.)
+    if (el.compareDocumentPosition(host) & Node.DOCUMENT_POSITION_FOLLOWING && floats(el, host) && meets(el.getBoundingClientRect(), host.getBoundingClientRect())) return true
     for (let a: Element | null = el; a && a !== document.body; a = a.parentElement) if (/auto|scroll/.test(getComputedStyle(a).overflowY)) return !a.contains(host) && (meets(a.getBoundingClientRect(), host.getBoundingClientRect()) || floats(host, a))
     return false
   }
@@ -4277,6 +4283,11 @@ function createEngine(): GlassEngine | null {
         stretched.add(el)
         if (!/fixed|absolute/.test(getComputedStyle(el).position) && el.parentElement !== document.body) pushed.add(el.parentElement!)
       }
+      for (const el of stretched) {
+        const height = (el as HTMLElement).offsetHeight
+        if (tall.get(el) !== height && el.parentElement && el.parentElement !== document.body) pushed.add(el.parentElement)
+        tall.set(el, height)
+      }
       const below = [...pushed].filter((el) => el.isConnected).map((el) => ({ el, top: el.getBoundingClientRect().top }))
       const under = [...stretched].map((el) => ({ el, at: shows(el) })).filter(({ at }) => at.width && at.height)
       for (const v of views) {
@@ -4305,20 +4316,36 @@ function createEngine(): GlassEngine | null {
     for (const { addedNodes } of changes) for (const el of addedNodes) if (el instanceof Element) spans.observe(el)
     shifted()
   })
-  let restTimer = 0
+  let [restTimer, stillTimer] = [0, 0]
+  const restyled = new Set<Element>()
+  /** How tall a text was when it last changed: one that grows pushes what stands below it. */
+  const tall = new WeakMap<Element, number>()
   // What a class shows, hides, colours or makes smaller, and words that become others, once they have rested. (A timer of their own: a stopwatch never rests, and must not hold up the rest.)
   new MutationObserver((changes) => {
     if (dead || !views.size) return
-    for (const { type, target } of changes) {
+    for (const { type, target, attributeName } of changes) {
       const el = type === 'attributes' ? (target as Element) : target.parentElement
       if (!el) continue
+      if (type === 'attributes' && !/^(class|data-(state|selected|active)|aria-(selected|pressed|current|checked))$/.test(attributeName!)) {
+        // (What the glass writes on itself is no word of the page.)
+        if (el.parentElement && el !== document.body && !attributeName!.startsWith('data-glass') && !el.closest('[data-glass-host],[data-glass-popup],glass-canvas')) restyled.add(el.parentElement)
+        continue
+      }
       if (type === 'characterData') stretched.add(el)
       else if (el.parentElement && el !== document.body) pushed.add(el.parentElement)
+    }
+    if (restyled.size) {
+      clearTimeout(stillTimer)
+      stillTimer = window.setTimeout(() => {
+        for (const el of restyled) pushed.add(el)
+        restyled.clear()
+        shifted()
+      }, SHIFT_REST)
     }
     if (!pushed.size && !stretched.size) return
     clearTimeout(restTimer)
     restTimer = window.setTimeout(shifted, SHIFT_REST)
-  }).observe(document.body, { subtree: true, characterData: true, attributes: true, attributeFilter: ['class', 'data-state', 'data-selected', 'data-active', 'aria-selected', 'aria-pressed', 'aria-current', 'aria-checked'] })
+  }).observe(document.body, { subtree: true, characterData: true, attributes: true })
   // What is put into the page under glass that stays (the next page of a router under a header): that glass looks again.
   // (What lies over the page, a dialog or a menu, is not behind it.)
   new MutationObserver((changes) => {
