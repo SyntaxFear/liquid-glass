@@ -4580,6 +4580,7 @@ import { GlassImage } from '@/components/liquid-glass/glass-aspect-ratio'
           { name: 'format', type: 'Intl.NumberFormatOptions', description: 'How the price is written. By default a whole number has nothing behind it: $24, and $24.50.' },
           { name: 'rating', type: 'number | null', description: 'How good people find it, out of 5.' },
           { name: 'ratingCount', type: 'number', description: 'How many of them there are, beside the figure. Left out, only the stars are there.' },
+          { name: 'ratingLabel, countLabel', type: '(value, max) => string, (count) => string', description: 'What a screen reader says for the stars and the count, for a page that is not in English.' },
           { name: 'badge', type: 'ReactNode', description: 'A word on the picture: "New", "−25%".' },
           { name: 'mediaAction', type: 'ReactNode', description: 'On the other corner of the picture: a `GlassToggle` that keeps it for later.' },
           { name: 'children', type: 'ReactNode', description: 'Under the words: the colours it comes in, a line about delivery.' },
@@ -6124,7 +6125,7 @@ const [list] = useState(createVirtualListController)
       },
       {
         type: 'p',
-        text: 'The times come in the page\'s language by themselves. The other words are `more`, `edit`, `remove`, `edited`, `removed`, `failed`, `empty` and `loadMore`. Those you leave out stay English.',
+        text: 'The times come in the page\'s language by themselves. The other words are `more`, `edit`, `remove`, `edited`, `removed`, `failed`, `empty`, `loadMore`, `readMore` and `readLess`. Those you leave out stay English.',
       },
       h('API reference'),
       {
@@ -22553,6 +22554,12 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'fixed', page: 'dialog', text: 'Dialog and Sheet: opened from a button of yours, with a field that takes the focus by `autoFocus`, they give the focus back to that button.' },
       { kind: 'fixed', page: 'masked-input', text: 'Masked Input: the whole value chosen and typed anew begins anew. Seat Picker in a GlassField: a press on its label no longer picks the first seat. Story Viewer, Lightbox: a field or a button of yours in `actions` shows the story it lies on.' },
       { kind: 'fixed', page: 'tilt-card', text: 'Tilt Card stays still while a list that opened from it is used. Gantt Chart: a drag no longer counts as a press as well. Table: `text-end` and `text-center` on a head. `useToastNotifications`: its setter takes a function, as a state does. Confetti and Number Ticker with `mx-auto`. The pages of Virtual List, Shopping Cart, Gantt Chart and Treemap say more about searching, slow servers and a press.' },
+      { kind: 'fixed', page: 'sign-in-buttons', text: 'Sign-in Buttons: with `variant="glass"` an error can be read on every picture.' },
+      { kind: 'fixed', page: 'map', text: 'Map: with `value` kept by your page, a flight to a far place arrives there also on a slow machine.' },
+      { kind: 'fixed', page: 'card', text: 'Glass over the foot of a list sees at once that the list has become short, and glass that stays over a menu or a page laid over the whole window shows that one.' },
+      { kind: 'improved', page: 'comment-thread', text: 'Comment Thread: `readMore` and `readLess` in `labels`. Product Card: `ratingLabel` and `countLabel`, for a page that is not in English.' },
+      { kind: 'fixed', page: 'gantt-chart', text: 'Gantt Chart: the names of its scale come evenly. Tree Table with `stickyColumn` no longer scrolls sideways as an empty row opens. Booking Slots: a press on its field\'s label goes to the times. Address Input: one country that comes later from your server is the country. Cookie Consent takes `days={Infinity}`. Code Editor: the frame of a pair of brackets stands right after an emoji. A `ref` of yours that is a function is no longer called at every render of Equalizer, Gradient Picker, Seat Picker, XY Pad and 360 Viewer.' },
+      { kind: 'fixed', page: 'card', text: 'A page that changes in the very moment its glass appears: a button on a card or a bar no longer keeps the picture of what was there before.' },
     ],
   },
   {
