@@ -448,7 +448,7 @@ export function GlassEqualizer({
 
   const write = (at: number) => formatNumber(at, locale, format ?? SIGNED)
   /** Room for a word under every band, every second one, every third… */
-  const every = size.width ? Math.max(1, Math.ceil((WORD * bands.length) / size.width)) : 1
+  const every = size.width ? Math.max(1, Math.ceil((Math.max(WORD, ...bands.map(({ label }) => (/^[\d.,]+k?$/.test(label) ? 6 + 6.5 * label.length : 0))) * bands.length) / size.width)) : 1
   const stands = (i: number, what: 'label' | 'value') => (what === 'value' && i === touched) || (i % every === 0 && (what === 'label' || Math.abs(i - touched) >= every))
   const row = (what: 'label' | 'value') => (
     <div aria-hidden dir="ltr" className={`flex text-[11px] leading-4 font-medium tabular-nums select-none ${off ? 'opacity-40' : OFF_AROUND} ${what === 'value' ? INK : QUIET}`}>
