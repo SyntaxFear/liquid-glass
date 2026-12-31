@@ -1,0 +1,15 @@
+# Hunter 1, round 47 (pairs)
+- gantt-chart: with Date Range Picker (the read task's days), Toast with Undo, Context Menu, in a Sheet from below and from the side on a phone (a.tsx Plan, PlanSheet): right. Seen, left: in a Context Menu a finger that rests on a bar both lifts it and opens the menu.
+- drawing-canvas: in a side sheet (finger to the right, down; Escape in the middle of a line), Color Picker and Slider as its brush both ways, a Textarea with its own undo, Save / Cancel: right.
+- comment-thread: in a sheet from below at 390 px, Delete asks by createConfirm (Escape, yes), Tabs that filter with an answer begun, Emoji Picker, Reaction Bar, own menu item: right.
+- page-header: tabs in it, plain bell, Popconfirm, Data Table with chosen rows and the Action Bar; scrolled with a pane open, emptied from the bar: right.
+- battery: a fleet: Slider for `low`, Data Table sorted by the charge with chosen rows put on the cable, Hover Card with a large one, Select's options and Toast: right.
+- number-keypad: a payment with a Toggle Group of presets, Input that keeps the focus, Number Input of the same amount, Slide to Confirm; in a Popover for a Masked Input, closing itself when full: right.
+- analog-clock: a call planned with Time Picker, Date Picker and Time Zone Picker: half-emptied time, another zone, the day the clocks change: right.
+- shopping-cart: Product Cards add, a Toast opens it in a Sheet, taking out asks by createConfirm (Escape, yes, also drawn aside by a finger), Undo in a Toast over the sheet, max, Check out: right.
+- xy-pad: a shadow in a Popover and in a Sheet from below, two Number Inputs of the same values, a step back, Escape in the middle of a drag: right.
+- calculator: in a Sheet beside two Number Inputs in euros, its value and result shared with the field in use, a sum pasted and typed; in a Floating Window: right.
+- dock: a desktop: opens and unfolds Floating Windows (calculator, notes), a promise, a Context Menu round each icon (right button, held finger, Shift+F10), badge falls: right.
+- browser-tabs: an editor: Search opens files or goes to an open one, text makes a tab unsaved, Toast reopens a closed one in its place, Tabs swap the project, a tab dragged by mouse and finger: right.
+- notification-center: bare in a side Sheet, filtered by a Switch, a letter opens a Dialog and the focus goes on, a row with an action, one comes in while a row is drawn aside or its menu is open: right.
+- card-stack: a survey: Radio Group, Slider, Rating and a Textarea in its cards, by mouse, finger and keys, Pagination on the same value, in a Sheet from below: right.

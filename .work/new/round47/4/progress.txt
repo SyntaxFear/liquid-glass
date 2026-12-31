@@ -1,0 +1,15 @@
+candlestick-chart A=0 B=0
+download-button A=0 B=0
+stopwatch A=0 B=0
+storage-meter A=0 B=0
+heatmap A=0 B=0
+pricing-table A=0 B=0
+hotspot A=0 B=0
+hold-button A=1 B=0
+masonry-grid A=0 B=0
+confetti A=0 B=0
+json-viewer A=0 B=0
+code-editor A=0 B=0
+font-picker A=0 B=0
+leaderboard A=0 B=0
+transfer-list A=0 B=0

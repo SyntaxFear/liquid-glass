@@ -1,0 +1,13 @@
+gradient-picker A=0 B=0
+radial-menu A=0 B=0
+map A=0 B=0
+card-input A=0 B=0
+ticket A=0 B=0
+shortcut-recorder A=0 B=0
+flip-clock A=0 B=0
+story-viewer A=2 B=0
+funnel-chart A=0 B=0
+spotlight-card A=0 B=0
+cookie-consent A=0 B=0
+scroll-progress A=0 B=1
+joystick A=0 B=0

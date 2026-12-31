@@ -1,0 +1,15 @@
+bento-grid A=0 B=0
+word-cloud A=0 B=0
+icon-picker A=0 B=0
+world-clock A=0 B=0
+app-switcher A=0 B=0
+tilt-card A=0 B=0
+language-switcher A=0 B=0
+tree-table A=0 B=1
+scatter-plot A=0 B=0
+footer A=0 B=0
+country-picker A=0 B=0
+weather-card A=0 B=0
+wheel-picker A=0 B=0
+call-controls A=0 B=0
+receipt A=0 B=0
