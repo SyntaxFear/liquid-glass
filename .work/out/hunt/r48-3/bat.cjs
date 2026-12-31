@@ -1,0 +1,10 @@
+module.exports = async (x) => { const { open, ok, settle } = x, { act, drag, swipe } = require('./lib.cjs')(x)
+  const p = await open('a/Devices', { nogl: true, touch: true, width: 390 })
+  const texts = () => p.evaluate(() => [...document.querySelectorAll('[role=meter]')].map((m) => m.getAttribute('aria-valuetext')).join('|'))
+  console.log(await texts())
+  for (let i = 0; i < 2; i++) { await p.getByRole('button', { name: /Power/ }).click(); await settle(p, 500); const m = p.locator('[role=dialog] [role=meter]'); ok('large one in popover, time ' + i, await m.count() === 1 && await m.isVisible(), await m.getAttribute('aria-valuetext')); await p.locator('[role=dialog]').getByRole('switch').click(); await settle(p, 200); ok('cable', /Charging/.test(await m.getAttribute('aria-valuetext')) === (i === 0), await m.getAttribute('aria-valuetext')); await p.keyboard.press('Escape'); await settle(p, 500); ok('focus back', /Power/.test(await act(p)), await act(p)) }
+  for (let i = 0; i < 2; i++) { const row = p.locator('[aria-label=Devices] button', { hasText: 'Case' }).first(); await swipe(p, row, -300); await settle(p, 800); const u = p.getByRole('button', { name: 'Undo' }); ok('gone, undo there ' + i, await p.locator('[aria-label=Devices] [role=meter]').count() === 2 && await u.count() > 0, await texts()); await u.first().click(); await settle(p, 800); ok('back ' + i, await p.locator('[aria-label=Devices] [role=meter]').count() === 3, await texts()) }
+  await p.getByRole('tab', { name: 'Left' }).or(p.getByRole('radio', { name: 'Left' })).first().click(); await settle(p, 400); console.log(await texts())
+  await p.getByText('Details').click(); await settle(p, 600) ; const l = p.locator('[role=meter]').last(); ok('in accordion', await l.isVisible() && /18%.*Low/.test(await l.getAttribute('aria-valuetext')), await l.getAttribute('aria-valuetext')); await p.done()
+  const g = await open('a/Devices', { width: 500, height: 800 }); await g.getByRole('button', { name: /Power/ }).click(); await settle(g, 1500); await g.screenshot({ path: __dirname + '/pic/bat.png' }); await g.done()
+}

@@ -1,0 +1,2 @@
+// P=<tsx>/<Scene>:<name>:<theme>:<w>x<h>,… DO=<js on p>
+module.exports=async({open,settle})=>{for(const s of process.env.P.split(',')){const[d,n,theme,size]=s.split(':'),[width,height]=size.split('x').map(Number);const p=await open(d,{theme,width,height});await settle(p,1200);if(process.env.DO)await (new Function('p','settle','return (async()=>{'+process.env.DO+'})()'))(p,settle);await settle(p,1200);await p.screenshot({path:__dirname+'/'+n+'.png'});await p.done()}}

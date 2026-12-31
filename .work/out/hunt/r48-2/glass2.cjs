@@ -1,0 +1,4 @@
+module.exports = async (x) => { const { open, ok, settle } = x, { hit, keys, mid, pic } = require('../lib.cjs')(x), th = process.env.TH, O = { width: 1000, height: 700, theme: th }; const B = (p, n) => p.getByRole('button', { name: n, exact: true })
+ let p = await open('c/Door', O); await B(p, 'Sign in').click(); await settle(p, 1500); await p.getByRole('button', { name: /passkey/ }).click(); await settle(p, 1500); await pic(p, 'h1'); await p.done()
+ p = await open('c/Plan', O); const [, , r] = await mid(p.getByRole('slider', { name: 'A letter' })); await p.getByRole('slider', { name: 'A letter' }).focus(); await keys(p, ['Home', 'ArrowDown'], 500); await settle(p, 1500); await pic(p, 'h2'); await p.done()
+ p = await open('c/Poster', { ...O, height: 760 }); await B(p, 'Fonts').click(); await settle(p, 1800); await p.getByRole('combobox', { name: 'Heading' }).click(); await settle(p, 1800); await pic(p, 'h3'); await p.done() }

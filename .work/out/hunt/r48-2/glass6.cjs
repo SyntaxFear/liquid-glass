@@ -1,0 +1,1 @@
+module.exports = async (x) => { const { open, settle } = x, { pic } = require('../lib.cjs')(x); const p = await open('b/Parcel', { width: 1000, height: 760, theme: 'dark' }); await p.getByRole('button', { name: 'Send a parcel' }).click(); await settle(p, 6000); await pic(p, 'h5'); await p.done() }

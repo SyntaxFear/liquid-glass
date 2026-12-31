@@ -1,0 +1,13 @@
+page-header A=0 B=0
+share-sheet A=0 B=0
+result-page A=0 B=0
+calculator A=1 B=0
+world-clock A=0 B=0
+leaderboard A=0 B=0
+country-picker A=0 B=0
+storage-meter A=0 B=0
+hold-button A=0 B=0
+equalizer A=0 B=0
+address-input A=0 B=0
+magnifier A=0 B=1
+pdf-viewer A=0 B=0

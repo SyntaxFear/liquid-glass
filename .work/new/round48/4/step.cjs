@@ -1,0 +1,6 @@
+// B1: DIR=.work/out/hunt/r48-4 node .work/tools/scenes.cjs main step   (fails now, passes with PATCH=.work/out/hunt/r48-4/patches.cjs)
+module.exports=async({open,ok,settle})=>{let p=await open('step/Step',{nogl:true});const b=()=>p.locator('[data-state]').filter({hasText:/Check out|Ordered/}).first();const said=()=>p.evaluate(()=>[...document.querySelectorAll('[role=status]')].map(e=>e.textContent).join('|'))
+for(const n of [1,2]){await p.getByRole('button',{name:'Check out'}).click();await settle(p,500);ok(`time ${n}: nothing says it is ordered while the dialog asks for the card`,!(await said()).includes('Ordered'),await said());await p.keyboard.press('Escape');await settle(p,400);const s=await p.evaluate(()=>[...document.querySelectorAll('button')].map(e=>e.dataset.state).join());ok(`time ${n}: back, the button is itself`,!s.includes('done'),s);await settle(p,2200)}
+ok('no error',!p.errs.length,p.errs.join());await p.done()
+p=await open('step/Waits',{nogl:true});await p.getByRole('button',{name:'Check out'}).click();await settle(p,900);ok('one that waits still says Ordered',(await said()).includes('Ordered'),await said());await p.done()
+p=await open('step/Fails',{nogl:true});await p.getByRole('button',{name:'Check out'}).click();await settle(p,300);ok('false still says Try again',(await said()).includes('Try again'),await said());await p.done()}

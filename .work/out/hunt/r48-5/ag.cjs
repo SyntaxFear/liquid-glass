@@ -1,0 +1,3 @@
+module.exports = async ({ open, ok, settle }) => {
+ for (const theme of ['light', 'dark']) { let p = await open('ag/Wall', { theme, width: 1000, height: 900, wait: 2500 }); await p.getByRole('button', { name: /^Like Hana Mori 2/ }).click(); await settle(p, 900); await p.screenshot({ path: __dirname + `/gw-${theme}.png` }); await p.getByText('Words', { exact: true }).last().click(); await settle(p, 1500); await p.getByRole('slider', { name: 'Their words' }).focus(); await p.keyboard.press('ArrowRight'); await settle(p, 1500); await p.screenshot({ path: __dirname + `/gc-${theme}.png` }); await p.done()
+ if (theme === 'dark') { p = await open('ag/Row', { theme, width: 800, height: 300, wait: 2500 }); await settle(p, 1500); await p.done() } } }

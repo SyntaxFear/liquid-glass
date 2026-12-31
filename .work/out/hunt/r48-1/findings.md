@@ -1,0 +1,21 @@
+# r48-1
+## A1 back-to-top over a Virtual List (as "Usage" has it over a box): it does not go up
+Who: a visitor who came down by the bar, End or the page's own `scrollTo` (not only by the wheel) and presses the arrow. It moves by about 60 px and stands still, at each press again (from 239628 to 239564, then 239500). The list writes `scrollTop` as each new row finds its height (glass-rows.ts, goTo), and that ends the browser's glide.
+Repair: patches.cjs, glass-back-to-top.tsx: `rise(box)` in place of the bare `scrollTo`: where it has stood still for 150 ms short of the top, it is there at once, unless a wheel, finger or key stopped it. Shown by up.tsx, up.cjs (6 of 8 fail now, 0 with it).
+- duration-picker: with Toggle Group (presets), Tabs (hours/minutes, minutes/seconds), started and cancelled; two Time Pickers (begins, ends) and a Switch that turns it off, in a dialog opened, left and opened again; mouse and finger (a.tsx Timer, Event): right.
+- back-to-top: with Tabs of other lengths, Action Bar, a sheet with one of its own over a page with another, stopped by the wheel and pressed again (a.tsx Feed, Terms): right but for A1.
+- virtual-keyboard: a kiosk (OTP Input wrong and right, then a form with Phone Input, Combobox with allowCustom, Number Input, Time Picker's parts), Code Editor (undone, done again), Rich Text Editor; mouse and finger (b.tsx Kiosk, Notes): right but for B1.
+## B1 virtual-keyboard in a Rich Text Editor ("it writes in … an editor"): Bold or Italic pressed with nothing selected, then letters on the keyboard: they are plain
+The browser says no `beforeinput` for what a command writes, and only fields hear it from the keyboard; the editor keeps what was pressed for exactly that word. glass-virtual-keyboard.tsx, strike(): vk.cjs (patches.cjs 3). Shown by b.cjs, S=notes (2 fail, 0 with it).
+- gauge: with Select (a room without a reading, one past the end), Tabs for °C/°F and hidden ones shown again, in a Popover twice (b.tsx House): right.
+- weather-card: a place chosen in a Data Table while it loads (null, no hours, then there), °C/°F, in a Sheet from below, its hours drawn sideways by a finger, twice (b.tsx Trip): right.
+- app-switcher: `plain` in a Sidebar's head beside a Workspace Switcher (drawer on a phone, Escape one by one), a Context Menu on the same value; its foot locks the page (c.tsx Suite, Till): right.
+- workspace-switcher: in that head; asks by an alert Dialog when words are unsaved (stay, stay again, leave), `onAdd` opens a Dialog with a form twice, the one in use is left from the User Menu (c.tsx Suite): right.
+- lock-screen: comes over an App Switcher's pane, a Popover with a field, a Sheet with a field begun (still there after), with a Notification Center on it; a wrong code and the right one eight times, mouse and finger (c.tsx Till): right.
+- heatmap: its days bounded by a Date Range Picker and by buttons (a year, two months, again), another kind by Select, the day that is read opens a Dialog; mouse, keys, finger (d.tsx Walks): right. Known: a button that needs `active` is off by the time Tab reaches it.
+- radar-chart: read together with a Data Table's row, a second shape by Select or none, fewer spokes and back, in a Sheet on the same `active` (d.tsx Houses): right.
+- viewer-360: as a Product Card's picture under a Hotspot, its photos changed by Tabs, turned to a side by buttons, larger in a Dialog on the same angle and back, twice; mouse and finger (d.tsx Chair): right.
+- code-editor: files in Browser Tabs, a JSON Viewer beside it in Resizable Panels, wrong and undone, read only and written again, twice (d.tsx Files): right. (`key` per file: the undo is that of the file as it was opened.)
+- virtual-list: letters found by an Input, each in a Context Menu, drawn aside by a finger, opened in a Sheet and deleted there, put back by a Toast in its place, twice (e.tsx Post): right but for A1 (counted with back-to-top).
+- ticket: three in a Carousel (drawn on by mouse and finger), how many people by a Number Input (its code is another), read at the gate in a Sheet and given back, filtered by Tabs (e.tsx Wallet): right.
+- scroll-progress: `from="article"` with articles changed by Tabs, one that unfolds and folds, one shorter than the window; over a Virtual List; in a Sheet over a page with a line of its own; twice (e.tsx Reader): right.

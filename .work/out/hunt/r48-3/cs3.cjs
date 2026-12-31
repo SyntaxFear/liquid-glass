@@ -1,0 +1,2 @@
+module.exports = async (x) => { const { open, settle } = x, { drag } = require('./lib.cjs')(x)
+  const g = await open('a/Flats', { width: 500, height: 800 }); await drag(g, g.locator('[data-flat]').first().locator('h3'), -260); await settle(g, 1200); await g.locator('[data-flat]:not([inert] *)').getByRole('button', { name: 'Keep' }).click(); await settle(g, 1500); await g.screenshot({ path: __dirname + '/pic/cs.png' }); await g.done() }

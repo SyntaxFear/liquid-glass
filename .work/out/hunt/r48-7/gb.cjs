@@ -1,0 +1,3 @@
+module.exports = async (x) => { const { open, ok, settle } = x; const D = __dirname + '/pic/'; const dark = process.env.K === 'd'
+ const o = dark ? { width: 390, height: 844, touch: true, theme: 'dark', wait: 2200 } : { width: 700, height: 900, wait: 2200 }; const hit = (l) => (o.touch ? l.tap() : l.click())
+ for (const [n, f] of [['Disk'], ['Club', async (p) => { await hit(p.getByRole('button', { name: /Fay|Chie/ }).first()) }], ['Places', async (p) => { await hit(p.getByRole('button', { name: 'Places' })) }], ['Till', async (p) => { await hit(p.getByRole('button', { name: /Total/ })) }]]) { const p = await open('b/' + n, o); if (f) { await f(p); await settle(p, 2200) } await p.screenshot({ path: D + 'gb' + n + '.png' }); await p.done() } }

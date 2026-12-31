@@ -1,0 +1,3 @@
+module.exports = async (x) => { const { open, settle } = x
+  const g = await open('b/Team', { width: 900, height: 620 }); await g.locator('[data-card=leo]').click(); await settle(g, 1500); await g.screenshot({ path: __dirname + '/pic/org.png' }); await g.done()
+  const h = await open('b/Sell', { width: 700, height: 760, theme: 'dark' }); await h.getByRole('button', { name: 'Sell' }).click(); await settle(h, 1000); await h.locator('[data-cascader-field] button').first().click(); await settle(h, 600); await h.getByRole('option', { name: 'Kitchen' }).or(h.getByRole('option', { name: 'Home' })).first().click(); await settle(h, 1500); await h.screenshot({ path: __dirname + '/pic/cas.png' }); await h.done() }

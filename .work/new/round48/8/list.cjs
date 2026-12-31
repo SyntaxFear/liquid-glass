@@ -1,0 +1,7 @@
+// The cross of the bar is pressed where it is seen.
+module.exports=async({open,ok,settle})=>{const S=(process.env.S||'TopAfter,TopBefore,TopIcons,TopFixed,FabAfter,FabBefore,FabIcons,DialAfter').split(',');for(const wide of (process.env.W||'390,360,1280').split(',').map(Number))for(const s of S){const touch=wide<700,p=await open('list/'+s,{nogl:!process.env.GL,width:wide,height:touch?760:800,touch});
+await p.evaluate(()=>scrollTo(0,900));await settle(p,900);const tap=async(x,y)=>touch?p.touchscreen.tap(x,y):p.mouse.click(x,y);for(const i of [22,23,24])await p.getByText('Letter '+i,{exact:true})[touch?'tap':'click']();await settle(p,1200);
+const c=await p.locator('button[aria-label="Clear the selection"]').boundingBox(),y0=await p.evaluate(()=>scrollY);
+if(process.env.GL)await p.screenshot({path:`${__dirname}/${process.env.TAG||'now'}-${wide}-${s}.png`,clip:{x:0,y:560,width:Math.min(wide,430),height:200}});
+const other=await p.evaluate(()=>{const b=[...document.querySelectorAll('button')].find(b=>/^(Write|Add|Back to top)$/.test(b.getAttribute('aria-label')||b.innerText.trim()));if(!b||getComputedStyle(b).visibility==='hidden')return'gone';const q=b.getBoundingClientRect();return Math.round(q.x)+'..'+Math.round(q.right)});
+await tap(c.x+c.width/2,c.y+c.height/2);await settle(p,1300);const L=await p.evaluate(()=>L.splice(0).join());ok(`${wide} ${s}: the cross lets them go`,L==='clear',`cross ${Math.round(c.x)}..${Math.round(c.x+c.width)}, other ${other}; told ${L||'nothing'}, scrolled ${y0} to ${await p.evaluate(()=>scrollY)}`);await p.done()}}

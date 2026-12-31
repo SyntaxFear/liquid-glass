@@ -1,0 +1,7 @@
+// A1: a context menu held open by a finger in a layer. Fails now (3), passes with patches.cjs.
+module.exports = async (x) => { const { open, ok, settle } = x
+ for (const I of ['Dialog', 'Sheet', 'Popover', '']) { const p = await open('h/Hold' + I, { nogl: true, width: 390, height: 844, touch: true }); if (I) { await p.getByRole('button').first().tap(); await settle(p, 900) }
+  const c = await p.context().newCDPSession(p), n = () => p.getByRole('menuitem').count(); const hold = async (ms) => { const q = await p.locator('[data-k=plain]').boundingBox(); await c.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: q.x + 60, y: q.y + 60 }] }); await settle(p, ms); await c.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await settle(p, 600) }
+  for (const r of [1, 2]) { await hold(900); ok(`${I || 'page'} ${r}: the menu stays as the finger lifts`, (await n()) === 2, await n()); if (await n()) { await p.getByRole('menuitem', { name: 'Rename' }).tap(); await settle(p, 600); ok(`${I || 'page'} ${r}: an item is chosen and the layer stays`, (await n()) === 0 && (!I || (await p.locator('[data-k=plain]').isVisible()))) } }
+  await hold(900); if (await n()) { const q = await p.locator('[data-k=plain]').boundingBox(); await p.touchscreen.tap(q.x + 5, q.y + 5); await settle(p, 600); ok(`${I || 'page'}: a tap beside it shuts it, and only it`, (await n()) === 0 && (await p.locator('[data-k=plain]').isVisible()), await n()) }
+  await p.done() } }

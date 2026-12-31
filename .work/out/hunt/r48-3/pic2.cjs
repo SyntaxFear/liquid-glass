@@ -1,0 +1,2 @@
+module.exports = async (x) => { const { open, settle } = x
+  const g = await open('d/Player', { width: 480, height: 620 }); await g.evaluate(() => { const p = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { this.muted = true; return p.call(this) } }); await g.getByRole('button', { name: 'Play', exact: true }).click(); await g.getByRole('button', { name: 'Words', exact: true }).click(); await settle(g, 2500); await g.screenshot({ path: __dirname + '/pic/ly.png' }); await g.done() }

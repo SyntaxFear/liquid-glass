@@ -1,0 +1,4 @@
+module.exports = async (x) => { const { open, ok, settle } = x; const D = __dirname + '/pic/'
+for (const [k, o] of [['l', { width: 900, height: 700, wait: 2500 }], ['d', { width: 390, height: 700, touch: true, theme: 'dark', wait: 2500 }]]) { const hit = (l) => (o.touch ? l.tap() : l.click()); let p = await open('a/Trip', o)
+ await hit(p.getByRole('button', { name: 'Svaneti' }).first()); await settle(p, 800); await p.evaluate(() => scrollTo(0, 1200)); await settle(p, 1500); await p.screenshot({ path: D + 'g1' + k + '.png' }); await hit(p.getByRole('button', { name: 'Share' })); await settle(p, 1800); await p.screenshot({ path: D + 'g2' + k + '.png' }); await p.done()
+ p = await open('a/Checkout', o); await hit(p.getByRole('button', { name: 'Next' })); await settle(p, 800); await hit(p.getByRole('button', { name: 'Next' })); await settle(p, 2200); await p.screenshot({ path: D + 'g3' + k + '.png' }); await p.done() } }

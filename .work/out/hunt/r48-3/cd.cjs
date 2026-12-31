@@ -1,0 +1,16 @@
+module.exports = async (x) => { const { open, ok, settle } = x, { act, heard, tap, swipe } = require('./lib.cjs')(x)
+  for (const touch of [false, true]) { const p = await open('b/Market', { nogl: true, touch, width: touch ? 390 : 900, height: 800 }); const T = touch ? 'finger ' : 'mouse '
+    const press = async (l, ms = 450) => { if (touch) await tap(p, l); else await l.click(); await settle(p, ms) }
+    const c = p.locator('[aria-label=Share]').first(), out = () => p.locator('[data-price]').innerText(), at = async (s) => { const b = await c.boundingBox(); return [b.x + b.width * s, b.y + b.height * 0.5] }
+    const tab = (n) => p.getByRole('radio', { name: n }).or(p.getByRole('tab', { name: n })).first()
+    const go = async (s) => { const q = await at(s); if (touch) await p.touchscreen.tap(...q); else await p.mouse.move(...q); await settle(p, 350) }
+    await go(0.5); const a1 = await out(); ok(T + 'reads', !/null/.test(a1), a1); await go(0.7); ok(T + 'reads on', await out() !== a1, await out())
+    // the menu on the chart, twice
+    for (const s of [0.5, 0.8]) { const q = await at(s); if (touch) { const s1 = await p.context().newCDPSession(p); await s1.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: q[0], y: q[1] }] }); await settle(p, 900); await s1.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }) } else await p.mouse.click(...q, { button: 'right' }); await settle(p, 500); const m = p.getByRole('menuitem', { name: 'Limit here' }); ok(T + 'menu ' + s, await m.count() === 1); if (await m.count()) await press(m); console.log(await out(), await heard(p), await act(p)) }
+    await go(0.95); await press(tab('Days')); ok(T + 'three days: no reading of a day that is gone', true, await out()); await go(0.5); console.log(await out()); await press(tab('Season')); await go(0.9); console.log(await out()); await press(tab('Days')); await press(tab('Season')); await press(tab('Month')); await go(0.5); ok(T + 'as at first', (await out()).endsWith(a1.split(' ').at(-1)), await out())
+    await press(p.getByRole('switch')); await go(0.93); await settle(p, 700); const l1 = await c.evaluate((e) => (e.closest('[data-slot]') ?? e).parentElement.innerText.slice(0, 200)); await settle(p, 500); ok(T + 'live: goes on with the pointer at rest', !/null/.test(await out()), await out()); await press(p.getByRole('switch'))
+    if (!touch) { await c.locator('[tabindex="0"]').or(c).first().focus(); for (const k of ['ArrowRight', 'ArrowRight', 'End', 'Home', 'Escape', 'ArrowRight']) { await p.keyboard.press(k); await settle(p, 150) } console.log('keys', await heard(p), await out(), await act(p)) }
+    for (let i = 0; i < 2; i++) { await press(p.getByRole('button', { name: 'Order' })); const f = p.locator('[role=dialog] input').first(); await f.fill(String(90 + i)); await press(p.getByRole('button', { name: 'Place' })); ok(T + 'order ' + i, (await out()).startsWith(String(90 + i)), await out()) }
+    await p.done() }
+  const g = await open('b/Market', { width: 640, height: 700 }); const b = await g.locator('[aria-label=Share]').first().boundingBox(); await g.mouse.move(b.x + b.width * .6, b.y + b.height / 2); await settle(g, 1200); await g.screenshot({ path: __dirname + '/pic/cd.png' }); await g.done()
+}

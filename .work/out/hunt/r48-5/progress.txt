@@ -1,0 +1,14 @@
+testimonial A=0 B=0
+masonry-grid A=0 B=0
+quick-look A=0 B=0
+drawing-canvas A=0 B=0
+poll A=0 B=0
+seat-picker A=0 B=0
+xy-pad A=0 B=0
+barcode-scanner A=0 B=0
+scatter-plot A=0 B=0
+funnel-chart A=0 B=0
+word-cloud A=0 B=0
+download-button A=0 B=0
+time-zone-picker A=0 B=0
+like-button A=0 B=1

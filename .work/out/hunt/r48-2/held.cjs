@@ -1,0 +1,7 @@
+module.exports = async (x) => { const { open, ok, settle } = x, { heard, act, mid, pic } = require('../lib.cjs')(x)
+ const p = await open('a/Editor', { nogl: true, width: 1000, height: 800 }), tree = (n) => p.getByRole('treeitem', { name: n }), tab = (n) => p.getByRole('tab', { name: n }), W = () => p.evaluate(() => [...document.querySelectorAll('[data-sortable-row]')].map((e) => Math.round(e.getBoundingClientRect().width)).join())
+ for (const n of ['log.json', 'plan.md']) await tree(n).click(); await settle(p, 900); console.log('five', await W()); await tab('notes.md').click(); await p.getByRole('textbox', { name: 'notes.md' }).fill('eggs')
+ const cross = async (n) => { await tab(n).hover(); await settle(p, 200); const [a, b, r] = await mid(tab(n)); await p.mouse.click(r.x + r.width - 14, b); await settle(p, 700) }
+ const five = await W(); await cross(/notes/); await p.getByRole('button', { name: 'Close it' }).click(); await settle(p, 2000); const four = await W(); console.log('asked and closed, the mouse is away', four); ok('the four share the bar once the mouse is not over it', four !== five.split(',').slice(1).join(), four); await pic(p, 'held')
+ for (const n of ['notes.md', 'trip.md', 'map.md']) await tree(n).click(); await settle(p, 900); console.log('seven from the tree', await W()); ok('seven are narrower than five', +(await W()).split(',')[0] < +five.split(',')[0], await W())
+ await p.mouse.move(600, 34); await settle(p, 200); await p.mouse.move(600, 600); await settle(p, 600); console.log('after a visit', await W()); await p.done() }

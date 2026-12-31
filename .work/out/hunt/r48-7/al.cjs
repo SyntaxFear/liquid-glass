@@ -1,0 +1,5 @@
+module.exports = async (x) => { const { open, ok, settle } = x, { J, heard, act, keys } = require('./lib.cjs')(x)
+for (const ana of [0, 1]) for (const gap of [60, 150, 350, 600]) { const p = await open('a/Album', { nogl: true }); const d = p.getByRole('dialog')
+ await p.evaluate(() => document.addEventListener('click', (e) => (window.heard ??= []).push('click ' + e.target.textContent.slice(0, 12) + ' ' + e.target.tagName + ' ' + (e.target.dataset?.slot ?? '')), true))
+ await p.getByRole('button', { name: 'Send Lake' }).click(); await settle(p, 800); if (ana) { await d.getByRole('button', { name: 'Ana', exact: true }).click(); await settle(p, 250) } await heard(p)
+ const b = await p.getByRole('button', { name: 'Send Peak' }).boundingBox(); await p.keyboard.press('Escape'); await settle(p, gap); await p.mouse.click(b.x + 9, b.y + 9); const t = []; for (let i = 0; i < 6; i++) { await settle(p, 250); t.push(await d.count()) } console.log('ana', ana, 'gap', gap, J(await heard(p)), t.join(), (await d.count()) ? (await d.innerText()).slice(0, 12) : ''); await p.done() } }

@@ -1,0 +1,10 @@
+// A1: DIR=.work/out/hunt/r48-4 node .work/tools/scenes.cjs main film   (fails now, passes with PATCH=.work/out/hunt/r48-4/patches.cjs)
+const {swipe}=require('./lib.cjs')
+module.exports=async({open,ok,settle})=>{for(const o of [{nogl:true,touch:true,width:390,height:844},{nogl:true,touch:true,width:820,height:1180},{nogl:true}]){const at=(o.touch?'finger ':'mouse ')+(o.width??1000);let p,b
+const where=()=>p.evaluate(()=>/\d of \d: (\w+)/.exec(document.querySelector('[data-glass-story-viewer]')?.innerText??'')?.[1]??'shut')
+const go=async()=>{p=await open('film/Friends',o);const n=p.getByRole('button',{name:/^Nino/}).first();o.touch?await n.tap():await n.click();await settle(p,900);b=await p.evaluate(()=>{const r=document.querySelector('[data-glass-story-viewer]>div:nth-child(2)').getBoundingClientRect();return{x:r.x,y:r.y,w:r.width,h:r.height}})}
+const press=async f=>{const x=b.x+b.w*f,y=b.y+b.h*.4;o.touch?await p.touchscreen.tap(x,y):await p.mouse.click(x,y);await settle(p,600)}
+await go();await press(.8);ok(at+': on to the film',await where()==='Boat',await where());await press(.8);ok(at+': a press on the film goes on',await where()==='Lamp',await where());if(await where()!=='shut'){await press(.1);await press(.1);ok(at+': back over the film',await where()==='Bay',await where());await press(.8);await press(.8);await press(.8);ok(at+': to the next one\'s film',await where()==='Road',await where());await press(.8);ok(at+': and on from it',await where()==='Cups',await where());await press(.8);ok(at+': after the last it shuts',await where()==='shut')}await p.done()
+await go();await press(.8);await press(.1);ok(at+': a press on its first third goes back',await where()==='Bay',await where());await p.done()
+if(o.touch){await go();await press(.8);await swipe(p,b.x+b.w*.8,b.y+300,-b.w*.6,0);await settle(p,800);ok(at+': drawn aside from the film',await where()==='Road',await where());await swipe(p,b.x+b.w*.5,b.y+200,0,260);await settle(p,800);ok(at+': pulled down from the film',await where()==='shut',await where());await p.done()}
+}}

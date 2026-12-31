@@ -1,0 +1,2 @@
+module.exports = async (x) => { const { open, settle } = x, { pic, keys } = require('../lib.cjs')(x), O = { width: 1000, height: 760, theme: 'dark' }
+ let p = await open('d/Keys', O); await p.getByRole('button', { name: 'File' }).click(); await settle(p, 2000); await p.getByRole('menuitem', { name: /Shortcuts/ }).click(); await settle(p, 3000); await p.getByRole('button', { name: /^Note/ }).click(); await keys(p, ['Control+k'], 1500); await pic(p, 'h4'); await p.done() }

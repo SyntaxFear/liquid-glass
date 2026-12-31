@@ -1,0 +1,3 @@
+module.exports = (x) => ({ ...require('/home/user/liquid-glass/.work/out/hunt/r46-1/lib.cjs')(x),
+ finger: async (p) => { const c = await p.context().newCDPSession(p); const t = (type, x, y) => c.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] }); return { t, drag: async (x, y, dx, dy, n = 12, ms = 20) => { await t('touchStart', x, y); for (let i = 1; i <= n; i++) { await t('touchMove', x + dx * i / n, y + dy * i / n); await p.waitForTimeout(ms) } await t('touchEnd') } } },
+ mid: async (l) => { const r = await l.boundingBox(); return [r.x + r.width / 2, r.y + r.height / 2, r] } })

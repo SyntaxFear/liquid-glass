@@ -1,0 +1,5 @@
+module.exports = async (x) => { const { open, ok, settle } = x, { heard } = require('./lib.cjs')(x)
+  const p = await open('b/Plan', { nogl: true, width: 1000, height: 800 }); const btn = (i) => p.locator('ul > li').filter({ has: p.locator('button') }).nth(i).locator('button').first(), D = p.locator('[role=dialog]')
+  await btn(2).scrollIntoViewIfNeeded()
+  for (const ms of [0, 100, 250, 400, 600, 900]) { await btn(2).click(); await settle(p, 700); await p.keyboard.press('Escape'); await settle(p, ms); const b = await btn(2).boundingBox(); const hit = await p.evaluate(([x, y]) => { const e = document.elementFromPoint(x, y); return e.tagName + ' ' + (e.closest('[data-slot]')?.dataset.slot ?? '') + ' ' + e.textContent.slice(0, 20) }, [b.x + b.width / 2, b.y + b.height / 2]); await p.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await settle(p, 1200); console.log(ms, hit, 'open', await D.count(), await heard(p)); if (await D.count()) await p.keyboard.press('Escape'); await settle(p, 1500); await heard(p) }
+  await p.done() }
