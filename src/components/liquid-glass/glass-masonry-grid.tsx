@@ -76,10 +76,13 @@ export function GlassMasonryGrid({ columns, columnWidth, className = '', style, 
       across = count
       const were = new Map(places)
       places.clear()
+      // (What comes among others that stay goes by how long the columns are in all: before the first of them each is empty.)
+      const long = stays ? ends.map((_, column) => items.reduce((sum, { item, height }) => sum + (were.get(item)?.column === column ? height + gap : 0), 0)) : ends
       for (const { item, height } of items) {
         const was = stays ? were.get(item) : undefined
         // (Of columns that end within a hair of each other the first: the order is easier to follow.)
-        const column = was ? was.column : ends.findIndex((end) => end <= Math.min(...ends) + 1)
+        const column = was ? was.column : long.findIndex((end) => end <= Math.min(...long) + 1)
+        if (!was && stays) long[column] += height + gap
         places.set(item, { column, height })
         // All of them stand in one row, each as far down as its column has come: that row is then as high as the longest.
         const top = `${ends[column]}px`
