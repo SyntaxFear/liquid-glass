@@ -4325,7 +4325,7 @@ function createEngine(): GlassEngine | null {
     for (const { addedNodes } of changes) for (const el of addedNodes) if (el instanceof Element) spans.observe(el)
     shifted()
   })
-  let [restTimer, stillTimer, wordTimer] = [0, 0, 0]
+  let [restTimer, stillTimer, wordTimer, wordBy] = [0, 0, 0, 0]
   const restyled = new Set<Element>()
   /** How tall a text was when it last changed: one that grows pushes what stands below it. */
   const tall = new WeakMap<Element, number>()
@@ -4360,7 +4360,11 @@ function createEngine(): GlassEngine | null {
     }
     if (said) {
       clearTimeout(wordTimer)
-      wordTimer = window.setTimeout(lookSoon, SHIFT_REST)
+      wordBy ||= performance.now() + SHIFT_MOST
+      wordTimer = window.setTimeout(() => {
+        wordBy = 0
+        lookSoon()
+      }, Math.min(SHIFT_REST, wordBy - performance.now()))
     }
     if (!told) return
     const now = performance.now()
