@@ -360,7 +360,7 @@ export function GlassBookingSlots({
                     // (A press on the label of the Field goes to the list, and from it to a time.)
                     onFocus={({ target }) => {
                       within.current = true
-                      if (target === list.current) optionOf(stop)?.focus()
+                      if (target === list.current) optionOf(stop)?.focus({ preventScroll: true })
                     }}
                     onBlurCapture={({ relatedTarget }) => void (within.current = !!list.current?.contains(relatedTarget) || !document.hasFocus())}
                   >
