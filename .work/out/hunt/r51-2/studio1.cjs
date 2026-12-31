@@ -1,0 +1,23 @@
+const { focus, pic, show, wide } = require('./lib.cjs'), J = JSON.stringify
+module.exports = async ({ open, ok, settle }) => {
+ for (const o of process.env.TOUCH ? [{ width: 390, height: 844, touch: true }] : [{ width: 1280, height: 800 }]) {
+  let p = await open('studio/Studio', { nogl: true, ...o, wait: 1300 }); const W = o.width
+  const b = (n) => p.getByRole('button', typeof n === 'string' ? { name: n, exact: true } : { name: n }), act = (l) => o.touch ? l.tap() : l.click(), one = (s) => s.replace(/\s+/g, ' ').slice(0, 260)
+  const say = async (n) => { console.log(n, '| focus', await focus(p), '|', J(await show(p)).slice(0, 220)); const d = await wide(p); if (d > 0) ok('width ' + n, false, String(d)) }
+  const cdp = await p.context().newCDPSession(p)
+  const draw = async (a, bb) => { const s = p.locator('[data-slot*=drawing] canvas, canvas').last(); const r = await p.getByRole('dialog').locator('[role=application],[role=img],[tabindex="0"]').evaluateAll((e) => e.map((x) => [x.getAttribute('role'), x.getAttribute('aria-label'), x.getBoundingClientRect().toJSON()])); const box = r.find((x) => x[2].height > 150)[2]; const at = (f, t) => [box.x + box.width * f, box.y + box.height * t]
+    if (o.touch) { const T = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] }); await T('touchStart', ...at(...a)); for (let i = 1; i <= 12; i++) { await T('touchMove', ...at(a[0] + (bb[0] - a[0]) * i / 12, a[1] + (bb[1] - a[1]) * i / 12)); await settle(p, 16) } await T('touchEnd') }
+    else { await p.mouse.move(...at(...a)); await p.mouse.down(); await p.mouse.move(...at(...bb), { steps: 12 }); await p.mouse.up() } await settle(p, 250) }
+  const strokes = () => p.evaluate(() => window.edit?.ink?.strokes.length ?? 0)
+  await pic(p, 's0' + W); await act(b('New')); await settle(p, 900); await say('new'); await act(b('Keep it')); await settle(p, 500); await say('empty'); console.log(one(await p.getByRole('dialog').innerText()))
+  await draw([0.2, 0.3], [0.8, 0.7]); await draw([0.8, 0.3], [0.2, 0.7]); console.log('strokes', await strokes()); await say('drawn')
+  await act(p.getByRole('radio', { name: 'Ground' }).or(p.getByRole('tab', { name: 'Ground' })).first()); await settle(p, 600); await pic(p, 's1' + W); await act(p.getByRole('dialog').getByRole('button', { name: 'Field' }).or(p.getByRole('dialog').getByRole('radio', { name: 'Field' })).first()); await settle(p, 300); console.log('ground', await p.evaluate(() => window.edit.ground))
+  await act(b('Keep it')); await settle(p, 900); await say('no name'); await p.keyboard.type('Cross'); await act(p.getByRole('radio', { name: 'Drawing' }).or(p.getByRole('tab', { name: 'Drawing' })).first()); await settle(p, 600); console.log('strokes', await strokes()); console.log('undo off', await b('Undo').isDisabled()); await pic(p, 's2' + W)
+  await draw([0.5, 0.1], [0.5, 0.9]); console.log('strokes', await strokes()); await act(b('Undo')); await settle(p, 300); console.log('undone', await strokes())
+  await p.keyboard.press('Escape'); await settle(p, 800); await say('ask'); await act(b('Go on')); await settle(p, 700); await say('go on'); await act(b('Keep it')); await settle(p, 1000); await say('taken'); console.log(one(await p.getByRole('dialog').innerText())); await p.keyboard.type(' 2'); await act(b('Keep it')); await settle(p, 1500); await say('kept'); await pic(p, 's3' + W)
+  console.log(J(await p.locator('[data-c]').evaluateAll((a) => a.map((e) => e.dataset.c)))); const nm = await p.locator('[data-c]').first().getAttribute('data-c'); const [d] = await Promise.all([p.waitForEvent('download'), act(b('Get ' + nm))]); console.log(d.suggestedFilename())
+  await act(b('See ' + nm)); await settle(p, 800); await say('seen'); await pic(p, 's4' + W); await act(p.getByRole('dialog').getByRole('button', { name: 'Change' })); await settle(p, 1200); await say('change'); console.log('strokes', await strokes()); await pic(p, 's5' + W); await act(p.getByRole('dialog').getByRole('button', { name: 'Clear', exact: true }).first()); await settle(p, 300); console.log('cleared', await strokes()); await p.keyboard.press('Escape'); await settle(p, 800); await act(b('Leave')); await settle(p, 1000); await say('left')
+  await act(b('More about ' + nm)); await settle(p, 500); await act(p.getByRole('menuitem', { name: 'Delete' })); await settle(p, 700); await say('deleted'); await act(b('Undo')); await settle(p, 900); await say('undone'); await act(b('Theme')); await settle(p, 500); await pic(p, 's6' + W)
+  console.log(J(await p.evaluate(() => window.L)))
+ }
+}

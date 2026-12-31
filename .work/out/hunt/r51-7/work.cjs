@@ -1,0 +1,30 @@
+const D = __dirname.replace(/\/t\/.*/, '')
+module.exports = async ({ open, ok, settle }) => {
+  const p = await open('work/App', { nogl: true, width: 1280, height: 800 })
+  const pic = (n) => p.screenshot({ path: `${D}/${n}.png` })
+  const foc = () => p.evaluate(() => { const a = document.activeElement; return a === document.body ? 'BODY' : `${a.tagName} ${(a.getAttribute('aria-label') || a.getAttribute('aria-valuetext') || a.textContent || '').trim().slice(0, 40)} ${a.getAttribute('aria-valuetext') ?? ''}` })
+  const L = () => p.evaluate(() => (window.L ?? []).splice(0).join('|'))
+  const step = async (n, f, ms = 700) => { try { await f() } catch (e) { ok(n, false, e.message.slice(0, 500)); await pic('err-' + n.replace(/\W+/g, '_')); throw e } await settle(p, ms); console.log(n, '=>', await foc(), '|', await L()) }
+  const k = async (...a) => { for (const x of a) { await p.keyboard.press(x); await settle(p, 120) } }
+  const rows = async () => console.log('   ', await p.locator('[data-read]').innerText(), '|', (await p.locator('[data-rows]').innerText()).replace(/\n/g, ', '))
+  await step('sankey keys', async () => { await p.getByRole('slider', { name: 'Where it goes' }).focus(); await k('ArrowRight', 'ArrowRight', 'ArrowRight') }); await rows(); await pic('w1')
+  await step('july while read', async () => { await p.getByRole('radio', { name: 'July' }).click() }, 200); await pic('w2'); await settle(p, 1200); await rows(); await pic('w3')
+  await step('to sankey', async () => { const b = await p.getByRole('slider', { name: 'Where it goes' }).boundingBox(); await p.mouse.move(b.x + 8, b.y + b.height / 2, { steps: 4 }) }); await rows(); await pic('w4')
+  await step('settings', () => p.getByRole('button', { name: 'Settings' }).click()); await pic('w5')
+  await step('tax', async () => { await k('Control+a'); await p.keyboard.type('001234567'); await k('Tab', 'ArrowDown', 'ArrowDown', 'ArrowRight', 'ArrowDown') }); await pic('w6')
+  await step('save', () => p.getByRole('button', { name: 'Save' }).click(), 1000); await pic('w7')
+  await step('cancel, open again', async () => { await k('Escape'); await settle(p, 500); await p.getByRole('button', { name: 'Settings' }).click() }); await pic('w8')
+  await step('good', async () => { await p.keyboard.type('98-7654321'); await k('Enter') }, 1100); await pic('w9')
+  await step('fr', async () => { await p.getByRole('button', { name: /Language/ }).click(); await settle(p, 500); await k('f', 'Enter') }); await pic('w10')
+  await step('send', () => p.getByRole('button', { name: 'Send in' }).click(), 300); await settle(p, 1300); await pic('w11')
+  await step('later', async () => { await k('Tab', 'Tab', 'Enter') }); await pic('w12')
+  await step('send again', () => p.getByRole('button', { name: 'Send in' }).click(), 1500); await pic('w13'); await step('back', () => p.keyboard.press('Tab').then(() => p.keyboard.press('Enter')))
+  await step('share', () => p.getByRole('button', { name: 'Share' }).click()); await step('bank', async () => { await k('ArrowRight', 'Enter') }); await step('ines', () => k('ArrowLeft', 'Enter'), 1700); await pic('w14')
+  await step('papers', () => p.getByRole('button', { name: 'Papers' }).click()); 
+  await step('look', async () => { await p.getByRole('button', { name: /Boiler/ }).focus(); await k('Space') }, 900); await pic('w15')
+  await step('delete', () => p.getByRole('button', { name: /Delete/ }).click()); await pic('w16')
+  await step('undo', () => p.getByRole('button', { name: 'Undo' }).click()); await pic('w17')
+  await step('shut', () => k('Escape')); await step('shut2', () => k('Escape')); await pic('w18')
+  await step('guide', async () => { await p.evaluate(() => (window.fail = true)); await p.getByRole('button', { name: 'Guide' }).click() }, 1500); await pic('w19')
+  await p.done()
+}

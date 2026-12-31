@@ -1,0 +1,15 @@
+battery A=0 B=0
+lyrics A=0 B=0
+map A=0 B=0
+card-input A=0 B=0
+barcode-scanner A=0 B=0
+flip-card A=0 B=0
+tilt-card A=0 B=0
+leaderboard A=0 B=0
+candlestick-chart A=0 B=0
+scatter-plot A=0 B=0
+tree-table A=0 B=0
+gantt-chart A=0 B=0
+flow-diagram A=0 B=0
+playlist A=0 B=0
+notification-center A=0 B=0

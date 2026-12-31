@@ -1,0 +1,8 @@
+module.exports = async (x) => { const { open, ok, settle } = x, L = require('./lib.cjs')(x, 'team4'), { step } = L
+  const p = await open('team/Team', { width: 1280, height: 860, theme: process.env.TH || 'light', wait: 2500 })
+  const b = (n, o = {}) => p.getByRole('button', { name: n, ...o }), nav = async (n) => { await p.getByRole('link', { name: n, exact: true }).click(); await settle(p, 1500) }
+  await step(p, 'home', 0); for (const s of ['Bring your people', 'Take a plan', 'Choose your keys']) { await p.getByRole('checkbox', { name: s }).click(); await settle(p, 700) } await step(p, 'all done', 500); await p.getByRole('checkbox', { name: 'Take a plan' }).click(); await step(p, 'one back', 900); await p.getByRole('checkbox', { name: 'Take a plan' }).click(); await step(p, 'again', 900)
+  await nav('People'); await settle(p, 900); await p.locator('[data-card=yuki]').click(); await step(p, 'yuki', 2000); await b('Close').click(); await step(p, 'closed', 900)
+  await nav('Settings'); await step(p, 'settings', 900); await p.getByText('Look', { exact: true }).click(); await step(p, 'look', 1500); await p.getByText('Language', { exact: true }).click(); await settle(p, 800); await p.locator('main').getByRole('combobox').or(b(/English/)).first().click(); await settle(p, 900); await p.getByRole('option', { name: 'Deutsch' }).click(); await step(p, 'german', 900)
+  await nav('Home'); await step(p, 'home de', 900); console.log(await p.locator('#main').innerText().then(t => t.replace(/\n+/g, ' / ').slice(0, 900))); await nav('Plan'); await step(p, 'plan de', 900); await b(/^From /).click(); await step(p, 'months de', 1500)
+  L.sheet(2, 1000); await p.done() }

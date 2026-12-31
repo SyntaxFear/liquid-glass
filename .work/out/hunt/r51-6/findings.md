@@ -1,0 +1,5 @@
+# r51-6
+Harbour Music (m.tsx; m, m2, m3 .cjs): playlist, lyrics, leaderboard, flip-card, tilt-card, battery, notification bell in Navbar + Tab Bar + Toast with Undo + Sheet + Form; mouse, keys, finger; dark in the middle; dev console clean.
+Ferry (f, g, g2 .tsx/.cjs): map, card-input, barcode-scanner, flip-card, tilt-card, notification-center, flow-diagram + Listbox, Tabs, Sheet, Form, Select, Dialog, Popconfirm, QR Code, Toast; refused card, closed and opened again, given back, wrong code; mouse, keys, finger; glass light and dark; dev console clean.
+Vineyard office (w, w2, w3, w4, c): gantt-chart, tree-table, flow-diagram, scatter-plot, candlestick-chart, bell + Sidebar, Sheet with Form, alert Dialog, Toast with Undo, Select, Tabs; a move the server refuses, a task dropped and brought back, renamed, taken out from the table, all pages follow; mouse, keys, finger; glass dark and light; dev console clean.
+n, o .cjs: playlist and bell emptied by swipe and by keys, song that plays taken off, Undo. No A, no B in the fifteen.

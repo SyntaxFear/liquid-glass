@@ -1,0 +1,6 @@
+## A1 masonry-grid: what comes at the front of a board that is in use (pointer on it, or the focus in it) always goes into the first column
+Who: a visitor whose mouse rests on a wall with the newest first while posts come in; or who presses Copy / Duplicate / Pin on a card (the copy stands first), or Undo of a deletion, mouse, finger or keys.
+What: every one of them lands in column 1. Eight new posts at 900 px: ten in the first column, two in each other; it ends at 1534 px, the others at 346, and it stays so after the pointer has left (feed0.png). Three copies on a phone: 6 notes beside 3.
+Why: glass-masonry-grid.tsx:89 `lay(keep)`: the others keep their column, but a newcomer is measured by `ends`, how long the columns are SO FAR; before the first of the others all are empty, so the first is always taken.
+Repair: patches.cjs (2 places in `lay`): while the others stay, a newcomer goes by how long the columns are in all. Appended ones go where they went. Shown by board.tsx/.cjs (5 fail now, 0 with it); standing test masonry-grid ALL PASS with it.
+The other 13: no A, no B. shop.tsx (shop1..6.cjs), dash.tsx (dash1..3), studio.tsx (studio1..3): PART=<n>, TOUCH=1 for the finger in dash1 and studio1.

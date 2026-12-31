@@ -1,0 +1,15 @@
+const {drive}=require('./drv.cjs')
+module.exports=async({open,ok})=>{const p=await open('team/App',{nogl:true,width:1280,height:900,wait:1500});const a=drive(p,'lab')
+console.log(await p.evaluate(()=>[...document.querySelectorAll('button')].filter(b=>/People/.test(b.textContent)).map(b=>b.outerHTML.slice(0,300)+' in '+b.closest('[data-slot]')?.dataset.slot).join('\n')))
+await p.getByRole('button',{name:'Close',exact:true}).focus();await a('alert closed by Enter',()=>p.keyboard.press('Enter'))
+await p.keyboard.press('Control+b');await p.waitForTimeout(500);console.log((await p.locator('body').ariaSnapshot()).slice(0,500));
+await a('people',()=>p.getByRole('button',{name:/People/}).first().click())
+await a('hover',()=>p.getByRole('link',{name:'Mateo Silva'}).hover(),900)
+await a('next name',()=>p.getByRole('link',{name:'Ana Beridze'}).hover(),700)
+await a('go away: ctrl+k arch',async()=>{await p.keyboard.press('Control+k');await p.waitForTimeout(300);await p.keyboard.type('arch');await p.keyboard.press('Enter')},900)
+await a('board',()=>p.getByRole('button',{name:/^Board/}).first().click())
+await a('tour',async()=>{await p.getByText('View',{exact:true}).first().click();await p.waitForTimeout(500);await p.getByRole('menuitem',{name:/around/}).click();await p.waitForTimeout(900);await p.getByRole('button',{name:'Next'}).last().click();await p.waitForTimeout(900);await p.getByRole('button',{name:'Next'}).last().click()},900)
+await a('target',()=>p.getByRole('button',{name:/^Search/}).click(),1200)
+console.log(await p.evaluate(()=>{const o=[...document.querySelectorAll('[role=option]')].find(x=>/archive/.test(x.textContent)),r=o.getBoundingClientRect(),h=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return h.outerHTML.slice(0,200)+' own '+o.contains(h)}))
+await a('mouse on archive',()=>p.getByRole('option',{name:/archive/}).click(),1200)
+await p.done()}

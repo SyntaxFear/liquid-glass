@@ -1,0 +1,5 @@
+const { said, F, shot } = require('./h.cjs')
+module.exports = async ({ open, ok, settle }) => {
+  for (const turn of process.env.NOGL ? [true, false] : [false, true]) { const p = await open('dash/Dash', { wait: 2500, quiet: true, nogl: !!process.env.NOGL, width: 1280, height: 860, theme: 'dark' }), b = (n) => p.getByRole('button', { name: n, exact: true }); await b('Room').click(); await settle(p, 800); await b('Lock').click(); await settle(p, 2500); if (turn) { await p.evaluate(() => (document.documentElement.dataset.theme = 'light')); await settle(p, 1200) } const s = p.getByRole('slider').last(); await s.focus(); await p.keyboard.press('End')
+    const t = Date.now(); let f; do { await settle(p, 300); f = await F(p) } while (!/code/.test(f) && Date.now() - t < 12000); console.log('turned', turn, 'code after', Date.now() - t, f); await p.keyboard.type('2468'); const t2 = Date.now(); do { await settle(p, 300); f = await F(p) } while (!/Lock$/.test(f) && Date.now() - t2 < 9000); console.log('open after', Date.now() - t2, await said(p), f); await settle(p, 1200); await shot(p, 'g3' + turn); await p.done() }
+}

@@ -1,0 +1,32 @@
+const D = __dirname.replace(/\/t\/.*/, '')
+module.exports = async ({ open, ok, settle }) => {
+  const p = await open('work/App', { nogl: true, width: 390, height: 760, touch: true })
+  const c = await p.context().newCDPSession(p)
+  const pic = (n) => p.screenshot({ path: `${D}/${n}.png` })
+  const foc = () => p.evaluate(() => { const a = document.activeElement; return (a === document.body ? 'BODY' : `${a.tagName} ${(a.getAttribute('aria-label') || a.textContent || '').trim().slice(0, 40)}`) + ` w${document.documentElement.scrollWidth} y${Math.round(scrollY)}` })
+  const L = () => p.evaluate(() => (window.L ?? []).splice(0).join('|'))
+  const step = async (n, f, ms = 700) => { try { await f() } catch (e) { ok(n, false, e.message.slice(0, 500)); await pic('err-' + n.replace(/\W+/g, '_')); throw e } await settle(p, ms); console.log(n, '=>', await foc(), '|', await L()) }
+  const drag = async (x, y, x2, y2, n = 8, hold = 0) => { const s = (type, X, Y) => c.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: X, y: Y }] }); await s('touchStart', x, y); if (hold) await settle(p, hold); for (let i = 1; i <= n; i++) { await s('touchMove', x + (x2 - x) * i / n, y + (y2 - y) * i / n); await settle(p, 16) } await s('touchEnd') }
+  const nav = async (n) => { await p.evaluate(() => scrollTo(0, 0)); await settle(p, 400); await p.getByRole('button', { name: 'Toggle sidebar' }).first().tap(); await settle(p, 700); await p.getByRole('button', { name: n, exact: true }).last().tap() }
+  const S = p.getByRole('slider', { name: 'Where it goes' })
+  let b = await S.boundingBox()
+  await step('tap House bar', () => p.touchscreen.tap(b.x + b.width / 3, b.y + b.height / 2)); await pic('v1')
+  await step('rest and draw', () => drag(b.x + b.width - 6, b.y + 60, b.x + 60, b.y + 90, 12, 500)); await pic('v2')
+  await step('what is new', () => nav('What is new'), 1300); await pic('v3')
+  await step('tap on', () => p.touchscreen.tap(300, 300)); await pic('v4')
+  await step('show me', () => p.getByRole('button', { name: 'Show me' }).last().tap(), 1200); await pic('v5')
+  await step('look last', () => p.getByRole('button', { name: /Taxes/ }).tap(), 900); await pic('v6')
+  await step('delete last', () => p.getByRole('button', { name: /Delete/ }).tap()); await pic('v7')
+  await step('delete', () => p.getByRole('button', { name: /Delete/ }).tap()); await step('delete', () => p.getByRole('button', { name: /Delete/ }).tap()); await step('delete all', () => p.getByRole('button', { name: /Delete/ }).tap(), 1000); await pic('v8')
+  await step('undo', () => p.getByRole('button', { name: 'Undo' }).first().tap(), 900); await pic('v9')
+  await step('guide', async () => { await p.evaluate(() => (window.fail = true)); await nav('Guide') }, 1500); await pic('v10')
+  await step('retry', () => p.getByRole('button', { name: 'Try again' }).tap(), 1800); await pic('v11')
+  await step('chapter', () => p.getByRole('option', { name: 'The old streets' }).tap(), 1500); await pic('v12')
+  await step('zoom', async () => { const r = await p.getByRole('region', { name: 'The guide' }).first(); await r.scrollIntoViewIfNeeded(); await settle(p, 300) }); await pic('v13')
+  await step('find', async () => { await p.getByRole('button', { name: /Find|Search/ }).last().tap(); await settle(p, 500); await p.keyboard.type('boat'); await p.keyboard.press('Enter') }, 1500); await pic('v14')
+  await step('enter', () => p.keyboard.press('Enter'), 1200); await pic('v15'); await step('esc', () => p.keyboard.press('Escape'))
+  await step('money', () => nav('Money'), 900); await pic('v16')
+  await step('guide again', () => nav('Guide'), 1800); await pic('v17')
+  await step('back', async () => { await p.getByRole('button', { name: 'Money' }).last().tap() }); await step('lang', async () => { await p.getByRole('button', { name: 'Toggle sidebar' }).first().tap(); await settle(p, 700); await p.getByRole('button', { name: /Language/ }).last().tap(); await settle(p, 700); await pic('v18'); await p.getByRole('menuitemradio', { name: /ქართული/ }).tap() }, 900); await pic('v19')
+  await p.done()
+}

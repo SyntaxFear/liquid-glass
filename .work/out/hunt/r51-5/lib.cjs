@@ -1,0 +1,5 @@
+module.exports = (x) => ({ ...require('/home/user/liquid-glass/.work/out/hunt/r48-5/lib.cjs')(x), ...tools(x) })
+const tools = ({ settle }) => ({
+  // whole screen: focus, layers, page width, things out over the edge, live words
+  look: (p) => p.evaluate(() => { const e = document.activeElement, w = document.documentElement; return { act: `${e.tagName}|${e.getAttribute('role') ?? ''}|${(e.getAttribute('aria-label') ?? e.textContent ?? '').slice(0, 40)}`, layers: [...document.querySelectorAll('[role=dialog],[role=alertdialog],[role=menu],[role=tooltip],[role=listbox]')].filter((d) => d.checkVisibility() && d.getBoundingClientRect().width > 2).map((d) => d.role + ':' + (d.getAttribute('aria-label') ?? d.textContent).slice(0, 24)), wide: w.scrollWidth - w.clientWidth, status: [...document.querySelectorAll('[role=status],[aria-live]')].map((s) => s.textContent.trim()).filter(Boolean).map((s) => s.slice(0, 90)), inert: document.querySelectorAll('[inert]').length, lock: getComputedStyle(document.body).overflow + '/' + getComputedStyle(w).overflow } }),
+})

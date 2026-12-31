@@ -1,0 +1,11 @@
+module.exports = async (x) => { const { open, ok, settle } = x, L = require('./lib.cjs')(x, 'team1'), { step } = L
+  const p = await open('team/Team', { nogl: true, width: 1280, height: 860 })
+  const b = (n, o = {}) => p.getByRole('button', { name: n, ...o }), nav = (n) => p.getByRole('link', { name: n, exact: true }).click(), d = p.locator('[role=dialog]')
+  await step(p, 'home', 300); await b('Invite', { exact: true }).click(); await step(p, 'invite'); await d.getByRole('button', { name: 'Invite' }).click(); await step(p, 'early'); await p.getByRole('textbox', { name: 'Name' }).fill('xeno'); await d.getByRole('button', { name: 'Invite' }).click(); await step(p, 'cannot', 1100); await p.getByRole('textbox', { name: 'Name' }).fill('Vera Moss'); await p.keyboard.press('Enter'); await step(p, 'invited', 1500)
+  await nav('People'); await step(p, 'people loading', 200); await step(p, 'people', 900)
+  await p.getByRole('treeitem', { name: /Vera/ }).click(); await step(p, 'vera'); await b('Take off the chart').click(); await step(p, 'taken off', 1000); await b('Undo').click(); await step(p, 'undone', 900)
+  await p.locator('[data-card=ines] > :last-child').click(); await step(p, 'fold', 900); await p.locator('[data-card=ines] > :last-child').click(); await step(p, 'unfold', 900)
+  await b('Invite', { exact: true }).click(); await settle(p, 500); await p.getByRole('textbox', { name: 'Name' }).fill('Kim Oh'); await p.keyboard.press('Enter'); await step(p, 'kim in chart', 1500)
+  await nav('Home'); await step(p, 'home 2'); await b('See the plans').click(); await step(p, 'plan'); await p.getByText('Yearly').click(); await step(p, 'yearly', 900); await b(/Choose Team/).click(); await step(p, 'ask'); await b('Not now').click(); await step(p, 'not now', 900); await b(/Choose Team/).click(); await settle(p, 500); await b('Take it').click(); await step(p, 'bank no', 1300); await b(/Choose Team/).click(); await settle(p, 500); await b('Take it').click(); await step(p, 'taken', 1500); await step(p, 'taken after', 2500)
+  await b('Delete Menus').click(); await step(p, 'deleted', 1000); await b('Undo').click(); await step(p, 'undo menus', 1000); await b('Send the bills').click(); await step(p, 'bills early', 900)
+  L.sheet(6, 330); await p.done() }

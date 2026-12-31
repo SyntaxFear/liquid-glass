@@ -1,0 +1,15 @@
+viewer-360 A=0 B=0
+booking-slots A=0 B=0
+equalizer A=0 B=0
+xy-pad A=0 B=0
+seat-picker A=0 B=0
+radial-menu A=0 B=0
+call-controls A=0 B=0
+workspace-switcher A=0 B=0
+world-clock A=0 B=0
+poll A=0 B=0
+activity-feed A=0 B=0
+dock A=0 B=0
+browser-tabs A=0 B=0
+gauge A=0 B=0
+bento-grid A=0 B=0

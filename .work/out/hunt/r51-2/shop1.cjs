@@ -1,0 +1,23 @@
+const { focus, pic, wide, masonry, show } = require('./lib.cjs'), J = JSON.stringify
+module.exports = async ({ open, ok, settle }) => {
+  const clean = (s) => s.replace(/0\s1\s2\s3\s4\s5\s6\s7\s8\s9/g, '#').replace(/\s+/g, ' ')
+  let p = await open('shop/Shop', { nogl: true, width: 1280, height: 800 })
+  const b = (n) => p.getByRole('button', typeof n === 'string' ? { name: n, exact: true } : { name: n })
+  const say = async (n) => console.log(n, '| focus', await focus(p), '|', J(await show(p)), await p.evaluate(() => scrollY))
+  ok('masonry', true, J(await masonry(p))); console.log(J(await masonry(p)))
+  await b(/^Like Linen throw 2(?!\d)/).click(); await settle(p, 500); console.log('unlike', await b(/^Like Linen throw 2(?!\d)/).innerText())
+  await b(/^Like Ash shelf 4(?!\d)/).click(); await settle(p, 150); console.log('p3', (await b(/^Like Ash shelf 4(?!\d)/).innerText()).replace(/\s/g, ''), await b(/^Like Ash shelf 4(?!\d)/).getAttribute('aria-pressed')); await settle(p, 900); console.log('p3 back', (await b(/^Like Ash shelf 4(?!\d)/).innerText()).replace(/\s/g, ''), await b(/^Like Ash shelf 4(?!\d)/).getAttribute('aria-pressed'))
+  await b(/^Like Oak stool 1(?!\d)/).click(); await b(/^Like Wool rug 5(?!\d)/).click()
+  await b('Add Oak stool 1').click(); await b('Add Oak stool 1').click(); await b('Add Oak stool 1').click(); await b('Add Reading lamp 3').click(); await settle(p, 400)
+  await p.getByRole('combobox', { name: 'Kind' }).or(p.getByRole('button', { name: /Kind/ })).first().click(); await settle(p, 500); await p.getByRole('option', { name: 'Light' }).click(); await settle(p, 900); console.log('light', J(await masonry(p))); await say('filtered')
+  await p.getByRole('radio', { name: 'Price' }).or(p.getByRole('tab', { name: 'Price' })).first().click(); await settle(p, 700); console.log('sorted', J(await masonry(p)))
+  await p.getByRole('link', { name: 'Liked', exact: true }).click(); await settle(p, 600); console.log('liked', J(await masonry(p)), J(await p.locator('[data-g]').evaluateAll((a) => a.map((e) => e.dataset.g)))); await b(/^Like Oak stool 1(?!\d)/).click(); await settle(p, 700); console.log('one off', J(await masonry(p))); await say('liked')
+  await p.getByRole('link', { name: 'Room', exact: true }).click(); await settle(p, 500); await b('Oak stool 1').click(); await settle(p, 600); await say('spot'); await p.getByRole('dialog').getByRole('button', { name: 'Add to bag' }).click(); await settle(p, 300)
+  await b('Reading lamp 3').click(); await settle(p, 700); await say('spot2'); await p.getByRole('dialog').getByRole('button', { name: /Like/ }).click(); await settle(p, 500); await b(/^Bag \d/).click(); await settle(p, 900); await say('bag'); await pic(p, 'bag')
+  const cart = p.getByRole('region', { name: 'Bag' }); console.log(clean(await cart.innerText()))
+  await b('Check out').click(); await settle(p, 1500); console.log('refused', clean(await cart.innerText()).slice(-90)); await say('refused')
+  await b('Remove Reading lamp 3').click(); await settle(p, 1200); await say('removed'); await b('Undo').click(); await settle(p, 900); console.log('undone', clean(await cart.innerText()).slice(0, 160)); await say('undone')
+  await p.getByLabel('Code').fill('X'); await p.getByLabel('Code').press('Enter'); await settle(p, 900); console.log(clean(await cart.innerText()).slice(-120)); await say('code')
+  await p.getByRole('button', { name: /Check out|Try again/ }).click(); await settle(p, 2300); await say('paid'); await pic(p, 'paid')
+  await p.getByRole('button', { name: /Invoice 1001/ }).click(); await settle(p, 400); console.log('dl', await p.locator('[data-o] button').first().getAttribute('aria-label')); await p.locator('[data-o] button').first().click(); await settle(p, 500); console.log('stop', J(await p.evaluate(() => window.L)))
+}

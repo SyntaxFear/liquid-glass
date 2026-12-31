@@ -1,0 +1,15 @@
+number-keypad A=0 B=0
+analog-clock A=0 B=0
+weather-card A=0 B=0
+stopwatch A=0 B=0
+follow-button A=0 B=0
+dynamic-island A=0 B=0
+card-stack A=0 B=0
+sign-in-buttons A=0 B=0
+receipt A=0 B=0
+spotlight-card A=0 B=0
+address-input A=0 B=0
+theme-switcher A=0 B=0
+calculator A=0 B=0
+icon-picker A=0 B=0
+comment-thread A=0 B=0
