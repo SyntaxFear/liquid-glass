@@ -366,8 +366,13 @@ export function GlassCodeEditor({
     if (edit.from !== edit.to || edit.insert) {
       el.setSelectionRange(edit.from, edit.to)
       // (An old command, and the only one that a text area's own undo knows of. Where it is gone the text is put in without.)
+      let told = false
+      const hears = () => void (told = true)
+      el.addEventListener('input', hears)
       const done = edit.insert ? document.execCommand('insertText', false, edit.insert) : document.execCommand('delete')
-      if (!done || el.value.slice(edit.from, edit.from + edit.insert.length) !== edit.insert) {
+      el.removeEventListener('input', hears)
+      // (What a phone's keyboard hands over is still being put in, and `input` waits for that: React would draw the old text over it first.)
+      if (!told || !done || el.value.slice(edit.from, edit.from + edit.insert.length) !== edit.insert) {
         if (!done) el.setRangeText(edit.insert, edit.from, edit.to, 'end')
         el.dispatchEvent(new InputEvent('input', { bubbles: true }))
       }
