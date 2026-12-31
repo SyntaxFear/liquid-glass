@@ -292,7 +292,8 @@ export function GlassIconPicker({ icons, value, defaultValue, onValueChange, sug
     'aria-label': title,
     side,
     sideOffset: asChild ? 8 : 12,
-    finalFocus,
+    // (A press on the label opens it too, and leaves the focus on the dialog around it.)
+    finalFocus: finalFocus ?? (field ? () => document.getElementById(String(said.id)) : undefined),
     className: `group/glass flex max-h-[max(var(--available-height),min(9rem,50dvh-4rem))] flex-col ${PANE} ${SURFACE_INK}`,
   }
   const inside = (
