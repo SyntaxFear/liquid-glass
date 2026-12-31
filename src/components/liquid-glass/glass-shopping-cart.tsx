@@ -193,7 +193,8 @@ function Row({ item, write, round, words, locale, bare, onQuantityChange, onRemo
         ) : onQuantityChange ? (
           <GlassNumberInput
             variant="soft"
-            className="w-28"
+            // (Three figures and more need a wider field.)
+            className={((draft ? draft.value : seen) ?? 0) > 99 ? 'w-36' : 'w-28'}
             aria-labelledby={`${id}-many ${id}-name`}
             value={draft ? draft.value : seen}
             min={min}
