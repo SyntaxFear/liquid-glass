@@ -687,7 +687,8 @@ function createMap({ root, ground, layer, canvas, probe }: Parts, rules: () => R
       before = { x, y, z }
       // (What is on its way stops under the hand, and that press picks nothing.)
       halted = !!motion
-      if (motion) dragged = event.pointerType !== 'mouse' && motion.kind === 'slide'
+      // (The last of its way is not seen: a press then is one on what lies there.)
+      if (motion) dragged = event.pointerType !== 'mouse' && motion.kind === 'slide' && Math.hypot(motion.off.x.v, motion.off.y.v) > THROW.least
     }
     stop()
     fingers.set(event.pointerId, placeOf(event))
