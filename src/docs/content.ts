@@ -537,7 +537,7 @@ const ITEMS: RegistryItem[] = [
     title: 'GlassTreeTable',
     description: 'Nest: a table whose rows hold rows, with their figures in columns, boxes that stand for all that is in a row, and rows fetched as one opens, on one pane of glass.',
     entries: [liquid('glass-tree-table.tsx')],
-    dependencies: [],
+    dependencies: ['@ui-sdk/core', '@ui-sdk/react'],
   },
   {
     name: 'color-picker',
@@ -1111,7 +1111,7 @@ const ITEMS: RegistryItem[] = [
     title: 'GlassJsonViewer',
     description: 'Inspect: data as rows that open, each with its own copy button, a search through names and values, and a hundred thousand rows as quick as ten, on one pane of glass.',
     entries: [liquid('glass-json-viewer.tsx')],
-    dependencies: [],
+    dependencies: ['@ui-sdk/core', '@ui-sdk/react'],
   },
   {
     name: 'event-calendar',
@@ -3415,14 +3415,14 @@ import { GlassUserMenu } from '@/components/liquid-glass/glass-user-menu'
       { type: 'demo', id: 'glass-scroll-progress-article', title: 'One text on the page' },
       {
         type: 'p',
-        text: 'With `from` it goes by one text, and not by what stands above and under it: empty until the top of the text reaches the top, and full as its last line comes into view. `color` is any CSS colour.',
+        text: 'With `from` it goes by one text, and not by what stands above and under it: empty until the top of the text reaches the top, and full as its last line comes into view. `color` is any CSS colour but `currentColor`.',
       },
       h('API reference'),
       {
         type: 'props',
         rows: [
           { name: 'from', type: 'string | RefObject<HTMLElement | null>', description: 'Which text: a CSS selector or a ref. Without it, the whole of what scrolls.' },
-          { name: 'color', type: 'string', description: 'The colour of the line and the bead, any CSS colour. Without it, the kit\'s blue.' },
+          { name: 'color', type: 'string', description: 'The colour of the line and the bead, any CSS colour but `currentColor`. Without it, the kit\'s blue.' },
           { name: 'className', type: 'string', description: 'Its place and its layer: `top-14` under a bar, `absolute` for the top of a box that is `relative`, `sticky top-0` inside of one that scrolls.' },
         ],
       },
@@ -6479,6 +6479,10 @@ const [list] = useState(createVirtualListController)
         ],
       },
       { type: 'install', item: 'json-viewer' },
+      {
+        type: 'p',
+        text: 'The search is UI SDK\'s, so JSON Viewer needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
       h('Usage'),
       {
         type: 'code',
@@ -6815,6 +6819,10 @@ const columns: GlassDataTableColumn<Order>[] = [
         ],
       },
       { type: 'install', item: 'tree-table' },
+      {
+        type: 'p',
+        text: 'The ticks and the empty state stand on UI SDK, so Tree Table needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+      },
       h('Usage'),
       {
         type: 'code',
@@ -11302,7 +11310,7 @@ import { GlassThemeSwitcher } from '@/components/liquid-glass/glass-theme-switch
         { name: 'label', type: 'string', default: "'Theme'", description: 'The three together, for a screen reader.' },
         { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: 'The three are 36, 40 or 48 px tall, the one button is 32, 40 or 48 px.' },
         { name: 'variant', type: "'glass' | 'plain'", default: "'glass'", description: '`plain`: no glass of its own, for a bar or a panel that is glass already.' },
-        { name: 'storageKey', type: 'string | null', default: "'theme'", description: 'The name it is remembered by in this browser. `null`: not at all.' },
+        { name: 'storageKey', type: 'string | null', default: "'theme'", description: 'The name it is remembered by in this browser. `null`: not at all. With a `target` it has a name of its own.' },
         { name: 'target', type: 'string', default: "'html'", description: 'CSS selector of what is themed.' },
         { name: 'turn', type: '(change: () => void, control: Element) => void', description: 'Your own way from one theme to the other. `control` is what was pressed.' },
         { name: 'disabled', type: 'boolean', default: 'false', description: 'It cannot be changed.' },
@@ -12156,7 +12164,7 @@ router.on('end', bar.done)
           { name: 'controller', type: 'GlassLoadingBarController', description: 'What starts and ends it: `createLoadingBar()`.' },
           { name: 'loading', type: 'boolean', default: 'false', description: 'The same with a boolean: it runs for as long as this is true.' },
           { name: 'delay', type: 'number', default: '120', description: 'Work that is over sooner than this (ms) shows nothing.' },
-          { name: 'color', type: 'string', description: 'The colour of the line, any CSS colour; the bead takes a little of it. By default the kit\'s blue.' },
+          { name: 'color', type: 'string', description: 'The colour of the line, any CSS colour but `currentColor`; the bead takes a little of it. By default the kit\'s blue.' },
           { name: 'label', type: 'string', default: "'Loading'", description: 'What a screen reader calls it.' },
           { name: 'className', type: 'string', description: 'Its place (`top-14`, `absolute`) and its layer (`z-*`).' },
           { name: 'createLoadingBar() start', type: '() => void', description: 'Something has begun. Every `start` has a `done` of its own.' },
@@ -16977,7 +16985,7 @@ import { GlassField, GlassFieldError, GlassFieldLabel } from '@/components/liqui
       { type: 'demo', id: 'glass-card-input-form', title: 'In a form, on two lines' },
       {
         type: 'p',
-        text: 'Give it 250 px or more, and 280 where a number may have 19 digits (in a window under 640 px, where letters are larger, 30rem on one line): in less its end is cut until one goes there. A UnionPay number may have 16 to 19 digits: there the caret goes on at 19, or with Tab. Where it is narrower than about 28rem the date, the code and the brand stand under the number. A part that is left wrong turns red as one goes on; the words come when the form is held back. A form that is held back takes the caret to the part that is wrong, which turns red. With `brands`, any other card is not accepted.',
+        text: 'Give it 250 px or more, and 280 where a number may have 19 digits (in a window under 640 px, where letters are larger, 31rem on one line): in less its end is cut until one goes there. A UnionPay number may have 16 to 19 digits: there the caret goes on at 19, or with Tab. Where it is narrower than about 28rem the date, the code and the brand stand under the number. A part that is left wrong turns red as one goes on; the words come when the form is held back. A form that is held back takes the caret to the part that is wrong, which turns red. With `brands`, any other card is not accepted.',
       },
       h('API reference'),
       {
@@ -22586,6 +22594,8 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'fixed', page: 'hold-button', text: 'Hold Button on a phone: once it is done, the finger that is lifted no longer presses what lies under a sheet, dialog or row that has gone.' },
       { kind: 'fixed', page: 'map', text: 'Map on a phone: a place can be pressed as soon as the map stands still after a throw. PDF Viewer: a page number that was written counts also with Done on an iPhone.' },
       { kind: 'fixed', page: 'back-to-top', text: 'Back to Top: a finger laid on the page stops the way up. Round buttons come back when a page with an Action Bar is hidden. 360 Viewer turns on after the page was scrolled with a finger on it. Shopping Cart: 100 of one thing and more fit their field. Icon Picker and Emoji Picker with few icons let the page scroll.' },
+      { kind: 'fixed', page: 'form', text: 'Form: sent too early, it goes to the first field that is wrong also where a Checkbox or a Select with a label of its own comes after it. `summary` calls a Radio Group by its label.' },
+      { kind: 'fixed', page: 'theme-switcher', text: 'Theme Switcher with a `target` is remembered by a name of its own, and no longer turns the whole page after a reload. Calculator: Enter after a paste is `=`. Browser Tabs: a second tab of the same name that closes is said too. Scroll Progress and Top Loading Bar: a `color` from a variable colours the bead too. Equalizer, Card Input: long names of bands and the four digits of an American Express are whole. Masonry Grid: no error in a page that takes it out by itself.' },
     ],
   },
   {

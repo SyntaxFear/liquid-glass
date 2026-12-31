@@ -24,7 +24,7 @@
 //
 // The table is GlassTable, on one pane of glass, with its `density`, `stickyHeader`, `stickyColumn` and `variant`.
 // One that sorts, filters and turns its pages is Data Table; names without columns are Tree View's.
-// No packages. Under reduced motion rows are at their places at once. Without WebGL2 the pane is a frosted one.
+// Needs @ui-sdk/core and @ui-sdk/react. Under reduced motion rows are at their places at once. Without WebGL2 the pane is a frosted one.
 // COPY VERBATIM. MIT, see LICENSE.
 
 import { Component, memo, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode, type RefObject } from 'react'
