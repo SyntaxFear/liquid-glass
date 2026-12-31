@@ -363,7 +363,7 @@ export function GlassBrowserTabs<T extends GlassBrowserTab = GlassBrowserTab>({
     // (It went, or the whole row did, while you were asked.)
     if (at < 0 || !list.current) return
     const next = all.filter((one) => one.value !== item.value)
-    held.current = byMouse && next.length > 0
+    held.current = byMouse && next.length > 0 && !!bar.current?.matches(':hover')
     const after = next[at] ?? next[at - 1]
     // (Also on the unseen button, which goes where there is nothing more for it to close.)
     follow.current = !!list.current.querySelector(`[data-sortable-row="${CSS.escape(item.value)}"]`)?.contains(document.activeElement) || (document.activeElement === shuts.current && !(after && canClose(after)))
