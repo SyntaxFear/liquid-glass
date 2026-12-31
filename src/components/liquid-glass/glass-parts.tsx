@@ -915,7 +915,7 @@ if (typeof window !== 'undefined') {
       const pane = around.find((el): el is Element => el instanceof Element && el.isConnected && el.matches(LAYER))
       if (!pane) return
       addEventListener('pointerdown', (told) => told.stopImmediatePropagation(), { capture: true, once: true })
-      pane.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'touch', clientX: event.clientX, clientY: event.clientY, bubbles: true, composed: true }))
+      pane.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'touch', button: -1, clientX: event.clientX, clientY: event.clientY, bubbles: true, composed: true }))
     },
     true,
   )

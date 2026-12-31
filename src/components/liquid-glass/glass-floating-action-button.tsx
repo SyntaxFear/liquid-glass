@@ -89,7 +89,7 @@ const PLACE: Record<Position, string> = {
   'bottom-end': 'end-[max(1rem,env(safe-area-inset-left),env(safe-area-inset-right))]',
 }
 /** On a phone GlassActionBar takes the whole foot: what stands there goes meanwhile. */
-const FOOT = 'transition-[opacity,visibility] duration-150 ease-out max-md:in-[body:has([data-glass-foot]:not([hidden]_*,[style*="display:_none"],[style*="display:_none"]_*))]:invisible max-md:in-[body:has([data-glass-foot]:not([hidden]_*,[style*="display:_none"],[style*="display:_none"]_*))]:opacity-0'
+const FOOT = 'transition-[opacity,visibility] duration-150 ease-out max-md:in-[body:has([data-glass-foot]:not([hidden]_*,.hidden_*,[style*="display:_none"],[style*="display:_none"]_*))]:invisible max-md:in-[body:has([data-glass-foot]:not([hidden]_*,.hidden_*,[style*="display:_none"],[style*="display:_none"]_*))]:opacity-0'
 /** Over the page at the foot of it, wherever your `className` does not say otherwise: GlassBackToTop's too. */
 export const floats = (className: string, position: Position) => {
   const placed = /(^|\s)!?(absolute|relative|sticky|static)(\s|$)/.test(className) ? '' : 'fixed'
