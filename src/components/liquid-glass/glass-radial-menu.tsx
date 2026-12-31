@@ -252,7 +252,7 @@ const Shown = createContext<{ icon: ReactNode; open: boolean }>({ icon: null, op
 /** (By context, not by props: GlassButton's GlassSwap builds anew whatever is given something else.) */
 function Face() {
   const { icon, open } = useContext(Shown)
-  if (icon) return <GlassSwap>{open ? <Glyph name="close" /> : icon}</GlassSwap>
+  if (icon) return <span className="pointer-events-none contents"><GlassSwap>{open ? <Glyph name="close" /> : icon}</GlassSwap></span>
   return (
     <span className="inline-flex motion-reduce:transition-none!" style={{ rotate: open ? '45deg' : '0deg', transition: open ? `rotate .6s ${SPRING}` : 'rotate .25s cubic-bezier(0.2,0.8,0.2,1)' }}>
       <Glyph name="plus" />
