@@ -103,15 +103,20 @@ export function GlassMasonryGrid({ columns, columnWidth, className = '', style, 
       watch()
       // (Somebody who writes in a search over it, with the pointer left lying on the grid, has nothing in the hand.)
       const at = document.activeElement
-      lay(isInUse(grid) && (grid.contains(at) || !at?.matches(':focus-visible')))
+      lay((grid.contains(at) || (isInUse(grid) && matchMedia('(hover: hover)').matches)) && (grid.contains(at) || !at?.matches(':focus-visible')))
     })
     lay(false)
+    const left = () => {
+      if (places.size >= across && new Set([...places.values()].map(({ column }) => column)).size < across) lay(false)
+    }
+    grid.addEventListener('pointerleave', left)
     sizes.observe(grid)
     watch()
     comers.observe(grid, { childList: true })
     return () => {
       sizes.disconnect()
       comers.disconnect()
+      grid.removeEventListener('pointerleave', left)
     }
   }, [least, most, className])
 
