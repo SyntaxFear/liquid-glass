@@ -16830,6 +16830,7 @@ const [address, setAddress] = useState<Partial<GlassAddress>>({ country: 'US' })
           { name: 'empty', type: 'ReactNode', default: "'No address found'", description: 'What the list says when nothing is found.' },
           { name: 'loadingLabel / errorLabel / retryLabel', type: 'string', default: "'Loading', 'Could not load', 'Retry'", description: 'The words while addresses are fetched, and when that failed.' },
           { name: 'fillErrorLabel', type: 'string', default: "'Could not fill in the rest'", description: 'Under the street, when the chosen address could not be fetched.' },
+          { name: 'announcement', type: '(change) => string | null', description: 'What a screen reader hears as one of its lists changes, in your language; UI SDK\'s own option. Default its English words (`3 results`).' },
           { name: 'className', type: 'string', description: 'On the group: its width, by default that of what it stands in. From 480 px on short parts stand beside each other.' },
           { name: '…', type: 'fieldset props', description: 'Every other native prop goes to the `<fieldset>`: `aria-label`, `id`…' },
         ],
@@ -17226,7 +17227,7 @@ import { GlassVirtualKeyboard } from '@/components/liquid-glass/glass-virtual-ke
       { type: 'demo', id: 'glass-virtual-keyboard-email', title: 'An address' },
       {
         type: 'p',
-        text: '`extra` puts keys of yours beside the space bar, each with the text it writes. In a form the last key sends, as Return does; say so on it with `labels`. Five keys have room; more are not shown.',
+        text: '`extra` puts keys of yours beside the space bar, each with the text it writes. In a form the last key sends, as Return does; say so on it with `labels`. With more than one field give the form a button that submits, as for a real Return: without one a browser sends only where there is a single field. Five keys have room; more are not shown.',
       },
       { type: 'demo', id: 'glass-virtual-keyboard-alphabet', title: 'Other alphabets' },
       {
@@ -22603,6 +22604,12 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'fixed', page: 'form', text: 'Form sent by a button outside of it: after an answer the first wrong field has the focus. Flow Diagram: a step you name in `active` comes into sight on a phone. Month Picker: a narrow field writes the month short, so that its year is there. Font Picker and Combobox: a press after a choice takes the whole name again. Browser Tabs and sortable lists: the focus stays on what was dragged. Gradient Picker: `onValueCommit` runs once a gesture. Breadcrumb: levels may stand in a fragment. PDF Viewer: a document that asks for a password says so.' },
       { kind: 'fixed', page: 'duration-picker', text: 'Duration Picker and Wheel Picker: a digit typed goes to that number, and not to the next one that begins with it (5 at 45 minutes was 50).' },
       { kind: 'fixed', page: 'browser-tabs', text: 'Browser Tabs: closed by its cross while one writes in its page, the next tab has the focus. An icon of a sprite and a gradient from elsewhere on the page are drawn under glass. Cascader: its list is called by the label of the field.' },
+      { kind: 'fixed', page: 'code-editor', text: 'Code Editor on a phone: brackets and quotes typed with the keyboard on the screen arrive.' },
+      { kind: 'fixed', page: 'sheet', text: 'Sheet and Dialog: words that scroll are reached with Tab and read with the keys.' },
+      { kind: 'fixed', page: 'form', text: 'Form: after a refusal, and from a line of its `summary`, the focus also goes to a field whose first button is turned off (a time that is taken in Booking Slots).' },
+      { kind: 'fixed', page: 'virtual-list', text: 'Virtual List: after a page that failed to load, a short list asks again when one goes up and comes back down.' },
+      { kind: 'fixed', page: 'card', text: 'A chart whose gradient has its colors from your theme (`stopColor="var(--color-sales)"`) keeps them under glass.' },
+      { kind: 'fixed', page: 'app-switcher', text: 'App Switcher: a long name (Presentations) is no longer torn. Cascader: no half a letter before the last name in a narrow field. Input with `type="search"` has one cross. Wheel Picker: 05 goes to 5. Address Input: `announcement`.' },
     ],
   },
   {

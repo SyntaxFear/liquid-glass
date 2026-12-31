@@ -4,7 +4,7 @@ const [t, ...asked] = process.argv.slice(2), slugs = asked[0] === 'all' ? SPEC.m
 // (Those of the second hundred say it themselves, in their handoffs: .work/new/<slug>.md.)
 const cards = {}; if (fs.existsSync(NEW)) for (const f of fs.readdirSync(NEW)) if (f.endsWith('.md')) { const c = card(f.slice(0, -3), NEW); cards[c.slug] = c; if (!SPEC.some((x) => x.slug === c.slug)) SPEC.push(c); if (asked[0] === 'all') slugs.push(c.slug) }
 const no = (w, m) => { bad++; console.log('FAIL', w, m) }
-const changed = cp.execSync('git status --short -uall && git diff --name-only $(git merge-base HEAD origin/consistency) HEAD', { cwd: root }).toString()
+const changed = cp.execSync('git status --short -uall && git diff --name-only $(git merge-base HEAD origin/consistency) HEAD', { cwd: root, maxBuffer: 1e8 }).toString()
 for (const slug of slugs) {
   const s = SPEC.find((x) => x.slug === slug); if (!s) { console.log(slug, 'is not one of the 93: only the types are checked'); continue }
   const f = path.join(K, s.file); if (!fs.existsSync(f)) { no(slug, `no ${s.file}`); continue }
