@@ -231,7 +231,7 @@ const sizeAt = (angle: number) => DROP.back + ((1 - DROP.back) * (1 + Math.cos((
 
 // ── The viewer ──────────────────────────────────────────────────────────────
 
-type Drag = { id: number; ring: boolean; from: number; x: number; y: number; last: number; before: number; moved: boolean; way: { at: number; angle: number }[] }
+type Drag = { id: number; ring: boolean; from: number; x: number; y: number; last: number; before: number; moved: boolean; played: boolean; way: { at: number; angle: number }[] }
 
 export function GlassViewer360({
   images,
@@ -492,11 +492,12 @@ export function GlassViewer360({
     event.currentTarget.setPointerCapture(event.pointerId)
     root.current!.dataset.byHand = ''
     stage.current?.focus({ preventScroll: true })
+    const played = playing
     begin()
     const { at } = turn.current
     hand.current.held = true
     const angleThere = onRing ? round(event) : 0
-    drag.current = { id: event.pointerId, ring: onRing, from: at, x: event.clientX, y: event.clientY, last: angleThere, before: at, moved: false, way: [{ at: event.timeStamp, angle: at }] }
+    drag.current = { id: event.pointerId, ring: onRing, from: at, x: event.clientX, y: event.clientY, last: angleThere, before: at, moved: false, played, way: [{ at: event.timeStamp, angle: at }] }
     // Taken by the drop it stays under the finger where it was taken; beside it, it comes there.
     if (onRing && Math.abs(way(at, angleThere)) > 14) to(at + way(at, angleThere))
     redraw((n) => n + 1)
@@ -520,7 +521,10 @@ export function GlassViewer360({
     const d = drag.current
     if (!d || event.pointerId !== d.id) return
     // The page has taken the finger for a scroll: as it was.
-    if (event.type === 'pointercancel') return letGo(d.before)
+    if (event.type === 'pointercancel') {
+      letGo(d.before)
+      return setPlaying(d.played)
+    }
     const lately = d.way.filter(({ at }) => event.timeStamp - at < LATELY)
     const [a, b] = [lately[0], lately[lately.length - 1]]
     const speed = !d.ring && a && b && b.at > a.at ? ((b.angle - a.angle) / (event.timeStamp - a.at)) * 1000 : 0
