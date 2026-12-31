@@ -330,6 +330,8 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
   let isBare = false
   /** The surface's glass is not on its own box yet: it comes there from another surface's (`setTrip`). */
   let trip: GlassTrip | null = null
+  /** This drawing is for something that changed, not for a spring. */
+  let asked = false
   /** A field's own corners, where they are tighter than round ends (a field of several lines); null = round. */
   let corner: number | null = null
   /** Its text runs right to left: its end is on the left. */
@@ -1048,12 +1050,14 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
           // (A new colour of the page itself, a theme that a row has changed, is another picture at once, on its way too:
           // it would close, or stay, over the old one. That is one for the change, and no more.)
           const aged = now - page.at > 120
-          const carried = rides && page.scrolled
+          const byScroll = page.scrolled
+          const carried = rides && byScroll
           page.scrolled = false
           const again = !!page.ctx && (page.stale || recoloured || (key !== page.key && !rides) || (!moving && !trip && aged && !carried))
           clearTimeout(page.timer)
           page.timer = 0
-          if (carried && aged && !again && !moving) {
+          // (Or asked again too soon after its last picture: that one may show the page as it was before.)
+          if (!again && !moving && !trip && (aged ? carried : asked && !byScroll)) {
             whenSettled(
               (timer) => (page.timer = timer),
               () => {
@@ -1441,6 +1445,7 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
         return stepSwell(dt, snap) || morphing || budding
       },
       lens: (refresh) => {
+        asked = refresh
         if (refresh) readColours()
         const s = shape()
         if (!s) return null
@@ -1706,6 +1711,7 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
       choices: grows,
       step: () => moving,
       lens: (refresh) => {
+        asked = refresh
         if (refresh) readColours()
         const s = shape()
         if (!s?.c || (s.t < 0.004 && !isOpen())) {

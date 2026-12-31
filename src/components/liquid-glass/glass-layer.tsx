@@ -728,6 +728,8 @@ export function GlassLayer({
     let pressed = false
     let hovered = false
     let ready = false
+    /** This drawing is for something that changed, not for a spring: the page may be another than in the picture. */
+    let asked = false
     const page = {
       canvas: document.createElement('canvas'),
       ctx: null as CanvasRenderingContext2D | null,
@@ -958,6 +960,7 @@ export function GlassLayer({
         return a || b || c || d || e || greeting || nodding || nodDue || bend > 0 || fading || veiling || answering || (clear && live && view.visible)
       },
       lens: (refresh) => {
+        asked = refresh
         if (refresh) {
           w = host.offsetWidth
           h = host.offsetHeight
@@ -1393,8 +1396,9 @@ export function GlassLayer({
                   // aged: once the glass has been still for a moment it takes a picture of its own,
                   // where it rests. One glass at a time (SETTLE). A scroll is no reason for glass with
                   // room in its picture (the page is still by its own word); other glass that a scroll
-                  // carried along takes one picture after it.
-                  if (kept ? !rides || (!byScroll && now - page.at > SETTLE.after) : carried && aged && !again) {
+                  // carried along takes one picture after it. So does glass asked again too soon after its
+                  // last one: that picture may show the page as it was before.
+                  if (kept ? !rides || (!byScroll && now - page.at > SETTLE.after) : !again && (aged ? carried : asked && !byScroll)) {
                     whenSettled(
                       (timer) => (page.timer = timer),
                       () => {

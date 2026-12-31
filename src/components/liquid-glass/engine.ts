@@ -4191,7 +4191,12 @@ function createEngine(): GlassEngine | null {
   /** Glass that stays where it is while the page around `el` moves: pinned to the window, or outside the box that `el` scrolls in. */
   const rides = (host: Element, el: Element) => {
     for (let a: Element | null = host; a; a = a.parentElement) if (/fixed|sticky/.test(getComputedStyle(a).position) && !a.contains(el)) return true
-    for (let a: Element | null = el; a && a !== document.body; a = a.parentElement) if (/auto|scroll/.test(getComputedStyle(a).overflowY)) return !a.contains(host) && meets(a.getBoundingClientRect(), host.getBoundingClientRect())
+    for (let a: Element | null = el; a && a !== document.body; a = a.parentElement) if (/auto|scroll/.test(getComputedStyle(a).overflowY)) return !a.contains(host) && (meets(a.getBoundingClientRect(), host.getBoundingClientRect()) || floats(host, a))
+    return false
+  }
+  /** Laid over the page: it may have lain over a box that is shorter now. */
+  const floats = (host: Element, box: Element) => {
+    for (let a: Element | null = host; a && !a.contains(box); a = a.parentElement) if (getComputedStyle(a).position === 'absolute') return true
     return false
   }
   /** What of it is to be seen: a list that scrolls has rows past its own ends. */
@@ -4203,6 +4208,12 @@ function createEngine(): GlassEngine | null {
       ;[left, top, right, bottom] = [Math.max(left, b.left), Math.max(top, b.top), Math.min(right, b.right), Math.min(bottom, b.bottom)]
     }
     return new DOMRect(left, top, Math.max(0, right - left), Math.max(0, bottom - top))
+  }
+  /** Its middle lies over this box, and is what one would press there: the box is behind it. */
+  const stands = (host: Element, at: DOMRect) => {
+    const { left, top, width, height } = host.getBoundingClientRect()
+    const [x, y] = [left + width / 2, top + height / 2]
+    return x > at.left && x < at.right && y > at.top && y < at.bottom && host.contains(document.elementFromPoint(x, y))
   }
   const come = (what: Element) => {
     // (Beside the glass in the page, a picture that fades or slides in under it.)
@@ -4222,6 +4233,10 @@ function createEngine(): GlassEngine | null {
   const comes = (e: TransitionEvent | AnimationEvent) => {
     if (e.target instanceof Element && (!('propertyName' in e) || /height|width|grid-template|margin|padding/.test(e.propertyName)) && getComputedStyle(e.target).position !== 'fixed') {
       pushed.add(e.target)
+      shifted()
+    }
+    if (e.target instanceof Element && 'propertyName' in e && e.propertyName === 'background-color') {
+      stretched.add(e.target)
       shifted()
     }
     if (e.target instanceof Element && (!('propertyName' in e) || /^(opacity|transform|translate|scale|rotate|filter)$/.test(e.propertyName))) come(e.target)
@@ -4258,9 +4273,9 @@ function createEngine(): GlassEngine | null {
     clearTimeout(shiftTimer)
     shiftTimer = window.setTimeout(() => {
       let moved = false
-      for (const el of added) if (el.isConnected && getComputedStyle(el).position !== 'fixed') {
+      for (const el of added) if (el.isConnected) {
         stretched.add(el)
-        if (getComputedStyle(el).position !== 'absolute' && el.parentElement !== document.body) pushed.add(el.parentElement!)
+        if (!/fixed|absolute/.test(getComputedStyle(el).position) && el.parentElement !== document.body) pushed.add(el.parentElement!)
       }
       const below = [...pushed].filter((el) => el.isConnected).map((el) => ({ el, top: el.getBoundingClientRect().top }))
       const under = [...stretched].map((el) => ({ el, at: shows(el) })).filter(({ at }) => at.width && at.height)
@@ -4269,7 +4284,7 @@ function createEngine(): GlassEngine | null {
         if (!host) continue
         const was = stood.get(host)
         const box = host.getBoundingClientRect()
-        if ((was !== undefined && was !== placeOf(host)) || under.some(({ el, at }) => box.right > at.left && box.left < at.right && box.bottom > at.top && box.top < at.bottom && !host.contains(el) && (beneath(el, host) || !/absolute/.test(getComputedStyle(el).position))) || below.some(({ el, top }) => box.bottom > top && !host.contains(el) && rides(host, el))) v.dirty = moved = true
+        if ((was !== undefined && was !== placeOf(host)) || under.some(({ el, at }) => box.right > at.left && box.left < at.right && box.bottom > at.top && box.top < at.bottom && !host.contains(el) && (getComputedStyle(el).position === 'fixed' ? stands(host, at) : beneath(el, host) || !/absolute/.test(getComputedStyle(el).position))) || below.some(({ el, top }) => box.bottom > top && !host.contains(el) && rides(host, el))) v.dirty = moved = true
       }
       stretched.clear()
       added.clear()
@@ -4303,7 +4318,7 @@ function createEngine(): GlassEngine | null {
     if (!pushed.size && !stretched.size) return
     clearTimeout(restTimer)
     restTimer = window.setTimeout(shifted, SHIFT_REST)
-  }).observe(document.body, { subtree: true, characterData: true, attributes: true, attributeFilter: ['class'] })
+  }).observe(document.body, { subtree: true, characterData: true, attributes: true, attributeFilter: ['class', 'data-state', 'data-selected', 'data-active', 'aria-selected', 'aria-pressed', 'aria-current', 'aria-checked'] })
   // What is put into the page under glass that stays (the next page of a router under a header): that glass looks again.
   // (What lies over the page, a dialog or a menu, is not behind it.)
   new MutationObserver((changes) => {
