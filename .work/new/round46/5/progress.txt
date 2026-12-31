@@ -1,0 +1,15 @@
+hotspot A=0 B=0
+hold-button A=0 B=0
+seat-picker A=0 B=0
+scatter-plot A=0 B=0
+masonry-grid A=0 B=0
+xy-pad A=0 B=0
+flip-card A=0 B=0
+spotlight-card A=0 B=0
+dock A=0 B=0
+dynamic-island A=0 B=0
+footer A=0 B=0
+confetti A=0 B=0
+calculator A=0 B=0
+cookie-consent A=0 B=0
+pdf-viewer A=0 B=0

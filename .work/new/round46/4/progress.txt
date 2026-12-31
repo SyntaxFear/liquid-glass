@@ -1,0 +1,14 @@
+app-switcher A=0 B=0
+language-switcher A=0 B=1
+playlist A=0 B=0
+tilt-card A=0 B=0
+analog-clock A=0 B=0
+theme-switcher A=0 B=0
+control-center A=0 B=0
+shopping-cart A=0 B=0
+activity-feed A=0 B=0
+tree-table A=0 B=0
+address-input A=0 B=0
+barcode-scanner A=0 B=0
+funnel-chart A=0 B=0
+story-viewer A=0 B=0

@@ -1,0 +1,4 @@
+# Round 46, hunter 5
+No A, no B in: hotspot, hold-button, seat-picker, scatter-plot, masonry-grid, xy-pad, flip-card, spotlight-card, dock, dynamic-island, footer, confetti, calculator, pdf-viewer, cookie-consent.
+Scenes: a (Damage, Keys, Train, Runs, Gallery), b (Speaker, Voucher, Team, Help, Tools, Uploads), c (Shop, Chores, Bill, Contract), d (none/few/many, looks), e (pinch and Find). ONLY=… MODE=mouse,finger,keys.
+Seen, left: a Hotspot that is mounted already open (`open` given in the render that adds it) leaves the focus on the button that added it; Chromium writes "An invalid form control … is not focusable" as a Flip Card turns to a required field on its back (the card turns and focuses it, nothing lost); a paragraph with `opacity-*` in a Spotlight Card lies over a link stretched with `after:inset-0` (plain CSS); PDF Viewer tells the page once more after it was mounted anew at `page`.

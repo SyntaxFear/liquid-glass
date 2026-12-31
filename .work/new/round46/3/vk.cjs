@@ -1,0 +1,17 @@
+module.exports=async({open,ok,settle})=>{let p
+const K=(p,touch)=>async s=>{const g=p.getByRole('group',{name:'Keyboard'});for(const c of s){const n={'1':'123'}[0];const b=c==='#'?g.getByRole('button',{name:/^(123|ABC)$/i}):c==='<'?g.getByRole('button',{name:'Delete'}):g.getByRole('button',{name:c,exact:true});touch?await b.first().tap():await b.first().click();await settle(p,60)}}
+for(const touch of [false,true]){p=await open('vk/Gate',{nogl:true,touch,width:touch?390:1000,height:844});const f=p.getByLabel('Number plate'),k=K(p,touch),v=async()=>await f.inputValue()+'@'+await f.evaluate(e=>e.selectionStart)
+ await p.evaluate(()=>{window.b=[];document.addEventListener('beforeinput',e=>window.b.push(e.inputType),true)})
+ touch?await f.tap():await f.click();await k('ab#123#cd');ok('no wrong key '+touch,/^AB-123-CD/.test(await v()),await v());console.log('beforeinput',await p.evaluate(()=>window.b.length))
+ await k('<<<<<<<');console.log('emptied',await v());await k('abc');console.log('a wrong key',await v());await k('#123#cd');ok('goes on after a wrong key '+touch,/^AB-123-CD/.test(await v()),await v())
+ await f.evaluate(e=>e.setSelectionRange(4,4));await k('<');console.log('delete middle',await v());await k('#9');console.log('write middle',await v());await k('#x');console.log('refused middle',await v());await k('Open'?['Open']:[]);await settle(p,200);console.log('sent',await p.locator('#sent').textContent())
+ await p.done()}
+ for(const real of [false,true]){p=await open('vk/Gate',{nogl:true});const f=p.getByLabel('Number plate'),k=K(p,false),R=async(a,b)=>real?p.keyboard.press(b||a):k([a]);await f.click();await p.keyboard.type('AB123CD');await f.evaluate(e=>e.setSelectionRange(5,5));if(!real)await k('#');await R('<','Backspace');const a=await f.inputValue();await R('9');ok('one digit put right, '+(real?'real keyboard':'virtual keyboard'),(await f.inputValue())==='AB-193-CD',a+' then '+await f.inputValue());await p.done()}
+ // a real keyboard, for comparison
+ p=await open('vk/Gate',{nogl:true});const f=p.getByLabel('Number plate');await f.click();await p.keyboard.type('abc123cd');ok('real keyboard',(await f.inputValue())==='AB-123-CD',await f.inputValue());await p.done()
+ p=await open('vk/Others',{nogl:true});const k=K(p);const T=p.getByRole('textbox');console.log(await p.locator('input,textarea').evaluateAll(a=>a.map(e=>e.getAttribute('aria-label')||e.name||e.type)))
+ for(const [n,s] of [['Own','abc#123'],['Tel','5a#55123'],]){const l=p.getByLabel(n,{exact:true}).last();await l.click();for(const g of p.getByRole('group',{name:'Keyboard'})?[1]:[]){const abc=p.getByRole('button',{name:'ABC'});if(await abc.count())await abc.click()}
+  if(n==='Tel'){await k('a#5512#b#34')}else await k(s);console.log(n,await l.inputValue(),await l.evaluate(e=>e.selectionStart))}
+ {const abc=p.getByRole('button',{name:'ABC'});if(await abc.count())await abc.click();const l=p.getByPlaceholder(/1234|0000|4242/).first();console.log('card',await l.count());if(await l.count()){await l.click();await k('#4242#a#42');console.log(await l.inputValue(),await l.evaluate(e=>e.selectionStart))}}
+ {const abc=p.getByRole('button',{name:'ABC'});if(await abc.count())await abc.click();const l=p.getByRole('textbox',{name:'Code',exact:true});await l.click();await k('ab<c#(');console.log('pairs',await l.inputValue());await p.keyboard.press('Control+z');console.log('code',await l.inputValue().catch(e=>l.innerText()))}
+ await p.done()}
