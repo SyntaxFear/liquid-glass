@@ -345,13 +345,12 @@ function useSwipe(inside: RefObject<HTMLElement | null>, row: RefObject<HTMLElem
         drag.moves = true
         // (The ground of a chosen row may still be on its way in: `useGround`.)
         box.style.overflow = ''
-        drag.x = event.clientX
+        drag.x += Math.sign(event.clientX - drag.x) * SLOP
         spent = true
         el.setPointerCapture(event.pointerId)
         getGlassEngine()?.dim(event.pointerId)
-        return
       }
-      const to = Math.min(box.offsetWidth, Math.max(0, drag.at + dx))
+      const to = Math.min(box.offsetWidth, Math.max(0, drag.at + (event.clientX - drag.x) * way()))
       write(to)
       drag.seen = [...drag.seen.filter(({ time }) => event.timeStamp - time < 80), { time: event.timeStamp, x: to }]
       arm(to > Math.max(most() + BUTTON / 2, box.offsetWidth * FULL) && !latest.current?.[0].disabled)
@@ -379,7 +378,7 @@ function useSwipe(inside: RefObject<HTMLElement | null>, row: RefObject<HTMLElem
         if (event.pointerType === 'mouse' || !event.isPrimary || leaving) return
         const at = Math.abs(parseFloat(getComputedStyle(el).translate)) || 0
         const button = under.contains(event.target as Node)
-        drag = { id: event.pointerId, x: event.clientX, y: event.clientY, at, button, moves: false, seen: [] }
+        drag = { id: event.pointerId, x: event.clientX, y: event.clientY, at, button, moves: false, seen: [{ time: event.timeStamp, x: at }] }
         spent = at > 0 && !button
       },
       { signal, passive: true },

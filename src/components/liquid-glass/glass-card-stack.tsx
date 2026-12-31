@@ -380,6 +380,7 @@ export function GlassCardStack({
     hold.current = null
     if (!held.moves) return
     const way = wayOf(held.key)
+    way.gone.x = held.at
     if (event?.type === 'pointerup') {
       ownsTap(event.currentTarget as HTMLElement)()
       const [first, last] = [held.seen[0], held.seen[held.seen.length - 1]]
@@ -402,7 +403,7 @@ export function GlassCardStack({
       if (front.contains(target.closest(FIELDS))) return
       ownsTap(event.currentTarget)
       const { gone, side } = wayOf(top)
-      hold.current = { id: event.pointerId, key: top, x: event.clientX, y: event.clientY, from: gone.x * side * far(), at: gone.x, moves: false, seen: [] }
+      hold.current = { id: event.pointerId, key: top, x: event.clientX, y: event.clientY, from: gone.x * side * far(), at: gone.x, moves: false, seen: [{ time: event.timeStamp, x: gone.x * side * far() }] }
     },
     onPointerMove: (event: PointerEvent<HTMLDivElement>) => {
       const held = hold.current
@@ -417,14 +418,14 @@ export function GlassCardStack({
         if (Math.abs(dy) >= Math.abs(dx)) return void (hold.current = null)
         held.moves = true
         makeRoom()
-        held.x = event.clientX
+        held.x += Math.sign(dx) * HAND.slop
+        held.at = Math.abs(held.from) / far()
         spent.current = true
         event.currentTarget.setPointerCapture(event.pointerId)
         getGlassEngine()?.dim(event.pointerId)
         getSelection()?.removeAllRanges()
-        return
       }
-      const asked = held.from + dx
+      const asked = held.from + event.clientX - held.x
       const x = can(1) ? asked : Math.sign(asked) * BAND * (1 - Math.exp(-Math.abs(asked) / (BAND * 2)))
       const way = wayOf(held.key)
       way.side = Math.sign(x) || way.side || start()
