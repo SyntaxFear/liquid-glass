@@ -192,7 +192,7 @@ export function GlassCookieConsent({ categories, children, policy, onConsent, ch
   }
   const answer = (allows: (category: GlassCookieCategory) => boolean) => {
     const next: GlassCookieChoice = Object.fromEntries(categories.map((one) => [one.id, !!one.required || allows(one)]))
-    if (yours === undefined) write(storageKey, JSON.stringify({ choice: next, version, until: Date.now() + days * DAY }))
+    if (yours === undefined) write(storageKey, JSON.stringify({ choice: next, version, until: Date.now() + Math.min(days, 1e6) * DAY }))
     leave()
     onConsent?.(next)
   }
