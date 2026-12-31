@@ -96,7 +96,7 @@ function useMore(rows: Rows, foot: RefObject<HTMLElement | null>, last: RowKey |
   const [loading, setLoading] = useState(false)
   const latest = useRef(onReachEnd)
   latest.current = onReachEnd
-  const state = useRef({ asked: undefined as RowKey | null | undefined, busy: false })
+  const state = useRef({ asked: undefined as RowKey | null | undefined, busy: false, failed: false })
   const more = !!onReachEnd
   // (Before the page is painted: no word of an empty list where the first ones are on their way.)
   useLayoutEffect(() => {
@@ -107,9 +107,11 @@ function useMore(rows: Rows, foot: RefObject<HTMLElement | null>, last: RowKey |
     const ask = () => {
       // (A tab that is not open is not at its end.)
       if (!viewport.clientHeight) return
-      if (now !== null && rows.left() > NEAR) return void (s.busy || (s.asked = undefined))
+      // (After a failure half of a short list is far enough: all of it may be nearer than NEAR.)
+      if (now !== null && rows.left() > (s.failed ? Math.min(NEAR, (viewport.scrollHeight - viewport.clientHeight) / 2) : NEAR)) return void (s.busy || (s.asked = undefined))
       if (s.busy || s.asked === now) return
       s.asked = now
+      s.failed = false
       const work = latest.current?.()
       if (!isPromise(work)) return
       s.busy = true
@@ -119,6 +121,7 @@ function useMore(rows: Rows, foot: RefObject<HTMLElement | null>, last: RowKey |
         setLoading(false)
       }
       work.then(done, (error) => {
+        s.failed = true
         done()
         // (It is yours to catch: your log hears of it.)
         throw error
