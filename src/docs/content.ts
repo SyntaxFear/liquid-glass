@@ -8425,7 +8425,7 @@ import { GlassStat, GlassStatGroup } from '@/components/liquid-glass/glass-stat'
       { type: 'demo', id: 'glass-stopwatch-plain', title: 'The time in a task' },
       {
         type: 'p',
-        text: 'In whole seconds the digits roll, as in Number Ticker. Without laps there is one button while it runs.',
+        text: 'In whole seconds the digits roll, as in Number Ticker. Without laps there is one button while it runs. In a sheet from below, which grows upwards with each lap, give it its room from the start (`min-h-[27rem]`), so that the button stays under the thumb.',
       },
       h('API reference'),
       {
@@ -13795,7 +13795,7 @@ import { GlassToolbarButton } from '@/components/liquid-glass/glass-toolbar'
           { name: 'tone', type: "'blue' | 'neutral' | 'green' | 'orange' | 'red'", default: "'blue'", description: 'The colour of a toggle in it that is on.' },
           { name: 'tempo', type: "'default' | 'quick'", default: "'default'", description: '`quick`: its menus open in 250 ms. Left out: the page\'s tempo.' },
           { name: 'surface', type: "'hybrid' | 'liquid' | 'frosted'", default: "'hybrid'", description: 'Which glass it is. Without it, the nearest `GlassSurfaceProvider` decides.' },
-          { name: 'className', type: 'string', description: 'On its place: another distance from the edge (`bottom-24`, over a tab bar), or `fixed inset-x-0`.' },
+          { name: 'className', type: 'string', description: 'On its place: another distance from the edge (`bottom-24`, over a tab bar), or `fixed inset-x-0`. In a box that scrolls in the middle of a page give it `bottom-4`: the page\'s round buttons then stay.' },
         ],
       },
       h('Accessibility'),
@@ -22581,6 +22581,11 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'fixed', page: 'download-button', text: 'Download Button, Story Viewer and Radial Menu on a phone: a press on numbers that roll, on a film or on an icon of your own no longer shuts the sheet, dialog or viewer around it.' },
       { kind: 'fixed', page: 'action-bar', text: 'Action Bar on a phone: a Floating Action Button or Back to Top in the corner goes while the bar is there, and its cross can be pressed.' },
       { kind: 'fixed', page: 'back-to-top', text: 'Back to Top goes all the way up over a Virtual List too. Virtual Keyboard in a Rich Text Editor keeps to Bold and Italic. Magnifier: the first Enter after a finger counts. Browser Tabs: the tabs share the bar again after a question was answered. Battery and Analog Clock keep their size in a button or a row. Shopping Cart: an `onCheckout` that only goes on to a next step no longer says Ordered.' },
+      { kind: 'fixed', page: 'sheet', text: 'Sheet, Dialog, Popover and menus on a phone: a press on a button whose words, number or icon change under the finger no longer shuts what it stands in, and it counts.' },
+      { kind: 'fixed', page: 'context-menu', text: 'Context Menu round a Sortable List, Kanban, Tree View or Event Calendar on a phone: it no longer opens in the middle of a drag. A Tree View in one can be sorted, and Shift chooses its rows.' },
+      { kind: 'fixed', page: 'hold-button', text: 'Hold Button on a phone: once it is done, the finger that is lifted no longer presses what lies under a sheet, dialog or row that has gone.' },
+      { kind: 'fixed', page: 'map', text: 'Map on a phone: a place can be pressed as soon as the map stands still after a throw. PDF Viewer: a page number that was written counts also with Done on an iPhone.' },
+      { kind: 'fixed', page: 'back-to-top', text: 'Back to Top: a finger laid on the page stops the way up. Round buttons come back when a page with an Action Bar is hidden. 360 Viewer turns on after the page was scrolled with a finger on it. Shopping Cart: 100 of one thing and more fit their field. Icon Picker and Emoji Picker with few icons let the page scroll.' },
     ],
   },
   {
