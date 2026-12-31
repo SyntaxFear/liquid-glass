@@ -165,7 +165,7 @@ export function GlassSignInButtons({
         <div className={`text-sm leading-5 text-pretty wrap-break-word ${says(words) ? 'mt-3 text-center' : 'sr-only fixed!'}`}>
           <p role="alert" className={TONE.red.text}>
             {says(words) && (
-              <span data-glass-in="" className="block">
+              <span data-glass-in="" className={variant === 'glass' ? 'mx-auto block w-fit max-w-full rounded-2xl bg-white/85 px-3 py-1 backdrop-blur-md dark:bg-[#2c2d31]/85' : 'block'}>
                 {words}
               </span>
             )}
