@@ -1024,7 +1024,7 @@ function Viewer({ items, index, setIndex, open, away, keys, maxZoom, strip, acti
       const [x, y] = [(left + right) / 2, (top + bottom) / 2]
       away = x < cut.left || x > cut.right || y < cut.top || y > cut.bottom
     }
-    if (away) thumb.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' })
+    if (away) thumb.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' })
     return () => void (thumb.style.visibility = was)
   }, [item.button, up])
 
