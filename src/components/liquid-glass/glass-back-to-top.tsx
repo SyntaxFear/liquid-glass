@@ -150,8 +150,10 @@ function rise(box: Element) {
       if (box.scrollTop > 0) box.scrollTo({ top: 0, behavior: 'instant' })
     }, RESTS)
   }
-  const stop = () => {
+  const stop = (event: Event) => {
     clearTimeout(timer)
+    // (A finger holds the page: the browser's own glide would go on under it.)
+    if ((event as PointerEvent).pointerType === 'touch') box.scrollTo({ top: box.scrollTop, behavior: 'instant' })
     off.abort()
   }
   for (const type of ['wheel', 'pointerdown', 'touchstart', 'keydown']) addEventListener(type, stop, { signal: off.signal, capture: true, passive: true })
