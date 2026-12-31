@@ -893,6 +893,34 @@ export function useHoldsFocus<V, D extends { reason: string; event?: Event; canc
   return [change, hold] as const
 }
 
+// ── A finger whose target goes ──────────────────────────────────────────────
+
+/** What stands over the page and shuts at a press beside it. */
+const LAYER = '[data-slot$=-content],[data-slot$=-popup],[role=dialog],[role=alertdialog],[popover]'
+/**
+ * UI SDK judges a finger's press at its click, by what the finger came down on. That may have left the page by then: a letter or an icon
+ * that the button has swapped, a figure that rolls, a picture that is over. Out of the page it is in no pane, so the press would count
+ * as one beside the pane it was made in, shut that, and never reach the button. So UI SDK is told, before it hears the click, that the
+ * finger is on the pane; nothing else hears of it. (This listens from the start, and so before UI SDK, which begins with its first pane.)
+ */
+if (typeof window !== 'undefined') {
+  let began: EventTarget[] = []
+  addEventListener('pointerdown', (event) => void (event.isTrusted && (began = event.pointerType === 'touch' ? event.composedPath() : [])), { capture: true, passive: true })
+  addEventListener(
+    'click',
+    (event) => {
+      const [target, ...around] = began
+      began = []
+      if (!event.isTrusted || !(target instanceof Node) || target.isConnected) return
+      const pane = around.find((el): el is Element => el instanceof Element && el.isConnected && el.matches(LAYER))
+      if (!pane) return
+      addEventListener('pointerdown', (told) => told.stopImmediatePropagation(), { capture: true, once: true })
+      pane.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'touch', clientX: event.clientX, clientY: event.clientY, bubbles: true, composed: true }))
+    },
+    true,
+  )
+}
+
 // ── Double clicks ───────────────────────────────────────────────────────────
 
 /** The last two clicks on the page, the newest first, and all that each of them went through (what was pressed may be gone by the next). */
