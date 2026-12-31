@@ -1,0 +1,14 @@
+viewer-360 A=0 B=1
+dynamic-island A=0 B=0
+footer A=0 B=0
+storage-meter A=0 B=0
+leaderboard A=0 B=0
+lock-screen A=0 B=0
+flow-diagram A=0 B=0
+confetti A=0 B=0
+pricing-table A=0 B=0
+funnel-chart A=0 B=0
+coupon A=0 B=0
+calculator A=0 B=0
+booking-slots A=0 B=0
+address-input A=0 B=0

@@ -1,0 +1,3 @@
+module.exports = async ({ open, ok }) => { const p = await open('j/Json', { nogl: true }); const a = p.getByRole('textbox'), line = () => p.getByText(/^Line \d/).first().innerText()
+  const put = async (from, to, want) => { const t = `{\n  "name": "Pier 4",\n  "color": "#0088ff",\n  "radius": 28\n}`.replace(from, to); await a.fill(t); await p.waitForTimeout(150); const got = await line(); ok(`${want} is marked`, got.startsWith(want), got) }
+  await put('"#0', 'x"#0', 'Line 3'); await put('28', '', 'Line 5'); await put('Pier 4",', 'Pier 4"', 'Line 3'); await put(/\}$/, '', 'Line'); await p.done() }

@@ -1,0 +1,15 @@
+gradient-picker A=0 B=0
+candlestick-chart A=0 B=0
+wheel-picker A=0 B=0
+seat-picker A=0 B=0
+result-page A=0 B=0
+duration-picker A=0 B=0
+language-switcher A=0 B=0
+battery A=0 B=0
+bento-grid A=0 B=0
+quick-look A=0 B=0
+country-picker A=0 B=0
+poll A=0 B=0
+heatmap A=0 B=0
+scatter-plot A=0 B=0
+masonry-grid A=0 B=1
