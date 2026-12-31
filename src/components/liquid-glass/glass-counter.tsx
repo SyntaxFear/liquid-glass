@@ -59,7 +59,7 @@ const ARRIVE_AT = 0.29 // share of the spring where it reaches the middle
 const CLEAR_MS = 200 // blur + neighbours clearing at the start of the spring
 
 const CSS = `
-.t-reel{--reel-cell:1.2em;display:inline-flex;align-items:center;height:var(--reel-cell);font-variant-numeric:tabular-nums;white-space:pre}
+.t-reel{--reel-cell:1.2em;display:inline-flex;align-items:center;height:var(--reel-cell);font-variant-numeric:tabular-nums;white-space:pre;pointer-events:none}
 .t-reel-col{position:relative;display:inline-block;height:var(--reel-cell);line-height:var(--reel-cell)}
 .t-reel-sizer{visibility:hidden}
 .t-reel-digit{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;will-change:transform,filter,opacity}
