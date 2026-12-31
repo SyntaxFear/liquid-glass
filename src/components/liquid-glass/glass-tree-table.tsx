@@ -557,7 +557,7 @@ export function GlassTreeTable<Row>({
               return [
                 row,
                 <GlassTableRow key={`${id} -`} data-glass-row={`${id} -`} aria-level={level + 1} className={PLAIN}>
-                  <GlassTableCell colSpan={columns.length}>
+                  <GlassTableCell colSpan={columns.length} className="before:hidden! after:hidden!">
                     <span className={`block ${QUIET}`} style={{ marginInlineStart: level * STEP + STEP + (selectable ? 26 : 0) }}>
                       {empty}
                     </span>

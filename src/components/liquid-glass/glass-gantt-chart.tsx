@@ -242,7 +242,7 @@ function scaleOf([from, to]: [number, number], wide: number, locale: string, siz
   const perDay = (wide * DAY) / (to - from)
   const write = (options: Intl.DateTimeFormatOptions) => (day: string) => formatDate(day, locale, options)
   const units = unitsOf(firstDayOfWeek(locale))
-  const about = (unit: Unit) => (startOf(unit.next('2004-01-01')) - startOf(unit.from('2004-01-01'))) / DAY
+  const about = (unit: Unit) => (startOf(unit.next(unit.from('2004-01-01'))) - startOf(unit.from('2004-01-01'))) / DAY
   const room = (unit: Unit) => sizeOf(write(unit.short ?? unit.long)('2004-09-29')) + (unit.short?.day ? 12 : 16)
   const unit = units.find((one) => about(one) * perDay >= room(one)) ?? units[units.length - 1]
   const [long, short] = [write(unit.long), write(unit.short ?? unit.long)]
