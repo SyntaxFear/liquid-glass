@@ -247,7 +247,7 @@ export function GlassSeatPicker({
     const lost = at.filter((id) => gone.has(id) && !was.has(id) && had.current.includes(id))
     if (!lost.length || latest.current.readOnly) return
     say(`${lost.map((id) => names.current.get(id) ?? id).join(', ')} ${goneLabel}`)
-    latest.current.ask(at.filter((id) => !lost.includes(id)))
+    latest.current.ask(at.filter((id) => !lost.includes(id)), false)
     latest.current.end()
   }, [gone, goneLabel])
   useEffect(() => void (had.current = value))
