@@ -136,6 +136,7 @@ export function GlassCombobox<V extends string = string>({
       defaultValue={defaultValue}
       onValueChange={(next) => {
         setChosen(next)
+        fresh.current = true
         onValueChange?.(next)
       }}
       // While typing, Enter takes the first match; opened on a choice, the arrow keys go from there.

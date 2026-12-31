@@ -320,6 +320,8 @@ type Maker = ReturnType<typeof useMaker>
 function Bar({ value, now, picked, pick, ask, begin, end, off, readOnly, max, stopLabel }: Pick<Maker, 'value' | 'now' | 'picked' | 'pick' | 'ask' | 'begin' | 'end' | 'off' | 'readOnly' | 'max'> & { stopLabel: string }) {
   const bar = useRef<HTMLDivElement>(null)
   const held = useRef(false)
+  /** A key is down that moves one. (What a hand did is told as it lets go; a press on the mixer takes the focus from here when its colour has begun to change already.) */
+  const keyed = useRef(false)
   const drag = useRef<{ id: number; dx: number; x: number; moved: boolean; before: GlassGradient; was: number } | null>(null)
   const { stops } = value
   useEffect(() => {
@@ -444,6 +446,7 @@ function Bar({ value, now, picked, pick, ask, begin, end, off, readOnly, max, st
     if (i < 0) return
     if (gone) return remove(i)
     const step = Math.abs(way!) === 1 ? (event.shiftKey ? STEP.large : STEP.small) * way! : Number.isFinite(way) ? Math.sign(way!) * STEP.large : way!
+    keyed.current = true
     move(i, now().stops[i].at + step)
   }
   return (
@@ -461,11 +464,15 @@ function Bar({ value, now, picked, pick, ask, begin, end, off, readOnly, max, st
       onPointerCancel={onPointerUp}
       onLostPointerCapture={onPointerUp}
       onKeyDown={onKeyDown}
-      onKeyUp={() => drag.current || end()}
+      onKeyUp={() => {
+        keyed.current = false
+        if (!drag.current) end()
+      }}
       onBlur={(event) => {
         if (event.currentTarget.contains(event.relatedTarget)) return
         delete event.currentTarget.dataset.byHand
-        if (!drag.current) end()
+        if (keyed.current && !drag.current) end()
+        keyed.current = false
       }}
       className={`relative h-10 touch-none select-none active:z-1 [-webkit-tap-highlight-color:transparent] ${off ? 'cursor-not-allowed' : readOnly ? '' : 'cursor-grab active:cursor-grabbing'}`}
     >

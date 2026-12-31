@@ -663,12 +663,16 @@ export function createSortable(does: () => SortableDoes): Sortable {
     holding = null
   }
 
+  /** What had the focus in the face as it was let go. */
+  let had: HTMLElement | null = null
   /** Lets it go where it is, or puts it back. */
   const drop = (back = false) => {
     const h = hand
     if (!h?.by) return
     stop()
     back ||= off(h.home, h.row) || !!h.list.how().disabled
+    // (Put in elsewhere by React its face is out of the top layer for a moment, and there the focus is lost.)
+    had = h.face.contains(document.activeElement) ? (document.activeElement as HTMLElement) : null
     if (back) go(h.home, h.from, false)
     const from = homeOf(h)
     const to = { list: h.list.name, index: h.index }
@@ -752,6 +756,7 @@ export function createSortable(does: () => SortableDoes): Sortable {
         const pane = does().pane?.()
         if (pane) raise(pane, h.size)
         raise(h.face, h.size, h.k)
+        if (!h.by && had && h.face.contains(had) && document.activeElement === document.body) had.focus({ preventScroll: true, focusVisible: false } as FocusOptions)
       }
     }
     lists.forEach(arrange)
