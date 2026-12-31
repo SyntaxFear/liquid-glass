@@ -37,7 +37,7 @@ import { useAsked } from './glass-asked'
 import { GlassCounter } from './glass-counter'
 import { usePageLocale } from './glass-dates'
 import { useGlassInk } from './glass-ink'
-import { INK, keepsTap, OFF_AROUND, ownHeight, QUIET, upTo } from './glass-parts'
+import { useBoth, INK, keepsTap, OFF_AROUND, ownHeight, QUIET, upTo } from './glass-parts'
 import { useRoving } from './glass-roving'
 
 export type GlassXYPadValue = { x: number; y: number }
@@ -246,6 +246,7 @@ export function GlassXYPad({
   const field = useFieldControl()
   const off = disabled || !!field?.disabled
   const root = useRef<HTMLDivElement>(null)
+  const hold = useBoth(ref, root)
   const pad = useRef<HTMLDivElement>(null)
   const hand = useRef({ held: false })
   const drag = useRef<Drag | null>(null)
@@ -413,11 +414,7 @@ export function GlassXYPad({
     <div
       role="group"
       {...props}
-      ref={(el) => {
-        root.current = el
-        if (typeof ref === 'function') return ref(el)
-        if (ref) ref.current = el
-      }}
+      ref={hold}
       className={`flex flex-col gap-2 ${upTo(className, 'w-72', 'w-72')} ${className}`}
     >
       {showValue && (

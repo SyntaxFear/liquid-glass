@@ -8,7 +8,7 @@
 // Tailwind reads class names from the source as they are written.)
 // COPY VERBATIM. MIT, see LICENSE.
 
-import { Children, createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, use as waitFor, type ComponentProps, type DOMAttributes, type FocusEvent, type MouseEvent, type ReactElement, type ReactNode, type RefObject } from 'react'
+import { Children, createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, use as waitFor, type ComponentProps, type DOMAttributes, type FocusEvent, type MouseEvent, type ReactElement, type ReactNode, type Ref, type RefObject } from 'react'
 import { flushSync } from 'react-dom'
 
 // ── Words ───────────────────────────────────────────────────────────────────
@@ -1084,3 +1084,13 @@ export function useScrolledDown(root: RefObject<HTMLElement | null>, on: boolean
   }, [root, on])
   return down
 }
+/** Your `ref` and its own on one element. (The same function from render to render, or a `ref` of yours that is one would be called on each of them.) */
+export const useBoth = <T extends HTMLElement>(yours: Ref<T> | undefined, own: RefObject<T | null>) =>
+  useCallback(
+    (el: T | null) => {
+      own.current = el
+      if (typeof yours === 'function') return yours(el)
+      if (yours) yours.current = el
+    },
+    [yours, own],
+  )

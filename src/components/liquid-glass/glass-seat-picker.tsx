@@ -29,7 +29,7 @@ import { useFieldControl } from '@ui-sdk/react/field'
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type FocusEvent, type KeyboardEvent, type ReactNode } from 'react'
 
 import { useAsked } from './glass-asked'
-import { FOCUS, Glyph, INK, INPUT_SHAKE, noWider, OFF_AROUND, PICKED, PLATE, PRESS, QUIET, SHAPED, TONE, type GlassTone } from './glass-parts'
+import { useBoth, FOCUS, Glyph, INK, INPUT_SHAKE, noWider, OFF_AROUND, PICKED, PLATE, PRESS, QUIET, SHAPED, TONE, type GlassTone } from './glass-parts'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 
 export type GlassSeat = {
@@ -187,6 +187,7 @@ export function GlassSeatPicker({
   const field = useFieldControl()
   const off = disabled || !!field?.disabled
   const root = useRef<HTMLDivElement>(null)
+  const hold = useBoth(ref, root)
   const plan = useRef<HTMLDivElement>(null)
   const [said, say] = useState('')
   const { value, now, ask, end } = useAsked<string[]>({ given, initial: defaultValue ?? NONE, resets: defaultValue !== undefined, keyOf, onChange: onValueChange, root, inputs: '[data-seats]' })
@@ -290,11 +291,7 @@ export function GlassSeatPicker({
       {...props}
       // (By this a Field takes the whole for its control, and not the first seat: its label would name that one, and a press on the label pick it.)
       data-slot="checkbox-group"
-      ref={(el) => {
-        root.current = el
-        if (typeof ref === 'function') return ref(el)
-        if (ref) ref.current = el
-      }}
+      ref={hold}
       className={`flex flex-col gap-4 ${noWider(className)} min-w-0 ${off ? 'opacity-40' : OFF_AROUND} ${INK} ${className}`}
     >
       <div className="relative min-w-0">

@@ -34,7 +34,7 @@ import { useElementSize } from './controls/shared'
 import { GlassAspectRatio, GlassImage } from './glass-aspect-ratio'
 import { usePageLocale } from './glass-dates'
 import { useGlassInk } from './glass-ink'
-import { FOCUS, Glyph, INK, fills, keepsTap, ownHeight, still, useAnswers, useValue } from './glass-parts'
+import { useBoth, FOCUS, Glyph, INK, fills, keepsTap, ownHeight, still, useAnswers, useValue } from './glass-parts'
 import { GlassSoftButton } from './glass-soft-button'
 import { GlassSpinner } from './glass-spinner'
 
@@ -264,6 +264,7 @@ export function GlassViewer360({
   const photo = (at: number) => (reverse ? (count - at) % Math.max(1, count) : at)
 
   const root = useRef<HTMLDivElement>(null)
+  const hold = useBoth(rest.ref, root)
   const stage = useRef<HTMLDivElement>(null)
   const paper = useRef<HTMLCanvasElement>(null)
   const floor = useRef<HTMLDivElement>(null)
@@ -561,12 +562,7 @@ export function GlassViewer360({
   return (
     <div
       {...rest}
-      ref={(el) => {
-        root.current = el
-        const { ref } = rest
-        if (typeof ref === 'function') return ref(el)
-        if (ref) ref.current = el
-      }}
+      ref={hold}
       className={`group/viewer flex min-w-0 flex-col ${fills(className)} ${INK} ${className}`}
     >
       <div className={`relative min-w-0 ${ownHeight(className) ? 'min-h-0 flex-1' : ''}`}>

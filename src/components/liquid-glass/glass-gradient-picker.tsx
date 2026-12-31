@@ -32,7 +32,7 @@ import { convertColor, formatColor, parseColor } from '@ui-sdk/react/color'
 import { ColorPicker, type ColorPickerState } from '@ui-sdk/react/color-picker'
 import { Field, useFieldControl } from '@ui-sdk/react/field'
 import { Popover, PopoverContent, PopoverTrigger, createPopoverController } from '@ui-sdk/react/popover'
-import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent, type Ref, type RefObject } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent, type RefObject } from 'react'
 
 import { roundRect } from './controls/glass/draw'
 import { PRESS as SWELL, pressedLens, saturate, stepSpring, type Spring } from './controls/glass/physics'
@@ -44,7 +44,7 @@ import { BUTTON_FALLBACK } from './glass-button'
 import { GlassCard } from './glass-card'
 import { DROP, Mixer, OPTICS, SQUARES, UNITS, useMixer, type Shared as Colors } from './glass-color-picker'
 import { INPUT_SHAKE, type GlassInputSize } from './glass-input'
-import { inlineFit, FIELD_BOX, FIELD_TEXT, FITS_PLACE, FOCUS, givesWay, Glyph, keepsTap, noWider, mostly, onlyMost, OPENED_ROOM, across, ownWidth, PRESS, SURFACE_INK, useGoesAlong } from './glass-parts'
+import { useBoth, inlineFit, FIELD_BOX, FIELD_TEXT, FITS_PLACE, FOCUS, givesWay, Glyph, keepsTap, noWider, mostly, onlyMost, OPENED_ROOM, across, ownWidth, PRESS, SURFACE_INK, useGoesAlong } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupSurface, SURFACE_CARD, useGlassPopup } from './glass-popup'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 import { GlassSoftButton } from './glass-soft-button'
@@ -751,11 +751,6 @@ function Pane({ maker, className = '' }: { maker: Maker; className?: string }) {
 const Sent = ({ maker }: { maker: Maker }) => <input type="hidden" data-gradient="" value={maker.css} {...maker.sent} />
 
 /** The element for yours and for the picker's own. */
-const both = (yours: Ref<HTMLDivElement> | undefined, own: RefObject<HTMLDivElement | null>) => (el: HTMLDivElement | null) => {
-  own.current = el
-  if (typeof yours === 'function') return yours(el)
-  if (yours) yours.current = el
-}
 
 /** The pane alone, always open, in the page. */
 export function GlassGradientPanel({ className = '', ref, ...props }: GlassGradientPanelProps) {
@@ -764,7 +759,7 @@ export function GlassGradientPanel({ className = '', ref, ...props }: GlassGradi
   const width = ownWidth(className) ? across(className) : onlyMost(className) ? mostly(className, 'w-[min(18rem,100%)]') : 'w-72'
   const corners = /(^|\s)!?rounded-/.test(className) ? '' : 'rounded-[32px]'
   const rest = { ...maker.rest, 'data-slot': 'color-picker' }
-  const own = { ...(maker.field ? maker.field.props(rest) : rest), ref: both(ref, root) }
+  const own = { ...(maker.field ? maker.field.props(rest) : rest), ref: useBoth(ref, root) }
   return (
     // (12 px of room around it, one of which is the card's border.)
     <GlassCard {...SURFACE_CARD} role="group" {...own} className={`${noWider(className)} min-w-0 p-[11px] ${width} ${corners} ${className}`}>
@@ -788,6 +783,7 @@ export function GlassGradientPicker({ size = 'md', showValue = true, chooseLabel
   const popup = useGlassPopup({ surface, tempo })
   const pane = useGoesAlong({ open, defaultOpen, onOpenChange }, createPopoverController)
   const s = SIZES[size]
+  const hold = useBoth(ref, root)
   const corners = /(^|\s)!?rounded-/.test(className) ? '' : 'rounded-full'
   const name = label ?? chooseLabel
   const { type, angle } = maker.value
@@ -795,7 +791,7 @@ export function GlassGradientPicker({ size = 'md', showValue = true, chooseLabel
   // (Said to be one, for that is how UI SDK's label finds a group whose button it is to give the focus.)
   const own = { ...maker.rest, 'aria-label': label, 'data-slot': 'color-picker' }
   return (
-    <div role="group" {...(maker.field ? maker.field.props(own) : own)} ref={both(ref, root)} className={`${onlyMost(className) ? FITS_PLACE : `${inlineFit(className)} ${noWider(className)} ${givesWay(className)}`} shrink-0 ${corners} ${className}`}>
+    <div role="group" {...(maker.field ? maker.field.props(own) : own)} ref={hold} className={`${onlyMost(className) ? FITS_PLACE : `${inlineFit(className)} ${noWider(className)} ${givesWay(className)}`} shrink-0 ${corners} ${className}`}>
       <Popover {...pane}>
         <PopoverTrigger
           data-glass-host=""
