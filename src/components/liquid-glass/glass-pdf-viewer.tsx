@@ -1179,7 +1179,7 @@ function Locked({ words, wrong, attempt, onOpen }: { words: Required<GlassPdfVie
       }}
       className="flex w-full max-w-72 flex-col items-center gap-3 text-center"
     >
-      <p className="text-[17px] leading-6 font-semibold">{words.passwordTitle}</p>
+      <p role="status" className="text-[17px] leading-6 font-semibold">{words.passwordTitle}</p>
       <GlassPasswordInput aria-label={words.password} placeholder={words.password} autoComplete="off" value={password} onValueChange={setPassword} aria-invalid={wrong || undefined} className="w-full" />
       {wrong && (
         <p role="alert" className="text-[13px] font-medium text-red-700 dark:text-red-300">

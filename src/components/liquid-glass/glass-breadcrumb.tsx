@@ -23,7 +23,7 @@
 // marked `aria-current`); its menu is GlassMenu, which needs UI SDK's packages. Without WebGL2 the
 // glass is a plain frosted pill. COPY VERBATIM. MIT, see LICENSE.
 
-import { Children, cloneElement, createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type AnchorHTMLAttributes, type HTMLAttributes, type ReactNode, type RefObject } from 'react'
+import { Children, Fragment, cloneElement, isValidElement, createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type AnchorHTMLAttributes, type HTMLAttributes, type ReactNode, type RefObject } from 'react'
 
 import { clamp } from './engine'
 import { BUTTON_FALLBACK } from './glass-button'
@@ -152,7 +152,7 @@ export function GlassBreadcrumb({ children, variant = 'plain', size = 'md', maxI
   const list = useRef<HTMLOListElement>(null)
   const s = sizes[size]
   const glass = variant === 'glass'
-  const levels = Children.toArray(children)
+  const levels = levelsOf(children)
   const last = levels.length - 1
   const least = maxItems === undefined ? 0 : clamp(levels.length - Math.max(2, maxItems), 0, Math.max(0, last - 1))
   const fit = useFold(nav, list, s.more, least, isFit(className))
@@ -238,6 +238,9 @@ export function GlassBreadcrumb({ children, variant = 'plain', size = 'md', maxI
     </nav>
   )
 }
+
+/** The levels, also those in a fragment (`{board && <>…</>}`). */
+const levelsOf = (children: ReactNode): ReactNode[] => Children.toArray(children).flatMap((child) => (isValidElement<{ children?: ReactNode }>(child) && child.type === Fragment ? levelsOf(child.props.children) : [child]))
 
 /** One level: a link with `href` (or your own, with `asChild`), plain words without. The last one is the page itself. */
 export function GlassBreadcrumbItem({ children, icon, asChild = false, className = '', ...rest }: GlassBreadcrumbItemProps) {
