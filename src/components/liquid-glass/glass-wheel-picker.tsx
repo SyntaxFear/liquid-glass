@@ -530,7 +530,9 @@ export function GlassWheel<V extends GlassWheelValue = GlassWheelValue>({
       return go(spec.cyclic ? at - mod(at, count) + (seek(e.key === 'Home' ? 0 : last, e.key === 'Home' ? 1 : -1) ?? 0) : seek(e.key === 'Home' ? 0 : last, e.key === 'Home' ? 1 : -1))
     }
     if (isTypeaheadKey(e.nativeEvent)) {
-      const to = find(e.key, list.map((entry) => (entry.disabled ? '' : entry.label)), mod(at, count))
+      const whole = find.active() ? -1 : list.findIndex((entry) => !entry.disabled && entry.label === e.key)
+      const next = find(e.key, list.map((entry) => (entry.disabled ? '' : entry.label)), mod(at, count))
+      const to = whole < 0 ? next : whole
       if (to === undefined || to < 0) return
       e.preventDefault()
       let way = to - mod(at, count)
