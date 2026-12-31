@@ -469,9 +469,11 @@ export function useReading(root: RefObject<HTMLElement | null>, { active: given,
   // (What the page has put there since, with a slider of its own, is not read here.)
   here.current = own.current !== null && own.current === value
   const set = (index: number | null) => {
+    // (What was told last may not be drawn yet: gone again before that, it is told all the same.)
+    const told = own.current
     own.current = index
     here.current = index !== null
-    if (index !== value) setValue(index)
+    if (index !== value || index !== told) setValue(index)
   }
 
   const read = (x: number, y: number) => {
