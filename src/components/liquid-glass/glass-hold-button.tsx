@@ -27,7 +27,7 @@ import { createContext, useContext, useEffect, useImperativeHandle, useLayoutEff
 
 import { BUTTON_SQUARE, GlassButton, type GlassButtonProps } from './glass-button'
 import { GlassLayer, GlassSwap } from './glass-layer'
-import { Glyph, ownWidth, spendKey, still, type GlassTone } from './glass-parts'
+import { Glyph, keepsTap, ownWidth, spendKey, still, type GlassTone } from './glass-parts'
 import { useRefusal } from './glass-pressed'
 import { GlassSoftButton } from './glass-soft-button'
 import { GlassSpinner } from './glass-spinner'
@@ -316,6 +316,7 @@ export function GlassHoldButton({
       else setAgain(true)
     }
     el.addEventListener('click', click)
+    keepsTap(el)
     const { current: stop } = rests
     return () => {
       unbind()
