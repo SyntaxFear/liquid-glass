@@ -22570,6 +22570,9 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'fixed', page: 'booking-slots', text: 'Booking Slots: a press on a time that is taken no longer scrolls the list. Tree Table and JSON Viewer: two quick presses before your answer are two. Like Button and Follow Button too. Radial Menu: the first quick pull in a corner picks what lies there. Masonry Grid: a tile whose padding grows makes room.' },
       { kind: 'fixed', page: 'navbar', text: 'Glass over a page where something moves all the time (a line of news, a counter, sparks): it follows at once as a tab, a filter or a color changes under it.' },
       { kind: 'fixed', page: 'masonry-grid', text: 'Masonry Grid: no column stays empty after several notes were deleted in the same place. Map: a press that moves nothing no longer calls `onValueCommit`. 360 Viewer: photos that come later start from the angle you gave.' },
+      { kind: 'fixed', page: 'virtual-keyboard', text: 'Virtual Keyboard: in a field with a pattern (a number plate, a date) a wrong key is only refused, and the next ones go on where one was.' },
+      { kind: 'fixed', page: 'card', text: 'Pinned glass and open menus follow the page also while an answer is still being written into it, word by word.' },
+      { kind: 'fixed', page: 'icon-picker', text: 'Icon Picker in a dialog: opened by its label, it gives the focus back to its button. Language Switcher: opened with the keys, the focus stands on the language you see.' },
     ],
   },
   {
