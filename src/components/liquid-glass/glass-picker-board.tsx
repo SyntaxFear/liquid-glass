@@ -413,7 +413,7 @@ export function GlassPickerBoard<T>({ groups, find, onPick, keyOf, nameOf, draw,
         }}
         data-glass-part=""
         style={everything.tall < TALL ? { height: Math.max(3 * CELL, everything.tall) } : undefined}
-        className={`relative -me-[11px] h-63 min-h-9 shrink grow overflow-x-hidden overflow-y-auto overscroll-contain text-[24px] leading-none outline-none ${NO_BARS} ${TURN[1]}`}
+        className={`relative -me-[11px] h-63 min-h-9 shrink grow overflow-x-hidden overflow-y-auto ${tall > view ? 'overscroll-contain' : ''} text-[24px] leading-none outline-none ${NO_BARS} ${TURN[1]}`}
       >
         <div style={{ height: tall }}>
           {rows.slice(from, to).map((row, i) => (
