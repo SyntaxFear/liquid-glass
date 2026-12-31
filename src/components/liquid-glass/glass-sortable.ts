@@ -790,6 +790,7 @@ export function createSortable(does: () => SortableDoes): Sortable {
     const touch = event.pointerType !== 'mouse'
     const from = { x: event.clientX, y: event.clientY }
     let at = from
+    let told = false
     /** The click at the end is not one on the row. It comes when the button is let go, whatever has put the row down before (Escape, new rows), and after a finger a while later. (A mouse that only pressed a handle has clicked what is there.) */
     const hush = () => {
       const over = new AbortController()
@@ -833,6 +834,11 @@ export function createSortable(does: () => SortableDoes): Sortable {
       }
       if (!hand) return
       move.stopPropagation()
+      // (What waits below for this finger to rest, a context menu, or to go, is told that it is taken: it hears no more of it.)
+      if (touch && !told && far > START.finger) {
+        told = true
+        document.dispatchEvent(new PointerEvent('pointercancel', { pointerId: event.pointerId, pointerType: event.pointerType }))
+      }
       hand.pointer = at
       if (!hand.went && far > START.mouse) {
         hand.went = true
@@ -846,7 +852,7 @@ export function createSortable(does: () => SortableDoes): Sortable {
       if (mine()) drop()
       else stop()
     })
-    on('pointercancel', (gone) => gone.pointerId === event.pointerId && (mine() ? drop(true) : stop()))
+    on('pointercancel', (gone) => gone.isTrusted && gone.pointerId === event.pointerId && (mine() ? drop(true) : stop()))
     on('scroll', () => mine() && run())
     on('contextmenu', (menu) => touch && mine() && menu.preventDefault())
     // (A finger that goes on resting may have opened something of the row's own, a context menu: that has the focus then, and the finger.)
