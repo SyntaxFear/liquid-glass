@@ -17,7 +17,7 @@
 import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
 
 import { BUTTON_SQUARE, GlassButton, type GlassButtonProps } from './glass-button'
-import { SLACK, floats } from './glass-floating-action-button'
+import { SLACK, floats, useDial } from './glass-floating-action-button'
 import { Glyph, SPRING, goesWith, still } from './glass-parts'
 import { GlassProgressCircle } from './glass-progress-circle'
 
@@ -173,7 +173,9 @@ export function GlassBackToTop({
   onClick,
   ...rest
 }: GlassBackToTopProps) {
-  const { root, box, far, share } = useWay(after, showProgress)
+  const { root, box, far: down, share } = useWay(after, showProgress)
+  const aside = useDial(position)
+  const far = down && !aside
   const [there, setThere] = useState(far)
   if (far && !there) setThere(true)
   useEffect(() => {
