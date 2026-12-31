@@ -22601,6 +22601,8 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'fixed', page: 'seat-picker', text: 'Seat Picker in a form: your message stays when the seat it is about turns up in `taken`.' },
       { kind: 'fixed', page: 'magnifier', text: 'A drawing (an inline SVG) under the Magnifier, or under any glass, keeps its letters, lines, paleness and what is hidden in it.' },
       { kind: 'fixed', page: 'form', text: 'Form sent by a button outside of it: after an answer the first wrong field has the focus. Flow Diagram: a step you name in `active` comes into sight on a phone. Month Picker: a narrow field writes the month short, so that its year is there. Font Picker and Combobox: a press after a choice takes the whole name again. Browser Tabs and sortable lists: the focus stays on what was dragged. Gradient Picker: `onValueCommit` runs once a gesture. Breadcrumb: levels may stand in a fragment. PDF Viewer: a document that asks for a password says so.' },
+      { kind: 'fixed', page: 'duration-picker', text: 'Duration Picker and Wheel Picker: a digit typed goes to that number, and not to the next one that begins with it (5 at 45 minutes was 50).' },
+      { kind: 'fixed', page: 'browser-tabs', text: 'Browser Tabs: closed by its cross while one writes in its page, the next tab has the focus. An icon of a sprite and a gradient from elsewhere on the page are drawn under glass. Cascader: its list is called by the label of the field.' },
     ],
   },
   {
