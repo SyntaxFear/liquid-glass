@@ -366,7 +366,7 @@ export function GlassBrowserTabs<T extends GlassBrowserTab = GlassBrowserTab>({
     held.current = byMouse && next.length > 0 && !!bar.current?.matches(':hover')
     const after = next[at] ?? next[at - 1]
     // (Also on the unseen button, which goes where there is nothing more for it to close.)
-    follow.current = !!list.current.querySelector(`[data-sortable-row="${CSS.escape(item.value)}"]`)?.contains(document.activeElement) || (document.activeElement === shuts.current && !(after && canClose(after)))
+    follow.current = !!list.current.querySelector(`[data-sortable-row="${CSS.escape(item.value)}"]`)?.contains(document.activeElement) || (seen.current === item.value && !!document.activeElement?.closest('[role=tabpanel]') && document.activeElement.closest('[role=tabpanel]') === document.getElementById(list.current.querySelector('[role=tab][aria-selected=true]')?.getAttribute('aria-controls') ?? '')) || (document.activeElement === shuts.current && !(after && canClose(after)))
     if (seen.current === item.value) choose(after?.value ?? null)
     change(next)
     say((last) => (last === labels.closed(item.label) ? `${last}\u00a0` : labels.closed(item.label)))

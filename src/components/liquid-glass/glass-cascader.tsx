@@ -635,7 +635,8 @@ export function GlassCascader({
           sideOffset={12}
           align="start"
           anchor={`[data-cascader-field="${made}"]`}
-          aria-label={label ?? placeholder}
+          aria-label={its['aria-labelledby'] ? undefined : (label ?? placeholder)}
+          aria-labelledby={its['aria-labelledby']}
           initialFocus={search ? '[data-cascader-search]' : '[data-cascader-start]'}
           className={`group/glass ${LIST_SURFACE} flex ${OPENED_ROOM} max-w-[calc(100vw-1rem)] flex-col`}
         >

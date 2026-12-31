@@ -572,7 +572,7 @@ function How({ value, now, ask, end, off, readOnly, types, typeNames, typeLabel,
             ask({ type: next, angle: now().angle, stops: now().stops })
             end()
           }}
-          className="min-w-0 shrink! gap-1! ps-3! pe-2! disabled:opacity-100!"
+          className="min-w-0 shrink! gap-1! ps-2.5! pe-1.5! disabled:opacity-100!"
         >
           <span className="min-w-0 truncate">{typeNames[type]}</span>
           <Glyph name="chevrons-up-down" className="size-4! opacity-60" />
