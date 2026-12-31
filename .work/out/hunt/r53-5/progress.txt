@@ -1,0 +1,15 @@
+coupon A=0 B=0
+bento-grid A=0 B=0
+card-stack A=0 B=0
+icon-picker A=0 B=0
+lock-screen A=0 B=0
+number-keypad A=0 B=0
+joystick A=0 B=0
+radial-menu A=0 B=0
+gradient-picker A=0 B=1
+browser-tabs A=0 B=1
+activity-feed A=0 B=1
+funnel-chart A=0 B=0
+radar-chart A=0 B=0
+seat-picker A=0 B=0
+world-clock A=0 B=0

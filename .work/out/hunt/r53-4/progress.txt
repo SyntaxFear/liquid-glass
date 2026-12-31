@@ -1,0 +1,14 @@
+like-button A=0 B=0
+viewer-360 A=0 B=0
+share-sheet A=0 B=0
+equalizer A=0 B=0
+call-controls A=0 B=0
+scroll-progress A=0 B=0
+pricing-table A=0 B=0
+address-input A=0 B=0
+month-picker A=0 B=0
+code-editor A=0 B=0
+quick-look A=0 B=0
+booking-slots A=0 B=0
+notification-center A=0 B=0
+comment-thread A=0 B=0

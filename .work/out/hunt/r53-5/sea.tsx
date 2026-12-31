@@ -1,0 +1,64 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Camera01Icon, Tag01Icon, StarIcon, Delete02Icon, Sun01Icon, Home01Icon, UserIcon } from '@hugeicons/core-free-icons'
+import { GlassActivityFeed, type GlassActivityEntry } from '@/components/liquid-glass/glass-activity-feed'
+import { GlassBrowserTabs, GlassBrowserTabsPanel, type GlassBrowserTab } from '@/components/liquid-glass/glass-browser-tabs'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
+import { GlassDialog, GlassDialogClose, GlassDialogContent, GlassDialogDescription, GlassDialogFooter, GlassDialogTitle } from '@/components/liquid-glass/glass-dialog'
+import { GlassIconPicker } from '@/components/liquid-glass/glass-icon-picker'
+import { GlassInput } from '@/components/liquid-glass/glass-input'
+import { GlassItem, GlassItemGroup } from '@/components/liquid-glass/glass-item'
+import { GlassJoystick } from '@/components/liquid-glass/glass-joystick'
+import { GlassLockScreen } from '@/components/liquid-glass/glass-lock-screen'
+import { GlassNumberKeypad } from '@/components/liquid-glass/glass-number-keypad'
+import { GlassOtpInput } from '@/components/liquid-glass/glass-otp-input'
+import { GlassRadarChart } from '@/components/liquid-glass/glass-radar-chart'
+import { GlassRadialMenu } from '@/components/liquid-glass/glass-radial-menu'
+import { GlassSheet, GlassSheetBody, GlassSheetContent, GlassSheetTitle } from '@/components/liquid-glass/glass-sheet'
+import { GlassSidebar, GlassSidebarContent, GlassSidebarGroup, GlassSidebarHeader, GlassSidebarInset, GlassSidebarMenu, GlassSidebarMenuButton, GlassSidebarMenuItem, GlassSidebarProvider, GlassSidebarTrigger } from '@/components/liquid-glass/glass-sidebar'
+import { GlassToaster, toast } from '@/components/liquid-glass/glass-toast'
+import { GlassWorldClock } from '@/components/liquid-glass/glass-world-clock'
+
+const log = (...a: any[]) => void ((window as any).heard ??= []).push(a)
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
+const I = (icon: any) => <HugeiconsIcon icon={icon} size={20} />
+const ICONS = [{ name: 'camera', icon: I(Camera01Icon) }, { name: 'tag', icon: I(Tag01Icon) }, { name: 'star', icon: I(StarIcon) }, { name: 'sun', icon: I(Sun01Icon) }]
+type Find = { id: string; kind: string; x: number; y: number }
+type Dive = { x: number; y: number; finds: Find[]; hull: number }
+const NEW: Dive = { x: 50, y: 50, finds: [], hull: 9 }
+/** A lab's desk for a small submarine: a tab a dive, a stick that steers, marks round the boat, how the boat is, what the others do; put away with a code. */
+export function App() {
+  const [page, setPage] = useState<'dive' | 'boat' | 'log'>('dive'); const [locked, setLocked] = useState(false); const [sheet, setSheet] = useState(false)
+  const [tabs, setTabs] = useState<GlassBrowserTab[]>([{ value: 'd1', label: 'Harbour wall', unsaved: true }, { value: 'd2', label: 'The wreck' }]); const [tab, setTab] = useState<string | null>('d1'); const [dives, setDives] = useState<Record<string, Dive>>({ d1: NEW, d2: { ...NEW, hull: 4 } })
+  const [ask, setAsk] = useState<null | { label: string; done: (b: boolean) => void }>(null); const [sign, setSign] = useState<string | null>('tag'); const [at, setAt] = useState<number | null>(null)
+  const [depth, setDepth] = useState(''); const [held, setHeld] = useState(false); const [feed, setFeed] = useState<GlassActivityEntry[]>([{ id: 'x', people: [{ name: 'Yuki Ono' }], action: 'ended a dive', time: Date.now() - 9e7 }]); const n = useRef(0); const now = useRef({ tab, dives }); now.current = { tab, dives }
+  const [marks, setMarks] = useState<any[]>([]); const [cities, setCities] = useState([{ timeZone: 'Asia/Tokyo' }, { timeZone: 'Asia/Tbilisi', name: 'The lab' }])
+  const tell = useCallback((action: string, who = 'You') => setFeed((f) => [{ id: `e${n.current++}`, people: [{ name: who }], action, time: Date.now(), unread: who !== 'You' }, ...f]), [])
+  useEffect(() => { const t = setTimeout(() => setMarks([{ of: 'Battery', 'now': 8, best: 10 }, { of: 'Hull', 'now': 9, best: 10 }, { of: 'Light', 'now': 6, best: 9 }, { of: 'Sonar', 'now': 7, best: 9 }, { of: 'Arm', 'now': null, best: 8 }]), 800); const u = setInterval(() => tell('sent a picture', 'The buoy'), 6000); return () => { clearTimeout(t); clearInterval(u) } }, [tell])
+  const change = (f: (d: Dive) => Dive) => setDives((a) => { const t = now.current.tab; return t && a[t] ? { ...a, [t]: f(a[t]) } : a })
+  const mark = (kind: string) => () => { log('mark', kind); change((d) => ({ ...d, finds: [...d.finds, { id: `f${n.current++}`, kind, x: Math.round(d.x), y: Math.round(d.y) }] })); setTabs((t) => t.map((x) => (x.value === tab ? { ...x, unsaved: true } : x))); tell(`marked ${kind}`) }
+  const data = useMemo(() => marks.map((m) => (m.of === 'Hull' && tab ? { ...m, now: dives[tab]?.hull ?? null } : m)), [marks, tab, dives]); const dive = tab ? dives[tab] : null
+  return <GlassSidebarProvider storageKey={null}><GlassToaster side="top" />
+    <GlassSidebar><GlassSidebarHeader><b className="p-2">Nautilus</b></GlassSidebarHeader><GlassSidebarContent><GlassSidebarGroup><GlassSidebarMenu>{(['dive', 'boat', 'log'] as const).map((x) => <GlassSidebarMenuItem key={x}><GlassSidebarMenuButton current={page === x} onClick={() => setPage(x)}>{I({ dive: Home01Icon, boat: StarIcon, log: UserIcon }[x])}{{ dive: 'Dives', boat: 'The boat', log: 'The others' }[x]}</GlassSidebarMenuButton></GlassSidebarMenuItem>)}</GlassSidebarMenu></GlassSidebarGroup></GlassSidebarContent></GlassSidebar>
+    <GlassSidebarInset><main className="flex min-w-0 flex-col gap-5 p-4 pb-24"><header className="flex items-center gap-3"><GlassSidebarTrigger /><h1 className="flex-1 truncate text-xl font-semibold">{{ dive: 'Dives', boat: 'The boat', log: 'The others' }[page]}</h1><GlassButton size="sm" onClick={() => { const d = document.documentElement; d.dataset.theme = d.dataset.theme === 'dark' ? 'light' : 'dark' }}>Night</GlassButton><GlassButton size="sm" onClick={() => setLocked(true)}>Leave the desk</GlassButton></header>
+      {page === 'dive' && <><GlassBrowserTabs aria-label="Dives" items={tabs} onItemsChange={(t) => { log('tabs', t.map((x) => x.value).join()); setTabs(t) }} value={tab} onValueChange={(v) => { log('tab', v); setTab(v) }} onClose={(t) => (t.unsaved ? new Promise<boolean>((done) => setAsk({ label: t.label, done })) : true)} onAdd={() => { const v = `n${n.current++}`; setDives((d) => ({ ...d, [v]: NEW })); setTabs((t) => [...t, { value: v, label: 'New dive', loading: true }]); setTab(v); void wait(900).then(() => setTabs((t) => t.map((x) => (x.value === v ? { ...x, loading: false } : x)))) }}>
+        {tabs.map((t) => <GlassBrowserTabsPanel key={t.value} value={t.value} className="flex flex-col gap-4 pt-4">
+          <div data-sea="" className="relative h-72 overflow-hidden rounded-3xl bg-[linear-gradient(#0b7fab,#03263f)]">{dives[t.value]?.finds.map((f) => <span key={f.id} className="absolute -translate-1/2 text-white" style={{ left: `${f.x}%`, top: `${f.y}%` }}>{ICONS.find((i) => i.name === f.kind)?.icon ?? '•'}</span>)}<span className="absolute -translate-1/2 rounded-full bg-[#ffcc00] px-2 text-sm text-black" style={{ left: `${dives[t.value]?.x}%`, top: `${dives[t.value]?.y}%` }}>boat</span>
+            <GlassRadialMenu className="absolute right-4 bottom-4" label="Mark" items={[{ label: 'Picture', icon: I(Camera01Icon), onSelect: mark('camera') }, { label: 'Sign', icon: ICONS.find((i) => i.name === sign)?.icon ?? I(Tag01Icon), onSelect: mark(sign ?? 'tag') }, { label: 'Star', icon: I(StarIcon), onSelect: mark('star') }, { label: 'Take the last away', icon: I(Delete02Icon), disabled: !dives[t.value]?.finds.length, onSelect: () => { log('undo'); change((d) => ({ ...d, finds: d.finds.slice(0, -1) })) } }]} /></div>
+          <div className="flex flex-wrap items-center gap-6"><GlassJoystick label="Steer" onValueChange={(v) => { if (!v.x && !v.y) log('let go') }} onHold={({ x, y }, s) => change((d) => ({ ...d, x: Math.min(100, Math.max(0, d.x + x * 40 * s)), y: Math.min(100, Math.max(0, d.y - y * 40 * s)) }))} /><div className="flex flex-col gap-3"><div className="flex items-center gap-3"><GlassIconPicker aria-label="Sign" icons={ICONS} value={sign} onValueChange={(s) => { log('sign', s); setSign(s) }} /><GlassInput aria-label="Name of the dive" value={t.label} onChange={(e) => { const v = e.target.value; setTabs((a) => a.map((y) => (y.value === t.value ? { ...y, label: v } : y))) }} /></div><div className="flex gap-3"><GlassButton onClick={() => { setTabs((a) => a.map((y) => (y.value === t.value ? { ...y, unsaved: false } : y))); toast.success('Kept') }}>Keep</GlassButton><GlassButton onClick={() => setSheet(true)}>Depth {depth && `${depth} m`}</GlassButton></div></div></div>
+        </GlassBrowserTabsPanel>)}</GlassBrowserTabs>{!tabs.length && <p>No dive is open.</p>}</>}
+      {page === 'boat' && <div className="grid grid-cols-1 gap-6 md:grid-cols-2"><GlassRadarChart aria-label="How the boat is" data={data} x="of" series={[{ key: 'now', label: 'Now' }, { key: 'best', label: 'When it was new' }]} max={10} active={at} onActiveChange={(a) => { log('at', a); setAt(a) }} /><div className="flex flex-col gap-3">{data.map((d, i) => <GlassButton key={d.of} onClick={() => setAt(i)}>{d.of}</GlassButton>)}<GlassButton onClick={() => { change((d) => ({ ...d, hull: 10 })); setMarks((m) => m.map((x) => (x.of === 'Arm' ? { ...x, now: 7 } : x))); tell('repaired the boat') }}>Repair</GlassButton></div></div>}
+      {page === 'log' && <div className="grid grid-cols-1 gap-6 md:grid-cols-2"><section className="flex flex-col gap-4"><h2 className="font-semibold">What the others did</h2><GlassActivityFeed aria-label="The others" hold items={feed} /></section><GlassWorldClock aria-label="Labs" cities={cities} onRemove={(c) => setCities((x) => x.filter((y) => y.timeZone !== c.timeZone))} /></div>}
+      <p data-s="" className="text-xs break-all">{JSON.stringify({ page, locked, tab, tabs: tabs.map((t) => t.value + (t.unsaved ? '*' : '') + (t.loading ? '~' : '')).join(), x: dive && Math.round(dive.x), y: dive && Math.round(dive.y), finds: dive?.finds.map((f) => f.kind).join(), sign, at, depth, feed: feed.length })}</p></main></GlassSidebarInset>
+    <GlassSheet open={sheet} onOpenChange={setSheet}><GlassSheetContent><GlassSheetTitle>How deep</GlassSheetTitle><GlassSheetBody><div className="flex flex-col items-center gap-4"><output className="text-3xl">{depth || '0'} m</output><GlassNumberKeypad type="decimal" places={1} maxLength={3} value={depth} onValueChange={(d) => { log('depth', d); setDepth(d) }} /><GlassButton onClick={() => { if (+depth > 200) toast.error('Too deep for the hull'); else setSheet(false) }}>Go there</GlassButton></div></GlassSheetBody></GlassSheetContent></GlassSheet>
+    <GlassDialog alert open={!!ask} onOpenChange={(o) => { if (!o) { ask?.done(false); setAsk(null) } }}><GlassDialogContent><GlassDialogTitle>Close {ask?.label}?</GlassDialogTitle><GlassDialogDescription>What you marked is not kept.</GlassDialogDescription><GlassDialogFooter><GlassDialogClose>Stay</GlassDialogClose><GlassDialogClose variant="solid" onClick={() => ask?.done(true)}>Close it</GlassDialogClose></GlassDialogFooter></GlassDialogContent></GlassDialog>
+    <GlassLockScreen locked={locked} onLockedChange={(l) => { log('locked', l); setLocked(l) }} check={async (c) => { log('code', c); await wait(400); return c === '2512' }} end={<GlassButton size="lg" className="w-12 px-0!" aria-label="Light" onClick={() => log('light')}>{I(Sun01Icon)}</GlassButton>}><GlassItemGroup>{feed.filter((f) => f.unread).slice(0, 2).map((f) => <GlassItem key={f.id} title={f.people[0].name} description={f.action as string} meta="now" />)}</GlassItemGroup></GlassLockScreen>
+  </GlassSidebarProvider>
+}
+/** The same desk's door: a code on the keypad. */
+export function Door() {
+  const [pin, setPin] = useState(''); const [bad, setBad] = useState(false); const [open, setOpen] = useState(false); const [busy, setBusy] = useState(false)
+  const go = async (c: string) => { log('try', c); setBusy(true); await wait(500); setBusy(false); if (c === '2512') setOpen(true); else { setBad(true); setPin('') } }
+  if (open) return <p>In</p>
+  return <div className="flex flex-col items-center gap-5 p-6"><h1>Your code</h1><GlassOtpInput aria-label="PIN" length={4} mask value={pin} aria-invalid={bad} onValueChange={(v: string) => { setPin(v); setBad(false) }} onComplete={go} /><GlassNumberKeypad value={pin} onValueChange={(v) => { setPin(v); setBad(false) }} maxLength={4} disabled={busy} onComplete={go} corner={<GlassButton size="sm" onClick={() => log('forgot')}>Help</GlassButton>} /><p data-s="">{JSON.stringify({ pin, bad, busy })}</p></div>
+}

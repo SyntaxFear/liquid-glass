@@ -1,0 +1,12 @@
+const { said, F, shot } = require('./h.cjs')
+module.exports = async ({ open, ok, settle }) => {
+  const L = console.log, p = await open('photo/Photo', { nogl: true, width: 1280, height: 860, wait: 300 }), b = (n, e) => p.getByRole('button', { name: n, exact: e })
+  await shot(p, 'f1'); await settle(p, 1200); await shot(p, 'f2')
+  const add = (n) => p.getByRole('button', { name: new RegExp('Add.* ' + n) })
+  await b(/choose/i).last().click(); await settle(p, 700); L(await p.getByRole('dialog').ariaSnapshot()); await shot(p,'f2'); await p.getByRole('dialog').getByRole('button',{name:'Choose'}).click(); await settle(p,600); L(await F(p)); await shot(p, 'f3'); await p.getByRole('switch', { name: 'Maps' }).click(); await b(/save/i).click(); await settle(p, 700); L(await said(p), await F(p)); await shot(p, 'f4')
+  await p.getByRole('tab', { name: 'M' }).or(p.getByRole('radio', { name: 'M', exact: true })).first().click(); await settle(p, 800); await add('Fjord').click(); await settle(p, 500); await shot(p, 'f5'); await add('Night').click(); await settle(p, 1100); await shot(p, 'f6'); await p.getByRole('button', { name: /Night train/ }).last().click(); await settle(p, 1400); await add('Field').click().catch(() => L('field?')); await settle(p, 1300); await shot(p, 'f7'); L(await said(p), await F(p))
+  await p.getByRole('tab', { name: 'L' }).or(p.getByRole('radio', { name: 'L', exact: true })).first().click(); await settle(p, 900); await shot(p, 'f8'); await b(/Fjord/).last().click(); await settle(p, 1300)
+  await b(/^Bag/).click(); await settle(p, 900); await shot(p, 'f9'); await b('Take out field').click(); await settle(p, 600); L('out', await F(p)); await b('Pay').click(); await settle(p, 1600); await shot(p, 'f10'); L('paid', await F(p)); await b('Go on').click(); await settle(p, 1000); L('after', await F(p)); await shot(p, 'f11'); await p.getByRole('tab', { name: 'S' }).or(p.getByRole('radio', { name: 'S', exact: true })).first().click(); await settle(p, 700); await add('Field').click(); await settle(p, 1300); L('bag', await b(/^Bag/).innerText())
+  await b('Forget me').click(); await settle(p, 900); await shot(p, 'f12'); L('map', await p.getByTestId('map').count()); await p.getByRole('dialog').getByRole('button').nth(0).click(); await settle(p, 700); L(await said(p), await F(p)); await b('Choose').click(); await settle(p, 800); await shot(p, 'f13'); L(await F(p)); await p.keyboard.press('Escape'); await settle(p, 700); L('esc', await F(p)); await shot(p, 'f14')
+  await p.done()
+}

@@ -1,0 +1,56 @@
+Show the files of the project as a tree with folders that open, where a file can be chosen and renamed.
+
+Use `GlassTreeView` from Liquid Glass UI. It is installed as real files: do not write a version of your own.
+
+1. Read its page first: https://liquidglasskit.vercel.app/docs/tree-view.md (or `get_component` "tree-view" of the liquid-glass MCP server).
+
+2. It needs React 19, Tailwind CSS 4.1 or newer and an `@/` alias. If the project has no `components.json`, run this first:
+
+   ```bash
+   npx shadcn@4.24.1 init -d
+   ```
+
+3. Install it, with what this code needs besides:
+
+   ```bash
+   npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/tree-view.json --overwrite
+   ```
+
+4. Call it like this. Names, texts and data are samples: write mine.
+
+   ```tsx
+   import { GlassTreeView } from '@/components/liquid-glass/glass-tree-view'
+
+   const [file, setFile] = useState<string | null>('budget')
+
+   <GlassTreeView
+     aria-label="Files"
+     items={[
+       {
+         value: 'trip',
+         label: 'Trip to Lisbon',
+         icon: <FolderIcon />,
+         openIcon: <FolderOpenIcon />,
+         children: [
+           { value: 'packing', label: 'Packing list', icon: <FileIcon /> },
+           { value: 'budget', label: 'Budget', icon: <FileIcon />, trailing: 3 },
+         ],
+       },
+     ]}
+     defaultExpanded={['trip']}
+     value={file}
+     onValueChange={setFile}
+     className="h-80 w-64"
+   />
+   ```
+
+If I turn out to need one of these, use that instead and tell me:
+- One level only: use Listbox.
+- Rows with several values each: use Table.
+- Text that folds away under its heading: use Accordion.
+
+- Never edit the files in `components/liquid-glass/`. Change the look with props and `className` only.
+- Import from the component's own file, as above.
+- Fit my project: its routes, data, language and the way its code is written.
+
+You are done when the project type-checks and builds, the control works with the keyboard alone, and it looks right in light and dark and on a screen 390 px wide. Then tell me in a few lines what you changed.

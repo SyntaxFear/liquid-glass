@@ -1,0 +1,8 @@
+const { said, F, shot } = require('./h.cjs')
+module.exports = async ({ open, ok, settle }) => {
+  const L = console.log, p = await open('photo/Photo', { nogl: true, width: 1280, height: 860, wait: 1200, zone: 'Asia/Tokyo' }), b = (n, e) => p.getByRole('button', { name: n, exact: e })
+  await b('Accept all').click(); await settle(p, 600); L('map', await p.getByTestId('map').count()); await p.reload(); await settle(p, 1800); L('after reload: card', await p.getByRole('dialog').count(), 'map', await p.getByTestId('map').count())
+  const q = await p.context().newPage(); await q.goto(p.url()); await settle(q, 1500); await q.getByRole('button', { name: 'Forget me' }).click(); await settle(q, 700); L('other tab', await p.getByRole('dialog').count(), await p.getByTestId('map').count()); await q.getByRole('button', { name: 'Only necessary' }).click(); await settle(q, 700); L('answered there', await p.getByRole('dialog').count())
+  // the contract, left and come back to; the bar's button; the zoom kept while the window gets narrow
+  await p.bringToFront(); await p.getByRole('link', { name: 'Contract' }).click(); await settle(p, 2200); const v = p.locator('[aria-label="Contract"]').first(); await v.hover(); await p.mouse.wheel(0, 2400); await settle(p, 900); await shot(p, 'r1'); await p.setViewportSize({ width: 700, height: 860 }); await settle(p, 1500); await shot(p, 'r2'); await b('Download').click().catch(() => L('no download')); await p.evaluate(() => scrollTo(0, 0)); await b('Read it large').click(); await settle(p, 2200); await p.setViewportSize({ width: 1280, height: 860 }); await settle(p, 1500); await shot(p, 'r3'); await p.keyboard.press('Escape'); await settle(p, 700); await shot(p, 'r4'); L(await said(p)); await p.done()
+}

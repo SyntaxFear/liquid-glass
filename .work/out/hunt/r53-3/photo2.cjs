@@ -1,0 +1,14 @@
+const { said, F, shot } = require('./h.cjs')
+module.exports = async ({ open, ok, settle }) => {
+  const L = console.log, p = await open('photo/Photo', { nogl: true, width: 1280, height: 860, wait: 1500 }), b = (n, e) => p.getByRole('button', { name: n, exact: e }), k = async (...a) => { for (const x of a) { await p.keyboard.press(x); await settle(p, 130) } }
+  await k('Tab', 'Tab'); L('keys', await F(p)); await b('Only necessary').focus(); await k('Enter'); await settle(p, 600); L(await F(p))
+  await p.getByRole('link', { name: 'Your album' }).focus(); await k('Enter'); await settle(p, 700); await shot(p, 'a1')
+  const M = () => p.getByRole('meter').evaluateAll((a) => a.map((e) => e.getAttribute('aria-valuetext')))
+  L(await M()); await b('Delete Wedding').click(); await settle(p, 150); await shot(p, 'a2'); await settle(p, 900); L(await M()); await b('Undo').click(); await settle(p, 900); await shot(p, 'a3'); L(await M())
+  const pick = async (n) => { await p.getByRole('combobox', { name: 'Room' }).or(b('Room')).first().click(); await settle(p, 400); await p.getByRole('option', { name: n }).click(); await settle(p, 900) }
+  await pick('10 GB'); await shot(p, 'a4'); L(await M()); await b('Light', true).click(); await pick('1 TB'); await shot(p, 'a5'); L(await M()); for (const n of ['Wedding', 'Party', 'Film', 'Tests']) { await b('Delete ' + n).click(); await settle(p, 300) } await settle(p, 900); await shot(p, 'a6'); L(await M()); await b('Undo').first().click(); await settle(p, 800); L(await M())
+  await p.getByRole('link', { name: 'Contract' }).click(); await settle(p, 2500); await shot(p, 'a7'); await b('Next').or(b(/next/i)).first().click(); await settle(p, 900); await b('Download').click(); L(await said(p)); await b('Read it large').click(); await settle(p, 3000); await shot(p, 'a8'); L(await F(p)); await p.getByRole('dialog').getByRole('textbox').first().fill('5').catch(() => L('no box')); await k('Enter'); await settle(p, 1200); await shot(p, 'a9'); await k('Escape'); await settle(p, 700); L(await F(p)); await shot(p, 'a10')
+  // light over the cards, press one, come back
+  await p.getByRole('link', { name: 'Prints' }).click(); await settle(p, 700); await p.mouse.move(500, 230); await settle(p, 500); await shot(p, 'a11'); await b('Ask for it').nth(1).click(); await settle(p, 900); await p.getByRole('link', { name: 'Prints' }).click(); await settle(p, 600); await p.mouse.move(400, 300); await settle(p, 200); await p.mouse.move(700, 20); await settle(p, 700); await shot(p, 'a12')
+  await b('Follow Mara Voss').click(); await settle(p, 700); L(await b('Follow Mara Voss').getAttribute('aria-pressed')); await p.getByRole('link', { name: 'Your album' }).click(); await settle(p, 400); await p.getByRole('link', { name: 'Prints' }).click(); await settle(p, 700); L(await b('Follow Mara Voss').getAttribute('aria-pressed'), await b('Follow Mara Voss').innerText()); await p.done()
+}

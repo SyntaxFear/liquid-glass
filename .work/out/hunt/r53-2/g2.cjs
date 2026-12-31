@@ -1,0 +1,6 @@
+module.exports = async (x) => { const { open, ok, settle } = x, tag = 'g2', L = require('./lib.cjs')(x, tag), { step } = L
+  const p = await open('lab/Lab', { width: 390, height: 844, touch: true, wait: 2500 }), b = (n, o = {}) => p.getByRole('button', { name: n, ...o })
+  await b('KD-0007/02').tap(); await step(p, 'slide', 2000); const r = await b('Magnify').boundingBox(), c = await p.context().newCDPSession(p), t = (type, x, y) => c.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] })
+  await t('touchStart', r.x + 80, r.y + 250); await settle(p, 500); for (let i = 1; i < 10; i++) { await t('touchMove', r.x + 80 + i * 14, r.y + 250 - i * 8); await settle(p, 30) } await step(p, 'finger', 700); await t('touchEnd'); await step(p, 'gone', 1200)
+  await b('Magnify').tap(); await step(p, 'put', 900); await b('Close').tap(); await settle(p, 900); await p.getByRole('tab', { name: 'Notes' }).tap(); await settle(p, 1200); const s = await p.getByRole('slider').boundingBox(); await p.touchscreen.tap(s.x + s.width / 2, s.y + s.height / 2); await step(p, 'word', 1500)
+  await b('Theme').tap(); await step(p, 'dark word', 1500); await p.getByRole('radio', { name: 'Often' }).tap(); await step(p, 'often', 1500); L.sheet(7, 380); await p.done() }

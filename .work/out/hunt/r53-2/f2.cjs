@@ -1,0 +1,15 @@
+module.exports = async (x) => { const { open, ok, settle } = x, T = !!process.env.T, tag = 'f2' + (T ? 't' : ''), L = require('./lib.cjs')(x, tag), { step } = L
+  const p = await open('fire/Station', { nogl: true, theme: 'light', ...(T ? { width: 390, height: 844, touch: true } : { width: 1280, height: 800 }), wait: 1500 })
+  const b = (n, o = {}) => p.getByRole('button', { name: n, ...o }), act = (l) => T ? l.tap() : l.click(), k = (n) => p.keyboard.press(n)
+  if (T) { await p.evaluate(() => alarm('a1', 'Smoke', 'Quay 4', false)); await p.evaluate(() => alarm('a0', 'Water', 'Mill', false)); await settle(p, 1200); await act(b(/Smoke/)); await settle(p, 1200); console.log('pane', await p.getByRole('dialog').evaluate((e) => JSON.stringify(e.getBoundingClientRect()))); await k('Escape'); await settle(p, 900); await p.evaluate(() => { over('a1'); over('a0') }); await settle(p, 1000); await step(p, 'none') }
+  if (T) await act(b('Drill')); else await k('Control+Shift+d'); await step(p, 'drill', 1300)
+  const sheet = p.getByRole('dialog', { name: 'Turn-out drill' })
+  if (T) await act(sheet.getByRole('button', { name: 'Start' })); else { for (let i = 0; i < 5; i++) { if ((await p.evaluate(() => document.activeElement.innerText)) === 'Start') break; await k('Tab') } await k('Enter') }
+  await settle(p, 1100); const lap = sheet.getByRole('button', { name: 'Lap' }); for (let i = 0; i < 4; i++) { T ? await act(lap) : await lap.press('Space'); await settle(p, 300 + i * 200) } await step(p, 'laps', 300)
+  await p.evaluate(() => alarm('b1', 'Fire', 'Dock 9')); await step(p, 'alarm over sheet', 1300)
+  await k('Escape'); await step(p, 'esc', 900); 
+  if (!(await sheet.isVisible())) { T ? await act(b('Drill')) : await k('Control+Shift+d'); await step(p, 'drill again', 1300) }
+  await act(sheet.getByRole('button', { name: 'Stop' })); await step(p, 'stopped', 700); console.log((await sheet.innerText()).replace(/\s+/g, ' ')); await act(b('Keep')); await step(p, 'kept', 1500); console.log(await p.locator('[data-runs]').innerText())
+  await act(b('Send to the office')); await step(p, 'sending', 500); await step(p, 'refused', 1200); T ? await act(b('New drill').last()) : (await k('Tab'), await k('Tab'), await k('Tab'), await k('Enter')); await step(p, 'new drill', 1400); console.log((await sheet.innerText().catch(() => '-')).replace(/\s+/g, ' '))
+  await act(sheet.getByRole('button', { name: 'Start' })); await settle(p, 1500); await act(sheet.getByRole('button', { name: 'Stop' })); await act(sheet.getByRole('button', { name: 'Reset' })); await step(p, 'reset', 700); console.log((await sheet.innerText()).replace(/\s+/g, ' ')); await act(sheet.getByRole('button', { name: 'Start' })); await settle(p, 1200); await act(sheet.getByRole('button', { name: 'Stop' })); await act(b('Keep')); await settle(p, 1400); await act(b('Send to the office')); await step(p, 'done', 2200); await act(b('Close').last()); await step(p, 'closed', 900)
+  L.sheet(T ? 9 : 6, T ? 260 : 440); await p.done() }
