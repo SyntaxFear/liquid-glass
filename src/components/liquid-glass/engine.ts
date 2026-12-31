@@ -4275,34 +4275,38 @@ function createEngine(): GlassEngine | null {
   const added = new Set<Element>()
   const pushed = new Set<Element>()
   let shiftTimer = 0
+  const look = () => {
+    if (dead) return
+    let moved = false
+    for (const el of added) if (el.isConnected) {
+      stretched.add(el)
+      if (!/fixed|absolute/.test(getComputedStyle(el).position) && el.parentElement !== document.body) pushed.add(el.parentElement!)
+    }
+    for (const el of stretched) {
+      const height = (el as HTMLElement).offsetHeight
+      if (tall.get(el) !== height && el.parentElement && el.parentElement !== document.body) pushed.add(el.parentElement)
+      tall.set(el, height)
+    }
+    const below = [...pushed].filter((el) => el.isConnected).map((el) => ({ el, top: el.getBoundingClientRect().top }))
+    const under = [...stretched].map((el) => ({ el, at: shows(el) })).filter(({ at }) => at.width && at.height)
+    for (const v of views) {
+      const host = hostOf(v)
+      if (!host) continue
+      const was = stood.get(host)
+      const box = host.getBoundingClientRect()
+      if ((was !== undefined && was !== placeOf(host)) || under.some(({ el, at }) => box.right > at.left && box.left < at.right && box.bottom > at.top && box.top < at.bottom && !host.contains(el) && (getComputedStyle(el).position === 'fixed' ? stands(host, at) : beneath(el, host) || !/absolute/.test(getComputedStyle(el).position))) || below.some(({ el, top }) => box.bottom > top && !host.contains(el) && rides(host, el))) v.dirty = moved = true
+    }
+    stretched.clear()
+    added.clear()
+    pushed.clear()
+    if (moved) wake()
+  }
   const shifted = () => {
     clearTimeout(shiftTimer)
-    shiftTimer = window.setTimeout(() => {
-      let moved = false
-      for (const el of added) if (el.isConnected) {
-        stretched.add(el)
-        if (!/fixed|absolute/.test(getComputedStyle(el).position) && el.parentElement !== document.body) pushed.add(el.parentElement!)
-      }
-      for (const el of stretched) {
-        const height = (el as HTMLElement).offsetHeight
-        if (tall.get(el) !== height && el.parentElement && el.parentElement !== document.body) pushed.add(el.parentElement)
-        tall.set(el, height)
-      }
-      const below = [...pushed].filter((el) => el.isConnected).map((el) => ({ el, top: el.getBoundingClientRect().top }))
-      const under = [...stretched].map((el) => ({ el, at: shows(el) })).filter(({ at }) => at.width && at.height)
-      for (const v of views) {
-        const host = hostOf(v)
-        if (!host) continue
-        const was = stood.get(host)
-        const box = host.getBoundingClientRect()
-        if ((was !== undefined && was !== placeOf(host)) || under.some(({ el, at }) => box.right > at.left && box.left < at.right && box.bottom > at.top && box.top < at.bottom && !host.contains(el) && (getComputedStyle(el).position === 'fixed' ? stands(host, at) : beneath(el, host) || !/absolute/.test(getComputedStyle(el).position))) || below.some(({ el, top }) => box.bottom > top && !host.contains(el) && rides(host, el))) v.dirty = moved = true
-      }
-      stretched.clear()
-      added.clear()
-      pushed.clear()
-      if (moved) wake()
-    }, SHIFT_REST)
+    shiftTimer = window.setTimeout(look, SHIFT_REST)
   }
+  /** Of what has rested already: things that come and go on every frame (sparks, a chat) must not hold it up. */
+  const lookSoon = () => window.setTimeout(look, SHIFT_REST)
   const spans = new ResizeObserver((entries) => {
     for (const { target } of entries) {
       // (The first word is only that it is watched.)
@@ -4316,13 +4320,15 @@ function createEngine(): GlassEngine | null {
     for (const { addedNodes } of changes) for (const el of addedNodes) if (el instanceof Element) spans.observe(el)
     shifted()
   })
-  let [restTimer, stillTimer] = [0, 0]
+  let [restTimer, stillTimer, wordTimer] = [0, 0, 0]
   const restyled = new Set<Element>()
   /** How tall a text was when it last changed: one that grows pushes what stands below it. */
   const tall = new WeakMap<Element, number>()
   // What a class shows, hides, colours or makes smaller, and words that become others, once they have rested. (A timer of their own: a stopwatch never rests, and must not hold up the rest.)
   new MutationObserver((changes) => {
     if (dead || !views.size) return
+    // (Only what is waited for starts its wait anew: what is written on every frame, a style or a word, must not hold up what a class did.)
+    let [told, said] = [false, false]
     for (const { type, target, attributeName } of changes) {
       const el = type === 'attributes' ? (target as Element) : target.parentElement
       if (!el) continue
@@ -4331,20 +4337,29 @@ function createEngine(): GlassEngine | null {
         if (el.parentElement && el !== document.body && !attributeName!.startsWith('data-glass') && !el.closest('[data-glass-host],[data-glass-popup],glass-canvas')) restyled.add(el.parentElement)
         continue
       }
-      if (type === 'characterData') stretched.add(el)
-      else if (el.parentElement && el !== document.body) pushed.add(el.parentElement)
+      if (type === 'characterData') {
+        stretched.add(el)
+        said = true
+        continue
+      }
+      told = true
+      if (el.parentElement && el !== document.body) pushed.add(el.parentElement)
     }
     if (restyled.size) {
       clearTimeout(stillTimer)
       stillTimer = window.setTimeout(() => {
         for (const el of restyled) pushed.add(el)
         restyled.clear()
-        shifted()
+        lookSoon()
       }, SHIFT_REST)
     }
-    if (!pushed.size && !stretched.size) return
+    if (said) {
+      clearTimeout(wordTimer)
+      wordTimer = window.setTimeout(lookSoon, SHIFT_REST)
+    }
+    if (!told) return
     clearTimeout(restTimer)
-    restTimer = window.setTimeout(shifted, SHIFT_REST)
+    restTimer = window.setTimeout(lookSoon, SHIFT_REST)
   }).observe(document.body, { subtree: true, characterData: true, attributes: true })
   // What is put into the page under glass that stays (the next page of a router under a header): that glass looks again.
   // (What lies over the page, a dialog or a menu, is not behind it.)
