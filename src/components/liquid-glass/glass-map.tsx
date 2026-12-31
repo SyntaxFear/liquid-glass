@@ -752,7 +752,9 @@ function createMap({ root, ground, layer, canvas, probe }: Parts, rules: () => R
     if (Math.abs(inZoom(z) - z) > 1e-4 || Math.abs(inWorld(y) - y) * scale() > 0.5) settle()
     else {
       // (Whoever sent it on its way has to hear that it never came there.)
-      if (halted) does().change(now(), (mine = true))
+      // (And a press that moved nothing is nothing to tell.)
+      mine = halted
+      if (halted) does().change(now(), mine)
       rest()
     }
     if (event.type !== 'pointerup' || (event.target as Element).closest('button')) return void (tap.t = -Infinity)
