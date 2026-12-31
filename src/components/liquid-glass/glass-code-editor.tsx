@@ -155,8 +155,8 @@ const Line = memo(
           // (The two brackets that belong together, in the words they stand in.)
           const words: ReactNode = !inside.length
             ? text
-            : [...text].map((char, i) =>
-                inside.includes(from + i) ? (
+            : [...text].map((char, i, all) =>
+                inside.includes(from + all.slice(0, i).join('').length) ? (
                   <span key={i} className="rounded-[3px] bg-current/15 outline-1 outline-current/30 outline-solid">
                     {char}
                   </span>
