@@ -1,0 +1,32 @@
+const { finger, shot, tree, said, foc, wide, F } = require('/home/user/liquid-glass/.work/out/hunt/r52-6/lib.cjs')
+module.exports = async ({ open, ok, settle }) => {
+  const phone = process.env.ONLY === 'phone', gl = !!process.env.GL, T = phone ? 'np' : 'n'; let i = 0
+  const p = await open('news/App', { width: phone ? 390 : 1280, height: phone ? 844 : 860, touch: phone, wait: 1500, quiet: true, nogl: !gl }), f = phone ? await finger(p) : null
+  const step = async (n, fn, ms = 700) => { try { await fn() } catch (e) { ok('step ' + n, false, e.message.slice(0, 250)) } await settle(p, ms); await shot(p, T + ++i); console.log('#', i, n, '|', await foc(p), '| said', await said(p), '| wide', await wide(p)) }
+  const press = (l) => phone ? f.on(l) : l.click(), btn = (name, exact) => p.getByRole('button', { name, exact })
+  const list = async () => console.log('  feed', (await p.locator('article').allInnerTexts()).map((t) => t.replace(/\s+/g, ' ')).join(' | '))
+  const sk = () => p.locator('[role=slider]').first(), val = async () => console.log('  sankey', await sk().getAttribute('aria-valuetext').catch(() => 'none'))
+  await step('follow kwame', () => press(btn('Follow Kwame Mensah')))
+  await step('follow jonas (fails)', () => press(btn('Follow Jonas Weber')), 1100); console.log('  pressed', await p.locator('[aria-pressed=true]').evaluateAll((a) => a.map((e) => e.getAttribute('aria-label')).join()))
+  await step('only', () => press(p.getByRole('radio', { name: 'Only whom I follow' }).or(p.getByRole('tab', { name: 'Only whom I follow' })))); await list()
+  await step('news comes', () => p.evaluate(() => { news(1); setTimeout(() => news(0), 200); setTimeout(() => news(2), 300) }), 900); await list()
+  await step('unfollow kwame', () => press(btn('Follow Kwame Mensah')), 900); await list()
+  await step('press new', () => press(btn(/new/i).first()), 900); await list()
+  await step('all', () => press(p.getByRole('radio', { name: 'Everyone' }).or(p.getByRole('tab', { name: 'Everyone' })))); await list()
+  await step('load more', () => press(btn(/more$/i).last()), 1200); await list()
+  await step('votes', () => press(p.getByRole('radio', { name: 'Where votes went' }).or(p.getByRole('tab', { name: 'Where votes went' }))), 1500)
+  await step('winner', () => press(btn('The winner'))); await val()
+  await step('band', async () => { const b = await sk().boundingBox(); phone ? await f.tap(b.x + b.width * .5, b.y + 60) : await p.mouse.click(b.x + b.width * .5, b.y + 60) }); await val()
+  await step('to german', async () => { await press(btn(/^Language/)); await settle(p, 600); await press(p.getByRole('menuitemradio', { name: /Deutsch/ })) }, 1000); await val()
+  await step('to north', async () => { await press(btn(/^Race/)); await settle(p, 600); await press(p.getByRole('menuitemradio', { name: /North/ })) }, 1800); await val()
+  await step('to coast fails', async () => { await press(btn(/^Race/)); await settle(p, 600); await press(p.getByRole('menuitemradio', { name: /Coast/ })) }, 1800); console.log('  btn', await btn(/^Race/).getAttribute('aria-label'), await btn(/^Race/).innerText())
+  await step('to coast', async () => { await press(btn(/^Race/)); await settle(p, 600); await press(p.getByRole('menuitemradio', { name: /Coast/ })) }, 1800); await val()
+  await step('leave coast', async () => { await press(btn(/^Race|^Choose a w/)); await settle(p, 600); await press(p.getByRole('menuitem', { name: /Leave/ })) }, 1200); console.log('  btn', await btn(/^Race|^Choose a w/).innerText())
+  await step('add', async () => { await press(btn(/^Race|^Choose a w/)); await settle(p, 600); await press(p.getByRole('menuitem', { name: /another/ })) }, 1200)
+  await step('early', () => press(btn('Add', true)))
+  await step('named', async () => { await p.getByRole('textbox', { name: 'Name' }).fill('Islands'); await press(btn('Add', true)) }, 1200)
+  await step('named again', async () => { await p.getByRole('textbox', { name: 'Name' }).fill('Isles'); await press(btn('Add', true)) }, 1500); await val(); console.log('  btn', await btn(/^Race|^Choose a w/).innerText())
+  await step('back to nation', async () => { await press(btn(/^Race|^Choose a w/)); await settle(p, 600); await press(p.getByRole('menuitemradio', { name: /whole/ })) }, 2500); await val()
+  if (p.errs.length) console.log('ERRS', p.errs)
+  await p.done()
+}

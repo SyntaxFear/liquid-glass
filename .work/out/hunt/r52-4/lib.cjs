@@ -1,0 +1,5 @@
+exports.L = (p, n) => p.evaluate((n) => window[n] ?? [], n)
+exports.J = JSON.stringify
+exports.clip = (p) => p.evaluate(() => { window.copied = []; Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (t) => void copied.push(t), write: async (all) => { for (const one of all) copied.push(await (await one.getType('text/plain')).text()) } } }) })
+exports.act = (p) => p.evaluate(() => { const a = document.activeElement; return (a.getAttribute('aria-label') || a.dataset.jsonPath || a.innerText || a.id || a.tagName).slice(0, 60) + '|' + (a.getAttribute('role') || a.tagName) })
+exports.finger = async (p, loc) => { const c = await p.context().newCDPSession(p); const b = await loc.boundingBox(); const at = { x: b.x + b.width / 2, y: b.y + b.height / 2 }; return { down: () => c.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] }), move: (dx, dy) => c.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: at.x + dx, y: at.y + dy }] }), up: () => c.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }) } }

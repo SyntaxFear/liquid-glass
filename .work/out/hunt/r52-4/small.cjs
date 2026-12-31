@@ -1,0 +1,16 @@
+const { act, finger } = require('./lib.cjs')
+module.exports = async ({ open, ok, settle }) => {
+  for (const S of (process.env.STEP || 'mouse,touch,keys').split(',')) {
+    const touch = S === 'touch', keys = S === 'keys'; const p = await open('small/Garden', { nogl: true, touch, zone: 'Asia/Tbilisi', ...(touch ? { width: 390, height: 844 } : { width: 1000, height: 760 }) }); let n = 0; const shot = () => p.screenshot({ path: `${__dirname}/s${S}${String.fromCharCode(97 + n++)}.png` })
+    const b = (name, o = {}) => p.getByRole(o.role || 'button', { name, exact: o.exact ?? true }); const hit = async (l) => { try { if (keys) { await l.focus({ timeout: 5000 }); await p.keyboard.press('Enter') } else if (touch) await l.tap({ timeout: 5000 }); else await l.click({ timeout: 5000 }) } catch (e) { console.log('  !! ' + e.message.slice(0, 500).replace(/\n/g, ' ')) } }
+    const st = () => p.evaluate(() => JSON.stringify(window.st)); const log = async (w, x) => console.log(S, w, '·', (await act(p)).replace(/\n+/g, ' ').slice(-60), '·', x ?? await st())
+    const tab = async (name) => { const l = p.getByRole('radio', { name }); if (keys) { await l.focus(); await p.keyboard.press('Space') } else await (touch ? l.tap() : l.click()); await settle(p, 900) }
+    const hm = p.getByRole('slider').first(); await shot(); const r = await hm.boundingBox(); if (keys) { await hm.focus(); await p.keyboard.press('End'); await settle(p, 400) } else if (touch) await p.touchscreen.tap(330, r.y + 40); else await p.mouse.move(r.x + r.width - 20, r.y + 40); await settle(p, 600); await log('read'); await shot()
+    if (touch) { const f = await finger(p, hm); await f.down().catch((e) => console.log(e.message)); for (let i = 1; i < 9; i++) await f.move(20 * i, 0); await settle(p, 300); await f.up(); await settle(p, 600); await log('swiped'); await shot() }
+    await hit(b('Water today')); await settle(p, 600); await log('watered'); await shot()
+    await tab('Plants'); await hit(b('To 501')); await settle(p, 900); await hit(b('Water Plant 501')); await settle(p, 400); await log('wet'); await shot(); await hit(b('Edit Plant 501')); await settle(p, 800); await p.keyboard.type('Needs a stick and some more sun than it has now in the shade of the wall, said the neighbour'); await settle(p, 200); await hit(b('Done')); await settle(p, 900); await log('note'); await shot()
+    await hit(b('Dig out Plant 501')); await settle(p, 700); await log('dug'); await hit(b('Plant one')); await settle(p, 600); const y0 = await b('Water Plant 503').boundingBox().catch(() => null); await log('planted above', JSON.stringify(y0)); await shot()
+    await tab('Beds'); await hit(b('Beans')); await settle(p, 900); await log('bed', await p.getByRole('meter').getAttribute('aria-valuetext')); await shot(); await hit(b('Clear the beans')); await settle(p, 700); await log('cleared', await p.getByRole('button').allInnerTexts().then((a) => a.join('|').replace(/\n/g, ' '))); await hit(b('Beans again')); await settle(p, 900); await log('again'); await shot(); await tab('Plants'); await settle(p, 300); await log('back', await p.getByRole('list', { name: 'Plants' }).innerText().then((x) => x.slice(0, 40).replace(/\n/g, '|')))
+    const w = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); ok(S + ' no wider', w <= 0, w); await p.done()
+  }
+}

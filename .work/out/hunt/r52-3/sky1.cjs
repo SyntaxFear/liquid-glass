@@ -1,0 +1,23 @@
+const { said, F, shot } = require('./h.cjs')
+module.exports = async ({ open, ok, settle }) => {
+  const p = await open('sky/Sky', { nogl: true, width: 1280, height: 860, wait: 1200 }), L = console.log
+  const b = (n, o = p) => o.getByRole('button', { name: n, exact: typeof n === 'string' })
+  await shot(p, 'a1')
+  await p.getByRole('button', { name: /Nino/ }).click(); await settle(p, 1200); L('story', await F(p), await said(p)); await shot(p, 'a2')
+  await p.keyboard.press('ArrowRight'); await settle(p, 400); await p.keyboard.press('ArrowRight'); await settle(p, 900); L('to Otto', await said(p), await F(p))
+  await p.getByRole('dialog').getByRole('button', { name: 'Seats', exact: true }).last().click(); await settle(p, 1200); L('left out of a story', await said(p), await F(p), 'dialogs', await p.getByRole('dialog').count(), 'overflow', await p.evaluate(() => getComputedStyle(document.documentElement).overflow + getComputedStyle(document.body).overflow), await p.evaluate(() => scrollY)); await shot(p, 'a3')
+  ok('page can be pressed after the viewer was taken away while open', await p.evaluate(() => !document.querySelector('main').closest('[inert]')))
+  const seat = (n) => p.getByRole('checkbox', { name: new RegExp('^' + n[0] + ' ' + n[1] + '\\b') })
+  await seat('A1').click(); await seat('A2').click(); await seat('B1').click(); await seat('B2').click(); await seat('B4').click(); await settle(p, 300); L('five asked', await said(p), await p.getByTestId('sum').innerText())
+  await p.evaluate(() => take('B2')); await settle(p, 300); L('taken', await said(p), await p.getByTestId('sum').innerText(), await F(p))
+  await p.getByRole('radio', { name: 'dust' }).or(p.getByRole('tab', { name: 'dust' })).first().click(); await settle(p, 900); L('dust', await said(p), await p.getByTestId('sum').innerText(), await p.getByRole('heading', { level: 1 }).innerText()); await seat('B4').click(); await p.getByRole('radio', { name: 'night' }).or(p.getByRole('tab', { name: 'night' })).first().click(); await settle(p, 900); L('back', await said(p), await p.getByTestId('sum').innerText()); await shot(p, 'a4')
+  await p.mouse.move(400, 500); await p.mouse.wheel(0, 260); await settle(p, 700); await shot(p, 'a5'); await p.mouse.wheel(0, -600); await settle(p, 500)
+  await b('Put in the bag').click(); await settle(p, 900); L('bag', await F(p)); await shot(p, 'a6')
+  await b('Add a star map').click(); await settle(p, 500); const plus = p.getByRole('dialog').getByRole('button', { name: /Increase|increment|more/i }); L('plus', await plus.count()); await plus.last().click(); await plus.last().click(); await plus.last().click({ force: true }); await settle(p, 400); L(await said(p)); await p.getByRole('textbox', { name: 'Code' }).fill('STAR'); await b('Apply').click(); await settle(p, 700); L((await p.getByRole('dialog').innerText()).replace(/\s+/g, ' ')); await shot(p, 'a7')
+  await b('Check out').click(); await settle(p, 1100); L('not signed in', await F(p), await p.getByRole('dialog').count()); await shot(p, 'a8')
+  await b('Continue with a passkey').click(); await settle(p, 200); L((await p.getByRole('dialog').innerText()).replace(/\s+/g, ' ')); await settle(p, 900); L('failed', await F(p), (await p.getByRole('dialog').innerText()).replace(/\s+/g, ' ')); await b('Continue with email').click(); await settle(p, 1000); L('called off', (await p.getByRole('dialog').innerText()).replace(/\s+/g, ' ')); await b('Continue with the member card').click(); await settle(p, 1700); L('in', await F(p), await p.getByRole('dialog').count()); await shot(p, 'a9')
+  await b('Check out').click(); await settle(p, 1200); L('refused', (await p.getByRole('dialog').innerText()).replace(/\s+/g, ' '), await F(p)); await shot(p, 'a10'); await p.getByRole('dialog').getByRole('button', { name: /Try again|Check out/ }).click(); await settle(p, 2600); L('paid', await F(p), await p.getByRole('dialog').count(), await p.getByTestId('sum').innerText()); await shot(p, 'a11')
+  await p.getByRole('contentinfo').scrollIntoViewIfNeeded(); await p.getByRole('radio', { name: 'Dark' }).click(); await settle(p, 500); await shot(p, 'a12'); await p.getByRole('contentinfo').getByRole('button', { name: 'Members' }).click(); await settle(p, 800); await shot(p, 'a13'); L('last', (await p.getByRole('dialog').innerText()).replace(/\s+/g, ' ')); await p.keyboard.press('Escape'); await settle(p, 600); L(await F(p))
+  await p.getByRole('contentinfo').getByRole('link', { name: 'Visit' }).click(); await settle(p, 600); L(await F(p), await p.evaluate(() => scrollY)); await shot(p, 'a14')
+  await p.done()
+}

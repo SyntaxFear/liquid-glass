@@ -1,0 +1,27 @@
+const D = '/home/user/liquid-glass/.work/out/hunt/r52-7'
+module.exports = async (x) => {
+  const { open, ok, settle } = x
+  const p = await open('museum/App', { nogl: true, width: 1280, height: 860 })
+  const { pic, foc, step, b } = require(D + '/lib.cjs')(x, p, 'mus')
+  await pic(1)
+  await step('sail', () => b('Sail').first().click()); await pic(2)
+  await step('hear it', () => b('Hear it').click(), 1000); await step('cookie over it', () => b('Only necessary').click(), 700); await pic(3)
+  await step('wait hull', () => settle(p, 7000)); await pic(4)
+  await step('list row under open', () => p.getByRole('button', { name: /^Sun/ }).last().click(), 700); await pic(5)
+  await step('Escape', () => p.keyboard.press('Escape'))
+  await step('isle', async () => { await b(/The guide speaks/).click(); await settle(p, 600); await b('Be quiet').click() }, 900); await pic(6)
+  await step('quiz', () => p.getByRole('tab', { name: 'Quiz' }).click()); await step('wrong', () => b('Wine').click())
+  await step('q1', () => b('Rust').click(), 800); await step('q2', () => b('The sail').click(), 800); await pic(7)
+  await step('back', () => b('Previous card').click(), 700); await step('fwd', () => p.keyboard.press('ArrowRight'))
+  await step('q3', () => b('One summer').click(), 900); await pic(8)
+  await step('again', () => b('Start again').click(), 700); await pic(9)
+  await step('visit', () => p.getByRole('tab', { name: 'Visit' }).click(), 800); await step('choose', () => b('Choose').click(), 800); await pic(10)
+  await step('maps on', async () => { await b('Choose').last().click().catch(() => {}); await settle(p, 400); await p.getByRole('switch', { name: 'Maps' }).click() }); await pic(11)
+  await step('save', () => b(/Save/).click(), 900); ok('map', await p.locator('[data-map]').isVisible()); await pic(12)
+  await step('buy', () => b('Buy a ticket').click(), 900); await pic(13)
+  await step('early', () => b('Buy').click()); await step('fill', async () => { await p.keyboard.type('Ana'); await p.keyboard.press('Tab'); await p.keyboard.type('geo'); await settle(p, 300); await pic(14); await p.keyboard.press('ArrowDown'); await p.keyboard.press('Enter') })
+  await step('card', async () => { await p.getByRole('textbox', { name: /Card/ }).first().click(); await p.keyboard.type('55555555555544441234123', { delay: 10 }); await p.keyboard.press('Enter') }, 1300); await pic(15)
+  await step('again', () => b('Buy').click(), 1500); await pic(16)
+  await step('ticket', () => b(/Your ticket/).click(), 700); await pic(17); await step('give back', () => b('Give it back').click(), 900); await step('undo', () => b('Undo').first().click(), 900); await pic(18)
+  await p.done()
+}

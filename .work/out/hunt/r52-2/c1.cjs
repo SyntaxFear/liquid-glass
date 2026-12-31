@@ -1,0 +1,18 @@
+module.exports = async (x) => { const { open, ok, settle } = x, L = require('./lib.cjs')(x, 'c1'), { step } = L
+  const p = await open('course/Course', { nogl: true, width: 1280, height: 800, wait: 500 })
+  const b = (n, o = {}) => p.getByRole('button', { name: n, ...o })
+  await step(p, 'start'); await p.getByText('Saudade').click(); await step(p, 'flip', 900); await b('I knew it').click(); await step(p, 'knew', 1100)
+  await b('Turn over').click(); await step(p, 'flip2', 900); await b('Not yet').click(); await step(p, 'not', 900); await b('Undo').first().click(); await step(p, 'undo', 900)
+  await b('Turn over').click(); await settle(p, 800); await b('I knew it').click(); await settle(p, 800); await b('Turn over').click(); await settle(p, 800); await b('I knew it').click(); await step(p, 'end of deck', 1000)
+  await p.locator('main').getByText('The sea').click(); await settle(p, 500); await p.getByRole('option', { name: 'Food' }).click(); await step(p, 'food', 900)
+  await b('Set a goal').click(); await step(p, 'goal'); await b('Save').click(); await step(p, 'too early')
+  const h = p.getByRole('listbox', { name: 'Minutes a day' }); const hb = await h.boundingBox(); await step(p, 'rest', 1500); await p.mouse.click(hb.x + hb.width / 2, hb.y + hb.height / 2 + 38); await step(p, 'ten'); await b('Save').click(); await step(p, 'saved', 1500)
+  await b(/min at/).click(); await step(p, 'goal again', 900); await p.getByRole('listbox', { name: 'Hour' }).focus(); await p.keyboard.press('ArrowDown'); await p.keyboard.press('ArrowDown'); await p.keyboard.press('Escape'); await step(p, 'esc')
+  await p.getByRole('link', { name: 'Friends' }).click(); await step(p, 'friends', 1100); await p.getByText('All time').click(); await step(p, 'all', 1400); await p.getByText('Week').click(); await settle(p, 900)
+  await p.getByText('Kwame').first().click(); await step(p, 'kwame', 1100); const s = p.getByRole('dialog').getByRole('slider'); await s.focus(); await p.keyboard.press('ArrowRight'); await p.keyboard.press('ArrowRight'); await step(p, 'radar key'); console.log(await s.getAttribute('aria-valuetext')); await p.keyboard.press('Escape'); await step(p, 'esc1'); await p.keyboard.press('Escape'); await step(p, 'esc2')
+  await b('Cheer Lena').click(); await step(p, 'lena', 1400); await b('Theme').click(); await step(p, 'dark')
+  await p.getByRole('link', { name: 'Teachers' }).click(); await step(p, 'teachers', 900); await b('Read more').first().click(); await step(p, 'more')
+  await b('Book').first().click(); await step(p, 'sheet', 500); await step(p, 'sheet loaded', 1000); await b('Book').last().click(); await step(p, 'early')
+  await p.getByRole('option', { name: /9:30/ }).click().catch((e) => console.log('no 9:30')); await step(p, 'slot'); await b('Next').click(); await step(p, 'feb', 300); await step(p, 'feb loaded', 1000); await b('Book').last().click(); await step(p, 'taken', 1300)
+  await p.getByRole('option').first().click(); await step(p, 'another'); await b('Book').last().click(); await step(p, 'booked', 1800)
+  L.sheet(6, 420); await p.done() }

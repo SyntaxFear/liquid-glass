@@ -1,0 +1,16 @@
+module.exports = async (x) => { const { open, ok, settle } = x, L = require('./lib.cjs')(x, 're5'), { step } = L, G = require('/home/user/liquid-glass/.work/out/hunt/r49-1/lib.cjs')(x)
+  const p = await G.phone('repair/Repair', { height: 800, wait: 900 })
+  const b = (n, o = {}) => p.getByRole('button', { name: n, ...o })
+  await step(p, 'jobs', 0); await b('Take one in').tap(); await step(p, 'sheet', 900)
+  const key = async (k) => { await p.locator('[role=dialog]').getByRole('button', { name: k, exact: true }).tap(); await settle(p, 40) }
+  await p.getByRole('textbox', { name: 'Name' }).tap(); for (const c of 'ana') await key(c); await p.getByRole('textbox', { name: 'Phone' }).tap(); await key('123'); for (const c of '5552223344') await key(c); await p.getByRole('textbox', { name: 'Serial number' }).tap(); for (const c of '20211111') await key(c); await step(p, 'typed')
+  await p.getByRole('combobox', { name: 'What it is' }).tap(); await settle(p, 800); await p.getByRole('option', { name: 'Gears' }).tap(); await step(p, 'gears')
+  const s = p.locator('[role=dialog] svg[aria-label^="A bicycle"]'); await s.scrollIntoViewIfNeeded(); await settle(p, 300); await G.drag(p, s, 60, 50, { rest: 50 }); await step(p, 'drawn')
+  await b('Clear').or(b(/Clear/)).last().tap().catch(() => console.log('no clear')); await step(p, 'cleared'); await b('Take in', { exact: true }).tap(); await step(p, 'needs a mark', 900); await s.scrollIntoViewIfNeeded(); await G.drag(p, s, 60, -40); await b('Take in', { exact: true }).tap(); await step(p, 'in', 1800)
+  await b(/ana/).first().tap(); await step(p, 'job'); await b('Start', { exact: true }).tap(); await settle(p, 400); for (let i = 0; i < 5; i++) { await b('Lap').tap(); await settle(p, 300) } await step(p, 'five laps')
+  await b('Stop').tap(); await step(p, 'stopped')
+  const m = b('Read the label'); await m.scrollIntoViewIfNeeded(); await m.tap(); await step(p, 'lens'); await m.tap(); await step(p, 'lens off'); await G.hold(p, m, 600, 100); await step(p, 'held')
+  const s2 = p.locator('main svg[aria-label^="A bicycle"]'); await s2.scrollIntoViewIfNeeded(); await G.drag(p, s2, 60, 50); await step(p, 'mark'); await b('Put with the files').tap(); await settle(p, 500); await b(/^Mark.png/).tap(); await step(p, 'look', 900); await p.locator('[role=dialog]').getByRole('button', { name: 'Close' }).tap(); await step(p, 'shut', 900)
+  await p.evaluate(() => scrollTo(0, 0)); await settle(p, 300); await p.locator('header button, nav button').first().tap().catch(() => 0); await step(p, 'menu', 900); await p.getByRole('link', { name: 'Numbers' }).last().tap(); await step(p, 'numbers', 1200)
+  const c = p.locator('[role=slider]').first(); await c.tap(); await step(p, 'funnel read'); await p.setViewportSize({ width: 800, height: 390 }); await step(p, 'turned', 900)
+  L.sheet(8, 240); await p.done() }

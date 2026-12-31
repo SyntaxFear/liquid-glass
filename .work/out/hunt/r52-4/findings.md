@@ -1,0 +1,2 @@
+B browser-tabs | dragging a tab to the right with the mouse | the focus falls to the body (to the left it stays): the next arrow key does nothing, Tab begins at the top. React puts the tab in elsewhere, which closes its popover, so React's own focus() finds it hidden; `raise` in settle() shows it again and nobody gives the focus back. | glass-sortable.ts drop() and settle(), patches.cjs | drag.cjs (2 fail now, pass with PATCH)
+Scripts: radio, museum, car, small (garden) = STEP=mouse|keys|touch; gl = car in real glass (THEME); drag = the finding.

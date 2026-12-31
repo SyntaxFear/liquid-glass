@@ -1,0 +1,25 @@
+const { shot, said, foc, wide } = require('/home/user/liquid-glass/.work/out/hunt/r52-6/lib.cjs')
+module.exports = async ({ open, ok, settle }) => {
+  const p = await open('newsk/App', { width: 1280, height: 860, wait: 1500, quiet: true, nogl: true }); let i = 0
+  const K = async (n, ks, ms = 400) => { for (const k of [].concat(ks)) { typeof k === 'number' ? await settle(p, k) : k.startsWith('"') ? await p.keyboard.type(k.slice(1), { delay: 20 }) : await p.keyboard.press(k); await settle(p, 60) } await settle(p, ms); await shot(p, 'nk' + ++i); console.log('#', i, n, '|', await foc(p), '|', await said(p)) }
+  await K('tab to lang', ['Tab', 'Tab', 'Tab'])
+  await K('lang type d', ['Enter', 500, '"d', 'Enter'], 900)
+  await K('race: open, typed n', ['Tab', 'Enter', 500, '"no', 200, 'Enter'], 1300)
+  await K('race fails', ['ArrowDown', 500, 'End', 'Escape', 300, 'Enter', 500, '"co', 'Enter'], 1300)
+  await K('share', ['Tab', 'Enter'], 1200)
+  await K('along, send (fails)', ['Tab', 'ArrowRight', 'ArrowRight', 'Enter'], 1300)
+  await K('send', ['Enter'], 1500)
+  await K('share, escape', ['Enter', 900, 'Tab', 'Tab', 'Escape'], 900)
+  await K('tabs', ['Tab', 'ArrowRight', 'ArrowRight', 'ArrowLeft'], 1200)
+  await K('sankey', ['Tab', 'ArrowRight', 'ArrowRight', 'ArrowDown']); console.log(await p.locator('[role=slider]').getAttribute('aria-valuetext'))
+  await K('escape', ['Escape']); console.log(await p.locator('[role=slider]').getAttribute('aria-valuetext'))
+  await K('again, then race changes', ['End', 'Shift+Tab', 'Shift+Tab', 'Shift+Tab', 'Enter', 500, 'Home', 'Enter'], 1600); console.log(await p.locator('[role=slider]').getAttribute('aria-valuetext'))
+  await K('talk', ['Tab', 'Tab', 'ArrowRight'], 900)
+  await K('write, early', ['Tab', 'Tab', 'Shift+Tab', '"A word', 'Control+Enter'], 1200)
+  await K('reply', ['Tab', 'Tab', 'Tab', 'Enter', 600, '"To you', 'Control+Enter'], 1300)
+  await K('escape an answer', ['Enter', 500, '"half', 'Escape'], 600)
+  await K('open again', ['Enter'], 600); console.log(await p.evaluate(() => document.activeElement.value))
+  await K('fold', ['Escape', 'Tab', 'Enter'], 700)
+  await K('live', ['Shift+Tab', 'Shift+Tab', 'Shift+Tab'], 300)
+  await p.done()
+}

@@ -1,0 +1,31 @@
+const D = '/home/user/liquid-glass/.work/out/hunt/r52-7'
+module.exports = async (x) => {
+  const { open, ok, settle } = x
+  const p = await open('radio/App', { nogl: true, width: 390, height: 780, touch: true, theme: 'light' })
+  const { pic, foc, step, b } = require(D + '/lib.cjs')(x, p, 'radiom')
+  const cdp = await p.context().newCDPSession(p)
+  const swipe = async (x1, y1, x2, y2, n = 8) => { await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x1, y: y1 }] }); for (let i = 1; i <= n; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x1 + ((x2 - x1) * i) / n, y: y1 + ((y2 - y1) * i) / n }] }); await settle(p, 16) } await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }) }
+  await step('line', () => b(/Rain writes/).tap(), 900)
+  await step('open lines', () => b('Open the lines').tap(), 1600); await pic(1)
+  await step('beside: stays rings?', () => p.touchscreen.tap(30, 700), 700); await pic(2)
+  await step('answer', async () => { if (!(await b('Answer').isVisible())) await b(/Omar is calling/).tap(); await settle(p, 700); await b('Answer').tap() }, 900)
+  await step('requests', () => p.getByRole('radio', { name: /Requests/ }).tap())
+  const box = await p.getByRole('group', { name: 'Requests' }).boundingBox()
+  await step('flick', () => swipe(box.x + 200, box.y + 60, box.x + 40, box.y + 64), 900); await pic(3)
+  await step('play Tom', () => b('Not tonight').tap(), 900)
+  await step('play 2', () => b('Not tonight').tap(), 900); await step('last', () => b('Not tonight').tap(), 900); await pic(4)
+  await step('undo', () => b('Undo').first().tap(), 900); await pic(5)
+  await step('dark, sound', async () => { await p.evaluate(() => (document.documentElement.dataset.theme = 'dark')); await b(/Account/).tap(); await settle(p, 500); await p.getByRole('menuitem', { name: 'Sound' }).tap() }, 800)
+  await step('band by finger', async () => { const e = await p.getByRole('slider').nth(2).boundingBox(); await swipe(e.x + e.width / 2, e.y + e.height / 2, e.x + e.width / 2 + 4, e.y + 20) }, 1000); await pic(6)
+  await step('fund', () => p.getByRole('radio', { name: 'Fund' }).tap()); await step('give', () => b('Give').tap(), 900)
+  await step('country', async () => { await p.getByRole('combobox', { name: 'Country' }).tap(); await settle(p, 700); await pic(7); await p.getByRole('option', { name: /Georgia/ }).first().tap() }, 700)
+  await step('sum 40', async () => { for (let i = 0; i < 4; i++) { await b(/Increase|Increment/).tap(); await settle(p, 80) } })
+  await step('card', async () => { await p.getByRole('textbox', { name: /Card/ }).first().tap(); await p.keyboard.type('42424242424242421234123', { delay: 10 }) })
+  await step('send', () => b('Give').last().tap(), 1500); await pic(8)
+  await step('again', () => b('Give').last().tap(), 1250); await pic(9)
+  await step('paper gone', () => settle(p, 2500))
+  await step('take back', () => b('Take back').tap(), 700); await pic(10)
+  await step('sign out', async () => { await b(/Account/).tap(); await settle(p, 500); await p.getByRole('menuitem', { name: 'Sign out' }).tap(); await settle(p, 700); await b('Sign out').tap() }, 900); await pic(11)
+  await step('sign in', async () => { await b(/Account/).tap(); await settle(p, 500); await pic(12); await p.getByRole('menuitem', { name: 'Sign in' }).tap() }, 900)
+  await p.done()
+}

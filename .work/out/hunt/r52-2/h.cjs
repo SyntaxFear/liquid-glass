@@ -1,0 +1,3 @@
+module.exports = async (x) => { const { open, settle } = x, D = '/home/user/liquid-glass/.work/out/hunt/r52-2/'
+  const p = await open('news/News', { width: 1280, height: 500, wait: 2500 }), pic = async (n, ms) => { await settle(p, ms); await p.screenshot({ path: D + n + '.png', clip: { x: 1000, y: 20, width: 280, height: 120 } }) }
+  await p.getByRole('link', { name: 'The desk' }).last().click(); await p.getByRole('button', { name: 'Theme' }).click(); await pic('h1', 2500); await pic('h2', 5000); await p.mouse.move(600, 400); await pic('h3', 3000); await p.mouse.move(1200, 60, { steps: 4 }); await pic('h4', 3000); await p.done() }

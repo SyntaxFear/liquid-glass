@@ -1,0 +1,8 @@
+# r52-7 (confetti, flip-clock, hotspot, user-menu, cookie-consent, country-picker, dynamic-island, card-stack, equalizer, world-clock, card-input, lyrics)
+- Night Radio (radio.tsx; radio, radiok, radiom .cjs, GL=1 radiok in glass): flip-clock, lyrics, user-menu, dynamic-island, card-stack, equalizer, confetti, card-input, country-picker in a radio's desk: right.
+- Museum's guide (museum.tsx; museum, museum2 (TOUCH=1), museum3 .cjs): hotspot with a talk that opens its cards, lyrics, cookie-consent, card-stack as a quiz, confetti, world-clock, country-picker, card-input in a Sheet that fails once, dynamic-island: right.
+- Language course (course.tsx; course (TOUCH=1), courseg .cjs): card-stack with a form on each card, equalizer in a form that is refused and reset, country-picker (required; its options in a Multi Select; it sets world-clock's `home`), user-menu as a Sidebar's row that changes the person, card-input, dynamic-island opened by the page, confetti: right.
+- Game's lobby (game.tsx; game (TOUCH=1, PROD=0), gameg .cjs): an invitation that comes while one types in the pile, island with two at once, confetti in a Dialog and three at once, user-menu with a submenu, signed out meanwhile, card-input with `name`, hotspot that is disabled while open, equalizer in a Sheet: right.
+- monkey.cjs (S=radio|museum|course|game, PROD=0): 60 random presses, mouse and finger, development and StrictMode: no console line but the app's own rejected promise, never wider, nothing left open.
+No A, no B.
+Seen, left: Card Stack that is emptied and filled again begins with the card last on top (its page: a new `key`); Card Stack's and World Clock's focus go to the next thing on the page after the last one is gone.

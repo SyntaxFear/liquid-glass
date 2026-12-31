@@ -1,0 +1,6 @@
+module.exports = async (x) => { const { open, ok, settle } = x, D = '/home/user/liquid-glass/.work/out/hunt/r52-2/'
+  const S = Object.keys(require.cache).some((k) => 0) // which app: by env
+  const pic = async (p, n, ms = 2500) => { await settle(p, ms); await p.screenshot({ path: D + n + '.png' }) }
+  if (process.env.APP === 'news') { const p = await open('news/News', { width: 1280, height: 800, theme: 'light', wait: 3000 }); const go = async (n) => { await p.getByRole('link', { name: n }).last().click(); await settle(p, 900) }
+    const r = await p.getByRole('slider', { name: 'Votes counted' }).boundingBox(); await p.mouse.move(r.x + 200, r.y + 120, { steps: 3 }); await pic(p, 'gn1'); await go('The desk'); await p.getByText('Tom Hale').first().click(); await pic(p, 'gn2'); await go('Front page'); await p.getByRole('button', { name: 'Theme' }).click(); await pic(p, 'gn3'); await p.done() }
+  else { const p = await open('desk/Bench', { width: 1280, height: 800, theme: 'light', wait: 2000 }); await p.getByRole('tab', { name: 'Team' }).click(); const r = await p.getByRole('slider').first().boundingBox(); await p.mouse.move(r.x + r.width / 2, r.y + 90, { steps: 3 }); await pic(p, 'gd1'); await p.evaluate(() => (window.news('Ana Beridze'), window.lock())); await pic(p, 'gd2', 5000); await p.done() } }

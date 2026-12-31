@@ -1,0 +1,14 @@
+barcode-scanner A=0 B=0
+month-picker A=0 B=1
+result-page A=0 B=0
+pricing-table A=0 B=0
+masonry-grid A=0 B=0
+time-zone-picker A=0 B=0
+flow-diagram A=0 B=1
+candlestick-chart A=0 B=0
+scroll-progress A=0 B=0
+download-button A=0 B=0
+spotlight-card A=0 B=0
+hold-button A=0 B=0
+address-input A=0 B=0
+notification-center A=0 B=0

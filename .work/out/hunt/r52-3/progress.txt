@@ -1,0 +1,15 @@
+footer A=0 B=0
+seat-picker A=1 B=0
+sign-in-buttons A=0 B=0
+tilt-card A=0 B=0
+tree-table A=0 B=0
+gantt-chart A=0 B=0
+shortcut-recorder A=0 B=0
+calculator A=0 B=0
+page-header A=0 B=0
+call-controls A=0 B=0
+code-editor A=0 B=0
+story-viewer A=0 B=0
+analog-clock A=0 B=0
+shopping-cart A=0 B=0
+theme-switcher A=0 B=0

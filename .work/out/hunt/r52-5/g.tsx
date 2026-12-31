@@ -1,0 +1,8 @@
+import { GlassSpotlightCard, GlassSpotlightGroup } from '@/components/liquid-glass/glass-spotlight-card'
+import { GlassPricingTable } from '@/components/liquid-glass/glass-pricing-table'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
+import { GlassDownloadButton } from '@/components/liquid-glass/glass-download-button'
+import { GlassHoldButton } from '@/components/liquid-glass/glass-hold-button'
+const BG = 'linear-gradient(120deg,#0f766e,#b45309 50%,#7e22ce)'
+/** A garden's front page over its picture. */
+export function Front() { return <div className="flex flex-col gap-6 p-8" style={{ background: BG }}><GlassSpotlightGroup className="grid grid-cols-3 gap-4">{['Beds', 'Seeds', 'Water'].map((t) => <GlassSpotlightCard key={t} variant="glass" className="flex flex-col items-start gap-3 p-5"><h2 className="font-semibold">{t}</h2><p>What grows here is drawn by the week.</p><GlassDownloadButton variant="soft" label="Plan" onDownload={async ({ progress }) => { for (let i = 1; i < 9; i++) { await new Promise((r) => setTimeout(r, 150)); progress(i / 8) } }} /></GlassSpotlightCard>)}</GlassSpotlightGroup><GlassPricingTable variant="glass" periods={[{ value: 'm', label: 'Monthly', unit: 'a month' }, { value: 'y', label: 'Yearly', unit: 'a year' }]} plans={[{ value: 'a', title: 'Balcony', price: { m: 0, y: 0 }, features: ['One bed'] }, { value: 'b', title: 'Garden', price: { m: 6, y: 60 }, highlighted: true, features: ['Ten beds', 'Seeds in March'] }]} onChoose={() => new Promise((r) => setTimeout(r, 600))} /><div className="flex gap-3"><GlassHoldButton onConfirm={() => new Promise((r) => setTimeout(r, 300))}>Hold to dig it over</GlassHoldButton><GlassButton>Later</GlassButton></div></div> }

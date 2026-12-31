@@ -1,0 +1,31 @@
+const { act, finger } = require('./lib.cjs')
+module.exports = async ({ open, ok, settle }) => {
+  for (const S of (process.env.STEP || 'mouse').split(',')) {
+    const touch = S === 'touch', keys = S === 'keys', gl = S === 'gl'
+    const p = await open('car/App', { nogl: !gl, touch, dir: process.env.RTL ? 'rtl' : 'ltr', theme: process.env.THEME || 'light', ...(touch ? { width: 390, height: 844 } : { width: 1280, height: 800 }) })
+    let n = 0; const shot = () => p.screenshot({ path: `${__dirname}/C${S}${String.fromCharCode(97 + n++)}.png` })
+    const b = (name, o = {}) => p.getByRole(o.role || 'button', { name, exact: o.exact ?? true })
+    const hit = async (l) => { try { if (keys) { await l.focus({ timeout: 5000 }); await p.keyboard.press('Enter') } else if (touch) await l.tap({ timeout: 5000 }); else await l.click({ timeout: 5000 }) } catch (e) { console.log('  !! ' + e.message.slice(0, 900).replace(/\n/g, ' ')) } }
+    const log = async (w, x) => console.log(w, '·', (await act(p)).replace(/\n+/g, ' '), '·', x ?? '')
+    const text = async (l) => (await l.innerText().catch(() => '-')).replace(/\n+/g, '|').slice(0, 260)
+    const st = () => p.evaluate(() => JSON.stringify(window.st))
+    const dock = async (l) => { await hit(p.getByRole('toolbar', { name: 'Apps' }).getByRole('button', { name: new RegExp('^' + l) })); await settle(p, 1100) }
+    const pull = async (l, dx, dy) => { if (touch) { const f = await finger(p, l); await f.down(); for (let i = 1; i <= 8; i++) { await f.move(dx * i / 8, dy * i / 8); await settle(p, 30) } await settle(p, 200); await f.up() } else { const r = await l.boundingBox(); await p.mouse.move(r.x + r.width / 2, r.y + r.height / 2); await p.mouse.down(); await p.mouse.move(r.x + r.width / 2 + dx, r.y + r.height / 2 + dy, { steps: 8 }); await settle(p, 200); await p.mouse.up() } await settle(p, 1000) }
+    await settle(p, 800); await shot()
+    // put Words in the dock
+    await hit(b('Dock')); await settle(p, 900); const o = p.getByRole('option', { name: 'Words' }); if (keys) { await p.getByRole('listbox', { name: 'Available' }).focus(); await p.keyboard.press('Space') } else await hit(o); await settle(p, 200); await hit(b('Add')); await settle(p, 800); await log('added', await st()); await shot()
+    await hit(p.getByRole('checkbox').last()); await settle(p, 300); await hit(b('Remove')); await settle(p, 800); await log('all out', await st()); await shot(); await hit(p.getByRole('checkbox').first()); await settle(p, 300); await hit(b('Add')); await settle(p, 800); await log('all in', await st()); await hit(b('Done')); await settle(p, 900); await log('done'); await shot()
+    // map
+    await dock('Map'); await shot(); const map = p.getByRole('dialog').locator('[aria-label="Chargers"]').first(); await pull(map, 80, 40); await log('dragged', await st()); await shot(); await hit(b('All of them')); await settle(p, 900)
+    await hit(p.getByRole('list', { name: 'All chargers' }).getByRole('button', { name: /Charger 3/ })); await settle(p, 1100); await log('chosen', await text(p.locator('[data-at]'))); await shot(); await hit(b('Go there')); await settle(p, 1500); await shot(); await hit(b('Charge')); await settle(p, 1300); await log('charging', await st()); await hit(p.getByRole('list', { name: 'All chargers' }).getByRole('button', { name: /Charger 4/ })); await settle(p, 900); await hit(b('Stop')); await settle(p, 500); await log('other', await text(p.locator('[data-at]')) + await st())
+    await hit(b(/^Apply/)); await settle(p, 1100); await log('coupon', await st()); await shot(); await p.keyboard.press('Escape'); await settle(p, 900); await log('shut', await st()); if (await p.getByRole('dialog').count()) { await p.keyboard.press('Escape'); await settle(p, 900); await log('shut2') } await shot()
+    // parking
+    await dock('Parking'); const h = p.getByRole('listbox', { name: 'hours' }); if (keys) { await h.focus(); await p.keyboard.press('Enter'); await p.keyboard.press('ArrowDown') } else await pull(h, 0, -70); await settle(p, 600); await log('turned', await text(p.locator('[data-pay]')) + ' ' + (await p.getByRole('dialog').count())); await shot(); await hit(b('Pay')); await settle(p, 1000); await log('paid', await st()); await shot()
+    await hit(b('End it')); await settle(p, 800); await log('ended', await text(p.getByRole('article', { name: 'Parking' }))); await dock('Parking'); await log('again', await text(p.locator('[data-pay]'))); await shot(); await hit(b('Close')); await settle(p, 800)
+    // tabs
+    await dock('Pages'); await shot(); await p.getByRole('dialog').getByRole('textbox').first().fill('hello'); const t2 = p.getByRole('tab', { selected: true }); if (keys) { await t2.focus(); await p.keyboard.press('Shift+ArrowRight'); await settle(p, 500) } else if (touch) { const f = await finger(p, t2); await f.down(); await settle(p, 500); for (let i = 1; i <= 8; i++) { await f.move(15 * i, 0); await settle(p, 30) } await settle(p, 200); await shot(); await f.up(); await settle(p, 800) } else await pull(t2, 130, 0); await log('moved', await st()); await shot()
+    await p.getByRole('tab', { name: /number 5/ }).focus(); await settle(p, 500); if (!keys) await hit(p.getByRole('tab', { name: /number 5/ })); await settle(p, 600); await p.getByRole('tab', { selected: true }).focus(); await p.keyboard.press('Delete'); await settle(p, 700); await log('closed', await st()); await hit(p.getByRole('tab', { name: /number 2/ })); if (keys) { await settle(p, 300) } await settle(p, 600); await log('note kept', await p.getByRole('dialog').getByRole('textbox').first().inputValue().catch(() => '?')); await shot(); await hit(b('Close')); await settle(p, 800); await log('shut')
+    await dock('Words'); await shot(); await hit(b('Close')); await settle(p, 800); await dock('Snacks'); await shot(); await hit(b(/^Take/)); await settle(p, 500); await log('no price', await text(p.getByRole('dialog'))); await hit(b('Close')); await settle(p, 800)
+    await log('end', await st()); await p.evaluate(() => scrollTo(0, 1e5)); await settle(p, 500); await shot(); const w = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); ok(S + ' no wider', w <= 0, w); await p.done()
+  }
+}

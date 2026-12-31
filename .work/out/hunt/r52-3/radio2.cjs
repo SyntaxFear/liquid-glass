@@ -1,0 +1,15 @@
+// mail and more at 1280, then all by keys
+const { said, F, shot } = require('./h.cjs')
+module.exports = async ({ open, ok, settle }) => {
+  const p = await open('radio/Radio', { nogl: true, width: 1280, height: 860, wait: 1200 }), L = console.log
+  const b = (n) => p.getByRole('button', { name: n }), k = async (...a) => { for (const x of a) { await p.keyboard.press(x); await settle(p, 100) } }
+  const tab = async (n) => { await p.getByRole('tab', { name: n }).or(p.getByRole('radio', { name: n })).first().click(); await settle(p, 700) }
+  await tab('Mail'); await b(/Mateo/).click(); await settle(p, 900); const f = p.getByRole('textbox', { name: 'Answer Mateo' }); await f.click(); await p.keyboard.type('Yes, at nine '); await settle(p, 5600); L('waits while one writes', await said(p)); await shot(p, 'k1'); await k('ArrowLeft', 'ArrowRight', 'Enter'); await settle(p, 500); L(await said(p), JSON.stringify(await f.inputValue()), await F(p)); await shot(p, 'k2'); await f.evaluate((e) => e.blur()); await settle(p, 5600); L('goes on after it', await said(p), await F(p)); await p.keyboard.press('Escape'); await settle(p, 900); L(await said(p), await F(p), await p.getByTestId('answers').innerText())
+  await p.evaluate(() => ring()); await settle(p, 700); L('rings while in mail', await F(p)); await b('Decline').click(); await settle(p, 500); L(await F(p), await p.getByTestId('who').innerText())
+  // it rings while a story is open
+  await tab('Mail'); await b(/Ines/).click(); await settle(p, 900); await p.evaluate(() => ring()); await settle(p, 1000); await shot(p, 'k3'); L('dialogs', await p.getByRole('dialog').count(), await F(p)); await b('Decline').click(); await settle(p, 500)
+  await tab('More'); await shot(p, 'k4'); await p.getByRole('textbox', { name: 'Notes' }).click(); await p.keyboard.type("don't (forget) the \"news\" of the evening which is long enough to break into a second line, I think, so"); await settle(p, 300); L(await p.getByTestId('notes').innerText()); await p.getByRole('radio', { name: 'Dark' }).click(); await settle(p, 600); await shot(p, 'k5'); await p.getByRole('button', { name: 'Switch to light' }).click(); await settle(p, 500); L(await p.evaluate(() => [document.documentElement.dataset.theme, localStorage.theme]), await p.getByRole('radio', { checked: true }).getAttribute('aria-label').catch(() => 0)); const c = p.getByRole('region', { name: 'Your shirts' }); L((await c.innerText()).replace(/\s+/g, ' ')); await c.hover(); await p.mouse.wheel(0, 200); await settle(p, 500); await shot(p, 'k6')
+  await tab('Order'); await p.locator('header button').first().focus(); const way = []; for (let i = 0; i < 9; i++) { await k('Tab'); way.push(await F(p)) } L(way)
+  await tab('On air'); await b('Order').last().click(); await settle(p, 900); await shot(p, 'k7'); await k('Tab', 'Tab'); L(await F(p)); await k('Escape'); await settle(p, 600); L(await F(p)); await p.getByRole('combobox').or(b(/Lisbon/)).first().click(); await settle(p, 500); await p.getByRole('option', { name: 'Tokyo' }).click(); await settle(p, 900); await shot(p, 'k8'); L(await p.getByText(/\d+:\d\d [AP]M/).allInnerTexts())
+  await p.done()
+}

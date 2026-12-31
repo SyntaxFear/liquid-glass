@@ -1,0 +1,7 @@
+module.exports = async ({ open, ok, settle }) => {
+  let p = await open('b/Font', { nogl: true }); const f = p.getByRole('combobox')
+  await f.click(); await settle(p, 400); await p.keyboard.type('mono'); await settle(p, 300); await p.keyboard.press('Enter'); await settle(p, 500); await f.click(); await settle(p, 400); await p.keyboard.type('ari'); await settle(p, 400); ok('the font after a choice is written over', (await f.inputValue()) === 'ari', await f.inputValue()); await p.keyboard.press('Enter'); await settle(p, 400); ok('Arial', (await p.locator('[data-v]').innerText()) === 'Arial', await p.locator('[data-v]').innerText())
+  await f.click(); await settle(p, 300); await p.getByRole('option', { name: 'Georgia' }).click(); await settle(p, 500); await f.click(); await settle(p, 300); await p.keyboard.type('ver'); ok('by mouse too', (await f.inputValue()) === 'ver', await f.inputValue()); await p.done()
+  p = await open('b/Outside', { nogl: true }); const s = p.getByRole('button', { name: 'Save' }); await s.click(); await settle(p, 900)
+  ok('the field that is wrong has the focus', await p.evaluate(() => document.activeElement.tagName === 'INPUT'), await p.evaluate(() => document.activeElement.innerText + ' ' + scrollY))
+  await s.click(); await p.getByRole('button', { name: 'Else' }).focus(); await settle(p, 900); ok('gone on: stays', await p.evaluate(() => document.activeElement.innerText === 'Else')); await p.done() }

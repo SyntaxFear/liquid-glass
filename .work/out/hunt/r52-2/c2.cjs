@@ -1,0 +1,15 @@
+module.exports = async (x) => { const { open, ok, settle } = x, L = require('./lib.cjs')(x, 'c2'), { step } = L
+  const p = await open('course/Course', { nogl: true, width: 390, height: 844, touch: true, wait: 500 })
+  const b = (n, o = {}) => p.getByRole('button', { name: n, ...o })
+  const go = async (n) => { await b('Menu').tap(); await settle(p, 700); await p.getByRole('link', { name: n }).last().tap(); await settle(p, 900) }
+  await p.getByText('Saudade').tap(); await step(p, 'flip', 900); await p.getByText('A longing').tap(); await step(p, 'back over', 900); await p.getByText('Saudade').tap(); await settle(p, 900); await b('I knew it').tap(); await step(p, 'knew', 900)
+  const r = p.getByRole('slider', { name: 'What you know' }); await r.scrollIntoViewIfNeeded(); let q = await r.boundingBox(); await p.touchscreen.tap(q.x + q.width / 2, q.y + 80); await step(p, 'radar tap'); console.log(await r.getAttribute('aria-valuetext')); await p.evaluate(() => scrollTo(0, 0)); await p.getByText('Maré').tap(); await settle(p, 900); await b('Not yet').tap(); await step(p, 'not; radar?', 800)
+  await b('Set a goal').tap(); await step(p, 'goal', 1500)
+  const h = p.getByRole('listbox', { name: 'Minutes a day' }), hb = await h.boundingBox(); const c = await p.context().newCDPSession(p); const drag = async (x, y, dy) => { await c.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] }); for (let i = 1; i <= 8; i++) { await c.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y + dy * i / 8 }] }); await settle(p, 16) } await c.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }) }
+  await drag(hb.x + hb.width / 2, hb.y + hb.height / 2, -76); await step(p, 'dragged', 1500)
+  const hh = await p.getByRole('listbox', { name: 'Hour' }).boundingBox(); await drag(hh.x + hh.width / 2, hh.y + hh.height / 2, 60); await settle(p, 350); await b('Save').tap(); await step(p, 'flick then save', 1500)
+  await go('Friends'); await step(p, 'friends', 900); await p.getByText('All time').tap(); await step(p, 'all', 1400); await p.getByText('Jonas').first().tap(); await step(p, 'jonas', 1100); await p.getByRole('dialog').getByRole('button', { name: 'Close' }).tap(); await settle(p, 700)
+  await go('Teachers'); await step(p, 'teachers', 600); await b('Book').nth(1).tap(); await step(p, 'sheet', 1600); await b('Next').tap(); await step(p, 'feb (none)', 1400); await b('Next').tap(); await step(p, 'march', 1400)
+  await p.getByRole('gridcell', { name: /March 12/ }).tap().catch((e) => console.log('E', e.message.slice(0, 200))); await step(p, 'mar 12'); await p.getByRole('option', { name: /6:30/ }).tap(); await settle(p, 300); await b('Book').last().tap(); await step(p, 'taken', 1500)
+  await p.getByRole('option').last().tap(); await b('Theme').count(); await b('Book').last().tap(); await step(p, 'booked', 1800); await go('Teachers'); await b('Book').nth(1).tap(); await step(p, 'sheet again', 1700)
+  L.sheet(7, 300); await p.done() }

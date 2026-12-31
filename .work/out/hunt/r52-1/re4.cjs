@@ -1,0 +1,13 @@
+module.exports = async (x) => { const { open, ok, settle } = x, L = require('./lib.cjs')(x, 're4'), { step } = L
+  const p = await open('repair/Repair', { nogl: true, width: 1280, height: 860, wait: 900 })
+  const k = async (...a) => { for (const c of a) { await p.keyboard.press(c); await settle(p, 90) } }
+  const to = async (re, max = 40, key = 'Tab') => { for (let i = 0; i < max; i++) { const n = await p.evaluate(() => { const e = document.activeElement; if (e === document.body) return ''; return (e.getAttribute('aria-label') || (e.getAttribute('aria-labelledby') || '').split(' ').map((i) => document.getElementById(i)?.textContent).join(' ') || e.textContent || '') + '|' + (e.getAttribute('role') ?? e.tagName) }); if (re.test(n)) return n; await k(key) } console.log('NOT REACHED', re); return null }
+  await to(/^Take one in/); await k('Enter'); await step(p, 'sheet', 900)
+  await p.keyboard.type('Vera K'); await k('Tab'); await k('Tab'); await step(p, 'phone?'); await p.keyboard.type('5552223'); await k('Backspace', 'Backspace'); await p.keyboard.type('33444'); await k('Tab'); await p.keyboard.type('sn-2111'); await p.keyboard.type('2222'); await step(p, 'serial')
+  await k('Tab'); await step(p, 'keyboard stop'); await k('ArrowRight', 'ArrowDown', 'Enter'); await step(p, 'key pressed'); await to(/Delete/i, 14, 'ArrowRight'); await k('ArrowDown'); 
+  await k('Tab'); await step(p, 'select'); await k('Enter'); await settle(p, 600); await k('ArrowDown', 'ArrowDown', 'Enter'); await settle(p, 600); await k('Tab'); await step(p, 'tools'); await k('Tab'); await step(p, 'sheet of glass'); await k('ArrowRight', 'ArrowRight', 'Space', 'ArrowRight', 'ArrowDown', 'ArrowDown', 'Space'); await step(p, 'line by keys')
+  await to(/^Take in/); await k('Enter'); await step(p, 'sent', 1800)
+  await p.keyboard.press('Shift+Tab'); await to(/Vera|vera/, 60); await k('Enter'); await step(p, 'the job'); await to(/Start/); await k('Space'); await settle(p, 500); await p.keyboard.press('Shift+Tab'); await k('Space'); await step(p, 'lap by key'); await k('Tab', 'Space'); await step(p, 'stopped')
+  await to(/Read the label/); await k('Enter', 'ArrowLeft', 'ArrowUp'); await step(p, 'lens'); await k('Escape'); await step(p, 'lens away'); await to(/Mark.png/); await k('Space'); await step(p, 'look', 900); await to(/Delete Mark/); await k('Enter'); await step(p, 'last deleted', 1000)
+  await p.getByRole('link', { name: 'Numbers' }).focus(); await k('Enter'); await to(/From the door/); await k('ArrowRight', 'ArrowRight'); await step(p, 'funnel', 700); await k('Escape'); await step(p, 'put away')
+  L.sheet(6, 360); await p.done() }

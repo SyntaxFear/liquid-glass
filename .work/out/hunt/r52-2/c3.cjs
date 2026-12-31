@@ -1,0 +1,12 @@
+module.exports = async (x) => { const { open, ok, settle } = x, L = require('./lib.cjs')(x, 'c3'), { step } = L
+  const p = await open('course/Course', { nogl: true, width: 1280, height: 800, wait: 1800 })
+  const K = async (s, ms = 120) => { for (const k of s.split(' ')) { const [n, t] = k.split('*'); for (let i = 0; i < (+t || 1); i++) { await p.keyboard.press(n); await settle(p, ms) } } }
+  const b = (n, o = {}) => p.getByRole('button', { name: n, ...o })
+  await b('Turn over').focus(); await K('Enter', 900); await step(p, 'turned', 0); await K('Shift+Tab'); await step(p, 'shift tab', 100); await K('Shift+Tab'); await step(p, 'and again', 100); await K('Tab Tab'); await step(p, 'knew it?', 100); await K('Enter'); await step(p, 'answered', 900)
+  await K('Tab'); await step(p, 'tab after', 100)
+  await b('Set a goal').focus(); await K('Enter', 900); await K('ArrowDown*3'); await step(p, 'min', 500); await K('Tab'); await K('3'); await K('ArrowRight'); await K('End'); await step(p, 'hm', 700); await K('Tab Tab'); await step(p, 'at save', 50); await K('Enter'); await step(p, 'saved', 1500)
+  await b(/min at/).focus(); await K('Enter', 900); await K('Home'); await K('Escape'); await step(p, 'esc', 600); await K('Enter', 900); await step(p, 'again', 400); await K('Escape', 600)
+  await p.getByRole('link', { name: 'Friends' }).focus(); await K('Enter', 900); await K('Tab*3'); await step(p, 'tabs', 100); await K('ArrowRight', 900); await step(p, 'all', 700); await K('Tab'); await step(p, 'first', 100); await K('Tab'); await step(p, 'second', 100); await K('Enter', 1000); await step(p, 'dialog', 100); await K('End'); await step(p, 'writing', 500); await K('Escape', 300); await K('Escape', 700); await step(p, 'closed', 100)
+  await p.getByRole('link', { name: 'Teachers' }).focus(); await K('Enter', 900); await K('Tab*3'); await step(p, 'teacher', 100); await K('Tab'); await step(p, 'x', 100); await b('Book').nth(2).focus(); await K('Enter', 1700); await step(p, 'sheet', 100)
+  await K('Tab'); await step(p, 'a', 80); await K('Tab'); await step(p, 'b', 80); await K('Tab'); await step(p, 'day', 80); await K('ArrowRight*2'); await K('Enter'); await step(p, 'day chosen', 500); await K('Tab'); await step(p, 'time', 80); await K('ArrowDown'); await K('Enter'); await step(p, 'time chosen', 300); await K('Tab'); await K('h i'); await K('Enter'); await step(p, 'sent by enter', 1200); await K('Escape', 900); await step(p, 'left', 100); await K('Enter', 1700); await step(p, 'again', 100)
+  L.sheet(7, 360); await p.done() }
