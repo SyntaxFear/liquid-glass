@@ -193,6 +193,7 @@ const svgCache = new WeakMap<Element, { key: string; image: HTMLImageElement; be
 /** What classes and the page give the parts of an SVG beside their colours: its image has neither, so it is written on them. */
 const PARTS = ['display', 'visibility', 'opacity', 'fill-opacity']
 const PLACES = ['translate', 'rotate', 'scale']
+const STOPS = ['stop-color', 'stop-opacity']
 const LINES = ['stroke-width', 'stroke-opacity', 'stroke-dasharray', 'stroke-linecap', 'stroke-linejoin']
 const WORDS = ['font-family', 'font-size', 'font-weight', 'font-style', 'letter-spacing', 'text-anchor', 'dominant-baseline']
 /** Set when this browser treats an SVG image as unreadable: icons are then left out. */
@@ -221,16 +222,21 @@ function drawSvg(ctx: CanvasRenderingContext2D, svg: SVGSVGElement, color: strin
       // (The opacity and the place of the whole are drawn with its box, and what moves by itself stays as it was written.)
       const still = i > 0 && style.animationName === 'none'
       const moved = still && PLACES.some((name) => style.getPropertyValue(name) !== 'none')
-      for (const name of [...PARTS, ...(moved ? [...PLACES, 'transform-origin', 'transform-box'] : []), ...(style.stroke === 'none' ? [] : LINES), ...(original instanceof SVGTextContentElement ? WORDS : [])])
+      for (const name of [...PARTS, ...(moved ? [...PLACES, 'transform-origin', 'transform-box'] : []), ...(style.stroke === 'none' ? [] : LINES), ...(original instanceof SVGTextContentElement ? WORDS : []), ...(original instanceof SVGStopElement ? STOPS : [])])
         if (!target.style.getPropertyValue(name) && (name !== 'opacity' || still)) target.style.setProperty(name, style.getPropertyValue(name))
     })
     // (What it takes from elsewhere on the page, an icon of a sprite or a gradient, comes along; and the paleness of the whole is not there twice.)
-    clone.style.opacity = '1'
+    clone.style.cssText += ';opacity:1;position:static;margin:0'
     const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs')
-    for (const id of new Set([...clone.outerHTML.matchAll(/(?:href="|url\((?:&quot;|"|')?)#([^"')&]+)/g)].map(([, id]) => id))) {
-      const of = clone.querySelector(`[id="${CSS.escape(id)}"]`) ? null : document.getElementById(id)
-      if (of instanceof SVGElement) defs.append(of.cloneNode(true))
+    const bring = (from: Element) => {
+      for (const id of new Set([...from.outerHTML.matchAll(/(?:href="|url\((?:&quot;|"|')?)#([^"')&]+)/g)].map(([, id]) => id))) {
+        const of = [clone, defs].some((el) => el.querySelector(`[id="${CSS.escape(id)}"]`)) ? null : document.getElementById(id)
+        if (!(of instanceof SVGElement)) continue
+        defs.append(of.cloneNode(true))
+        bring(of)
+      }
     }
+    bring(clone)
     if (defs.firstChild) clone.append(defs)
     clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg')
     clone.setAttribute('width', String(box.w))
