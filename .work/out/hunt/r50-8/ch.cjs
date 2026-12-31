@@ -1,0 +1,13 @@
+const F=require('./finger.cjs')
+module.exports=async({open,ok,settle})=>{
+let p=await open('ch/Pages',{nogl:true,touch:true,width:390,height:760}),f=await F(p);const vis=()=>p.evaluate(()=>getComputedStyle(document.querySelector('[aria-label=Add]').closest('[class*=z-40]')??document.querySelector('[aria-label=Add]')).visibility);
+ok('bar out: Add gone',await vis()==='hidden',await vis());await p.evaluate(()=>tab('b'));await settle(p,600);ok('other page by class: Add back',await vis()==='visible',await vis());await p.done()
+p=await open('ch/ToastOver',{nogl:true,touch:true,width:390,height:760,wait:1800});f=await F(p);await p.evaluate(()=>addEventListener('pointerdown',e=>console.log('PD',e.isTrusted,e.target.tagName,e.target.dataset?.slot,e.composedPath().map(x=>x.dataset?.slot).filter(Boolean).join('>')),true));p.on('console',m=>/^PD/.test(m.text())&&console.log(m.text()));const T=p.locator('[data-slot=toast-region] b').last();await f.hold(...await f.at(T),350,900);ok('press on toast keeps dialog',(await p.evaluate(()=>said.join()))==='',await p.evaluate(()=>said.join()));await p.done()
+p=await open('ch/InSheet',{nogl:true,touch:true,width:390,height:760,wait:1500});f=await F(p);const said=()=>p.evaluate(()=>said.splice(0).join());
+await f.hold(...await f.at(p.locator('[data-tick]')),350,500);let s=await said();ok('tick',s==='tick',s)
+await f.tapOn(p.getByRole('button',{name:'More'}),1000);s=await said();ok('pop opens',s==='pop true',s)
+await f.hold(...await f.at(p.locator('[data-in]')),350,700);s=await said();ok('in popover: counts, both stay',s==='in',s)
+let b=await p.locator('[data-tick]').boundingBox();await f.hold(b.x+20,b.y+8,350,900);s=await said();ok('press in the sheet beside the popover: popover shuts, sheet stays',!/sheet/.test(s),s)
+await f.tapOn(p.getByRole('combobox'),900);ok('list',await p.getByRole('option').count()===3);b=await p.locator('[data-tick]').boundingBox();await f.hold(b.x+20,b.y+8,350,900);s=await said();ok('list shuts, sheet stays',!/sheet/.test(s)&&!await p.getByRole('option').count(),s);await p.done()
+p=await open('ch/Tips',{nogl:true});await p.mouse.move(5,5);b=await p.locator('[data-a]').boundingBox();await p.mouse.move(b.x+b.width/2,b.y+b.height/2,{steps:4});await settle(p,700);ok('tip over number',await p.getByText('Exactly 1,284').isVisible().catch(()=>0));
+b=await p.locator('[data-text]').boundingBox();await p.mouse.move(b.x+2,b.y+10);await p.mouse.down();await p.mouse.move(b.x+b.width-1,b.y+10,{steps:8});await p.mouse.up();s=await p.evaluate(()=>getSelection().toString());ok('marked with the mouse',/Sold.*48,?213.*ticket/s.test(s.replace(/\s+/g,' ')),s);await p.done()}

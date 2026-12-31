@@ -1,0 +1,11 @@
+# Round 50, list 7
+Production build unless said; a.tsx with tilt, cloud, cloud2, batt, poll, pic .cjs through run.sh.
+- tilt-card, word-cloud, battery, poll: every sentence of the page kept (lean, layers, own translate/rotate/scale, link round it, finger and scroll, reduced; 4x = 2x tall, table, keys, new words travel, empty; sizes, low, charging, formats, no reading; shares, arrows do not vote, multiple with voters, refused, ended, form). Glass light and dark looked at. No A, no B.
+- notification-center (nc), time-zone-picker (tz), scroll-progress (sp, ms), masonry-grid (ms): b.tsx; all sentences kept. Seen, left: an <img> of less width than its column stays its own width in Masonry Grid.
+## B1 scroll-progress (and top-loading-bar, same part): `color="var(--accent)"` with the variable set on a section or wrapper (not on html/body), and `currentColor`: the line is right, the bead grey (light) or white (dark)
+Page: "The colour of the line and the bead, any CSS colour". The engine reads a colour on <body>. Repair: patches.cjs, glass-top-loading-bar.tsx:122 and :127, the colour goes to the host as `--glass-tint`, where a variable is known. bead.tsx/.cjs, bead.png (left two now, right two patched). `currentColor` stays: the page should say "any CSS colour but `currentColor`" (content.ts:3418, 3425, 12159).
+- comment-thread (ct), workspace-switcher (ws), scatter-plot (sc): c.tsx; all sentences kept; glass light and dark looked at; StrictMode console clean for all scenes (dev).
+- address-input (ai): d.tsx; all sentences kept (list, two steps, flat kept, answer dropped, failing, other countries, regions, form, refusal, reset), 390 px finger and 1280 px keys.
+## B2 masonry-grid: a page that takes its DOM away itself, React still mounted (Turbo or a view kept aside): "RangeError: Invalid array length" as a page error, nothing seen
+glass-masonry-grid.tsx, first line of `lay`: `if (!grid.isConnected) return`. e.tsx Grid, gone.cjs: fails now, passes patched.
+Also run: e.cjs (toaster of one's own, `from`, `limit`; own `value` with a promise; groups named; Enter in the street; rtl, reduced), ssr.cjs (server HTML and hydration of nine scenes; Masonry in rows before the script).

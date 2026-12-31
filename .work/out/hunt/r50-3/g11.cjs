@@ -1,0 +1,7 @@
+// what was not yet seen: Enter after a paste, Tab into the calculator; the map's tiles that fail, reduced motion, an area that is off
+module.exports = async ({ open, ok, settle }) => {
+  const G = { nogl: true, wait: 500 }
+  { const p = await open('a/CalcUsage', G); const big = () => p.locator('[role=group] .font-semibold.tracking-tight').innerText(); await p.keyboard.press('Tab'); await p.keyboard.type('200+'); await p.evaluate(() => { const d = new DataTransfer(); d.setData('text/plain', '1,250.50 €'); document.activeElement.dispatchEvent(new ClipboardEvent('paste', { clipboardData: d, bubbles: true, cancelable: true })) }); await p.keyboard.press('Enter'); ok('typed, pasted, Enter', (await big()) === '1,450.5', await big()); await p.done()
+    const q = await open('a/CalcUsage', G); await q.keyboard.press('Tab'); await q.evaluate(() => { const d = new DataTransfer(); d.setData('text/plain', '90'); document.activeElement.dispatchEvent(new ClipboardEvent('paste', { clipboardData: d, bubbles: true, cancelable: true })) }); console.log('Tab, paste', await q.locator('[role=group] .tracking-tight').innerText()); await q.keyboard.press('Enter'); console.log('then Enter', await q.locator('[role=group] .tracking-tight').innerText()); await q.done() }
+  { const p = await open('b/MapView', { ...G, reduced: true }); await p.getByRole('button', { name: 'Vienna' }).click(); await settle(p, 60); console.log('at once', await p.evaluate(() => view)); await p.done() }
+}

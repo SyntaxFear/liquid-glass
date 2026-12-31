@@ -1,0 +1,12 @@
+tilt-card A=0 B=0
+word-cloud A=0 B=0
+battery A=0 B=0
+poll A=0 B=0
+notification-center A=0 B=0
+time-zone-picker A=0 B=0
+scroll-progress A=0 B=1
+masonry-grid A=0 B=1
+comment-thread A=0 B=0
+workspace-switcher A=0 B=0
+scatter-plot A=0 B=0
+address-input A=0 B=0

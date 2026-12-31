@@ -1,0 +1,4 @@
+module.exports=async(p)=>{const s=await p.context().newCDPSession(p);const T=(type,x,y)=>s.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'||type==='touchCancel'?[]:[{x,y}]});const w=ms=>p.waitForTimeout(ms)
+const f={T,w,hold:async(x,y,ms=650,after=600)=>{await T('touchStart',x,y);await w(ms);await T('touchEnd');await w(after)},tap:async(x,y,after=400)=>{await T('touchStart',x,y);await w(60);await T('touchEnd');await w(after)},
+drag:async(x,y,X,Y,{steps=12,each=16,wait=0,end=0,after=500}={})=>{await T('touchStart',x,y);await w(wait);for(let i=1;i<=steps;i++){await T('touchMove',x+(X-x)*i/steps,y+(Y-y)*i/steps);await w(each)}await w(end);await T('touchEnd');await w(after)},
+at:async(l)=>{const b=await l.boundingBox();return b&&[b.x+b.width/2,b.y+b.height/2]},tapOn:async(l,after=400)=>{const a=await f.at(l);await f.tap(...a,after)},holdOn:async(l,ms,after)=>{const a=await f.at(l);await f.hold(...a,ms,after)}};return f}

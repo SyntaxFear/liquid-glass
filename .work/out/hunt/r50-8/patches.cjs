@@ -1,0 +1,8 @@
+module.exports=[
+['glass-parts.tsx',"new PointerEvent('pointerdown', { pointerType: 'touch', clientX","new PointerEvent('pointerdown', { pointerType: 'touch', button: -1, clientX"],
+['glass-floating-action-button.tsx',"has([data-glass-foot]:not([hidden]_*,[style*=\"display:_none\"],[style*=\"display:_none\"]_*))]:invisible","has([data-glass-foot]:not([hidden]_*,.hidden_*,[style*=\"display:_none\"],[style*=\"display:_none\"]_*))]:invisible"],
+['glass-floating-action-button.tsx',"has([data-glass-foot]:not([hidden]_*,[style*=\"display:_none\"],[style*=\"display:_none\"]_*))]:opacity-0","has([data-glass-foot]:not([hidden]_*,.hidden_*,[style*=\"display:_none\"],[style*=\"display:_none\"]_*))]:opacity-0"],
+['glass-form.tsx',"      onSubmit={submit}\n","      onSubmit={submit}\n      // (The browser goes to the first control whose `invalid` nobody has taken: a Checkbox or a Select with a label of its own, however far down, past the fields that have said it already.)\n      onInvalidCapture={(event) => {\n        if (refused.current) return event.preventDefault()\n        refused.current = true\n        setTimeout(() => (refused.current = false))\n      }}\n"],
+['glass-form.tsx',"  const count = useRef(0)\n","  const count = useRef(0)\n  /** One has been refused in this turn: it has the focus. */\n  const refused = useRef(false)\n"],
+['glass-form.tsx',"(field.querySelector('label > :first-child') ?? field.querySelector('label'))?.textContent","((label) => label?.firstElementChild ?? label)(field.querySelector('[data-slot=\"field-label\"]') ?? field.querySelector('label'))?.textContent"],
+]

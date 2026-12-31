@@ -1,0 +1,31 @@
+import { useState } from 'react'
+import { GlassDurationPicker } from '@/components/liquid-glass/glass-duration-picker'
+import { GlassMonthPicker } from '@/components/liquid-glass/glass-month-picker'
+import { GlassField, GlassFieldError, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
+import { GlassGradientPanel, GlassGradientPicker, parseGradient, formatGradient } from '@/components/liquid-glass/glass-gradient-picker'
+import { GlassBentoGrid, GlassBentoTile } from '@/components/liquid-glass/glass-bento-grid'
+const w = () => (typeof window === 'undefined' ? {} : window) as any
+const log = (...a: any[]) => (w().said ??= []).push(a.map((x) => (typeof x === 'object' ? JSON.stringify(x) : String(x))).join(' '))
+const M = 60_000
+const sent = (e: any) => { e.preventDefault(); log('sent', Object.fromEntries(new FormData(e.currentTarget) as any)) }
+export const DurUsage = () => <div className="space-y-6"><GlassDurationPicker aria-label="Cook for" defaultValue={45 * M} step={5} onValueChange={(v) => log('cook', v / M)} /><GlassDurationPicker aria-label="Rest" units={['minutes', 'seconds']} min={0.5 * M} max={10 * M} onValueChange={(v) => log('rest', v / 1000)} /></div>
+export const DurForm = () => { const [v, set] = useState<number | null>(47 * M); w().set = set; return <form onSubmit={sent} onChange={() => log('change')}><GlassField name="length"><GlassFieldLabel>Meeting</GlassFieldLabel><GlassDurationPicker required min={30 * M} max={180 * M} step={5} onValueChange={(v) => log('m', v / M)} /><GlassFieldError match="valueMissing">How long?</GlassFieldError></GlassField><GlassDurationPicker aria-label="Kept" value={v} step={5} onValueChange={(x) => (log('kept', x / M), x < 120 * M && set(x))} /><GlassDurationPicker aria-label="All" units={['days', 'hours', 'minutes', 'seconds']} name="all" defaultValue={90061000} locale="de" className="w-full" /><GlassDurationPicker aria-label="RO" readOnly defaultValue={M} name="ro" /><GlassDurationPicker aria-label="Off" disabled defaultValue={M} name="off" /><GlassButton type="submit">Send</GlassButton><GlassButton type="reset">Reset</GlassButton></form> }
+
+export const MonthUsage = () => <form onSubmit={sent} onChange={() => log('change')} className="space-y-4"><GlassField name="month"><GlassFieldLabel>Billing month</GlassFieldLabel><GlassMonthPicker required min="2025-03" today="2026-10-16" onValueChange={(v) => log('month', v)} /><GlassFieldError match="valueMissing">Choose a month.</GlassFieldError><GlassFieldError match="rangeUnderflow">Too early.</GlassFieldError></GlassField><GlassButton type="submit">Send</GlassButton><GlassButton type="reset">Reset</GlassButton></form>
+export const MonthRange = () => { const [a, A] = useState<string | null>('2026-03'), [b, B] = useState<string | null>('2026-10'); w().B = B; return <form onSubmit={sent} className="space-y-4"><div className="flex gap-2"><GlassField name="from"><GlassFieldLabel>From</GlassFieldLabel><GlassMonthPicker value={a} onValueChange={A} max={b ?? undefined} today="2026-10-16" id="from" title="t" /></GlassField><GlassField name="to"><GlassFieldLabel>To</GlassFieldLabel><GlassMonthPicker value={b} onValueChange={B} min={a ?? undefined} today="2026-10-16" /><GlassFieldError match="rangeUnderflow">Before the first.</GlassFieldError></GlassField></div><GlassMonthPicker aria-label="Allein" locale="de" size="lg" className="w-full" placeholder="Monat" currentLabel="Dieser Monat" clearLabel="Weg" today="2026-12-31" name="allein" /><GlassMonthPicker aria-label="RO" readOnly defaultValue="2026-01" name="ro" size="sm" /><GlassMonthPicker aria-label="Off" disabled defaultValue="2026-01" name="off" /><GlassButton type="submit">Send</GlassButton></form> }
+
+export const GradUsage = () => { const [cover, setCover] = useState('linear-gradient(90deg, #ff2d55, #6155f5)'); return <div className="space-y-4"><GlassGradientPicker aria-label="Cover" value={cover} onValueChange={(v) => (log('v'), setCover(v))} onValueCommit={(v) => log('commit', v)} /><div data-cover style={{ background: cover, height: 60 }} /><button onClick={() => setCover('linear-gradient(to right, red, gold 30%, rgb(0 0 255 / 50%))')}>words</button></div> }
+export const GradPanel = () => <form onSubmit={sent}><GlassGradientPanel aria-label="P" name="grad" maxStops={3} types={['linear', 'conic']} presets={['linear-gradient(red, blue)', { value: 'conic-gradient(#fff, #000)', label: 'Night' }]} defaultValue="linear-gradient(45deg, #ff0000 0%, #0000ff 100%)" onValueChange={() => log('v')} onValueCommit={(v) => log('commit', v)} /><GlassButton type="submit">Send</GlassButton><GlassButton type="reset">Reset</GlassButton></form>
+export const GradMore = () => <div className="flex flex-wrap gap-4"><GlassGradientPicker showValue={false} size="lg" /><GlassGradientPanel aria-label="One" types={['linear']} alpha={false} format="rgb" readOnly defaultValue="linear-gradient(0.25turn, red, blue)" /><GlassGradientPanel aria-label="Off" disabled /></div>
+if (typeof window !== 'undefined') Object.assign(w(), { parseGradient, formatGradient })
+const pic = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400"><rect width="600" height="400" fill="#c96"/><circle cx="300" cy="200" r="150" fill="#fff"/></svg>')}`
+const Tiles = (p: any) => <GlassBentoGrid columns={4} {...p}>
+  <GlassBentoTile across={2} down={2} title={<h3>The house</h3>} media={<img src={pic} alt="" />} />
+  <GlassBentoTile title={<h3>Tonight</h3>} description="Three guests">Dinner at 8</GlassBentoTile>
+  <GlassBentoTile title={<h3><a href="#rating" className="after:absolute after:inset-0">Rating</a></h3>}><button className="relative z-2" onClick={() => log('own')}>Why</button></GlassBentoTile>
+  <GlassBentoTile across={2} title={<h3>Bookings</h3>}><div style={{ height: 260 }}>tall</div></GlassBentoTile>
+  <GlassBentoTile className="p-8">mine</GlassBentoTile>
+</GlassBentoGrid>
+export const Bento = () => <Tiles />
+export const BentoGlass = () => <div className="p-4" style={{ background: 'linear-gradient(120deg,#0a84ff,#30d158 60%,#ff9f0a)' }}><Tiles variant="glass" columns={3} rowHeight={120} className="gap-6" /></div>

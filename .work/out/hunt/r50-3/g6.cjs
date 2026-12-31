@@ -1,0 +1,7 @@
+module.exports = async ({ open, ok, settle }) => {
+  const said = (p) => p.evaluate(() => (window.said ?? []).splice(0)), G = { nogl: true, wait: 500 }
+  const R = (p) => p.evaluate(() => { const g = document.querySelector('[data-bento-grid]').getBoundingClientRect(); return { board: [g.width, g.height].map(Math.round).join('x'), tiles: [...document.querySelectorAll('[data-across]')].map((t) => { const r = t.getBoundingClientRect(); return [r.x - g.x, r.y - g.y, r.width, r.height].map(Math.round).join() + (t.scrollHeight > t.clientHeight + 1 ? ' CUT' : '') }) } })
+  for (const width of [1200, 672, 660, 460, 390]) { const p = await open('c/Bento', { ...G, width }); console.log(width, JSON.stringify(await R(p))); if (width === 1200) { await p.getByRole('button', { name: 'Why' }).click(); ok('button by itself', (await said(p)).join() === 'own' && !p.url().includes('#rating')); const t = await p.locator('[data-across]').nth(2).boundingBox(); await p.mouse.click(t.x + t.width - 30, t.y + t.height - 20); ok('all a link', p.url().includes('#rating')); console.log(await p.locator('main').ariaSnapshot()) } await p.done() }
+  { const p = await open('c/Bento', { ...G, width: 1200, dir: 'rtl' }); console.log('rtl', JSON.stringify(await R(p))); await p.done() }
+  { const p = await open('c/BentoGlass', { width: 1000, height: 1100, wait: 2200 }); console.log(JSON.stringify(await R(p))); await p.screenshot({ path: `${__dirname}/pic/bento.png` }); await p.done() }
+}

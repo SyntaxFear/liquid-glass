@@ -1,0 +1,15 @@
+hotspot A=0 B=0
+barcode-scanner A=0 B=0
+calculator A=0 B=1
+footer A=0 B=0
+map A=0 B=0
+duration-picker A=0 B=0
+month-picker A=0 B=0
+gradient-picker A=0 B=0
+bento-grid A=0 B=0
+dynamic-island A=0 B=0
+radial-menu A=0 B=0
+candlestick-chart A=0 B=0
+result-page A=0 B=0
+pricing-table A=0 B=0
+download-button A=0 B=0

@@ -1,0 +1,14 @@
+number-keypad A=0 B=0
+follow-button A=0 B=0
+card-stack A=0 B=0
+user-menu A=0 B=0
+playlist A=0 B=0
+control-center A=0 B=0
+product-card A=0 B=0
+drawing-canvas A=0 B=0
+magnifier A=0 B=0
+weather-card A=0 B=0
+wheel-picker A=0 B=0
+tree-table A=0 B=1
+receipt A=0 B=0
+pdf-viewer A=0 B=0

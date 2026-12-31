@@ -1,0 +1,3 @@
+module.exports = async ({ open, ok, settle }) => {
+  for (const o of [{ nogl: true, width: 1200 }, { width: 390, height: 844 }]) { const p = await open('c/Bento', { wait: 900, ...o }); const t = p.locator('[data-across]').nth(2); await t.scrollIntoViewIfNeeded(); const r = await t.boundingBox(); for (const [x, y] of [[r.width - 30, r.height - 20], [30, 30], [30, 110], [r.width / 2, 60], [10, 10]]) console.log(x, y, await p.evaluate(([x, y]) => { const e = document.elementFromPoint(x, y); return e.tagName + ' ' + e.className.slice?.(0, 60) }, [r.x + x, r.y + y])); await p.mouse.click(r.x + r.width - 30, r.y + r.height - 20); await settle(p, 300); console.log(p.url().split('#')[1]); await p.done() }
+}

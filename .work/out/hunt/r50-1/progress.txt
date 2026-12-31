@@ -1,0 +1,15 @@
+back-to-top A=0 B=0
+lock-screen A=0 B=0
+analog-clock A=0 B=0
+dock A=0 B=0
+flow-diagram A=0 B=0
+sankey-chart A=0 B=0
+sign-in-buttons A=0 B=0
+like-button A=0 B=0
+font-picker A=0 B=0
+language-switcher A=0 B=0
+equalizer A=0 B=1
+card-input A=0 B=1
+quick-look A=0 B=0
+stopwatch A=0 B=0
+funnel-chart A=0 B=0

@@ -1,0 +1,1 @@
+module.exports = async ({ open, ok, settle }) => { for (const s of process.env.S.split(',')) { const p = await open(s, { nogl: true, ssr: false }); await p.keyboard.press('Tab'); await p.keyboard.press('Tab'); await settle(p, 200); await p.done() } ok('dev', true) }

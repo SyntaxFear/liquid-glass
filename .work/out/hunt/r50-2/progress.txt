@@ -1,0 +1,15 @@
+joystick A=0 B=0
+confetti A=0 B=0
+viewer-360 A=0 B=0
+virtual-keyboard A=0 B=0
+gantt-chart A=0 B=0
+onboarding-checklist A=0 B=0
+org-chart A=0 B=0
+treemap A=0 B=0
+booking-slots A=0 B=0
+icon-picker A=0 B=0
+radar-chart A=0 B=0
+flip-card A=0 B=0
+page-header A=0 B=0
+shortcut-recorder A=0 B=0
+call-controls A=0 B=0

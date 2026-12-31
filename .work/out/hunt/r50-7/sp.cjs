@@ -1,0 +1,12 @@
+module.exports = async ({ open, ok, settle }) => {
+  const J = JSON.stringify
+  let p = await open('b/Scroll', { nogl: true, width: 1000, height: 700 })
+  const see = () => p.evaluate(() => Object.fromEntries([...document.querySelectorAll('[data-s]')].map((e) => [e.dataset.s, [e.hasAttribute('data-shown') ? 1 : 0, +(+e.style.getPropertyValue('--glass-scroll-progress')).toFixed(3), Math.round(e.getBoundingClientRect().top)]])))
+  const go = async (f) => { await p.evaluate(f); await settle(p, 350); return see() }
+  console.log('top', J(await see())); let r = await go(() => scrollTo(0, document.documentElement.scrollHeight)); console.log('end', J(r)); ok('page full at end', r.page[1] === 1)
+  r = await go(() => scrollTo(0, document.querySelector('article').getBoundingClientRect().top + scrollY - 1)); console.log('article top', J(r)); r = await go(() => scrollTo(0, document.querySelector('article').getBoundingClientRect().bottom + scrollY - innerHeight + 1)); console.log('article end', J(r)); r = await go(() => scrollTo(0, document.querySelector('aside').getBoundingClientRect().bottom + scrollY - innerHeight + 1)); console.log('aside end', J(r))
+  r = await go(() => { const b = document.querySelector('[data-box="1"]'); b.scrollIntoView(); b.scrollTop = (b.scrollHeight - b.clientHeight) / 2; const c = document.querySelector('[data-box="2"]'); c.scrollTop = (c.scrollHeight - c.clientHeight) / 4 }); console.log('boxes', J(r)); ok('boxes', r.box[1] === .5 && Math.abs(r.stuck[1] - .25) < .01 && !r.short[0])
+  console.log(await p.evaluate(() => [...document.querySelectorAll('[data-s]')].map((e) => { const l = e.querySelector('div > div, div'); return [e.dataset.s, [...e.querySelectorAll('*')].map((x) => getComputedStyle(x).backgroundColor).find((c) => c !== 'rgba(0, 0, 0, 0)'), getComputedStyle(e).pointerEvents, e.getAttribute('aria-hidden')].join() })))
+  await go(() => scrollTo(0, 2500)); const a = (await see()).article[1]; await p.evaluate(() => window.n(30)); await settle(p, 400); const b = (await see()).article[1]; ok('grew: measures again', b < a, J([a, b])); await p.evaluate(() => window.which(1)); await settle(p, 400); console.log('another article', J(await see())); await p.emulateMedia({ media: 'print' }); ok('not printed', await p.evaluate(() => [...document.querySelectorAll('[data-s]')].every((e) => getComputedStyle(e).display === 'none'))); await p.done()
+  p = await open('b/NoScroll', { nogl: true }); ok('none', !(await p.evaluate(() => document.querySelector('[data-s]').hasAttribute('data-shown')))); await p.done()
+}

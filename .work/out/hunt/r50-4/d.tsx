@@ -1,0 +1,21 @@
+import { useState } from 'react'
+import { GlassAppSwitcher } from '@/components/liquid-glass/glass-app-switcher'
+import { GlassCascader } from '@/components/liquid-glass/glass-cascader'
+import { GlassField, GlassFieldError, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
+import { GlassMaskedInput, maskText } from '@/components/liquid-glass/glass-masked-input'
+const w = (typeof window === 'undefined' ? {} : window) as any
+const log = (n: string) => (...v: unknown[]) => void (w[n] = [...(w[n] ?? []), v.length === 1 ? v[0] : v])
+const apps = 'mail docs calendar drive photos maps notes'.split(' ').map((v, i) => ({ value: v, label: v === 'calendar' ? 'Team calendar and rooms' : v[0].toUpperCase() + v.slice(1), icon: i === 6 ? undefined : <svg viewBox="0 0 24 24" fill="currentColor" width="24" height="24"><circle cx="12" cy="12" r="8" /></svg>, color: ['#1e6ef4', '#0a7', '#c33'][i % 3], ...(i < 2 ? { href: '#' + v } : i === 3 ? { disabled: true } : {}) }))
+export const SUsage = () => { const [v, s] = useState('mail'); return <><div className="flex gap-6"><GlassAppSwitcher value={v} onValueChange={(x) => { log('app')(x); s(x) }} onOpenChange={(o) => log('sw')(o)} apps={apps}><a href="#all">All apps</a></GlassAppSwitcher><GlassAppSwitcher label="Leer" apps={[]} size="lg" empty="Keine" /><GlassAppSwitcher label="Four" size="sm" columns={4} apps={apps} variant="plain" /></div></> }
+export const SMany = () => <GlassAppSwitcher defaultValue="a28" apps={Array.from({ length: 30 }, (_, i) => ({ value: 'a' + i, label: 'App ' + i }))} />
+const places = [
+  { value: 'europe', label: 'Europe', children: [{ value: 'portugal', label: 'Portugal', children: [{ value: 'lisbon', label: 'Lisbon' }, { value: 'porto', label: 'Porto' }] }, { value: 'spain', label: 'Spain', children: [{ value: 'madrid', label: 'Madrid' }] }] },
+  { value: 'asia', label: 'Asia', children: [{ value: 'japan', label: 'Japan', children: [{ value: 'tokyo', label: 'Tokyo' }] }] }, { value: 'moon', label: 'Moon', disabled: true }, { value: 'sea', label: 'Sea' },
+]
+const F = ({ children }: any) => <form className="grid max-w-md gap-4" onSubmit={(e) => { e.preventDefault(); log('form')([...new FormData(e.currentTarget)]) }}>{children}<button>Send</button><button type="reset">Reset</button></form>
+export function CUsage() { const [place, setPlace] = useState<string[] | null>(null); return <F><GlassCascader aria-label="Place" options={places} value={place} onValueChange={(v, o) => { log('place')(v, o?.map((x: any) => x.label)); setPlace(v) }} name="place" required search="Search places" className="w-full" /></F> }
+export function CLoad() {
+  return <F><GlassField name="folder"><GlassFieldLabel>Folder</GlassFieldLabel><GlassCascader anyLevel defaultValue={['docs', 'docs-2']} options={[{ value: 'docs', label: 'Docs', children: [] }, { value: 'bad', label: 'Bad', children: [] }, { value: 'pics', label: 'Pics', children: [] }]} onValueChange={log('folder')} loadChildren={(o: any, { signal }: any) => new Promise((r, j) => { log('load')(o.value); signal.addEventListener('abort', () => log('abort')(o.value)); setTimeout(() => (o.value === 'bad' && w.load.filter((x: any) => x === 'bad').length < 2 ? j(new Error('x')) : r(Array.from({ length: 3 }, (_, i) => ({ value: `${o.value}-${i}`, label: `${o.label} ${i}` })))), 400) })} /></GlassField></F>
+}
+export function MUsage() { return <F><GlassField name="plate"><GlassFieldLabel>Number plate</GlassFieldLabel><GlassMaskedInput mask="@@-###-@@" uppercase required className="w-full" onValueChange={log('m')} /><GlassFieldError match="valueMissing">Enter the plate.</GlassFieldError><GlassFieldError match="customError">A plate looks like AB-123-CD.</GlassFieldError></GlassField>
+  <GlassMaskedInput aria-label="year" name="year" mask="20##" /><GlassMaskedInput aria-label="two" name="two" mask={['###-###', '##-####-####']} /><GlassMaskedInput aria-label="tel" name="tel" literals mask={['+1 ### ###', '+44 ## ###']} /><GlassMaskedInput aria-label="hex" name="hex" mask="\#hhhhhh" tokens={{ h: /[0-9a-f]/i }} defaultValue="ff00aa" /><GlassMaskedInput aria-label="lit" name="lit" literals mask="##/##" defaultValue="1234" placeholder="MM/YY" end="exp" /><p id="t">{maskText('@@-###-@@', 'AB123CD')}</p></F> }

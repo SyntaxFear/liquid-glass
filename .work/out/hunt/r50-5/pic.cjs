@@ -1,0 +1,2 @@
+// PICS='Scene,theme,file,x,y,w,h,<js>'
+module.exports = async ({ open, settle, ok }) => { const p = await open(process.env.S, { theme: process.env.TH || 'light', touch: !!process.env.T, width: +(process.env.PW || 1000), height: +(process.env.PH || 760) }); if (process.env.DO) await new Function('p', 'settle', `return (async () => { ${process.env.DO} })()`)(p, settle); await settle(p, 900); await p.screenshot({ path: __dirname + '/' + process.env.O + '.png' }); ok('pic', true); await p.done() }
