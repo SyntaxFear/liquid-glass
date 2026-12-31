@@ -974,6 +974,10 @@ export function GlassPdfViewer<S = string>({
     if (event.key !== 'Enter' || event.nativeEvent.isComposing) return
     // (No form of its own: it may stand in one of yours, which this must not send.)
     event.preventDefault()
+    take()
+  }
+  // (Also as it is left: the number keys of an iPhone have no return, only Done.)
+  const take = () => {
     // (In the reader's own digits too.)
     const to = Number([...(typed ?? '')].map((c) => (/\p{Nd}/u.test(c) ? digitOf(c) : c)).join(''))
     setTyped(null)
@@ -1072,7 +1076,7 @@ export function GlassPdfViewer<S = string>({
                   onFocus={(event) => event.currentTarget.select()}
                   onChange={(event) => setTyped(event.currentTarget.value)}
                   onKeyDown={jump}
-                  onBlur={() => setTyped(null)}
+                  onBlur={take}
                   style={{ width: `calc(${Math.max(2, digits(count).length)}ch + 1rem)` }}
                   className="h-7 rounded-full bg-current/10 text-center text-[16px] font-medium outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-[#3291FF] sm:text-sm"
                 />
