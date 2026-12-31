@@ -1044,6 +1044,8 @@ export function GlassMap({
   const banded = useRef({ zoom: NaN, pins, selected, cluster, all: [] as Mark[] })
   const answer = useRef(0)
   const speaks = useRef(false)
+  /** The last steps the map has told of: one of them that comes back as `value` is an answer, however late and far from there. */
+  const told = useRef<GlassMapView[]>([])
   const latest = useRef<{ everything: () => Point[]; rules: Rules; does: Does; value?: GlassMapView; back: () => void }>(null!)
   latest.current = {
     rules: { minZoom, maxZoom, fixed, tiles, darkTiles, tileSize: tileSize > 0 ? tileSize : 256, maxTileZoom },
@@ -1058,7 +1060,9 @@ export function GlassMap({
     },
     does: {
       change: (view, mine) => {
-        if (mine) onValueChange?.(view)
+        if (!mine) return
+        told.current = [...told.current.slice(-19), view]
+        onValueChange?.(view)
       },
       rest: (view, mine) => {
         if (!mine) return
@@ -1134,7 +1138,7 @@ export function GlassMap({
     if (!map?.ready() || lat === undefined) return
     const [to, at] = [viewFrom({ lat, lng, zoom }, map.now()), map.now()]
     // An answer to what the map has just said is no wish of the parent's; a place far from there is.
-    const far = Math.abs(to.zoom - at.zoom) > 0.5 || !map.near(toWorld(to.lat, to.lng), 0)
+    const far = !told.current.some((one) => same(one, to)) && (Math.abs(to.zoom - at.zoom) > 0.5 || !map.near(toWorld(to.lat, to.lng), 0))
     if (map.held() || ((map.busy() || answer.current) && !far)) return
     // (A step of a few px is one of many, as of a car that is followed: a flight would leave out the next ones.)
     const [a, b] = [toWorld(to.lat, to.lng), toWorld(at.lat, at.lng)]
