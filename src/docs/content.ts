@@ -3409,7 +3409,7 @@ import { GlassUserMenu } from '@/components/liquid-glass/glass-user-menu'
       },
       {
         type: 'p',
-        text: 'It finds what scrolls by itself: the box that it lies in or over, or else the page. At the top there is no line yet, and on a page that does not scroll there is none at all. Pictures that load, comments that are added: it measures again.',
+        text: 'It finds what scrolls by itself: the box that it lies in or over, or else the page. At the top there is no line yet, and on a page that does not scroll there is none at all. Pictures that load, comments that are added: it measures again. In a Dialog or a Sheet put it and what scrolls into one box that is `relative` (`relative flex min-h-0 flex-col` around a `GlassSheetBody`): beside the title it goes by the page behind.',
       },
       h('Examples'),
       { type: 'demo', id: 'glass-scroll-progress-article', title: 'One text on the page' },
@@ -22596,6 +22596,8 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'fixed', page: 'back-to-top', text: 'Back to Top: a finger laid on the page stops the way up. Round buttons come back when a page with an Action Bar is hidden. 360 Viewer turns on after the page was scrolled with a finger on it. Shopping Cart: 100 of one thing and more fit their field. Icon Picker and Emoji Picker with few icons let the page scroll.' },
       { kind: 'fixed', page: 'form', text: 'Form: sent too early, it goes to the first field that is wrong also where a Checkbox or a Select with a label of its own comes after it. `summary` calls a Radio Group by its label.' },
       { kind: 'fixed', page: 'theme-switcher', text: 'Theme Switcher with a `target` is remembered by a name of its own, and no longer turns the whole page after a reload. Calculator: Enter after a paste is `=`. Browser Tabs: a second tab of the same name that closes is said too. Scroll Progress and Top Loading Bar: a `color` from a variable colours the bead too. Equalizer, Card Input: long names of bands and the four digits of an American Express are whole. Masonry Grid: no error in a page that takes it out by itself.' },
+      { kind: 'fixed', page: 'masonry-grid', text: 'Masonry Grid: what is added at the front while somebody uses it is spread over the columns, and no longer piles up in the first.' },
+      { kind: 'fixed', page: 'lightbox', text: 'Lightbox from a carousel or a strip that scrolls: the picture goes back to its own place there, and so does the focus. Cascader: after Retry the focus stays on the row that is fetched. Story Viewer: the keys go on where an action goes with its story. Pricing Table: a plan taken before its answer is here is said too.' },
     ],
   },
   {
