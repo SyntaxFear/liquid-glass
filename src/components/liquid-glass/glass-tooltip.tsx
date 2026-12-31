@@ -47,7 +47,27 @@ export type GlassTooltipContentProps = {
 } & Omit<ComponentProps<typeof TooltipContent>, 'children' | 'className' | 'render'>
 
 export function GlassTooltip(props: GlassTooltipProps) {
-  return <Tooltip {...useGoesAlong(props, createTooltipController)} />
+  const own = useGoesAlong(props, createTooltipController)
+  const { controller, delay = 600, onOpenChange } = own
+  // (A menu of the right button takes the pointer: the control is never left, and its words would lie over the menu.)
+  const menu = useRef(-Infinity)
+  useEffect(() => {
+    const shut = () => {
+      menu.current = performance.now()
+      if (controller.isOpen()) controller.close()
+    }
+    document.addEventListener('contextmenu', shut)
+    return () => document.removeEventListener('contextmenu', shut)
+  }, [controller])
+  return (
+    <Tooltip
+      {...own}
+      onOpenChange={(open, details) => {
+        if (open && details.reason === 'trigger-hover' && performance.now() - menu.current < delay) return details.cancel()
+        onOpenChange?.(open, details)
+      }}
+    />
+  )
 }
 
 /** The control the words are about: a GlassButton, with its props. */
