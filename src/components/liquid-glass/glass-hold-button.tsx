@@ -118,7 +118,8 @@ function Words() {
 }
 
 // (Where there is no icon again, the place it was in goes too, with its gap.)
-const ROW = 'flex items-center justify-center gap-1.5 [&>[data-glass-in]:has(>i.hidden)]:hidden!'
+// (No press lands on them: they change under the finger, and what is gone by the time it lifts counts as a press outside a sheet.)
+const ROW = 'pointer-events-none flex items-center justify-center gap-1.5 [&>[data-glass-in]:has(>i.hidden)]:hidden!'
 
 /** (By context, not by props: GlassButton's GlassSwap builds anew whatever is given something else.) */
 function Face() {
