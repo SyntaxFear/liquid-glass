@@ -518,7 +518,7 @@ export function GlassPdfViewer<S = string>({
   const [zoom, setZoom] = useValue<GlassPdfZoom>(givenZoom, defaultZoom, onZoomChange)
   /** At rest: the sheets are drawn anew for it. */
   const [scale, setScale] = useState(1)
-  const live = useRef({ scale: 1, told: 0, release: null as (() => void) | null, spring: null as Spring | null, goal: 1, at: { x: 0, y: 0 }, rest: 0, answer: 0 })
+  const live = useRef({ scale: 1, told: 0, release: null as (() => void) | null, spring: null as Spring | null, goal: 1, at: { x: 0, y: 0 }, rest: 0, answer: 0, /** A hand zooms and has not rested yet, and what it said when it last did. */ hand: false, said: NaN })
   const held = (value: number) => clamp(value, Math.max(0.05, minZoom), Math.max(minZoom, maxZoom))
   /** The sheet that is fitted: the one that was read when it was asked for. */
   const measure = useRef(1)
@@ -631,10 +631,14 @@ export function GlassPdfViewer<S = string>({
     const now = live.current
     letGo()
     going.current = false
+    now.hand = true
     zoomTo(held(to), at)
     clearTimeout(now.rest)
+    clearTimeout(now.answer)
     now.rest = window.setTimeout(() => {
-      setZoom(Math.round(now.goal * 1e3) / 1e3)
+      now.hand = false
+      now.said = Math.round(now.goal * 1e3) / 1e3
+      setZoom(now.said)
       clearTimeout(now.answer)
       now.answer = window.setTimeout(() => zoomBack.current(), ANSWER)
     }, WHEEL.rest)
@@ -663,13 +667,15 @@ export function GlassPdfViewer<S = string>({
       fitted.current = doc
       // (What was asked of the one before is not asked of this one.)
       letGo()
-      going.current = missed.current = false
+      going.current = missed.current = live.current.hand = false
       sent.current = NaN
       halt()
       live.current.scale = live.current.goal = to
       box.current?.style.setProperty('--glass-pdf-zoom', String(to))
       return setScale(to)
     }
+    // (The answer to a rest before: the hand has gone on since, and says where to once it rests again.)
+    if (live.current.hand && zoom === live.current.said) return
     fitting.current = typeof zoom === 'number' ? null : zoom
     if (fitting.current || Math.abs(to - live.current.goal) > 2e-3) zoomTo(to)
   }, [doc, zoom, minZoom, maxZoom])
@@ -708,10 +714,12 @@ export function GlassPdfViewer<S = string>({
   }
   const settle = useRef(0)
   const missed = useRef(false)
-  const scrolled = () => {
+  const scrolled = (waits = 4) => {
     clearTimeout(settle.current)
     // (On its way to a sheet it says nothing of those that go by.)
     settle.current = window.setTimeout(() => {
+      // (Between two slow frames it is quiet as well, and not there yet.)
+      if (going.current && waits > 0 && Math.abs((box.current?.scrollTop ?? 0) - sent.current) > 2) return scrolled(waits - 1)
       // (On a way that was called off, as sheets got their size, the browser may have gone on a little.)
       const again = landing.current && Math.abs((box.current?.scrollTop ?? 0) - sent.current) > 2
       landing.current = false
@@ -1023,7 +1031,7 @@ export function GlassPdfViewer<S = string>({
     >
       {doc && state === 'there' && (
         <>
-          <div ref={box} dir="ltr" role="region" aria-label={label} tabIndex={0} onScroll={scrolled} className={`absolute inset-0 touch-pan-x touch-pan-y overflow-auto overscroll-contain rounded-[inherit] [overflow-anchor:none] ${NO_BARS} ${FOCUS_INSIDE}`}>
+          <div ref={box} dir="ltr" role="region" aria-label={label} tabIndex={0} onScroll={() => scrolled()} className={`absolute inset-0 touch-pan-x touch-pan-y overflow-auto overscroll-contain rounded-[inherit] [overflow-anchor:none] ${NO_BARS} ${FOCUS_INSIDE}`}>
             <div className="relative flex w-max min-w-full flex-col items-center gap-3" style={{ padding: `${ROOM.top}px ${ROOM.side}px ${controls ? ROOM.foot : ROOM.top}px` }}>
               {Array.from({ length: count }, (_, i) => (
                 <Sheet
