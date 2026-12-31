@@ -4688,7 +4688,7 @@ const [items, setItems] = useState([
           { name: 'title', type: 'ReactNode', default: "'Cart'", description: 'Over it, and its name. `null` for none, with an `aria-label` in its place.' },
           { name: 'countLabel', type: '(count: number) => string', description: 'How many things there are, beside the title. "3 items" by default.' },
           { name: 'children', type: 'ReactNode', description: 'Between the sums and the button: a field for a code, a line about delivery.' },
-          { name: 'onCheckout', type: '(event) => unknown', description: 'Runs when it is to be paid. Return a Promise and the button waits for it. Without it there is no button.' },
+          { name: 'onCheckout', type: '(event) => unknown', description: 'Runs when it is to be paid. Return a Promise and the button waits for it, then says Ordered; return nothing where it goes on to a next step, and it says nothing. Without it there is no button.' },
           { name: 'actions', type: 'ReactNode', description: 'A button of yours in place of that one: a link to the next page.' },
           { name: 'empty', type: 'ReactNode', description: 'What stands there when it is empty. By default a small empty state that says so.' },
           { name: 'currency', type: 'string', default: "'USD'", description: 'The currency, by its code of three letters.' },
@@ -9075,7 +9075,7 @@ import { openPdf } from './open-pdf'
       },
       {
         type: 'p',
-        text: 'Give it each thing once. It measures them and repeats the row as often as its width needs, again when a picture has come or the window has changed. `speed` is in px a second, so a long row and a short one run alike. The browser runs it, off the page\'s own thread; the kit\'s engine works only while the speed changes. Keep what runs plain: a glass in the row is drawn again on every frame, and once more in each repeat. Needs UI SDK\'s packages (`@ui-sdk/core` and `@ui-sdk/react`) for its button and for Scroll Area; the install command adds them.',
+        text: 'Give it each thing once. It measures them and repeats the row as often as its width needs, again when a picture has come or the window has changed. What has a state of its own, a Like Button, takes it from you (`pressed`): each repeat would keep one of its own. `speed` is in px a second, so a long row and a short one run alike. The browser runs it, off the page\'s own thread; the kit\'s engine works only while the speed changes. Keep what runs plain: a glass in the row is drawn again on every frame, and once more in each repeat. Needs UI SDK\'s packages (`@ui-sdk/core` and `@ui-sdk/react`) for its button and for Scroll Area; the install command adds them.',
       },
       h('Examples'),
       { type: 'demo', id: 'glass-marquee-quotes', title: 'Two rows to take by hand' },
@@ -14454,7 +14454,7 @@ const [align, setAlign] = useState<string | null>('left')
       },
       {
         type: 'p',
-        text: 'Put it once, anywhere on the page. It finds what scrolls by itself: the page, or the box it lies over. In a frame of your own that is `relative`, beside the box that scrolls, give it `className="absolute"`. Beside a Floating Action Button, lift it with `bottom-24`: it goes while that button has its actions out.',
+        text: 'Put it once, anywhere on the page. It finds what scrolls by itself: the page, or the box it lies over. In a frame of your own that is `relative`, beside the box that scrolls, give it `className="absolute"`. Beside a Floating Action Button, lift it with `bottom-24`: it goes while that button has its actions out. On a phone both go while an Action Bar is at the foot.',
       },
       h('Examples'),
       { type: 'demo', id: 'glass-back-to-top-progress', title: 'With progress and words' },
@@ -19487,7 +19487,7 @@ const photos = Array.from({ length: 36 }, (_, i) => \`/chair/\${i + 1}.jpg\`)
       { type: 'demo', id: 'glass-floating-window-call', title: 'A call, over the whole page' },
       {
         type: 'p',
-        text: '`snap` keeps it in the corners, and `storageKey` remembers which one it was in, in this browser. `bodyClassName="p-0"` lets a picture fill it. The title can be anything: folded, the pill still shows it.',
+        text: '`snap` keeps it in the corners, and `storageKey` remembers which one it was in, in this browser. `bodyClassName="p-0"` lets a picture fill it. The title can be anything: folded, the pill still shows it. On a phone the pill stands at the end of the foot: a round button in that corner is lifted there with `className="max-sm:bottom-20"`.',
       },
       { type: 'demo', id: 'glass-floating-window-several', title: 'Several, in a frame' },
       {
@@ -22577,6 +22577,10 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'fixed', page: 'hold-button', text: 'Hold Button in a Sheet, Dialog or Popover on a phone: a second try after one that failed no longer shuts what it stands in.' },
       { kind: 'fixed', page: 'back-to-top', text: 'Back to Top goes while a Floating Action Button at the same corner has its actions out: a press on the first action no longer scrolls up.' },
       { kind: 'fixed', page: 'tooltip', text: 'Tooltip: its words go as a context menu opens. Editable Text in a row of a Tree Table: a press on it does not open or tick the row too. Scroll Progress: `from` may also be the box that scrolls itself.' },
+      { kind: 'fixed', page: 'context-menu', text: 'Context Menu on a phone, in a Dialog, Sheet or Popover: held open by a finger it stays as the finger is lifted.' },
+      { kind: 'fixed', page: 'download-button', text: 'Download Button, Story Viewer and Radial Menu on a phone: a press on numbers that roll, on a film or on an icon of your own no longer shuts the sheet, dialog or viewer around it.' },
+      { kind: 'fixed', page: 'action-bar', text: 'Action Bar on a phone: a Floating Action Button or Back to Top in the corner goes while the bar is there, and its cross can be pressed.' },
+      { kind: 'fixed', page: 'back-to-top', text: 'Back to Top goes all the way up over a Virtual List too. Virtual Keyboard in a Rich Text Editor keeps to Bold and Italic. Magnifier: the first Enter after a finger counts. Browser Tabs: the tabs share the bar again after a question was answered. Battery and Analog Clock keep their size in a button or a row. Shopping Cart: an `onCheckout` that only goes on to a next step no longer says Ordered.' },
     ],
   },
   {
