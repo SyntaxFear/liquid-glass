@@ -7253,7 +7253,7 @@ const months = [
           { name: 'orientation', type: "'vertical' | 'horizontal'", default: "'vertical'", description: 'Which way it runs. Horizontal is the direction of reading.' },
           { name: 'stepLabel', type: 'string', default: "'Step'", description: 'Over the steps in the table for screen readers. `leadsToLabel` (`Leads to`) and `descriptionLabel` (`Description`) are the other two.' },
           { name: 'empty', type: 'ReactNode', default: "'Nothing here'", description: 'What is said when there are no steps.' },
-          { name: 'active', type: 'string | null', description: 'The step that is read, by its name (or `id`). `defaultActive` for the first one, `onActiveChange` to know.' },
+          { name: 'active', type: 'string | null', description: 'The step that is read, by its name (or `id`). `defaultActive` for the first one, `onActiveChange` to know. What your page puts there stays until it says something else; what was read with the pointer or the keys is `null` again at a press elsewhere.' },
           { name: 'className', type: 'string', description: 'On the whole: its width.' },
         ],
       },
@@ -9616,7 +9616,7 @@ import { GlassScrollArea } from '@/components/liquid-glass/glass-scroll-area'
       { type: 'demo', id: 'glass-story-viewer-reply', title: 'A reply, from a button of your own' },
       {
         type: 'p',
-        text: '`actions` stand at the foot of the picture, and while somebody writes there the story waits; a press on the picture then only ends the writing. For the next person they are new: what was written to one is not sent to another. With `row={false}` nothing is on the page: open it with `open`, and say whose stories with `person`.',
+        text: '`actions` stand at the foot of the picture, and while somebody writes there the story waits; a press on the picture then only ends the writing. For the next person they are new: what was written to one is not sent to another. From one picture to the next of the same person they stay: give a heart of yours `key={story.id}`, or the next one is red too. With `row={false}` nothing is on the page: open it with `open`, and say whose stories with `person`.',
       },
       h('API reference'),
       {
@@ -22610,6 +22610,11 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'fixed', page: 'virtual-list', text: 'Virtual List: after a page that failed to load, a short list asks again when one goes up and comes back down.' },
       { kind: 'fixed', page: 'card', text: 'A chart whose gradient has its colors from your theme (`stopColor="var(--color-sales)"`) keeps them under glass.' },
       { kind: 'fixed', page: 'app-switcher', text: 'App Switcher: a long name (Presentations) is no longer torn. Cascader: no half a letter before the last name in a narrow field. Input with `type="search"` has one cross. Wheel Picker: 05 goes to 5. Address Input: `announcement`.' },
+      { kind: 'fixed', page: 'number-keypad', text: 'Number Keypad, Calculator, Virtual Keyboard: a second keypad in a dialog opened from `corner` no longer writes into the first one too.' },
+      { kind: 'fixed', page: 'card', text: 'Glass over a drawing: colors written as a variable of your page, in a `style` or in a gradient shared from elsewhere, are kept.' },
+      { kind: 'fixed', page: 'browser-tabs', text: 'Browser Tabs on a phone: a tab cut by the end of the row comes whole into sight when it is chosen. Comment Thread: the buttons of an answer, and the words that it was not sent, are in sight at the foot of a page or sheet.' },
+      { kind: 'fixed', page: 'flow-diagram', text: 'Flow Diagram and the charts: a step or a point that your page puts in `active` stays at a press on a button beside it, so a Next button goes on.' },
+      { kind: 'fixed', page: 'navbar', text: 'Navbar on a dark page without WebGL2: the page one is on is marked clearly. Cascader: a list alone takes the width there is. Product Card in a Carousel: its focus ring is whole.' },
     ],
   },
   {
