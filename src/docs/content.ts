@@ -22615,6 +22615,11 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'fixed', page: 'browser-tabs', text: 'Browser Tabs on a phone: a tab cut by the end of the row comes whole into sight when it is chosen. Comment Thread: the buttons of an answer, and the words that it was not sent, are in sight at the foot of a page or sheet.' },
       { kind: 'fixed', page: 'flow-diagram', text: 'Flow Diagram and the charts: a step or a point that your page puts in `active` stays at a press on a button beside it, so a Next button goes on.' },
       { kind: 'fixed', page: 'navbar', text: 'Navbar on a dark page without WebGL2: the page one is on is marked clearly. Cascader: a list alone takes the width there is. Product Card in a Carousel: its focus ring is whole.' },
+      { kind: 'fixed', page: 'combobox', text: 'Combobox, Font Picker, Country Picker and Time Zone Picker: a name that was chosen and not typed can be deleted, and the value goes with it.' },
+      { kind: 'fixed', page: 'card', text: 'Glass over a drawing follows a new accent color or theme, keeps what a class gives its parts, and shows an icon with room around it in its own size.' },
+      { kind: 'fixed', page: 'virtual-keyboard', text: 'Virtual Keyboard that comes at a press writes in the field one was in, and never in one that is out of sight.' },
+      { kind: 'fixed', page: 'notification-center', text: 'Notification Center: a row somebody is at is not folded away as news comes in. PDF Viewer: chapters gone through quickly stop at the right place. Cookie Consent: asked for while it is there, it shows the choices.' },
+      { kind: 'fixed', page: 'booking-slots', text: 'Booking Slots opens in the month of `min`. Footer: a part of yours beside the links no longer squeezes them. Action Bar stands in the middle on a phone when it is folded. Form with a Transfer List: the focus after a refusal can be seen.' },
     ],
   },
   {
