@@ -379,7 +379,7 @@ function Lists({ options, value, anyLevel, placeholder, search, empty, noMatchLa
           lists.map(({ way, name, options: its, owner }, level) => (
             <Fragment key={keyOf(way)}>
               {level > 0 && <span aria-hidden data-glass-item="" style={placed(2 * level)} className="mx-1.5 w-px shrink-0 self-stretch bg-current/10" />}
-              <div className={`relative flex w-[min(11rem,50vw-1.375rem)] shrink-0 flex-col ${level ? 'transition-opacity duration-150 starting:opacity-0' : ''}`}>
+              <div className={`relative flex w-[min(11rem,50vw-1.375rem)] shrink-0 flex-col only:grow ${level ? 'transition-opacity duration-150 starting:opacity-0' : ''}`}>
                 {its.length > 0 ? (
                   <>
                     <Listbox<string>

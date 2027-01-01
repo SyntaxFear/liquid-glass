@@ -454,7 +454,7 @@ export function NavbarAnchor({ children, current = false, asChild = false, class
         },
         (words) => (
           <>
-            {current && <span aria-hidden data-glass-highlight="" className="absolute inset-0 rounded-full bg-black/[0.075] in-data-[glass-tone=dark]:bg-black/[0.34] [[data-glass-moving]_&]:opacity-0" />}
+            {current && <span aria-hidden data-glass-highlight="" className="absolute inset-0 rounded-full bg-black/[0.075] dark:bg-black/[0.34] [[data-glass-tone=light]_&]:bg-black/[0.075] [[data-glass-tone=dark]_&]:bg-black/[0.34] [[data-glass-moving]_&]:opacity-0" />}
             <span className="relative z-20">{words}</span>
           </>
         ),

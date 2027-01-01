@@ -207,7 +207,7 @@ export function GlassProductCard({
     </>
   )
   const has = (what: string) => new RegExp(`(^|\\s)!?${what}-`).test(className)
-  const look = `not-prose [:where(&)]:relative isolate flex min-w-0 flex-col p-2 ${across(className)} has-[[data-product-title]_a:focus-visible]:outline-2 has-[[data-product-title]_a:focus-visible]:outline-solid has-[[data-product-title]_a:focus-visible]:outline-offset-2 has-[[data-product-title]_a:focus-visible]:outline-[#3291FF]`
+  const look = `not-prose [:where(&)]:relative isolate flex min-w-0 flex-col p-2 ${across(className)} has-[[data-product-title]_a:focus-visible]:outline-2 has-[[data-product-title]_a:focus-visible]:outline-solid has-[[data-product-title]_a:focus-visible]:outline-offset-2 in-data-glass-carousel-item:has-[[data-product-title]_a:focus-visible]:-outline-offset-2 has-[[data-product-title]_a:focus-visible]:outline-[#3291FF]`
   const root = { role: 'article', 'aria-labelledby': `${id}-title`, 'data-sold-out': soldOut ? '' : undefined, ...rest }
   if (variant === 'glass')
     return (
