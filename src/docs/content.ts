@@ -22524,7 +22524,7 @@ export type Release = {
 const EVERY_RELEASE: Release[] = [
   {
     version: '4.34.2',
-    date: '2026-12-30',
+    date: '2027-01-01',
     title: 'The new components in odd places.',
     changes: [
       { kind: 'fixed', page: 'chart', text: 'The charts, Gantt Chart and Flow Diagram: a plan that is empty for a moment while it moves (a filter that finds nothing, a server that is asked) comes back whole.' },
@@ -22623,6 +22623,7 @@ const EVERY_RELEASE: Release[] = [
       { kind: 'fixed', page: 'lock-screen', text: 'Lock Screen: with `inline` it no longer slides over the bar of the page as the page is scrolled.' },
       { kind: 'fixed', page: 'control-center', text: 'A figure in a glass button or tile (80%, "Show 95 homes") can be read while the slider beside it is pulled.' },
       { kind: 'fixed', page: 'booking-slots', text: 'Booking Slots: when the last free time of a day is taken, the focus goes to the day. Code Editor in a field without a label keeps the name its `title` gives. Icon Picker opens at the chosen icon also when its icons arrive later. Tree Table: the head no longer jumps as the first rows arrive.' },
+      { kind: 'fixed', page: 'dock', text: 'Dock and the bell of Notification Center: a count that goes from 2 to 1 rolls one step down. Quick Look shows a `.log`. Product Card: with a router\'s link as its `title`, the next product in the same place no longer says "Added".' },
     ],
   },
   {
