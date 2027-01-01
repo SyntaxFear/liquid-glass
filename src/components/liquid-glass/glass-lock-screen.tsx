@@ -326,6 +326,14 @@ export function GlassLockScreen({ locked: given, defaultLocked = true, onLockedC
   const body = usePageBody()
   const [cover, setCover] = useState<HTMLElement | null>(null)
   useCovers(inline && locked ? cover : null)
+  // (Its layer is over what is in the box, and not over the bars of the page that the box scrolls under.)
+  useLayoutEffect(() => {
+    const box = inline && cover?.parentElement
+    if (!box) return
+    const was = box.style.isolation
+    box.style.isolation = 'isolate'
+    return () => void (box.style.isolation = was)
+  }, [inline, cover])
   // (Locked again while it still fades, it begins anew.)
   const [round, setRound] = useState({ locked, n: 0 })
   if (round.locked !== locked) setRound({ locked, n: round.n + (locked ? 1 : 0) })
@@ -340,7 +348,7 @@ export function GlassLockScreen({ locked: given, defaultLocked = true, onLockedC
         // (In a box `useCovers` leads the focus in and out.)
         initialFocus={inline ? 'none' : 'content'}
         finalFocus={inline ? 'none' : undefined}
-        data-glass-lock=""
+        data-glass-lock={inline ? 'box' : ''}
         // (The glass on it looked behind itself as it began to fade in, when there was nothing yet: it looks again.)
         onTransitionEnd={(event) => {
           rest.onTransitionEnd?.(event)
