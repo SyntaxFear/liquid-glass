@@ -181,7 +181,7 @@ export function GlassFlipCard({
   // (A browser says nothing of a field it cannot show, and the form would seem dead.)
   const missed = (event: FormEvent) => {
     const { children } = sides.current!
-    if (!children[flipped ? 0 : 1].contains(event.target as Node) || children[flipped ? 1 : 0].querySelector(':invalid')) return
+    if (!children[flipped ? 0 : 1].contains(event.target as Node) || children[flipped ? 1 : 0].querySelector(':invalid') || [...((event.target as HTMLInputElement).form?.elements ?? [event.target as Element])].find((field) => field.matches(':invalid:not(fieldset)')) !== event.target) return
     asked.current ??= event.nativeEvent
     setFlipped(!flipped)
   }
