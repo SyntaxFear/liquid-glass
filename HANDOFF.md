@@ -1,5 +1,7 @@
 # HANDOFF
 
+**1 January 2027: 4.34.2 is live.** 37 rounds of hunting over the 100 new components (folders r22 to r58, briefs `.work/HUNT22.md` to `HUNT58.md`); round 58 found no A, which was the owner's mark to stop and publish. Four small things are left with a tried repair each: `.work/new/round58/README.md`.
+
 **29 December 2026: 100 more components are live (4.31.0 to 4.34.0).** How they were built and judged: `.work/NEW.md`, `.work/NEW-STATUS.md`. The dates of the history were spread once more that day; branches from before it (`new100/*` and older) hold the old history and are never merged in again.
 
 **Changed since this was written (25 December, evening).** The site is made to go online at https://liquidglasskit.vercel.app from `main` (`vercel.json`); the original's visitor counter, sponsors, donation band and logo are out of it. `main` is now `consistency` without `.work/` and this file: after a change is on `consistency`, merge it into `main` and take those two out again. The history was written anew once more, dates spread over the three weeks before, so commits named below by an id may not be found. New on the site: a landing page (`src/site/landing/`), and the skill, the MCP server and the prompts (`mcp/`, `src/docs/prompts.ts`).

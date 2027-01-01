@@ -29,3 +29,5 @@ In the charts branch: the lens over a chart in a Dialog is grey (existing fault,
 
 ## Done
 All 100 are live: 4.31.0 (10), 4.32.0 (36), 4.33.0 (52), 4.34.0 (2, Map and PDF Viewer). Verdicts: `new/judged/`. Left, small: PDF Viewer, Enter for the next match in the first quarter of a second of a zoom can leave the match out of sight; Credit Card Input cuts 19 digits in windows of 456 to 639 px.
+
+4.34.1 (30 December) and 4.34.2 (1 January 2027) hold the repairs of 37 hunt rounds; the last, folder r58, found no A.
