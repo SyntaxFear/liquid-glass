@@ -27,7 +27,7 @@
 // COPY VERBATIM. MIT, see LICENSE.
 
 import { Combobox, ComboboxClear, ComboboxCreate, ComboboxInput, ComboboxTrigger, type ComboboxProps } from '@ui-sdk/react/combobox'
-import { useRef, useState, type ButtonHTMLAttributes, type ComponentProps, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type ComponentProps, type ReactNode } from 'react'
 
 import { GlassFieldList, LIST_ROW, placed, useFieldOptions, type GlassFieldFilter, type GlassFieldListProps, type GlassFieldOption, type GlassLoadOptions } from './glass-field-list'
 import { GlassInputGroup, INPUT_TEXT, type GlassInputGroupProps } from './glass-input-group'
@@ -127,6 +127,11 @@ export function GlassCombobox<V extends string = string>({
   // The name of what is chosen, once your code has taken it: a choice that is refused never shows.
   const text = list.text ?? (current === null ? '' : list.root.itemToLabel(current))
   const fresh = useRef(false)
+  // (A name written into a field nobody has typed in yet comes as its default, which React does not note: it then takes the field's emptying for nothing new, and the choice stays. Written once more as its value, it is noted.)
+  useLayoutEffect(() => {
+    const input = list.field.ref.current?.querySelector('input')
+    if (input && list.text === null) input.value = input.value
+  }, [text])
 
   return (
     <Combobox<V>
