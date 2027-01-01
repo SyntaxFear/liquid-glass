@@ -232,12 +232,18 @@ function drawSvg(ctx: CanvasRenderingContext2D, svg: SVGSVGElement, color: strin
       for (const id of new Set([...from.outerHTML.matchAll(/(?:href="|url\((?:&quot;|"|')?)#([^"')&]+)/g)].map(([, id]) => id))) {
         const of = [clone, defs].some((el) => el.querySelector(`[id="${CSS.escape(id)}"]`)) ? null : document.getElementById(id)
         if (!(of instanceof SVGElement)) continue
-        defs.append(of.cloneNode(true))
+        const copy = of.cloneNode(true) as SVGElement
+        const stops = of.querySelectorAll('stop')
+        copy.querySelectorAll('stop').forEach((stop, i) => STOPS.forEach((name) => stop.style.setProperty(name, getComputedStyle(stops[i]).getPropertyValue(name))))
+        defs.append(copy)
         bring(of)
       }
     }
     bring(clone)
     if (defs.firstChild) clone.append(defs)
+    // (A colour written as a variable of the page, in a `style` or in what was brought: the image has no page to ask.)
+    const its = getComputedStyle(svg)
+    for (const name of new Set(clone.outerHTML.match(/--[\w-]+/g))) clone.style.setProperty(name, its.getPropertyValue(name))
     clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg')
     clone.setAttribute('width', String(box.w))
     clone.setAttribute('height', String(box.h))
