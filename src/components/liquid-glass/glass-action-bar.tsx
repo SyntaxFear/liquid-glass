@@ -180,7 +180,7 @@ export function GlassActionBar({
         >
           <Going open={open}>
             <div ref={bar} className={`min-h-0 ${STAYS}`}>
-              <GlassToolbar aria-label={words} moreLabel={moreLabel} size={size} surface={surface} tempo={tempo} tone={tone} disabled={disabled} slack={SLACK}>
+              <GlassToolbar aria-label={words} moreLabel={moreLabel} size={size} surface={surface} tempo={tempo} tone={tone} disabled={disabled} slack={SLACK} className="justify-items-center">
                 {/* (What the bar is about, and over any colour: not stepped back.) */}
                 <GlassButtonGroupText className="tabular-nums opacity-100!">
                   {figure ? (

@@ -166,7 +166,7 @@ export function GlassFooterBrand({ children, description, asChild = false, class
 /** The groups: side by side as many as there is room for, or a row each. */
 export function GlassFooterLinks({ children, 'aria-label': label = 'Footer', className = '', ...rest }: GlassFooterLinksProps) {
   return (
-    <nav aria-label={label} className={`grid min-w-0 flex-1 gap-x-8 @2xl/footer:grid-cols-[repeat(auto-fit,minmax(7rem,1fr))] @2xl/footer:gap-y-8 noscript:gap-y-6 ${className}`} {...rest}>
+    <nav aria-label={label} className={`grid min-w-0 flex-1 gap-x-8 @2xl/footer:min-w-[min(100%,21rem)] @2xl/footer:grid-cols-[repeat(auto-fit,minmax(7rem,1fr))] @2xl/footer:gap-y-8 noscript:gap-y-6 ${className}`} {...rest}>
       {children}
     </nav>
   )

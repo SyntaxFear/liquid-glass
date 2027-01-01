@@ -93,7 +93,7 @@ type Status = { state: GlassFormState; /** What was said of the form as a whole.
 const IDLE: Status = { state: 'idle', said: null, failed: false }
 const FormContext = createContext<Status>(IDLE)
 
-const FOCUSABLE = ':is(input:not([type=hidden]), textarea, select, button, [tabindex="0"]):not(:disabled)'
+const FOCUSABLE = ':is(input:not([type=hidden]), textarea:not([data-slot=listbox-form-input]), select, button, [tabindex="0"]):not(:disabled)'
 /** Puts the focus on the control of this field: the one that is wrong, or what in it takes the focus (a radio of a group). */
 function focusField(field?: HTMLElement | null) {
   const control = field?.querySelector<HTMLElement>('[aria-invalid="true"]') ?? field
