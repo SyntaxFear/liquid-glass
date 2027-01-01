@@ -1,0 +1,1 @@
+module.exports=async({open,ok})=>{const p=await open(process.env.S,{nogl:true,width:1280,height:900});for(const c of (process.env.C||'').split('>').filter(Boolean)){await p.getByText(c,{exact:true}).last().click();await p.waitForTimeout(500)}console.log(await p.locator(process.env.L||'main').ariaSnapshot());await p.done()}

@@ -1,0 +1,7 @@
+module.exports = async (x) => { const { open, ok, settle } = x, L = require('./lib.cjs')(x, 's5'), { step } = L
+ for (const w of [1000, 390]) { const touch = w === 390, p = await open('small/App', { nogl: true, width: w, height: 860, touch, wait: 900 }), b = (n, o = {}) => p.getByRole('button', { name: n, ...o }), hit = (l) => touch ? l.tap() : l.click()
+  await hit(b('Prod')); await step(p, 'start'); await hit(b(/Add to cart/)); await settle(p, 700); await hit(b('Next')); await step(p, 'next, same price, link title', 400); console.log('button', await p.getByRole('article').first().innerText())
+  await settle(p, 3500); await hit(b('Plain title')); await hit(b(/Add to cart/)); await settle(p, 700); await hit(b('Next')); await step(p, 'next, plain title', 400); console.log('button', await p.getByRole('article').first().innerText())
+  await hit(b('Plain title')); await hit(p.getByRole('link', { name: /plate|mug|spoon/i })); await hit(b('Ask')); await hit(b('No price')); await step(p, 'no price'); await hit(b('No price'))
+  const c = p.getByLabel('Code'); await hit(c); await p.keyboard.type('SPRING'); await step(p, 'code'); await p.keyboard.press('Enter'); await hit(b(/Check out/)); await step(p, 'check out', 600); const more = b(/(more|increase|add one).*mug/i); console.log(await p.getByRole('button').evaluateAll(a => a.map(e => e.getAttribute('aria-label') || e.innerText).join(' | ').slice(0, 500))); await p.done() }
+ L.sheet(6, 420) }

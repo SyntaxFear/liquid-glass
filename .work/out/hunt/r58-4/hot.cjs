@@ -1,0 +1,7 @@
+// A Hotspot opened by a button of the page while the picture is out of sight: its card must be in the window.
+module.exports = async ({ open, ok }) => { for (const phone of [true, false]) { const p = await open('ski/App', { nogl: true, ...(phone ? { width: 390, height: 800, touch: true } : { width: 1280, height: 420 }) })
+  for (const n of ['Lake', 'Fir', 'Eagle']) { const b = p.getByRole('button', { name: n, exact: true }).last(); await b.scrollIntoViewIfNeeded(); await p.waitForTimeout(200); phone ? await b.tap() : await b.click(); await p.waitForTimeout(900); const r = await p.getByRole('dialog', { name: n }).boundingBox(); ok(`${phone ? 'phone' : 'desk'} ${n}: the card is in the window`, r.y >= 0 && r.y + r.height <= (phone ? 800 : 420), JSON.stringify(r)); await p.keyboard.press('Escape'); await p.waitForTimeout(500) }
+  // The card open, the visitor scrolls on: a page that renders again (every 4 s here) does not pull him back.
+  const b = p.getByRole('button', { name: 'Fir', exact: true }).last(); await b.scrollIntoViewIfNeeded(); await p.waitForTimeout(200); phone ? await b.tap() : await b.click(); await p.waitForTimeout(900)
+  await p.evaluate(() => scrollTo(0, 99999)); await p.waitForTimeout(400); const y0 = await p.evaluate(() => scrollY); await p.waitForTimeout(5200); const y1 = await p.evaluate(() => scrollY); ok(`${phone ? 'phone' : 'desk'}: scrolled on, it stays there`, y0 > 50 && y0 === y1, `${y0} ${y1}`)
+  await p.done() } }

@@ -1,0 +1,5 @@
+// step(p, prefix): runs an action, takes a picture, prints focus, layers, width over, said
+const L = require('./lib.cjs')
+module.exports = (p, pre, { pic = true } = {}) => { let n = 0; return async (what, fn, ms = 900) => { n++; let err = ''; try { await fn?.() } catch (e) { err = ' !! ' + e.message.split('\n').slice(0, 3).join(' ').slice(0, 260) } await p.waitForTimeout(ms); if (pic) await L.shot(p, pre + n)
+  const s = await p.evaluate(() => ({ layers: [...document.querySelectorAll('[role=dialog],[role=alertdialog],[role=menu],[role=tooltip],[role=listbox]')].filter((d) => d.checkVisibility() && d.getBoundingClientRect().width > 2).map((d) => d.role + ':' + (d.getAttribute('aria-label') ?? d.textContent).slice(0, 18)), status: [...document.querySelectorAll('[role=status],[role=alert],[aria-live]')].map((s) => s.textContent.trim()).filter(Boolean).map((s) => s.slice(0, 60)) }))
+  console.log(`${pre}${n} ${what}${err} | ${await L.foc(p)} | wide ${await L.wide(p)} | ${s.layers.join(', ')} | ${s.status.join(' / ')} | ${await L.said(p)}`) } }

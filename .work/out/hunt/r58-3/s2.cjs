@@ -1,0 +1,6 @@
+module.exports = async (x) => { const { open, ok, settle } = x, L = require('./lib.cjs')(x, 's2'), { step } = L
+ for (const w of [1000, 390]) { const touch = w === 390, p = await open('small/App', { nogl: true, width: w, height: 800, touch, wait: 900 }), b = (n, o = {}) => p.getByRole('button', { name: n, ...o }), k = async (...a) => { for (const c of a) { await p.keyboard.press(c); await p.waitForTimeout(130) } }, hit = (l) => touch ? l.tap() : l.click()
+  await hit(b('Flow')); await step(p, 'start, Glue read'); await hit(b('More')); await step(p, 'paint came', 900); await hit(b('More')); await step(p, 'plan before', 900)
+  const s = p.getByRole('slider', { name: 'Chair down' }); await s.focus(); await k('End'); await step(p, 'end', 700); await k('ArrowUp'); await step(p, 'up', 600); await hit(b('More')); await step(p, 'glue gone', 900); await hit(b('Less')); await step(p, 'back to four', 900)
+  await hit(b('More')); await hit(b('More')); await hit(b('Sheet')); await step(p, 'sheet', 1200); const h = p.getByRole('slider', { name: 'Chair horizontal' }); await h.focus(); await k('End'); await step(p, 'sheet, end', 900); await k('Escape'); await step(p, 'escape 1', 900); await k('Escape'); await step(p, 'escape 2', 900); await p.done() }
+ L.sheet(8, 400) }

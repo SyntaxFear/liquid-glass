@@ -1,0 +1,2 @@
+// real glass: NAME=app; each app's own steps in <app>-g.cjs
+module.exports = async (x) => { const { open, settle } = x; const n = process.env.NAME; const p = await open(`${n}/App`, { width: +(process.env.W ?? 1000), height: +(process.env.H ?? 700), theme: process.env.THEME ?? 'light', wait: 2500, touch: !!process.env.TOUCH }); let i = 0; await require(`./${n}-g.cjs`)({ ...x, p, s: () => p.screenshot({ path: `${__dirname}/g-${n}-${process.env.THEME ?? 'light'}-${i++}.png` }), B: (w, e = true) => p.getByRole('button', { name: w, exact: e }).first() }); await p.done() }

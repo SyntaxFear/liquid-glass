@@ -1,0 +1,5 @@
+const D = __dirname.replace(/run-.*$/, '')
+module.exports = async ({ open, settle }) => { const p = await open('wind/App', { width: 1100, height: 760, theme: 'dark', wait: 2500 }); const b = (n) => p.getByRole('button', { name: n })
+ await p.getByRole('navigation').getByRole('button', { name: 'Crew' }).click(); await settle(p, 900); await p.getByRole('treeitem', { name: /Jonas/ }).click(); await settle(p, 1500); const h = await b('Hold to hand over').boundingBox(); await p.mouse.move(h.x + 40, h.y + 15); await settle(p, 500); const clip = { x: h.x - 90, y: h.y - 30, width: 340, height: 90 }; await p.mouse.down(); const t = Date.now(); const a = []
+ for (let i = 0; i < 9; i++) { a.push(D + `h${i}.png`); const s = Date.now() - t; await p.screenshot({ path: a[i], clip }); console.log(i, s, Date.now() - t, await p.evaluate(() => [...document.querySelectorAll('main button')].at(-1)?.innerText.replace(/\n/g, '/'))); if (i == 4) await p.mouse.up() }
+ require('child_process').execSync(`python3 -I ${D}sheet.py ${D}h.jpg 3 600 ${a.join(' ')}; rm ${a.join(' ')}`); await p.done() }

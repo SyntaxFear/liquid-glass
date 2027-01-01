@@ -1,0 +1,66 @@
+// A dog school on a phone: today's wall (cards that turn, a question, the next class), the walk that runs in an island, a collar's controls in a sheet, calls with the breeder abroad.
+import { useEffect, useRef, useState } from 'react'
+import { GlassTabBar, GlassTabBarPanel } from '@/components/liquid-glass/glass-tab-bar'
+import { GlassMasonryGrid } from '@/components/liquid-glass/glass-masonry-grid'
+import { GlassFlipCard } from '@/components/liquid-glass/glass-flip-card'
+import { GlassPoll } from '@/components/liquid-glass/glass-poll'
+import { GlassConfetti } from '@/components/liquid-glass/glass-confetti'
+import { GlassRadialMenu } from '@/components/liquid-glass/glass-radial-menu'
+import { GlassSpotlightCard, GlassSpotlightGroup } from '@/components/liquid-glass/glass-spotlight-card'
+import { GlassTiltCard, GlassTiltLayer } from '@/components/liquid-glass/glass-tilt-card'
+import { GlassWorldClock, type GlassWorldClockCity } from '@/components/liquid-glass/glass-world-clock'
+import { GlassDynamicIsland, type GlassActivity } from '@/components/liquid-glass/glass-dynamic-island'
+import { GlassControlButton, GlassControlCenter, GlassControlGroup, GlassControlSlider, GlassControlTile, GlassControlToggle } from '@/components/liquid-glass/glass-control-center'
+import { GlassCascader } from '@/components/liquid-glass/glass-cascader'
+import { GlassFlowDiagram } from '@/components/liquid-glass/glass-flow-diagram'
+import { GlassProductCard } from '@/components/liquid-glass/glass-product-card'
+import { GlassShoppingCart } from '@/components/liquid-glass/glass-shopping-cart'
+import { RangeSlider } from '@/components/liquid-glass/controls/RangeSlider'
+import { GlassSheet, GlassSheetBody, GlassSheetContent, GlassSheetTitle, GlassSheetTrigger } from '@/components/liquid-glass/glass-sheet'
+import { GlassDialog, GlassDialogClose, GlassDialogContent, GlassDialogDescription, GlassDialogFooter, GlassDialogTitle } from '@/components/liquid-glass/glass-dialog'
+import { GlassAccordion, GlassAccordionContent, GlassAccordionItem, GlassAccordionTrigger } from '@/components/liquid-glass/glass-accordion'
+import { GlassField, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
+import { GlassInput } from '@/components/liquid-glass/glass-input'
+import { GlassSelect } from '@/components/liquid-glass/glass-select'
+import { GlassPopoverDescription, GlassPopoverTitle } from '@/components/liquid-glass/glass-popover'
+import { GlassPanel } from '@/components/liquid-glass/glass-panel'
+import { GlassSoftButton } from '@/components/liquid-glass/glass-soft-button'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
+import { GlassToaster, toast } from '@/components/liquid-glass/glass-toast'
+import { Glyph } from '@/components/liquid-glass/glass-parts'
+const say = (s: string) => ((window as any).heard ??= []).push(s)
+const wait = (ms: number) => new Promise<void>((d) => setTimeout(d, ms))
+const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
+const ZONES = [{ value: 'Europe', label: 'Europe', children: [['Europe/Lisbon', 'Lisbon'], ['Europe/Tbilisi', 'Tbilisi'], ['Europe/Oslo', 'Oslo']].map(([value, label]) => ({ value: value!, label: label! })) }, { value: 'Asia', label: 'Asia', children: [['Asia/Kolkata', 'Mumbai'], ['Asia/Tokyo', 'Tokyo']].map(([value, label]) => ({ value: value!, label: label! })) }]
+type Trick = { id: string; word: string; how: string; done: boolean }
+const TRICKS: Trick[] = [{ id: 'sit', word: 'Sit', how: 'Hold the treat over the nose and move it back.', done: true }, { id: 'stay', word: 'Stay', how: 'One step away, one step back, and only then the treat. Ten times a day, in the kitchen first.', done: false }, { id: 'paw', word: 'Paw', how: 'Close your hand.', done: false }]
+export function App() {
+  const [tab, setTab] = useState<'today' | 'walk' | 'people'>('today'), [tricks, setTricks] = useState(TRICKS), [win, setWin] = useState(false), [vote, setVote] = useState<string[]>([]), [note, setNote] = useState<string[]>([])
+  const [walk, setWalk] = useState<number | null>(null), [rest, setRest] = useState(false), [open, setOpen] = useState<string | null>(null), [dog, setDog] = useState('Bruno'), [lead, setLead] = useState(40), [sound, setSound] = useState(true), [vest, setVest] = useState(0)
+  const [cities, setCities] = useState<GlassWorldClockCity[]>([{ timeZone: 'Europe/London', name: 'School' }, { timeZone: 'Asia/Tokyo', name: 'Breeder' }]), [zone, setZone] = useState<string[] | null>(null), [at, setAt] = useState(540), [live, setLive] = useState(true)
+  useEffect(() => { if (walk === null || rest) return; const t = setInterval(() => setWalk((w) => (w === null ? w : w + 1)), 1000); return () => clearInterval(t) }, [walk === null, rest])
+  const learn = (id: string) => { const next = tricks.map((t) => (t.id === id ? { ...t, done: !t.done } : t)); setTricks(next); if (next.every((t) => t.done)) setTimeout(() => setWin(true), 700) }
+  const acts: GlassActivity[] = []
+  if (vest) acts.push({ id: 'vest', label: 'Order on its way', leading: <Glyph name="download" />, trailing: 'Tue', content: <><GlassPopoverTitle>{vest} on the way</GlassPopoverTitle><GlassSoftButton size="lg" onClick={() => setVest(0)}>It is here</GlassSoftButton></> })
+  if (walk !== null) acts.push({ id: 'walk', label: `Walk with ${dog}`, leading: <Glyph name={rest ? 'pause' : 'play'} />, trailing: clock(walk), content: <><GlassPopoverTitle>{dog}, {clock(walk)}</GlassPopoverTitle><GlassField><GlassFieldLabel>Name</GlassFieldLabel><GlassInput value={dog} onChange={(e) => setDog(e.target.value)} className="w-full" /></GlassField><GlassSelect label="Lead" value={String(lead)} onValueChange={(v) => v && setLead(+v)} options={[20, 40, 80].map((v) => ({ value: String(v), label: `${v / 20} m` }))} /><div className="grid grid-cols-2 gap-2"><GlassSoftButton size="lg" onClick={() => setRest(!rest)}>{rest ? 'Go on' : 'Rest'}</GlassSoftButton><GlassSoftButton size="lg" variant="destructive" onClick={() => { setWalk(null); setRest(false); toast.success('Walk kept', { description: clock(walk) }) }}>End</GlassSoftButton></div></> })
+  return (
+    <div className="min-h-dvh pt-20 pb-36 text-neutral-900 dark:text-white">
+      <GlassDynamicIsland className="fixed inset-x-0 top-4 z-40" activities={acts} expanded={open} onExpandedChange={(id) => { setOpen(id); say('island ' + id) }} />
+      <GlassTabBar aria-label="Sections" value={tab} onValueChange={setTab} className="fixed bottom-6 left-1/2 z-30 -translate-x-1/2" items={[{ value: 'today', label: 'Today', icon: <Glyph name="calendar" /> }, { value: 'walk', label: 'Walk', icon: <Glyph name="play" /> }, { value: 'people', label: 'People', icon: <Glyph name="clock" /> }]}>
+        <GlassTabBarPanel value="today"><div className="mx-auto max-w-4xl px-4">
+          <GlassMasonryGrid columnWidth={260}>
+            {tricks.map((t) => <div key={t.id} className="relative isolate"><GlassFlipCard aria-label={t.word} className="w-full p-5" front={<div className="flex flex-col gap-2 pb-12"><p className="pe-8 text-[22px] font-semibold">{t.word}</p><p className="text-sm opacity-70">{t.done ? 'Learned' : 'Still learning'}</p></div>} back={<div className="pb-12"><p className="pe-8 text-sm">{t.how}</p></div>} /><GlassRadialMenu size="sm" label={`More for ${t.word}`} className="absolute! bottom-4 left-4 z-1" items={[{ label: t.done ? 'Not yet' : 'Learned', icon: <Glyph name="check" />, onSelect: () => learn(t.id) }, { label: 'Copy', icon: <Glyph name="copy" />, onSelect: () => setTricks((a) => a.flatMap((o) => (o.id === t.id ? [o, { ...o, id: o.id + a.length, word: o.word + ' again', done: false }] : [o]))) }, { label: 'Delete', icon: <Glyph name="trash" />, onSelect: () => setTricks((a) => a.filter((o) => o.id !== t.id)) }]} /></div>)}
+            <GlassPoll key="poll" multiple question="When does the class suit you?" options={[{ value: 'sat', label: 'Saturday', votes: 8 }, { value: 'sun', label: 'Sunday', votes: 3 }]} voters={9} value={vote} onValueChange={(v) => { setVote(v); say('vote ' + v) }} />
+            <GlassAccordion key="acc">{['What to bring', 'Rain'].map((q) => <GlassAccordionItem key={q} value={q}><GlassAccordionTrigger>{q}</GlassAccordionTrigger><GlassAccordionContent>A lead, water, and something that smells of cheese. We go out in any weather but thunder.</GlassAccordionContent></GlassAccordionItem>)}</GlassAccordion>
+            <GlassProductCard key="vest" title="Reflective vest" description="Three sizes" price={18.5} currency="GBP" onAdd={async () => { await wait(400); setVest((v) => v + 1) }} />
+            <GlassTiltCard key="tilt" className="p-5"><GlassTiltLayer depth={30}><p className="text-xl font-semibold">{dog}</p></GlassTiltLayer><p className="text-sm opacity-70">{tricks.filter((t) => t.done).length} of {tricks.length} learned</p></GlassTiltCard>
+          </GlassMasonryGrid></div></GlassTabBarPanel>
+        <GlassTabBarPanel value="walk"><div className="mx-auto flex max-w-4xl flex-col gap-4 px-4"><div className="flex gap-3"><GlassButton material="tinted" onClick={() => (walk === null ? (setWalk(0), say('go')) : setOpen('walk'))}>{walk === null ? 'Go for a walk' : 'Show the walk'}</GlassButton>
+          <GlassSheet><GlassSheetTrigger>Collar</GlassSheetTrigger><GlassSheetContent><GlassSheetTitle>Collar</GlassSheetTitle><GlassSheetBody><GlassControlCenter variant="bare" aria-label="Collar"><GlassControlSlider label="Lead" orientation="horizontal" icon={<Glyph name="arrow-right" />} value={lead} onValueChange={setLead} onValueCommit={(v) => say('lead ' + v)} /><GlassControlGroup label="Signals"><GlassControlToggle label="Sound" icon={<Glyph name="play" />} pressedIcon={<Glyph name="pause" />} pressed={sound} onPressedChange={setSound} /><GlassControlToggle label="Lamp" tone="orange" icon={<Glyph name="info" />} /><GlassControlToggle label="Track" tone="green" icon={<Glyph name="arrow-up" />} defaultPressed /><GlassControlButton label="Call" icon={<Glyph name="warning" />} onClick={() => toast('Called')} /></GlassControlGroup><GlassControlTile columns={2} rows={2} label="Battery">Battery<p className="text-2xl font-semibold">{lead} %</p></GlassControlTile><GlassControlButton asChild label="Map of the woods" columns={4} icon={<Glyph name="search" />}><a href="#map" /></GlassControlButton></GlassControlCenter></GlassSheetBody></GlassSheetContent></GlassSheet></div>
+          <GlassFlowDiagram aria-label="When a dog runs off" orientation="horizontal" data={[{ from: 'Stand still', to: 'Comes back?' }, { from: 'Comes back?', to: 'Praise', label: 'Yes' }, { from: 'Comes back?', to: 'Walk away', label: 'No' }, { from: 'Walk away', to: 'Comes back?', label: 'Call once' }]} nodes={[{ id: 'Praise', tone: 'green', description: 'Every time, also after an hour.' }, { id: 'Walk away', description: 'Never after it.' }]} onActiveChange={(a) => say('step ' + a)} /></div></GlassTabBarPanel>
+        <GlassTabBarPanel value="people"><div className="mx-auto flex max-w-xl flex-col gap-4 px-4"><GlassWorldClock aria-label="People" cities={cities} at={live ? undefined : Date.UTC(2027, 2, 14) + at * 60000} home="Europe/London" onRemove={(c) => { setCities((a) => a.filter((o) => o !== c)); toast(`${c.name ?? c.timeZone} removed`, { action: { label: 'Undo', onAction: () => setCities(cities) } }) }} /><GlassField><GlassFieldLabel>Add a place</GlassFieldLabel><GlassCascader options={ZONES} value={zone} onValueChange={(v, o) => { setZone(v); if (v) { setCities((a) => [...a, { timeZone: v[1]!, name: o[1]!.label }]); setTimeout(() => setZone(null), 600) } }} className="w-full" /></GlassField><RangeSlider label="Call" value={at} onChange={(v) => { setAt(v); setLive(false) }} min={0} max={1425} step={15} format={(v) => clock(v)} startIcon="none" endIcon="none" /><GlassButton disabled={live} onClick={() => setLive(true)}>Now</GlassButton><GlassSpotlightGroup className="grid grid-cols-1 gap-3 sm:grid-cols-2">{['Ana', 'Ben'].map((n) => <GlassSpotlightCard key={n} className="p-5"><b>{n}</b><GlassField className="mt-2"><GlassInput aria-label={`Note to ${n}`} className="w-full" onKeyDown={(e) => { if (e.key === 'Enter') { const w = e.currentTarget.value; setNote((a) => [...a, `${n}: ${w}`]); e.currentTarget.value = '' } }} /></GlassField></GlassSpotlightCard>)}</GlassSpotlightGroup>{note.map((n, i) => <p key={i}>{n}</p>)}<GlassPanel className="p-4"><GlassShoppingCart variant="bare" title="Fees" countLabel={(n) => `${n} classes`} currency="GBP" items={[{ id: 'c', title: 'Puppy class', price: 12, quantity: 4 }, { id: 'x', title: 'A walk alone', price: null }]} /></GlassPanel></div></GlassTabBarPanel>
+      </GlassTabBar>
+      <GlassDialog open={win} onOpenChange={setWin}><GlassDialogContent><GlassConfetti active={win} className="self-start"><GlassDialogTitle>{dog} knows it all</GlassDialogTitle></GlassConfetti><GlassDialogDescription>Every trick is learned.</GlassDialogDescription><GlassDialogFooter><GlassDialogClose>Close</GlassDialogClose><GlassDialogClose variant="solid" onClick={() => setTricks((a) => a.map((t) => ({ ...t, done: false })))}>Once more</GlassDialogClose></GlassDialogFooter></GlassDialogContent></GlassDialog>
+      <GlassToaster />
+    </div>)
+}

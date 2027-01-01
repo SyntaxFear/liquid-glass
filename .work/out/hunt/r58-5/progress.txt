@@ -1,0 +1,15 @@
+workspace-switcher A=0 B=0
+scatter-plot A=0 B=0
+heatmap A=0 B=0
+gauge A=0 B=0
+virtual-keyboard A=0 B=0
+seat-picker A=0 B=0
+story-viewer A=0 B=0
+xy-pad A=0 B=0
+lock-screen A=0 B=0
+address-input A=0 B=0
+result-page A=0 B=0
+language-switcher A=0 B=0
+page-header A=0 B=0
+virtual-list A=0 B=0
+browser-tabs A=0 B=0

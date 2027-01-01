@@ -1,0 +1,7 @@
+module.exports = async (x) => { const { open, ok, settle } = x, L = require('./lib.cjs')(x, 's4'), { step } = L
+ for (const w of [900, 390]) { const touch = w === 390, p = await open('small/App', { nogl: true, width: w, height: 760, touch, wait: 900 }), b = (n, o = {}) => p.getByRole('button', { name: n, ...o }), k = async (...a) => { for (const c of a) { await p.keyboard.press(c); await p.waitForTimeout(130) } }, hit = (l) => touch ? l.tap() : l.click()
+  await hit(b('Ctl')); await step(p, 'start'); await hit(b('Send')); await step(p, 'sent'); await hit(b(/Wi-Fi/)); await hit(b(/Lamp/)); const s = p.getByRole('slider', { name: 'Heat' }), r = await s.boundingBox() , box = r.height > 20 ? r : await s.locator('xpath=..').boundingBox()
+  if (!touch) { const X = box.x + box.width / 2, Y = box.y + box.height / 2; await p.mouse.move(X, Y); await p.mouse.down(); await p.mouse.move(X, Y - 40, { steps: 5 }); await step(p, 'pulled', 300); await k('Escape'); await step(p, 'escape in the pull', 500); await p.mouse.up(); await step(p, 'let go', 500) }
+  await s.focus(); await k('ArrowUp', 'PageUp'); await hit(b('Send')); await step(p, 'sent 2'); await hit(b('Reset')); await step(p, 'reset'); await hit(b('Send')); await step(p, 'sent 3')
+  const t = await p.getByText('Kazbegi').boundingBox(); if (!touch) await p.mouse.move(t.x + 110, t.y - 60); await step(p, 'tilt', 700); await hit(b('Try it')); await step(p, 'spot', 600); await p.evaluate(() => document.documentElement.classList.add('dark')); await step(p, 'dark', 700); await p.done() }
+ L.sheet(7, 400) }

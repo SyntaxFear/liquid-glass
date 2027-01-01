@@ -1,0 +1,15 @@
+sign-in-buttons A=0 B=0
+ticket A=0 B=0
+share-sheet A=0 B=0
+bento-grid A=0 B=0
+candlestick-chart A=0 B=0
+map A=0 B=0
+month-picker A=0 B=0
+masked-input A=0 B=0
+analog-clock A=0 B=0
+hotspot A=0 B=1
+activity-feed A=0 B=0
+barcode-scanner A=0 B=0
+joystick A=0 B=0
+code-editor A=0 B=0
+shortcut-recorder A=0 B=0

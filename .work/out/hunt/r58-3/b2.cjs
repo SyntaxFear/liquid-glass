@@ -1,0 +1,5 @@
+module.exports = async (x) => { const { open, ok, settle } = x
+ const at = (p) => p.evaluate(() => { const a = document.activeElement; return a.getAttribute('role') || a.labels?.[0]?.textContent || a.innerText || a.tagName }), up = (p) => p.evaluate(() => document.querySelector('[data-flip-side=back]').inert ? 'front' : 'back')
+ let p = await open('small/Vote2', { nogl: true, wait: 900 }); const send = async () => { await p.getByRole('button', { name: 'Send' }).click(); await settle(p, 1400); const r = await at(p) + ', ' + await up(p); return r }
+  let r = await send(); ok('both empty: the name first', r === 'Name, front', r); await p.getByLabel('Name').fill('Ana'); r = await send(); ok('then the town', r === 'Town, back', r); await p.keyboard.type('Oslo'); r = await send(); ok('then the land', r === 'Land, back', r); await p.keyboard.type('Norway'); await send(); ok('sent', await p.evaluate(() => (window.heard ?? []).join() === 'sent')); await p.done()
+ p = await open('small/Vote1', { nogl: true, wait: 900 }); r = await send(); ok('the poll first', r === 'radio, front', r); await p.done() }

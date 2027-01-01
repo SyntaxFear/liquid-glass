@@ -1,0 +1,47 @@
+module.exports = async ({ p, st, K, T, to, PART }) => {
+  if (PART === 'a') {
+    await st('list', async () => { await p.waitForTimeout(800); await to(/Turbine 1\//); await K('ArrowDown', 'ArrowDown', 'Enter') }, 1100)
+    await st('map', async () => { await to(/^DIV The park/); await K('ArrowRight', 'ArrowRight', '+') }, 900)
+    await st('places', () => K('Tab'))
+    await st('next places', () => K('ArrowRight', 'ArrowRight'))
+    await st('open it', () => K('Enter'), 1000)
+    await st('esc', () => K('Escape'))
+    await st('open again, show all key', () => K('Enter', 'Alt+a'), 1300)
+    await st('look', async () => { await to(/^BUTTON Look at/); await K('Enter') }, 900)
+    await st('push', async () => { await p.keyboard.down('ArrowRight'); await p.waitForTimeout(500); await p.keyboard.down('ArrowUp'); await p.waitForTimeout(300); await p.keyboard.up('ArrowRight'); await p.keyboard.up('ArrowUp') })
+    await st('push esc', async () => { await p.keyboard.down('ArrowLeft'); await p.waitForTimeout(300); await p.keyboard.press('Escape'); await p.waitForTimeout(200); await p.keyboard.up('ArrowLeft') })
+    await st('esc closes', () => K('Escape'))
+    await st('stop key from map', async () => { await to(/^DIV The park/, true); await K('Control+Shift+x') })
+    await st('stop', async () => { await to(/^BUTTON Stop/); await K('Enter') }, 1000)
+  }
+  if (PART === 'b') {
+    await st('curve', async () => { await to(/^BUTTON Curve/); await K('Enter'); await to(/^TEXTAREA/) })
+    await st('edit', async () => { await K('ArrowDown', 'ArrowDown', 'End', 'Enter'); await T('"park": "west'); await K('End'); await T(',') })
+    await st('comment key', () => K('Control+/'))
+    await st('undo all', async () => { for (let i = 0; i < 18; i++) await K('Control+z') })
+    await st('redo', () => K('Control+Shift+z', 'Control+Shift+z'))
+    await st('mod+b in editor', () => K('Control+b'))
+    await st('stop key in editor', () => K('Control+Shift+x'))
+    await st('esc back', () => K('Escape'))
+    await st('leave', () => K('Escape', 'Tab'))
+    await st('leave2', () => K('Tab'))
+    await st('alt arrows', async () => { await to(/^TEXTAREA/, true); await K('Control+Home', 'ArrowDown', 'Alt+ArrowDown', 'Alt+Shift+ArrowDown') })
+  }
+  if (PART === 'c') {
+    await st('price', async () => { await to(/^BUTTON Price/); await K('Enter'); await p.waitForTimeout(800); await to(/^BUTTON Month/) })
+    await st('open, letter', () => K('ArrowDown', 's'))
+    await st('choose', () => K('Enter'), 1300)
+    await st('years', async () => { await K('Enter'); await p.waitForTimeout(500); await K('PageUp'); })
+    await st('esc', () => K('Escape'))
+    await st('chart', async () => { await to(/^DIV Price of/); await K('ArrowRight', 'ArrowRight', 'End') })
+    await st('weeks', async () => { await to(/^BUTTON Days/, true); await K('ArrowRight') }, 1000)
+    await st('chart again', async () => { await to(/^DIV Price of/); await K('PageDown', 'ArrowRight') })
+    await st('live: watch the last', async () => { await to(/^BUTTON Month/, true); await K('Enter'); await p.waitForTimeout(400); await K('o', 'Enter'); await p.waitForTimeout(1200); await to(/^DIV Price of/); await K('End') }, 2500)
+    await st('keys', async () => { await to(/^BUTTON Keys/, true); await K('Enter') }, 800)
+    await st('record', async () => { await K('Enter'); await p.waitForTimeout(200); await K('Control+Shift+x') })
+    await st('record b', async () => { await K('Enter'); await p.waitForTimeout(200); await K('q'); await K('Control+Shift+p') })
+    await st('clear', async () => { await K('Tab', 'Enter') })
+    await st('record esc', async () => { await K('Shift+Tab', 'Enter'); await p.waitForTimeout(200); await K('Escape') })
+    await st('esc', () => K('Escape'))
+  }
+}

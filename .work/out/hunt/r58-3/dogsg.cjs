@@ -1,0 +1,4 @@
+module.exports = async (x) => { const { open, ok, settle } = x, L = require('./lib.cjs')(x, 'dogsg'), { step } = L
+  const p = await open('dogs/App', { width: 1000, height: 740, wait: 2500 }), b = (n, o = {}) => p.getByRole('button', { name: n, ...o }), tab = (n) => p.getByRole('tab', { name: n }).click()
+  await b('More for Sit').click(); await step(p, 'ring', 2000); await p.keyboard.press('Escape'); await tab('Walk'); await settle(p, 1200); await b('Go for a walk').click(); await settle(p, 1200); await b('Collar').click(); await step(p, 'collar', 2500); await p.keyboard.press('Escape'); await settle(p, 1200); await b('Show the walk').click(); await step(p, 'island', 2000); await p.keyboard.press('Escape'); await tab('People'); await step(p, 'people', 2000)
+  L.sheet(2, 1000); await p.done() }

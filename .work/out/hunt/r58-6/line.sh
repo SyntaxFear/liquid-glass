@@ -1,0 +1,3 @@
+#!/bin/bash
+# line.sh <slug> <A> <B> <words>
+cd /home/user/liquid-glass/.work/out/hunt/r58-6; echo "$1 A=$2 B=$3" >> progress.txt; echo "- $1: $4" >> findings.md; ../../../tools/status.sh r58 37

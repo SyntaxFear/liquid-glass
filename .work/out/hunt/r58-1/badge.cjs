@@ -1,0 +1,4 @@
+module.exports = async ({ open, ok, settle }) => { const p = await open('sing/Sing', { nogl: true, width: 390, height: 844, touch: true }), b = (n) => p.getByRole('button', { name: n })
+  for (const s of ['Paper Boats', 'Poem for Two']) { await p.getByRole('listitem').filter({ hasText: s }).getByText(s).first().tap(); await b('Add').tap(); await settle(p, 900) }
+  const dock = p.getByRole('toolbar', { name: 'Rooms' }); const r = await dock.getByRole('button', { name: /^Stage/ }).boundingBox()
+  await b('Undo').first().tap(); for (let i = 0; i < 9; i++) { await settle(p, 90); await p.screenshot({ path: __dirname.replace(/run-.*/, '') + `badge-${i}.png`, clip: { x: r.x - 10, y: r.y - 20, width: 80, height: 70 } }); console.log(await dock.getByRole('button', { name: /^Stage/ }).evaluate((e) => e.innerText + ' / ' + e.getAttribute('aria-label'))) } await p.done() }

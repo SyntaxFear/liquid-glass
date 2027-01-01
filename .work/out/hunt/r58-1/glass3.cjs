@@ -1,0 +1,1 @@
+module.exports = async ({ open, settle }) => { const D = process.env.OUTD; const p = await open('ski/Ski', { width: 1280, height: 900, wait: 4000 }); await settle(p, 2000); await p.screenshot({ path: D + '/glass3-1.png' }); await p.getByRole('link', { name: 'Snow map' }).first().click(); await settle(p, 2500); await p.screenshot({ path: D + '/glass3-2.png' }); await p.done() }

@@ -1,0 +1,4 @@
+module.exports = async (x) => { const { open, ok, settle } = x, L = require('./lib.cjs')(x, 'potg'), { step } = L
+  const p = await open('pot/App', { width: 1000, height: 740, theme: 'dark', wait: 2500 }), b = (n, o = {}) => p.getByRole('button', { name: n, ...o }), nav = (n) => p.getByRole('link', { name: n, exact: true }).click()
+  await p.getByRole('group', { name: 'Shino' }).click({ position: { x: 60, y: 30 } }); await step(p, 'glazes', 2000); await nav('Courses'); await settle(p, 1500); const v = await p.getByText('A voucher for').boundingBox(); await p.mouse.move(v.x, v.y); await step(p, 'courses', 1500); await nav('Shop'); await step(p, 'shop', 2000); await nav('Kiln'); await settle(p, 1500); await b('Put in').click(); await step(p, 'kiln', 2000)
+  L.sheet(2, 1000); await p.done() }

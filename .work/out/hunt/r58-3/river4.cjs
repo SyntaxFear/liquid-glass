@@ -1,0 +1,4 @@
+module.exports = async (x) => { const { open, ok, settle } = x, L = require('./lib.cjs')(x, 'river4'), { step } = L
+  const p = await open('river/App', { width: 1000, height: 700, wait: 2500 }), b = (n, o = {}) => p.getByRole('button', { name: n, ...o })
+  await step(p, 'there', 1500); for (let i = 0; i < 3; i++) { await b('Rain').click(); await settle(p, 400) } await step(p, 'rain', 1800); await b('Gates and pumps').click(); await step(p, 'works', 1800); await p.getByRole('dialog').last().getByRole('button', { name: 'Pump 1' }).click(); await step(p, 'pump', 2000); await p.keyboard.press('Escape'); await settle(p, 1200); await b('What to do now').click(); await step(p, 'plan', 2000); await b('Where we are').click(); await b('Dark').click(); await step(p, 'dark read', 2500)
+  L.sheet(2, 1000); await p.done() }
