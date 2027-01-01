@@ -1,0 +1,23 @@
+const { focus, pic, wide } = require('./h.cjs')
+module.exports = async ({ open, ok, settle }) => {
+  const p = await open('recipes/App', { nogl: true, width: 1280, height: 860 })
+  await pic(p, 'c1a')
+  await p.keyboard.press('Tab'); console.log('first tab', await focus(p))
+  await p.getByRole('button', { name: 'Choose', exact: true }).click(); await settle(p, 700); await pic(p, 'c1b'); console.log('focus', await focus(p))
+  await p.getByRole('switch', { name: /Statistics/ }).click(); await p.getByRole('button', { name: /Save/ }).click(); await settle(p, 800); await pic(p, 'c1c'); console.log('after save', await focus(p))
+  const f = p.getByRole('button', { name: 'Follow Marek Wolny' }); await f.first().click(); await settle(p, 150); await pic(p, 'c1d'); await settle(p, 900)
+  console.log('marek', await f.evaluateAll((a) => a.map((x) => x.getAttribute('aria-pressed') + x.textContent)))
+  const s = p.getByRole('button', { name: 'Follow Sena Aydın' }).first(); await s.click(); await settle(p, 1200); ok('sena back', await s.getAttribute('aria-pressed') === 'false')
+  const order = () => p.getByRole('listitem').evaluateAll((a) => a.filter((x) => x.querySelector('h2')).map((x) => { const r = x.getBoundingClientRect(); return [x.querySelector('h2').textContent.slice(0, 8), Math.round(r.x), Math.round(r.y + scrollY), Math.round(r.height)].join(' ') }))
+  console.log(await order())
+  await p.getByRole('button', { name: 'More', exact: true }).first().click(); await settle(p, 700); console.log('after more', await order())
+  await p.getByText('Followed', { exact: true }).click(); await settle(p, 800); await pic(p, 'c1e'); console.log('followed', await order())
+  await f.first().click(); await settle(p, 1300); await pic(p, 'c1f'); console.log('unfollowed marek', await order(), await focus(p))
+  await p.getByText('All', { exact: true }).first().click(); await settle(p, 800); await p.getByRole('button', { name: 'More recipes' }).click(); await settle(p, 1400); console.log('more', await order()); await pic(p, 'c1g')
+  // markets: needs yes
+  await p.evaluate(() => scrollTo(0, 0)); await p.getByRole('link', { name: 'Markets' }).first().click(); await settle(p, 500)
+  await p.getByRole('button', { name: 'Choose', exact: true }).click(); await settle(p, 800); await pic(p, 'c1h'); console.log('asked', await focus(p), await p.getByRole('switch').evaluateAll((a) => a.map((x) => x.getAttribute('aria-checked') ?? x.checked)))
+  await p.getByRole('switch', { name: /Maps/ }).click(); await p.getByRole('button', { name: /Save/ }).click(); await settle(p, 1000); await pic(p, 'c1i'); console.log('after', await focus(p))
+  await p.getByRole('button', { name: 'Fish quay' }).first().click(); await settle(p, 1200); await pic(p, 'c1j'); await p.keyboard.press('Escape')
+  await p.done()
+}

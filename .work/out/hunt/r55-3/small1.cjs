@@ -1,0 +1,11 @@
+const { focus, pic, wide } = require('./h.cjs')
+module.exports = async ({ open, ok, settle }) => {
+  const v = (p) => p.locator('[data-v]').first().textContent(); let p
+  const go = async (n, o = {}) => (p = await open('small/' + n, { nogl: true, width: 900, height: 800, wait: 1900, ...o })); const B = (n) => p.getByRole('button', { name: n, exact: true })
+  await go('LateMap'); console.log('map', await v(p)); await pic(p, 'x1'); await B('In Spain').click(); await settle(p, 1500); console.log('spain', await v(p)); await pic(p, 'x2'); await p.done()
+  await go('LateWheel'); await pic(p, 'x3'); await B('Send').click(); await settle(p, 500); console.log('wheel', await v(p), await focus(p)); await p.keyboard.press('Enter'); await settle(p, 500); await B('Send').click(); await settle(p, 700); console.log('wheel', await v(p)); await B('Reset').click(); await settle(p, 900); await pic(p, 'x4'); await p.done()
+  await go('LateGantt'); await pic(p, 'x5'); await B('Add').click(); await settle(p, 900); await pic(p, 'x6'); await p.getByRole('slider').focus(); await p.keyboard.press('Home'); await p.keyboard.press('Space'); await p.keyboard.press('ArrowRight'); await p.keyboard.press('Space'); await settle(p, 700); console.log('gantt', await v(p)); await B('Take').click(); await settle(p, 800); await pic(p, 'x7'); console.log(await v(p)); await p.done()
+  await go('Funnels'); await pic(p, 'x8'); await B('Add').click(); await settle(p, 900); await pic(p, 'x9'); await p.done()
+  await go('Follow'); await p.getByRole('button', { name: /Follow Mira/ }).click(); await settle(p, 500); await pic(p, 'x10'); await settle(p, 1400); await pic(p, 'x11'); await p.getByRole('button', { name: /Follow Mira/ }).click(); await settle(p, 800); await pic(p, 'x12'); await B('Keep').click(); await settle(p, 500); console.log(await v(p), await p.getByRole('button', { name: /Follow Mira/ }).getAttribute('aria-pressed')); await p.getByRole('button', { name: /Follow Mira/ }).click(); await settle(p, 600); await B('Stop').click(); await settle(p, 900); console.log(await v(p), await p.getByRole('button', { name: /Follow Mira/ }).getAttribute('aria-pressed'), await focus(p)); await pic(p, 'x13'); await p.done()
+  for (const e of p.errs) console.log(e.slice(0, 200))
+}

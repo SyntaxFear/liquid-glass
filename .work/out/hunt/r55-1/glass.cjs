@@ -1,0 +1,4 @@
+module.exports = async (x) => { const { open, settle } = x, L = require('./lib.cjs')(x, 'glass'), { step } = L
+  const A = process.env.A, t = A === 'van'; const p = await open(t ? 'van/Van' : 'tax/Tax', { width: t ? 390 : 1100, height: 800, touch: t, wait: 2500, theme: 'light' }), b = (n, o = {}) => p.getByRole('button', { name: n, ...o })
+  if (t) { await p.getByRole('tab', { name: 'Me' }).tap(); await settle(p, 1500); await b('Break').tap(); await step(p, 'me', 5000); await p.getByRole('tab', { name: 'News' }).tap(); await step(p, 'news', 5000) } else { await p.getByText('Spent', { exact: true }).click(); await settle(p, 1500); await b(/^What for/).or(p.getByRole('button', { name: /Choose/ })).first().click(); await step(p, 'cascader', 5000); await p.keyboard.press('Escape'); await p.getByText('Send', { exact: true }).click(); await step(p, 'send', 6000) }
+  L.sheet(2, t ? 500 : 1000); await p.done() }

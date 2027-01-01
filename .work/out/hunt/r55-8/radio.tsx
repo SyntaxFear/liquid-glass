@@ -1,0 +1,64 @@
+'use client'
+// A radio amateur's log: contacts in a table, one of them beside it, the set's knob above.
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { GlassAvatar } from '@/components/liquid-glass/glass-avatar'
+import { GlassBanner, GlassBannerAction } from '@/components/liquid-glass/glass-banner'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
+import { GlassButtonGroupItem } from '@/components/liquid-glass/glass-button-group'
+import { GlassChip } from '@/components/liquid-glass/glass-chip'
+import { GlassCollapsible, GlassCollapsibleContent, GlassCollapsibleTrigger } from '@/components/liquid-glass/glass-collapsible'
+import { GlassCommandDialog } from '@/components/liquid-glass/glass-command'
+import { GlassDataTable, type GlassDataTableColumn } from '@/components/liquid-glass/glass-data-table'
+import { GlassDialog, GlassDialogClose, GlassDialogContent, GlassDialogDescription, GlassDialogFooter, GlassDialogTitle } from '@/components/liquid-glass/glass-dialog'
+import { GlassEditableText } from '@/components/liquid-glass/glass-editable-text'
+import { GlassEmptyState } from '@/components/liquid-glass/glass-empty-state'
+import { GlassField, GlassFieldError, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
+import { applyFilters, GlassFilters, type GlassFilter, type GlassFilterField } from '@/components/liquid-glass/glass-filters'
+import { GlassForm, GlassFormMessage, GlassFormSubmit } from '@/components/liquid-glass/glass-form'
+import { GlassInput } from '@/components/liquid-glass/glass-input'
+import { GlassKnob } from '@/components/liquid-glass/glass-knob'
+import { GlassMenubar, GlassMenubarContent, GlassMenubarMenu, GlassMenubarTrigger } from '@/components/liquid-glass/glass-menubar'
+import { GlassMenuCheckboxItem, GlassMenuItem, GlassMenuSeparator, GlassMenuShortcut } from '@/components/liquid-glass/glass-menu'
+import { GlassNativeSelect } from '@/components/liquid-glass/glass-native-select'
+import { GlassNumberInput } from '@/components/liquid-glass/glass-number-input'
+import { GlassPanel } from '@/components/liquid-glass/glass-panel'
+import { GlassResizableHandle, GlassResizablePanel, GlassResizablePanels } from '@/components/liquid-glass/glass-resizable-panels'
+import { GlassScrollArea } from '@/components/liquid-glass/glass-scroll-area'
+import { GlassSoftButton } from '@/components/liquid-glass/glass-soft-button'
+import { GlassSplitButton } from '@/components/liquid-glass/glass-split-button'
+import { GlassTagsInput } from '@/components/liquid-glass/glass-tags-input'
+import { GlassTimeline } from '@/components/liquid-glass/glass-timeline'
+import { GlassToaster, toast } from '@/components/liquid-glass/glass-toast'
+import { GlassToggle } from '@/components/liquid-glass/glass-toggle'
+import { GlassTopLoadingBar, createLoadingBar } from '@/components/liquid-glass/glass-top-loading-bar'
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
+type Q = { id: string; call: string; band: string; mhz: number; at: string; sent: boolean; note: string; tags: string[] }
+const calls = ['4L1AN', 'CT3KU', 'JA1NUT', 'OH2BH', 'ZS6EZ', 'PY2XB', 'VK3MO', 'LA9DL', 'EA8ZS', 'K1TTT', 'TF3ML', '9G5FI']
+const all: Q[] = Array.from({ length: 23 }, (_, i) => ({ id: 'q' + i, call: calls[(i * 5) % 12] + (i > 11 ? '/P' : ''), band: ['20 m', '40 m', '15 m'][i % 3], mhz: [14.074, 7.031, 21.2][i % 3] + i / 1000, at: `2026-12-${String(28 - i).padStart(2, '0')}`, sent: i % 4 === 0, note: i % 2 ? '' : 'Strong and clear.', tags: i % 3 ? [] : ['morse'] }))
+const columns: GlassDataTableColumn<Q>[] = [{ accessor: 'call', header: 'Call', sortable: true, cell: ({ call }) => <span className="font-medium">{call}</span> }, { accessor: 'band', header: 'Band', sortable: true }, { accessor: 'at', header: 'Date', sortable: true, hideable: true }, { accessor: 'sent', header: 'Card', cell: ({ sent }) => <GlassChip size="sm" tone={sent ? 'green' : 'orange'} dot>{sent ? 'Sent' : 'Owed'}</GlassChip> }]
+const fields: GlassFilterField<Q>[] = [{ id: 'call', label: 'Call' }, { id: 'band', label: 'Band', type: 'options', options: ['20 m', '40 m', '15 m'].map((b) => ({ value: b, label: b })) }, { id: 'at', label: 'Date', type: 'date' }, { id: 'mhz', label: 'MHz', type: 'number' }]
+const bar = createLoadingBar()
+export function App() {
+  const [rows, setRows] = useState<Q[] | null>(null), [pick, setPick] = useState<string | null>(null), [filters, setFilters] = useState<GlassFilter[]>([]), [match, setMatch] = useState<any>('all')
+  const [mhz, setMhz] = useState(14.074), [night, setNight] = useState(false), [form, setForm] = useState(false), [sure, setSure] = useState(false), [cmd, setCmd] = useState(false), [news, setNews] = useState(true), tries = useRef(0)
+  useEffect(() => { void bar.track(wait(900).then(() => setRows(all))) }, [])
+  const shown = useMemo(() => applyFilters(rows ?? [], filters, fields, match), [rows, filters, match])
+  const q = rows?.find((r) => r.id === pick); const edit = (p: Partial<Q>) => setRows((r) => r!.map((x) => (x.id === pick ? { ...x, ...p } : x)))
+  const drop = (ids: string[]) => { const before = rows!; setRows(before.filter((r) => !ids.includes(r.id))); if (pick && ids.includes(pick)) setPick(null); toast(`${ids.length} gone from the log`, { action: { label: 'Undo', onAction: () => setRows(before) } }) }
+  const cols = useMemo(() => [{ ...columns[0], cell: ({ id, call }: Q) => <GlassSoftButton size="sm" variant="bare" onClick={() => setPick(id)}>{call}</GlassSoftButton> }, ...columns.slice(1)], [])
+  const turn = (v: number) => setMhz(Math.round(v * 1000) / 1000)
+  return <div className={`min-h-screen ${night ? 'bg-[#14161b] text-white' : 'bg-[#f2f0ea] text-neutral-900'} dark:bg-[#14161b] dark:text-white`}>
+    <GlassTopLoadingBar controller={bar} />
+    <GlassBanner open={news} onOpenChange={setNews} dismissible action={<GlassBannerAction onClick={() => turn(28.074)}>Tune to it</GlassBannerAction>}>Ten metres is open to Japan</GlassBanner>
+    <main className="mx-auto grid max-w-5xl grid-cols-[minmax(0,1fr)] gap-5 p-4">
+      <GlassMenubar aria-label="Log"><GlassMenubarMenu><GlassMenubarTrigger>Log</GlassMenubarTrigger><GlassMenubarContent><GlassMenuItem shortcut="mod+shift+e" onSelect={() => setForm(true)}>New contact<GlassMenuShortcut /></GlassMenuItem><GlassMenuItem onSelect={() => setCmd(true)}>Find a command</GlassMenuItem><GlassMenuSeparator /><GlassMenuItem destructive disabled={!q} onSelect={() => setSure(true)}>Delete {q?.call ?? 'the contact'}</GlassMenuItem></GlassMenubarContent></GlassMenubarMenu><GlassMenubarMenu><GlassMenubarTrigger>View</GlassMenubarTrigger><GlassMenubarContent><GlassMenuCheckboxItem value="news" checked={news} onCheckedChange={setNews}>News</GlassMenuCheckboxItem></GlassMenubarContent></GlassMenubarMenu></GlassMenubar>
+      <div className="flex flex-wrap items-center gap-5"><GlassKnob size="lg" aria-label="Frequency" min={1.8} max={30} step={0.001} value={mhz} onValueChange={turn} format={{ maximumFractionDigits: 3 }} /><GlassNumberInput aria-label="MHz" min={1.8} max={30} step={0.001} value={mhz} onValueChange={(v: any) => v != null && turn(v)} format={{ minimumFractionDigits: 3 }} className="w-44" /><GlassNativeSelect aria-label="Band" options={[{ value: '20 m', label: '20 m' }, { value: '40 m', label: '40 m' }, { value: '15 m', label: '15 m' }, { value: '10 m', label: '10 m' }]} value={mhz < 10 ? '40 m' : mhz < 18 ? '20 m' : mhz < 25 ? '15 m' : '10 m'} onValueChange={(b: any) => turn({ '40 m': 7.03, '20 m': 14.07, '15 m': 21.07, '10 m': 28.07 }[b as string]!)} className="w-32" /><GlassButton onClick={() => setForm(true)}>New contact</GlassButton></div>
+      <GlassFilters fields={fields} value={filters} onValueChange={setFilters} match={match} onMatchChange={setMatch} results={shown.length} total={rows?.length ?? 0} />
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <GlassDataTable aria-label="Contacts" columns={cols} data={shown} selectable pageSize={6} defaultSort={[{ id: 'at', desc: true }]} loading={!rows} empty={<GlassEmptyState size="sm" title="Nobody answered" />} selectionActions={(ids, clear) => <GlassButtonGroupItem onClick={() => { drop(ids as string[]); clear() }}>Delete</GlassButtonGroupItem>} />
+        <GlassPanel className="h-[26rem] text-sm"><GlassResizablePanels orientation="vertical"><GlassResizablePanel defaultSize={65} minSize={30}><GlassScrollArea aria-label="The contact" className="h-full" contentClassName="p-5">{q ? <div key={q.id} className="grid grid-cols-[minmax(0,1fr)] gap-4"><div className="flex items-center gap-3"><GlassAvatar name={q.call} aria-hidden /><GlassEditableText as="h2" label="Call" required value={q.call} onSave={async (call) => { await wait(300); if (call === 'X') throw new Error('No such call'); edit({ call }) }} className="text-xl font-semibold" /></div><GlassEditableText as="p" label="Note" placeholder="Add a note" value={q.note} onSave={(note) => edit({ note })} /><GlassField name="tags"><GlassFieldLabel>Tags</GlassFieldLabel><GlassTagsInput value={q.tags} onValueChange={(tags) => edit({ tags })} suggestions={['morse', 'portable', 'island']} placeholder="Add a tag" className="w-full" /></GlassField><div className="flex flex-wrap gap-3"><GlassToggle pressed={q.sent} onPressedChange={(sent) => edit({ sent })}>Card sent</GlassToggle><GlassSplitButton aria-label="Send the card" actions={[{ value: 'mail', label: 'Send a card' }, { value: 'net', label: 'Send it over the net' }]} menuLabel="Other ways" pendingLabel="Sending" onAction={async () => { await wait(600); if (!tries.current++) { toast.error('The post is shut'); return } edit({ sent: true }); toast.success('The card is on its way') }} /></div><GlassCollapsible><GlassCollapsibleTrigger>What happened</GlassCollapsibleTrigger><GlassCollapsibleContent><GlassTimeline aria-label="What happened" items={[{ id: 'a', title: 'Heard', time: +new Date(q.at) }, { id: 'b', title: q.sent ? 'Card sent' : 'Card owed', timeLabel: q.sent ? 'Now' : 'Some day', active: !q.sent }]} /></GlassCollapsibleContent></GlassCollapsible></div> : <GlassEmptyState size="sm" title="Choose a contact" />}</GlassScrollArea></GlassResizablePanel><GlassResizableHandle label="Resize the notes" /><GlassResizablePanel minSize={20}><GlassScrollArea aria-label="Owed" className="h-full" contentClassName="p-5"><p className="font-semibold">Cards owed: <span data-owed="">{rows?.filter((r) => !r.sent).length ?? '…'}</span></p></GlassScrollArea></GlassResizablePanel></GlassResizablePanels></GlassPanel></div>
+      <GlassDialog open={form} onOpenChange={setForm}><GlassDialogContent><GlassDialogTitle>New contact</GlassDialogTitle><GlassForm onSubmit={async ({ call, band }: any) => { await wait(400); if (rows?.some((r) => r.call === call)) return { call: 'Already in the log.' }; const n = { id: 'n' + Date.now(), call, band, mhz, at: '2026-12-31', sent: false, note: '', tags: [] }; setRows((r) => [n, ...r!]); setPick(n.id); setForm(false); toast.success(call + ' is in the log') }}><GlassField name="call"><GlassFieldLabel>Call</GlassFieldLabel><GlassInput required className="w-full" /><GlassFieldError match="valueMissing">Whom did you hear?</GlassFieldError></GlassField><GlassField name="band"><GlassFieldLabel>Band</GlassFieldLabel><GlassNativeSelect options={['20 m', '40 m', '15 m'].map((b) => ({ value: b, label: b }))} defaultValue="20 m" className="w-full" /></GlassField><GlassFormMessage /><GlassDialogFooter><GlassDialogClose>Cancel</GlassDialogClose><GlassFormSubmit>Write it down</GlassFormSubmit></GlassDialogFooter></GlassForm></GlassDialogContent></GlassDialog>
+      <GlassDialog open={sure} onOpenChange={setSure} alert><GlassDialogContent><GlassDialogTitle>Delete {q?.call}?</GlassDialogTitle><GlassDialogDescription>Its card and its notes go too.</GlassDialogDescription><GlassDialogFooter><GlassDialogClose>Keep it</GlassDialogClose><GlassDialogClose variant="solid" onClick={() => pick && drop([pick])}>Delete</GlassDialogClose></GlassDialogFooter></GlassDialogContent></GlassDialog>
+      <GlassCommandDialog open={cmd} onOpenChange={setCmd} items={[{ value: 'new', label: 'New contact' }, { value: 'owed', label: 'Show cards owed' }, { value: 'band', label: 'Go to band', placeholder: 'Pick a band', items: [{ value: '40 m', label: 'Forty metres' }, { value: '10 m', label: 'Ten metres' }] }]} onAction={({ value: v }) => { if (v === 'new') setForm(true); if (v === '40 m') turn(7.03); if (v === '10 m') turn(28.07) }} />
+    </main><output data-state="" className="hidden">{JSON.stringify({ rows: rows?.length, shown: shown.length, pick: q?.call, note: q?.note, tags: q?.tags, sent: q?.sent, filters: filters.length, mhz, form, sure, cmd, news })}</output><GlassToaster /></div>
+}

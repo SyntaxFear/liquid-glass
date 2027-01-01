@@ -1,0 +1,22 @@
+# r55-6
+Apps: radio.tsx (a radio amateur's log), lib2.tsx (a library's kiosk in four languages), yard.tsx (a boat yard).
+- shortcut-recorder: radio (three keys in a dialog: recorded, taken by another, a bare letter, used at once on the page, mouse, keys, glass dark): right.
+## A1 number-keypad: a dialog opened out of `corner` with a number keypad in it writes into both pads
+Who: a visitor at a kiosk or a door without the PIN: presses what stands in the corner (the page: "a way out or a sign-in without the PIN"), a dialog asks for the phone number on the same keypad. Every digit also goes into the PIN behind it; after four of them `onComplete` sends a PIN nobody entered (7 + 55512345 => "7555" and "1234" sent, 5 left over). With Tab the pad in the dialog cannot be reached at all (no tab stop). Popovers/dialogs of the kit lie in the DOM where they are written, so the outer pad's handlers and its roving take the inner keys for their own.
+Repair: glass-keys.tsx:65, :111-112, :148 (patches.cjs, 4 edits). corner.tsx/.cjs: 7 fail (twice), 0 with it, by mouse, finger, keyboard.
+- number-keypad: lib2 (PIN, phone number in a dialog of the corner, an amount in a form, four languages, mouse, finger, keys): A1 above, the rest right.
+- language-switcher: lib2 (four languages with the page's words, lang and dir; in the bar beside Leave, mid-amount, mid-list, mouse, finger): right.
+- heatmap: radio (a cell filters the list, data changes under it, another log), lib2 (a year of days on a bento tile, another year, four languages, finger and swipe): right.
+- org-chart: yard (a boat yard's crew whose lines tell their jobs: chosen, unfolded, given a job, mouse and finger): right.
+- joystick: radio (turns an antenna, a shortcut in the middle of a held key), yard (two for a crane, off until the ground is clear, Tab away while held, finger, glass): right.
+## B1 browser-tabs: a tab that is cut by the end of the row stays cut once it is chosen with a finger or the arrow keys
+Who: on a phone with four tabs or more, one taps the tab half in sight: it is chosen, but a third of it (its name's end and its cross, the only one a finger has) stays behind the fade until one swipes the row; with a mouse's press or a `value` of the app it is brought in. The comment says "Later ones UI SDK brings there": on focus the browser does not for one partly in sight, and then UI SDK does nothing. Right to left the kit does it itself and it is right.
+glass-browser-tabs.tsx, the layout effect on [value]: `if (!row || !tab || getComputedStyle(row).direction !== 'rtl') return` -> `if (!row || !tab) return` (patches.cjs). part.tsx/.cjs: 3 fail (twice, every time), 0 with it; sight.cjs: 3 fail, 0 with it.
+- browser-tabs: radio (logs of contacts, asked before closing, all closed, added), yard (jobs with a form in each), small (keepMounted), more (pages that load and take their name, seven streets, right to left): B1 above.
+- virtual-list: radio (900 contacts, filtered, deleted by hand and keys, undone), lib2, yard (parts in a sheet), small (popover and dialog in a row while the data changes twice a second, kept while its tab is hidden), more (a talk held at its end, older ones put before): right.
+- masked-input: radio (call sign of five shapes, date, time, locator; refused by the server, edited, keys), yard (hull number), lib2 (a shelf mark that filters), donor (pasted, in a phone's sheet, reset): right. Seen, left: 7/2/1990 pasted into ##/##/####.
+- gradient-picker: yard (a hull's paint under the ink, presets, drops by mouse, finger and keys, glass; the panel in a sheet with three colours at most), donor (phone's sheet, finger, reset): right.
+- drawing-canvas: yard (marks on a hull per job, required, rubber, undo, keys, read-only on a tile, glass), small (kept while its tab is hidden), donor (finger drawn down in a phone's sheet, reset): right.
+- back-to-top: radio (ring, glass, by keys), lib2 (with words in the middle, its words by language), yard (over a tab bar), small (in a frame of its own, in a tab that is hidden and shown): right.
+- calculator: lib2 (over an amount, in a popover, German comma), yard (a tape, mouse, finger, real keys, its page put away and back, glass), small (a tile, kept while hidden), donor (the page's value, in a sheet): right.
+- bento-grid: lib2 (a visitor's page: late books, a fine, a picture, a year of days; four languages), yard (boats with a drawing, one more added, glass), small (calculator, drawing, field, list as tiles at three widths): right.

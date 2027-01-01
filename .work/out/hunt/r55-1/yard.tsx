@@ -1,0 +1,66 @@
+import { useEffect, useRef, useState } from 'react'
+import { GlassSidebar, GlassSidebarContent, GlassSidebarFooter, GlassSidebarHeader, GlassSidebarInset, GlassSidebarMenu, GlassSidebarMenuButton, GlassSidebarMenuItem, GlassSidebarProvider, GlassSidebarTrigger } from '@/components/liquid-glass/glass-sidebar'
+import { GlassWorkspaceSwitcher } from '@/components/liquid-glass/glass-workspace-switcher'
+import { GlassThemeSwitcher } from '@/components/liquid-glass/glass-theme-switcher'
+import { GlassControlButton, GlassControlCenter, GlassControlGroup, GlassControlSlider, GlassControlTile, GlassControlToggle } from '@/components/liquid-glass/glass-control-center'
+import { GlassDynamicIsland } from '@/components/liquid-glass/glass-dynamic-island'
+import { GlassOnboardingChecklist } from '@/components/liquid-glass/glass-onboarding-checklist'
+import { GlassHoldButton } from '@/components/liquid-glass/glass-hold-button'
+import { GlassCascader } from '@/components/liquid-glass/glass-cascader'
+import { GlassPdfViewer, type GlassPdfRequest } from '@/components/liquid-glass/glass-pdf-viewer'
+import { GlassDownloadButton } from '@/components/liquid-glass/glass-download-button'
+import { GlassStoryViewer } from '@/components/liquid-glass/glass-story-viewer'
+import { GlassLikeButton } from '@/components/liquid-glass/glass-like-button'
+import { GlassTestimonial } from '@/components/liquid-glass/glass-testimonial'
+import { GlassSheet, GlassSheetBody, GlassSheetContent, GlassSheetFooter, GlassSheetTitle, GlassSheetClose } from '@/components/liquid-glass/glass-sheet'
+import { GlassPopover, GlassPopoverContent, GlassPopoverTitle, GlassPopoverTrigger } from '@/components/liquid-glass/glass-popover'
+import { GlassMenuItem } from '@/components/liquid-glass/glass-menu'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
+import { GlassSoftButton } from '@/components/liquid-glass/glass-soft-button'
+import { GlassPanel } from '@/components/liquid-glass/glass-panel'
+import { Progress as GlassProgress } from '@/components/liquid-glass/controls/Progress'
+import { GlassSelect } from '@/components/liquid-glass/glass-select'
+import { GlassToaster, toast } from '@/components/liquid-glass/glass-toast'
+import { Glyph } from '@/components/liquid-glass/glass-parts'
+const W: any = window, log = (...a: any[]) => (W.heard ??= []).push(a), wait = (ms: number) => new Promise((d) => setTimeout(d, ms))
+const pic = (a: string, b: string) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="720" height="1280" viewBox="0 0 90 160"><path fill="${a}" d="M0 0h90v160H0z"/><path fill="${b}" d="M10 100h70l-12 20H22zM44 40v56H20z"/></svg>`)}`
+async function openPdf({ src, password }: GlassPdfRequest) { const pdf = await import('pdfjs-dist'); pdf.GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url).href; return pdf.getDocument({ url: src, password }).promise }
+const Bolt = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden><path d="M13 3 5 14h6l-1 7 8-11h-6z" /></svg>
+const Drop = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden><path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z" /></svg>
+const Sun = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><circle cx="12" cy="12" r="4" /><path d="M12 3v2M12 19v2M3 12h2M19 12h2" /></svg>
+const berths = [{ value: 'west', label: 'West pier', children: [{ value: 'w1', label: 'W1, 9 m' }, { value: 'w2', label: 'W2, 12 m' }] }, { value: 'east', label: 'East pier', children: [{ value: 'e1', label: 'E1, 14 m' }, { value: 'e2', label: 'E2, 7 m', disabled: true }] }]
+const boats: any = { kestrel: { name: 'Kestrel', detail: '9 m sloop' }, otter: { name: 'Otter', detail: '12 m ketch' } }
+const crew = [{ id: 'mia', name: 'Mia', stories: [{ id: 'm1', src: pic('#8cc7e8', '#134e4a'), alt: 'Kestrel on the slip', caption: 'New paint below the line', when: '3h' }, { id: 'm2', src: pic('#f2b93b', '#1c2447'), alt: 'The sail is back', when: '1h' }] }, { id: 'oskar', name: 'Oskar', stories: [{ id: 'o1', src: pic('#c8553d', '#fff'), alt: 'The crane in the sun', when: '5h' }] }]
+let craneFails = 1
+export function Yard() {
+  const [boat, setBoat] = useState('kestrel'), [page, setPage] = useState('today'), [steps, setSteps] = useState<Record<string, string[]>>({ kestrel: ['papers'], otter: [] }), [berth, setBerth] = useState<Record<string, string[] | null>>({}), [power, setPower] = useState(false), [lamp, setLamp] = useState(40), [water, setWater] = useState(0), [lift, setLift] = useState<number | null>(null), [pump, setPump] = useState(false), [seen, setSeen] = useState(false), [exp, setExp] = useState<string | null>(null), [dismissed, setDismissed] = useState(false), [sheet, setSheet] = useState(false), [speed, setSpeed] = useState<string | null>('slow')
+  const tick = (s: string) => setSteps((a) => ({ ...a, [boat]: [...new Set([...a[boat], s])] })), did = steps[boat]
+  useEffect(() => { if (lift === null) return; if (lift >= 100) { const t = setTimeout(() => { setLift(null); tick('crane'); toast.success(`${boats[boat].name} is in the water`) }, 900); return () => clearTimeout(t) } const t = setTimeout(() => setLift((l) => (l === null ? l : l + (speed === 'slow' ? 4 : 10))), 250); return () => clearTimeout(t) }, [lift])
+  const go = (p: string) => <GlassSidebarMenuItem key={p}><GlassSidebarMenuButton current={page === p} onClick={() => setPage(p)}>{{ today: 'Today', berth: 'At the berth', papers: 'Papers' }[p]}</GlassSidebarMenuButton></GlassSidebarMenuItem>
+  const stop = async () => { await wait(300); setLift(null); setExp(null); toast.error('The crane stands still') }
+  return <GlassSidebarProvider className="min-h-screen bg-[#e6eef0] text-neutral-900 dark:bg-[#12191b] dark:text-white">
+    <GlassSidebar className="w-60"><GlassSidebarHeader><GlassWorkspaceSwitcher variant="plain" label="Boat" heading="Your boats" className="w-full" workspaces={Object.entries(boats).map(([value, b]: any) => ({ value, ...b }))} value={boat} onValueChange={async (v) => { log('boat', v); await wait(500); setBoat(v) }} onAdd={() => toast('A new boat')} addLabel="Another boat"><GlassMenuItem onSelect={() => setPage('papers')}>Papers of this one</GlassMenuItem></GlassWorkspaceSwitcher></GlassSidebarHeader><GlassSidebarContent><GlassSidebarMenu>{['today', 'berth', 'papers'].map(go)}</GlassSidebarMenu></GlassSidebarContent><GlassSidebarFooter><GlassThemeSwitcher variant="plain" size="sm" onValueChange={(t) => log('theme', t)} /></GlassSidebarFooter></GlassSidebar>
+    <GlassSidebarInset>
+      <GlassDynamicIsland className="fixed inset-x-0 top-4 z-40" expanded={exp} onExpandedChange={(e) => { log('island', e); setExp(e) }} activities={[...(lift !== null ? [{ id: 'lift', label: `${boats[boat].name} on the crane`, leading: <Glyph name="chevron-down" />, trailing: `${lift}%`, content: <div className="grid gap-3"><p className="font-semibold">{boats[boat].name} goes down</p><GlassProgress value={lift} label="How far down" /><div className="flex gap-2"><GlassHoldButton variant="soft" size="sm" duration={800} onConfirm={stop}>Hold to stop</GlassHoldButton><GlassSoftButton size="sm" onClick={() => { setExp(null); setPage('berth') }}>To the berth</GlassSoftButton></div></div> }] : []), ...(pump ? [{ id: 'pump', label: 'Bilge pump', leading: <Drop />, trailing: 'Runs', content: <div className="flex items-center justify-between gap-3"><p>The bilge pump runs</p><GlassSoftButton onClick={() => setPump(false)}>Stop it</GlassSoftButton></div> }] : [])]} />
+      <div className="mx-auto grid max-w-3xl grid-cols-1 gap-5 p-4 pt-20 pb-24"><div className="flex items-center gap-3"><GlassSidebarTrigger /><h1 className="me-auto text-2xl font-semibold">{boats[boat].name}</h1>
+        <GlassPopover><GlassPopoverTrigger size="sm">Berth controls</GlassPopoverTrigger><GlassPopoverContent className="w-80"><GlassPopoverTitle>At {berth[boat]?.at(-1)?.toUpperCase() ?? 'no berth'}</GlassPopoverTitle><Controls {...{ power, setPower, lamp, setLamp, water, setWater, pump, setPump }} bare /></GlassPopoverContent></GlassPopover></div>
+        {page === 'today' && <><GlassStoryViewer people={crew} duration={30} onSeen={(s) => { if (s.id === 'm1') setSeen(true) }} actions={(p, s) => <div className="flex w-full items-center gap-2"><GlassLikeButton label={`Like ${s.alt}`} size="lg" /><GlassButton size="lg" onClick={() => toast(`Thanks to ${p.name}`)}>Say thanks</GlassButton></div>} />
+          {!dismissed ? <GlassOnboardingChecklist key={boat} title={`Before ${boats[boat].name} floats`} doneTitle="She floats" value={did} onValueChange={(v) => { log('steps', v); setSteps((a) => ({ ...a, [boat]: v })) }} onDismiss={() => { setDismissed(true); toast('The list is put away', { action: { label: 'Bring it back', onAction: () => setDismissed(false) } }) }} steps={[{ value: 'papers', label: 'Read the papers', description: 'Six pages, and the last one counts.', action: <GlassSoftButton onClick={() => setPage('papers')}>Read</GlassSoftButton> }, { value: 'berth', label: 'Choose a berth', description: 'Where she lies once she floats.', action: <GlassSoftButton onClick={() => setSheet(true)}>Choose</GlassSoftButton> }, { value: 'pump', label: 'Try the pump', description: 'Half a minute is enough.', action: <GlassSoftButton onClick={() => { setPump(true); tick('pump') }}>Start it</GlassSoftButton> }, { value: 'crane', label: 'Into the water', description: 'The crane goes down for as long as it takes, and nobody stands under it.', disabled: !did.includes('berth'), action: <div className="flex flex-wrap items-center gap-3"><GlassHoldButton variant="soft" tone="blue" pendingLabel="Calling the crane" errorLabel="No answer, hold again" successLabel="It comes" resetAfter={1500} onConfirm={async () => { await wait(700); if (craneFails-- > 0) throw new Error('x'); setLift(0) }}>Hold to lower her</GlassHoldButton><GlassSelect label="Speed" size="sm" value={speed} onValueChange={setSpeed} options={[{ value: 'slow', label: 'Slow' }, { value: 'fast', label: 'Fast' }]} /></div> }]} /> : null}
+          <GlassPanel className="p-2"><GlassTestimonial name="Kwame Boateng" description="Otter, 12 m" rating={5} lines={2}>They rang me before the storm and had her on the hard by noon. I was four hundred miles away and did not have to do a thing but thank them, and this is how I do it.</GlassTestimonial></GlassPanel></>}
+        {page === 'berth' && <><p>{berth[boat] ? `She lies at ${berth[boat]!.at(-1)!.toUpperCase()}` : 'No berth yet.'} <GlassSoftButton size="sm" onClick={() => setSheet(true)}>Change</GlassSoftButton></p><Controls {...{ power, setPower, lamp, setLamp, water, setWater, pump, setPump }} /></>}
+        {page === 'papers' && <GlassPdfViewer src="/guide.pdf" load={openPdf} aria-label={`Papers of ${boats[boat].name}`} className="h-[34rem]" defaultZoom="page" onPageChange={(n) => { log('page', n); if (n === 6) tick('papers') }} actions={<GlassDownloadButton variant="soft" iconOnly href="/guide.pdf" filename="papers.pdf" />} />}
+      </div>
+    </GlassSidebarInset>
+    <GlassSheet open={sheet} onOpenChange={setSheet}><GlassSheetContent><GlassSheetTitle>Where shall she lie?</GlassSheetTitle><GlassSheetBody><GlassCascader aria-label="Berth" className="w-full" options={berths} value={berth[boat] ?? null} onValueChange={(v) => { log('berth', v); setBerth((b) => ({ ...b, [boat]: v })) }} /></GlassSheetBody><GlassSheetFooter><GlassSheetClose>Later</GlassSheetClose><GlassSheetClose variant="solid" disabled={!berth[boat]} onClick={() => tick('berth')}>Take it</GlassSheetClose></GlassSheetFooter></GlassSheetContent></GlassSheet>
+    <GlassToaster side="bottom" />
+  </GlassSidebarProvider>
+}
+function Controls({ power, setPower, lamp, setLamp, water, setWater, pump, setPump, bare }: any) {
+  return <GlassControlCenter aria-label="Berth" variant={bare ? 'bare' : 'panel'}>
+    <GlassControlGroup label="From the land"><GlassControlToggle label="Power" icon={<Bolt />} pressed={power} onPressedChange={async (v) => { log('power', v); await wait(250); setPower(v); if (!v) setLamp(0) }} tone="green" /><GlassControlToggle label="Water" icon={<Drop />} pressed={water > 0} onPressedChange={(v) => setWater(v ? 50 : 0)} /></GlassControlGroup>
+    <GlassControlSlider label="Lamp" tone="orange" icon={<Sun />} value={lamp} onValueChange={setLamp} onValueCommit={(v) => log('lamp', v)} disabled={!power} /><GlassControlSlider label="Water" icon={<Drop />} value={water} onValueChange={setWater} format={(v) => `${v} litres a minute`} />
+    <GlassControlToggle columns={2} label="Bilge pump" description={pump ? 'Runs' : 'Rests'} icon={<Drop />} pressed={pump} onPressedChange={setPump} />
+    <GlassControlButton columns={2} label="Call the yard" description="Until 18:00" icon={<Glyph name="search" />} onClick={() => toast('Somebody comes')} />
+    <GlassControlTile label="Tide" className="flex items-center justify-between px-5 text-sm"><span>High tide</span><span className="font-semibold">14:20</span></GlassControlTile>
+  </GlassControlCenter>
+}

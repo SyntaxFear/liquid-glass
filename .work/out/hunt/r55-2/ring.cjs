@@ -1,0 +1,5 @@
+// The ring round a product card that has the focus stands whole in a carousel (run on house.tsx)
+module.exports = async ({ open, ok, settle }) => { const p = await open('house/App', { nogl: true, width: 900, height: 700, wait: 300 }); await p.getByRole('button', { name: 'Things' }).click(); await settle(p, 800)
+  await p.getByRole('radio', { name: 'By name' }).focus(); for (let i = 0; i < 4; i++) { await p.keyboard.press('Tab'); await settle(p, 300); if (await p.evaluate(() => document.activeElement.tagName === 'A')) break }
+  const cut = await p.evaluate(() => { let e = document.activeElement.closest('[role=article]'); const s = getComputedStyle(e), out = parseFloat(s.outlineOffset) + parseFloat(s.outlineWidth), r = e.getBoundingClientRect(); while ((e = e.parentElement) && e !== document.body) if (/hidden|clip|auto|scroll/.test(getComputedStyle(e).overflowY)) { const q = e.getBoundingClientRect(); return [s.outlineStyle, q.top - (r.top - out), r.bottom + out - q.bottom] } })
+  ok('the ring is whole', cut[0] === 'solid' && cut[1] <= 0.5 && cut[2] <= 0.5, JSON.stringify(cut)); await p.done() }

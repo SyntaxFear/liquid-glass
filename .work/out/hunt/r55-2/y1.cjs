@@ -1,0 +1,10 @@
+module.exports = async (x) => { const { open, ok, settle } = x, T = !!process.env.T, tag = 'y1' + (T ? 't' : '') + (process.env.GL ? 'g' : ''), L = require('./lib.cjs')(x, tag), { step } = L
+  const p = await open('yard/App', { nogl: !process.env.GL, ...(T ? { width: 390, height: 844, touch: true } : { width: 1280, height: 800 }), wait: 500 })
+  const b = (n, o = {}) => p.getByRole('button', { name: n, ...o }), act = (l) => T ? l.tap() : l.click(), tab = (n) => act(p.getByRole('tab', { name: n, exact: true }).or(p.getByRole('radio', { name: n, exact: true })).first())
+  await step(p, 'first', 300); await act(b('Side', { exact: true })); await step(p, 'side', 900); await tab('Gull'); await step(p, 'gull', 900)
+  await act(b('Mooring rope', { exact: true }).first()); await step(p, 'spot', 600); await p.keyboard.press('Escape'); await settle(p, 400); await act(p.getByText('1. Mainsail')); await step(p, 'from list', 600); await act(b('To the spares')); await step(p, 'spares wait', 200); await step(p, 'fails', 800); await act(b('Try again')); await step(p, 'parts', 1000)
+  await act(b(/^Apply/)); await step(p, 'coupon no', 900); await act(b(/^(Apply|Not valid)/)); await step(p, 'coupon yes', 900)
+  await act(p.getByText('20 m', { exact: true }).last()); await settle(p, 300); await act(b(/Mooring rope/).filter({ hasText: /Add|Added/ })); await step(p, 'rope', 900); await act(b(/Red hull paint/)); await step(p, 'paint no', 900); await act(b(/Red hull paint/)); await step(p, 'paint yes', 900); await act(b(/Mainsail/)); await step(p, 'last sail', 900)
+  await act(b(/^Cart/)); await step(p, 'cart', 900); await act(b(/^Pay/)); await step(p, 'too early', 700); await p.keyboard.type('Anna'); await act(p.locator('input[autocomplete=cc-number]')); await p.keyboard.type('42424242424242421230123', { delay: 20 }); await act(b(/^Pay/)); await step(p, 'bank no', 1100); await act(b('Without the coupon')); await step(p, 'no coupon', 500); await act(b(/^Pay/)); await step(p, 'paid', 1500)
+  await p.keyboard.press('Escape'); await step(p, 'shut', 900)
+  L.sheet(T ? 11 : 6, T ? 250 : 420); await p.done() }

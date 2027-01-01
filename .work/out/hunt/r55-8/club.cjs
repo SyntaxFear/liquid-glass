@@ -1,0 +1,38 @@
+const {drive}=require('/home/user/liquid-glass/.work/out/hunt/r55-8/drv.cjs')
+module.exports=async({open,ok})=>{const T=process.env.TOUCH==='1',K=process.env.KEYS==='1',H=process.env.HALF;const p=await open('club/App',{nogl:!process.env.GL,theme:process.env.THEME,width:T?390:1280,height:T?800:900,touch:T,wait:1600,quiet:!process.env.LOUD});const a=drive(p,'club'+(T?'-t':K?'-k':'')+(H||''));
+const c=async(l)=>{l=l.first();if(K){await l.focus();await p.keyboard.press('Enter')}else if(T)await l.tap();else await l.click()};const b=(n,x=true)=>p.getByRole('button',{name:n,exact:x});const k=async(...x)=>{for(const y of x){await p.keyboard.press(y);await p.waitForTimeout(110)}};const tab=(n)=>c(p.getByRole('tab',{name:n}))
+await a('start',async()=>{})
+if(H!=='2'){
+await a('nine',()=>c(b(/more|9|\+/i,false)))
+await a('plan',()=>c(b('Plan a run')),900)
+await a('empty',()=>c(b('Put it in')),600)
+await a('sign',()=>c(b('Sign').or(b(/Sign/,false))),900)
+await a('pick sign',async()=>{if(T)return c(p.getByText('🔥').first());await p.keyboard.type('run');await p.waitForTimeout(500);await k('ArrowDown','Enter')},900)
+await a('taken',async()=>{await p.getByRole('textbox',{name:'Name'}).fill('Hills');await c(b('Put it in'))},1000)
+await a('reel',async()=>{const s=p.getByRole('dialog').getByRole('spinbutton').or(p.getByRole('dialog').getByRole('slider')).first();await s.focus();await k('ArrowDown','ArrowDown')},900)
+await a('name',async()=>{await p.getByRole('textbox',{name:'Name'}).fill('Long one');await c(b('Put it in'))},1500)
+await a('plan again',()=>c(b('Plan a run')),900)
+await a('escape',()=>k('Escape'),900)
+await a('week view',async()=>{await c(p.getByRole('radio',{name:'Week'}).or(b(/Agenda/,false)))},800)
+await a('open event',()=>c(p.getByText('Slow ten')),700)
+await a('esc2',()=>k('Escape'),500)
+}
+if(H!=='1'){
+await a('talk',()=>tab('Talk'),900)
+await a('say',async()=>{await p.getByRole('textbox',{name:/Write|Message/}).or(p.getByRole('combobox',{name:/Write|Message/})).first().fill('On my way');T?await c(b('Send')):await k('Enter')},1200)
+await a('retry',()=>c(b(/Retry|Try again|Not sent/i,false)),900)
+await a('mood',()=>c(b(/Mood/,false)),900)
+await a('pick mood',async()=>{if(T)return c(p.getByRole('dialog').getByText('🎉').first());await p.keyboard.type('sun');await p.waitForTimeout(500);await k('ArrowDown','Enter')},2600)
+await a('picture',()=>c(b(/route/i,false)),1000)
+await a('picture shut',()=>k('Escape'),900)
+await a('me',()=>tab('Me'),1000)
+await a('stars',()=>K?(p.getByRole('radio',{name:/4/}).focus().then(()=>k('Space'))):c(p.getByRole('radio',{name:/4/})),600)
+await a('q next too early',async()=>{await p.evaluate(()=>scrollTo(0,9e9));await p.waitForTimeout(300);const q=await b('Next').first().boundingBox();T?await p.touchscreen.tap(q.x+9,q.y+9):await p.mouse.click(q.x+9,q.y+9)},600)
+await a('q1',async()=>{const r=p.getByRole('radio',{name:/For a race/});K?(await r.focus(),await k('Space')):await c(p.getByText('For a race'))},900)
+await a('q2',async()=>{const n=b('Next');if(await p.getByText('How far on a good day?').count()===0)await c(n);await p.waitForTimeout(500);const r=p.getByRole('radio').nth(7);await r.focus();await k('Space')},900)
+await a('q3',async()=>{if(!await p.getByText('Anything that hurts?').count())await c(b('Next'));await p.waitForTimeout(600);await p.locator('textarea:visible').last().fill('A knee');await c(b('Next'));await p.waitForTimeout(700);await c(b('Done'))},1200)
+await a('q done again',()=>c(b('Done')),1300)
+await a('again',()=>c(b('Answer again')),900)
+await a('dark',()=>p.evaluate(()=>{document.documentElement.dataset.theme='dark'}),500)
+await a('week again',()=>tab('Week'),900)}
+await p.done()}

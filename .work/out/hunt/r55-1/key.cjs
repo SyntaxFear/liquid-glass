@@ -1,0 +1,3 @@
+module.exports = async (x) => { const { open, ok, settle } = x
+  for (const S of ['Plain', 'Keyed']) { const p = await open('story/' + S, { nogl: true, width: 390, height: 800, touch: true, wait: 600 }); await p.getByRole('button', { name: /^Mia/ }).tap(); await settle(p, 1000); const like = p.getByRole('button', { name: /^Like/ }); await like.tap(); await settle(p, 500); await p.touchscreen.tap(330, 350); await settle(p, 700)
+    ok(`${S}: her second picture is not liked yet`, await like.getAttribute('aria-pressed') === 'false', await like.getAttribute('aria-label') + ' ' + await like.getAttribute('aria-pressed')); console.log(await p.evaluate(() => document.activeElement.outerHTML.slice(0, 90))); await p.done() } }

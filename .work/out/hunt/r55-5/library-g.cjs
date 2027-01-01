@@ -1,0 +1,4 @@
+module.exports = async ({ p, settle, B, s }) => { const phone = +(process.env.W ?? 1280) < 500, hit = (l) => phone ? l.tap() : l.click()
+ const go = async (n) => { if (phone) { await p.getByRole('button', { name: /sidebar/i }).first().tap(); await settle(p, 1500); await p.getByRole('dialog').getByRole('button', { name: n }).tap(); await settle(p, 1500) } else await B(n).click() }
+ if (!phone) await p.mouse.move(560, 200); await s(1); await go('All books'); await hit(B(/^Snow Line/)); await s(2); await hit(p.getByRole('dialog').getByRole('button', { name: 'Close' }).last()); await settle(p, 1500); await go('The sea'); await hit(B(/^Sign of/)); await s(3); await p.keyboard.press('Escape'); await settle(p, 1000)
+ await go('Tables'); await hit(p.getByRole('checkbox', { name: /^2 C/ })); await s(4); await hit(B(/^Sit at/)); await s(5); await p.keyboard.press('Escape'); await settle(p, 1200); await go('My card'); await s(6) }

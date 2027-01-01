@@ -1,0 +1,5 @@
+module.exports = async (x) => { const { open, settle } = x, D = __dirname + '/', O = '/home/user/liquid-glass/.work/out/hunt/r55-2/'
+  const p = await open('yard/App', { width: 1000, height: 760, wait: 2500 }), b = (n, o = {}) => p.getByRole('button', { name: n, ...o }), tab = (n) => p.getByRole('radio', { name: n, exact: true }).first().click()
+  await b('Side', { exact: true }).click(); await b('Mooring rope', { exact: true }).first().click(); await settle(p, 2500); await p.screenshot({ path: O + 'g1.png' }); await p.keyboard.press('Escape')
+  await tab('Spares'); await settle(p, 900); await b('Try again').click(); await settle(p, 2500); await b(/Mainsail/).click(); await settle(p, 1500); await p.screenshot({ path: O + 'g2.png' }); await b(/^Cart/).click(); await settle(p, 2500); await p.screenshot({ path: O + 'g3.png' }); await p.keyboard.press('Escape'); await settle(p, 800)
+  await b('Dark').click(); await tab('Slip'); await settle(p, 3000); await b('Book the slip').click(); await settle(p, 3000); await p.screenshot({ path: O + 'g4.png' }); await p.done() }

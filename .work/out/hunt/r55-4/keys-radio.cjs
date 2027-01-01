@@ -1,0 +1,35 @@
+module.exports = async ({ p, st, K, T, to, PART }) => {
+  if (PART === 'a') {
+    await st('passkey', async () => { await to(/passkey/); await K('Enter') }, 1100)
+    await st('email', async () => { await to(/with email/); await K('Space') }, 2400)
+    await st('month', async () => { await to(/Month/); await K('Enter') }, 700)
+    await st('nov by arrows', async () => { await K('ArrowRight', 'Enter') }, 900)
+    await st('years', async () => { await K('ArrowDown'); await p.waitForTimeout(600); await to(/2026/, true); await K('Enter') }, 700)
+    await st('esc esc', async () => { await K('Escape'); await p.waitForTimeout(500); await K('Escape') }, 700)
+    await st('cloud', async () => { await to(/Countries heard/); await K('End') })
+    await st('only', async () => { await to(/^BUTTON Only/); await K('Enter') })
+    await st('zone', async () => { await to(/Times in/); await T('pst'); await p.waitForTimeout(500); await K('ArrowDown', 'Enter') })
+    await st('zone esc', async () => { await T('xyz'); await p.waitForTimeout(500) })
+    await st('esc', () => K('Escape'))
+    await st('card', async () => { await to(/^BUTTON (P|J|L|Z)/); await K('Enter') })
+    await st('lens, shift arrows', async () => { await to(/Magnify/); await K('Enter', 'Shift+ArrowRight', 'Shift+ArrowDown', 'ArrowLeft') })
+    await st('close by esc', async () => { await K('Escape'); await p.waitForTimeout(400); await K('Escape') })
+  }
+  if (PART === 'b') {
+    await to(/with email/); await K('Enter'); await p.waitForTimeout(2200)
+    await st('air', async () => { await to(/On the air/, false); await K('Enter') })
+    await st('join ×2', async () => { await to(/Join/); await K('Enter'); await p.waitForTimeout(1500); await K('Enter') }, 1500)
+    await st('into the bar', async () => { await to(/Mute|icrophone/) })
+    await st('unmute, hand', async () => { await K('Space', 'ArrowRight', 'ArrowRight', 'Space') })
+    await st('end, leave', async () => { await K('End', 'Enter') })
+    await st('esc stays', () => K('Escape'))
+    await st('leave yes', async () => { await K('Enter'); await p.waitForTimeout(700); await to(/^BUTTON Leave/); await K('Enter') })
+    await st('bell', async () => { await to(/Notifications/, true); await K('Enter') })
+    await st('clear group', async () => { await to(/Clear Log/); await K('Enter') })
+    await st('esc', () => K('Escape'))
+    await st('log, add', async () => { await to(/^A Log/, true); await K('Enter'); await p.waitForTimeout(500); await to(/New contact/); await K('Enter') })
+    await st('enter in empty', () => K('Enter'))
+    await st('fill', async () => { await T('4L5A'); await to(/Where they are/); await T('georgia'); await p.waitForTimeout(500); await K('Enter') })
+    await st('enter sends', () => K('Enter'), 1800)
+  }
+}

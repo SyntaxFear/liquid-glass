@@ -1,0 +1,16 @@
+const { focus, pic, wide } = require('./h.cjs')
+module.exports = async ({ open, ok, settle }) => {
+  const p = await open('recipes/App', { nogl: true, width: 390, height: 844, touch: true }); const B = (n, o = {}) => p.getByRole('button', { name: n, exact: true, ...o })
+  await pic(p, 'c3a'); await B('Accept all').tap(); await settle(p, 600)
+  await p.getByRole('button', { name: /^Account/ }).tap(); await settle(p, 700); await pic(p, 'c3b'); await p.getByRole('menuitemradio', { name: /Saltbox Kitchen/ }).tap(); await settle(p, 400); await pic(p, 'c3c'); await settle(p, 1100); await pic(p, 'c3d')
+  console.log(await p.getByRole('button', { name: /^Account/ }).getAttribute('aria-label'), await focus(p))
+  await p.getByRole('button', { name: /^Account/ }).tap(); await settle(p, 600); await p.getByRole('menuitem', { name: 'Sign out' }).tap(); await settle(p, 900); await pic(p, 'c3e')
+  await p.getByRole('button', { name: 'Undo' }).tap(); await settle(p, 900); console.log(await p.getByRole('button', { name: /^Account/ }).getAttribute('aria-label'))
+  await B('Cook Pierogi with cabbage').tap(); await settle(p, 900); await pic(p, 'c3f')
+  await p.getByRole('button', { name: 'Follow Marek Wolny' }).tap(); await settle(p, 900); await pic(p, 'c3g')
+  await p.evaluate(() => scrollTo(0, 300)); await settle(p, 200); await pic(p, 'c3h')
+  const g = p.getByRole('button', { name: 'Cook', exact: true }); await g.tap(); await settle(p, 600); await pic(p, 'c3i'); console.log('wide', await wide(p))
+  await p.getByRole('link', { name: 'Markets' }).last().tap(); await settle(p, 900); await pic(p, 'c3j'); await p.getByRole('button', { name: 'Farm gate' }).first().tap(); await settle(p, 1000); await pic(p, 'c3k')
+  await B('Forget my answer').tap(); await settle(p, 900); await pic(p, 'c3l'); console.log('forget', await focus(p))
+  await p.done()
+}

@@ -1,0 +1,1 @@
+module.exports=async({open,ok})=>{for(const n of ['Own','Shared']){const p=await open('gl/'+n,{width:1000,height:420,wait:3500,quiet:true});const f=`${__dirname}/pic/gl-${n}${process.env.PATCH?'-p':''}.png`;await p.screenshot({path:f});await p.done()}}

@@ -1,0 +1,32 @@
+// keys alone
+module.exports = async ({ open, ok, settle }) => {
+  const p = await open('qso/App', { nogl: true, width: 1000, height: 860 })
+  const { step, b, pic, foc } = require('/home/user/liquid-glass/.work/out/hunt/r55-7/lib.cjs')({ ok, settle }, p, 'qk')
+  const k = (...ks) => async () => { for (const x of ks) { await p.keyboard.press(x); await settle(p, 130) } }
+  const to = async (re, back) => { for (let i = 0; i < 40; i++) { await p.keyboard.press(back ? 'Shift+Tab' : 'Tab'); if (re.test(await foc())) return } throw new Error('never at ' + re) }
+  await step('radial', async () => { await to(/New contact/); await k('ArrowDown')() }, 900)
+  await step('letter', k('d')); await step('up', k('ArrowUp', 'End')); await step('disabled', k('Enter'))
+  await step('voice', k('Home', 'Enter'), 900)
+  await step('esc', k('Escape'), 800)
+  await step('enter', k('Enter'), 800); await step('enter', k('ArrowRight', 'Enter'), 900)
+  await step('call', async () => { await p.keyboard.type('VK9XY'); await k('Enter')() }, 600)
+  await step('wheels', k('ArrowDown', 'ArrowDown', 'Tab', '3', '0', 'Enter'), 1300)
+  await step('log', async () => { if (!/Call/.test(await foc())) await to(/Log it/); await k('Enter')() }, 1300)
+  await step('log', async () => { await k('Enter')() }, 1500); await pic('1')
+  await step('record', async () => { await to(/VK9XY/); await k('Enter')() }, 1000)
+  await step('tree', async () => { await to(/treeitem/); await k('End', 'ArrowLeft', 'ArrowLeft')() }, 600)
+  await step('letter', k('b', 'r'), 400); await step('copy', k('Control+c'), 500)
+  await step('search', async () => { await to(/Search/, true); await p.keyboard.type('pm95') }, 500)
+  await step('search', async () => { await k('Control+a')(); await p.keyboard.type('5'); await settle(p, 400); await k('ArrowDown', 'ArrowDown')() }, 500); await pic('2')
+  await step('esc', async () => { await to(/Search/, true); await k('Escape')() }, 400); await step('esc', k('Escape'), 900)
+  await step('mast', async () => { await to(/tab /); await k('ArrowRight', 'ArrowRight')() }, 1900)
+  await step('hours', async () => { await to(/Hour by hour/, true); await k('ArrowRight', 'ArrowRight', 'End')() }, 700); await pic('3')
+  await step('ask', async () => { await to(/Ask again/); await k('Enter', 'Enter')() }, 1200); await pic('4')
+  await step('stack', async () => { await to(/Next card/); await k('ArrowLeft', 'ArrowLeft', 'ArrowLeft', 'ArrowLeft')() }, 800)
+  await step('apps', async () => { await to(/Apps/, true); await k('Enter')() }, 800)
+  await step('sat', k('ArrowRight', 'Enter'), 800); console.log(await p.evaluate(() => location.hash))
+  await step('card', async () => { await to(/tab /); await k('ArrowLeft')() }, 800)
+  await step('font', async () => { await to(/Letters/); await k('ArrowDown', 'ArrowDown', 'ArrowDown', 'Enter')() }, 900)
+  await step('words', async () => { await k('Tab', 'Tab', 'Tab')() }, 900); await pic('5')
+  await p.done()
+}

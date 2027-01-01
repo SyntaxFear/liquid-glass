@@ -1,0 +1,26 @@
+const D = '/home/user/liquid-glass/.work/out/hunt/r55-6'
+module.exports = async (x) => {
+  const { open, ok, settle } = x, T = !!process.env.TOUCH
+  const p = await open('radio/App', { nogl: true, width: T ? 390 : 1280, height: T ? 844 : 900, touch: T, wait: 200 })
+  const { pic, step, b } = require(D + '/lib.cjs')(x, p, T ? 'rt' : 'r'), go = (l) => T ? l.tap() : l.click()
+  const f = (n) => p.getByRole('textbox', { name: n, exact: true }), count = () => p.getByText(/^\d+ contacts$/).allTextContents()
+  await pic(0); await settle(p, 1300); await pic(1)
+  await step('new, empty', async () => { await go(b("New contact").first()); await settle(p, 800); await go(b('Write it in')) }); await pic(2)
+  await step('type', async () => { await go(f('Call sign')); await p.keyboard.type('sm5xyz'); await go(f('Date')); await p.keyboard.type('12102026'); await go(f('Time, UTC')); await p.keyboard.type('0410'); await go(f('Locator')); await p.keyboard.type('jo8') }); await pic(3)
+  await step('send incomplete', () => go(b('Write it in')), 900); await pic(4)
+  await step('whole, send: refused', async () => { await go(f('Locator')); await p.keyboard.press('End'); await p.keyboard.type('9'); await go(b('Write it in')) }, 1100); await pic(5)
+  await step('fix', async () => { await go(f('Call sign')); await p.keyboard.press('End'); await p.keyboard.press('Backspace'); await p.keyboard.type('a'); await p.keyboard.press('Enter') }, 1400); await pic(6); console.log(await count())
+  await step('open first', () => go(p.getByRole('list', { name: 'Contacts' }).getByRole('button').first()), 900); console.log(await f('Call sign').inputValue(), await f('Date').inputValue(), await f('Time, UTC').inputValue(), await f('Locator').inputValue()); await pic(7)
+  await step('esc', () => p.keyboard.press('Escape'), 800)
+  await step('heat', async () => { const g = p.getByRole('slider', { name: /Contacts by band/ }); await g.scrollIntoViewIfNeeded(); const r = await g.boundingBox(); console.log(JSON.stringify(r)); const X = r.x + r.width * .6, Y = r.y + r.height * .5; await (T ? p.touchscreen.tap(X, Y) : p.mouse.move(X, Y, { steps: 3 })) }); await pic(8); console.log(await count())
+  await step('delete one', async () => { await go(p.getByRole('button', { name: /^Delete / }).first()) }, 700); console.log(await count()); await pic(9)
+  await step('undo', () => go(b('Undo')), 700); console.log(await count())
+  await step('close unsaved', async () => { await go(p.getByRole('button', { name: /Close Home/ })) }, 900); await pic(10)
+  await step('keep', () => go(b('Keep it')), 700)
+  await step('other tab', () => go(p.getByRole('tab', { name: /Field/ })), 700); await pic(11); console.log(await count())
+  await step('add', () => go(p.getByRole('button', { name: /New tab|Add/ })), 800); await pic(12)
+  await step('new in empty', async () => { await go(b("New contact").first()); await settle(p, 700); await go(f('Call sign')); await p.keyboard.type('g3a'); await go(f('Date')); await p.keyboard.type('01/01/2027'); await go(f('Time, UTC')); await p.keyboard.type('2359'); await p.keyboard.press('Enter') }, 1500); await pic(13); console.log(await count())
+  await step('save', () => go(b('Save the log')), 900)
+  await step('close it', () => go(p.getByRole('button', { name: /Close Untitled/ })), 900); await pic(14)
+  await p.done()
+}

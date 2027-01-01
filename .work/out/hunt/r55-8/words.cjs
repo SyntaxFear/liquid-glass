@@ -1,0 +1,15 @@
+module.exports=async({open,ok,settle})=>{const all='Side,Bottom,SideForm,LastOff,Plain,Nested,SheetDesc,Talk,Pop'.split(',')
+for(const s of (process.env.S?process.env.S.split(','):all)){const p=await open('words/'+s,{nogl:true,quiet:true,width:1000,height:700});p.setDefaultTimeout(5000);try{
+const f=()=>p.evaluate(()=>{const a=document.activeElement,D=[...document.querySelectorAll('[role=dialog],[role=alertdialog],[data-glass-popup]')].pop()||document;const b=[...D.querySelectorAll('*')].find(e=>e.scrollHeight>e.clientHeight+20&&/auto|scroll/.test(getComputedStyle(e).overflowY));return{at:a===b?'WORDS':a.tagName+' '+(a.innerText||'').slice(0,10).replace(/\n/g,' '),top:b?Math.round(b.scrollTop):null,pane:D!==document?Math.round(D.getBoundingClientRect().top):null}})
+await p.getByRole('button',{name:'Open'}).focus();await p.keyboard.press('Enter');await settle(p,2000);const first=(await f()).at;const seen=[];let top=0
+for(let i=0;i<5;i++){await p.keyboard.press('Tab');await settle(p,120);const at=(await f()).at;seen.push(at);if(at==='WORDS'){await p.keyboard.press('PageDown');await settle(p,350);top=(await f()).top}}
+if(s==='LastOff'){await p.getByRole('button',{name:'Last'}).click();await settle(p,400);for(let i=0;i<4;i++){await p.keyboard.press('Tab');await settle(p,120);seen.push((await f()).at)}}
+ok(s+': words read by keys',top>100||s==='SideForm'&&seen.some(x=>/INPUT/.test(x))||s==='LastOff'&&seen.includes('WORDS'),first+' | '+seen.join(' > ')+' top '+top)
+// press of the mouse on the words, and select
+const q=await p.evaluate(()=>{const D=[...document.querySelectorAll('[role=dialog],[role=alertdialog],[data-glass-popup]')].pop();const r=D.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2,t:r.top,l:r.left}})
+await p.mouse.click(q.x,q.y);await settle(p,300);const after=await f();const ring=await p.evaluate(()=>getComputedStyle(document.activeElement).outlineStyle+' '+getComputedStyle(document.activeElement).outlineWidth);const q2=await p.evaluate(()=>{const D=[...document.querySelectorAll('[role=dialog],[role=alertdialog],[data-glass-popup]')].pop();const r=D?.getBoundingClientRect();return r&&{t:r.top,l:r.left}})
+console.log('   press',after.at,ring,'pane moved',q2&&(Math.round(q2.t-q.t)+','+Math.round(q2.l-q.l)));
+if(s==='Pop'){await p.getByRole('button',{name:'Yes'}).click();await settle(p,500);const t=[];for(let i=0;i<4;i++){await p.keyboard.press('Tab');await settle(p,120);t.push((await f()).at)}console.log('   after failure',t.join(' > '))}
+if(s==='Nested'){await p.keyboard.press('Escape');await settle(p,700);console.log('   esc',(await f()).at);await p.getByRole('button',{name:'More'}).focus();await p.keyboard.press('Enter');await settle(p,1000);const t=[(await f()).at];for(let i=0;i<3;i++){await p.keyboard.press('Tab');await settle(p,150);t.push((await f()).at)}await p.keyboard.press('Escape');await settle(p,800);t.push('esc '+(await f()).at);console.log('   inner',t.join(' > '))}
+await p.keyboard.press('Escape');await settle(p,800);console.log('   shut',(await f()).at)
+}catch(e){ok(s+' ran',false,e.message.slice(0,200))}await p.done()}}

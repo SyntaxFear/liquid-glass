@@ -1,0 +1,15 @@
+const { focus, pic, wide } = require('./h.cjs')
+module.exports = async ({ open, ok, settle }) => {
+  const p = await open('radio/App', { nogl: true, width: 1280, height: 860 }); const B = (n, o = {}) => p.getByRole('button', { name: n, exact: true, ...o }); const tab = (n) => p.getByRole('tab', { name: n }).click()
+  await settle(p, 300); await tab('Log'); await settle(p, 600); await pic(p, 'q2a'); const e = p.getByRole('textbox')
+  await e.click(); await p.keyboard.press('Control+End'); await p.keyboard.press('Enter'); await p.keyboard.type('{"call": "OH2B"'); await settle(p, 400); console.log(JSON.stringify((await e.inputValue()).split('\n').pop())); await p.keyboard.press('End'); await p.keyboard.press('Enter'); await p.keyboard.type('{"name": "x"'); await settle(p, 300); await pic(p, 'q2b')
+  await B('Send the log').click(); await settle(p, 900); await pic(p, 'q2c'); console.log('refused', await focus(p))
+  await p.getByRole('button', { name: /No call sign/ }).click(); await settle(p, 300); console.log('caret', await e.evaluate((x) => x.value.slice(0, x.selectionStart).split('\n').length), await focus(p))
+  await p.keyboard.press('Home'); await p.keyboard.press('Shift+End'); await p.keyboard.press('Backspace'); await p.keyboard.press('Backspace'); await settle(p, 300); await B('Send the log').click(); await settle(p, 1000); await pic(p, 'q2d'); console.log('throws', await focus(p))
+  await p.getByRole('button', { name: /Send the log|Try again/ }).click(); await settle(p, 1000); await pic(p, 'q2e')
+  await e.focus(); await p.keyboard.press('Control+a'); await p.keyboard.press('Delete'); await p.getByRole('button', { name: /Send|Sent/ }).last().click(); await settle(p, 800); await pic(p, 'q2f'); console.log('empty', await focus(p)); await B('As it was heard').click(); await settle(p, 400); await pic(p, 'q2g')
+  await tab('Map'); await settle(p, 800); await pic(p, 'q2h'); await p.getByRole('button', { name: /^Moana,/ }).click(); await settle(p, 3000); await pic(p, 'q2i'); console.log(await p.locator('[data-view]').textContent())
+  await p.getByRole('button', { name: 'Add Moana' }).click(); await settle(p, 400); await p.getByRole('button', { name: /^Birna,/ }).click(); await settle(p, 3500); await pic(p, 'q2j'); console.log(await p.locator('[data-view]').textContent())
+  await tab('Tape'); await settle(p, 700); await pic(p, 'q2k'); await p.getByText('You are five and seven').click(); await settle(p, 500); console.log(await p.evaluate(() => document.querySelector('audio').currentTime)); await p.getByRole('button', { name: /^Play/ }).click(); await settle(p, 1900); await pic(p, 'q2l'); await tab('Now'); await settle(p, 400); await tab('Map'); await settle(p, 900); console.log(await p.locator('[data-view]').textContent()); await pic(p, 'q2m')
+  await p.done()
+}

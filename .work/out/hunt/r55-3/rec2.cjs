@@ -1,0 +1,21 @@
+const { focus, pic, wide } = require('./h.cjs')
+module.exports = async ({ open, ok, settle }) => {
+  const p = await open('recipes/App', { nogl: true, width: 1280, height: 860 }); const B = (n, o = {}) => p.getByRole('button', { name: n, exact: true, ...o })
+  await B('Only necessary').click(); await settle(p, 500)
+  await B('Cook Barley soup').click(); await settle(p, 900); await pic(p, 'c2a')
+  await B('Play').click(); await settle(p, 5200); console.log('t', await p.locator('[data-time]').textContent(), await p.locator('[aria-current]').allTextContents())
+  await p.getByText('Forty minutes').click(); await settle(p, 700); console.log('t', await p.locator('[data-time]').textContent(), await p.locator('[aria-current]').allTextContents(), await focus(p)); await pic(p, 'c2b')
+  await p.keyboard.press('Home'); await p.keyboard.press('Enter'); await settle(p, 300); console.log('home', await p.locator('[data-time]').textContent(), await focus(p))
+  await B('Pause').click()
+  // the wheel by keys
+  const w = p.getByRole('listbox'); console.log('wheels', await w.count(), await w.evaluateAll((a) => a.map((x) => x.getAttribute('aria-label') || document.getElementById((x.getAttribute('aria-labelledby') || '').split(' ')[0])?.textContent)))
+  await w.nth(0).focus(); await p.keyboard.press('End'); await settle(p, 900); console.log('sum', await p.locator('[data-sum]').textContent()); await p.keyboard.type('1'); await settle(p, 900); console.log('typed 1', await p.locator('[data-sum]').textContent())
+  await p.keyboard.press('PageDown'); await settle(p, 800); console.log('pgdn', await p.locator('[data-sum]').textContent())
+  await B('Buy it all').click(); await settle(p, 500); console.log('early send', await focus(p)); await pic(p, 'c2c')
+  await p.keyboard.press('ArrowDown'); await p.keyboard.press('ArrowDown'); await settle(p, 800); await pic(p, 'c2d')
+  await B('Buy it all').click(); await settle(p, 300); await pic(p, 'c2e'); await settle(p, 1300); await pic(p, 'c2f'); console.log('fail', await focus(p))
+  await p.getByRole('button', { name: /Buy it all|Try again/ }).click(); await settle(p, 1900); await pic(p, 'c2g'); console.log('dialog', await focus(p)); console.log(await p.getByRole('dialog').innerText())
+  await p.keyboard.press('Escape'); await settle(p, 700); console.log('esc', await focus(p)); await pic(p, 'c2h')
+  await p.getByRole('button', { name: /Buy it all|Try again/ }).click(); await settle(p, 1900); await B('All my shopping').click(); await settle(p, 900); await pic(p, 'c2i'); console.log('orders', await focus(p))
+  await p.done()
+}

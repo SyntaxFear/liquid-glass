@@ -1,0 +1,5 @@
+const S = require('./lib.cjs')
+module.exports = async (x) => { const { open, settle } = x, O = '/home/user/liquid-glass/.work/out/hunt/r55-2/'
+  const p = await open('run/App', { width: 390, height: 844, touch: true, shape: 2, wait: 2000 }), b = (n, o = {}) => p.getByRole('button', { name: n, ...o })
+  await p.getByText('Along the river', { exact: true }).tap({ force: true }); await settle(p, 1500); await p.screenshot({ path: O + 'g1.png' }); await b('Run now').tap(); await settle(p, 2000); await b('Start').tap(); await settle(p, 1500); await p.screenshot({ path: O + 'g2.png' }); await p.keyboard.press('Escape'); await settle(p, 1000)
+  await p.getByRole('tab', { name: 'Race' }).tap(); await settle(p, 1200); await b('Sign up').tap(); await settle(p, 2500); await p.locator('input[autocomplete=cc-number]').fill('4242424242424242'); await settle(p, 500); await p.screenshot({ path: O + 'g3.png' }); await p.keyboard.press('Escape'); await settle(p, 900); await p.evaluate(() => scrollTo(0, 400)); await settle(p, 1500); await p.screenshot({ path: O + 'g4.png' }); await p.done() }

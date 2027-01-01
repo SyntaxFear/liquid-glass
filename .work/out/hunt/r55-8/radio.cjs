@@ -1,0 +1,46 @@
+const {drive}=require('/home/user/liquid-glass/.work/out/hunt/r55-8/drv.cjs')
+module.exports=async({open,ok})=>{const T=process.env.TOUCH==='1',K=process.env.KEYS==='1',H=process.env.HALF;const p=await open('radio/App',{nogl:!process.env.GL,theme:process.env.THEME,width:T?390:1280,height:T?800:960,touch:T,wait:1600,quiet:!process.env.LOUD});const a=drive(p,'radio'+(T?'-t':K?'-k':'')+(H||''));
+const c=async(l)=>{l=l.first();if(K){await l.focus();await p.keyboard.press('Enter')}else if(T)await l.tap();else await l.click()};const b=(n,x=true)=>p.getByRole('button',{name:n,exact:x});const k=async(...x)=>{for(const y of x){await p.keyboard.press(y);await p.waitForTimeout(110)}}
+const menu=(n)=>p.getByRole('menuitem',{name:n});
+await a('start',async()=>{})
+if(H!=='2'){
+await a('tune to it',()=>c(b('Tune to it')))
+await a('band 40',()=>p.getByRole('combobox',{name:'Band'}).first().selectOption('40 m'))
+await a('knob up',async()=>{await p.getByRole('slider',{name:'Frequency'}).focus();await k('ArrowUp','ArrowUp','PageUp')})
+await a('type mhz',async()=>{const f=p.getByRole('textbox',{name:'MHz'}).or(p.getByRole('spinbutton',{name:'MHz'})).first();await f.fill('21.3');await k('Tab')})
+await a('shut the news',()=>c(b(/Dismiss|Close/i,false)))
+await a('pick',()=>c(b('TF3ML')))
+await a('send card fails',()=>c(b('Send a card')),1500)
+await a('send again',()=>c(b('Send a card')),1500)
+await a('edit call wrong',async()=>{await c(p.locator('h2 button, h2 [role=button], h2[tabindex], [role=group] h2').or(p.getByRole('button',{name:/TF3ML/}).last()).last());await p.waitForTimeout(300);await p.keyboard.press('Control+a');await p.keyboard.type('X');await k('Enter')},1200)
+await a('edit call right',async()=>{await p.keyboard.press('Control+a');await p.keyboard.type('TF3NEW');await k('Enter')},1000)
+await a('tag',async()=>{const f=p.getByRole('combobox',{name:/Tags/}).first();await f.focus();await p.keyboard.type('isl');await p.waitForTimeout(400);await k('ArrowDown','Enter')},600)
+await a('tag escape',()=>k('Escape'))
+await a('what happened',()=>c(b('What happened')))
+await a('filter',()=>c(b(/Add filter|Filter/i,false)),700)
+await a('filter band',async()=>{await c(p.getByRole('option',{name:'Band'}).or(menu('Band')).or(b('Band')))},700)
+await a('filter 40',async()=>{await p.keyboard.press('ArrowDown');await k('Enter')},600)
+await a('esc',()=>k('Escape'),600)
+}
+if(H!=='1'){
+if(H==='2')await a('pick2',()=>c(b('CT3KU')))
+await a('menu',()=>c(p.getByRole('menuitem',{name:'Log'})),600)
+await a('new contact',()=>c(menu(/New contact/)),800)
+await a('send empty',()=>c(b('Write it down')),600)
+await a('known call',async()=>{await p.getByRole('textbox',{name:'Call'}).last().fill('4L1AN');await c(b('Write it down'))},1100)
+await a('new call',async()=>{await p.getByRole('textbox',{name:'Call'}).last().fill('UN7LZ');await k('Enter')},1400)
+await a('delete by menu',async()=>{await c(p.getByRole('menuitem',{name:'Log'}));await p.waitForTimeout(500);await c(menu(/Delete/))},800)
+await a('keep',()=>c(b('Keep it')),700)
+await a('delete again',async()=>{await c(p.getByRole('menuitem',{name:'Log'}));await p.waitForTimeout(500);await c(menu(/Delete/))},800)
+await a('delete yes',()=>c(p.getByRole('alertdialog').getByRole('button',{name:'Delete'})),900)
+await a('undo',()=>c(b('Undo')),900)
+await a('tick two',async()=>{const x=p.getByRole('checkbox');for(const i of [1,2]){K?(await x.nth(i).focus(),await k('Space')):T?await x.nth(i).tap():await x.nth(i).click()}},600)
+await a('delete ticked',()=>c(p.getByRole('toolbar').getByRole('button',{name:'Delete'}).or(b('Delete'))),900)
+await a('page 2',()=>c(b(/Next/,false)),600)
+await a('undo two',()=>c(b('Undo')),900)
+await a('cmd',async()=>{await p.keyboard.press('Control+k')},800)
+await a('cmd band',async()=>{await p.keyboard.type('band');await k('Enter')},600)
+await a('cmd ten',async()=>{await k('ArrowDown','Enter')},800)
+await a('dark',()=>p.evaluate(()=>{document.documentElement.dataset.theme='dark'}),500)
+await a('split handle',async()=>{const h=p.getByRole('separator').first();await h.focus();await k('ArrowUp','ArrowUp')},400)}
+await p.done()}

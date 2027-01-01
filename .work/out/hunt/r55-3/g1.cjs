@@ -1,0 +1,1 @@
+module.exports = async ({ open, ok, settle }) => { for (const theme of ['dark', 'light']) { const p = await open('recipes/App', { width: 1000, height: 760, theme }); for (const ms of [0, 1500, 4000]) { await settle(p, ms); await p.screenshot({ path: `${__dirname}/pic/g1${theme}${ms}.png`, clip: { x: 0, y: 520, width: 460, height: 240 } }) } await p.done() } }

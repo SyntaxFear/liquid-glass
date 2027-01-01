@@ -1,0 +1,27 @@
+const P = !process.env.MOUSE
+module.exports = async ({ open, ok, settle }) => {
+  const p = await open('run/App', { nogl: !process.env.GL, width: P ? 390 : 1100, height: P ? 800 : 860, touch: P, theme: process.env.DARK ? 'dark' : 'light' })
+  const { step, b, pic } = require('/home/user/liquid-glass/.work/out/hunt/r55-7/lib.cjs')({ ok, settle }, p, 'n' + (P ? 'p' : ''))
+  const hit = (l) => (P ? l.tap() : l.click()), tab = (n) => hit(p.getByRole('radio', { name: n }).or(p.getByRole('tab', { name: n })).first())
+  const cdp = await p.context().newCDPSession(p)
+  const swipe = async (x, y, dx, dy, ms = 12) => { const T = (type, a) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: a }); if (P) { await T('touchStart', [{ x, y }]); for (let i = 1; i <= 8; i++) { await T('touchMove', [{ x: x + (dx * i) / 8, y: y + (dy * i) / 8 }]); await settle(p, ms) } await T('touchEnd', []) } else { await p.mouse.move(x, y); await p.mouse.down(); for (let i = 1; i <= 8; i++) { await p.mouse.move(x + (dx * i) / 8, y + (dy * i) / 8); await settle(p, ms) } await p.mouse.up() } }
+  await pic('01')
+  await step('turn', () => hit(b('Turn over').first()), 900); await pic('02')
+  await step('come', () => hit(b('I come').first()), 900); await pic('03')
+  await step('swipe', async () => { const q = await p.locator('[data-flip-card]').first().boundingBox(); await swipe(q.x + 200, q.y + 90, -180, 4) }, 1000); await pic('04')
+  await step('back', () => hit(b('Previous card')), 900); await pic('05')
+  await step('not for me', () => hit(b('Not for me')), 900); await step('not for me', () => hit(b('Not for me')), 900); await step('not for me', () => hit(b('Not for me')), 900); await pic('06')
+  await step('again', () => hit(b('Show them again')), 900); await pic('07')
+  await step('club', () => tab('Club'), 600); await pic('08')
+  await step('cheer', () => hit(b('Cheer')), 700); await pic('09')
+  await step('shop', () => tab('Shirts'), 600); await pic('10')
+  await step('minus to 1', () => hit(p.getByRole('button', { name: /Increase|Increment/ }).first()), 500)
+  await step('swipe out', async () => { const q = await p.getByText('Socks').boundingBox(); await swipe(q.x + 230, q.y + 4, -210, 0) }, 1100); await pic('11')
+  await step('pay', () => hit(b('Check out')), 1500); await pic('12')
+  await step('to the runs', () => hit(b('To the runs')), 900); await pic('13')
+  await step('turn', () => hit(b('Turn over').first()), 900)
+  await step('more', () => hit(b('More').first()), 900); await pic('14')
+  await step('pull', async () => { const q = await b('Do something').boundingBox(); await swipe(q.x + 24, q.y + 24, 0, -80, 30) }, 1300); await pic('15')
+  await step('note', () => hit(b('Note it')), 1300); await pic('16')
+  await p.done()
+}

@@ -1,0 +1,11 @@
+const { focus, pic, wide } = require('./h.cjs')
+module.exports = async ({ open, ok, settle }) => {
+  const p = await open('recipes/App', { nogl: true, width: 1000, height: 760 }); const K = async (...k) => { for (const x of k) { await p.keyboard.press(x); await settle(p, 60) } }; const to = async (re, max = 60, back) => { for (let i = 0; i < max; i++) { await p.keyboard.press(back ? 'Shift+Tab' : 'Tab'); const f = await focus(p); if (re.test(f)) return i + 1 } return 'NEVER ' + re }
+  console.log(await to(/Accept all/)); await K('Enter'); await settle(p, 600); console.log('after yes', await focus(p)); console.log('brand after', await to(/./), await focus(p))
+  console.log(await to(/Account/)); await K('Enter'); await settle(p, 500); console.log(await focus(p)); await K('ArrowDown'); await K('Enter'); await settle(p, 1400); console.log(await focus(p)); await K('ArrowDown'); await settle(p, 400); await p.keyboard.type('coo'); await K('Enter'); await settle(p, 700); console.log('cookies from menu', await focus(p)); await pic(p, 'k1'); await K('Escape'); await settle(p, 600); console.log('esc', await focus(p))
+  console.log(await to(/Follow Marek/)); await K('Space'); await settle(p, 700); await pic(p, 'k2'); await K('Space'); await settle(p, 700); console.log(await focus(p), await p.evaluate(() => document.activeElement.getAttribute('aria-pressed')))
+  console.log(await to(/Cook Red lentil/)); await K('Enter'); await settle(p, 700); console.log('recipe', await focus(p)); console.log(await to(/Wash the barley/)); await K('ArrowDown', 'ArrowDown', 'ArrowDown', 'Enter'); await settle(p, 600); console.log(await p.locator('[data-time]').textContent(), await focus(p)); await pic(p, 'k3')
+  console.log(await to(/listbox/)); await K('ArrowDown', 'Tab', 'Home'); await settle(p, 800); console.log(await focus(p)); await pic(p, 'k4'); await p.evaluate(() => document.documentElement.dataset.theme = 'dark'); console.log(await to(/Buy it all/)); await K('Enter'); await settle(p, 1500); await K('Enter'); await settle(p, 1700); console.log(await focus(p)); await pic(p, 'k5'); console.log(await to(/All my/)); await K('Enter'); await settle(p, 900); console.log(await focus(p)); await pic(p, 'k6')
+  console.log('footer', await to(/Forget/)); await K('Enter'); await settle(p, 800); console.log(await focus(p)); await pic(p, 'k7')
+  await p.done()
+}

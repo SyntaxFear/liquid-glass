@@ -1,0 +1,75 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { SatelliteIcon, Home01Icon, MountainIcon, TentIcon, SailboatIcon, Car01Icon } from '@hugeicons/core-free-icons'
+import { GlassBattery } from '@/components/liquid-glass/glass-battery'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
+import { GlassCard } from '@/components/liquid-glass/glass-card'
+import { GlassChip, GlassChipGroup } from '@/components/liquid-glass/glass-chip'
+import { GlassCommentThread, type GlassComment } from '@/components/liquid-glass/glass-comment-thread'
+import { GlassCountryPicker } from '@/components/liquid-glass/glass-country-picker'
+import { GlassDialog, GlassDialogClose, GlassDialogContent, GlassDialogFooter, GlassDialogTitle } from '@/components/liquid-glass/glass-dialog'
+import { GlassEqualizer } from '@/components/liquid-glass/glass-equalizer'
+import { GlassField, GlassFieldError, GlassFieldLabel, GlassFieldRow } from '@/components/liquid-glass/glass-field'
+import { GlassFlowDiagram } from '@/components/liquid-glass/glass-flow-diagram'
+import { GlassForm, GlassFormMessage, GlassFormSubmit } from '@/components/liquid-glass/glass-form'
+import { GlassIconPicker, type GlassIcon } from '@/components/liquid-glass/glass-icon-picker'
+import { GlassInput } from '@/components/liquid-glass/glass-input'
+import { GlassItem, GlassItemGroup } from '@/components/liquid-glass/glass-item'
+import { GlassLeaderboard } from '@/components/liquid-glass/glass-leaderboard'
+import { GlassLockScreen } from '@/components/liquid-glass/glass-lock-screen'
+import { GlassNavbar, GlassNavbarAction, GlassNavbarActions, GlassNavbarBrand, GlassNavbarLink, GlassNavbarLinks } from '@/components/liquid-glass/glass-navbar'
+import { GlassNumberInput } from '@/components/liquid-glass/glass-number-input'
+import { GlassPanel } from '@/components/liquid-glass/glass-panel'
+import { GlassRadarChart } from '@/components/liquid-glass/glass-radar-chart'
+import { GlassScatterPlot } from '@/components/liquid-glass/glass-scatter-plot'
+import { GlassSelect } from '@/components/liquid-glass/glass-select'
+import { GlassSoftButton } from '@/components/liquid-glass/glass-soft-button'
+import { GlassSpotlightCard, GlassSpotlightGroup } from '@/components/liquid-glass/glass-spotlight-card'
+import { GlassStopwatch } from '@/components/liquid-glass/glass-stopwatch'
+import { Switch } from '@/components/liquid-glass/controls/Switch'
+import { GlassTabs } from '@/components/liquid-glass/glass-tabs'
+import { GlassTiltCard, GlassTiltLayer } from '@/components/liquid-glass/glass-tilt-card'
+import { GlassToaster, toast } from '@/components/liquid-glass/glass-toast'
+
+const log = (...a: any[]) => void ((window as any).heard ??= []).push(a)
+const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))
+const PAGES = ['Log', 'Receiver', 'Contest', 'Cards']
+const ICONS: GlassIcon[] = [['home', Home01Icon], ['mountain', MountainIcon], ['tent', TentIcon], ['sailboat', SailboatIcon], ['car', Car01Icon], ['satellite', SatelliteIcon]].map(([name, icon]: any) => ({ name, icon: <HugeiconsIcon icon={icon} />, group: ['home', 'car'].includes(name) ? 'At home' : 'Out' }))
+type C = { id: string; call: string; km: number | null; signal: number; band: string; country: string; from: string }
+const BEGIN: C[] = [['F5KEE', 2950, 7, '20 m', 'FR', 'home'], ['JA1XYZ', 7900, 4, '15 m', 'JP', 'mountain'], ['4X6TT', 1390, 9, '40 m', 'IL', 'home'], ['LY2PX', 2230, 8, '20 m', 'LT', 'home'], ['OH2BH', 2640, 8, '20 m', 'FI', 'tent'], ['W1AW', 8600, 3, '15 m', 'US', 'mountain'], ['TA2AC', 1020, 9, '40 m', 'TR', 'car'], ['ZS6EZ', 8100, 5, '10 m', 'ZA', 'home'], ['VU2PTT', 4300, 6, '15 m', 'IN', 'home']].map(([call, km, signal, band, country, from]: any) => ({ id: call, call, km, signal, band, country, from }))
+const BANDS = ['40 m', '20 m', '15 m', '10 m']
+const PRE: Record<string, number[]> = { Flat: [0, 0, 0, 0, 0, 0], Voice: [-9, -4, 3, 6, 4, -6], Morse: [-12, -12, 6, 9, -12, -12] }
+const WAYS = [{ from: 'call', to: 'heard' }, { from: 'heard', to: 'report', label: 'Yes' }, { from: 'heard', to: 'turn', label: 'No' }, { from: 'turn', to: 'call' }, { from: 'report', to: 'log' }, { from: 'log', to: 'card' }]
+const STEPS: any[] = [{ id: 'call', label: 'Call CQ', description: 'Three times, and your own sign twice' }, { id: 'heard', label: 'Somebody?' }, { id: 'turn', label: 'Turn the antenna', description: 'Ten degrees at a time' }, { id: 'report', label: 'Give a report' }, { id: 'log', label: 'Write it down' }, { id: 'card', label: 'Send a card', tone: 'green' }]
+/** The log of a radio amateur. */
+export function App() {
+  const [page, setPage] = useState('Log'); const [all, setAll] = useState<C[]>([]); const [band, setBand] = useState<string | null>(null); const [read, setRead] = useState<string | null>(null); const [dark, setDark] = useState(false)
+  const [add, setAdd] = useState(false); const [from, setFrom] = useState<string | null>('home'); const [spent, setSpent] = useState(0); const [eq, setEq] = useState(PRE.Flat); const [kept, setKept] = useState(PRE.Flat); const [on, setOn] = useState(true); const [beam, setBeam] = useState<'north' | 'east'>('north'); const [step, setStep] = useState<string | null>('call'); const [lock, setLock] = useState(false); const [charge, setCharge] = useState({ v: 1, on: false })
+  const [notes, setNotes] = useState<GlassComment[]>([]); const [card, setCard] = useState<string | null>(null); const fails = useRef(0)
+  useEffect(() => { const t = setTimeout(() => setAll(BEGIN), 1200); return () => clearTimeout(t) }, [])
+  useEffect(() => { const t = setInterval(() => setCharge((c) => ({ ...c, v: Math.max(0, Math.min(1, Math.round((c.v + (c.on ? .07 : -.09)) * 100) / 100)) })), 900); return () => clearInterval(t) }, [])
+  useEffect(() => { document.documentElement.dataset.theme = dark ? 'dark' : 'light' }, [dark])
+  const shown = useMemo(() => all.filter((c) => !band || c.band === band), [all, band]); const at = shown.findIndex((c) => c.id === read); const one = all.find((c) => c.id === read)
+  const preset = Object.keys(PRE).find((n) => PRE[n].join() === eq.join()) ?? null
+  const score = (c: C) => Math.round((c.km ?? 0) / 100) * (BANDS.indexOf(c.band) + 1)
+  return <><GlassToaster /><GlassNavbar><GlassNavbarBrand href="#log">4L1AB</GlassNavbarBrand><GlassNavbarLinks>{PAGES.map((n) => <GlassNavbarLink key={n} href={`#${n}`} current={page === n} onClick={(e: any) => { e.preventDefault(); setPage(n) }}>{n}</GlassNavbarLink>)}</GlassNavbarLinks><GlassNavbarActions><GlassBattery value={charge.v} max={1} charging={charge.on} aria-label="The rig, battery" /><GlassNavbarAction onClick={() => setLock(true)}>Leave</GlassNavbarAction></GlassNavbarActions></GlassNavbar>
+    <main id="main" className="mx-auto flex max-w-4xl flex-col gap-8 px-4 py-8"><h1 className="text-[28px] leading-8 font-bold">{page}</h1>
+      {page === 'Log' && <><div className="flex flex-wrap items-center justify-between gap-3"><GlassChipGroup aria-label="Band">{BANDS.map((b) => <GlassChip key={b} pressed={band === b} onPressedChange={(p) => { setBand(p ? b : null); log('band', p ? b : null) }}>{b}</GlassChip>)}</GlassChipGroup><GlassButton material="tinted" onClick={() => setAdd(true)}>New contact</GlassButton></div>
+        <GlassScatterPlot aria-label="Contacts by distance and signal" data={shown} x="km" xLabel="Distance" xFormat={{ style: 'unit', unit: 'kilometer' }} y="signal" yLabel="Signal" min={0} max={9} label="call" group="band" groupLabel="Band" groups={BANDS.map((key) => ({ key }))} active={at < 0 ? null : at} onActiveChange={(i) => { log('read', i); if (i !== null) setRead(shown[i].id) }} empty="Nobody yet on this band" />
+        {one && <div className="flex flex-wrap items-start gap-6"><GlassTiltCard className="flex h-48 w-full max-w-72 flex-col justify-between p-5"><div className="flex justify-between"><p className="text-sm opacity-70">{one.band}</p><GlassTiltLayer depth={50} className="grid size-11 place-items-center rounded-[14px] bg-current/10 [&_svg]:size-6">{ICONS.find((i) => i.name === one.from)?.icon}</GlassTiltLayer></div><GlassTiltLayer depth={30}><p className="text-[28px] leading-8 font-semibold">{one.call}</p><p className="text-sm opacity-70">{new Intl.DisplayNames('en', { type: 'region' }).of(one.country)}, {one.km} km</p></GlassTiltLayer><GlassSoftButton size="sm" onClick={() => { const gone = one; setAll((a) => a.filter((c) => c.id !== gone.id)); setRead(null); toast(`${gone.call} taken out`, { action: { label: 'Undo', onAction: () => { setAll((a) => [...a, gone]); setRead(gone.id) } } }) }}>Take it out</GlassSoftButton></GlassTiltCard><div className="min-w-64 flex-1"><GlassCommentThread aria-label={`Notes on ${one.call}`} comments={notes.filter((n) => n.id.startsWith(one.id))} onSend={(body) => setNotes((n) => [...n, { id: `${one.id}-${n.length}`, author: 'Me', mine: true, time: Date.now(), body }])} onRemove={({ id }) => setNotes((n) => n.filter((x) => x.id !== id))} /></div></div>}</>}
+      {page === 'Receiver' && <><GlassPanel className="flex flex-col gap-5 p-5"><div className="flex flex-wrap items-center justify-between gap-3"><GlassSelect label="Filter" placeholder="Yours" options={Object.keys(PRE).map((v) => ({ value: v, label: v }))} value={preset} onValueChange={(v) => v && setEq(PRE[v as string])} /><Switch label="Filter on" checked={on} onChange={setOn} /></div><GlassEqualizer aria-label="Filter" className="w-full" bands={['100', '300', '700', '1k', '2k', '4k'].map((label) => ({ label, detail: 'Hz' }))} disabled={!on} value={eq} onValueChange={setEq} onValueCommit={(v) => { log('eq', v.join()); setKept(v) }} /></GlassPanel>
+        <div className="flex flex-col gap-4"><GlassTabs aria-label="Antenna" value={beam} onValueChange={setBeam} options={[{ value: 'north', label: 'North' }, { value: 'east', label: 'East' }]} /><GlassRadarChart aria-label={`What the antenna hears, looking ${beam}`} x="d" xLabel="Direction" data={['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'].map((d, i) => ({ d, gain: [14, 10, 2, -3, -8, -3, 2, 10][(i + (beam === 'east' ? 6 : 0)) % 8] }))} series={[{ key: 'gain', label: 'Gain' }]} min={-10} max={15} format={{ style: 'decimal', signDisplay: 'exceptZero' }} /></div>
+        <div className="flex items-center gap-6"><GlassBattery size="lg" value={charge.v} max={1} charging={charge.on} label="The rig" /><GlassButton onClick={() => setCharge((c) => ({ ...c, on: !c.on }))}>{charge.on ? 'Unplug' : 'Plug in'}</GlassButton></div></>}
+      {page === 'Contest' && <div className="grid gap-8 md:grid-cols-2"><GlassLeaderboard aria-label="By country" max={5} format={{ notation: 'compact' }} items={[...Map.groupBy(all, (c) => c.country)].map(([id, list]) => ({ id, name: new Intl.DisplayNames('en', { type: 'region' }).of(id)!, score: list.reduce((s, c) => s + score(c), 0), me: id === 'TR', description: `${list.length} contacts` }))} /><div><GlassFlowDiagram aria-label="How a contact goes" nodes={STEPS} data={WAYS} active={step} onActiveChange={(s) => { log('step', s); setStep(s) }} /><GlassSoftButton className="mt-4" onClick={() => setStep((s) => STEPS[(STEPS.findIndex((x) => x.id === s) + 1) % STEPS.length].id)}>Next step</GlassSoftButton></div></div>}
+      {page === 'Cards' && <GlassSpotlightGroup className="grid gap-3 sm:grid-cols-2 md:grid-cols-3">{all.map((c) => <GlassSpotlightCard key={c.id} className="flex flex-col gap-3 p-5"><p className="text-[17px] font-semibold">{c.call}</p><p className="text-sm opacity-70">{c.band}, signal {c.signal}</p><GlassSoftButton size="sm" onClick={() => setCard(c.id)}>See the card</GlassSoftButton></GlassSpotlightCard>)}</GlassSpotlightGroup>}
+      <p data-s="" className="text-xs break-all">{JSON.stringify({ page, all: all.length, band, read, at, from, spent: spent > 0, eq: eq.join(), kept: kept.join(), on, beam, step, lock, ch: charge.on, card, notes: notes.length, dark })}</p><GlassButton size="sm" onClick={() => setDark(!dark)}>{dark ? 'Light' : 'Dark'}</GlassButton></main>
+    <GlassDialog open={add} onOpenChange={setAdd}><GlassDialogContent><GlassDialogTitle>New contact</GlassDialogTitle><GlassForm className="flex flex-col gap-5 pt-4" onSubmit={async (v: any) => { log('form', v); await wait(500); if (fails.current++ === 0) return { call: 'You had this one today.' }; const c: C = { id: v.call + fails.current, call: v.call, km: +v.km, signal: +v.signal, band: v.band, country: v.country, from: v.from ?? 'home' }; setAll((a) => [...a, c]); setBand(null); setRead(c.id); setAdd(false); setSpent(0); toast.success(`${c.call} is in the log`) }}>
+      <div className="flex items-end gap-3"><GlassIconPicker aria-label="Where you are" name="from" size="lg" icons={ICONS} value={from} onValueChange={setFrom} /><GlassField name="call" className="flex-1"><GlassFieldLabel>Their sign</GlassFieldLabel><GlassInput size="lg" required className="w-full" /><GlassFieldError match="valueMissing">Who was it?</GlassFieldError></GlassField></div>
+      <GlassField name="country"><GlassFieldLabel>Country</GlassFieldLabel><GlassCountryPicker required className="w-full" /><GlassFieldError match="valueMissing">Choose a country.</GlassFieldError></GlassField>
+      <GlassFieldRow><GlassField name="km"><GlassFieldLabel>Kilometres</GlassFieldLabel><GlassNumberInput defaultValue={1000} step={100} min={0} className="w-full" /></GlassField><GlassField name="signal"><GlassFieldLabel>Signal</GlassFieldLabel><GlassNumberInput defaultValue={5} min={1} max={9} className="w-full" /></GlassField></GlassFieldRow>
+      <GlassField name="band"><GlassFieldLabel>Band</GlassFieldLabel><GlassSelect defaultValue="20 m" options={BANDS.map((b) => ({ value: b, label: b }))} className="w-full" /></GlassField>
+      <GlassStopwatch variant="plain" size="sm" precision={0} lappable={false} aria-label="On the air" defaultRunning className="w-full" onRunningChange={(r, ms) => { log('air', r, Math.round(ms / 1000)); setSpent(ms) }} />
+      <GlassFormMessage /><GlassDialogFooter><GlassDialogClose>Cancel</GlassDialogClose><GlassFormSubmit>Write it down</GlassFormSubmit></GlassDialogFooter></GlassForm></GlassDialogContent></GlassDialog>
+    <GlassDialog open={!!card} onOpenChange={(o) => { if (!o) setCard(null) }}><GlassDialogContent><GlassDialogTitle>{card ?? ''}</GlassDialogTitle><GlassTiltCard variant="bare" className="my-5 h-44 w-full overflow-hidden rounded-3xl bg-[#1d4e6b] p-5 text-white"><GlassTiltLayer depth={40}><p className="text-2xl font-bold">{card}</p></GlassTiltLayer><p className="mt-2">Confirms our contact</p></GlassTiltCard><GlassDialogFooter><GlassDialogClose variant="solid">Done</GlassDialogClose></GlassDialogFooter></GlassDialogContent></GlassDialog>
+    <GlassLockScreen locked={lock} onLockedChange={setLock} end={<GlassButton size="lg" aria-label="Plug in" className="w-12 px-0!" onClick={() => setCharge((c) => ({ ...c, on: !c.on }))}>⚡</GlassButton>}><GlassItemGroup><GlassItem title="Rig" description={`${Math.round(charge.v * 100)} %`} /></GlassItemGroup></GlassLockScreen></>
+}

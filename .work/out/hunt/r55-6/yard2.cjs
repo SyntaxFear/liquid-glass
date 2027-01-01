@@ -1,0 +1,35 @@
+const D = '/home/user/liquid-glass/.work/out/hunt/r55-6'
+module.exports = async (x) => {
+  const { open, settle } = x, T = !!process.env.TOUCH, G = process.env.GL === '1'
+  const p = await open('yard/App', { nogl: !G, width: T ? 390 : 1280, height: T ? 844 : 900, touch: T, wait: 300 })
+  const { pic, step, b } = require(D + '/lib.cjs')(x, p, T ? 'yt' : G ? 'yg' : 'y'), go = (l) => T ? l.tap() : l.click()
+  const c = T && await p.context().newCDPSession(p)
+  const nav = (n) => go(p.getByRole('tablist', { name: 'Yard' }).getByRole('tab', { name: n }))
+  const drag = async (pts) => { if (T) { const t = (type, q) => c.send('Input.dispatchTouchEvent', { type, touchPoints: q ? [{ x: q[0], y: q[1] }] : [] }); await t('touchStart', pts[0]); for (const q of pts.slice(1)) { await t('touchMove', q); await settle(p, 30) } await t('touchEnd') } else { await p.mouse.move(...pts[0]); await p.mouse.down(); for (const q of pts.slice(1)) await p.mouse.move(...q, { steps: 4 }); await p.mouse.up() } }
+  const sheet = () => p.getByRole('application').or(p.locator('canvas')).first()
+  await settle(p, 1100)
+  const boat = async (n) => { await nav('Yard'); await settle(p, 500); await go(b('Open').nth(n)) }
+  const box = () => p.evaluate(() => { const s = [...document.querySelectorAll('.h-52')].filter((e) => e.offsetWidth).at(-1).getBoundingClientRect(); return { x: s.x, y: s.y, w: s.width, h: s.height } })
+  await step('tern', () => boat(0), 800); await step('draw', async () => { const r = await box(); await drag([[r.x + 200, r.y + 100], [r.x + 230, r.y + 120], [r.x + 250, r.y + 100]]) }, 400); await pic(20)
+  await step('add another', () => go(p.getByRole('button', { name: 'Open another job' })), 700); await pic(21)
+  await step('back to tern', () => go(p.getByRole('tab', { name: /Tern/ })), 700); await pic(22); console.log('undo off', await p.getByRole('button', { name: 'Undo' }).first().isDisabled(), await p.getByRole('button', { name: 'Undo' }).first().getAttribute('aria-disabled'))
+  await step('rubber', async () => { await go(p.getByRole('radio', { name: 'Eraser' }).or(p.getByRole('button', { name: 'Eraser' })).first()); const r = await box(); await drag([[r.x + 200, r.y + 85], [r.x + 225, r.y + 130], [r.x + 245, r.y + 90]]) }, 500); await pic(23)
+  await step('clear', () => go(p.getByRole('button', { name: 'Clear' }).first()), 500); await step('undo', () => go(p.getByRole('button', { name: 'Undo' }).first()), 400); await pic(24)
+  await step('yard', () => nav('Yard'), 800); await pic(25)
+  await step('crew', () => nav('Crew'), 900); await pic(26)
+  await step('ola', () => go(p.getByRole('treeitem', { name: /Ola/ }).getByText('Ola Berg').first()), 800); await pic(27)
+  await step('unfold ola', () => (async () => { const r = await p.locator('[data-slot=tree-indicator]').nth(1).boundingBox(); await (T ? p.touchscreen.tap(r.x + 12, r.y + 14) : p.mouse.click(r.x + 12, r.y + 14)) })(), 900); await pic(28)
+  await step('give kelp', () => go(p.getByRole('button', { name: 'Give Kelp' })), 900); await pic(29)
+  await step('fold ines', () => p.keyboard.press('Escape'), 100)
+  await step('crane', () => nav('Crane'), 800); await pic(30)
+  await step('push while off', async () => { const r = await p.getByRole('slider', { name: 'Along' }).boundingBox(); await drag([[r.x + r.width / 2, r.y + r.height / 2], [r.x + r.width, r.y + r.height / 2]]) }); console.log(await p.locator('[data-load]').getAttribute('data-load'))
+  await settle(p, 2500); await step('clear ground', () => go(p.getByText('The ground is clear')), 500)
+  await step('push', async () => { for (const [n, dx, dy] of [['Along', 60, 0], ['Up and down', 0, 60]]) { const r = await p.getByRole('slider', { name: n }).boundingBox(); const X = r.x + r.width / 2, Y = r.y + r.height / 2; await drag([[X, Y], [X + dx / 2, Y + dy / 2], ...Array.from({ length: 12 }, () => [X + dx, Y + dy])]) } }, 700); await pic(31); console.log(await p.locator('[data-load]').getAttribute('data-load'))
+  await step('new boat', async () => { await nav('Yard'); await settle(p, 600); await go(b('Add a boat')) }, 900); await pic(32)
+  await step('a stop', async () => { await go(p.getByRole('button', { name: 'Add a color' })) }, 400); await step('type colour', async () => { const f = p.getByRole('dialog').getByRole('textbox').last(); await go(f); await p.keyboard.press('Control+a'); await p.keyboard.type('ffcc00'); await p.keyboard.press('Enter') }, 500); await pic(33)
+  await step('no name', () => go(b('Add')), 800); await pic(34); await step('name', async () => { await p.getByRole('dialog').getByRole('textbox').first().fill('Gull'); await go(b('Add')) }, 1500); await pic(35)
+  await step('open new', () => go(b('Open').last()), 900); await pic(36)
+  await step('scroll', () => p.evaluate(() => scrollTo(0, 9999)), 800); await pic(37)
+  if (await b('Back to top').count()) await step('top', () => go(b('Back to top')), 1200)
+  await p.done()
+}

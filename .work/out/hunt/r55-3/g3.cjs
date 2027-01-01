@@ -1,0 +1,9 @@
+const { focus, pic, wide } = require('./h.cjs')
+module.exports = async ({ open, ok, settle }) => {
+  const p = await open('recipes/App', { nogl: true, width: 390, height: 844, touch: true, dir: 'rtl', lang: 'he' }); const B = (n) => p.getByRole('button', { name: n, exact: true }); const c = await p.context().newCDPSession(p)
+  const swipe = async (x, y, dy, n = 10) => { await c.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] }); for (let i = 1; i <= n; i++) { await c.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y + dy * i / n }] }); await settle(p, 16) } await c.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await settle(p, 1300) }
+  await B('Choose').tap(); await settle(p, 700); await pic(p, 'g3a'); await B('Save choice').tap(); await settle(p, 600); await swipe(200, 600, -400, 6); await pic(p, 'g3b'); await p.evaluate(() => scrollTo(0, 0))
+  await B('Cook Barley soup').tap(); await settle(p, 900); await B('Play').tap(); await settle(p, 1500); const l = await p.getByText('Barley in, water').boundingBox(); await swipe(200, l.y, -60); await pic(p, 'g3c'); console.log('scrolled by hand', await p.evaluate(() => scrollY)); await settle(p, 4500); await pic(p, 'g3d'); await p.getByRole('button', { name: /^Dill/ }).tap(); await settle(p, 700); console.log(await p.locator('[data-time]').textContent()); await B('Pause').tap()
+  const w = p.getByRole('listbox'); await w.nth(1).scrollIntoViewIfNeeded(); const b = await w.nth(1).boundingBox(); await swipe(b.x + b.width / 2, b.y + b.height / 2 + 20, -75); await pic(p, 'g3e'); await p.getByRole('button', { name: /Buy it all/ }).tap(); await settle(p, 1600); await pic(p, 'g3f'); await p.getByRole('button', { name: /Buy it all/ }).tap(); await settle(p, 1900); await pic(p, 'g3g'); await B('All my shopping').tap(); await settle(p, 900); await pic(p, 'g3h'); console.log(await wide(p))
+  await p.done()
+}

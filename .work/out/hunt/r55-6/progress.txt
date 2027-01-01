@@ -1,0 +1,14 @@
+shortcut-recorder A=0 B=0
+number-keypad A=1 B=0
+language-switcher A=0 B=0
+heatmap A=0 B=0
+org-chart A=0 B=0
+joystick A=0 B=0
+browser-tabs A=0 B=1
+virtual-list A=0 B=0
+masked-input A=0 B=0
+gradient-picker A=0 B=0
+drawing-canvas A=0 B=0
+back-to-top A=0 B=0
+calculator A=0 B=0
+bento-grid A=0 B=0

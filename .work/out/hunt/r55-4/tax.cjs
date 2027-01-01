@@ -1,0 +1,55 @@
+const S = require('./step.cjs'), L = require('./lib.cjs'), PART = process.env.PART ?? 'a', PHONE = !!process.env.PHONE
+module.exports = async ({ open, ok }) => {
+  const p = await open('tax/App', { nogl: !process.env.GL, theme: process.env.DARK ? 'dark' : 'light', ...(PHONE ? { width: 390, height: 800, touch: true } : { width: 1280, height: 860 }) })
+  const st = S(p, 'tx' + (PHONE ? 'p' : 'm') + PART), B = (name, x = true) => p.getByRole('button', { name, exact: x }), go = (l) => (PHONE ? l.tap() : l.click())
+  const nav = async (n) => { if (PHONE) { await go(p.getByRole('button', { name: 'Menu' })); await p.waitForTimeout(600) } await go(p.getByRole('link', { name: n, exact: true })); await p.waitForTimeout(600) }
+  const D = p.getByRole('dialog')
+  if (PART === 'a') {
+    await st('too early', () => go(B('Next')))
+    await st('from open', () => go(p.getByRole('button', { name: /^Worked from/ })))
+    await st('year back', () => go(D.getByRole('button', { name: 'Previous' })))
+    await st('march', () => go(D.getByRole('gridcell', { name: /March/ })))
+    await st('to open', () => go(p.getByRole('button', { name: /^To (Choose|[A-Z])/ })))
+    await st('this month', () => go(D.getByRole('button', { name: 'This month' })))
+    await st('address', async () => { await p.getByRole('textbox', { name: /Street/ }).fill('Marktstraße 1'); await p.getByRole('textbox', { name: /Postal/ }).fill('80331'); await p.getByRole('textbox', { name: /City/ }).fill('München') })
+    await st('refused', () => go(B('Next')), 1500)
+    await st('rules', () => go(B('The rules')))
+    await st('read on', async () => { await p.getByRole('group', { name: 'The rules' }).evaluate((e) => { e.scrollTop = 200 }) })
+    await st('read to the end', async () => { await p.getByRole('group', { name: 'The rules' }).evaluate((e) => { e.scrollTop = 9999 }) })
+    await st('close, to again', async () => { await go(B('Close')); await p.waitForTimeout(600); await go(p.getByRole('button', { name: /^To (Choose|[A-Z])/ })); await p.waitForTimeout(600); await go(D.getByRole('gridcell', { name: /October/ })) })
+    await st('next', () => go(B('Next')), 1600)
+    await st('result', async () => { await nav('Result') })
+    await st('read a band', async () => { const b = await p.getByRole('slider', { name: 'Where it goes' }).boundingBox(); PHONE ? await p.touchscreen.tap(b.x + b.width * 0.5, b.y + b.height * 0.4) : await p.mouse.move(b.x + b.width * 0.5, b.y + b.height * 0.4, { steps: 4 }) })
+    await st('2025', () => go(p.getByRole('tab', { name: '2025' }).or(p.getByText('2025', { exact: true })).first()), 1500)
+    await st('back to income', () => go(B('Change the income')))
+  }
+  if (PART === 'b') {
+    await nav('Papers')
+    await st('add', () => p.getByTestId('file').setInputFiles([{ name: 'Payslip March.txt', mimeType: 'text/plain', buffer: Buffer.from('March\n3000 gross\n') }, { name: 'Rent.csv', mimeType: 'text/csv', buffer: Buffer.from('a,b\n1,2\n') }, { name: 'leer.txt', mimeType: 'text/plain', buffer: Buffer.from('') }, { name: 'Photo.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64') }, { name: 'scan.heic', mimeType: 'image/heic', buffer: Buffer.from('xx') }]))
+    await st('open', () => go(B(/Payslip/)), 1000)
+    await st('remove', () => go(B('Remove')))
+    await st('undo', () => go(B('Undo')))
+    for (let i = 0; i < 4; i++) await st('next', () => go(D.getByRole('button', { name: 'Next' })))
+    await st('close', () => go(D.getByRole('button', { name: 'Close' })))
+  }
+  if (PART === 'c') {
+    await nav('Advice')
+    await st('there', null, 1400)
+    await st('too early', () => go(B('Book')))
+    await st('12th', () => go(p.getByRole('button', { name: /January 12/ }).or(p.getByRole('gridcell', { name: /January 12/ })).first()))
+    await st('14:30', () => go(p.getByRole('option', { name: /2:30/ })))
+    await st('zone', async () => { const c = p.getByRole('combobox', { name: 'You are in' }); await go(c); await c.fill('india'); await p.waitForTimeout(500); await go(p.getByRole('option').first()) })
+    await st('refused', () => go(B('Book')), 1500)
+    await st('feb', () => go(B('Next')), 1600)
+    await st('march', () => go(B('Next')), 1600)
+    await st('a time there', () => go(p.getByRole('option').nth(1)))
+    await st('book', () => go(B('Book')), 1500)
+    await st('call', () => go(B('Call now')))
+    await st('connect', () => go(B('Call')), 1900)
+    await st('mute', () => go(B('Mute')))
+    await st('leave', () => go(B('Leave')))
+    await st('messages', () => go(B('All messages')))
+    await st('clear', () => go(D.getByRole('button', { name: /^Clear/ }).first()))
+  }
+  await p.done()
+}

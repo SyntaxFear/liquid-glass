@@ -1,0 +1,1 @@
+module.exports=async({open,ok})=>{for(const theme of ['light','dark']){const p=await open('radio/App',{theme,width:1100,height:750,wait:3500});await p.screenshot({path:'/home/user/liquid-glass/.work/out/hunt/r55-8/pic/g-radio-'+theme+'.png'});await p.done()}ok('drawn',true)}

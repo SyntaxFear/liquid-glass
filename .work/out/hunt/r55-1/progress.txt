@@ -1,0 +1,15 @@
+cascader A=0 B=1
+workspace-switcher A=0 B=0
+transfer-list A=0 B=0
+control-center A=0 B=0
+dynamic-island A=0 B=0
+onboarding-checklist A=0 B=0
+hold-button A=0 B=0
+story-viewer A=0 B=1
+virtual-keyboard A=0 B=0
+pdf-viewer A=0 B=0
+testimonial A=0 B=0
+like-button A=0 B=0
+barcode-scanner A=0 B=0
+theme-switcher A=0 B=0
+download-button A=0 B=0
