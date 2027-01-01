@@ -87,7 +87,7 @@ const NO_TEXT = /^(button|checkbox|color|date|datetime-local|file|hidden|image|m
 const isText = (el: unknown): el is HTMLElement => (el instanceof HTMLInputElement ? !NO_TEXT.test(el.type) : el instanceof HTMLTextAreaElement || (el instanceof HTMLElement && el.isContentEditable))
 const isField = (el: HTMLElement): el is Field => el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement
 /** Whether something can be written in it now. */
-const takes = (el: HTMLElement) => el.getClientRects().length > 0 && !el.closest('[inert]') && (isField(el) ? !el.readOnly && !el.matches(':disabled') : el.isContentEditable)
+const takes = (el: HTMLElement) => el.getClientRects().length > 0 && (isField(el) ? !el.readOnly && !el.matches(':disabled') : el.isContentEditable)
 
 /** The last whole character of a text: an emoji is several of a text's units. */
 const lastOf = (text: string) => ('Segmenter' in Intl ? ([...new Intl.Segmenter().segment(text)].at(-1)?.segment ?? '') : ([...text].at(-1) ?? ''))
@@ -222,8 +222,7 @@ export function GlassVirtualKeyboard({
     const note = (el: EventTarget | null) => {
       if (isText(el) && !root.current?.contains(el)) last.current = el
     }
-    // (One in a dialog does not write behind it.)
-    if (before?.closest('[role=dialog]') === root.current?.closest('[role=dialog]')) note(before ?? null)
+    note(before ?? null)
     note(document.activeElement)
     const onFocus = (event: FocusEvent) => note(event.target)
     document.addEventListener('focusin', onFocus)
@@ -244,7 +243,8 @@ export function GlassVirtualKeyboard({
     }
     pressed.current.at = -Infinity
     if (key.startsWith('to:')) return setPage(key.slice(3) as typeof page)
-    const el = target?.current ?? last.current
+    // (What lies under a dialog is not written in, but for a field you have named.)
+    const el = target?.current ?? (last.current?.closest('[inert]') ? null : last.current)
     if (el && takes(el)) {
       // Somebody who goes over the keys with a keyboard stays there; else the caret is seen where it writes.
       const aside = !!root.current?.contains(document.activeElement)
