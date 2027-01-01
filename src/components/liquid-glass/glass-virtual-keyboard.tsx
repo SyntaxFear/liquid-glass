@@ -87,7 +87,7 @@ const NO_TEXT = /^(button|checkbox|color|date|datetime-local|file|hidden|image|m
 const isText = (el: unknown): el is HTMLElement => (el instanceof HTMLInputElement ? !NO_TEXT.test(el.type) : el instanceof HTMLTextAreaElement || (el instanceof HTMLElement && el.isContentEditable))
 const isField = (el: HTMLElement): el is Field => el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement
 /** Whether something can be written in it now. */
-const takes = (el: HTMLElement) => el.isConnected && (isField(el) ? !el.readOnly && !el.matches(':disabled') : el.isContentEditable)
+const takes = (el: HTMLElement) => el.getClientRects().length > 0 && !el.closest('[inert]') && (isField(el) ? !el.readOnly && !el.matches(':disabled') : el.isContentEditable)
 
 /** The last whole character of a text: an emoji is several of a text's units. */
 const lastOf = (text: string) => ('Segmenter' in Intl ? ([...new Intl.Segmenter().segment(text)].at(-1)?.segment ?? '') : ([...text].at(-1) ?? ''))
@@ -133,6 +133,10 @@ function send(el: HTMLInputElement) {
   if (button) return void button.click()
   if (all.filter((one) => one instanceof HTMLInputElement && isText(one)).length === 1) form.requestSubmit()
 }
+
+/** The field that had the focus last, also before there was a keyboard: one that comes with a press on “Keyboard” writes in the field one was in. */
+let before: HTMLElement | undefined
+if (typeof document !== 'undefined') document.addEventListener('focusin', ({ target }) => isText(target) && (before = target))
 
 /** One key into the field, as a keyboard's: the field hears of it first and may keep it for itself. */
 function strike(el: HTMLElement, key: string, aside: boolean) {
@@ -218,6 +222,8 @@ export function GlassVirtualKeyboard({
     const note = (el: EventTarget | null) => {
       if (isText(el) && !root.current?.contains(el)) last.current = el
     }
+    // (One in a dialog does not write behind it.)
+    if (before?.closest('[role=dialog]') === root.current?.closest('[role=dialog]')) note(before ?? null)
     note(document.activeElement)
     const onFocus = (event: FocusEvent) => note(event.target)
     document.addEventListener('focusin', onFocus)
