@@ -400,6 +400,12 @@ function sameLook(a: ReactNode, b: ReactNode): boolean {
 /** Letters as they are read: an accent stays on its letter, and an emoji of several signs is one. */
 const letters = (text: string) => (typeof Intl.Segmenter === 'function' ? Array.from(new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(text), (each) => each.segment) : Array.from(text))
 
+/** A lock screen over the glass: the glass does not show it. (One in a box of the page lies over that box alone, and a bar of the page shows it.) */
+const lies = (el: Element, host: Element) => el.hasAttribute('data-glass-lock') && !el.contains(host) && (el.getAttribute('data-glass-lock') !== 'box' || !!el.parentElement?.contains(host))
+
+/** The same words with other figures in them (a level, a count under a hand). */
+const sameWords = (a: ReactNode, b: ReactNode) => isText(a) && isText(b) && String(a).replace(/[\p{N}.,]+/gu, '0') === String(b).replace(/[\p{N}.,]+/gu, '0')
+
 const isText = (node: ReactNode) => typeof node === 'string' || typeof node === 'number'
 
 /** `Show {n} more` comes from React in three pieces: it is one text, or the gap of the button would open inside it once a piece has changed. (An empty place is left for each piece, so what comes after keeps its own.) */
@@ -451,11 +457,11 @@ export function useGlassTempo(own?: GlassTempo): GlassTempo {
  * the same: by default when they look alike.)
  */
 export function GlassSwap({ children, same = sameLook }: { children?: ReactNode; same?: (a: ReactNode, b: ReactNode) => boolean }) {
-  const [shown, setShown] = useState({ look: children, turn: 0 })
+  const [shown, setShown] = useState({ look: children, turn: 0, at: 0 })
   // Several things side by side (an icon and a word) each change by themselves, and stay the host's own children: its gap still lies between them.
   const many = Array.isArray(children)
   // (Derived during render: the new look is on the screen in the same paint as the change.)
-  if (!many && !same(shown.look, children)) setShown({ look: children, turn: shown.turn + 1 })
+  if (!many && !same(shown.look, children)) setShown({ look: children, turn: performance.now() - shown.at < 400 && sameWords(shown.look, children) ? 0 : shown.turn + 1, at: performance.now() })
   if (many) return <>{(joined(children) as ReactNode[]).map((child, i) => <GlassSwap key={i} same={same}>{child}</GlassSwap>)}</>
   if (shown.turn === 0 || children === null || children === undefined || typeof children === 'boolean') return <>{children}</>
   if (typeof children === 'string' || typeof children === 'number') {
@@ -1248,7 +1254,7 @@ export function GlassLayer({
               const r = host.getBoundingClientRect()
               const box = { left: r.left + (r.width - w) / 2 - padX, top: r.top + (r.height - h) / 2 - padTop, width: w + 2 * padX + spare, height: h + padTop + padBottom }
               drawAround(around, host.closest(backdrop ?? OVER_PAGE) ?? document.body, box, reach, {
-                skip: (el) => el === host || el.hasAttribute('data-glass-skip') || (el.hasAttribute('data-glass-lock') && !el.contains(host)) || (!!except && el.matches(except)),
+                skip: (el) => el === host || el.hasAttribute('data-glass-skip') || lies(el, host) || (!!except && el.matches(except)),
                 onStale: dirty,
               })
             },
@@ -1363,7 +1369,7 @@ export function GlassLayer({
                       region: reach,
                       // (What is pinned to the viewport is pictured where the glass itself is, not in the room around it.)
                       pinnedIn: region,
-                      skip: (el) => el === host || el.hasAttribute('data-glass-skip') || (el.hasAttribute('data-glass-lock') && !el.contains(host)) || !!view.near?.includes(el) || (!!except && el.matches(except)),
+                      skip: (el) => el === host || el.hasAttribute('data-glass-skip') || lies(el, host) || !!view.near?.includes(el) || (!!except && el.matches(except)),
                       onStale: () => {
                         page.stale = true
                         view.dirty = true
