@@ -126,7 +126,7 @@ export type GlassQuickLookItemProps = {
 /** How much of a text is read (bytes): some two thousand lines. */
 const READS = 100_000
 /** Of what a word processor or a spreadsheet writes there is nothing to read; these are plain text. */
-const PLAIN = /^(txt|md|csv|tsv)$/
+const PLAIN = /^(txt|md|log|csv|tsv)$/
 
 /** The pane's tint: heavier than a Dialog's, since what is on it is looked at closely, and read. */
 const TINT = 0.85

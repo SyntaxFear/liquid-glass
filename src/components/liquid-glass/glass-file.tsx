@@ -25,7 +25,7 @@ const ENDINGS: Partial<Record<GlassFileKind, string>> = {
   video: 'mp4 mov webm m4v mkv avi',
   audio: 'mp3 wav m4a aac flac ogg oga opus aiff',
   pdf: 'pdf',
-  text: 'txt md rtf doc docx odt pages epub',
+  text: 'txt md log rtf doc docx odt pages epub',
   sheet: 'csv tsv xls xlsx ods numbers',
   slides: 'ppt pptx odp key',
   code: 'js jsx ts tsx json html css xml yml yaml py rb go rs java kt swift c h cpp sh sql php',
