@@ -377,7 +377,7 @@ export function GlassDockItem({ label, icon, color, children, badge, badgeLabel,
       {marked && (
         // (`contain`: what the counter says unseen stays in here, or far along a row that scrolls it would make the page wider.)
         <span aria-hidden className={`absolute grid contain-layout max-w-[calc(100%+0.5rem)] place-items-center rounded-full ${s.badge} font-semibold tabular-nums ${PICKED_RED}`}>
-          {word ? <span className="max-w-full truncate">{word}</span> : <GlassCounter value={Math.min(count, 99)} text={count > 99 ? '99+' : undefined} />}
+          {word ? <span className="max-w-full truncate">{word}</span> : <GlassCounter value={Math.min(count, 99)} text={count > 99 ? '99+' : undefined} follow />}
         </span>
       )}
     </>

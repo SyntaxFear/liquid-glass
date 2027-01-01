@@ -692,7 +692,7 @@ export function GlassNotificationBell({
           {/* (Open, it would look out from behind the pane.) */}
           {unread > 0 && (
             <span aria-hidden className={`absolute grid contain-layout place-items-center rounded-full ${s.badge} font-semibold tabular-nums transition-opacity duration-150 ${PICKED_RED} ${open ? 'opacity-0' : ''}`}>
-              <GlassCounter value={Math.min(unread, 99)} text={unread > 99 ? '99+' : undefined} />
+              <GlassCounter value={Math.min(unread, 99)} text={unread > 99 ? '99+' : undefined} follow />
             </span>
           )}
         </span>
