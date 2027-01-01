@@ -43,7 +43,7 @@ export const UI = {
     lines: ['Glass that bends', 'the page.'],
     release: 'Glass components, one engine',
     subtitle: 'React components drawn in WebGL2.',
-    search: 'Open-source liquid glass components for React: buttons, tabs, cards, sliders and menus drawn in WebGL2 with real refraction. Install with the shadcn CLI.',
+    search: 'Open-source liquid glass components for React: buttons, menus, calendars, charts and maps drawn in WebGL2 with real refraction. Install with the shadcn CLI.',
     slide: 'Slide to explore',
     opening: 'Opening',
   },

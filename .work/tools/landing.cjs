@@ -151,7 +151,7 @@ const parts = {
     const at = () => set.locator('[data-piece]').getAttribute('data-piece')
     const all = await names()
     say(all.length > 100, 'every piece is in the list', all.length)
-    for (const [need, name] of [['pick a date', 'Date Picker'], ['drop down', 'Dropdown Menu'], ['calender', 'Calendar']]) {
+    for (const [need, name] of [['pick a date', 'Date Picker'], ['drop down', 'Dropdown Menu'], ['show the weather', 'Weather Card'], ['find our shop on a map', 'Map'], ['sell a ticket', 'Ticket'], ['calender', 'Calendar']]) {
       await field.fill(need)
       await page.waitForTimeout(900)
       const now = await names()
@@ -183,7 +183,7 @@ const parts = {
   },
   async tabs(browser) {
     // Whatever changes its content: nothing under it may jump, frame by frame.
-    for (const reducedMotion of ['no-preference', 'reduce']) {
+    for (const reducedMotion of process.env.MOTION ? [process.env.MOTION] : ['no-preference', 'reduce']) {
       const page = await open(browser, { reducedMotion, viewport: { width: Number(process.env.WIDTH || 1280), height: 860 } })
       const wide = Number(process.env.WIDTH || 1280) >= 1024
       /** The largest step the element's foot makes from one frame to the next, and the whole way. */
@@ -206,7 +206,7 @@ const parts = {
       await go(page, '#components', 300)
       await page.waitForTimeout(1500)
       const pieces = page.locator('#components')
-      for (const name of ['Calendar', 'Music', 'Board', 'Wheel']) {
+      for (const name of ['Calendar', 'Music', 'Map', 'Weather', 'Board', 'Dock', 'Wheel']) {
         const r = await run('[data-piece]', () => pieces.getByRole('button', { name, exact: true }).click())
         if (reducedMotion === 'reduce') continue
         say(r.way < 30 || r.step < r.way * 0.5, `${name}: the page under it glides`, JSON.stringify(r))
@@ -223,7 +223,7 @@ const parts = {
       })
       say(seen[0] === (reducedMotion === 'reduce' ? 0 : 1) && !seen[1] && !seen[2] && !seen[3], reducedMotion === 'reduce' ? 'no ring under reduced motion' : 'a ring of glass pours the new one in, and leaves nothing', JSON.stringify(seen))
       await run('[data-piece]', async () => {
-        for (const name of ['Calendar', 'Music', 'Board', 'Chart', 'Chat', 'Wheel', 'Music']) await pieces.getByRole('button', { name, exact: true }).click()
+        for (const name of ['Calendar', 'Music', 'Board', 'Chart', 'Map', 'Weather', 'Dock', 'Wheel', 'Music']) await pieces.getByRole('button', { name, exact: true }).click()
       })
       say((await page.locator('[data-piece]').getAttribute('data-piece')) === 'audio-player' && (await page.locator('[data-piece] [data-left]').count()) === 0 && (await page.locator('[data-piece] [data-live]').count()) === 1, `pressed fast, the last one stays alone (${reducedMotion})`)
       say(await page.locator('[data-piece] > div:last-child').evaluate((e) => !e.style.height && !e.style.overflow && getComputedStyle(e.lastElementChild).opacity === '1'), 'and it rests at its own height')
