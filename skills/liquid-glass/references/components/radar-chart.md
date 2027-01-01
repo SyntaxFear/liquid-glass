@@ -143,7 +143,7 @@ New values go to their places on a spring. A value that is missing (`null`) leav
 | `locale` | `string` | `<html lang>` | The language of the numbers. |
 | `xLabel` | `string` | — | What the rows are of (`Mark for`), for the table a screen reader has. |
 | `empty` | `ReactNode` | `'Nothing here'` | What is said when no row has a value. |
-| `active` | `number \| null` | — | The row that is read, by its place in `data`; `defaultActive` for the first one, `onActiveChange` to know. |
+| `active` | `number \| null` | — | The row that is read, by its place in `data`; `defaultActive` for the first one, `onActiveChange` to know. It is `null` again once the pointer leaves or a press lands elsewhere: for a button that acts on it, keep the last one yourself. |
 | `className` | `string` | — | On the whole: its width. |
 
 ## Accessibility

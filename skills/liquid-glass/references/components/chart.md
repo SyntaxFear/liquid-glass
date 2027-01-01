@@ -322,7 +322,7 @@ The ring has its sum in the middle, and the part you point at takes its place. A
 | `totalLabel` | `string` | — | What the sum of a row is called; it then stands under the values and in the table. In the ring, the word in the middle (`Total`). |
 | `xLabel` | `string` | — | What the rows are of (`Month`), for the table a screen reader has. |
 | `empty` | `ReactNode` | `'Nothing here'` | What is said when there is nothing to draw. |
-| `active` | `number \| null` | — | The row that is read, by its place in `data`; `defaultActive` for the first one, `onActiveChange` to know. Give two charts the same one and they are read together. |
+| `active` | `number \| null` | — | The row that is read, by its place in `data`; `defaultActive` for the first one, `onActiveChange` to know. It is `null` again once the pointer leaves or a press lands elsewhere: for a button that acts on it, keep the last one yourself. Give two charts the same one and they are read together. |
 | `GlassChart mark` | `'line' \| 'area' \| 'bar'` | — | What the frame itself draws: `GlassLineChart`, `GlassAreaChart` and `GlassBarChart` are it with one of these. Without it, only your `children`. |
 | `children` | `(plot) => ReactNode` | — | SVG of your own over the marks, from `x(index)`, `y(value)`, `left`, `right`, `top` and `bottom`, in px. With `horizontal`, `x` runs down and `y` across. |
 | `GlassDonutChart data` | `{ label, value, tone?, color? }[]` | — | The parts, the largest first. It also takes `totalLabel`, `height`, `legend`, `format`, `locale`, `empty` and `active`. |

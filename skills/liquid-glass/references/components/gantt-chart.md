@@ -88,7 +88,7 @@ export default function Demo() {
 }
 ```
 
-Without `onTasksChange` and `onTaskChange` your `tasks` are only read. A `milestone` is a day to reach. Where one task says its `progress`, every bar shows what is done and what is not.
+Without `onTasksChange` and `onTaskChange` your `tasks` are only read. To open a task at a press, keep `active` with `onActiveChange` and give the element round the chart an `onClick`: it opens the one that is active, and a drag opens nothing. A `milestone` is a day to reach. Where one task says its `progress`, every bar shows what is done and what is not.
 
 ## API reference
 
@@ -102,7 +102,7 @@ Without `onTasksChange` and `onTaskChange` your `tasks` are only read. A `milest
 | `tone` | `GlassChartTone` | `'blue'` | The colour of the bars; a task may have its own. |
 | `color` | `string` | — | A colour of your own in place of `tone`. |
 | `now` | `string` | `today` | The day, or the time, the red line stands at. |
-| `active` | `string \| null` | — | The task that is read. `defaultActive` for the first one, `onActiveChange` to know. |
+| `active` | `string \| null` | — | The task that is read. `defaultActive` for the first one, `onActiveChange` to know. It is `null` again once the pointer leaves or a press lands elsewhere: for a button that acts on it, keep the last one yourself. |
 | `labels` | `Partial<GlassGanttLabels>` | — | The chart's own words in your language. |
 | `locale` | `string` | `<html lang>` | The language of the days. |
 | `empty` | `ReactNode` | `'Nothing planned'` | What is said when there are no tasks. |

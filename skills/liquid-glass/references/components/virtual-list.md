@@ -107,7 +107,7 @@ A row may be as high as it likes, and may grow. Each is measured once it is in t
 
 A row that is scrolled away is taken out of the page, and what it kept to itself is gone with it. Keep what was typed, opened or chosen beside your items. The browser's own search, a print and "select all" find only the rows that are in the page.
 
-Other items, as after a search, stay where the list is scrolled to. To begin at the first one: `useEffect(() => list.scrollTo(0, { align: 'start' }), [query])`.
+Other items, as after a search, stay where the list is scrolled to. To begin at the first one: `useEffect(() => list.scrollTo(0, { align: 'start' }), [query])`. Where the rows of a search come through `onReachEnd`, give the list the search as its `key` (`key={query}`): it begins anew, at the first row, and asks for the rows of that search.
 
 ## Examples
 

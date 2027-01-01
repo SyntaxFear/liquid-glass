@@ -77,7 +77,7 @@ const [items, setItems] = useState([
 />
 ```
 
-The cart does the sums and keeps nothing: the list is yours, and what is pressed is told to you. Return a Promise from `onRemove` or `onCheckout` where a server has to answer. The bin and the button wait for it and ask only once, and while the button waits nothing in the list can be changed; one that fails is still yours to catch. The total is never below nought. A row folds when your list is without it, and the focus goes on to the next.
+The cart does the sums and keeps nothing: the list is yours, and what is pressed is told to you. Put a new number into `items` at once and tell your server after it: one that comes back only with the server's answer is taken as refused. Return a Promise from `onRemove` or `onCheckout` where a server has to answer. The bin and the button wait for it and ask only once, and while the button waits nothing in the list can be changed; one that fails is still yours to catch. The total is never below nought. A row folds when your list is without it, and the focus goes on to the next.
 
 An item has an `id`, a `title` and a `price`, and if you like a `description`, `media`, `originalPrice`, `quantity`, `min`, `max`, `href` and `soldOut`. What is sold out stays in the list, says so and counts as nothing.
 
@@ -241,7 +241,7 @@ Without `onQuantityChange` and `onRemove` there is nothing to press: the summary
 | `title` | `ReactNode` | `'Cart'` | Over it, and its name. `null` for none, with an `aria-label` in its place. |
 | `countLabel` | `(count: number) => string` | — | How many things there are, beside the title. "3 items" by default. |
 | `children` | `ReactNode` | — | Between the sums and the button: a field for a code, a line about delivery. |
-| `onCheckout` | `(event) => unknown` | — | Runs when it is to be paid. Return a Promise and the button waits for it. Without it there is no button. |
+| `onCheckout` | `(event) => unknown` | — | Runs when it is to be paid. Return a Promise and the button waits for it, then says Ordered; return nothing where it goes on to a next step, and it says nothing. Without it there is no button. |
 | `actions` | `ReactNode` | — | A button of yours in place of that one: a link to the next page. |
 | `empty` | `ReactNode` | — | What stands there when it is empty. By default a small empty state that says so. |
 | `currency` | `string` | `'USD'` | The currency, by its code of three letters. |

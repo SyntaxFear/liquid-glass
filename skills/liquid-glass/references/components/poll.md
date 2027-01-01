@@ -132,7 +132,7 @@ With `multiple` one person has several votes. Say how many people have voted wit
 ## Accessibility
 
 - The answers are a radio group, or with `multiple` a group of checkboxes, named by the question.
-- The arrow keys go from answer to answer and do not vote. Space does.
+- The arrow keys go from answer to answer and do not vote. Space does. With `multiple`, Tab goes from box to box.
 - As the shares come they are read out once, and each answer has its own in its description.
 - The own answer is marked by its well, or by a tick once it has ended, and not by colour alone.
 

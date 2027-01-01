@@ -268,7 +268,7 @@ npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/card.json https://liqu
 | `tone` | `'blue' \| 'neutral' \| 'green' \| 'orange' \| 'red'` | `'blue'` | The colour of a toggle in it that is on. |
 | `tempo` | `'default' \| 'quick'` | `'default'` | `quick`: its menus open in 250 ms. Left out: the page's tempo. |
 | `surface` | `'hybrid' \| 'liquid' \| 'frosted'` | `'hybrid'` | Which glass it is. Without it, the nearest `GlassSurfaceProvider` decides. |
-| `className` | `string` | — | On its place: another distance from the edge (`bottom-24`, over a tab bar), or `fixed inset-x-0`. |
+| `className` | `string` | — | On its place: another distance from the edge (`bottom-24`, over a tab bar), or `fixed inset-x-0`. In a box that scrolls in the middle of a page give it `bottom-4`: the page's round buttons then stay. |
 
 ## Accessibility
 

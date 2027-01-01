@@ -236,6 +236,7 @@ export default function Demo() {
 | `format` | `Intl.NumberFormatOptions` | — | How the price is written. By default a whole number has nothing behind it: $24, and $24.50. |
 | `rating` | `number \| null` | — | How good people find it, out of 5. |
 | `ratingCount` | `number` | — | How many of them there are, beside the figure. Left out, only the stars are there. |
+| `ratingLabel, countLabel` | `(value, max) => string, (count) => string` | — | What a screen reader says for the stars and the count, for a page that is not in English. |
 | `badge` | `ReactNode` | — | A word on the picture: "New", "−25%". |
 | `mediaAction` | `ReactNode` | — | On the other corner of the picture: a `GlassToggle` that keeps it for later. |
 | `children` | `ReactNode` | — | Under the words: the colours it comes in, a line about delivery. |

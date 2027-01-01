@@ -146,7 +146,7 @@ Say a `tone` in `nodes` and all that flows out of that thing has it (where it ha
 | `format` | `NumberFormatOptions \| (value) => string` | — | How the numbers are written. Shares are always per cent. |
 | `locale` | `string` | `<html lang>` | The language of the numbers. |
 | `empty` | `ReactNode` | `'Nothing here'` | What is said when no flow has an amount. |
-| `active` | `string \| number \| null` | — | What is read: a thing by its name (or `id`), a flow by its place in `data`. `defaultActive` for the first one, `onActiveChange` to know. |
+| `active` | `string \| number \| null` | — | What is read: a thing by its name (or `id`), a flow by its place in `data`. `defaultActive` for the first one, `onActiveChange` to know. It is `null` again once the pointer leaves or a press lands elsewhere: for a button that acts on it, keep the last one yourself. |
 | `className` | `string` | — | On the whole: its width. |
 
 ## Accessibility

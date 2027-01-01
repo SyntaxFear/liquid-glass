@@ -82,7 +82,7 @@ import { GlassScrollProgress } from '@/components/liquid-glass/glass-scroll-prog
 </div>
 ```
 
-It finds what scrolls by itself: the box that it lies in or over, or else the page. At the top there is no line yet, and on a page that does not scroll there is none at all. Pictures that load, comments that are added: it measures again.
+It finds what scrolls by itself: the box that it lies in or over, or else the page. At the top there is no line yet, and on a page that does not scroll there is none at all. Pictures that load, comments that are added: it measures again. In a Dialog or a Sheet put it and what scrolls into one box that is `relative` (`relative flex min-h-0 flex-col` around a `GlassSheetBody`): beside the title it goes by the page behind.
 
 ## Examples
 
@@ -130,14 +130,14 @@ export default function Demo() {
 }
 ```
 
-With `from` it goes by one text, and not by what stands above and under it: empty until the top of the text reaches the top, and full as its last line comes into view. `color` is any CSS colour.
+With `from` it goes by one text, and not by what stands above and under it: empty until the top of the text reaches the top, and full as its last line comes into view. `color` is any CSS colour but `currentColor`.
 
 ## API reference
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `from` | `string \| RefObject<HTMLElement \| null>` | — | Which text: a CSS selector or a ref. Without it, the whole of what scrolls. |
-| `color` | `string` | — | The colour of the line and the bead, any CSS colour. Without it, the kit's blue. |
+| `color` | `string` | — | The colour of the line and the bead, any CSS colour but `currentColor`. Without it, the kit's blue. |
 | `className` | `string` | — | Its place and its layer: `top-14` under a bar, `absolute` for the top of a box that is `relative`, `sticky top-0` inside of one that scrolls. |
 
 ## Accessibility

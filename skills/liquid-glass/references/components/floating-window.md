@@ -187,7 +187,7 @@ This example also uses Hugeicons:
 npm install @hugeicons/core-free-icons @hugeicons/react
 ```
 
-`snap` keeps it in the corners, and `storageKey` remembers which one it was in, in this browser. `bodyClassName="p-0"` lets a picture fill it. The title can be anything: folded, the pill still shows it.
+`snap` keeps it in the corners, and `storageKey` remembers which one it was in, in this browser. `bodyClassName="p-0"` lets a picture fill it. The title can be anything: folded, the pill still shows it. On a phone the pill stands at the end of the foot: a round button in that corner is lifted there with `className="max-sm:bottom-20"`.
 
 ### Several, in a frame
 

@@ -135,7 +135,7 @@ All steps have one colour, for they are the same people. A `tone` on one of them
 | `format` | `NumberFormatOptions \| (value) => string` | — | How the numbers are written: `{ maximumFractionDigits: 0 }` for people, where they may come with a fraction. Shares are always per cent. |
 | `locale` | `string` | `<html lang>` | The language of the numbers. |
 | `empty` | `ReactNode` | `'Nothing here'` | What is said when no step has a number. |
-| `active` | `number \| null` | — | The step that is read, by its place in `data`; `defaultActive` for the first one, `onActiveChange` to know. |
+| `active` | `number \| null` | — | The step that is read, by its place in `data`; `defaultActive` for the first one, `onActiveChange` to know. It is `null` again once the pointer leaves or a press lands elsewhere: for a button that acts on it, keep the last one yourself. |
 | `className` | `string` | — | On the whole: its width. |
 
 ## Accessibility

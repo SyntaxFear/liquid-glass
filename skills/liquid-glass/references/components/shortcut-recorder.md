@@ -136,7 +136,7 @@ export default function Demo() {
 }
 ```
 
-A letter alone would run while somebody writes, so it is not taken, except F1 to F24. `bare` allows it.
+A letter alone would run while somebody writes, so it is not taken, except F1 to F24. `bare` allows it. A bare Space also presses buttons: bind it with `when: () => !document.activeElement?.matches('button, [role=button], summary, input, select')`, and they keep it.
 
 ## API reference
 

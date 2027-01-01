@@ -170,7 +170,7 @@ npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/tabs.json
 | `legend` | `boolean` | — | The names of the groups over the drawing. On its own: where there is more than one. |
 | `children` | `(area) => ReactNode` | — | SVG of your own over the points: a line through them, a field. |
 | `empty` | `ReactNode` | `'Nothing here'` | What is said when no point has both numbers. |
-| `active` | `number \| null` | — | The point that is read, by its place in `data`; `defaultActive` for the first one, `onActiveChange` to know. |
+| `active` | `number \| null` | — | The point that is read, by its place in `data`; `defaultActive` for the first one, `onActiveChange` to know. It is `null` again once the pointer leaves or a press lands elsewhere: for a button that acts on it, keep the last one yourself. |
 | `className` | `string` | — | On the whole: its width. |
 
 ## Accessibility

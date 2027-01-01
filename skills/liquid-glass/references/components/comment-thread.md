@@ -183,7 +183,7 @@ Without `onSend` there is no field, and without `onLike` the likes are only read
 />
 ```
 
-The times come in the page's language by themselves. The other words are `more`, `edit`, `remove`, `edited`, `removed`, `failed`, `empty` and `loadMore`. Those you leave out stay English.
+The times come in the page's language by themselves. The other words are `more`, `edit`, `remove`, `edited`, `removed`, `failed`, `empty`, `loadMore`, `readMore` and `readLess`. Those you leave out stay English.
 
 ## API reference
 
