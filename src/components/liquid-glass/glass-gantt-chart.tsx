@@ -444,7 +444,7 @@ export function GlassGanttChart<T extends GlassGanttTask = GlassGanttTask>({
     const i = scale ? Math.floor((y - TOP) / scale.row) : -1
     return stops.includes(i) ? i : null
   }
-  const reading = useReading(root, { active: at < 0 ? null : at, onActiveChange: (i) => setActive(i === null ? null : plans[i].value) }, stops, true, find, (i) => {
+  const reading = useReading(root, { yours: ownActive !== undefined, active: at < 0 ? null : at, onActiveChange: (i) => setActive(i === null ? null : plans[i].value) }, stops, true, find, (i) => {
     const { when, long, done, after, description } = told(i)
     return [texts[i], when, long, done && `${labels.done} ${done}`, after && `${labels.after} ${after}`, description].filter(Boolean).join(', ')
   })

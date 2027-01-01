@@ -420,7 +420,7 @@ export function GlassFlowDiagram({
     })
     return index < 0 ? null : index
   }
-  const reading = useReading(root, { active: at < 0 ? null : at, onActiveChange: (index) => setActive(index === null ? null : ids[items[index]]) }, stops, !across, find, (i) => {
+  const reading = useReading(root, { yours: ownActive !== undefined, active: at < 0 ? null : at, onActiveChange: (index) => setActive(index === null ? null : ids[items[index]]) }, stops, !across, find, (i) => {
     const leads = leadsOf(items[i])
     const description = said.get(ids[items[i]])?.description
     return `${nameOf(ids[items[i]])}${description ? `, ${description}` : ''}${leads ? `. ${leadsToLabel} ${leads}` : ''}`

@@ -471,7 +471,7 @@ export function GlassSankeyChart({
     })
     return best
   }
-  const reading = useReading(root, { active: at < 0 ? null : at, onActiveChange: (index) => setActive(index === null ? null : items[index].key) }, stops, false, find, (i) => {
+  const reading = useReading(root, { yours: ownActive !== undefined, active: at < 0 ? null : at, onActiveChange: (index) => setActive(index === null ? null : items[index].key) }, stops, false, find, (i) => {
     const { from, to, lines } = told(i)
     return `${to === null ? from : `${fromLabel} ${from}, ${toLabel} ${to}`}: ${lines.map(({ name, text }: { name?: string; text: string }) => (name ? `${name} ${text}` : text)).join(', ')}`
   })

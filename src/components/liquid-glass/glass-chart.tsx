@@ -455,7 +455,7 @@ type Reading = {
  * until the next touch elsewhere, and a finger that scrolls the page reads nothing), or the keys of a
  * slider. `stops` are the rows that hold a value, `find` the row at a point of the drawing.
  */
-export function useReading(root: RefObject<HTMLElement | null>, { active: given, defaultActive = null, onActiveChange }: Active, stops: number[], down: boolean, find: (x: number, y: number) => number | null, says: (index: number) => string): Reading {
+export function useReading(root: RefObject<HTMLElement | null>, { active: given, defaultActive = null, onActiveChange, yours = given !== undefined }: Active & { /** What is read is the page's to say: it stays where that puts it. */ yours?: boolean }, stops: number[], down: boolean, find: (x: number, y: number) => number | null, says: (index: number) => string): Reading {
   const [value, setValue] = useValue(given, defaultActive, onActiveChange)
   const active = value !== null && stops.includes(value) ? value : null
   const area = useRef<HTMLDivElement>(null)
@@ -509,7 +509,7 @@ export function useReading(root: RefObject<HTMLElement | null>, { active: given,
   useEffect(() => {
     if (!reading) return
     const onDown = (event: Event) => {
-      if (!root.current?.contains(event.target as Node) && (here.current || !(event.target as Element).closest?.(SLIDER))) close.current(null)
+      if (!root.current?.contains(event.target as Node) && (here.current || (!yours && !(event.target as Element).closest?.(SLIDER)))) close.current(null)
     }
     document.addEventListener('pointerdown', onDown, { passive: true })
     return () => document.removeEventListener('pointerdown', onDown)
