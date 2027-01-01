@@ -530,7 +530,7 @@ export function GlassTreeTable<Row>({
         <GlassTableHeader>
           <GlassTableRow>
             {columns.map((column, i) => (
-              <GlassTableHead key={idOf(column)} numeric={column.align === 'end'} aria-label={!i && selectable ? column.header : undefined} style={column.width ? { minWidth: column.width } : undefined} className={at(column)}>
+              <GlassTableHead key={idOf(column)} numeric={column.align === 'end'} aria-label={!i && selectable ? column.header : undefined} style={column.width ? { minWidth: column.width } : undefined} className={`${at(column)} ${i ? '' : 'w-full'}`}>
                 {i ? (
                   column.header
                 ) : (
