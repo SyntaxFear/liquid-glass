@@ -381,8 +381,9 @@ function Group({ group, used, leaves, starts }: { group: News; used: boolean; le
   // (Without a name there is nothing to unfold it by.)
   // (While somebody is at them, what shows is not folded away under the hand by what comes in over it.)
   const [shown, setShown] = useState<readonly string[]>([])
-  const last = used ? items.reduce((at, item, i) => (shown.includes(item.id) ? i : at), -1) : -1
-  const most = name ? Math.max(1, Math.floor(maxVisible) || 1, last + 1) : Infinity
+  const begin = used ? items.findIndex((item) => shown.includes(item.id)) : -1
+  const last = begin < 0 ? 0 : begin + items.filter((item) => shown.includes(item.id)).length
+  const most = name ? Math.max(1, Math.floor(maxVisible) || 1, last) : Infinity
   const now = items.slice(0, most).map(idOf)
   if (now.join('\n') !== shown.join('\n')) setShown(now)
   const rest = items.length - most
