@@ -224,7 +224,11 @@ export function GlassBookingSlots({
   const optionOf = (time?: string) => list.current?.querySelector<HTMLElement>(`[data-slot-time="${time}"]`)
   // (The one with the focus was taken away: another has it.)
   useLayoutEffect(() => {
-    if (within.current && document.activeElement?.matches('body, :disabled')) optionOf(stop)?.focus()
+    if (!within.current || !document.activeElement?.matches('body, :disabled')) return
+    if (stop || !now.length) return optionOf(stop)?.focus()
+    // (None of this day is free any more: the day has it, and another is one arrow away.)
+    within.current = false
+    root.current?.querySelector<HTMLElement>('[role=gridcell][tabindex="0"]')?.focus()
   })
 
   const choose = (slot: Slot) => {
