@@ -189,12 +189,14 @@ function drawFitted(ctx: CanvasRenderingContext2D, source: Drawable, sw: number,
   if (clips) ctx.restore()
 }
 
-const svgCache = new WeakMap<Element, { key: string; image: HTMLImageElement; before?: HTMLImageElement }>()
+const svgCache = new WeakMap<Element, { key: string; names: string[]; image: HTMLImageElement; before?: HTMLImageElement }>()
 /** What classes and the page give the parts of an SVG beside their colours: its image has neither, so it is written on them. */
 const PARTS = ['display', 'visibility', 'opacity', 'fill-opacity']
 const PLACES = ['translate', 'rotate', 'scale']
 const STOPS = ['stop-color', 'stop-opacity']
-const LINES = ['stroke-width', 'stroke-opacity', 'stroke-dasharray', 'stroke-linecap', 'stroke-linejoin']
+/** Only where a class may have given them. */
+const SHAPES = ['x', 'y', 'width', 'height', 'cx', 'cy', 'r', 'rx', 'ry', 'd', 'clip-path', 'filter', 'vector-effect', 'paint-order', 'text-transform', 'text-decoration-line']
+const LINES = ['stroke-width', 'stroke-dashoffset', 'stroke-opacity', 'stroke-dasharray', 'stroke-linecap', 'stroke-linejoin']
 const WORDS = ['font-family', 'font-size', 'font-weight', 'font-style', 'letter-spacing', 'text-anchor', 'dominant-baseline']
 /** Set when this browser treats an SVG image as unreadable: icons are then left out. */
 let svgTaints = false
@@ -206,9 +208,15 @@ let svgTaints = false
  */
 function drawSvg(ctx: CanvasRenderingContext2D, svg: SVGSVGElement, color: string, box: Box, onStale: (() => void) | undefined, cacheKey: string) {
   if (svgTaints) return
-  const key = `${color}|${cacheKey}|${Math.round(box.w)}x${Math.round(box.h)}`
+  const its = getComputedStyle(svg)
+  // (A class or a variable further up may colour its parts anew, and nothing of the drawing itself has changed. Of a large one the first hundred parts are asked.)
+  const paints = [...svg.querySelectorAll('*')].slice(0, 100).map((part) => {
+    const style = getComputedStyle(part)
+    return style.animationName === 'none' ? style.fill + style.stroke + style.stopColor : ''
+  })
+  const keyWith = (names: string[]) => [color, cacheKey, Math.round(box.w), Math.round(box.h), ...paints, ...names.map((name) => its.getPropertyValue(name))].join('|')
   let entry = svgCache.get(svg)
-  if (!entry || entry.key !== key) {
+  if (!entry || entry.key !== keyWith(entry.names)) {
     const clone = svg.cloneNode(true) as SVGSVGElement
     const originals = [svg, ...svg.querySelectorAll('*')]
     const clones = [clone, ...clone.querySelectorAll('*')]
@@ -222,7 +230,7 @@ function drawSvg(ctx: CanvasRenderingContext2D, svg: SVGSVGElement, color: strin
       // (The opacity and the place of the whole are drawn with its box, and what moves by itself stays as it was written.)
       const still = i > 0 && style.animationName === 'none'
       const moved = still && PLACES.some((name) => style.getPropertyValue(name) !== 'none')
-      for (const name of [...PARTS, ...(moved ? [...PLACES, 'transform-origin', 'transform-box'] : []), ...(style.stroke === 'none' ? [] : LINES), ...(original instanceof SVGTextContentElement ? WORDS : []), ...(original instanceof SVGStopElement ? STOPS : [])])
+      for (const name of [...PARTS, ...(moved ? [...PLACES, 'transform-origin', 'transform-box'] : []), ...(style.stroke === 'none' ? [] : LINES), ...(original instanceof SVGTextContentElement ? WORDS : []), ...(original instanceof SVGStopElement ? STOPS : []), ...(original instanceof SVGUseElement ? ['color'] : []), ...(still && original.classList.length ? SHAPES : [])])
         if (!target.style.getPropertyValue(name) && (name !== 'opacity' || still)) target.style.setProperty(name, style.getPropertyValue(name))
     })
     // (What it takes from elsewhere on the page, an icon of a sprite or a gradient, comes along; and the paleness of the whole is not there twice.)
@@ -242,8 +250,8 @@ function drawSvg(ctx: CanvasRenderingContext2D, svg: SVGSVGElement, color: strin
     bring(clone)
     if (defs.firstChild) clone.append(defs)
     // (A colour written as a variable of the page, in a `style` or in what was brought: the image has no page to ask.)
-    const its = getComputedStyle(svg)
-    for (const name of new Set(clone.outerHTML.match(/--[\w-]+/g))) clone.style.setProperty(name, its.getPropertyValue(name))
+    const names = [...new Set(clone.outerHTML.match(/--[\w-]+/g))]
+    for (const name of names) clone.style.setProperty(name, its.getPropertyValue(name))
     clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg')
     clone.setAttribute('width', String(box.w))
     clone.setAttribute('height', String(box.h))
@@ -251,7 +259,7 @@ function drawSvg(ctx: CanvasRenderingContext2D, svg: SVGSVGElement, color: strin
     const image = new Image()
     image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(clone))}`
     // (Until the new one has loaded the last one stands for it, or a drawing that changes would blink under glass.)
-    entry = { key, image, before: entry && (entry.image.complete ? entry.image : entry.before) }
+    entry = { key: keyWith(names), names, image, before: entry && (entry.image.complete ? entry.image : entry.before) }
     if (!svgCache.has(svg)) {
       let rest = 0
       const changed = () => {
@@ -1061,7 +1069,9 @@ export function drawDom(ctx: CanvasRenderingContext2D, root: Element, options: D
       }
     } else paintFrame(style, box, rounded)
     if (element instanceof SVGSVGElement) {
-      drawSvg(ctx, element, style.color, box, onStale, cacheKey)
+      // (A drawing lies inside of its own border and the room round it.)
+      const [top, right, bottom, left] = (['Top', 'Right', 'Bottom', 'Left'] as const).map((side) => parseFloat(style[`padding${side}`]) + parseFloat(style[`border${side}Width`]))
+      drawSvg(ctx, element, style.color, { ...box, x: box.x + left, y: box.y + top, w: box.w - left - right, h: box.h - top - bottom }, onStale, cacheKey)
       return
     }
     if (element instanceof HTMLCanvasElement) {
