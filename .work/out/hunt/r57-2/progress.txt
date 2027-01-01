@@ -1,0 +1,15 @@
+product-card A=0 B=0
+coupon A=0 B=0
+number-keypad A=0 B=0
+shortcut-recorder A=0 B=1
+magnifier A=0 B=0
+dock A=0 B=0
+workspace-switcher A=0 B=0
+control-center A=1 B=0
+heatmap A=0 B=0
+card-input A=0 B=0
+drawing-canvas A=0 B=0
+user-menu A=0 B=0
+language-switcher A=0 B=0
+theme-switcher A=0 B=0
+duration-picker A=0 B=0

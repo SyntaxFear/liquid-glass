@@ -1,0 +1,14 @@
+ticket A=0 B=0
+sign-in-buttons A=0 B=0
+stopwatch A=0 B=0
+barcode-scanner A=0 B=0
+card-stack A=0 B=0
+gantt-chart A=0 B=1
+candlestick-chart A=0 B=0
+treemap A=0 B=0
+shopping-cart A=0 B=0
+map A=0 B=0
+notification-center A=0 B=0
+time-zone-picker A=0 B=0
+quick-look A=0 B=0
+call-controls A=0 B=0

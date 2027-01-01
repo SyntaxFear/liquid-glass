@@ -1,0 +1,3 @@
+module.exports=async({open,ok})=>{const p=await open('more/Svg',{nogl:true,quiet:true,width:960,height:900,wait:600})
+const one=async(tag)=>{await p.evaluate(()=>snap());await p.waitForTimeout(900);await p.screenshot({path:`${__dirname}/pic/svg-${tag}.png`});require('fs').writeFileSync(`${__dirname}/pic/svg-${tag}.json`,JSON.stringify(await p.evaluate(()=>[document.querySelector('canvas').getBoundingClientRect().top,...[...document.querySelectorAll('[data-c]')].map(e=>{const r=e.getBoundingClientRect();return[e.dataset.c,r.left,r.top,r.width,r.height]})])))}
+await one('m1');await p.evaluate(()=>turn());await p.waitForTimeout(400);await one('m2');await p.done()}

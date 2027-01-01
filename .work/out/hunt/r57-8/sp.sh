@@ -1,0 +1,1 @@
+cd /home/user/liquid-glass/.work/out/hunt/r57-8; mkdir -p t/snap; cp $1.tsx t/snap/; cp snap.cjs t/snap/$1.cjs; cd /home/user/liquid-glass; DIR=.work/out/hunt/r57-8/t/snap PROD=1 timeout 100 node .work/tools/scenes.cjs main $1

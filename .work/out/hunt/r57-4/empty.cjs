@@ -1,0 +1,2 @@
+// The header of a Tree Table keeps its columns while the rows are on their way
+module.exports = async ({ open, ok }) => { for (const width of [1280, 390]) { const p = await open('power/App', { nogl: true, width, height: 860, wait: 200 }); const X = () => p.evaluate(() => [...document.querySelectorAll('thead th')].map((e) => Math.round(e.getBoundingClientRect().left) + '+' + Math.round(e.getBoundingClientRect().width)).join(' ')); const a = await X(); await p.waitForTimeout(1500); const b = await X(); ok(`columns stay, ${width}`, a === b, a + ' → ' + b); await p.done() } }

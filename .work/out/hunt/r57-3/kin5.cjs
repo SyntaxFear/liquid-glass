@@ -1,0 +1,5 @@
+module.exports = async (x) => { const { open, ok, settle } = x
+  for (const dir of ['ltr', 'rtl']) { const p = await open('kin/App', { nogl: true, width: 390, height: 780, touch: true, dir, wait: 900 }), b = (n) => p.getByRole('button', { name: n })
+  await b(/sidebar/i).first().tap(); await settle(p, 800); await b('Title page').last().tap(); await settle(p, 900)
+  console.log(dir, JSON.stringify(await p.evaluate(() => { const g = document.querySelector('main main .grid, main .grid.max-w-3xl'), o = []; const mc = (e) => { const s = e.style.cssText; e.style.width = 'min-content'; const w = e.getBoundingClientRect().width; e.style.cssText = s; return Math.round(w) }; const walk = (e, d) => { if (d > 3) return; for (const c of e.children) { const r = c.getBoundingClientRect(); if (r.width) { o.push(['-'.repeat(d) + c.tagName, c.dataset.slot, Math.round(r.x), Math.round(r.width), mc(c)]); walk(c, d + 1) } } }; walk(g, 1); return [document.documentElement.scrollWidth, scrollX, Math.round(g.getBoundingClientRect().width), o] })))
+  await p.done() } }

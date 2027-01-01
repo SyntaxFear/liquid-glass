@@ -1,0 +1,2 @@
+module.exports = async ({ open, settle }) => { const D = '/home/user/liquid-glass/.work/out/hunt/r57-2/'; const p = await open('tailor/App', { width: 1000, height: 700, wait: 3500, theme: process.env.TH || 'light' }); const b = (n) => p.getByRole('button', { name: n })
+ await p.screenshot({ path: D + 'x1.png' }); await b(/Look closer: Harris/).click(); await settle(p, 2500); const m = b('Magnify'); await m.click({ position: { x: 250, y: 90 } }); await settle(p, 2000); await p.screenshot({ path: D + 'x2.png' }); await p.done() }

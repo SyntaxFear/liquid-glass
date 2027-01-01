@@ -1,0 +1,15 @@
+browser-tabs A=0 B=0
+booking-slots A=0 B=1
+code-editor A=0 B=1
+word-cloud A=0 B=1
+cascader A=0 B=0
+hold-button A=0 B=0
+storage-meter A=0 B=0
+back-to-top A=0 B=0
+hotspot A=0 B=0
+country-picker A=0 B=0
+confetti A=0 B=0
+page-header A=0 B=0
+leaderboard A=0 B=0
+analog-clock A=0 B=0
+comment-thread A=0 B=0

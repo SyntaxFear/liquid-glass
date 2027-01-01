@@ -1,0 +1,3 @@
+import { GlassCodeEditor } from '@/components/liquid-glass/glass-code-editor'
+import { GlassField, GlassFieldError, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
+export const Names = () => <div className="grid gap-4"><GlassField name="b"><GlassCodeEditor title="b.ged" required /><GlassFieldError match="valueMissing">Write it.</GlassFieldError></GlassField><GlassField name="q"><GlassFieldLabel>Query</GlassFieldLabel><GlassCodeEditor title="q.sql" /></GlassField><GlassCodeEditor title="c.ged" /><GlassField name="m"><GlassCodeEditor title="m.ged" aria-label="Mine" /></GlassField></div>

@@ -1,0 +1,3 @@
+module.exports = async (x) => { const { open, settle } = x, L = require('./lib.cjs')(x, 'court6'), { step } = L
+  const p = await open('court/Court', { width: 820, height: 800, wait: 2500 }), b = (n, o = {}) => p.getByRole('button', { name: n, ...o })
+  await b('Dark').click(); await settle(p, 800); await b('Room').click(); await settle(p, 2500); await b('Judge', { exact: true }).click(); await step(p, 'room', 2000); await step(p, 'room', 7000); await p.mouse.move(100, 500); await step(p, 'moved away', 3000); await p.keyboard.press('Escape'); await step(p, 'shut', 3000); L.sheet(4, 820); await p.done() }

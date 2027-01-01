@@ -1,0 +1,4 @@
+// An icon panel whose icons come from a server: does it stand at the chosen one, as it does with icons that are there at once?
+module.exports = async ({ open, ok, settle }) => { for (const s of ['Now', 'Late', 'LatePop']) { const p = await open('late/' + s, { nogl: true }); await settle(p, 2200)
+  const at = () => p.evaluate(() => { const g = document.querySelector('[role=grid]'), r = g.getBoundingClientRect(), c = g.querySelector('[aria-current], [aria-selected=true]')?.getBoundingClientRect(); return { top: g.scrollTop, seen: !!c && c.top >= r.top - 1 && c.bottom <= r.bottom + 1 } }); const a = await at(); ok(`${s}: the chosen icon is in sight`, a.seen, JSON.stringify(a))
+  await p.getByPlaceholder(/Search/).fill('zzz'); await settle(p, 200); await p.getByPlaceholder(/Search/).fill('bread'); await settle(p, 300); const b = await at(); ok(`${s}: a search stands at its top`, b.top === 0, JSON.stringify(b)); await p.done() } }

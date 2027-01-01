@@ -1,0 +1,4 @@
+module.exports = async (x) => { const { open, ok, settle } = x, L = require('./lib.cjs')(x, 'paper'), { step } = L
+  const p = await open('run/App', { width: 1000, height: 860, wait: 2500 }), b = (n, o = {}) => p.getByRole('button', { name: n, ...o })
+  await b(/gradient/).first().click(); await settle(p, 5000); await b('Meadow').click(); await settle(p, 1000); const s = await p.getByRole('dialog').getByRole('slider').first().boundingBox(); await p.mouse.move(s.x + s.width / 2, s.y + s.height / 2); await p.mouse.down(); await p.mouse.move(s.x + 90, s.y + s.height / 2, { steps: 4 }); await step(p, 'held', 1500); await p.mouse.up(); await p.keyboard.press('Escape'); await settle(p, 2000)
+  await p.getByRole('combobox', { name: 'Font' }).click(); await step(p, 'fonts', 4000); L.sheet(2, 1000); await p.done() }

@@ -1,0 +1,13 @@
+// the songs and the handing on: a menu in a row, another speed, leave while it plays, keys; a slow target and what one does meanwhile
+module.exports = async (x) => {
+  const { settle } = x, P = process.env.PHONE, { p, step, b, hit, tab, key, pic } = await require('/home/user/liquid-glass/.work/out/hunt/r57-7/lib.cjs').start(x, 'kiosk/App', process.env.GL ? 'k3gl' : 'k3')
+  const bar = (n) => hit(p.getByRole('tablist', { name: 'Aquarium' }).getByRole('tab', { name: n }))
+  const au = async () => console.log('   ', await p.evaluate(() => { const a = document.querySelector('audio'); return a ? `${a.paused ? 'still' : 'plays'} ${a.currentTime.toFixed(1)}/${a.duration} x${a.playbackRate}` : 'no audio' }))
+  await settle(p, 1000); await step('hear', () => bar('Hear'), 900)
+  await step('puffer', () => hit(b(/^Pufferfish/).first()), 700); await au(); await step('speed', () => hit(b(/speed/i).or(p.getByRole('button', { name: /^1×|1x/ })).first()), 700, 'speed'); await au(); await settle(p, 2600); await step('the next came', () => settle(p, 10), 300, 'next'); await au()
+  if (P) await step('swipe', async () => { const c = await p.context().newCDPSession(p), r = await b(/^Spotted/).first().boundingBox(), y = r.y + r.height / 2; const t = (type, x) => c.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] }); await t('touchStart', 300); for (let i = 1; i < 12; i++) { await t('touchMove', 300 - i * 14); await settle(p, 16) } await t('touchEnd') }, 900, 'swipe'); else await step('menu', () => hit(b(/^More.*Spotted/)), 700, 'menu')
+  await step('see it', () => hit(P ? b('See it').first() : p.getByRole('menuitem', { name: 'See it' })), 1500, 'seen'); await au()
+  await step('share', () => hit(b('Take it home')), 900); await step('two at once', async () => { await hit(b(/Phone/)); await hit(b(/School/).first()).catch(() => 0) }, 1200); await step('open again, arrows', async () => { await hit(b('Take it home')); await settle(p, 800); if (!P) await key('End') }, 500, 'end'); await step('shut by the cross', () => hit(b('Close')), 900); await step('sheet, esc in the middle', async () => { await hit(b('Take it home')); await settle(p, 800); await hit(b(/Phone/)); await settle(p, 60); await p.keyboard.press('Escape') }, 1300, 'late')
+  if (!P) { await bar('Hear'); await settle(p, 800); await step('keys: song', async () => { await tab(/Pufferfish/); await key('Enter') }, 600); await step('k', () => key('k'), 300); await au(); await step('shuffle', async () => { await tab(/Shuffle/i); await key(' ') }, 300, 'shuffle') }
+  await p.done()
+}

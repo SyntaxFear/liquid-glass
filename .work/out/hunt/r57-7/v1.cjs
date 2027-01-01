@@ -1,0 +1,22 @@
+module.exports = async (x) => {
+  const { settle } = x, P = process.env.PHONE, { p, step, b, hit, pic } = await require('/home/user/liquid-glass/.work/out/hunt/r57-7/lib.cjs').start(x, 'vet/App', 'v1')
+  const pet = async (n) => { if (P) { await hit(b(/sidebar/i).first()); await settle(p, 800) } await hit(b(n).last()) }
+  const tab = (n) => hit(p.getByRole('radio', { name: n }).or(p.getByRole('tab', { name: n })).first())
+  await settle(p, 1400); await pic('home')
+  const d = p.getByRole('slider', { name: /What happens/ })
+  await step('read Operation', async () => { const t = d.page().locator('text=Operation').last(); const r = await p.evaluate(() => { const e = [...document.querySelectorAll('body *')].filter((e) => e.children.length === 0 && e.textContent === 'Operation' && e.getClientRects().length && !e.closest('table')); const r = e[e.length - 1].getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2] }); P ? await p.touchscreen.tap(...r) : (await p.mouse.move(...r), await p.mouse.down(), await p.mouse.up()) }, 900, 'read')
+  await step('go', () => hit(b(/^Go to|^Point/)), 900, 'went')
+  await step('blood', () => tab('Blood'), 1100, 'blood')
+  await step('mitsi', () => pet('Mitsi'), 1100, 'mitsi')
+  await step('blood in', () => settle(p, 2300), 500, 'bloodin')
+  await step('bill', () => tab('Bill'), 1300, 'bill')
+  await step('teeth twice', async () => { const o = p.getByRole('option', { name: /Teeth/ }); P ? (await o.tap(), await hit(b('Add'))) : await o.dblclick() }, 900, 'teeth')
+  await step('filter x, all, add', async () => { await p.getByPlaceholder('Filter').first().fill('x-'); await settle(p, 300); await hit(p.getByRole('checkbox', { name: /Select all/ }).first()); await hit(b('Add')) }, 900, 'xray')
+  await step('pay', () => hit(b('Take the money')), 1400, 'paid')
+  await step('undo', () => hit(b('Undo')), 1000, 'unpaid')
+  await step('remove blood', async () => { await hit(p.getByRole('option', { name: /Blood count/ })); await hit(b('Remove')) }, 900, 'removed')
+  await step('pay', () => hit(b('Take the money')), 1400)
+  await step('bruno', () => pet('Bruno'), 1100, 'bruno')
+  await step('princess', () => pet(/Princess/), 1100, 'princess')
+  await p.done()
+}

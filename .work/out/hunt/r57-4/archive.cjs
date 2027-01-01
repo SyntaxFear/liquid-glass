@@ -1,0 +1,46 @@
+const S = require('./step.cjs'), L = require('./lib.cjs'), PART = process.env.PART ?? 'a', PHONE = !!process.env.PHONE
+module.exports = async ({ open, ok }) => {
+  const p = await open('archive/App', { wait: 300, nogl: !process.env.GL, theme: process.env.DARK ? 'dark' : 'light', ...(PHONE ? { width: 390, height: 800, touch: true } : { width: 1280, height: 860 }) })
+  const st = S(p, 'ar' + (PHONE ? 'p' : 'm') + PART), B = (name, x = true) => p.getByRole('button', { name, exact: x }), go = (l) => (PHONE ? l.tap() : l.click())
+  const nav = async (n) => { if (PHONE) { await go(B('Toggle sidebar').first()); await p.waitForTimeout(700) } await go(B(n, false).first()); if (PHONE) { await p.waitForTimeout(500); if (await p.getByRole('dialog').count()) await p.keyboard.press('Escape') } }
+  const tile = (t) => p.getByRole('listitem').filter({ hasText: t }), hearts = () => p.evaluate(() => console.info([...document.querySelectorAll('[role=listitem] button[aria-pressed]')].map((b) => b.getAttribute('aria-label') + b.innerText)))
+  const lit = () => p.evaluate(() => [...document.querySelectorAll('[aria-current]')].map((e) => e.innerText).join('|'))
+  if (PART === 'a') {
+    await st('loading', null, 100)
+    await st('there', null, 1300)
+    await st('like', () => go(tile('mill song').getByRole('button', { name: /^Like/ })), 200)
+    await st('like fails', () => go(tile('ferryman').getByRole('button', { name: /^Like/ })), 1300)
+    await st('like again', () => go(tile('ferryman').getByRole('button', { name: /^Like/ })), 1300)
+    await st('unfold', () => go(tile('mill song').getByRole('button', { name: 'More' })))
+    await st('sleeve', () => PHONE ? tile('Lullabies').tap() : tile('Lullabies').click({ position: { x: 60, y: 60 } }), 1100)
+    await st('unlike on back', () => go(tile('Lullabies').getByRole('button', { name: /^Like/ })))
+    await st('more', () => go(B('More').last()), 1500)
+    await st('liked', () => nav('Liked'))
+    await st('unlike here: goes', () => go(tile('mill song').getByRole('button', { name: /^Like/ })), 1200)
+    await st('last one goes', () => go(tile('ferryman').getByRole('button', { name: /^Like/ })), 1200)
+    await st('back to all', () => go(B('All recordings').last()))
+    await st('find', () => p.getByRole('textbox', { name: 'Find' }).fill('valley'), 1000)
+    await st('find none', () => p.getByRole('textbox', { name: 'Find' }).fill('xyz'), 1000)
+    await st('emptied', () => p.getByRole('textbox', { name: 'Find' }).fill(''), 1000)
+  }
+  if (PART === 'b') {
+    await p.waitForTimeout(1200)
+    const Lx = (n) => p.getByRole('dialog').getByRole('button', { name: n })
+    await st('listen', () => go(tile('mill song').getByRole('button', { name: 'Listen' })), 1300)
+    await st('press a line', () => go(p.getByRole('dialog').getByText('Flour on the window sill')), 1000); console.log(await lit())
+    await st('play', () => go(Lx(/^Play/).first()), 3500); console.log(await lit())
+    await st('papers', () => go(p.getByRole('radio', { name: 'Papers' })))
+    await st('open recorded', () => go(p.getByRole('treeitem', { name: /recorded/ }).first()))
+    await st('find tape', async () => { await p.getByRole('searchbox').or(p.getByPlaceholder('Find in the papers')).first().fill('tape') })
+    await st('words again', () => go(p.getByRole('radio', { name: 'Words' })), 1200); console.log(await lit())
+    await st('next', () => go(Lx(/^Next/)), 1600); console.log(await lit())
+    await st('play ferry', () => go(Lx(/^Play/).first()), 1500); console.log(await lit())
+    await st('papers of ferry', () => go(p.getByRole('radio', { name: 'Papers' })))
+    await st('next: no words', async () => { await go(Lx(/^Next/)) }, 1500)
+    await st('like in sheet', () => go(Lx(/^Like/)))
+    await st('words', () => go(p.getByRole('radio', { name: 'Words' })))
+    await st('first again, dark', async () => { await go(Lx(/^Previous/)); await p.waitForTimeout(500); await go(Lx(/^Previous/)); await p.evaluate(() => (document.documentElement.dataset.theme = 'dark')) }, 1300)
+    await st('close', () => p.keyboard.press('Escape'), 1200)
+  }
+  await p.done()
+}

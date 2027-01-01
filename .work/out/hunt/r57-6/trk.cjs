@@ -1,0 +1,14 @@
+const D = '/home/user/liquid-glass/.work/out/hunt/r57-6'
+module.exports = async (x) => {
+  const { open, ok, settle } = x
+  const p = await open('tram/App', { nogl: true, width: 1100, height: 860, theme: 'dark' })
+  const { pic, step, b, foc } = require(D + '/lib.cjs')(x, p, 'tk'); const k = async (...a) => { for (const s of a) { await p.keyboard.press(s); await settle(p, 130) } }
+  const tabTo = async (re, max = 60) => { for (let i = 0; i < max; i++) { await p.keyboard.press('Tab'); await settle(p, 30); if (re.test(await foc())) return } throw new Error('never reached ' + re) }
+  const val = () => p.getByRole('textbox', { name: 'What' }).inputValue()
+  await step('doors', async () => { await tabTo(/They shut/); await k('Enter') }, 800); await step('rule', async () => { await k('Tab', 'Enter') }, 2500); await step('in the pdf', async () => { await p.getByRole('region', { name: 'The rule' }).focus(); await k('+', '+', 'End') }, 900); await pic(1); await step('esc: shuts', () => k('Escape'), 900)
+  await step('say', async () => { await p.getByRole('tab', { name: 'Drive' }).focus(); await k('ArrowRight') }, 700); await step('typing', async () => { await p.getByRole('textbox', { name: 'What' }).focus(); await p.keyboard.type('The bridge is ', { delay: 30 }); await p.evaluate(() => { late(3); ring() }); await p.keyboard.type('open again', { delay: 80 }) }, 900); await pic(2); console.log(await val()); await step('esc', () => k('Escape'), 900); await step('lock with text', () => p.evaluate(() => { ring(); setTimeout(lock, 500) }), 1600); await pic(3); await step('tab in lock', () => k('Tab'), 200); await step('tab', () => k('Tab'), 200); await step('tab', () => k('Tab'), 200); await step('esc: stays', () => k('Escape'), 700)
+  await step('End', async () => { const s = p.getByRole('slider').locator('visible=true').last(); await s.focus(); await k('End') }, 1200); await pic(4); await step('esc: back to the time', () => k('Escape'), 900); await pic(5); await step('End', async () => { await k('End') }, 1200); await step('wrong', () => p.keyboard.type('1111', { delay: 40 }), 1300); await step('wrong2', () => p.keyboard.type('1111', { delay: 40 }), 1300); await step('right', () => p.keyboard.type('7777', { delay: 40 }), 1700); await pic(6); console.log(await val())
+  await step('say', async () => { await b('Say it').focus(); await k('Enter') }, 700); await step('rules', async () => { await p.getByRole('tab', { name: 'Say' }).focus(); await k('ArrowRight') }, 700); await step('box', async () => { await p.locator('#box').focus(); await k('End') }, 900); await pic(7); await step('book', async () => { await b('The whole book').focus(); await k('Enter') }, 2800); await pic(8); await step('esc', () => k('Escape'), 900)
+  await step('back to say', async () => { await p.getByRole('tab', { name: 'Rules' }).focus(); await k('ArrowLeft') }, 700); await pic(9)
+  await p.done()
+}
