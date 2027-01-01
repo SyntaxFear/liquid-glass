@@ -207,7 +207,7 @@ export function GlassPickerBoard<T>({ groups, find, onPick, keyOf, nameOf, draw,
     seen.observe(el)
     return () => seen.disconnect()
     // (As it opens or gets another width, and never while somebody looks around.)
-  }, [across])
+  }, [across, !everything.rows.length])
 
   // A press on a kind goes there at once: past a thousand emoji there is nothing to see on the way.
   const goal = useRef<string | null>(null)
