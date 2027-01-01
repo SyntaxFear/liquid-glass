@@ -15,7 +15,7 @@
 // nothing else would say that there is more. It finds the box by itself: the element before it, or the
 // one you hand over as `of`.
 
-import { useCallback, useLayoutEffect, useRef, useState, type Ref, type RefObject } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type Ref, type RefObject } from 'react'
 
 /** For the box: the browser's own bars out of sight. */
 export const NO_BARS = '[scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
@@ -56,7 +56,53 @@ export function useCut(given?: Ref<HTMLElement>, least?: number) {
     },
     [given, measure],
   )
-  return { ref, cut }
+  return { ref, cut, box }
+}
+
+const STOPS = 'a[href],button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled),summary,[tabindex]:not([tabindex="-1"]),[contenteditable]'
+/**
+ * The `tabIndex` of a box of words in a pane: once they scroll (`cut`) and nothing in them can be reached, the box is a stop
+ * of its own. A browser would stop there by itself, but the pane keeps Tab to itself and passes over it.
+ * `still`: in a Drawer, which scrolls what gets the focus into sight and would take the box itself for a field.
+ */
+export function useWordsStop(box: RefObject<HTMLElement | null>, cut: boolean, still = false) {
+  const [stop, setStop] = useState(false)
+  useEffect(() => {
+    // (Not before the pane has given the focus away: that stays as it was. Nor is a box that has the focus turned off.)
+    const el = box.current
+    if (!el) return
+    let later = 0
+    const look = () => {
+      clearTimeout(later)
+      later = window.setTimeout(() => setStop((was) => ((cut || el.scrollHeight > el.clientHeight + 1) && !el.querySelector(STOPS)) || (was && el === document.activeElement)), 50)
+    }
+    look()
+    // (What is in it may come, or be turned off, by itself: a part of yours that fetches its own words.)
+    const changed = new MutationObserver(look)
+    changed.observe(el, { childList: true, subtree: true, characterData: true, attributeFilter: ['disabled'] })
+    return () => {
+      clearTimeout(later)
+      changed.disconnect()
+    }
+  })
+  useEffect(() => {
+    const el = box.current
+    if (!still || !el) return
+    const hold = (event: Event) => void (event.target === el && event.stopPropagation())
+    // (A mouse pulls a Drawer by all that is no control, and to it a stop is one: for the press it is none.)
+    const pulled = () => {
+      if (el.tabIndex !== 0) return
+      el.tabIndex = -1
+      setTimeout(() => el.hasAttribute('tabindex') && (el.tabIndex = 0))
+    }
+    el.addEventListener('focusin', hold)
+    el.addEventListener('pointerdown', pulled)
+    return () => {
+      el.removeEventListener('focusin', hold)
+      el.removeEventListener('pointerdown', pulled)
+    }
+  }, [box, still])
+  return stop ? 0 : undefined
 }
 
 /** What is seen of a thumb, here and in GlassScrollArea: drawn at the outer side of the 14 px that can be held. */

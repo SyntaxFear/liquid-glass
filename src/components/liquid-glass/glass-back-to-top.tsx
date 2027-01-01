@@ -17,7 +17,7 @@
 import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
 
 import { BUTTON_SQUARE, GlassButton, type GlassButtonProps } from './glass-button'
-import { SLACK, floats } from './glass-floating-action-button'
+import { SLACK, floats, useDial } from './glass-floating-action-button'
 import { Glyph, SPRING, goesWith, still } from './glass-parts'
 import { GlassProgressCircle } from './glass-progress-circle'
 
@@ -137,6 +137,30 @@ function focusOn(box: Element) {
   else back()
 }
 
+/** The way up. A list whose rows find their height on the way (GlassVirtualList) ends the browser's glide: where it has stood still for `RESTS` ms it is there at once. Whoever takes hold of it meanwhile stays where they are. */
+const RESTS = 150
+function rise(box: Element) {
+  box.scrollTo({ top: 0, behavior: still() ? 'instant' : 'smooth' })
+  const off = new AbortController()
+  let timer = 0
+  const wait = () => {
+    clearTimeout(timer)
+    timer = window.setTimeout(() => {
+      off.abort()
+      if (box.scrollTop > 0) box.scrollTo({ top: 0, behavior: 'instant' })
+    }, RESTS)
+  }
+  const stop = (event: Event) => {
+    clearTimeout(timer)
+    // (A finger holds the page: the browser's own glide would go on under it.)
+    if ((event as PointerEvent).pointerType === 'touch') box.scrollTo({ top: box.scrollTop, behavior: 'instant' })
+    off.abort()
+  }
+  for (const type of ['wheel', 'pointerdown', 'touchstart', 'keydown']) addEventListener(type, stop, { signal: off.signal, capture: true, passive: true })
+  addEventListener('scroll', wait, { signal: off.signal, capture: true, passive: true })
+  wait()
+}
+
 const Shown = createContext<{ icon: ReactNode; label: string; extended: boolean; share: number | null }>({ icon: null, label: '', extended: false, share: null })
 /** The icon, in its ring, and the word. (By context, not by props: GlassButton's GlassSwap builds anew whatever is given something else.) */
 function Face() {
@@ -173,7 +197,9 @@ export function GlassBackToTop({
   onClick,
   ...rest
 }: GlassBackToTopProps) {
-  const { root, box, far, share } = useWay(after, showProgress)
+  const { root, box, far: down, share } = useWay(after, showProgress)
+  const aside = useDial(position)
+  const far = down && !aside
   const [there, setThere] = useState(far)
   if (far && !there) setThere(true)
   useEffect(() => {
@@ -201,7 +227,7 @@ export function GlassBackToTop({
                 if (event.defaultPrevented || !box.current) return done
                 // (The focus first: a Sheet scrolls to what gets it, and would call off the way up.)
                 focusOn(box.current)
-                box.current.scrollTo({ top: 0, behavior: still() ? 'instant' : 'smooth' })
+                rise(box.current)
                 return done
               }}
               className={`${!extended ? BUTTON_SQUARE[size] : !showProgress ? '' : size === 'lg' ? 'ps-2!' : 'ps-1!'} ${buttonClassName}`}

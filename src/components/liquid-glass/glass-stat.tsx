@@ -97,7 +97,7 @@ const COLUMNS = {
   4: '@min-[280px]:grid-cols-[repeat(2,minmax(min-content,1fr))] @min-[600px]:grid-cols-[repeat(4,minmax(min-content,1fr))]',
 }
 /** Each figure draws the line before it and the line over it. Those of the first column and the first row lie outside the group, which cuts them off. */
-const LINES = 'relative px-5 py-4 before:absolute before:inset-y-4 before:-start-px before:w-px before:bg-current/15 after:absolute after:inset-x-5 after:-top-px after:h-px after:bg-current/15'
+const LINES = '[:where(&)]:relative px-5 py-4 before:absolute before:inset-y-4 before:-start-px before:w-px before:bg-current/15 after:absolute after:inset-x-5 after:-top-px after:h-px after:bg-current/15'
 
 const Group = createContext<{ size: GlassStatSize; glass: boolean } | null>(null)
 

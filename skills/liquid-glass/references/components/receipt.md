@@ -119,7 +119,7 @@ This example also uses Dialog:
 npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/dialog.json
 ```
 
-In a dialog, on a card or a panel it is `variant="bare"`, with no paper of its own. In a list of many, `prints={false}` has them all there at once.
+In a dialog, on a card or a panel it is `variant="bare"`, with no paper of its own. So it is over a photo or a strong gradient: put it `bare` on a GlassCard, or on a dark page its quiet lines are hard to read. In a list of many, `prints={false}` has them all there at once.
 
 ## API reference
 

@@ -155,7 +155,7 @@ export default function Demo() {
 | `controller` | `GlassLoadingBarController` | — | What starts and ends it: `createLoadingBar()`. |
 | `loading` | `boolean` | `false` | The same with a boolean: it runs for as long as this is true. |
 | `delay` | `number` | `120` | Work that is over sooner than this (ms) shows nothing. |
-| `color` | `string` | — | The colour of the line, any CSS colour; the bead takes a little of it. By default the kit's blue. |
+| `color` | `string` | — | The colour of the line, any CSS colour but `currentColor`; the bead takes a little of it. By default the kit's blue. |
 | `label` | `string` | `'Loading'` | What a screen reader calls it. |
 | `className` | `string` | — | Its place (`top-14`, `absolute`) and its layer (`z-*`). |
 | `createLoadingBar() start` | `() => void` | — | Something has begun. Every `start` has a `done` of its own. |

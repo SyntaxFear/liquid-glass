@@ -85,6 +85,8 @@ export default function Demo() {
 npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/tree-table.json
 ```
 
+The ticks and the empty state stand on UI SDK, so Tree Table needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
 ## Usage
 
 ```tsx

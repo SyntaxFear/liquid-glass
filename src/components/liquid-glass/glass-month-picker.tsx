@@ -278,6 +278,11 @@ export function GlassMonthPicker({
   )
 
   const text = value && formatDate(`${value}-01`, locale, { month: 'long', year: 'numeric' })
+  // (For a narrow field, by its class: the text of the field stays one.)
+  const short = value && formatDate(`${value}-01`, locale, { month: 'short', year: 'numeric' })
+  // (A field as wide as its content, `w-fit`, has it all; and so have the words that stand in for a month.)
+  const narrow = text && !/(^|\s)!?w-(fit|auto|max)(\s|$)/.test(className)
+  const long = text && text.length > 14
   const said = { id, 'aria-label': label && `${label}, ${text ?? placeholder}`, 'aria-labelledby': labelledBy, 'aria-describedby': describedBy }
   const names = field ? field.props(said) : said
   const corners = /(^|\s)!?rounded-/.test(className) ? '' : 'rounded-full'
@@ -294,8 +299,8 @@ export function GlassMonthPicker({
     children: (
       <>
         <GlassPopupAnchor popup={popup} field glass={INPUT_GLASS} />
-        <span id={made} className={`min-w-0 flex-1 truncate text-start ${text ? '' : 'font-normal opacity-60'}`}>
-          {text ?? placeholder}
+        <span id={made} className={`min-w-0 flex-1 truncate text-start ${narrow ? '@container [contain-intrinsic-inline-size:8.5em]' : ''} ${text ? '' : 'font-normal opacity-60'}`}>
+          {narrow ? <><span className={long ? '@max-[10.5em]:hidden' : '@max-[8em]:hidden'}>{text}</span><span data-short={short} className={`before:content-[attr(data-short)] ${long ? '@min-[10.5em]:hidden' : '@min-[8em]:hidden'}`} /></> : text || placeholder}
         </span>
         <Glyph name="calendar" className="opacity-60" />
       </>
@@ -306,7 +311,7 @@ export function GlassMonthPicker({
       {...rest}
       ref={joined}
       data-month-field={made}
-      className={`relative flex ${upTo(className, 'w-56')} ${corners} ${className}`}
+      className={`[:where(&)]:relative flex ${upTo(className, 'w-56')} ${corners} ${className}`}
       onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
         onKeyDown?.(event)
         // As a select opens.

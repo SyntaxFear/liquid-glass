@@ -35,7 +35,7 @@ import { Fragment, useEffect, useId, useRef, useState, type HTMLAttributes, type
 import { GlassAskButton } from './glass-ask-button'
 import { GlassCard } from './glass-card'
 import { GlassPrice, isAmount, SHORT, useMoney, type GlassMoneyFormat } from './glass-money'
-import { Glyph, INK, ownWidth, PICKED, PLATE, QUIET, TONE, useValue } from './glass-parts'
+import { Glyph, INK, across, PICKED, PLATE, QUIET, TONE, useValue } from './glass-parts'
 import { GlassSoftButton } from './glass-soft-button'
 import { SURFACE_CARD } from './glass-surface'
 import { GlassTable, GlassTableBody, GlassTableCaption, GlassTableCell, GlassTableHead, GlassTableHeader, GlassTableRow } from './glass-table'
@@ -240,7 +240,7 @@ export function GlassPricingTable({
   const sub = `grid grid-rows-subgrid ${span}`
 
   return (
-    <div {...rest} className={`not-prose min-w-0 ${ownWidth(className) ? '' : 'w-full'} ${className}`}>
+    <div {...rest} className={`not-prose min-w-0 ${across(className)} ${className}`}>
       <div className="mx-auto flex flex-col gap-5" style={{ maxWidth: `${Math.max(plans.length, 1) * 24}rem` }}>
         {periods.length > 1 && (
           <div className={`flex justify-center transition-opacity duration-150 ${asking !== null ? 'opacity-40' : ''}`} inert={asking !== null}>
@@ -283,7 +283,7 @@ export function GlassPricingTable({
                   {buttons && (
                     <div className="flex min-w-0 pt-1">
                       {mine ? (
-                        <GlassAskButton {...button} label={say.current} pendingLabel={say.pending} successLabel={say.current} errorLabel={say.error} about={name} done className={`${button.className} opacity-100!`} />
+                        <GlassAskButton {...button} label={say.current} pendingLabel={say.pending} successLabel={say.current} errorLabel={say.error} about={name} of={key} done className={`${button.className} opacity-100!`} />
                       ) : href !== undefined ? (
                         <GlassSoftButton {...button} asChild disabled={off}>
                           <a id={`${name}-go`} href={href} aria-labelledby={`${name}-go ${name}`}>

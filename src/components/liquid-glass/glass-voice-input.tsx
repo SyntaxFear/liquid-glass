@@ -32,7 +32,7 @@ import { getGlassEngine, stepSpring, type Spring } from './engine'
 import { BUTTON_FALLBACK, type GlassButtonSize } from './glass-button'
 import { GlassLayer, GlassSwap, followGlass } from './glass-layer'
 import { hush, useGlassClock } from './glass-media'
-import { FOCUS, FOCUS_INSIDE, Glyph, noWider, ownsTap, PICKED, TONE } from './glass-parts'
+import { inlineFit, FOCUS, FOCUS_INSIDE, Glyph, noWider, ownsTap, PICKED, TONE } from './glass-parts'
 import { GlassSoftButton } from './glass-soft-button'
 import { GlassSpinner } from './glass-spinner'
 import { GlassStatusDot } from './glass-status-dot'
@@ -617,7 +617,7 @@ export function GlassVoiceInput({
         event.stopPropagation()
         cancel()
       }}
-      className={`relative inline-flex ${noWider(className)} shrink-0 justify-end rounded-full font-medium select-none has-[>button:disabled]:opacity-40 ${row} ${text} ${soft ? `border border-transparent transition-[background-color,opacity,scale] duration-150 ${open ? 'bg-current/10' : 'opacity-70 motion-safe:active:scale-[0.97] hover:opacity-100 has-[:focus-visible]:opacity-100'}` : BUTTON_FALLBACK} ${has('w') ? '' : 'w-72'} ${className}`}
+      className={`[:where(&)]:relative ${inlineFit(className)} ${noWider(className)} shrink-0 justify-end rounded-full font-medium select-none has-[>button:disabled]:opacity-40 ${row} ${text} ${soft ? `border border-transparent transition-[background-color,opacity,scale] duration-150 ${open ? 'bg-current/10' : 'opacity-70 motion-safe:active:scale-[0.97] hover:opacity-100 has-[:focus-visible]:opacity-100'}` : BUTTON_FALLBACK} ${has('w') ? '' : 'w-72'} ${className}`}
       style={{ ...style, width: tall }}
       {...rest}
     >

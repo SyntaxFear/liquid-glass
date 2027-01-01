@@ -271,7 +271,7 @@ export function GlassTreemap({
   const goal = useSame(layout?.goal ?? null)
   const born = useSame(layout?.born ?? null)
   // (Words that come or go have to be put in their place, though nothing moves.)
-  useMoves(goal, born, layout ? layout.named.map(({ i }) => i).join() : '', place, seen, paint, () => pictureAgain(svg.current))
+  useMoves(goal, born, layout ? `${layout.named.map(({ i }) => i)} ${drawn.join('|')}` : '', place, seen, paint, () => pictureAgain(svg.current))
 
   const spotOf = (i: number) => layout?.goal[tiles[i].id] ?? [0, 0, 0, 0]
   const find = (px: number, py: number) => {
@@ -329,7 +329,7 @@ export function GlassTreemap({
   const part = tile && groups[tile.group]?.named ? groups[tile.group] : null
 
   return (
-    <div ref={root} className={`not-prose relative min-w-0 ${fills(className)} [:where(&)]:text-start ${className}`} {...rest}>
+    <div ref={root} className={`not-prose [:where(&)]:relative min-w-0 ${fills(className)} [:where(&)]:text-start ${className}`} {...rest}>
       <div ref={room} className="relative isolate" style={{ height }}>
         {!some && <div className="grid h-full place-items-center">{typeof empty === 'string' ? <GlassEmptyState size="sm" title={empty} /> : empty}</div>}
         {layout && (
@@ -359,7 +359,7 @@ export function GlassTreemap({
                 </div>
               ))}
             </div>
-            <div {...reading.props} data-drawer-no-drag="" data-carousel-no-drag="" aria-label={caption} aria-labelledby={labelledBy} className={`absolute -inset-1.5 touch-pan-y rounded-[14px] select-none [-webkit-touch-callout:none] ${FOCUS}`} />
+            <div {...reading.props} data-drawer-no-drag="" data-carousel-no-drag="" aria-label={caption} aria-labelledby={labelledBy} className={`absolute inset-0 touch-pan-y rounded-[8px] select-none [-webkit-touch-callout:none] ${FOCUS} focus-visible:outline-offset-8!`} />
             {tile && read !== null && (
               <ReadingGlass
                 open={reading.active !== null}

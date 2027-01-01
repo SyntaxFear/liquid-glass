@@ -119,7 +119,7 @@ export function GlassDropdownMenuTrigger({ children, asChild = false, className 
   return (
     <MenuTrigger
       data-glass-host=""
-      className={`${giveWay(className, 'h-10 px-5')} inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border border-black/10 bg-white/60 text-sm font-semibold whitespace-nowrap text-neutral-900 outline-none select-none focus-visible:ring-2 focus-visible:ring-[#3291FF] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/15 dark:bg-white/10 dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900 [&_svg]:size-4 [&_svg]:shrink-0 ${className}`}
+      className={`${giveWay(className, 'h-10 px-5')} [:where(&)]:inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border border-black/10 bg-white/60 text-sm font-semibold whitespace-nowrap text-neutral-900 outline-none select-none focus-visible:ring-2 focus-visible:ring-[#3291FF] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/15 dark:bg-white/10 dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900 [&_svg]:size-4 [&_svg]:shrink-0 ${className}`}
       {...rest}
       {...press}
     >
@@ -142,6 +142,7 @@ export function GlassDropdownMenuContent({ children, className = '', sideOffset,
       sideOffset={sideOffset ?? (over ? 0 : 12)}
       align={align}
       className={`group/glass min-w-44 ${noWider(className, 'max-w-[calc(100vw-1rem)]')} rounded-3xl ${/(^|\s)!?p-/.test(className) ? '' : 'p-1.5'} text-[15px] text-neutral-900 outline-none dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900 flex flex-col ${over && sideOffset === undefined ? (centered ? `${OVER_CENTER} ${OVER_ROOM.center}` : `${OVER_EDGE} ${OVER_ROOM.edge}`) : OPENED_ROOM} ${className}`}
+      {...(rest['aria-label'] && { 'aria-labelledby': '' })}
       {...rest}
       {...(centered ? { side: 'bottom' as const } : null)}
     >
@@ -163,7 +164,7 @@ export function GlassDropdownMenuItem({ children, className = '', onSelect, ...r
   return (
     <MenuItem
       onSelect={selects(onSelect, rest.closeOnSelect === false)}
-      className={`relative flex h-10 cursor-pointer items-center gap-2.5 rounded-2xl px-3.5 font-medium whitespace-nowrap outline-none select-none data-[disabled]:cursor-not-allowed data-[highlighted]:bg-current/10 data-[destructive]:text-red-600 dark:data-[destructive]:text-red-400 group-data-[glass-tone=light]/glass:data-[destructive]:text-red-600 group-data-[glass-tone=dark]/glass:data-[destructive]:text-red-400 [&_svg]:size-4 [&_svg]:shrink-0 ${className}`}
+      className={`[:where(&)]:relative flex h-10 cursor-pointer items-center gap-2.5 rounded-2xl px-3.5 font-medium whitespace-nowrap outline-none select-none data-[disabled]:cursor-not-allowed data-[highlighted]:bg-current/10 data-[destructive]:text-red-600 dark:data-[destructive]:text-red-400 group-data-[glass-tone=light]/glass:data-[destructive]:text-red-600 group-data-[glass-tone=dark]/glass:data-[destructive]:text-red-400 [&_svg]:size-4 [&_svg]:shrink-0 ${className}`}
       {...rest}
     >
       {typeof children === 'function' ? children : cutWords(children)}

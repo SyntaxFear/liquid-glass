@@ -38,7 +38,8 @@ import { GlassButtonGroup, GlassButtonGroupItem, GlassButtonGroupSeparator, type
 import { GlassCard } from './glass-card'
 import { EMOJI_DATA } from './glass-emoji-data'
 import type { GlassTempo } from './engine'
-import { FOCUS, Glyph, noWider, onlyMost, ownHeight, ownWidth, POP, SPRING, SURFACE_INK, useValue, useOpenAlong, ownsTap, onlyChild } from './glass-parts'
+import { zoomOf } from './controls/shared'
+import { FOCUS, Glyph, noWider, mostly, onlyMost, ownHeight, across, ownWidth, POP, SPRING, SURFACE_INK, useValue, useOpenAlong, ownsTap, onlyChild } from './glass-parts'
 import { GlassPickerBoard, PANE, rankOf, wordsOf } from './glass-picker-board'
 import { GlassPopupAnchor, GlassPopupSurface, SURFACE_CARD, useGlassPopup } from './glass-popup'
 import { useRoving } from './glass-roving'
@@ -387,7 +388,7 @@ function Tones({ label, names, tone, onChoose, onLeave }: { label: string; names
 /** The pane alone, always open, in the page. */
 export function GlassEmojiPanel({ onEmojiSelect, skinTone, defaultSkinTone, onSkinToneChange, storageKey, frequent, labels, className = '', ...rest }: GlassEmojiPanelProps) {
   const corners = /(^|\s)!?rounded-/.test(className) ? '' : 'rounded-[32px]'
-  const width = ownWidth(className) ? '' : onlyMost(className) ? 'w-[min(19.5rem,100%)]' : 'w-78'
+  const width = ownWidth(className) ? across(className) : onlyMost(className) ? mostly(className, 'w-[min(19.5rem,100%)]') : 'w-78'
   const tall = ownHeight(className) ? '' : 'h-108'
   return (
     // (12 px of room around it, one of which is the card's border.)
@@ -438,7 +439,7 @@ export function GlassEmojiPicker({ children, asChild = false, size = 'md', close
             aria-label={name}
             disabled={disabled}
             style={{ fontFamily: FONT }}
-            className={`inline-grid shrink-0 cursor-pointer place-items-center leading-none select-none ${FOCUS} disabled:cursor-not-allowed disabled:opacity-40 ${BUTTON_FALLBACK} ${/(^|\s)!?rounded-/.test(className) ? '' : 'rounded-full'} ${BUTTON[size]} ${SURFACE_INK} ${className}`}
+            className={`[:where(&)]:inline-grid shrink-0 cursor-pointer place-items-center leading-none select-none ${FOCUS} disabled:cursor-not-allowed disabled:opacity-40 ${BUTTON_FALLBACK} ${/(^|\s)!?rounded-/.test(className) ? '' : 'rounded-full'} ${BUTTON[size]} ${SURFACE_INK} ${className}`}
           >
             <GlassPopupAnchor popup={popup} />
             <span className="grid place-items-center">{children ?? <Kind name="smile" className="" />}</span>
@@ -502,7 +503,7 @@ export function GlassReactionBar({ value: given, defaultValue = null, onValueCha
     const box = event.currentTarget.getBoundingClientRect()
     const first = event.currentTarget.querySelector('button')?.getBoundingClientRect()
     if (!first) return null
-    const x = isRtl(event.currentTarget) ? first.right - event.clientX : event.clientX - first.left
+    const x = (isRtl(event.currentTarget) ? first.right - event.clientX : event.clientX - first.left) / zoomOf(event.currentTarget as HTMLElement)
     return x >= 0 && x <= s.px * list.length && event.clientY > box.top - 32 && event.clientY < box.bottom + 32 ? x : null
   }
   const choose = (bar: Element | null, emoji: string) => {

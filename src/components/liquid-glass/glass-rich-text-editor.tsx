@@ -66,7 +66,7 @@ import { EDITOR_KEYS, cleanHtml, createEditor, readLink, type GlassEditor, type 
 import { useGrow } from './glass-grow'
 import { INPUT_GLASS, INPUT_SHAKE, useInputShake, type GlassInputSize } from './glass-input'
 import { GlassLayer, followGlass } from './glass-layer'
-import { Glyph, INK, LINE, ownWidth, POP, QUIET, QUIET_ON_GLASS, softButton, useAnswers } from './glass-parts'
+import { Glyph, INK, LINE, across, POP, QUIET, QUIET_ON_GLASS, softButton, useAnswers } from './glass-parts'
 import { GlassSoftButton } from './glass-soft-button'
 import { DEFAULT_SURFACE, SURFACE_CARD, useGlassSurface, type GlassSurface } from './glass-surface'
 import { TEXTAREA_SIZES } from './glass-textarea'
@@ -764,7 +764,7 @@ export function GlassRichTextEditor({
 
   return (
     <EditorContext.Provider value={shared}>
-      <div className={`flex min-w-0 flex-col gap-2 ${ownWidth(className) ? '' : 'w-full'} ${className}`}>
+      <div className={`flex min-w-0 flex-col gap-2 ${across(className)} [:where(&)]:text-start ${className}`}>
         {toolbar !== false && !readOnly && (
           <div
             ref={tools}

@@ -18,7 +18,7 @@ import { glassTokens } from './glass/tokens'
 import { ControlCanvas, useGlassCanvas } from './glass/useGlassCanvas'
 import { Icon, type IconName } from './Icon'
 import { FILLED, TRACED } from '../glass-parts'
-import { tellForm, useElementSize, useSyncedState, type Theme } from './shared'
+import { tellForm, useElementSize, useSyncedState, zoomOf, type Theme } from './shared'
 
 export type RangeSliderProps = {
   value?: number
@@ -205,7 +205,7 @@ export function RangeSlider({
   }
   useEffect(() => keepsTap(areaRef.current), [areaRef])
 
-  const localX = (e: PointerEvent<HTMLDivElement>) => e.clientX - e.currentTarget.getBoundingClientRect().left
+  const localX = (e: PointerEvent<HTMLDivElement>) => (e.clientX - e.currentTarget.getBoundingClientRect().left) / zoomOf(e.currentTarget)
 
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
     // (Off by the field or the fieldset around it.)

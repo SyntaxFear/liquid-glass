@@ -116,7 +116,7 @@ This example also uses Card and Typography:
 npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/card.json https://liquidglasskit.vercel.app/r/typography.json
 ```
 
-In whole seconds the digits roll, as in Number Ticker. Without laps there is one button while it runs.
+In whole seconds the digits roll, as in Number Ticker. Without laps there is one button while it runs. In a sheet from below, which grows upwards with each lap, give it its room from the start (`min-h-[27rem]`), so that the button stays under the thumb.
 
 ## API reference
 
@@ -124,7 +124,7 @@ In whole seconds the digits roll, as in Number Ticker. Without laps there is one
 | --- | --- | --- | --- |
 | `defaultValue` | `number` | `0` | The time that has gone by already, in ms. |
 | `running / defaultRunning` | `boolean` | `false` | Whether it runs: yours to keep, or only from the start. |
-| `onRunningChange` | `(running: boolean, ms: number) => void` | — | Called at Start and at Stop, with the time on it. |
+| `onRunningChange` | `(running: boolean, ms: number) => void` | — | Called at Start and at Stop, with the time on it: of its own buttons. Where your code sets `running`, take the time yourself. |
 | `laps / defaultLaps` | `number[]` | — | How long each lap took, the first one first: yours to keep, or only from the start. |
 | `onLapsChange` | `(laps: number[]) => void` | — | Called with every lap, and with none at Reset. |
 | `onReset` | `() => void` | — | Called at Reset. |

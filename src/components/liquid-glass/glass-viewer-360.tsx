@@ -34,7 +34,7 @@ import { useElementSize } from './controls/shared'
 import { GlassAspectRatio, GlassImage } from './glass-aspect-ratio'
 import { usePageLocale } from './glass-dates'
 import { useGlassInk } from './glass-ink'
-import { FOCUS, Glyph, INK, fills, keepsTap, ownHeight, still, useAnswers, useValue } from './glass-parts'
+import { useBoth, FOCUS, Glyph, INK, fills, keepsTap, ownHeight, still, useAnswers, useValue } from './glass-parts'
 import { GlassSoftButton } from './glass-soft-button'
 import { GlassSpinner } from './glass-spinner'
 
@@ -161,7 +161,7 @@ function usePhotos(images: string[], near: boolean, first: number, came: () => v
       gone = true
     }
   }, [key, near, came])
-  return { photos, all: done === key }
+  return { photos, all: !key || done === key }
 }
 
 // ── The ring ────────────────────────────────────────────────────────────────
@@ -231,7 +231,7 @@ const sizeAt = (angle: number) => DROP.back + ((1 - DROP.back) * (1 + Math.cos((
 
 // ── The viewer ──────────────────────────────────────────────────────────────
 
-type Drag = { id: number; ring: boolean; from: number; x: number; y: number; last: number; before: number; moved: boolean; way: { at: number; angle: number }[] }
+type Drag = { id: number; ring: boolean; from: number; x: number; y: number; last: number; before: number; moved: boolean; played: boolean; way: { at: number; angle: number }[] }
 
 export function GlassViewer360({
   images,
@@ -264,6 +264,7 @@ export function GlassViewer360({
   const photo = (at: number) => (reverse ? (count - at) % Math.max(1, count) : at)
 
   const root = useRef<HTMLDivElement>(null)
+  const hold = useBoth(rest.ref, root)
   const stage = useRef<HTMLDivElement>(null)
   const paper = useRef<HTMLCanvasElement>(null)
   const floor = useRef<HTMLDivElement>(null)
@@ -351,10 +352,10 @@ export function GlassViewer360({
   if (set.current.count !== count) {
     const t = turn.current
     const same = (at: number) => placeOf(at * set.current.step)
-    Object.assign(t, { asked: set.current.count ? same(t.asked) : place, from: t.from === null ? null : same(t.from), was: place, stale: 0 })
+    Object.assign(t, { at: set.current.count ? t.at : angle, asked: set.current.count ? same(t.asked) : place, from: t.from === null ? null : same(t.from), was: place, stale: 0 })
     set.current = { count, step }
   }
-  if (!hand.current.held && !playing && !turn.current.speed && turn.current.from === null) {
+  if (!hand.current.held && !playing && !turn.current.speed && turn.current.from === null && given === undefined) {
     turn.current.at = angle
     turn.current.asked = place
   }
@@ -491,11 +492,12 @@ export function GlassViewer360({
     event.currentTarget.setPointerCapture(event.pointerId)
     root.current!.dataset.byHand = ''
     stage.current?.focus({ preventScroll: true })
+    const played = playing
     begin()
     const { at } = turn.current
     hand.current.held = true
     const angleThere = onRing ? round(event) : 0
-    drag.current = { id: event.pointerId, ring: onRing, from: at, x: event.clientX, y: event.clientY, last: angleThere, before: at, moved: false, way: [{ at: event.timeStamp, angle: at }] }
+    drag.current = { id: event.pointerId, ring: onRing, from: at, x: event.clientX, y: event.clientY, last: angleThere, before: at, moved: false, played, way: [{ at: event.timeStamp, angle: at }] }
     // Taken by the drop it stays under the finger where it was taken; beside it, it comes there.
     if (onRing && Math.abs(way(at, angleThere)) > 14) to(at + way(at, angleThere))
     redraw((n) => n + 1)
@@ -519,7 +521,10 @@ export function GlassViewer360({
     const d = drag.current
     if (!d || event.pointerId !== d.id) return
     // The page has taken the finger for a scroll: as it was.
-    if (event.type === 'pointercancel') return letGo(d.before)
+    if (event.type === 'pointercancel') {
+      letGo(d.before)
+      return setPlaying(d.played)
+    }
     const lately = d.way.filter(({ at }) => event.timeStamp - at < LATELY)
     const [a, b] = [lately[0], lately[lately.length - 1]]
     const speed = !d.ring && a && b && b.at > a.at ? ((b.angle - a.angle) / (event.timeStamp - a.at)) * 1000 : 0
@@ -561,12 +566,7 @@ export function GlassViewer360({
   return (
     <div
       {...rest}
-      ref={(el) => {
-        root.current = el
-        const { ref } = rest
-        if (typeof ref === 'function') return ref(el)
-        if (ref) ref.current = el
-      }}
+      ref={hold}
       className={`group/viewer flex min-w-0 flex-col ${fills(className)} ${INK} ${className}`}
     >
       <div className={`relative min-w-0 ${ownHeight(className) ? 'min-h-0 flex-1' : ''}`}>

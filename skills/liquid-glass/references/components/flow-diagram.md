@@ -118,7 +118,7 @@ With `orientation="horizontal"` it runs across. Steps get narrower with their pl
 | `orientation` | `'vertical' \| 'horizontal'` | `'vertical'` | Which way it runs. Horizontal is the direction of reading. |
 | `stepLabel` | `string` | `'Step'` | Over the steps in the table for screen readers. `leadsToLabel` (`Leads to`) and `descriptionLabel` (`Description`) are the other two. |
 | `empty` | `ReactNode` | `'Nothing here'` | What is said when there are no steps. |
-| `active` | `string \| null` | — | The step that is read, by its name (or `id`). `defaultActive` for the first one, `onActiveChange` to know. |
+| `active` | `string \| null` | — | The step that is read, by its name (or `id`). `defaultActive` for the first one, `onActiveChange` to know. What your page puts there stays until it says something else; what was read with the pointer or the keys is `null` again at a press elsewhere. |
 | `className` | `string` | — | On the whole: its width. |
 
 ## Accessibility

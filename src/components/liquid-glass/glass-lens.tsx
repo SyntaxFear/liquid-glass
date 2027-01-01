@@ -32,6 +32,7 @@
 // Without WebGL2 or with reduced motion the highlight simply jumps. COPY VERBATIM. MIT.
 
 import { useEffect, useRef } from 'react'
+import { zoomOf } from './controls/shared'
 
 import { drawAround, drawDom, textBehind } from './dom-snapshot'
 import { GlassCanvas, GlassStyles } from './glass-layer'
@@ -81,6 +82,15 @@ function drawSvg(ctx: CanvasRenderingContext2D, el: SVGSVGElement, color: string
 
 const visible = (c: string) => !!c && c !== 'transparent' && !/rgba\(.*,\s*0\)$/.test(c) && !/\/\s*0\)$/.test(c)
 
+/** A box in the px of `root`, which may be drawn smaller or larger than it is. */
+const boxIn = (root: HTMLElement) => {
+  const by = zoomOf(root)
+  return (el: Element | Range) => {
+    const r = el.getBoundingClientRect()
+    return new DOMRect(r.x / by, r.y / by, r.width / by, r.height / by)
+  }
+}
+
 /**
  * Paints the container into `back` (everything beneath the lens) and the labels into `front` in
  * the selected colour. `through` is the colour a label has beneath the clear lens. (GlassTabBar
@@ -94,7 +104,8 @@ export function paintOptions(
   through: (own: string) => string,
   redraw: () => void,
 ) {
-  const o = root.getBoundingClientRect()
+  const boxOf = boxIn(root)
+  const o = boxOf(root)
   let lang: string | undefined
   try {
     lang = Intl.getCanonicalLocales(document.documentElement.lang)[0]
@@ -105,7 +116,7 @@ export function paintOptions(
     if (el instanceof HTMLCanvasElement || el.hasAttribute('data-glass-highlight')) return
     const st = getComputedStyle(el)
     if (st.display === 'none' || st.visibility === 'hidden') return
-    const r = el.getBoundingClientRect()
+    const r = boxOf(el)
     const x = r.left - o.left
     const y = r.top - o.top
     if (el instanceof SVGSVGElement) {
@@ -138,7 +149,7 @@ export function paintOptions(
       else if (n.nodeType === Node.TEXT_NODE && n.textContent?.trim()) {
         const range = document.createRange()
         range.selectNodeContents(n)
-        const m = range.getBoundingClientRect()
+        const m = boxOf(range)
         if (m.width < 1) continue
         // Labels are drawn as the page shows them (`uppercase` tabs).
         const raw = n.textContent.trim()
@@ -257,8 +268,7 @@ export function GlassLens({ value, orientation, disabled = false, options: choic
     }
     const options = () =>
       [...root.querySelectorAll<HTMLElement>(choices)].map((el) => {
-        const a = root.getBoundingClientRect()
-        const b = el.getBoundingClientRect()
+        const [a, b] = [root, el].map(boxIn(root))
         return { el, x: b.left - a.left + b.width / 2, y: b.top - a.top + b.height / 2, w: b.width, h: b.height }
       })
     const isColumn = (list: ReturnType<typeof options>) =>
@@ -533,8 +543,7 @@ export function GlassLens({ value, orientation, disabled = false, options: choic
       const hl = root.querySelector<HTMLElement>('[data-glass-highlight]')
       const el = hl?.parentElement
       if (!hl || !el) return null
-      const a = root.getBoundingClientRect()
-      const b = el.getBoundingClientRect()
+      const [a, b] = [root, el].map(boxIn(root))
       if (b.width < 2 || b.height < 2) return null
       const c = engine.resolveColor(getComputedStyle(hl).backgroundColor)
       color = [c[0], c[1], c[2]]
@@ -588,8 +597,8 @@ export function GlassLens({ value, orientation, disabled = false, options: choic
     let downX = 0
     let downY = 0
     let moved = false
-    const localX = (e: PointerEvent) => e.clientX - root.getBoundingClientRect().left
-    const localY = (e: PointerEvent) => e.clientY - root.getBoundingClientRect().top
+    const localX = (e: PointerEvent) => (e.clientX - root.getBoundingClientRect().left) / zoomOf(root)
+    const localY = (e: PointerEvent) => (e.clientY - root.getBoundingClientRect().top) / zoomOf(root)
     // Glass appears under a press held on another option: it grows out of the press, already
     // clear, while the selected highlight fades. Nothing is chosen until the press is let go.
     const appear = () => {

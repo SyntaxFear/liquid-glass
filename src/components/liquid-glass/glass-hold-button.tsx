@@ -27,7 +27,7 @@ import { createContext, useContext, useEffect, useImperativeHandle, useLayoutEff
 
 import { BUTTON_SQUARE, GlassButton, type GlassButtonProps } from './glass-button'
 import { GlassLayer, GlassSwap } from './glass-layer'
-import { Glyph, ownWidth, spendKey, still, type GlassTone } from './glass-parts'
+import { Glyph, keepsTap, ownWidth, spendKey, still, type GlassTone } from './glass-parts'
 import { useRefusal } from './glass-pressed'
 import { GlassSoftButton } from './glass-soft-button'
 import { GlassSpinner } from './glass-spinner'
@@ -117,7 +117,9 @@ function Words() {
   )
 }
 
-const ROW = 'flex items-center justify-center gap-1.5'
+// (Where there is no icon again, the place it was in goes too, with its gap.)
+// (No press lands on them: they change under the finger, and what is gone by the time it lifts counts as a press outside a sheet.)
+const ROW = 'pointer-events-none flex items-center justify-center gap-1.5 [&>[data-glass-in]:has(>i.hidden)]:hidden!'
 
 /** (By context, not by props: GlassButton's GlassSwap builds anew whatever is given something else.) */
 function Face() {
@@ -314,6 +316,7 @@ export function GlassHoldButton({
       else setAgain(true)
     }
     el.addEventListener('click', click)
+    keepsTap(el)
     const { current: stop } = rests
     return () => {
       unbind()

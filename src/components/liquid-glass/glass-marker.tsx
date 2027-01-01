@@ -91,7 +91,7 @@ export function GlassMarkerAction({ children, className = '', ...rest }: GlassMa
     <button
       type="button"
       data-glass-pick=""
-      className={`relative shrink-0 cursor-pointer rounded-[6px] font-semibold before:absolute before:-inset-x-2 before:-inset-y-3 enabled:hover:underline disabled:cursor-not-allowed disabled:opacity-40 ${TONE.blue.text} ${FOCUS} ${className}`}
+      className={`[:where(&)]:relative shrink-0 cursor-pointer rounded-[6px] font-semibold before:absolute before:-inset-x-2 before:-inset-y-3 enabled:hover:underline disabled:cursor-not-allowed disabled:opacity-40 ${TONE.blue.text} ${FOCUS} ${className}`}
       {...rest}
     >
       {children}

@@ -36,7 +36,7 @@ import { GlassAspectRatio } from './glass-aspect-ratio'
 import { GlassCard } from './glass-card'
 import { FROST_PILL } from './glass-marker'
 import { GlassPrice, isAmount, SHORT, useMoney, type GlassMoneyFormat } from './glass-money'
-import { INK, ownWidth, PLATE, QUIET } from './glass-parts'
+import { INK, across, PLATE, QUIET } from './glass-parts'
 import { GlassRating } from './glass-rating'
 import { SURFACE_CARD } from './glass-surface'
 
@@ -61,6 +61,10 @@ export type GlassProductCardProps = {
   rating?: number | null
   /** How many of them there are, beside the figure. Left out, only the stars are there. */
   ratingCount?: number
+  /** What a screen reader says for the stars. Default `4.3 of 5 stars`. */
+  ratingLabel?: (value: number, max: number) => string
+  /** What it calls `ratingCount`. Default `128 ratings`. */
+  countLabel?: (count: number) => string
   /** A word on the picture: "New", "−25%". */
   badge?: ReactNode
   /** On the other corner of the picture: a GlassToggle that keeps it for later. */
@@ -114,6 +118,8 @@ export function GlassProductCard({
   format = SHORT,
   rating,
   ratingCount,
+  ratingLabel,
+  countLabel,
   badge,
   mediaAction,
   children,
@@ -136,6 +142,9 @@ export function GlassProductCard({
   ...rest
 }: GlassProductCardProps) {
   const id = useId()
+  // (Another product: by its link or its name. Where the title is a router's link, by where that goes and what it says.)
+  const link = title && typeof title === 'object' && 'props' in title ? (title.props as Record<'href' | 'to' | 'children', unknown>) : undefined
+  const goes = typeof title === 'string' ? title : [link?.href ?? link?.to, typeof link?.children === 'string' && link.children].join()
   const write = useMoney(currency, locale, format)
   const says = soldOut ? soldOutLabel : badge
   const pill = `pointer-events-none max-w-full truncate px-3 text-[13px] leading-[26px] font-medium ${FROST_PILL} ${INK}`
@@ -167,7 +176,7 @@ export function GlassProductCard({
           {href === undefined ? title : <a href={href} target={target} rel={rel}>{title}</a>}
         </div>
         {isWord(description) && <div className={`mt-0.5 text-[13px] leading-[18px] text-pretty wrap-break-word ${QUIET}`}>{description}</div>}
-        {isAmount(rating) && <GlassRating readOnly size="sm" value={rating} count={ratingCount} locale={locale} className="mt-1.5 flex-wrap" />}
+        {isAmount(rating) && <GlassRating readOnly size="sm" value={rating} count={ratingCount} valueLabel={ratingLabel} countLabel={countLabel} locale={locale} className="mt-1.5 flex-wrap" />}
         {children && <div className="relative z-2 mt-2.5 w-fit max-w-full empty:hidden">{children}</div>}
         {price !== undefined && (
           <div className="mt-auto pt-2.5 text-[17px] leading-6 font-semibold">
@@ -189,7 +198,7 @@ export function GlassProductCard({
               errorLabel={errorLabel}
               onAsk={onAdd}
               about={`${id}-title`}
-              of={[href, typeof title === 'string' ? title : '', price].join()}
+              of={[href, goes, price].join()}
               off={soldOut}
               // (kit-ok: white words of 14 px need the darker blue, 4.5:1.)
               className="w-full bg-[#1e6ef4]! px-3"
@@ -201,7 +210,7 @@ export function GlassProductCard({
     </>
   )
   const has = (what: string) => new RegExp(`(^|\\s)!?${what}-`).test(className)
-  const look = `not-prose relative isolate flex min-w-0 flex-col p-2 ${ownWidth(className) ? '' : 'w-full'} has-[[data-product-title]_a:focus-visible]:outline-2 has-[[data-product-title]_a:focus-visible]:outline-solid has-[[data-product-title]_a:focus-visible]:outline-offset-2 has-[[data-product-title]_a:focus-visible]:outline-[#3291FF]`
+  const look = `not-prose [:where(&)]:relative isolate flex min-w-0 flex-col p-2 ${across(className)} has-[[data-product-title]_a:focus-visible]:outline-2 has-[[data-product-title]_a:focus-visible]:outline-solid has-[[data-product-title]_a:focus-visible]:outline-offset-2 in-data-glass-carousel-item:has-[[data-product-title]_a:focus-visible]:-outline-offset-2 has-[[data-product-title]_a:focus-visible]:outline-[#3291FF]`
   const root = { role: 'article', 'aria-labelledby': `${id}-title`, 'data-sold-out': soldOut ? '' : undefined, ...rest }
   if (variant === 'glass')
     return (

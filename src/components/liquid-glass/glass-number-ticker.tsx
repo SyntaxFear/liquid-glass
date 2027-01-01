@@ -26,7 +26,7 @@ import { useEffect, useRef, useState, type HTMLAttributes, type ReactNode } from
 import { GlassCard } from './glass-card'
 import { GlassCounter } from './glass-counter'
 import { usePageLocale } from './glass-dates'
-import { INK, noWider, PLATE, QUIET } from './glass-parts'
+import { inlineFit, INK, noWider, PLATE, QUIET } from './glass-parts'
 
 export type GlassNumberTickerUnit = 'days' | 'hours' | 'minutes' | 'seconds'
 
@@ -111,7 +111,7 @@ function Count({ value, from = 0, duration = 1800, format, compact = false, pref
   }, [seen])
 
   return (
-    <span ref={root} className={`inline-block whitespace-nowrap tabular-nums ${className}`} {...rest}>
+    <span ref={root} className={`${inlineFit(className, 'block')} whitespace-nowrap tabular-nums ${className}`} {...rest}>
       <span className="sr-only fixed!">
         {prefix}
         {last}
@@ -202,7 +202,7 @@ function Until({ until, units = UNITS, size = 'md', variant = 'plain', onEnd, lo
       ))}
     </>
   )
-  const box = `inline-flex ${noWider(className)} ${glass ? 'px-2' : `gap-2 ${INK}`} ${className}`
+  const box = `${inlineFit(className)} ${noWider(className)} ${glass ? 'px-2' : `gap-2 ${INK}`} ${className}`
   return glass ? (
     <GlassCard role="timer" className={box} {...(rest as HTMLAttributes<HTMLDivElement>)}>
       {inside}

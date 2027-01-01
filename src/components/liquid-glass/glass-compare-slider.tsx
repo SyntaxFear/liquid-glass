@@ -264,6 +264,9 @@ function createSeam({ root, before, after, line, handle, canvas }: Parts, rules:
   }
   const resized = new ResizeObserver(measure)
   resized.observe(root)
+  // (A page that runs the other way now: as large as before.)
+  const turned = new MutationObserver(measure)
+    turned.observe(document.documentElement, { subtree: true, attributeFilter: ['dir'] })
   // (A picture that arrives, words that change: the lens has something else under it.)
   const changed = new MutationObserver(poke)
   for (const side of [before, after]) changed.observe(side.firstElementChild ?? side, { subtree: true, childList: true, characterData: true, attributes: true })
@@ -320,6 +323,7 @@ function createSeam({ root, before, after, line, handle, canvas }: Parts, rules:
       release = null
       clearTimeout(swings)
       resized.disconnect()
+      turned.disconnect()
       changed.disconnect()
       inSight.disconnect()
       root.removeEventListener('load', poke, true)
@@ -478,7 +482,7 @@ export function GlassCompareSlider({
       orientation={orientation}
       disabled={disabled}
       format={(at) => `${vertical ? 100 - at : at}%`}
-      className={`not-prose group/compare relative isolate grid ${fills(className)} grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden ${corners} ${className}`}
+      className={`not-prose group/compare [:where(&)]:relative isolate grid ${fills(className)} grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden ${corners} ${className}`}
     >
       <GlassStyles />
       <div ref={two} className={SIDE}>

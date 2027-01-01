@@ -22,7 +22,7 @@
 // COPY VERBATIM. MIT, see LICENSE.
 
 import { Tooltip, TooltipContent, TooltipShortcut, TooltipTrigger, createTooltipController, type TooltipProps } from '@ui-sdk/react/tooltip'
-import { useState, type ComponentProps, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react'
 
 import { GlassButton, type GlassButtonProps } from './glass-button'
 import { GlassCard } from './glass-card'
@@ -47,7 +47,27 @@ export type GlassTooltipContentProps = {
 } & Omit<ComponentProps<typeof TooltipContent>, 'children' | 'className' | 'render'>
 
 export function GlassTooltip(props: GlassTooltipProps) {
-  return <Tooltip {...useGoesAlong(props, createTooltipController)} />
+  const own = useGoesAlong(props, createTooltipController)
+  const { controller, delay = 600, onOpenChange } = own
+  // (A menu of the right button takes the pointer: the control is never left, and its words would lie over the menu.)
+  const menu = useRef(-Infinity)
+  useEffect(() => {
+    const shut = () => {
+      menu.current = performance.now()
+      if (controller.isOpen()) controller.close()
+    }
+    document.addEventListener('contextmenu', shut)
+    return () => document.removeEventListener('contextmenu', shut)
+  }, [controller])
+  return (
+    <Tooltip
+      {...own}
+      onOpenChange={(open, details) => {
+        if (open && details.reason === 'trigger-hover' && performance.now() - menu.current < delay) return details.cancel()
+        onOpenChange?.(open, details)
+      }}
+    />
+  )
 }
 
 /** The control the words are about: a GlassButton, with its props. */
@@ -87,8 +107,16 @@ export function GlassTooltipContent({ children, className = '', sideOffset = 10,
  */
 export function GlassTooltipShared({ controller }: { controller: ReturnType<typeof createTooltipController> }) {
   const [words, setWords] = useState<unknown>()
+  // (What it is about may leave the page under the pointer, and tells nobody.)
+  const about = useRef<EventTarget | null | undefined>(null)
+  useEffect(() => {
+    if (about.current instanceof Element && !about.current.isConnected && controller.isOpen()) controller.setOpen(false)
+  })
   return (
-    <GlassTooltip controller={controller} type="description" onPayloadChange={setWords}>
+    <GlassTooltip controller={controller} type="description" onOpenChange={(_, { event }) => void (about.current = event?.target)} onPayloadChange={(next, { event }) => {
+      about.current = event?.target
+      setWords(next)
+    }}>
       {words ? <GlassTooltipContent>{words as string}</GlassTooltipContent> : null}
     </GlassTooltip>
   )

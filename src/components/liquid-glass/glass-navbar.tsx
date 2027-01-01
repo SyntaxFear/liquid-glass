@@ -39,7 +39,7 @@ import { getGlassEngine, stepSpring, type Spring } from './engine'
 import { GlassCard, type GlassCardProps } from './glass-card'
 import { followGlass, joined } from './glass-layer'
 import { GlassLens } from './glass-lens'
-import { FOCUS_INSIDE, SETTLE, TONE, giveWay, softButton, goesWith, STAYS, useScrolledDown, useStays, ownWidth, onlyChild } from './glass-parts'
+import { FOCUS_INSIDE, SETTLE, TONE, giveWay, softButton, goesWith, STAYS, useScrolledDown, useStays, across, ownWidth, onlyChild } from './glass-parts'
 import { GlassSheet, GlassSheetBody, GlassSheetContent, GlassSheetTitle, GlassSheetTrigger } from './glass-sheet'
 import { GlassSoftButton } from './glass-soft-button'
 
@@ -187,7 +187,12 @@ function useFolded(row: RefObject<HTMLElement | null>, children: ReactNode) {
     const was = el.hasAttribute('data-folded')
     el.removeAttribute('data-folded')
     // (What is pressed a little past its edge reaches 2 px past the bar's, and is no reason to fold.)
-    const wide = el.scrollWidth - 2 > el.clientWidth
+    // (Its parts are asked and not scrollWidth, which counts what stands out of them too: the number on a bell.)
+    const { left, right } = el.getBoundingClientRect()
+    const wide = [...el.children].some((part) => {
+      const box = part.getBoundingClientRect()
+      return box.width > 0 && (box.left < left - 2 || box.right > right + 2)
+    })
     el.toggleAttribute('data-folded', was)
     setFolded(wide)
   }, [row])
@@ -265,7 +270,7 @@ export function GlassNavbar({ children, variant = 'pill', hideOnScroll = false, 
   const has = (what: string) => new RegExp(`(^|\\s)!?(${what})(-|\\s|$)`).test(className)
   // (`fixed`: it lies over the page and takes no room of it.)
   const over = has('fixed|absolute')
-  const place = `${over ? 'inset-x-0' : has('relative|static') ? '' : 'sticky'} ${has('z') ? '' : 'z-40'} min-w-0 ${ownWidth(className) ? '' : 'w-full'}`
+  const place = `${over ? 'inset-x-0' : has('relative|static') ? '' : 'sticky'} ${has('z') ? '' : 'z-40'} min-w-0 ${ownWidth(className) ? across(className) : 'w-full'}`
   // (On a phone 8 px from the edges, as the sheet is that its links are in.)
   const pill = `pointer-events-none mx-auto px-2 *:pointer-events-auto md:px-3 ${over || has('mt|m') ? '' : 'mt-[max(0.5rem,env(safe-area-inset-top))] md:mt-3'} ${has('top') ? '' : 'top-[max(0.5rem,env(safe-area-inset-top))] md:top-3'} ${has('max-w') ? '' : 'max-w-[66rem]'}`
   // (Cut at its top only once the glass draws: under a clip-path a CSS frost has no page behind it to blur.)
@@ -326,7 +331,7 @@ export function GlassNavbarBrand({ children, asChild = false, className = '', ..
     <a />,
     asChild,
     children,
-    { ...(asChild ? undefined : { href: '/' }), ...rest, className: `col-start-1 row-start-1 ${giveWay(className, 'h-10 px-3')} inline-flex items-center justify-self-start gap-2 max-md:max-w-full in-data-[folded]:max-w-full rounded-full text-[15px] font-semibold whitespace-nowrap [&_svg]:size-5 [&_svg]:shrink-0 ${FOCUS_INSIDE} ${className}` },
+    { ...(asChild ? undefined : { href: '/' }), ...rest, className: `col-start-1 row-start-1 ${giveWay(className, 'h-10 px-3')} [:where(&)]:inline-flex items-center justify-self-start gap-2 max-md:max-w-full in-data-[folded]:max-w-full rounded-full text-[15px] font-semibold whitespace-nowrap [&_svg]:size-5 [&_svg]:shrink-0 ${FOCUS_INSIDE} ${className}` },
     (words) => Children.map(joined(words), (word) => (typeof word === 'string' && word.trim() ? <span className="truncate">{word}</span> : word)),
   )
 }
@@ -445,11 +450,11 @@ export function NavbarAnchor({ children, current = false, asChild = false, class
         {
           ...props,
           'data-glass-navbar-link': '',
-          className: `relative ${giveWay(className, 'h-10 px-4')} inline-flex items-center rounded-full text-sm font-semibold whitespace-nowrap select-none ${FOCUS_INSIDE} ${className}`,
+          className: `[:where(&)]:relative ${giveWay(className, 'h-10 px-4')} [:where(&)]:inline-flex items-center rounded-full text-sm font-semibold whitespace-nowrap select-none ${FOCUS_INSIDE} ${className}`,
         },
         (words) => (
           <>
-            {current && <span aria-hidden data-glass-highlight="" className="absolute inset-0 rounded-full bg-black/[0.075] in-data-[glass-tone=dark]:bg-black/[0.34] [[data-glass-moving]_&]:opacity-0" />}
+            {current && <span aria-hidden data-glass-highlight="" className="absolute inset-0 rounded-full bg-black/[0.075] dark:bg-black/[0.34] [[data-glass-tone=light]_&]:bg-black/[0.075] [[data-glass-tone=dark]_&]:bg-black/[0.34] [[data-glass-moving]_&]:opacity-0" />}
             <span className="relative z-20">{words}</span>
           </>
         ),

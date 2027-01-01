@@ -272,7 +272,7 @@ export function GlassScatterPlot<Row extends object>({
   const goal = useSame(layout?.goal ?? null)
   const born = useSame(layout?.born ?? null)
   // (Who is in which group decides what is painted where, though nothing moves.)
-  useMoves(goal, born, groupAt.join(), place, seen, paint, () => pictureAgain(svg.current))
+  useMoves(goal, born, `${JSON.stringify(groups)} ${groupAt}`, place, seen, paint, () => pictureAgain(svg.current))
   useAxis(axis, layout, place, false, () => pictureAgain(svg.current))
 
   const spotOf = (i: number) => layout?.goal[ids[i]] ?? [0, 0, 0]
@@ -318,7 +318,7 @@ export function GlassScatterPlot<Row extends object>({
   const row = read === null ? null : points[read]
 
   return (
-    <div ref={root} className={`not-prose relative min-w-0 ${fills(className)} [:where(&)]:text-start ${className}`} {...rest}>
+    <div ref={root} className={`not-prose [:where(&)]:relative min-w-0 ${fills(className)} [:where(&)]:text-start ${className}`} {...rest}>
       {(legend ?? groups.length > 1) && some && (
         <ul aria-hidden className="mb-3 flex flex-wrap gap-x-5 gap-y-1 text-[13px] leading-5">
           {groups.map(({ key }, g) => (
@@ -348,7 +348,7 @@ export function GlassScatterPlot<Row extends object>({
               ))}
               {children?.({ left: layout.left, right: layout.right, top: layout.top, bottom: layout.bottom, x: layout.x, y: layout.y })}
             </svg>
-            <div {...reading.props} data-drawer-no-drag="" data-carousel-no-drag="" aria-label={caption} aria-labelledby={labelledBy} className={`absolute -inset-x-1.5 inset-y-0 touch-pan-y rounded-[14px] select-none [-webkit-touch-callout:none] ${FOCUS}`} />
+            <div {...reading.props} data-drawer-no-drag="" data-carousel-no-drag="" aria-label={caption} aria-labelledby={labelledBy} className={`absolute inset-0 touch-pan-y rounded-[8px] select-none [-webkit-touch-callout:none] ${FOCUS} focus-visible:outline-offset-8!`} />
             {row && read !== null && (
               <ReadingGlass
                 open={reading.active !== null}

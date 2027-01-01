@@ -125,7 +125,7 @@ function put(asChild: boolean, children: ReactNode, props: AnchorHTMLAttributes<
 
 export function GlassFooter({ children, variant = 'plain', className = '', ref, ...rest }: GlassFooterProps) {
   const inside = <div className="mx-auto flex max-w-5xl flex-col gap-x-12 gap-y-8 @2xl/footer:flex-row @2xl/footer:flex-wrap @2xl/footer:gap-y-10">{children}</div>
-  const all = `not-prose @container/footer ${fills(className)}`
+  const all = `not-prose @container/footer ${fills(className)} [:where(&)]:text-start`
   if (variant === 'plain')
     return (
       // (A row of a folded group is a little wider than its words. With little room of yours at the edges it ends there, and not past the page.)
@@ -154,7 +154,7 @@ export function GlassFooterBrand({ children, description, asChild = false, class
         {
           ...(asChild ? undefined : { href: '/' }),
           ...rest,
-          className: `-mx-3 inline-flex h-10 max-w-[calc(100%+1.5rem)] items-center gap-2 rounded-full px-3 text-[15px] font-semibold whitespace-nowrap @2xl/footer:-mt-2.5 [&_svg]:size-5 [&_svg]:shrink-0 ${FOCUS} ${className}`,
+          className: `-mx-3 [:where(&)]:inline-flex h-10 max-w-[calc(100%+1.5rem)] items-center gap-2 rounded-full px-3 text-[15px] font-semibold whitespace-nowrap @2xl/footer:-mt-2.5 [&_svg]:size-5 [&_svg]:shrink-0 ${FOCUS} ${className}`,
         },
         (words) => Children.map(joined(words), (word) => (typeof word === 'string' && word.trim() ? <span className="truncate">{word}</span> : word)),
       )}
@@ -166,7 +166,7 @@ export function GlassFooterBrand({ children, description, asChild = false, class
 /** The groups: side by side as many as there is room for, or a row each. */
 export function GlassFooterLinks({ children, 'aria-label': label = 'Footer', className = '', ...rest }: GlassFooterLinksProps) {
   return (
-    <nav aria-label={label} className={`grid min-w-0 flex-1 gap-x-8 @2xl/footer:grid-cols-[repeat(auto-fit,minmax(7rem,1fr))] @2xl/footer:gap-y-8 noscript:gap-y-6 ${className}`} {...rest}>
+    <nav aria-label={label} className={`grid min-w-0 flex-1 gap-x-8 @2xl/footer:min-w-[min(100%,21rem)] @2xl/footer:grid-cols-[repeat(auto-fit,minmax(7rem,1fr))] @2xl/footer:gap-y-8 noscript:gap-y-6 ${className}`} {...rest}>
       {children}
     </nav>
   )
@@ -203,7 +203,7 @@ export function GlassFooterLink({ children, current = false, asChild = false, cl
     ...rest,
     'aria-current': current ? 'page' : undefined,
     // (44 px for a thumb where the groups fold.)
-    className: `-mx-1.5 inline-flex max-w-[calc(100%+0.75rem)] items-center gap-1.5 rounded-[14px] px-1.5 py-1 text-start wrap-anywhere hyphens-auto transition-[color] duration-150 [&_svg]:size-4 [&_svg]:shrink-0 ${inGroup ? 'min-h-11 text-sm leading-5 @2xl/footer:min-h-7' : ''} ${current ? `font-medium ${INK}` : `${QUIET} hover:text-neutral-900 dark:hover:text-white in-data-[glass-tone]:hover:text-inherit!`} ${FOCUS} ${className}`,
+    className: `-mx-1.5 [:where(&)]:inline-flex max-w-[calc(100%+0.75rem)] items-center gap-1.5 rounded-[14px] px-1.5 py-1 text-start wrap-anywhere hyphens-auto transition-[color] duration-150 [&_svg]:size-4 [&_svg]:shrink-0 ${inGroup ? 'min-h-11 text-sm leading-5 @2xl/footer:min-h-7' : ''} ${current ? `font-medium ${INK}` : `${QUIET} hover:text-neutral-900 dark:hover:text-white in-data-[glass-tone]:hover:text-inherit!`} ${FOCUS} ${className}`,
   })
   return inGroup ? <li>{link}</li> : link
 }

@@ -71,7 +71,7 @@ import { GlassMarquee } from '@/components/liquid-glass/glass-marquee'
 </GlassMarquee>
 ```
 
-Give it each thing once. It measures them and repeats the row as often as its width needs, again when a picture has come or the window has changed. `speed` is in px a second, so a long row and a short one run alike. The browser runs it, off the page's own thread; the kit's engine works only while the speed changes. Keep what runs plain: a glass in the row is drawn again on every frame, and once more in each repeat. Needs UI SDK's packages (`@ui-sdk/core` and `@ui-sdk/react`) for its button and for Scroll Area; the install command adds them.
+Give it each thing once. It measures them and repeats the row as often as its width needs, again when a picture has come or the window has changed. What has a state of its own, a Like Button, takes it from you (`pressed`): each repeat would keep one of its own. `speed` is in px a second, so a long row and a short one run alike. The browser runs it, off the page's own thread; the kit's engine works only while the speed changes. Keep what runs plain: a glass in the row is drawn again on every frame, and once more in each repeat. Needs UI SDK's packages (`@ui-sdk/core` and `@ui-sdk/react`) for its button and for Scroll Area; the install command adds them.
 
 ## Examples
 

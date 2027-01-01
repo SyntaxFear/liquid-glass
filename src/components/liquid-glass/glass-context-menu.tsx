@@ -29,7 +29,7 @@
 // it is a plain frosted list. COPY VERBATIM. MIT, see LICENSE.
 
 import { MenuContextTrigger } from '@ui-sdk/react/menu'
-import { useContext, type ComponentProps, type ReactNode } from 'react'
+import { useContext, useRef, type ComponentProps, type ReactNode } from 'react'
 
 import { GlassMenu, GlassMenuContent, type GlassMenuContentProps, type GlassMenuProps } from './glass-menu'
 import { FOCUS, onlyChild } from './glass-parts'
@@ -67,6 +67,7 @@ const TARGET =
 /** What the menu is about: an area, or your own element (`asChild`). Where nothing in it takes the focus, give it a `tabIndex={0}` for the keyboard. */
 export function GlassContextMenuTrigger({ children, asChild = false, className = '', onContextMenu, ...rest }: GlassContextMenuTriggerProps) {
   const popup = useContext(GlassPopupContext)
+  const was = useRef(false)
   const own = asChild ? onlyChild<{ className?: string }>(children) : undefined
   const place = /(^|\s)!?(absolute|fixed|sticky)(\s|$)/.test(`${own?.props.className ?? ''} ${className}`) ? '' : 'relative'
   return (
@@ -79,6 +80,15 @@ export function GlassContextMenuTrigger({ children, asChild = false, className =
       }}
       className={`${place} ${TARGET} ${FOCUS} ${className}`}
       {...rest}
+      onTouchStart={(event) => {
+        rest.onTouchStart?.(event)
+        was.current = event.currentTarget.hasAttribute('data-open')
+      }}
+      onTouchEnd={(event) => {
+        rest.onTouchEnd?.(event)
+        // (The finger that held it open lifts: that is no press. In a dialog or a sheet its click would count as one beside the menu, and shut it.)
+        if (!was.current && event.currentTarget.hasAttribute('data-open') && event.cancelable) event.preventDefault()
+      }}
     >
       {own ? undefined : children}
     </MenuContextTrigger>

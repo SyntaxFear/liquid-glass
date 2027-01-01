@@ -413,7 +413,7 @@ export function GlassSignaturePad({
         event.preventDefault()
         undo()
       }}
-      className={`group/glass relative min-w-0 overflow-visible outline-none select-none has-[textarea:disabled]:opacity-40 ${width} ${height} ${corners} ${INPUT_GLASS.fallback.clear} ${className}`}
+      className={`group/glass [:where(&)]:relative min-w-0 overflow-visible outline-none select-none has-[textarea:disabled]:opacity-40 ${width} ${height} ${corners} ${INPUT_GLASS.fallback.clear} ${className}`}
     >
       {/* The glass layer must be the host's first child. Still under the hand, as a field is. */}
       <GlassLayer surface={made} tint={INPUT_GLASS.tint} blur={INPUT_GLASS.blur} swell={false} optics={INPUT_GLASS.optics} restHeight={SHADE} />

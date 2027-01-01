@@ -215,7 +215,7 @@ export function GlassRating({
   // (What is only shown stands in tables by the hundred: plain figures. Under one's own press they turn.)
   const figure = (n: number) => (readOnly ? written.format(n) : <GlassCounter value={n} text={written.format(n)} follow />)
   return (
-    <div className={`relative flex ${hugs(className)} items-center has-data-disabled:opacity-40 ${s.text} ${className}`}>
+    <div className={`[:where(&)]:relative flex ${hugs(className)} items-center has-data-disabled:opacity-40 ${s.text} ${className}`}>
       {rating}
       <span aria-hidden className={`font-medium tabular-nums ${INK}`}>
         {score !== null && <>{figure(score)} </>}

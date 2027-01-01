@@ -32,12 +32,14 @@
 
 import { addDays, addMonths, dateFormatter, firstDayOfWeek, formatDate, formatDateRange, startOfWeek } from '@ui-sdk/react/date'
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type HTMLAttributes, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
+import { flushSync } from 'react-dom'
 
 import { clamp, getGlassEngine } from './engine'
-import { DRAW, INK, inkOf, LENS, pictureAgain, ReadingGlass, RIM, Sheet, useAxis, useLinger, useMoves, usePercent, usePlace, useReading, useRide, useSame, useSeen, widthOf, type GlassChartTone, type Spot, type Tracks } from './glass-chart'
+import { DRAW, INK, inkOf, LENS, pictureAgain, ReadingGlass, RIM, Sheet, useAxis, useLinger, useMoves, usePercent, usePlace, useReading, useRide, useSame, useSeen, widthOf, writtenIn, type GlassChartTone, type Spot, type Tracks } from './glass-chart'
 import { usePageLocale, useToday } from './glass-dates'
 import { GlassEmptyState } from './glass-empty-state'
 import { clockOf, DAY, dayAt, midnightOf, nudged, spanOf, startOf, timesOf, type EventSpan } from './glass-event-days'
+import { zoomOf } from './controls/shared'
 import { fills, FOCUS, LINE, QUIET, still, TONE, useHeld, useValue } from './glass-parts'
 import { START } from './glass-sortable'
 
@@ -237,12 +239,12 @@ function unitsOf(week: number): Unit[] {
 }
 
 /** The first days of what stands over the drawing, with their names: the closest for which there is room. */
-function scaleOf([from, to]: [number, number], wide: number, locale: string, font: string) {
+function scaleOf([from, to]: [number, number], wide: number, locale: string, sizeOf: (text: string) => number) {
   const perDay = (wide * DAY) / (to - from)
   const write = (options: Intl.DateTimeFormatOptions) => (day: string) => formatDate(day, locale, options)
   const units = unitsOf(firstDayOfWeek(locale))
-  const about = (unit: Unit) => (startOf(unit.next('2004-01-01')) - startOf(unit.from('2004-01-01'))) / DAY
-  const room = (unit: Unit) => widthOf(write(unit.short ?? unit.long)('2004-09-29'), font) + (unit.short?.day ? 12 : 16)
+  const about = (unit: Unit) => (startOf(unit.next(unit.from('2004-01-01'))) - startOf(unit.from('2004-01-01'))) / DAY
+  const room = (unit: Unit) => sizeOf(write(unit.short ?? unit.long)('2004-09-29')) + (unit.short?.day ? 12 : 16)
   const unit = units.find((one) => about(one) * perDay >= room(one)) ?? units[units.length - 1]
   const [long, short] = [write(unit.long), write(unit.short ?? unit.long)]
   const ticks: { at: number; text: string; wide: number }[] = []
@@ -250,7 +252,7 @@ function scaleOf([from, to]: [number, number], wide: number, locale: string, fon
   if (startOf(day) < from) day = unit.next(day)
   for (; startOf(day) < to; day = unit.next(day)) {
     const text = !ticks.length || unit.turns?.(day) ? long(day) : short(day)
-    ticks.push({ at: startOf(day), text, wide: widthOf(text, font) })
+    ticks.push({ at: startOf(day), text, wide: sizeOf(text) })
   }
   // (A name with its month or its year is longer: the one after it, or before it, may have no room.)
   let free = -Infinity
@@ -367,7 +369,11 @@ export function GlassGanttChart<T extends GlassGanttTask = GlassGanttTask>({
     if (!place || !some) return null
     const { width, rtl, font } = place
     const narrow = width < NARROW
-    const wide = narrow ? 0 : Math.min(NAMES.most, Math.floor(width * NAMES.part), Math.max(...texts.map((text) => Math.ceil(widthOf(text, font, false) * 1.05) + 2)))
+    // (Capitals and letters set apart, by the page around it, take more room.)
+    const { letterSpacing } = getComputedStyle(room.current!)
+    const written = writtenIn(room.current, locale)
+    const nameOf = (text: string) => widthOf(written(text), font, false) * 1.05 + [...text].length * (parseFloat(letterSpacing) || 0)
+    const wide = narrow ? 0 : Math.min(NAMES.most, Math.floor(width * NAMES.part), Math.max(...texts.map((text) => Math.ceil(nameOf(text)) + 2)))
     const start = (narrow ? 0 : wide + NAMES.apart) + EDGE
     const inner = Math.max(1, width - start - EDGE)
     const row = narrow ? ROW.narrow : ROW.wide
@@ -375,7 +381,7 @@ export function GlassGanttChart<T extends GlassGanttTask = GlassGanttTask>({
       const along = start + ((at - first) / (last - first)) * inner
       return rtl ? width - along : along
     }
-    return { width, rtl, font, narrow, wide, start, inner, row, x, height: TOP + row * texts.length, ticks: scaleOf([first, last], inner, locale, font) }
+    return { width, rtl, font, nameOf, narrow, wide, start, inner, row, x, height: TOP + row * texts.length, ticks: scaleOf([first, last], inner, locale, (text) => widthOf(written(text), font) + [...text].length * (parseFloat(letterSpacing) || 0)) }
   }, [place, some, texts, first, last, locale])
   const keys = useMemo(() => {
     const taken = new Set<string>()
@@ -438,7 +444,7 @@ export function GlassGanttChart<T extends GlassGanttTask = GlassGanttTask>({
     const i = scale ? Math.floor((y - TOP) / scale.row) : -1
     return stops.includes(i) ? i : null
   }
-  const reading = useReading(root, { active: at < 0 ? null : at, onActiveChange: (i) => setActive(i === null ? null : plans[i].value) }, stops, true, find, (i) => {
+  const reading = useReading(root, { yours: ownActive !== undefined, active: at < 0 ? null : at, onActiveChange: (i) => setActive(i === null ? null : plans[i].value) }, stops, true, find, (i) => {
     const { when, long, done, after, description } = told(i)
     return [texts[i], when, long, done && `${labels.done} ${done}`, after && `${labels.after} ${after}`, description].filter(Boolean).join(', ')
   })
@@ -470,7 +476,7 @@ export function GlassGanttChart<T extends GlassGanttTask = GlassGanttTask>({
   const under = (x: number, [first, last]: [number, number]) => {
     const box = room.current?.getBoundingClientRect()
     if (!box || !scale) return first
-    const along = (scale.rtl ? box.right - x : x - box.left) - scale.start
+    const along = (scale.rtl ? box.right - x : x - box.left) / zoomOf(room.current!) - scale.start
     return first + (along / scale.inner) * (last - first)
   }
   const lift = (i: number, what: Held['what'], x?: number) => {
@@ -536,7 +542,7 @@ export function GlassGanttChart<T extends GlassGanttTask = GlassGanttTask>({
     if (event.button !== 0 || !event.isPrimary) return
     const box = room.current!.getBoundingClientRect()
     const from = { x: event.clientX, y: event.clientY }
-    const on = taken(from.x - box.left, from.y - box.top)
+    const on = taken((from.x - box.left) / zoomOf(room.current!), (from.y - box.top) / zoomOf(room.current!))
     if (!on) return
     hand.current?.abort()
     const over = new AbortController()
@@ -545,9 +551,18 @@ export function GlassGanttChart<T extends GlassGanttTask = GlassGanttTask>({
     let x = from.x
     const take = () => {
       has.current = true
+      // (The click at the end of a drag is a press on nothing.)
+      const hush = new AbortController()
+      const how = { signal: hush.signal, capture: true }
+      window.addEventListener('click', (click) => { if (click.detail) { click.stopPropagation(); click.preventDefault() } }, how)
+      window.addEventListener('pointerdown', () => hush.abort(), how)
+      window.addEventListener('pointerup', () => setTimeout(() => hush.abort(), touch ? 300 : 0), how)
       getGlassEngine()?.dim(event.pointerId)
-      latest.current.reading.set(on.i)
-      latest.current.lift(on.i, on.what, from.x)
+      // (Drawn before the next move: on a slow machine that, or the end of it, comes before React's own turn.)
+      flushSync(() => {
+        latest.current.reading.set(on.i)
+        latest.current.lift(on.i, on.what, from.x)
+      })
       const more = window.setInterval(() => latest.current.shift(x, true), MORE.every)
       over.signal.addEventListener('abort', () => clearInterval(more))
     }
@@ -565,13 +580,15 @@ export function GlassGanttChart<T extends GlassGanttTask = GlassGanttTask>({
           if (touch) return over.abort()
           take()
         }
-        return
+        if (!has.current) return
       }
       latest.current.shift((x = move.clientX))
     })
     listen('pointerup', (up) => {
       if (up.pointerId !== event.pointerId) return
       const had = has.current
+      // (Where it is let go counts, also if the last move has not been drawn yet.)
+      if (had) flushSync(() => latest.current.shift(up.clientX))
       latest.current.drop()
       const box = room.current?.getBoundingClientRect()
       // (Let go outside, nothing tells the drawing that the pointer has left it.)
@@ -615,7 +632,7 @@ export function GlassGanttChart<T extends GlassGanttTask = GlassGanttTask>({
     if (has.current) return
     if (event.pointerType === 'mouse' && room.current) {
       const box = room.current.getBoundingClientRect()
-      const on = taken(event.clientX - box.left, event.clientY - box.top)
+      const on = taken((event.clientX - box.left) / zoomOf(room.current), (event.clientY - box.top) / zoomOf(room.current))
       event.currentTarget.style.cursor = !on ? '' : on.what === 'end' ? 'ew-resize' : 'grab'
     }
     reading.props.onPointerMove?.(event)
@@ -658,7 +675,7 @@ export function GlassGanttChart<T extends GlassGanttTask = GlassGanttTask>({
     run.onfinish = () => pictureAgain(el)
     return () => run.cancel()
   }, [ready])
-  useLayoutEffect(() => pictureAgain(svg.current), [reading.active, held])
+  useLayoutEffect(() => pictureAgain(svg.current), [reading.active, held, tasks, tone, color])
 
   // ── The drawing ──
   const [plain, lit] = [inkOf({ tone: 'neutral' }, 0), inkOf({ tone: 'blue' }, 0)]
@@ -674,7 +691,7 @@ export function GlassGanttChart<T extends GlassGanttTask = GlassGanttTask>({
   const described = tasks.some(({ description }) => description)
   const ghost = held && k >= 0 && base[k] && scale && !plans[k].milestone && !same(base[k], spans[k]) ? [scale.x(base[k].from), scale.x(base[k].to)].sort((a, b) => a - b) : null
   /** Over a bar, in a narrow place: how wide its name is there. */
-  const nameWide = (i: number) => (scale ? Math.min(scale.inner, widthOf(texts[i], scale.font, false) * 1.05) + 6 : 0)
+  const nameWide = (i: number) => (scale ? Math.min(scale.inner, scale.nameOf(texts[i])) + 6 : 0)
   /** No line runs through a name: a mask for one that is at `x` and begins at `top`. */
   const beside = (x: number, top = 0) => {
     if (!scale?.narrow) return undefined
@@ -686,7 +703,7 @@ export function GlassGanttChart<T extends GlassGanttTask = GlassGanttTask>({
   const high = scale?.height ?? TOP + ROW.wide * tasks.length
 
   return (
-    <div ref={root} className={`not-prose relative min-w-0 ${fills(className)} [:where(&)]:text-start ${className}`} {...rest}>
+    <div ref={root} className={`not-prose [:where(&)]:relative min-w-0 ${fills(className)} [:where(&)]:text-start ${className}`} {...rest}>
       <div ref={room} className="relative isolate" style={{ height: some && scale ? high : undefined }}>
         {some && !scale && (
           <div className="@container">
@@ -779,7 +796,7 @@ export function GlassGanttChart<T extends GlassGanttTask = GlassGanttTask>({
               aria-label={caption}
               aria-labelledby={labelledBy}
               aria-describedby={movable ? help : undefined}
-              className={`absolute -inset-x-1.5 inset-y-0 touch-pan-y rounded-[14px] select-none [-webkit-touch-callout:none] ${held?.by === 'pointer' ? (held.what === 'end' ? 'cursor-ew-resize!' : 'cursor-grabbing!') : ''} ${FOCUS}`}
+              className={`absolute inset-0 touch-pan-y rounded-[8px] select-none [-webkit-touch-callout:none] ${held?.by === 'pointer' ? (held.what === 'end' ? 'cursor-ew-resize!' : 'cursor-grabbing!') : ''} ${FOCUS} focus-visible:outline-offset-8!`}
             />
             {readAt && reads && (
               <ReadingGlass

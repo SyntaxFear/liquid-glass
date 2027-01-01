@@ -31,7 +31,7 @@ import { ControlCanvas, useGlassCanvas } from './controls/glass/useGlassCanvas'
 import { GlassCounter } from './glass-counter'
 import { usePageLocale } from './glass-dates'
 import { GlassStyles } from './glass-layer'
-import { givesWay, INK, noWider, QUIET } from './glass-parts'
+import { inlineFit, givesWay, INK, noWider, QUIET } from './glass-parts'
 import { apart, COLOURS, FILL, FILL_CSS, MARGIN, share, TRACK, TUBE } from './glass-progress-circle'
 
 export type GlassGaugeSize = 'sm' | 'md' | 'lg'
@@ -295,7 +295,7 @@ export function GlassGauge({
   const none = Number.isNaN(value)
   // (A scale with no length has nothing on it.)
   const partOf = (at: number) => (max > min ? saturate((at - min) / (max - min)) || 0 : 0)
-  const say = useWords(format, locale, partOf)
+  const say = useWords(format, locale, (at) => (max > min ? (at - min) / (max - min) : 0))
 
   // (The tube goes past the ring by what Progress' goes past its track.)
   const room = tube ? (((TUBE - TRACK) / 2) * s.ring) / TRACK : 0
@@ -328,14 +328,14 @@ export function GlassGauge({
       min={min}
       max={max}
       getValueLabel={() => said}
-      className={`inline-flex ${noWider(className)} shrink-0 ${givesWay(className)} flex-col items-center gap-2 ${className}`}
+      className={`${inlineFit(className)} ${noWider(className)} shrink-0 ${givesWay(className)} flex-col items-center gap-2 ${className}`}
       {...rest}
     >
       <span className="relative block shrink-0" style={{ width: s.box, height: s.box }}>
         <GlassStyles />
         {tube ? <Tube {...dial} /> : <Plain {...dial} />}
         {/* (What has no room is cut at its end alone, and its digits stay.) */}
-        <span aria-hidden={children === undefined ? true : undefined} dir={children === undefined ? 'ltr' : undefined} className={`absolute grid content-center justify-center-safe place-items-center overflow-hidden rounded-full leading-none font-semibold ${INK} ${figure[1]}`} style={{ inset: s.box / 2 - hole }}>
+        <span aria-hidden={children === undefined ? true : undefined} dir={children === undefined ? 'ltr' : undefined} className={`absolute grid content-center justify-center-safe place-items-center overflow-hidden rounded-full leading-none font-semibold tracking-normal ${INK} ${figure[1]}`} style={{ inset: s.box / 2 - hole }}>
           {children ?? (showValue && (none ? long : <GlassCounter value={value} text={text} follow className="block" />))}
         </span>
       </span>

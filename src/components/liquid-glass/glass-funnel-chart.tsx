@@ -25,7 +25,7 @@
 
 import { useMemo, useRef, type HTMLAttributes, type ReactNode } from 'react'
 
-import { INK, inkOf, LENS, pictureAgain, ReadingGlass, real, RIM, Sheet, useLinger, useMoves, useNumbers, usePercent, usePlace, useReading, useSame, useSeen, Value, widthOf, type Active, type GlassChartTone, type Spot, type Tracks, type Words } from './glass-chart'
+import { INK, inkOf, LENS, pictureAgain, ReadingGlass, real, RIM, Sheet, useLinger, useMoves, useNumbers, usePercent, usePlace, useReading, useSame, useSeen, Value, widthOf, writtenIn, type Active, type GlassChartTone, type Spot, type Tracks, type Words } from './glass-chart'
 import { barPath } from './glass-chart-scale'
 import { usePageLocale } from './glass-dates'
 import { GlassEmptyState } from './glass-empty-state'
@@ -131,7 +131,7 @@ export function GlassFunnelChart({
     // (Figures that are all as wide are a little wider than their width says, by a px or two in a long number.)
     const numbers = widest(values.map((v) => (v === v ? say(v) : '–'))) + 3
     const part = shares && steps.some(({ ofFirst }) => ofFirst === ofFirst) ? widest(steps.map(({ ofFirst }) => percent(ofFirst))) + 1 : 0
-    const named = Math.min(widest(names, false) + 1, width * SIDE.name, Math.max(24, width - numbers - 2 * SIDE.gap - 24))
+    const named = Math.min(widest(names.map(writtenIn(room.current, locale)), false) + 1, width * SIDE.name, Math.max(24, width - numbers - 2 * SIDE.gap - 24))
     const start = named > 1 ? named + SIDE.gap : 0
     const wide = (more: number) => width - start - numbers - SIDE.gap - more
     const shared = part > 0 && wide(part + SIDE.share) >= NARROW ? part : 0
@@ -173,7 +173,7 @@ export function GlassFunnelChart({
   }
   const goal = useSame(layout?.goal ?? null)
   const born = useSame(layout?.born ?? null)
-  useMoves(goal, born, '', place, seen, paint, () => pictureAgain(svg.current))
+  useMoves(goal, born, JSON.stringify(inks), place, seen, paint, () => pictureAgain(svg.current))
 
   const find = (_: number, y: number) => (layout ? stops.reduce((best, i) => (Math.abs(layout.middles[i] - y) < Math.abs(layout.middles[best] - y) ? i : best), stops[0]) : null)
   const told = (i: number) => {
@@ -196,7 +196,7 @@ export function GlassFunnelChart({
   const across = layout ? Math.max(LENS.slim, Math.min(layout.thick + 2 * LENS.under, layout.band)) : LENS.slim
 
   return (
-    <div ref={root} className={`not-prose relative min-w-0 ${fills(className)} [:where(&)]:text-start ${className}`} {...rest}>
+    <div ref={root} className={`not-prose [:where(&)]:relative min-w-0 ${fills(className)} [:where(&)]:text-start ${className}`} {...rest}>
       <div ref={room} className="relative isolate" style={{ height: some ? height : undefined }}>
         {!some && <div className="grid min-h-40 place-items-center">{typeof empty === 'string' ? <GlassEmptyState size="sm" title={empty} /> : empty}</div>}
         {layout && (
@@ -211,7 +211,7 @@ export function GlassFunnelChart({
                 <path key={i} {...ink} data-mark={`bar ${i}`} fill={INK} />
               ))}
             </svg>
-            <div aria-hidden className="absolute inset-0 text-[12px] leading-[16px] whitespace-nowrap">
+            <div aria-hidden className="absolute inset-0 text-[12px] leading-[16px] tracking-normal whitespace-nowrap">
               {names.map((name, i) =>
                 i % layout.every ? null : (
                   <div key={i} className="absolute inset-x-0 flex -translate-y-1/2 items-center" style={{ top: layout.middles[i] }}>
@@ -230,7 +230,7 @@ export function GlassFunnelChart({
                 ),
               )}
             </div>
-            <div {...reading.props} data-drawer-no-drag="" data-carousel-no-drag="" aria-label={caption} aria-labelledby={labelledBy} className={`absolute -inset-x-1.5 inset-y-0 touch-pan-y rounded-[14px] select-none [-webkit-touch-callout:none] ${FOCUS}`} />
+            <div {...reading.props} data-drawer-no-drag="" data-carousel-no-drag="" aria-label={caption} aria-labelledby={labelledBy} className={`absolute inset-0 touch-pan-y rounded-[8px] select-none [-webkit-touch-callout:none] ${FOCUS} focus-visible:outline-offset-8!`} />
             {read !== null && (
               <ReadingGlass open={reading.active !== null} at={layout.middles[read]} where={where} width={layout.long + 2 * LENS.under} height={across} corners="rounded-[14px]" room={{ width: layout.width, height }} lying rtl={layout.rtl} optics={RIM} keyed={reading.keyed} follow={follow}>
                 <p className="text-xs leading-4 wrap-anywhere opacity-70" style={{ minWidth: Math.min(roomy.name, layout.width / 2 - 80) }}>

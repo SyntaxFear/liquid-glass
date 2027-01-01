@@ -26,7 +26,7 @@ import { useRef, useState, type ComponentProps, type ReactNode } from 'react'
 
 import { GlassButton, type GlassButtonProps } from './glass-button'
 import { GlassCard } from './glass-card'
-import { Glyph, noWider, OPENED_ROOM, ownWidth, POP, TURNS } from './glass-parts'
+import { Glyph, noWider, OPENED_ROOM, across, ownWidth, POP, TURNS } from './glass-parts'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 import { SURFACE_CARD } from './glass-surface'
 
@@ -34,7 +34,7 @@ export type GlassHotspotsProps = ComponentProps<'div'>
 
 /** The box: the picture, and the points on it. As wide as its place. */
 export function GlassHotspots({ className = '', ...rest }: GlassHotspotsProps) {
-  return <div role="group" className={`relative isolate ${ownWidth(className) ? '' : 'w-full'} ${noWider(className)} [&>img]:block ${className}`} {...rest} />
+  return <div role="group" className={`[:where(&)]:relative isolate ${across(className)} ${noWider(className)} [&>img]:block ${className}`} {...rest} />
 }
 
 export type GlassHotspotProps = {
@@ -70,9 +70,16 @@ export function GlassHotspot({ x, y, label, children, mark, side = 'bottom', ali
   const opens = children != null && children !== false
   // (On a phone there is room for the card on neither side of a point in the middle: there it stands under it.)
   const [under, setUnder] = useState(false)
-  const measure = (el: HTMLDivElement | null) => {
-    const at = el?.parentElement?.closest<HTMLElement>('[data-glass-hotspot-card]'), from = place.current?.getBoundingClientRect()
-    if (at && from) setUnder(Math.max(from.left, document.documentElement.clientWidth - from.right) < at.offsetWidth + 18)
+  const measure = (el: HTMLDivElement) => {
+    const look = () => {
+      const at = el.parentElement?.closest<HTMLElement>('[data-glass-hotspot-card]'), from = place.current?.getBoundingClientRect()
+      if (at && from) setUnder(Math.max(from.left, document.documentElement.clientWidth - from.right) < at.offsetWidth + 18)
+    }
+    look()
+    // (Open from the start, the card is there before the point is; and a phone is turned.)
+    const size = new ResizeObserver(look)
+    size.observe(document.documentElement)
+    return () => size.disconnect()
   }
   const place = useRef<HTMLDivElement>(null)
   // (Without WebGL2 a button is 10% white on a dark page. Here it lies on a picture, as bright as that is: it is as dark as a field.)
@@ -91,7 +98,7 @@ export function GlassHotspot({ x, y, label, children, mark, side = 'bottom', ali
     </GlassButton>
   )
   return (
-    <div ref={place} data-glass-hotspot="" className="group/spot absolute grid size-8 -translate-1/2 place-items-center" style={{ left: at(x), top: at(y) }}>
+    <div ref={place} data-glass-hotspot="" className="group/spot absolute -mt-4 -ml-4 grid size-8 place-items-center" style={{ left: at(x), top: at(y) }}>
       {pulse && !seen && !rest.disabled && (
         <>
           <style href="glass-hotspot" precedence="default">
@@ -120,7 +127,7 @@ export function GlassHotspot({ x, y, label, children, mark, side = 'bottom', ali
             side={under && (side === 'left' || side === 'right') ? 'bottom' : side}
             align={align}
             sideOffset={10}
-            render={<GlassCard {...SURFACE_CARD} className={`group/glass ${ownWidth(cardClassName) ? '' : 'w-64'} ${noWider(cardClassName, 'max-w-[calc(100vw-1rem)]')} ${OPENED_ROOM} rounded-[26px] text-start whitespace-normal text-[15px] leading-5 wrap-break-word overflow-visible! outline-none ${POP} ${cardClassName}`} />}
+            render={<GlassCard {...SURFACE_CARD} className={`group/glass fixed top-0 left-0 ${ownWidth(cardClassName) ? '' : 'w-64'} ${noWider(cardClassName, 'max-w-[calc(100vw-1rem)]')} ${OPENED_ROOM} rounded-[26px] text-start whitespace-normal text-[15px] leading-5 wrap-break-word overflow-visible! outline-none ${POP} ${cardClassName}`} />}
           >
             <div ref={measure} className={`flex max-h-[inherit] flex-col gap-3 overflow-x-hidden overflow-y-auto overscroll-contain rounded-[inherit] p-4 *:shrink-0 ${NO_BARS}`}>{children}</div>
             <GlassScrollBar />

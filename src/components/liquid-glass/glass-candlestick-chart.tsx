@@ -166,7 +166,7 @@ export function GlassCandlestickChart<Row extends GlassCandle>({
     follow.current?.()
   }
   const goal = useSame(layout?.goal ?? null)
-  useMoves(goal, null, '', place, seen, paint, () => pictureAgain(svg.current))
+  useMoves(goal, null, `${upTone} ${downTone}`, place, seen, paint, () => pictureAgain(svg.current))
   useAxis(axis, layout, place, false, () => pictureAgain(svg.current))
 
   // They come one after the other from the earliest on, once, as a line does.
@@ -203,7 +203,7 @@ export function GlassCandlestickChart<Row extends GlassCandle>({
   const line = layout ? Math.min(BODY.line, layout.thick) : BODY.line
 
   return (
-    <div ref={root} className={`not-prose relative min-w-0 ${fills(className)} [:where(&)]:text-start ${className}`} {...rest}>
+    <div ref={root} className={`not-prose [:where(&)]:relative min-w-0 ${fills(className)} [:where(&)]:text-start ${className}`} {...rest}>
       <div ref={room} className="relative isolate" style={{ height }}>
         {!some && <div className="grid h-full place-items-center">{typeof empty === 'string' ? <GlassEmptyState size="sm" title={empty} /> : empty}</div>}
         {layout && (
@@ -219,7 +219,7 @@ export function GlassCandlestickChart<Row extends GlassCandle>({
               ))}
               {children?.({ left: layout.left, right: layout.right, top: layout.top, bottom: layout.bottom, x: (index) => layout.xs[index], y: layout.y })}
             </svg>
-            <div {...reading.props} data-drawer-no-drag="" data-carousel-no-drag="" aria-label={caption} aria-labelledby={labelledBy} className={`absolute -inset-x-1.5 inset-y-0 touch-pan-y rounded-[14px] select-none [-webkit-touch-callout:none] ${FOCUS}`} />
+            <div {...reading.props} data-drawer-no-drag="" data-carousel-no-drag="" aria-label={caption} aria-labelledby={labelledBy} className={`absolute inset-0 touch-pan-y rounded-[8px] select-none [-webkit-touch-callout:none] ${FOCUS} focus-visible:outline-offset-8!`} />
             {read !== null && (
               <ReadingGlass
                 open={reading.active !== null}

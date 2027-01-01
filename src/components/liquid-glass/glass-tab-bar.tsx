@@ -39,7 +39,8 @@ import { drawAround, drawDom } from './dom-snapshot'
 import { getGlassEngine, rgbCss, surfaceColorOf, type GlassView, type Rgb } from './engine'
 import { GlassCanvas, GlassLayer, stretchGlass, type GlassOptics } from './glass-layer'
 import { paintOptions } from './glass-lens'
-import { noContent, onlyMost, STAYS, upTo, useStays } from './glass-parts'
+import { zoomOf } from './controls/shared'
+import { noContent, mostly, onlyMost, STAYS, upTo, useStays } from './glass-parts'
 import { DEFAULT_SURFACE, faceOf, useGlassSurface, type GlassSurface } from './glass-surface'
 import { TAB_BAR, createTabBarMotion, type TabBarFrame, type TabBarSize } from './glass-tab-bar-motion'
 
@@ -350,9 +351,10 @@ function useTabBar(hostRef: RefObject<HTMLDivElement | null>, pillRef: RefObject
     // Press, drag, release. The pointer is not captured: the bar listens on the window for the one that holds it.
     let finger = -1
     let rest = { left: 0, top: 0 }
+    let by = 1
     /** When a press of ours last chose: the click the browser makes of it is not a second choice. */
     let letGoAt = -Infinity
-    const local = (e: PointerEvent) => ({ x: e.clientX - rest.left, y: e.clientY - rest.top })
+    const local = (e: PointerEvent) => ({ x: (e.clientX - rest.left) / by, y: (e.clientY - rest.top) / by })
     const onMove = (e: PointerEvent) => {
       if (e.pointerId !== finger) return
       motion.move(local(e))
@@ -388,7 +390,9 @@ function useTabBar(hostRef: RefObject<HTMLDivElement | null>, pillRef: RefObject
         motion.layout(size)
         motion.rest(Math.max(0, chosen()))
       }
-      rest = restAt()
+      by = zoomOf(host)
+      const seen = host.getBoundingClientRect()
+      rest = { left: seen.left + seen.width / 2 - ((now?.bar.x ?? 0) + size.w / 2) * by, top: seen.top + seen.height / 2 - ((now?.bar.y ?? 0) + size.h / 2) * by }
       page.stale = labels.stale = true
       if (!motion.press(local(e))) return
       finger = e.pointerId
@@ -525,7 +529,7 @@ export function GlassTabBar<T extends string>({ items, value, defaultValue, onVa
         <>
           {children}
           {/* (By a variable, or a width of yours behind a breakpoint would not count. What is in it is measured by it: `w-fit` is this too.) */}
-          <div className={`${onlyMost(className) ? 'w-[min(var(--glass-own),100%)]' : upTo(className, 'w-(--glass-own)', 'w-(--glass-own)')} ${noContent(className, '')} ${className}`} style={{ '--glass-own': `${items.length * 86 + 2 * ROW_IN}px`, ...style } as CSSProperties}>
+          <div className={`${onlyMost(className) ? mostly(className, 'w-[min(var(--glass-own),100%)]') : upTo(className, 'w-(--glass-own)', 'w-(--glass-own)')} ${noContent(className, '')} ${className}`} style={{ '--glass-own': `${items.length * 86 + 2 * ROW_IN}px`, ...style } as CSSProperties}>
             <Bar items={items} value={chosen} {...bar} />
           </div>
         </>

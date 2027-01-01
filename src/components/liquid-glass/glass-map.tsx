@@ -29,6 +29,7 @@ import { PULL, SPRINGS, clamp, getGlassEngine, rubberBand, stepSpring, type Spri
 import { GlassButtonGroup, GlassButtonGroupItem } from './glass-button-group'
 import { GlassCard } from './glass-card'
 import { usePageLocale } from './glass-dates'
+import { zoomOf } from './controls/shared'
 import { FOCUS_INSIDE, Glyph, QUIET, TRACED, fills, ownHeight, holds, still, useValue } from './glass-parts'
 import { useRoving } from './glass-roving'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
@@ -619,7 +620,8 @@ function createMap({ root, ground, layer, canvas, probe }: Parts, rules: () => R
   let tap = { t: -Infinity, x: 0, y: 0 }
   const placeOf = (event: { clientX: number; clientY: number }): Point => {
     const box = ground.getBoundingClientRect()
-    return { x: event.clientX - box.left, y: event.clientY - box.top }
+    const by = zoomOf(ground)
+    return { x: (event.clientX - box.left) / by, y: (event.clientY - box.top) / by }
   }
   const hold = () => {
     const points = [...fingers.values()]
@@ -685,7 +687,8 @@ function createMap({ root, ground, layer, canvas, probe }: Parts, rules: () => R
       before = { x, y, z }
       // (What is on its way stops under the hand, and that press picks nothing.)
       halted = !!motion
-      if (motion) dragged = event.pointerType !== 'mouse' && motion.kind === 'slide'
+      // (The last of its way is not seen: a press then is one on what lies there.)
+      if (motion) dragged = event.pointerType !== 'mouse' && motion.kind === 'slide' && Math.hypot(motion.off.x.v, motion.off.y.v) > THROW.least
     }
     stop()
     fingers.set(event.pointerId, placeOf(event))
@@ -750,7 +753,9 @@ function createMap({ root, ground, layer, canvas, probe }: Parts, rules: () => R
     if (Math.abs(inZoom(z) - z) > 1e-4 || Math.abs(inWorld(y) - y) * scale() > 0.5) settle()
     else {
       // (Whoever sent it on its way has to hear that it never came there.)
-      if (halted) does().change(now(), (mine = true))
+      // (And a press that moved nothing is nothing to tell.)
+      mine = halted
+      if (halted) does().change(now(), mine)
       rest()
     }
     if (event.type !== 'pointerup' || (event.target as Element).closest('button')) return void (tap.t = -Infinity)
@@ -1042,6 +1047,8 @@ export function GlassMap({
   const banded = useRef({ zoom: NaN, pins, selected, cluster, all: [] as Mark[] })
   const answer = useRef(0)
   const speaks = useRef(false)
+  /** The last steps the map has told of: one of them that comes back as `value` is an answer, however late and far from there. */
+  const told = useRef<GlassMapView[]>([])
   const latest = useRef<{ everything: () => Point[]; rules: Rules; does: Does; value?: GlassMapView; back: () => void }>(null!)
   latest.current = {
     rules: { minZoom, maxZoom, fixed, tiles, darkTiles, tileSize: tileSize > 0 ? tileSize : 256, maxTileZoom },
@@ -1056,7 +1063,9 @@ export function GlassMap({
     },
     does: {
       change: (view, mine) => {
-        if (mine) onValueChange?.(view)
+        if (!mine) return
+        told.current = [...told.current.slice(-19), view]
+        onValueChange?.(view)
       },
       rest: (view, mine) => {
         if (!mine) return
@@ -1096,6 +1105,8 @@ export function GlassMap({
     if (!root.current || !ground.current || !layer.current || !canvas.current || !probe.current) return
     const map = createMap({ root: root.current, ground: ground.current, layer: layer.current, canvas: canvas.current, probe: probe.current }, () => latest.current.rules, () => latest.current.does)
     live.current = map
+    // (The names stood by the map before it: they are asked for again.)
+    banded.current.zoom = NaN
     // (Kept hidden by React's Activity and shown again, it looks where it was left.)
     map.begin(() => viewFrom(latest.current.value ?? left.current ?? defaultValue, map.viewOf(latest.current.everything())))
     return () => {
@@ -1130,7 +1141,7 @@ export function GlassMap({
     if (!map?.ready() || lat === undefined) return
     const [to, at] = [viewFrom({ lat, lng, zoom }, map.now()), map.now()]
     // An answer to what the map has just said is no wish of the parent's; a place far from there is.
-    const far = Math.abs(to.zoom - at.zoom) > 0.5 || !map.near(toWorld(to.lat, to.lng), 0)
+    const far = !told.current.some((one) => same(one, to)) && (Math.abs(to.zoom - at.zoom) > 0.5 || !map.near(toWorld(to.lat, to.lng), 0))
     if (map.held() || ((map.busy() || answer.current) && !far)) return
     // (A step of a few px is one of many, as of a car that is followed: a flight would leave out the next ones.)
     const [a, b] = [toWorld(to.lat, to.lng), toWorld(at.lat, at.lng)]
@@ -1271,7 +1282,7 @@ export function GlassMap({
           speak(() => fit())()
         }
       }}
-      className={`not-prose group/map relative isolate overflow-clip bg-[#e6e9ec] text-neutral-900 dark:bg-[#1c1d20] dark:text-white ${corners} ${height} ${fills(className)} [:where(&)]:text-start ${className}`}
+      className={`not-prose group/map [:where(&)]:relative isolate overflow-clip bg-[#e6e9ec] text-neutral-900 dark:bg-[#1c1d20] dark:text-white ${corners} ${height} ${fills(className)} [:where(&)]:text-start ${className}`}
     >
       <div
         ref={ground}
@@ -1379,7 +1390,7 @@ export function GlassMap({
                 </GlassSoftButton>
               </p>
             )}
-            {attribution && <div dir="auto" className={`ms-auto max-w-full rounded-full px-2 py-0.5 text-[11px] leading-4 wrap-break-word [&_a]:underline-offset-2 [&_a:hover]:underline ${PAPER}`}>{attribution}</div>}
+            {attribution && <div dir="auto" className={`ml-auto max-w-full rtl:mr-auto rtl:ml-0 rounded-full px-2 py-0.5 text-[11px] leading-4 wrap-break-word [&_a]:underline-offset-2 [&_a:hover]:underline ${PAPER}`}>{attribution}</div>}
           </div>
         )}
       </div>

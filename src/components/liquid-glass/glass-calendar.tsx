@@ -373,7 +373,8 @@ function Weeks({ grid, mode, locale, marks, weekNumbers, weekLabel }: { grid: Ca
                   >
                     {(day) => (
                       <>
-                        {day.label}
+                        {/* (`16日`: the sign takes the room between two days, and stands in the day's name.) */}
+                        {String(day.label).replace(/[日일]$/, '')}
                         {(day.today || own.length > 0) && (
                           <span aria-hidden className="absolute inset-x-0 bottom-[5px] flex justify-center gap-0.5">
                             {day.today && <span className={`${DOT} bg-current`} />}

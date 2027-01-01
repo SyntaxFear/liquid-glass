@@ -182,7 +182,7 @@ export function GlassPageHeader({ title, description, back, actions, children, l
   const all = className.split(/\s+/)
   const isTop = (one: string) => /^(.*:)?!?-?top-/.test(one)
   const top = all.filter(isTop).join(' ')
-  const own = all.filter((one) => !isTop(one)).join(' ')
+  const own = sticky ? all.filter((one) => !isTop(one)).join(' ') : className
   // With nothing in it the bar takes no room of the page.
   const empty = !back && !actions
   // Nor is there one where nothing stays: what can be done stands beside the name then.
@@ -193,7 +193,7 @@ export function GlassPageHeader({ title, description, back, actions, children, l
       // No glass pictures it: its bar stands over the page, with its own glass.
       data-glass-skip=""
       data-small={small ? '' : undefined}
-      className={`not-prose [:where(&)]:text-start group/page-header @container/page-header ${fills(own)} ${INK} print:static! ${sticky ? `pointer-events-none sticky *:pointer-events-auto ${/(^|\s)!?z-/.test(own) ? '' : 'z-30'}` : 'relative'} ${giveWay(own, 'pb-6')} ${own}`}
+      className={`not-prose [:where(&)]:text-start group/page-header @container/page-header ${fills(own)} ${INK} print:static! ${sticky ? `pointer-events-none sticky *:pointer-events-auto ${/(^|\s)!?z-/.test(own) ? '' : 'z-30'}` : '[:where(&)]:relative'} ${giveWay(own, 'pb-6')} ${own}`}
       style={{ ...style, ...(sticky && { top: 'var(--glass-page-header, -100vh)' }) }}
       {...rest}
     >

@@ -42,7 +42,7 @@ import { usePageLocale } from './glass-dates'
 import { GlassInputGroup, GlassInputGroupButton, GlassInputGroupTextarea } from './glass-input-group'
 import { GlassLoadMore } from './glass-load-more'
 import { GlassMenu, GlassMenuContent, GlassMenuItem, GlassMenuSeparator, GlassMenuTrigger } from './glass-menu'
-import { fills, FOCUS, Glyph, TONE, TURNS } from './glass-parts'
+import { fills, FOCUS, Glyph, still, TONE, TURNS } from './glass-parts'
 import { GlassSoftButton } from './glass-soft-button'
 import { AT_WORK, SpinnerOver } from './glass-spinner'
 import { GlassTooltipShared, createTooltipController } from './glass-tooltip'
@@ -102,6 +102,9 @@ export type GlassCommentLabels = {
   /** While there are no comments. */
   empty: string
   loadMore: string
+  /** Under a text that `lines` cuts. */
+  readMore: string
+  readLess: string
 }
 
 export type GlassCommentThreadProps = {
@@ -152,6 +155,8 @@ const LABELS: GlassCommentLabels = {
   failed: 'Could not send. Try again.',
   empty: 'No comments yet.',
   loadMore: 'More comments',
+  readMore: 'Read more',
+  readLess: 'Show less',
 }
 
 const HEART = 'M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20'
@@ -225,6 +230,10 @@ function Composer({ label, placeholder, text: first = '', send, onSend, onText, 
     el?.focus()
     el?.setSelectionRange(el.value.length, el.value.length)
   }, [asked])
+  // (At the foot of a sheet or a page the caret alone would be brought in sight, and not the buttons, nor the words that it was not sent.)
+  useEffect(() => {
+    if ((asked || state === 'failed') && box.current?.contains(document.activeElement)) box.current.scrollIntoView({ block: 'nearest', behavior: still() ? 'auto' : 'smooth' })
+  }, [asked, state])
 
   const write = (next: string) => {
     setText(next)
@@ -436,7 +445,7 @@ function Comment({ comment, depth, last }: { comment: Said; depth: number; last:
               </div>
             ) : (
               <div id={`${id}-body`} dir="auto" className={`text-[15px] leading-[22px] wrap-anywhere ${removed ? (depth ? 'py-px opacity-70' : 'py-[5px] opacity-70') : 'whitespace-pre-line'}`}>
-                {removed ? words.removed : thread.lines && body != null ? <GlassReadMore lines={thread.lines}>{body}</GlassReadMore> : body}
+                {removed ? words.removed : thread.lines && body != null ? <GlassReadMore lines={thread.lines} moreLabel={words.readMore} lessLabel={words.readLess}>{body}</GlassReadMore> : body}
               </div>
             )}
             {!editing && (

@@ -24,7 +24,7 @@
 import { useCallback, useMemo, useRef } from 'react'
 
 import { clamp } from './engine'
-import { DASHES, INK, inkOf, LENS, pictureAgain, ReadingGlass, real, Sample, Sheet, useLinger, useMoves, useNumbers, usePlace, useReading, useSame, useSeen, Value, widthOf, type GlassChartProps, type Spot, type Tracks } from './glass-chart'
+import { DASHES, INK, inkOf, LENS, pictureAgain, ReadingGlass, real, Sample, Sheet, useLinger, useMoves, useNumbers, usePlace, useReading, useSame, useSeen, Value, widthOf, writtenIn, type GlassChartProps, type Spot, type Tracks } from './glass-chart'
 import { niceTicks, tickFormat } from './glass-chart-scale'
 import { usePageLocale } from './glass-dates'
 import { GlassEmptyState } from './glass-empty-state'
@@ -155,8 +155,10 @@ export function GlassRadarChart<Row extends object>({
 
     // As large as the names beside it leave it, each of which may take two lines.
     const [cx, cy] = [width / 2, height / 2]
-    const wide = names.map((name) => widthOf(name, font, false) + 1)
-    const word = names.map((name) => Math.max(0, ...name.split(/\s+/).map((part) => widthOf(part, font, false) + 1)))
+    // (As large letters take more room than small ones: in the case the page gives them.)
+    const drawn = names.map(writtenIn(room.current, locale))
+    const wide = drawn.map((name) => widthOf(name, font, false) + 1)
+    const word = drawn.map((name) => Math.max(0, ...name.split(/\s+/).map((part) => widthOf(part, font, false) + 1)))
     // (Two lines where that breaks no word: one that is longer than a line ends in dots.)
     const lines = (i: number, most: number) => (wide[i] > most && word[i] <= most ? 2 : 1)
     let radius = cy
@@ -234,7 +236,7 @@ export function GlassRadarChart<Row extends object>({
   }
   const goal = useSame(layout?.goal ?? null)
   const born = useSame(layout?.born ?? null)
-  useMoves(goal, born, '', place, seen, paint, () => pictureAgain(svg.current))
+  useMoves(goal, born, `${height} ${JSON.stringify(inks)}`, place, seen, paint, () => pictureAgain(svg.current))
 
   const name = (s: number) => series[s].label ?? series[s].key
   const find = (px: number, py: number) => {
@@ -276,7 +278,7 @@ export function GlassRadarChart<Row extends object>({
   const caption = label ?? (labelledBy ? undefined : heads.join(', '))
 
   return (
-    <div ref={root} className={`not-prose relative min-w-0 ${fills(className)} [:where(&)]:text-start ${className}`} {...rest}>
+    <div ref={root} className={`not-prose [:where(&)]:relative min-w-0 ${fills(className)} [:where(&)]:text-start ${className}`} {...rest}>
       {legend && some && (
         <ul aria-hidden className="mb-3 flex flex-wrap justify-center gap-x-5 gap-y-1 text-[13px] leading-5">
           {series.map(({ key }, s) => (
@@ -313,7 +315,7 @@ export function GlassRadarChart<Row extends object>({
                 </g>
               ))}
             </svg>
-            <div aria-hidden className={`absolute inset-0 text-xs ${QUIET}`}>
+            <div aria-hidden className={`absolute inset-0 text-xs font-normal tracking-normal ${QUIET}`}>
               {layout.rings.map(({ value, radius, text }) => (
                 <span key={value} className="absolute -translate-y-1/2 leading-4 whitespace-nowrap tabular-nums" style={{ top: layout.cy - radius, right: layout.width - layout.cx + BESIDE }}>
                   <bdi>{text}</bdi>
@@ -326,7 +328,7 @@ export function GlassRadarChart<Row extends object>({
               ))}
             </div>
             {/* (It runs clockwise on every page, and so do its keys.) */}
-            <div {...reading.props} dir="ltr" data-drawer-no-drag="" data-carousel-no-drag="" aria-label={caption} aria-labelledby={labelledBy} className={`absolute -inset-x-1.5 inset-y-0 touch-pan-y rounded-[14px] select-none [-webkit-touch-callout:none] ${FOCUS}`} />
+            <div {...reading.props} dir="ltr" data-drawer-no-drag="" data-carousel-no-drag="" aria-label={caption} aria-labelledby={labelledBy} className={`absolute inset-0 touch-pan-y rounded-[8px] select-none [-webkit-touch-callout:none] ${FOCUS} focus-visible:outline-offset-8!`} />
             {read !== null && (
               <ReadingGlass ring open={reading.active !== null} at={read / n} where={where} width={LENS.round} height={LENS.round} corners="rounded-full" room={{ width: layout.width, height }} rtl={layout.rtl} dots={inks} keyed={reading.keyed} follow={follow} least={roomy.value + (series.length > 1 ? BEFORE.sample + Math.min(roomy.series, BEFORE.name) : 0)}>
                 <p className="text-xs leading-4 wrap-anywhere opacity-70" style={{ minWidth: Math.min(roomy.name, layout.width / 2 - 80) }}>

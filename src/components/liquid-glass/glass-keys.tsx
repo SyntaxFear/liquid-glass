@@ -62,7 +62,7 @@ const RUN = { after: 400, every: 60 }
 const CLICK = 700
 
 const isField = (el: Element | null) => el instanceof HTMLElement && (el.matches('input,textarea,select') || el.isContentEditable)
-const keyAt = (el: EventTarget | null) => (el instanceof Element ? el.closest<HTMLElement>('[data-glass-key]') : null)
+const keyOf = (el: EventTarget | null) => (el instanceof Element ? el.closest<HTMLElement>('[data-glass-key]') : null)
 const middle = (el: Element) => {
   const box = el.getBoundingClientRect()
   return { x: box.left + box.width / 2, y: box.top + box.height / 2 }
@@ -102,6 +102,11 @@ export function usePad({
   off?: boolean
 }) {
   const ref = useRef<HTMLDivElement>(null)
+  /** (Of this pad: one in a dialog out of its corner lies in it too.) */
+  const keyAt = (el: EventTarget | null) => {
+    const key = keyOf(el)
+    return key?.closest('[data-glass-pad]') === ref.current ? key : null
+  }
   const [down, setDown] = useState<string | null>(null)
   const latest = useRef(press)
   latest.current = press
@@ -109,7 +114,7 @@ export function usePad({
   const fingers = useRef(new Map<number, Finger>())
   const answered = useRef(-Infinity)
 
-  useRoving(ref, '[data-glass-key]:not(:disabled)')
+  useRoving(ref, '[data-glass-key]:not(:disabled):not(:scope [data-glass-pad] *)')
   const fire = (key: HTMLElement) => {
     if (key.isConnected && !isOff(key)) latest.current(key.dataset.glassKey ?? '')
   }
@@ -148,6 +153,7 @@ export function usePad({
   }, [off])
 
   const handlers = {
+    'data-glass-pad': '',
     onPointerDown(event: PointerEvent<HTMLElement>) {
       const key = keyAt(event.target)
       if (!key || event.button !== 0) return

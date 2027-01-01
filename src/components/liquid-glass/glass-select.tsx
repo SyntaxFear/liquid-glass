@@ -178,7 +178,7 @@ export function GlassSelect({ label, options, value, defaultValue, onValueChange
         {runs.map(({ group, from, options }) =>
           group ? (
             <SelectGroup key={`${group} ${options[0].value}`}>
-              <SelectGroupLabel data-glass-item="" style={{ '--glass-i': from, '--glass-base': 0.55 } as CSSProperties} className="px-3.5 pt-2 pb-1 text-xs font-medium opacity-55 select-none">
+              <SelectGroupLabel data-glass-item="" style={{ '--glass-i': from, '--glass-base': 0.55 } as CSSProperties} className="px-3.5 pt-2 pb-1 text-start text-xs font-medium opacity-55 select-none">
                 {group}
               </SelectGroupLabel>
               {options.map((o, i) => item(o, from + i))}
@@ -205,7 +205,7 @@ export function GlassSelect({ label, options, value, defaultValue, onValueChange
       name={name}
       required={required}
     >
-      <div ref={host} className={`flex ${upTo(className, 'w-64', 'w-64')} flex-col gap-2 ${className}`}>
+      <div ref={host} className={`flex ${upTo(className, 'w-64', 'w-64')} flex-col gap-2 [:where(&)]:text-start ${className}`}>
         <SelectLabel className={`${LABEL} ${disabled ? 'opacity-40' : OFF_AROUND}`}>{label}</SelectLabel>
         <SelectTrigger
           data-glass-host=""

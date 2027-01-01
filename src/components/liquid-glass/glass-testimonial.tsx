@@ -129,7 +129,7 @@ export function GlassTestimonial({
       </figcaption>
     </figure>
   )
-  const root = { ...rest, ref: ref as Ref<HTMLDivElement>, className: `isolate min-w-0 text-start ${fills(className)} ${className}` }
+  const root = { ...rest, ref: ref as Ref<HTMLDivElement>, className: `not-prose isolate min-w-0 text-start ${fills(className)} ${className}` }
   if (variant === 'glass') return <GlassCard {...root}>{inside}</GlassCard>
   if (variant === 'plate')
     return (

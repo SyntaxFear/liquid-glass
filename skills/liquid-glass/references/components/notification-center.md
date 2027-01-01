@@ -99,7 +99,7 @@ export function Header() {
 }
 ```
 
-Now everything `toast()` says is kept. For news from a server, give `items` of your own; `onItemsChange` runs with what is left, or with one that is read now. Change your list at once and tell the server after it, or what was cleared shows again until the server has answered.
+Now everything `toast()` says is kept. To add your server's to them: `setNews((now) => [...now, ...theirs])`. For news that is all the server's, give `items` of your own; `onItemsChange` runs with what is left, or with one that is read now. Change your list at once and tell the server after it, or what was cleared shows again until the server has answered.
 
 ## Behaviour
 

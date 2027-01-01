@@ -21,7 +21,7 @@ import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useStat
 
 import { useGlassMediaTime } from './glass-media'
 import { GlassPanel } from './glass-panel'
-import { FOCUS_INSIDE, INK, ROW_CORNERS, noWider, ownHeight, ownWidth, still } from './glass-parts'
+import { FOCUS_INSIDE, INK, ROW_CORNERS, noWider, ownHeight, across, still } from './glass-parts'
 import { GlassScrollArea } from './glass-scroll-area'
 
 export type GlassLyricsLine = {
@@ -202,8 +202,8 @@ export function GlassLyrics({ lines, media, value, onValueChange, size = 'md', v
     const line = el.querySelector<HTMLElement>('[data-sung]')
     const [a, b] = [box.getBoundingClientRect(), line?.getBoundingClientRect()]
     // (Before the first line, the beginning.)
-    const to = b ? Math.max(0, Math.min(box.scrollHeight - box.clientHeight, box.scrollTop + b.top + b.height / 2 - a.top - a.height * EYE)) : 0
-    if (Math.abs(to - box.scrollTop) > 1) box.scrollTo({ top: to, behavior: still() ? 'instant' : behavior })
+    const to = b ? Math.max(0, Math.min(box.scrollHeight - box.clientHeight, box.scrollTop + b.top - a.top + Math.min(b.height / 2 - a.height * EYE, -32))) : 0
+    box.scrollTo({ top: to, behavior: still() ? 'instant' : behavior })
   }, [])
   const first = useRef(true)
   // (Another song: a hand that was in the one before does not hold this one.)
@@ -211,9 +211,13 @@ export function GlassLyrics({ lines, media, value, onValueChange, size = 'md', v
   // (One more line at its end, as in a talk that is written down while it is held, is the same one.)
   const before = useRef(song)
   useLayoutEffect(() => {
-    if (!song.startsWith(before.current)) free.current = 0
+    if (!song.startsWith(before.current)) {
+      free.current = 0
+      const box = list.current && !timed && scrollerOf(list.current)
+      if (box) box.scrollTop = 0
+    }
     before.current = song
-  }, [song])
+  }, [song, timed])
   useLayoutEffect(() => {
     if (!timed) return
     follow(first.current ? 'instant' : 'smooth')
@@ -289,7 +293,7 @@ export function GlassLyrics({ lines, media, value, onValueChange, size = 'md', v
   }
 
   const s = SIZES[size]
-  const look = `flex min-w-0 flex-col ${noWider(className)} ${ownWidth(className) ? '' : 'w-full'} ${ownHeight(className) || /(^|\s)!?max-h-/.test(className) ? '' : 'h-80'}`
+  const look = `not-prose flex min-w-0 flex-col ${noWider(className)} ${across(className)} ${ownHeight(className) || /(^|\s)!?max-h-/.test(className) ? '' : 'h-80'}`
   const text = (
     <GlassScrollArea aria-label={label} className={`min-h-0 flex-1 ${variant === 'panel' ? 'rounded-[inherit]' : ''}`} contentClassName={variant === 'panel' ? s.room : ''}>
       <ul

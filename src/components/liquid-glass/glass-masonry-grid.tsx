@@ -62,6 +62,7 @@ export function GlassMasonryGrid({ columns, columnWidth, className = '', style, 
     let across = 0
 
     const lay = (keep: boolean) => {
+      if (!grid.isConnected) return
       const { rowGap, columnGap, paddingLeft, paddingRight } = getComputedStyle(grid)
       const gap = parseFloat(rowGap) || 0
       const beside = parseFloat(columnGap) || 0
@@ -75,10 +76,13 @@ export function GlassMasonryGrid({ columns, columnWidth, className = '', style, 
       across = count
       const were = new Map(places)
       places.clear()
+      // (What comes among others that stay goes by how long the columns are in all: before the first of them each is empty.)
+      const long = stays ? ends.map((_, column) => items.reduce((sum, { item, height }) => sum + (were.get(item)?.column === column ? height + gap : 0), 0)) : ends
       for (const { item, height } of items) {
         const was = stays ? were.get(item) : undefined
         // (Of columns that end within a hair of each other the first: the order is easier to follow.)
-        const column = was ? was.column : ends.findIndex((end) => end <= Math.min(...ends) + 1)
+        const column = was ? was.column : long.findIndex((end) => end <= Math.min(...long) + 1)
+        if (!was && stays) long[column] += height + gap
         places.set(item, { column, height })
         // All of them stand in one row, each as far down as its column has come: that row is then as high as the longest.
         const top = `${ends[column]}px`
@@ -95,7 +99,7 @@ export function GlassMasonryGrid({ columns, columnWidth, className = '', style, 
       else if (entries.some(({ target }) => target === grid)) lay(true)
     })
     const watch = () => {
-      for (const item of grid.children) sizes.observe(item)
+      for (const item of grid.children) sizes.observe(item, { box: 'border-box' })
     }
     // (The page says what stands in it, not `children`: that may be a component of yours, or come later.)
     const comers = new MutationObserver((changes) => {
@@ -103,15 +107,20 @@ export function GlassMasonryGrid({ columns, columnWidth, className = '', style, 
       watch()
       // (Somebody who writes in a search over it, with the pointer left lying on the grid, has nothing in the hand.)
       const at = document.activeElement
-      lay(isInUse(grid) && (grid.contains(at) || !at?.matches(':focus-visible')))
+      lay((grid.contains(at) || (isInUse(grid) && matchMedia('(hover: hover)').matches)) && (grid.contains(at) || !at?.matches(':focus-visible')))
     })
     lay(false)
+    const left = () => {
+      if (places.size >= across && new Set([...places.values()].map(({ column }) => column)).size < across) lay(false)
+    }
+    grid.addEventListener('pointerleave', left)
     sizes.observe(grid)
     watch()
     comers.observe(grid, { childList: true })
     return () => {
       sizes.disconnect()
       comers.disconnect()
+      grid.removeEventListener('pointerleave', left)
     }
   }, [least, most, className])
 
@@ -122,7 +131,7 @@ export function GlassMasonryGrid({ columns, columnWidth, className = '', style, 
       {...rest}
       ref={hold}
       data-masonry-grid=""
-      className={`grid min-w-0 items-start ${fills(className)} ${/(^|\s)!?gap-/.test(className) ? '' : 'gap-3'} [&>:is(.h-full,.size-full)]:h-auto print:[&>*]:mt-0! print:[&>*]:row-auto! print:[&>*]:col-auto! ${className}`}
+      className={`grid min-w-0 items-start ${fills(className)} ${/(^|\s)!?gap-/.test(className) ? '' : 'gap-3'} [&>*]:col-end-auto! [&>:is(.h-full,.size-full)]:h-auto print:[&>*]:mt-0! print:[&>*]:row-auto! print:[&>*]:col-auto! ${className}`}
       style={{ gridTemplateColumns: `repeat(auto-fill, minmax(min(100%, ${width}), 1fr))`, ...style }}
     />
   )

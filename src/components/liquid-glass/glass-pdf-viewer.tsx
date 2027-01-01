@@ -378,7 +378,7 @@ function Sheet({ document: doc, number, size, near, scale, name, errorLabel, lin
       {marks.map(({ box, on }, i) => (
         <span key={i} aria-hidden data-match={on ? 'on' : ''} style={percent(box)} className={`absolute rounded-[2px] mix-blend-multiply forced-color-adjust-none ${on ? 'bg-[#ff9f0a]' : 'bg-[#ffe066]'}`} />
       ))}
-      <div ref={text} dir="ltr" className="absolute top-0 left-0 origin-top-left cursor-text leading-none text-transparent [font-family:sans-serif] selection:bg-[#3291FF]/30 selection:text-transparent" style={{ width: size.w, height: size.h, transform: 'scale(var(--glass-pdf-zoom, 1))' }}>
+      <div ref={text} dir="ltr" className="absolute top-0 left-0 origin-top-left cursor-text leading-none font-normal tracking-normal text-transparent normal-case [font-family:sans-serif] selection:bg-[#3291FF]/30 selection:text-transparent" style={{ width: size.w, height: size.h, transform: 'scale(var(--glass-pdf-zoom, 1))' }}>
         {runs.map((run, i) => {
           const wide = run.text.trim() ? natural(run.text, run.size) : 0
           return (
@@ -518,7 +518,7 @@ export function GlassPdfViewer<S = string>({
   const [zoom, setZoom] = useValue<GlassPdfZoom>(givenZoom, defaultZoom, onZoomChange)
   /** At rest: the sheets are drawn anew for it. */
   const [scale, setScale] = useState(1)
-  const live = useRef({ scale: 1, told: 0, release: null as (() => void) | null, spring: null as Spring | null, goal: 1, at: { x: 0, y: 0 }, rest: 0, answer: 0 })
+  const live = useRef({ scale: 1, told: 0, release: null as (() => void) | null, spring: null as Spring | null, goal: 1, at: { x: 0, y: 0 }, rest: 0, answer: 0, /** A hand zooms and has not rested yet, and what it said when it last did. */ hand: false, said: NaN })
   const held = (value: number) => clamp(value, Math.max(0.05, minZoom), Math.max(minZoom, maxZoom))
   /** The sheet that is fitted: the one that was read when it was asked for. */
   const measure = useRef(1)
@@ -631,10 +631,14 @@ export function GlassPdfViewer<S = string>({
     const now = live.current
     letGo()
     going.current = false
+    now.hand = true
     zoomTo(held(to), at)
     clearTimeout(now.rest)
+    clearTimeout(now.answer)
     now.rest = window.setTimeout(() => {
-      setZoom(Math.round(now.goal * 1e3) / 1e3)
+      now.hand = false
+      now.said = Math.round(now.goal * 1e3) / 1e3
+      setZoom(now.said)
       clearTimeout(now.answer)
       now.answer = window.setTimeout(() => zoomBack.current(), ANSWER)
     }, WHEEL.rest)
@@ -663,13 +667,15 @@ export function GlassPdfViewer<S = string>({
       fitted.current = doc
       // (What was asked of the one before is not asked of this one.)
       letGo()
-      going.current = missed.current = false
+      going.current = missed.current = live.current.hand = false
       sent.current = NaN
       halt()
       live.current.scale = live.current.goal = to
       box.current?.style.setProperty('--glass-pdf-zoom', String(to))
       return setScale(to)
     }
+    // (The answer to a rest before: the hand has gone on since, and says where to once it rests again.)
+    if (live.current.hand && zoom === live.current.said) return
     fitting.current = typeof zoom === 'number' ? null : zoom
     if (fitting.current || Math.abs(to - live.current.goal) > 2e-3) zoomTo(to)
   }, [doc, zoom, minZoom, maxZoom])
@@ -708,10 +714,12 @@ export function GlassPdfViewer<S = string>({
   }
   const settle = useRef(0)
   const missed = useRef(false)
-  const scrolled = () => {
+  const scrolled = (waits = 4) => {
     clearTimeout(settle.current)
     // (On its way to a sheet it says nothing of those that go by.)
     settle.current = window.setTimeout(() => {
+      // (Between two slow frames it is quiet as well, and not there yet.)
+      if (going.current && !landing.current && waits > 0 && Math.abs((box.current?.scrollTop ?? 0) - sent.current) > 2) return scrolled(waits - 1)
       // (On a way that was called off, as sheets got their size, the browser may have gone on a little.)
       const again = landing.current && Math.abs((box.current?.scrollTop ?? 0) - sent.current) > 2
       landing.current = false
@@ -739,6 +747,9 @@ export function GlassPdfViewer<S = string>({
       }
     }
     const top = sheet.offsetTop - ROOM.top + down * sheet.offsetHeight
+    const soft = smooth && !moves && !still() && Math.abs(top - el.scrollTop) < el.clientHeight * 2.5
+    // (A jump in the middle of a smooth way: the browser may add what it went on meanwhile.)
+    if (going.current && !soft) landing.current = true
     going.current = !!el.clientHeight
     sent.current = Math.min(top, el.scrollHeight - el.clientHeight)
     if (at.current !== to) {
@@ -748,7 +759,7 @@ export function GlassPdfViewer<S = string>({
     // (In a tab that is not shown there is no way to go: it is gone to once it is.)
     missed.current = !el.clientHeight
     if (missed.current) return
-    el.scrollTo({ top, left: middle(sheet, el), behavior: smooth && !moves && !still() && Math.abs(top - el.scrollTop) < el.clientHeight * 2.5 ? 'smooth' : 'instant' })
+    el.scrollTo({ top, left: middle(sheet, el), behavior: soft ? 'smooth' : 'instant' })
     scrolled()
   }
   // A new `page` of yours, and the one it begins with.
@@ -861,6 +872,8 @@ export function GlassPdfViewer<S = string>({
       across = el.clientWidth
       if (missed.current) hands.current.goTo(at.current, 0, false)
       hands.current.see()
+      // (Of another height, the bar lies over another place of the sheet.)
+      tell()
     })
     size.observe(el)
     el.addEventListener('wheel', wheel, { passive: false })
@@ -964,6 +977,10 @@ export function GlassPdfViewer<S = string>({
     if (event.key !== 'Enter' || event.nativeEvent.isComposing) return
     // (No form of its own: it may stand in one of yours, which this must not send.)
     event.preventDefault()
+    take()
+  }
+  // (Also as it is left: the number keys of an iPhone have no return, only Done.)
+  const take = () => {
     // (In the reader's own digits too.)
     const to = Number([...(typed ?? '')].map((c) => (/\p{Nd}/u.test(c) ? digitOf(c) : c)).join(''))
     setTyped(null)
@@ -1017,11 +1034,11 @@ export function GlassPdfViewer<S = string>({
       data-glass-pdf=""
       data-drawer-no-drag=""
       onKeyDown={(event) => (rest.onKeyDown?.(event), keys(event))}
-      className={`not-prose relative isolate overflow-clip bg-[#e6e9ec] text-neutral-900 dark:bg-[#1c1d20] dark:text-white ${corners} ${height} ${fills(className)} ${className}`}
+      className={`not-prose [:where(&)]:relative isolate overflow-clip bg-[#e6e9ec] text-neutral-900 dark:bg-[#1c1d20] dark:text-white ${corners} ${height} ${fills(className)} ${className}`}
     >
       {doc && state === 'there' && (
         <>
-          <div ref={box} dir="ltr" role="region" aria-label={label} tabIndex={0} onScroll={scrolled} className={`absolute inset-0 touch-pan-x touch-pan-y overflow-auto overscroll-contain rounded-[inherit] [overflow-anchor:none] ${NO_BARS} ${FOCUS_INSIDE}`}>
+          <div ref={box} dir="ltr" role="region" aria-label={label} tabIndex={0} onScroll={() => scrolled()} className={`absolute inset-0 touch-pan-x touch-pan-y overflow-auto overscroll-contain rounded-[inherit] [overflow-anchor:none] ${NO_BARS} ${FOCUS_INSIDE}`}>
             <div className="relative flex w-max min-w-full flex-col items-center gap-3" style={{ padding: `${ROOM.top}px ${ROOM.side}px ${controls ? ROOM.foot : ROOM.top}px` }}>
               {Array.from({ length: count }, (_, i) => (
                 <Sheet
@@ -1062,7 +1079,7 @@ export function GlassPdfViewer<S = string>({
                   onFocus={(event) => event.currentTarget.select()}
                   onChange={(event) => setTyped(event.currentTarget.value)}
                   onKeyDown={jump}
-                  onBlur={() => setTyped(null)}
+                  onBlur={take}
                   style={{ width: `calc(${Math.max(2, digits(count).length)}ch + 1rem)` }}
                   className="h-7 rounded-full bg-current/10 text-center text-[16px] font-medium outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-[#3291FF] sm:text-sm"
                 />
@@ -1165,7 +1182,7 @@ function Locked({ words, wrong, attempt, onOpen }: { words: Required<GlassPdfVie
       }}
       className="flex w-full max-w-72 flex-col items-center gap-3 text-center"
     >
-      <p className="text-[17px] leading-6 font-semibold">{words.passwordTitle}</p>
+      <p role="status" className="text-[17px] leading-6 font-semibold">{words.passwordTitle}</p>
       <GlassPasswordInput aria-label={words.password} placeholder={words.password} autoComplete="off" value={password} onValueChange={setPassword} aria-invalid={wrong || undefined} className="w-full" />
       {wrong && (
         <p role="alert" className="text-[13px] font-medium text-red-700 dark:text-red-300">

@@ -29,7 +29,7 @@ import { useFieldControl } from '@ui-sdk/react/field'
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type FocusEvent, type KeyboardEvent, type ReactNode } from 'react'
 
 import { useAsked } from './glass-asked'
-import { FOCUS, Glyph, INK, INPUT_SHAKE, noWider, OFF_AROUND, PICKED, PLATE, PRESS, QUIET, SHAPED, TONE, type GlassTone } from './glass-parts'
+import { useBoth, FOCUS, Glyph, INK, INPUT_SHAKE, noWider, OFF_AROUND, PICKED, PLATE, PRESS, QUIET, SHAPED, TONE, type GlassTone } from './glass-parts'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 
 export type GlassSeat = {
@@ -187,6 +187,7 @@ export function GlassSeatPicker({
   const field = useFieldControl()
   const off = disabled || !!field?.disabled
   const root = useRef<HTMLDivElement>(null)
+  const hold = useBoth(ref, root)
   const plan = useRef<HTMLDivElement>(null)
   const [said, say] = useState('')
   const { value, now, ask, end } = useAsked<string[]>({ given, initial: defaultValue ?? NONE, resets: defaultValue !== undefined, keyOf, onChange: onValueChange, root, inputs: '[data-seats]' })
@@ -246,7 +247,7 @@ export function GlassSeatPicker({
     const lost = at.filter((id) => gone.has(id) && !was.has(id) && had.current.includes(id))
     if (!lost.length || latest.current.readOnly) return
     say(`${lost.map((id) => names.current.get(id) ?? id).join(', ')} ${goneLabel}`)
-    latest.current.ask(at.filter((id) => !lost.includes(id)))
+    latest.current.ask(at.filter((id) => !lost.includes(id)), false)
     latest.current.end()
   }, [gone, goneLabel])
   useEffect(() => void (had.current = value))
@@ -288,11 +289,9 @@ export function GlassSeatPicker({
     <div
       role="group"
       {...props}
-      ref={(el) => {
-        root.current = el
-        if (typeof ref === 'function') return ref(el)
-        if (ref) ref.current = el
-      }}
+      // (By this a Field takes the whole for its control, and not the first seat: its label would name that one, and a press on the label pick it.)
+      data-slot="checkbox-group"
+      ref={hold}
       className={`flex flex-col gap-4 ${noWider(className)} min-w-0 ${off ? 'opacity-40' : OFF_AROUND} ${INK} ${className}`}
     >
       <div className="relative min-w-0">

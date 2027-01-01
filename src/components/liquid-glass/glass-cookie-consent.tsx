@@ -35,7 +35,7 @@ import { Switch } from './controls/Switch'
 import { GlassCard } from './glass-card'
 import { GlassField, GlassFieldHint, GlassFieldLabel } from './glass-field'
 import { useGrow } from './glass-grow'
-import { Glyph, noWider, ownWidth, QUIET_ON_GLASS, SURFACE_INK } from './glass-parts'
+import { Glyph, noWider, across, ownWidth, QUIET_ON_GLASS, SURFACE_INK } from './glass-parts'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 import { GlassSoftButton } from './glass-soft-button'
 import { SURFACE_CARD } from './glass-surface'
@@ -192,7 +192,7 @@ export function GlassCookieConsent({ categories, children, policy, onConsent, ch
   }
   const answer = (allows: (category: GlassCookieCategory) => boolean) => {
     const next: GlassCookieChoice = Object.fromEntries(categories.map((one) => [one.id, !!one.required || allows(one)]))
-    if (yours === undefined) write(storageKey, JSON.stringify({ choice: next, version, until: Date.now() + days * DAY }))
+    if (yours === undefined) write(storageKey, JSON.stringify({ choice: next, version, until: Date.now() + Math.min(days, 1e6) * DAY }))
     leave()
     onConsent?.(next)
   }
@@ -239,7 +239,7 @@ export function GlassCookieConsent({ categories, children, policy, onConsent, ch
           render={
             <GlassCard
               {...SURFACE_CARD}
-              className={`group/glass fixed inset-auto start-2 end-2 bottom-[max(.5rem,env(safe-area-inset-bottom))] z-50 m-0 h-auto max-h-[calc(100dvh-1rem)] ${ownWidth(className) ? '' : 'w-auto'} overflow-visible! rounded-[34px] p-0 text-start text-[15px] leading-5 wrap-break-word outline-none sm:bottom-4 ${align === 'end' ? 'sm:start-auto' : 'sm:end-auto'} ${PLACE[align]} ${ownWidth(className) ? '' : 'sm:w-[calc(100vw-2rem)]'} ${noWider(className, ownWidth(className) ? 'max-w-[calc(100vw-1rem)]' : 'sm:max-w-[26rem]')} ${SURFACE_INK} ${COMES} ${className}`}
+              className={`group/glass fixed [:where(&)]:inset-auto start-2 end-2 [:where(&)]:bottom-[max(.5rem,env(safe-area-inset-bottom))] z-50 m-0 h-auto max-h-[calc(100dvh-1rem)] ${ownWidth(className) ? across(className) : 'w-auto'} overflow-visible! rounded-[34px] p-0 text-start text-[15px] leading-5 wrap-break-word outline-none sm:[:where(&)]:bottom-4 ${align === 'end' ? 'sm:start-auto' : 'sm:end-auto'} ${PLACE[align]} ${ownWidth(className) ? across(className) : 'sm:w-[calc(100vw-2rem)]'} ${noWider(className, ownWidth(className) ? 'max-w-[calc(100vw-1rem)] sm:max-w-[calc(100vw-2rem)]' : 'sm:max-w-[26rem]')} ${SURFACE_INK} ${COMES} ${className}`}
             />
           }
         >
@@ -269,7 +269,7 @@ function Inside({ categories, children, policy, choice, answer, leave, asked, ag
   const rows = useRef<HTMLDivElement>(null)
   useGrow(card, inside)
   // (Whoever asks for it again wants to change something.)
-  const [chooses, setChooses] = useState(again)
+  const [chooses, setChooses] = useState(!!asked)
   const [draft, setDraft] = useState<GlassCookieChoice>(choice ?? {})
   const first = useRef(true)
   const since = useRef(-Infinity)

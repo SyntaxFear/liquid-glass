@@ -420,7 +420,7 @@ export function GlassFlowDiagram({
     })
     return index < 0 ? null : index
   }
-  const reading = useReading(root, { active: at < 0 ? null : at, onActiveChange: (index) => setActive(index === null ? null : ids[items[index]]) }, stops, !across, find, (i) => {
+  const reading = useReading(root, { yours: ownActive !== undefined, active: at < 0 ? null : at, onActiveChange: (index) => setActive(index === null ? null : ids[items[index]]) }, stops, !across, find, (i) => {
     const leads = leadsOf(items[i])
     const description = said.get(ids[items[i]])?.description
     return `${nameOf(ids[items[i]])}${description ? `, ${description}` : ''}${leads ? `. ${leadsToLabel} ${leads}` : ''}`
@@ -444,13 +444,20 @@ export function GlassFlowDiagram({
     return track && size ? { x: track[0] + size.w / 2, y: track[1] + size.h / 2 } : null
   })
   const spot = box && { x: box.x + box.w / 2, y: box.y + box.h / 2, width: box.w + 2 * OVER, height: box.h + 2 * OVER, side: free(1) ? (1 as const) : free(-1) ? (-1 as const) : undefined }
-  useLayoutEffect(() => {
-    const [box, el] = [now !== null ? measured?.boxes[now] : null, view()]
-    if (!reading.keyed.current || !box || !el || !wider) return
+  const bring = (step: number | null) => {
+    const [box, el] = [step !== null ? measured?.boxes[step] : null, view()]
+    if (!box || !el || !wider) return
     const [from, to] = [grid.current!.getBoundingClientRect().left - el.getBoundingClientRect().left + box.x, box.w]
     const more = from < 32 ? from - 32 : from + to > el.clientWidth - 32 ? from + to - el.clientWidth + 32 : 0
     if (more) el.scrollBy({ left: more, behavior: still() ? 'instant' : 'smooth' })
+  }
+  useLayoutEffect(() => {
+    if (reading.keyed.current) bring(now)
   }, [now])
+  // (And the step your `active` names. Under a pointer or a finger the drawing stays where it is.)
+  useLayoutEffect(() => {
+    if (at >= 0 && !root.current?.matches(':hover')) bring(items[at])
+  }, [at, wider])
 
   // ── Moving ──
   const paint = (now: Tracks) => {
@@ -487,7 +494,7 @@ export function GlassFlowDiagram({
   const [drawn, setDrawn] = useState(false)
   const goal = useSame(layout?.goal ?? null)
   const again = () => pictureAgain(svg.current)
-  useMoves(goal, null, '', place, seen, paint, again)
+  useMoves(goal, null, nodes?.map(({ label, kind, tone, icon }) => `${label} ${kind} ${tone} ${!!icon}`).join('|') ?? '', place, seen, paint, again)
   useLayoutEffect(() => {
     const el = svg.current
     if (!ready || !el) return
@@ -508,11 +515,11 @@ export function GlassFlowDiagram({
   const come = drawn ? 'transition-opacity duration-150 starting:opacity-0' : ''
 
   return (
-    <div ref={root} className={`not-prose relative min-w-0 ${fills(className)} [:where(&)]:text-start ${className}`} {...rest}>
-      <div ref={room} className="relative isolate rounded-[14px] has-[[role=slider]:focus-visible]:outline-2 has-[[role=slider]:focus-visible]:outline-offset-2 has-[[role=slider]:focus-visible]:outline-[#3291FF] has-[[role=slider]:focus-visible]:outline-solid">
+    <div ref={root} className={`not-prose [:where(&)]:relative min-w-0 ${fills(className)} [:where(&)]:text-start ${className}`} {...rest}>
+      <div ref={room} style={{ '--glass-flow-least': `${Math.ceil(steps * STEP.least + beside)}px` } as CSSProperties} className="relative isolate rounded-[14px] has-[[role=slider]:focus-visible]:outline-2 has-[[role=slider]:focus-visible]:outline-offset-2 has-[[role=slider]:focus-visible]:outline-[#3291FF] has-[[role=slider]:focus-visible]:outline-solid">
         {!some && <div className="grid min-h-40 place-items-center">{typeof empty === 'string' ? <GlassEmptyState size="sm" title={empty} /> : empty}</div>}
         {some && (
-          <GlassScrollArea orientation="horizontal" className="w-full" contentClassName="w-full!" onScroll={() => follow.current?.()}>
+          <GlassScrollArea orientation="horizontal" className="w-full" contentClassName="w-full! min-w-(--glass-flow-least)!" onScroll={() => follow.current?.()}>
             <div ref={grid} className="relative mx-auto grid" style={sizes}>
               <svg ref={svg} aria-hidden width={measured?.width ?? 0} height={measured?.height ?? 0} className="pointer-events-none absolute top-0 left-0 overflow-visible print:opacity-100!" style={{ opacity: ready ? undefined : 0 }}>
                 <mask id={mask} maskUnits="userSpaceOnUse" x={0} y={0} width={measured?.width ?? 0} height={measured?.height ?? 0}>

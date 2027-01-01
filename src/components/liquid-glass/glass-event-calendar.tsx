@@ -702,6 +702,7 @@ function useHand<T extends GlassEventCalendarEvent>(does: HandDoes<T>) {
       hush(touch)
     }
     const mine = () => hand.current?.by === 'pointer'
+    let told = false
     const on = listen()
     const signal = (holding.current as AbortController).signal
     const wait = touch ? window.setTimeout(() => (target.isConnected ? lift() : stop()), START.hold) : 0
@@ -721,6 +722,11 @@ function useHand<T extends GlassEventCalendarEvent>(does: HandDoes<T>) {
       const h = hand.current
       if (!h) return
       move.stopPropagation()
+      // (What waits below for this finger to rest, a context menu, or to go, is told that it is taken: it hears no more of it.)
+      if (touch && !told && far > START.finger) {
+        told = true
+        document.dispatchEvent(new PointerEvent('pointercancel', { pointerId: event.pointerId, pointerType: event.pointerType }))
+      }
       h.pointer = now
       h.went ||= far > START.mouse
       run()
@@ -732,7 +738,7 @@ function useHand<T extends GlassEventCalendarEvent>(does: HandDoes<T>) {
       if (mine()) drop()
       else stop()
     })
-    on('pointercancel', (gone) => gone.pointerId === event.pointerId && (mine() ? drop(true) : stop()))
+    on('pointercancel', (gone) => gone.isTrusted && gone.pointerId === event.pointerId && (mine() ? drop(true) : stop()))
     on('scroll', () => mine() && run())
     on('contextmenu', (menu) => touch && mine() && menu.preventDefault())
     on('keydown', keys)

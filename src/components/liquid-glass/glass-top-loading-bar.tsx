@@ -24,7 +24,7 @@
 // reduced motion nothing travels: the line is there from side to side, and breathes. Without WebGL2 the
 // bead is a plain frosted one. COPY VERBATIM. MIT, see LICENSE.
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type HTMLAttributes } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type HTMLAttributes } from 'react'
 
 import { GlassLayer, GlassStyles, followGlass, type GlassLayerProps, type GlassOptics } from './glass-layer'
 import { SLIDE, TONE, still } from './glass-parts'
@@ -119,12 +119,12 @@ const NONE = { busy: 0, progress: null }
 
 /** What moves along: the line, and the bead of glass at its head. Its box is as tall as the line and as wide as the whole way. (GlassScrollProgress' too.) */
 export function LineAndBead({ color, breathes = false, slack = SLACK }: { color?: string; breathes?: boolean; slack?: GlassLayerProps['slack'] }) {
-  const bead = useMemo(() => (color ? { ...BEAD, tintColor: color, dark: { tintColor: color } } : BEAD), [color])
+  const bead = useMemo(() => (color ? { ...BEAD, tintColor: undefined, dark: undefined } : BEAD), [color])
   return (
     <>
       <span className={`absolute inset-0 rounded-e-full ${breathes ? 'motion-reduce:[animation:glass-breathe_1.6s_ease-in-out_infinite]' : ''} ${color ? '' : TONE.blue.solid}`} style={{ background: color }} />
       {/* (It hangs from the edge the line runs along: centred on the line, the page's edge would cut its top off.) */}
-      <span data-glass-host="" className="absolute! -end-2 top-0 size-3.5 rounded-full motion-reduce:hidden">
+      <span data-glass-host="" className="absolute! -end-2 top-0 size-3.5 rounded-full motion-reduce:hidden" style={{ '--glass-tint': color } as CSSProperties}>
         <GlassLayer surface="liquid" tint={0.6} swell={false} slack={slack} optics={bead} />
         {/* Before the glass draws, and for good without WebGL2: a drop of the line. */}
         <span data-glass-fallback="" className={`absolute inset-0 -z-1 rounded-full border border-black/10 shadow-[0_1px_2px_rgb(0_0_0/0.05)] dark:border-white/20 ${color ? '' : TONE.blue.solid}`} style={{ background: color }} />

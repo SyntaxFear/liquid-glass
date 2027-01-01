@@ -24,7 +24,7 @@
 //
 // The table is GlassTable, on one pane of glass, with its `density`, `stickyHeader`, `stickyColumn` and `variant`.
 // One that sorts, filters and turns its pages is Data Table; names without columns are Tree View's.
-// No packages. Under reduced motion rows are at their places at once. Without WebGL2 the pane is a frosted one.
+// Needs @ui-sdk/core and @ui-sdk/react. Under reduced motion rows are at their places at once. Without WebGL2 the pane is a frosted one.
 // COPY VERBATIM. MIT, see LICENSE.
 
 import { Component, memo, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode, type RefObject } from 'react'
@@ -359,8 +359,8 @@ export function GlassTreeTable<Row>({
   // (Several can shut before the next render, as all do where the network is gone: each goes on from the one before.)
   const now = useRef(expanded)
   now.current = givenOpen ? JSON.parse(openAsked.current) : expanded
-  const toggle = (id: string, to = !open.has(id)) => {
-    if (to === open.has(id)) return
+  const toggle = (id: string, to = !now.current.includes(id)) => {
+    if (to === now.current.includes(id)) return
     setFailed((all) => (all.includes(id) ? all.filter((one) => one !== id) : all))
     now.current = to ? [...now.current.filter((one) => one !== id), id] : now.current.filter((one) => one !== id)
     if (givenOpen) holdOpen(JSON.stringify(now.current))
@@ -434,7 +434,8 @@ export function GlassTreeTable<Row>({
   const tick = (id: string, event?: Event) => {
     const node = byId.get(id)
     if (!node || !states) return
-    const on = states.get(id) !== true
+    const asked = givenTicked ? tickedOf(tree, new Set<string>(JSON.parse(tickedAsked.current)), false, new Set<string>()) : ticked!
+    const on = !endsOf(node).every((one) => asked.has(one))
     const [from, to] = [shown.findIndex((one) => one.id === last.current), shown.indexOf(node)]
     const range = (event as globalThis.MouseEvent | undefined)?.shiftKey && from >= 0 && to >= 0
     last.current = id
@@ -462,7 +463,7 @@ export function GlassTreeTable<Row>({
     if (!node || event.altKey || event.ctrlKey || event.metaKey) return
     const rtl = getComputedStyle(event.currentTarget).direction === 'rtl'
     const key = rtl && event.key === 'ArrowLeft' ? 'ArrowRight' : rtl && event.key === 'ArrowRight' ? 'ArrowLeft' : event.key
-    const isOpen = !!node.children && open.has(id)
+    const isOpen = !!node.children && now.current.includes(id)
     let to: Node<Row> | null | undefined
     if (key === 'ArrowDown') to = shown[i + 1]
     else if (key === 'ArrowUp') to = shown[i - 1]
@@ -529,7 +530,7 @@ export function GlassTreeTable<Row>({
         <GlassTableHeader>
           <GlassTableRow>
             {columns.map((column, i) => (
-              <GlassTableHead key={idOf(column)} numeric={column.align === 'end'} aria-label={!i && selectable ? column.header : undefined} style={column.width ? { minWidth: column.width } : undefined} className={at(column)}>
+              <GlassTableHead key={idOf(column)} numeric={column.align === 'end'} aria-label={!i && selectable ? column.header : undefined} style={column.width ? { minWidth: column.width } : undefined} className={`${at(column)} ${i ? '' : 'w-full'}`}>
                 {i ? (
                   column.header
                 ) : (
@@ -557,7 +558,7 @@ export function GlassTreeTable<Row>({
               return [
                 row,
                 <GlassTableRow key={`${id} -`} data-glass-row={`${id} -`} aria-level={level + 1} className={PLAIN}>
-                  <GlassTableCell colSpan={columns.length}>
+                  <GlassTableCell colSpan={columns.length} className="before:hidden! after:hidden!">
                     <span className={`block ${QUIET}`} style={{ marginInlineStart: level * STEP + STEP + (selectable ? 26 : 0) }}>
                       {empty}
                     </span>

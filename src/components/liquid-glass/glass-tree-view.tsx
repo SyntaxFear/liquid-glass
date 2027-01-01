@@ -166,7 +166,11 @@ const STEP: Record<GlassTreeViewSize, number> = { sm: 20, md: 22, lg: 24 }
 /** The room before the first level's chevron. */
 const EDGE = 8
 
-const rowsIn = (el: Element) => [...el.querySelectorAll<HTMLElement>('[data-tree-row]')].filter((row) => !row.closest('[data-closed]'))
+const rowsIn = (el: Element) => [...el.querySelectorAll<HTMLElement>('[data-tree-row]')].filter((row) => {
+    // (A shut folder in it: what stands around it, a context menu's trigger, says the same of itself.)
+    const shut = row.closest('[data-closed]')
+    return !shut || !el.contains(shut)
+  })
 const itemOf = (row: Element) => row.parentElement as HTMLElement
 
 /**
@@ -274,6 +278,7 @@ function startDrag(event: PointerEvent, el: HTMLElement, { list, sheet, line, gh
   const from = { x: event.clientX, y: event.clientY }
   let at = from
   let live = false
+  let told = false
   let goal: GlassTreePlace | null = null
   let into: HTMLElement | null = null
   let opening = 0
@@ -416,6 +421,11 @@ function startDrag(event: PointerEvent, el: HTMLElement, { list, sheet, line, gh
       at = { x: move.clientX, y: move.clientY }
       // (A Sheet or a Carousel around it goes by the same moves. A mouse means the row from the first of them.)
       if (live || !touch) move.stopPropagation()
+      // (What waits below for this finger to rest, a context menu, or to go, is told that it is taken: it hears no more of it.)
+      if (live && touch && !told && Math.hypot(at.x - from.x, at.y - from.y) > DRAG.from * 2) {
+        told = true
+        document.dispatchEvent(new PointerEvent('pointercancel', { pointerId, pointerType: event.pointerType }))
+      }
       if (live) return follow()
       if (Math.hypot(at.x - from.x, at.y - from.y) < (touch ? DRAG.from * 2 : DRAG.from)) return
       // A finger that moves before it has rested scrolls the page.
@@ -425,7 +435,7 @@ function startDrag(event: PointerEvent, el: HTMLElement, { list, sheet, line, gh
     { signal, capture: true },
   )
   window.addEventListener('pointerup', (up) => up.pointerId === pointerId && end(true), { signal })
-  window.addEventListener('pointercancel', (gone) => gone.pointerId === pointerId && end(false), { signal })
+  window.addEventListener('pointercancel', (gone) => gone.isTrusted && gone.pointerId === pointerId && end(false), { signal })
   window.addEventListener('touchmove', (move) => live && (move.cancelable && move.preventDefault(), move.stopPropagation()), { signal, capture: true, passive: false })
   window.addEventListener('contextmenu', (menu) => touch && live && menu.preventDefault(), { signal })
   window.addEventListener(

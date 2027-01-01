@@ -75,7 +75,7 @@ export function GlassStatusDot({ tone = 'neutral', label, showLabel = true, puls
   const counts = count !== undefined && !Number.isNaN(count)
   const said = label !== undefined && label !== null && label !== '' && typeof label !== 'boolean'
   return (
-    <span aria-hidden={said || counts ? undefined : true} className={`inline-flex ${noWider(className)} items-start align-middle font-medium ${s.text} ${className}`} {...rest}>
+    <span aria-hidden={said || counts ? undefined : true} className={`[:where(&)]:inline-flex ${noWider(className)} items-start align-middle font-medium ${s.text} ${className}`} {...rest}>
       {/* As tall as a line of its words, so it stands in the middle of the first one. */}
       <span className="flex h-lh shrink-0 items-center">
         {counts ? (
@@ -90,7 +90,7 @@ export function GlassStatusDot({ tone = 'neutral', label, showLabel = true, puls
                 <span className={`block size-full ${shape.className} ${COLOUR[tone]} forced-colors:bg-[CanvasText]!`} style={shape.style} />
               </span>
             )}
-            <span className={`relative block size-full transition-colors duration-150 ${shape.className} ${COLOUR[tone]} forced-colors:bg-[CanvasText]!`} style={shape.style} />
+            <span className={`[:where(&)]:relative block size-full transition-colors duration-150 ${shape.className} ${COLOUR[tone]} forced-colors:bg-[CanvasText]!`} style={shape.style} />
           </span>
         )}
       </span>

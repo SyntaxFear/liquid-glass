@@ -256,6 +256,8 @@ export function GlassEditableText({
     // (Marked with the pointer, to be copied: it is only text.)
     const marked = getSelection()
     if (marked && !marked.isCollapsed && event.currentTarget.contains(marked.anchorNode)) return
+    // (The press is taken: a row it stands in is not opened or ticked by it too.)
+    event.preventDefault()
     const onText = words.current?.contains(event.target as Node)
     caret.current = onText && words.current && shown ? letterAt(words.current, event.clientX, event.clientY) : null
     setWrong(null)
@@ -269,7 +271,7 @@ export function GlassEditableText({
   const centred = /(^|\s)!?text-center/.test(className)
   const start = centred ? 'start-4' : '-start-3'
   return (
-    <Tag aria-labelledby={named} {...rest} className={`${as !== 'span' ? 'block' : /(^|\s)!?((max-)?w-|size-)/.test(className) ? 'inline-block' : ''} ${most} ${className}`} onClick={press} aria-busy={pending !== null || undefined}>
+    <Tag aria-labelledby={named} {...rest} className={`${as !== 'span' ? 'block' : /(^|\s)!?((max-)?w-|size-)/.test(className) ? '[:where(&)]:inline-block' : ''} ${most} ${className}`} onClick={press} aria-busy={pending !== null || undefined}>
       <span ref={body} className={`group/editable relative isolate inline-block max-w-full ${centred ? 'px-7' : 'pe-7'} ${wrong ? 'z-10' : ''} ${disabled || editing ? '' : 'cursor-text'}`}>
         {glass && (
           <span ref={ground} aria-hidden data-glass-host="" className={`${GROUND} ${start} ${INPUT_GLASS.fallback.clear} ${COMES} ${editing ? '' : 'scale-x-[0.985]! scale-y-90! opacity-0! duration-150!'} motion-reduce:scale-100!`}>

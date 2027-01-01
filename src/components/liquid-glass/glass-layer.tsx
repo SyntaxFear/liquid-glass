@@ -44,7 +44,7 @@
 
 import { isValidElement, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type MouseEvent, type ReactElement, type ReactNode, type Ref } from 'react'
 
-import { drawAround, drawDom } from './dom-snapshot'
+import { drawAround, drawDom, OVER_PAGE } from './dom-snapshot'
 import {
   BUD,
   DESIGN_HEIGHT,
@@ -327,7 +327,7 @@ const GROW_WIDE = 128
 export const GLASS_CSS = `
 ${TEMPO_CSS}
 /* Layered, so a utility class on the host (absolute, fixed) still wins over relative. */
-@layer components{:where([data-glass-host]){position:relative;isolation:isolate}}
+@layer components{:where([data-glass-host]){position:relative;isolation:isolate}:where([data-glass-host],[class*="[:where(&)]:relative"]):where([class~=static],[class*=":static"]){contain:layout}:where([popover]:is([data-slot$="-content"],[data-slot$="-backdrop"])){pointer-events:auto}}
 /* Unlayered on purpose: once the glass draws, it must beat the host's own fill utilities. */
 /* The colour of the words on clear glass, as a value, for a field the browser has filled in: its own words are painted black (AUTOFILL in glass-parts.tsx). */
 :where([data-glass-host]){--glass-ink:initial}
@@ -400,6 +400,12 @@ function sameLook(a: ReactNode, b: ReactNode): boolean {
 /** Letters as they are read: an accent stays on its letter, and an emoji of several signs is one. */
 const letters = (text: string) => (typeof Intl.Segmenter === 'function' ? Array.from(new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(text), (each) => each.segment) : Array.from(text))
 
+/** A lock screen over the glass: the glass does not show it. (One in a box of the page lies over that box alone, and a bar of the page shows it.) */
+const lies = (el: Element, host: Element) => el.hasAttribute('data-glass-lock') && !el.contains(host) && (el.getAttribute('data-glass-lock') !== 'box' || !!el.parentElement?.contains(host))
+
+/** The same words with other figures in them (a level, a count under a hand). */
+const sameWords = (a: ReactNode, b: ReactNode) => isText(a) && isText(b) && String(a).replace(/[\p{N}.,]+/gu, '0') === String(b).replace(/[\p{N}.,]+/gu, '0')
+
 const isText = (node: ReactNode) => typeof node === 'string' || typeof node === 'number'
 
 /** `Show {n} more` comes from React in three pieces: it is one text, or the gap of the button would open inside it once a piece has changed. (An empty place is left for each piece, so what comes after keeps its own.) */
@@ -451,11 +457,11 @@ export function useGlassTempo(own?: GlassTempo): GlassTempo {
  * the same: by default when they look alike.)
  */
 export function GlassSwap({ children, same = sameLook }: { children?: ReactNode; same?: (a: ReactNode, b: ReactNode) => boolean }) {
-  const [shown, setShown] = useState({ look: children, turn: 0 })
+  const [shown, setShown] = useState({ look: children, turn: 0, at: 0 })
   // Several things side by side (an icon and a word) each change by themselves, and stay the host's own children: its gap still lies between them.
   const many = Array.isArray(children)
   // (Derived during render: the new look is on the screen in the same paint as the change.)
-  if (!many && !same(shown.look, children)) setShown({ look: children, turn: shown.turn + 1 })
+  if (!many && !same(shown.look, children)) setShown({ look: children, turn: performance.now() - shown.at < 400 && sameWords(shown.look, children) ? 0 : shown.turn + 1, at: performance.now() })
   if (many) return <>{(joined(children) as ReactNode[]).map((child, i) => <GlassSwap key={i} same={same}>{child}</GlassSwap>)}</>
   if (shown.turn === 0 || children === null || children === undefined || typeof children === 'boolean') return <>{children}</>
   if (typeof children === 'string' || typeof children === 'number') {
@@ -728,6 +734,8 @@ export function GlassLayer({
     let pressed = false
     let hovered = false
     let ready = false
+    /** This drawing is for something that changed, not for a spring: the page may be another than in the picture. */
+    let asked = false
     const page = {
       canvas: document.createElement('canvas'),
       ctx: null as CanvasRenderingContext2D | null,
@@ -958,6 +966,7 @@ export function GlassLayer({
         return a || b || c || d || e || greeting || nodding || nodDue || bend > 0 || fading || veiling || answering || (clear && live && view.visible)
       },
       lens: (refresh) => {
+        asked ||= refresh
         if (refresh) {
           w = host.offsetWidth
           h = host.offsetHeight
@@ -1244,8 +1253,8 @@ export function GlassLayer({
             paint: (around, reach) => {
               const r = host.getBoundingClientRect()
               const box = { left: r.left + (r.width - w) / 2 - padX, top: r.top + (r.height - h) / 2 - padTop, width: w + 2 * padX + spare, height: h + padTop + padBottom }
-              drawAround(around, (backdrop ? host.closest(backdrop) : null) ?? document.body, box, reach, {
-                skip: (el) => el === host || el.hasAttribute('data-glass-skip') || (!!except && el.matches(except)),
+              drawAround(around, host.closest(backdrop ?? OVER_PAGE) ?? document.body, box, reach, {
+                skip: (el) => el === host || el.hasAttribute('data-glass-skip') || lies(el, host) || (!!except && el.matches(except)),
                 onStale: dirty,
               })
             },
@@ -1259,7 +1268,7 @@ export function GlassLayer({
                   page.fill = fill
                   back.fillStyle = fill
                   back.fillRect(-padX, -padTop, w + 2 * padX + spare, h + padTop + padBottom)
-                  const root = (backdrop ? host.closest(backdrop) : null) ?? document.body
+                  const root = host.closest(backdrop ?? OVER_PAGE) ?? document.body
                   const r = host.getBoundingClientRect()
                   const lx = r.left + (r.width - w) / 2
                   const ly = r.top + (r.height - h) / 2
@@ -1326,7 +1335,7 @@ export function GlassLayer({
                   clearTimeout(page.timer)
                   page.timer = 0
                   if (page.ctx && again) {
-                    page.stale = false
+                    asked = page.stale = false
                     page.key = key
                     page.at = now
                     page.size = `${target.width}:${target.height}`
@@ -1360,7 +1369,7 @@ export function GlassLayer({
                       region: reach,
                       // (What is pinned to the viewport is pictured where the glass itself is, not in the room around it.)
                       pinnedIn: region,
-                      skip: (el) => el === host || el.hasAttribute('data-glass-skip') || !!view.near?.includes(el) || (!!except && el.matches(except)),
+                      skip: (el) => el === host || el.hasAttribute('data-glass-skip') || lies(el, host) || !!view.near?.includes(el) || (!!except && el.matches(except)),
                       onStale: () => {
                         page.stale = true
                         view.dirty = true
@@ -1393,8 +1402,9 @@ export function GlassLayer({
                   // aged: once the glass has been still for a moment it takes a picture of its own,
                   // where it rests. One glass at a time (SETTLE). A scroll is no reason for glass with
                   // room in its picture (the page is still by its own word); other glass that a scroll
-                  // carried along takes one picture after it.
-                  if (kept ? !rides || (!byScroll && now - page.at > SETTLE.after) : carried && aged && !again) {
+                  // carried along takes one picture after it. So does glass asked again too soon after its
+                  // last one: that picture may show the page as it was before.
+                  if (kept ? !rides || (!byScroll && now - page.at > SETTLE.after) : !again && (aged ? carried : asked && !byScroll)) {
                     whenSettled(
                       (timer) => (page.timer = timer),
                       () => {
@@ -1546,6 +1556,7 @@ export function GlassLayer({
         const a = box.getBoundingClientRect()
         const b = canvas.getBoundingClientRect()
         if (!(a.right > b.left && a.left < b.right && a.bottom > b.top && a.top < b.bottom)) return
+        asked = true
       }
       view.repaint = true
       engine.wake()

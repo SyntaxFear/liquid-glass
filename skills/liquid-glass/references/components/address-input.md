@@ -263,6 +263,7 @@ The names of the countries come in the page's language by themselves. The labels
 | `empty` | `ReactNode` | `'No address found'` | What the list says when nothing is found. |
 | `loadingLabel / errorLabel / retryLabel` | `string` | `'Loading', 'Could not load', 'Retry'` | The words while addresses are fetched, and when that failed. |
 | `fillErrorLabel` | `string` | `'Could not fill in the rest'` | Under the street, when the chosen address could not be fetched. |
+| `announcement` | `(change) => string \| null` | — | What a screen reader hears as one of its lists changes, in your language; UI SDK's own option. Default its English words (`3 results`). |
 | `className` | `string` | — | On the group: its width, by default that of what it stands in. From 480 px on short parts stand beside each other. |
 | `…` | `fieldset props` | — | Every other native prop goes to the `<fieldset>`: `aria-label`, `id`… |
 

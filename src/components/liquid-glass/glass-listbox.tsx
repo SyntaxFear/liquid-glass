@@ -281,7 +281,7 @@ export function GlassListbox<V extends string = string, Multiple extends boolean
       )}
     </Listbox>
   )
-  const nothing = !options.length && (typeof empty === 'string' ? <GlassEmptyState size="sm" title={empty} className="m-auto" /> : empty)
+  const nothing = !options.length && (typeof empty === 'string' ? <GlassEmptyState size="sm" title={empty} className="m-auto" /> : <div className="m-auto p-3">{empty}</div>)
   const width = placed(className)
   if (variant === 'glass') {
     return (

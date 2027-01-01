@@ -17,10 +17,11 @@ function read(text: string): { sign?: Sign; problems: GlassCodeProblem[] } {
   try {
     all = JSON.parse(text)
   } catch (error) {
-    // (Some browsers say the place, some the line, and some neither.)
+    // (Some browsers say the place, some the line, some only show a piece of the text; and where it ends too soon they say nothing.)
     const said = String(error)
-    const place = /position (\d+)/.exec(said)
-    const line = Number(/line (\d+)/.exec(said)?.[1] ?? (place ? text.slice(0, Number(place[1])).split('\n').length : 1))
+    const near = /"([^]+)"(?:\.\.\.)? is not/.exec(said)?.[1]
+    const place = /position (\d+)/.exec(said)?.[1] ?? (near ? text.indexOf(near) + (said.includes(', ...') ? 10 : 0) : text.length)
+    const line = Number(/line (\d+)/.exec(said)?.[1] ?? text.slice(0, Number(place)).split('\n').length)
     return { problems: [{ line, message: 'This is not JSON: a comma, a quote or a bracket is missing here or just before.' }] }
   }
   const problems: GlassCodeProblem[] = []

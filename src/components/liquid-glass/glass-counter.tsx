@@ -59,7 +59,7 @@ const ARRIVE_AT = 0.29 // share of the spring where it reaches the middle
 const CLEAR_MS = 200 // blur + neighbours clearing at the start of the spring
 
 const CSS = `
-.t-reel{--reel-cell:1.2em;display:inline-flex;align-items:center;height:var(--reel-cell);font-variant-numeric:tabular-nums;white-space:pre}
+.t-reel{--reel-cell:1.2em;display:inline-flex;align-items:center;height:var(--reel-cell);font-variant-numeric:tabular-nums;white-space:pre;pointer-events:none}
 .t-reel-col{position:relative;display:inline-block;height:var(--reel-cell);line-height:var(--reel-cell)}
 .t-reel-sizer{visibility:hidden}
 .t-reel-digit{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;will-change:transform,filter,opacity}
@@ -128,10 +128,34 @@ const WAVE_TROUGH = (() => {
 
 const isDigit = (ch: string) => ch >= '0' && ch <= '9'
 
-function buildColumns(el: HTMLElement, str: string) {
-  el.replaceChildren()
+/** Whether a text is read from the right: by its first letter, as `dir="auto"` has it. */
+const isRtl = (text: string) => /[\u0590-\u08ff\u200f\ufb1d-\ufefc]/.test(/[\p{L}\u061c\u200e\u200f]/u.exec(text)?.[0] ?? '')
+
+const ARABIC = /((?:\u200e[-+−])?\p{Nd}+(?:[.,:/٫٬’']\p{Nd}+)*)/u
+const HEBREW = /((?:\u200e[-+−]|[\p{Sc}#])?\p{Nd}+(?:[.,:/٫٬’'-]\p{Nd}+)*[%‰°\p{Sc}]*)/u
+
+function buildColumns(root: HTMLElement, text: string): Column[] {
+  root.replaceChildren()
+  const right = isRtl(text)
+  // (Only where it is another: whatever is written there has every glass of the page look again.)
+  if (root.dir !== (right ? 'rtl' : 'ltr')) root.dir = right ? 'rtl' : 'ltr'
+  if (!right) return signs(root, text)
+  // Its words stand whole (sign by sign their letters would come apart, and backwards), and its figures from the left, with
+  // the signs that go along with them: a minus of Intl's, and what touches them, but for figures after Arabic letters, as the browser has it.
+  return text.split(/^\P{Nd}*(?:\u061c|(?=\p{L})\p{Script=Arabic})/u.test(text) ? ARABIC : HEBREW).flatMap((part, i) => {
+    if (!part) return []
+    const el = document.createElement('span')
+    el.className = i % 2 ? 't-reel' : 't-reel-sep'
+    if (i % 2) el.dir = 'ltr'
+    else el.textContent = part
+    root.appendChild(el)
+    return i % 2 ? signs(el, part) : []
+  })
+}
+/** Each sign in a box of its own, a digit on its drum. */
+function signs(el: HTMLElement, str: string) {
   const cols: Column[] = []
-  for (const ch of str) {
+  for (const ch of str.match(/[0-9]|[^0-9]+/g) ?? []) {
     if (!isDigit(ch)) {
       const sep = document.createElement('span')
       sep.className = 't-reel-sep'
@@ -373,7 +397,7 @@ export function GlassCounter({ value, follow = false, locales, format, text: wri
         {CSS}
       </style>
       {/* (Here, not on the element around it: your `ms-auto` there is the page's.) */}
-      <span ref={reel} aria-hidden dir="ltr" className="t-reel" suppressHydrationWarning>
+      <span ref={reel} aria-hidden dir={isRtl(first) ? 'rtl' : 'ltr'} className="t-reel" suppressHydrationWarning>
         {first}
       </span>
       <span className="sr-only fixed!">{text}</span>

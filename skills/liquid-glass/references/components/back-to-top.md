@@ -79,7 +79,7 @@ import { GlassBackToTop } from '@/components/liquid-glass/glass-back-to-top'
 <GlassBackToTop />
 ```
 
-Put it once, anywhere on the page. It finds what scrolls by itself: the page, or the box it lies over. In a frame of your own that is `relative`, beside the box that scrolls, give it `className="absolute"`. Beside a Floating Action Button, lift it with `bottom-24`.
+Put it once, anywhere on the page. It finds what scrolls by itself: the page, or the box it lies over. In a frame of your own that is `relative`, beside the box that scrolls, give it `className="absolute"`. Beside a Floating Action Button, lift it with `bottom-24`: it goes while that button has its actions out. On a phone both go while an Action Bar is at the foot.
 
 ## Examples
 

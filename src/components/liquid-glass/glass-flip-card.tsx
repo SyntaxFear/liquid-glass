@@ -201,7 +201,7 @@ export function GlassFlipCard({
   // One button for both sides, so the focus stays where it is. It comes first: a screen reader reads on into the side that came up.
   const toggle = { ref: button, 'aria-pressed': flipped, 'aria-label': toggleLabel, onClick: turnOver }
   const control = controls ? (
-    <GlassSoftButton {...toggle} iconOnly className="absolute! end-3 top-3 z-1">
+    <GlassSoftButton {...toggle} iconOnly className={`absolute! end-3 top-3 z-1 ${variant === 'bare' ? 'bg-white/75! backdrop-blur-md dark:bg-[#2c2d31]/75!' : ''}`}>
       <Glyph name="rotate" />
     </GlassSoftButton>
   ) : (
@@ -214,7 +214,7 @@ export function GlassFlipCard({
     onClick: pressed,
     onPointerDown: began,
     'data-flip-card': '',
-    className: `not-prose ${RING} ${variant === 'bare' ? 'relative' : ''} ${variant === 'bare' && !/(^|\s)!?rounded-/.test(className) ? 'rounded-[28px]' : ''} ${pressable ? 'cursor-pointer touch-manipulation' : ''} ${className}`,
+    className: `not-prose ${RING} ${variant === 'bare' ? '[:where(&)]:relative' : ''} ${variant === 'bare' && !/(^|\s)!?rounded-/.test(className) ? 'rounded-[28px]' : ''} ${pressable ? 'cursor-pointer touch-manipulation' : ''} ${className}`,
   }
   return variant === 'glass' ? (
     <GlassCard {...shared}>

@@ -34,7 +34,7 @@ import { Autocomplete, AutocompleteContent, AutocompleteEmpty, AutocompleteGroup
 import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 
 import { tellForm, useReset } from './controls/shared'
-import { GlassCombobox } from './glass-combobox'
+import { GlassCombobox, type GlassComboboxProps } from './glass-combobox'
 import { GlassCountryPicker, type GlassCountryOptions } from './glass-country-picker'
 import { GlassField, GlassFieldError, GlassFieldFormContext, GlassFieldHint, GlassFieldLabel, GlassFieldset, GlassFieldsetLegend, type GlassFieldsetProps } from './glass-field'
 import { GlassFieldList, hasCaret, placeOf, plainName, toItems, type GlassFieldFilter, type GlassFieldListParts, type GlassFieldOption } from './glass-field-list'
@@ -132,6 +132,8 @@ export type GlassAddressInputProps = {
   retryLabel?: string
   /** What it says when the chosen address could not be fetched. Default `Could not fill in the rest`. */
   fillErrorLabel?: string
+  /** What a screen reader hears as a list changes, in your language; UI SDK's own option. Default: its English words (`3 results`). */
+  announcement?: GlassComboboxProps['announcement']
   className?: string
 } & GlassCountryOptions &
   Omit<GlassFieldsetProps, 'className' | 'children' | 'defaultValue' | 'name' | 'form' | 'disabled' | 'onChange'>
@@ -208,7 +210,7 @@ const keyOf = (address: GlassAddress) => PARTS.map((part) => address[part] ?? ''
 
 const LIST: GlassFieldListParts = { Content: AutocompleteContent, List: AutocompleteList, Item: AutocompleteItem, Group: AutocompleteGroup, GroupLabel: AutocompleteGroupLabel, Empty: AutocompleteEmpty }
 
-type StreetProps = Pick<GlassAddressInputProps, 'size' | 'required' | 'readOnly' | 'placeholder' | 'empty' | 'loadingLabel' | 'errorLabel' | 'retryLabel'> & {
+type StreetProps = Pick<GlassAddressInputProps, 'announcement' | 'size' | 'required' | 'readOnly' | 'placeholder' | 'empty' | 'loadingLabel' | 'errorLabel' | 'retryLabel'> & {
   value: string
   autoComplete: string
   country: string | null
@@ -221,7 +223,7 @@ type StreetProps = Pick<GlassAddressInputProps, 'size' | 'required' | 'readOnly'
 }
 
 /** The street over its suggestions: any text is right in it. */
-function Street({ value, country, load, minLength, filling, onText, onChoose, size, required, readOnly, placeholder = 'Start typing the address', autoComplete, empty = 'No address found', loadingLabel, errorLabel, retryLabel }: StreetProps) {
+function Street({ value, country, load, minLength, filling, onText, onChoose, size, required, readOnly, placeholder = 'Start typing the address', autoComplete, empty = 'No address found', loadingLabel, errorLabel, retryLabel, announcement }: StreetProps) {
   const { controller } = useGoesAlong({}, createAutocompleteController)
   const input = useRef<HTMLInputElement>(null)
   const enough = (text: string) => text.trim().length >= Math.max(1, minLength)
@@ -248,6 +250,7 @@ function Street({ value, country, load, minLength, filling, onText, onChoose, si
       controller={controller}
       items={items}
       status={loaded.status}
+      announcement={announcement}
       // (What was found is right as it is. Until the next answer is here the last one shows what still matches.)
       filter={loaded.status === 'idle' ? false : 'contains'}
       value={value}
@@ -324,6 +327,7 @@ export function GlassAddressInput({
   errorLabel,
   retryLabel,
   fillErrorLabel = 'Could not fill in the rest',
+  announcement,
   className = '',
   ...rest
 }: GlassAddressInputProps) {
@@ -337,6 +341,8 @@ export function GlassAddressInput({
     now.current = next
     setOwn(next)
   }
+  // (The one country may come later, with what your server says of the shop.)
+  if (only && own.country !== only) put({ ...own, country: only })
   const tell = useAnswers(value === undefined ? undefined : keyOf(whole(value, only)), () => keyOf(now.current), (waits) => {
     stop()
     const next = whole(value, only)
@@ -460,12 +466,12 @@ export function GlassAddressInput({
     const shared = { size, required: needed, readOnly, autoComplete: token(part), className: 'w-full' }
     const list = part === 'region' ? states : undefined
     if (part === 'country')
-      return <GlassCountryPicker {...shared} {...{ countries, suggested, suggestedLabel, allLabel, locale }} value={country} onValueChange={move} clearable={!required} />
-    if (list) return <GlassCombobox key={country} {...shared} filter={foundRegion} options={list} value={own.region || null} onValueChange={(region) => write('region')(region ?? '')} clearable={!needed} />
+      return <GlassCountryPicker {...shared} {...{ announcement, countries, suggested, suggestedLabel, allLabel, locale }} value={country} onValueChange={move} clearable={!required} />
+    if (list) return <GlassCombobox key={country} {...shared} announcement={announcement} filter={foundRegion} options={list} value={own.region || null} onValueChange={(region) => write('region')(region ?? '')} clearable={!needed} />
     if (part === 'line1' && loadOptions)
       return (
         <Street
-          {...{ size, readOnly, placeholder, empty, loadingLabel, errorLabel, retryLabel, country, minLength }}
+          {...{ announcement, size, readOnly, placeholder, empty, loadingLabel, errorLabel, retryLabel, country, minLength }}
           required={needed}
           autoComplete={token(part)}
           load={loadOptions}

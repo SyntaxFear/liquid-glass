@@ -33,7 +33,7 @@ import { BUTTON_FALLBACK, BUTTON_SIZES } from './glass-button'
 import { GlassCard } from './glass-card'
 import { FOCUS, Glyph, OPENED_ROOM, POP, SURFACE_INK, TONE, heedlessClick, useAsOpen, useValue, useOpenAlong, onlyChild } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupSurface, OVER_EDGE, OVER_ROOM, SURFACE_CARD, spellLabel, useGlassPopup } from './glass-popup'
-import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
+import { GlassScrollBar, NO_BARS, useCut, useWordsStop } from './glass-scroll-bar'
 import { GlassSoftButton } from './glass-soft-button'
 import { GlassSpinner } from './glass-spinner'
 import type { GlassSurface } from './glass-surface'
@@ -168,12 +168,14 @@ export function GlassPopconfirm({
     }
   }
 
+  const words = useCut()
+  const wordsStop = useWordsStop(words.box, words.cut)
   const busy = state === 'busy'
   const inside = (
     // (The light of a press passes over the words of a popover and brightens them. A blue answer would turn cyan, so here only the blur of the way in is left.)
     <div data-glass-list="" className="flex min-h-0 flex-col gap-3 [filter:var(--glass-soft,)]!">
       {/* (More words than the window has room for scroll, and the answers stay. As wide as the surface, so that the bar lies beside them.) */}
-      <div className={`-mx-2.5 flex min-h-0 flex-col gap-1 overflow-y-auto overscroll-contain px-4.5 pt-1.5 wrap-break-word *:shrink-0 ${NO_BARS}`}>
+      <div ref={words.ref} tabIndex={wordsStop} className={`-mx-2.5 flex min-h-0 flex-col gap-1 focus-visible:-outline-offset-2 overflow-y-auto overscroll-contain px-4.5 pt-1.5 wrap-break-word *:shrink-0 ${NO_BARS}`}>
         <PopoverTitle className="text-base leading-[22px] font-semibold tracking-tight text-pretty">{title}</PopoverTitle>
         {state === 'failed' ? (
           <p role="alert" className={`text-sm leading-5 text-pretty ${TONE.red.text}`}>
@@ -226,7 +228,7 @@ export function GlassPopconfirm({
           <PopoverTrigger
             data-glass-host=""
             disabled={disabled}
-            className={`inline-flex shrink-0 cursor-pointer items-center justify-center font-semibold whitespace-nowrap select-none ${FOCUS} disabled:cursor-not-allowed disabled:opacity-40 [&_svg]:shrink-0 ${/(^|\s)!?rounded-/.test(className) ? '' : 'rounded-full'} ${BUTTON_SIZES[size]} ${BUTTON_FALLBACK} ${className}`}
+            className={`[:where(&)]:inline-flex shrink-0 cursor-pointer items-center justify-center font-semibold whitespace-nowrap select-none ${FOCUS} disabled:cursor-not-allowed disabled:opacity-40 [&_svg]:shrink-0 ${/(^|\s)!?rounded-/.test(className) ? '' : 'rounded-full'} ${BUTTON_SIZES[size]} ${BUTTON_FALLBACK} ${className}`}
             {...rest}
             {...press}
           >

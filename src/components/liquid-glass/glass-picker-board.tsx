@@ -99,7 +99,7 @@ type Active = { row: number; at: number; by: 'pointer' | 'key' | 'search' }
 type LineProps<T> = Pick<GlassPickerBoardProps<T>, 'keyOf' | 'nameOf' | 'draw' | 'font' | 'chosen'> & { id: string; index: number; row: Row<T>; at: number; title?: string }
 function LineOf<T>({ id, index, row, at, title, keyOf, nameOf, draw, font, chosen }: LineProps<T>) {
   return (
-    <div role="row" aria-rowindex={index + 1} className="absolute start-0 flex w-72" style={{ top: row.top, height: row.tall, fontFamily: row.head ? undefined : font }}>
+    <div role="row" aria-rowindex={index + 1} className="absolute inset-x-0 flex" style={{ top: row.top, height: row.tall, fontFamily: row.head ? undefined : font }}>
       {title !== undefined ? (
         <div role="rowheader" aria-colspan={ACROSS} className={`${GROUP_LABEL} px-1.5!`}>
           {title}
@@ -165,7 +165,7 @@ export function GlassPickerBoard<T>({ groups, find, onPick, keyOf, nameOf, draw,
     const el = grid.current
     if (!el) return
     const fit = () => {
-      if (el.clientWidth) setAcross(Math.max(1, Math.min(ACROSS, Math.floor(el.clientWidth / CELL))))
+      if (el.clientWidth) setAcross(Math.max(1, Math.min(ACROSS, Math.floor(el.clientWidth / CELL)), Math.floor((el.clientWidth - 11) / CELL)))
     }
     fit()
     const size = new ResizeObserver(() => {
@@ -207,7 +207,7 @@ export function GlassPickerBoard<T>({ groups, find, onPick, keyOf, nameOf, draw,
     seen.observe(el)
     return () => seen.disconnect()
     // (As it opens or gets another width, and never while somebody looks around.)
-  }, [across])
+  }, [across, !everything.rows.length])
 
   // A press on a kind goes there at once: past a thousand emoji there is nothing to see on the way.
   const goal = useRef<string | null>(null)
@@ -413,7 +413,7 @@ export function GlassPickerBoard<T>({ groups, find, onPick, keyOf, nameOf, draw,
         }}
         data-glass-part=""
         style={everything.tall < TALL ? { height: Math.max(3 * CELL, everything.tall) } : undefined}
-        className={`relative -me-[11px] h-63 min-h-9 shrink grow overflow-x-hidden overflow-y-auto overscroll-contain text-[24px] leading-none outline-none ${NO_BARS} ${TURN[1]}`}
+        className={`relative -me-[11px] h-63 min-h-9 shrink grow overflow-x-hidden overflow-y-auto ${tall > view ? 'overscroll-contain' : ''} text-[24px] leading-none outline-none ${NO_BARS} ${TURN[1]}`}
       >
         <div style={{ height: tall }}>
           {rows.slice(from, to).map((row, i) => (

@@ -305,7 +305,7 @@ function Lists({ options, value, anyLevel, placeholder, search, empty, noMatchLa
       if (to || !listAt(goes.current)) goes.current = null
     }
     // The row with the focus is taken away: the last list has it.
-    if (held.current && document.activeElement === document.body) (rowIn(listAt(lists.length - 1)) ?? rowIn(listAt(0)))?.focus({ preventScroll: true })
+    if (held.current && document.activeElement === document.body) (rowIn(listAt(lists.length - 1)) ?? rowIn(listAt(lists.length - 2)) ?? rowIn(listAt(0)))?.focus({ preventScroll: true })
     if (shown.current === shape) return
     const before = shown.current === null ? null : seen.current
     shown.current = shape
@@ -379,7 +379,7 @@ function Lists({ options, value, anyLevel, placeholder, search, empty, noMatchLa
           lists.map(({ way, name, options: its, owner }, level) => (
             <Fragment key={keyOf(way)}>
               {level > 0 && <span aria-hidden data-glass-item="" style={placed(2 * level)} className="mx-1.5 w-px shrink-0 self-stretch bg-current/10" />}
-              <div className={`relative flex w-[min(11rem,50vw-1.375rem)] shrink-0 flex-col ${level ? 'transition-opacity duration-150 starting:opacity-0' : ''}`}>
+              <div className={`relative flex w-[min(11rem,50vw-1.375rem)] shrink-0 flex-col only:grow ${level ? 'transition-opacity duration-150 starting:opacity-0' : ''}`}>
                 {its.length > 0 ? (
                   <>
                     <Listbox<string>
@@ -563,12 +563,12 @@ export function GlassCascader({
     children: (
       <>
         {steps.length === value?.length && steps.at(-1)?.icon}
-        <span id={made} className="flex min-w-0 flex-1 text-start whitespace-pre">
+        <span id={made} className="flex h-lh min-w-0 flex-1 flex-wrap-reverse content-end overflow-hidden text-start whitespace-pre">
           {names ? (
             <>
               {/* (Where there is no room for all of it, the way there gives way to what is chosen.) */}
-              {names.length > 1 && <span className="min-w-0 shrink-[9999] truncate opacity-60"><Way names={names.slice(0, -1)} />{' /\u00a0'}</span>}
-              <span className="min-w-0 truncate">{names.at(-1)}</span>
+              {names.length > 1 && <span className="max-w-max min-w-0 grow basis-[2em] truncate opacity-60"><Way names={names.slice(0, -1)} />{' /\u00a0'}</span>}
+              <span className="max-w-full min-w-0 truncate">{names.at(-1)}</span>
             </>
           ) : (
             <span className="truncate font-normal text-current/50">{placeholder}</span>
@@ -583,7 +583,7 @@ export function GlassCascader({
       {...rest}
       ref={joined}
       data-cascader-field={made}
-      className={`relative flex ${upTo(className, 'w-72')} ${className}`}
+      className={`[:where(&)]:relative flex ${upTo(className, 'w-72')} ${className}`}
       onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
         onKeyDown?.(event)
         // As a select opens.
@@ -635,7 +635,8 @@ export function GlassCascader({
           sideOffset={12}
           align="start"
           anchor={`[data-cascader-field="${made}"]`}
-          aria-label={label ?? placeholder}
+          aria-label={its['aria-labelledby'] ? undefined : (label ?? placeholder)}
+          aria-labelledby={its['aria-labelledby']}
           initialFocus={search ? '[data-cascader-search]' : '[data-cascader-start]'}
           className={`group/glass ${LIST_SURFACE} flex ${OPENED_ROOM} max-w-[calc(100vw-1rem)] flex-col`}
         >

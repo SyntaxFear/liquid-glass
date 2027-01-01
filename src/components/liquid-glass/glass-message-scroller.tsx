@@ -649,7 +649,7 @@ export function GlassMessageScroller({
   }, [control])
 
   return (
-    <div className={`relative isolate flex min-h-0 flex-col ${className}`} {...rest}>
+    <div className={`[:where(&)]:relative isolate flex min-h-0 flex-col ${className}`} {...rest}>
       <GlassScrollArea stickToEnd controller={control} edges={edges} className={`min-h-0 grow rounded-[inherit] ${CLEAR_TOP} ${NO_ANCHOR}`} contentClassName="flex min-h-full flex-col justify-end">
         {onReachStart && (
           <div className="grid h-10 shrink-0 place-items-center">

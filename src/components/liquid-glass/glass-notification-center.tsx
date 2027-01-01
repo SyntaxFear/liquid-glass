@@ -372,14 +372,20 @@ function Row({ item, leaves, starts }: { item: GlassNotification; leaves: boolea
   )
 }
 
-function Group({ group, leaves, starts }: { group: News; leaves: boolean; starts: boolean }) {
+function Group({ group, used, leaves, starts }: { group: News; used: boolean; leaves: boolean; starts: boolean }) {
   const { labels, maxVisible, clear, gone } = useCenter()
   const { name, items } = group
   const [open, setOpen] = useState(false)
   const id = useId()
   const settled = useSettled()
   // (Without a name there is nothing to unfold it by.)
-  const most = name ? Math.max(1, Math.floor(maxVisible) || 1) : Infinity
+  // (While somebody is at them, what shows is not folded away under the hand by what comes in over it.)
+  const [shown, setShown] = useState<readonly string[]>([])
+  const begin = used ? items.findIndex((item) => shown.includes(item.id)) : -1
+  const last = begin < 0 ? 0 : begin + items.filter((item) => shown.includes(item.id)).length
+  const most = name ? Math.max(1, Math.floor(maxVisible) || 1, last) : Infinity
+  const now = items.slice(0, most).map(idOf)
+  if (now.join('\n') !== shown.join('\n')) setShown(now)
   const rest = items.length - most
   const skip = useCallback((key: string) => gone.current.has(key), [gone])
   // (On its way out as a whole it keeps its rows, but for one that has gone by itself.)
@@ -540,7 +546,7 @@ export function GlassNotificationCenter({
       <GlassScrollArea aria-label={rest['aria-label']} aria-labelledby={rest['aria-label'] ? undefined : (rest['aria-labelledby'] ?? `${id}-title`)} className="min-h-0 flex-1 rounded-b-[inherit]">
         <Moves order={orderOf(groups)} box={root}>
           {kept.map(({ one, leaves }) => (
-            <Group key={one.name} group={one} leaves={leaves} starts={!settled} />
+            <Group used={near || within} key={one.name} group={one} leaves={leaves} starts={!settled} />
           ))}
         </Moves>
         <Nothing open={none}>
@@ -686,7 +692,7 @@ export function GlassNotificationBell({
           {/* (Open, it would look out from behind the pane.) */}
           {unread > 0 && (
             <span aria-hidden className={`absolute grid contain-layout place-items-center rounded-full ${s.badge} font-semibold tabular-nums transition-opacity duration-150 ${PICKED_RED} ${open ? 'opacity-0' : ''}`}>
-              <GlassCounter value={Math.min(unread, 99)} text={unread > 99 ? '99+' : undefined} />
+              <GlassCounter value={Math.min(unread, 99)} text={unread > 99 ? '99+' : undefined} follow />
             </span>
           )}
         </span>
@@ -749,7 +755,9 @@ export function useToastNotifications({ toaster = pageToaster, defaultItems = []
   }, [toaster])
 
   const change = useCallback(
-    (next: Items) => {
+    (next: Items | ((now: Items) => Items)) => {
+      // (`setItems((now) => [...now, ...yours])`, as with a state: what the toaster has said meanwhile stays.)
+      if (typeof next === 'function') return setItems(next)
       const unread = new Set(next.filter((item) => !item.read).map(idOf))
       setItems(next)
       for (const one of toaster.toasts()) if (!unread.has(one.id) && latest.current.items.some((item) => item.id === one.id)) toaster.dismiss(one.id)

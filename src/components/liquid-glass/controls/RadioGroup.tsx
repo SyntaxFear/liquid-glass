@@ -120,7 +120,7 @@ export function RadioGroup({
   // (In a field of yours it has none of its own, which would keep that one's name from it.)
   const Frame = label === null ? 'div' : Field
   return (
-    <Frame data-theme={theme} className="flex flex-col gap-3">
+    <Frame data-theme={theme} className="flex flex-col gap-3 text-start">
       {label && <FieldLabel className={`${LABEL} ${disabled ? 'opacity-40' : OFF_AROUND}`}>{label}</FieldLabel>}
       <RadioGroupControl
         ref={root}

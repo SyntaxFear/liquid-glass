@@ -226,7 +226,7 @@ export function GlassTransferList<V extends string = string>({
     const can = shown[which].filter((o) => !o.disabled)
     const on = can.filter((o) => ticked.includes(o.value)).length
     const count = goes(which).length
-    const nothing = all.length > 0 && !shown[which].length ? <GlassEmptyState size="sm" kind="search" title={noMatchLabel(filters[which].trim())} className="m-auto py-0" /> : typeof empty === 'string' ? <GlassEmptyState size="sm" title={empty} className="m-auto py-0" /> : empty
+    const nothing = all.length > 0 && !shown[which].length ? <GlassEmptyState size="sm" kind="search" title={noMatchLabel(filters[which].trim())} className="m-auto py-0" /> : typeof empty === 'string' ? <GlassEmptyState size="sm" title={empty} className="m-auto py-0" /> : <div className="m-auto p-3">{empty}</div>
     const own = `${id}-${which}`
     return (
       <div data-transfer={which} className={`flex min-h-0 min-w-0 flex-1 basis-0 flex-col gap-2 ${high ? '' : '@max-[480px]/transfer:flex-none'}`}>
@@ -317,7 +317,7 @@ export function GlassTransferList<V extends string = string>({
 
   const names = { ...rest, id: rest.id ?? id }
   return (
-    <div role="group" {...(field ? field.props(names) : names)} ref={root} onChange={(event) => event.target !== (sent.current as EventTarget | null) && event.stopPropagation()} className={`@container/transfer relative flex min-w-0 flex-col [:where(&)]:text-start ${INK} ${fills(className)} ${className}`}>
+    <div role="group" {...(field ? field.props(names) : names)} ref={root} onChange={(event) => event.target !== (sent.current as EventTarget | null) && event.stopPropagation()} className={`@container/transfer [:where(&)]:relative flex min-w-0 flex-col [:where(&)]:text-start ${INK} ${fills(className)} ${className}`}>
       {/* (A Field of its own: the one around it names the whole, and not the first of what is in it.) */}
       <Field disabled={off} className="flex min-h-0 flex-1 gap-3 @max-[480px]/transfer:flex-col">
         {side('from')}

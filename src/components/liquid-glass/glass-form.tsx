@@ -93,7 +93,7 @@ type Status = { state: GlassFormState; /** What was said of the form as a whole.
 const IDLE: Status = { state: 'idle', said: null, failed: false }
 const FormContext = createContext<Status>(IDLE)
 
-const FOCUSABLE = 'input:not([type=hidden]), textarea, select, button, [tabindex="0"]'
+const FOCUSABLE = ':is(input:not([type=hidden]), textarea:not([data-slot=listbox-form-input]), select, button, [tabindex="0"]):not(:disabled)'
 /** Puts the focus on the control of this field: the one that is wrong, or what in it takes the focus (a radio of a group). */
 function focusField(field?: HTMLElement | null) {
   const control = field?.querySelector<HTMLElement>('[aria-invalid="true"]') ?? field
@@ -128,9 +128,11 @@ export function GlassForm<Values extends object = GlassFormValues>({ children, o
   // The submit that is running: its number, and 0 for none. A reset or an unmount drops its answer.
   const running = useRef(0)
   const count = useRef(0)
+  /** One has been refused in this turn: it has the focus. */
+  const refused = useRef<EventTarget | null>(null)
   useEffect(() => () => void (running.current = 0), [])
 
-  const answer = (said: GlassFormErrors | null, failed = false) => {
+  const answer = (said: GlassFormErrors | null, failed = false, by?: HTMLElement | null) => {
     running.current = 0
     // What no field here is called is about the form.
     const fields = new Map(Array.from(form.current?.querySelectorAll<HTMLElement>('[data-slot="field"][data-name]') ?? [], (field) => [field.dataset.name, field]))
@@ -141,7 +143,7 @@ export function GlassForm<Values extends object = GlassFormValues>({ children, o
     }
     if (!said) return show()
     // The first field with a message gets the focus, unless the user has gone on to something outside the form.
-    const here = nowhere() || !!form.current?.contains(document.activeElement)
+    const here = nowhere() || document.activeElement === by || !!form.current?.contains(document.activeElement)
     if (here)
       for (const name of Object.keys(said)) {
         // An `invalid`, as after the browser's own checks: the glass shakes, and the field does not have its message read
@@ -181,11 +183,11 @@ export function GlassForm<Values extends object = GlassFormValues>({ children, o
       left.current = document.activeElement as HTMLElement
     }
     void Promise.resolve(result).then(
-      (said) => id === running.current && answer(errorsOf(said)),
+      (said) => id === running.current && answer(errorsOf(said), false, submitter),
       (error: unknown) => {
         if (id !== running.current) return
         const said = errorsOf(error)
-        answer(said, !said)
+        answer(said, !said, submitter)
         if (!said) onSubmitError?.(error)
       },
     )
@@ -205,6 +207,14 @@ export function GlassForm<Values extends object = GlassFormValues>({ children, o
       ref={form}
       aria-busy={pending || undefined}
       onSubmit={submit}
+      // (The browser goes to the first control whose `invalid` nobody has taken: a Checkbox or a Select with a label of its own, however far down, past the fields that have said it already.)
+      onInvalidCapture={(event) => {
+        // (Asked twice in one turn, `checkValidity()` and then `reportValidity()`, the first is the first again. One that is not to be seen takes no focus.)
+        if (refused.current && refused.current !== event.target) return event.preventDefault()
+        if ((event.target as HTMLElement).checkVisibility?.() === false) return
+        refused.current = event.target
+        setTimeout(() => (refused.current = null))
+      }}
       onReset={(event) => {
         onReset?.(event)
         if (event.defaultPrevented || event.target !== event.currentTarget) return
@@ -244,7 +254,7 @@ function Summary({ heading }: { heading: ReactNode }) {
       const next = Array.from(form.querySelectorAll<HTMLElement>(WRONG), (field) => ({
         field,
         // (The label's first part: the word after it, Optional, is not its name. A Checkbox brings a label of its own.)
-        label: (field.querySelector('label > :first-child') ?? field.querySelector('label'))?.textContent ?? '',
+        label: ((label) => label?.firstElementChild ?? label)(field.querySelector('[data-slot="field-label"]') ?? field.querySelector('label'))?.textContent ?? '',
         message: field.querySelector('[data-slot="field-error"]')?.textContent ?? field.querySelector<HTMLInputElement>(':invalid')?.validationMessage ?? '',
       }))
       setWrong((before) => (before.length === next.length && next.every((w, i) => w.field === before[i].field && w.message === before[i].message) ? before : next))

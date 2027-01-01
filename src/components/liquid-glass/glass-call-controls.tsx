@@ -161,12 +161,15 @@ export function GlassCallControls({ children, startedAt, status, size = 'lg', sh
 /** What a name lies on: it may be over any film. (Two lines have no round ends.) */
 const NAME = FROST_PILL.replace('rounded-full', 'rounded-[10px]')
 
+/** Whether it is seen (`max-sm:hidden`, `hidden sm:flex`): that goes for its name and its place in the row too. */
+const seen = (className: string) => className.split(/\s+/).filter((one) => /(^|:)!?(hidden|block|inline-block|flex|inline-flex|grid|inline-grid)!?$/.test(one)).join(' ')
+
 /** A disc, with its name under it or in a tooltip. */
-function Disc({ label, children, level }: { label: string; children: ReactElement; level?: number }) {
+function Disc({ label, children, level, className }: { label: string; children: ReactElement; level?: number; className: string }) {
   const { showLabels } = useContext(Row)
   const loud = Math.min(1, Math.max(0, level || 0))
   return (
-    <span className={`group/call flex flex-col items-center gap-1.5 ${showLabels ? 'w-20' : ''}`}>
+    <span className={`[:where(&)]:block ${seen(className)}`}><span className={`group/call flex flex-col items-center gap-1.5 ${showLabels ? 'w-20' : ''}`}>
       <span className="relative inline-flex">
         {children}
         {level !== undefined && (
@@ -184,7 +187,7 @@ function Disc({ label, children, level }: { label: string; children: ReactElemen
           {label}
         </span>
       )}
-    </span>
+    </span></span>
   )
 }
 
@@ -214,7 +217,7 @@ export function GlassCallControl({ kind, label: given, icon, pressedIcon, tone, 
   const label = given ?? own?.label ?? ''
   const signs = kind && SIGNS[kind]
   return (
-    <Disc label={label} level={level}>
+    <Disc label={label} level={level} className={className}>
       <Named label={label} shortcut={shortcut}>
         <GlassToggle
           size={size}
@@ -262,7 +265,7 @@ export function GlassCallAction({ kind = 'leave', label: given, onAction, onActi
     }
   }
   return (
-    <Disc label={label}>
+    <Disc label={label} className={className}>
       <Named label={label} shortcut={shortcut}>
         <GlassButton
           material="tinted"

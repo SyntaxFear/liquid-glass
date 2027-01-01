@@ -32,7 +32,7 @@ import { convertColor, formatColor, parseColor } from '@ui-sdk/react/color'
 import { ColorPicker, type ColorPickerState } from '@ui-sdk/react/color-picker'
 import { Field, useFieldControl } from '@ui-sdk/react/field'
 import { Popover, PopoverContent, PopoverTrigger, createPopoverController } from '@ui-sdk/react/popover'
-import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent, type Ref, type RefObject } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent, type RefObject } from 'react'
 
 import { roundRect } from './controls/glass/draw'
 import { PRESS as SWELL, pressedLens, saturate, stepSpring, type Spring } from './controls/glass/physics'
@@ -44,7 +44,7 @@ import { BUTTON_FALLBACK } from './glass-button'
 import { GlassCard } from './glass-card'
 import { DROP, Mixer, OPTICS, SQUARES, UNITS, useMixer, type Shared as Colors } from './glass-color-picker'
 import { INPUT_SHAKE, type GlassInputSize } from './glass-input'
-import { FIELD_BOX, FIELD_TEXT, FITS_PLACE, FOCUS, givesWay, Glyph, keepsTap, noWider, onlyMost, OPENED_ROOM, ownWidth, PRESS, SURFACE_INK, useGoesAlong } from './glass-parts'
+import { useBoth, inlineFit, FIELD_BOX, FIELD_TEXT, FITS_PLACE, FOCUS, givesWay, Glyph, keepsTap, noWider, mostly, onlyMost, OPENED_ROOM, across, ownWidth, PRESS, SURFACE_INK, useGoesAlong } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupSurface, SURFACE_CARD, useGlassPopup } from './glass-popup'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 import { GlassSoftButton } from './glass-soft-button'
@@ -320,6 +320,8 @@ type Maker = ReturnType<typeof useMaker>
 function Bar({ value, now, picked, pick, ask, begin, end, off, readOnly, max, stopLabel }: Pick<Maker, 'value' | 'now' | 'picked' | 'pick' | 'ask' | 'begin' | 'end' | 'off' | 'readOnly' | 'max'> & { stopLabel: string }) {
   const bar = useRef<HTMLDivElement>(null)
   const held = useRef(false)
+  /** A key is down that moves one. (What a hand did is told as it lets go; a press on the mixer takes the focus from here when its colour has begun to change already.) */
+  const keyed = useRef(false)
   const drag = useRef<{ id: number; dx: number; x: number; moved: boolean; before: GlassGradient; was: number } | null>(null)
   const { stops } = value
   useEffect(() => {
@@ -341,7 +343,7 @@ function Bar({ value, now, picked, pick, ask, begin, end, off, readOnly, max, st
     const stop = { ...from.stops[i], at: placed(at) }
     const others = from.stops.filter((_, other) => other !== i)
     const to = others.filter((other, n) => other.at < stop.at || (other.at === stop.at && n < i)).length
-    pick(to)
+    pick((latestPicked.current = to))
     // (It takes the place of the one that was picked: nothing is picked anew, and the focus still goes along.)
     if (to === picked && bar.current!.contains(document.activeElement)) buttons()[to]?.focus({ preventScroll: true })
     ask({ ...from, stops: put(others, to, 0, stop) })
@@ -444,6 +446,7 @@ function Bar({ value, now, picked, pick, ask, begin, end, off, readOnly, max, st
     if (i < 0) return
     if (gone) return remove(i)
     const step = Math.abs(way!) === 1 ? (event.shiftKey ? STEP.large : STEP.small) * way! : Number.isFinite(way) ? Math.sign(way!) * STEP.large : way!
+    keyed.current = true
     move(i, now().stops[i].at + step)
   }
   return (
@@ -461,11 +464,15 @@ function Bar({ value, now, picked, pick, ask, begin, end, off, readOnly, max, st
       onPointerCancel={onPointerUp}
       onLostPointerCapture={onPointerUp}
       onKeyDown={onKeyDown}
-      onKeyUp={() => drag.current || end()}
+      onKeyUp={() => {
+        keyed.current = false
+        if (!drag.current) end()
+      }}
       onBlur={(event) => {
         if (event.currentTarget.contains(event.relatedTarget)) return
         delete event.currentTarget.dataset.byHand
-        if (!drag.current) end()
+        if (keyed.current && !drag.current) end()
+        keyed.current = false
       }}
       className={`relative h-10 touch-none select-none active:z-1 [-webkit-tap-highlight-color:transparent] ${off ? 'cursor-not-allowed' : readOnly ? '' : 'cursor-grab active:cursor-grabbing'}`}
     >
@@ -565,7 +572,7 @@ function How({ value, now, ask, end, off, readOnly, types, typeNames, typeLabel,
             ask({ type: next, angle: now().angle, stops: now().stops })
             end()
           }}
-          className="min-w-0 shrink! gap-1! ps-3! pe-2! disabled:opacity-100!"
+          className="min-w-0 shrink! gap-1! ps-2.5! pe-1.5! disabled:opacity-100!"
         >
           <span className="min-w-0 truncate">{typeNames[type]}</span>
           <Glyph name="chevrons-up-down" className="size-4! opacity-60" />
@@ -751,20 +758,15 @@ function Pane({ maker, className = '' }: { maker: Maker; className?: string }) {
 const Sent = ({ maker }: { maker: Maker }) => <input type="hidden" data-gradient="" value={maker.css} {...maker.sent} />
 
 /** The element for yours and for the picker's own. */
-const both = (yours: Ref<HTMLDivElement> | undefined, own: RefObject<HTMLDivElement | null>) => (el: HTMLDivElement | null) => {
-  own.current = el
-  if (typeof yours === 'function') return yours(el)
-  if (yours) yours.current = el
-}
 
 /** The pane alone, always open, in the page. */
 export function GlassGradientPanel({ className = '', ref, ...props }: GlassGradientPanelProps) {
   const root = useRef<HTMLDivElement>(null)
   const maker = useMaker(props, root)
-  const width = ownWidth(className) ? '' : onlyMost(className) ? 'w-[min(18rem,100%)]' : 'w-72'
+  const width = ownWidth(className) ? across(className) : onlyMost(className) ? mostly(className, 'w-[min(18rem,100%)]') : 'w-72'
   const corners = /(^|\s)!?rounded-/.test(className) ? '' : 'rounded-[32px]'
   const rest = { ...maker.rest, 'data-slot': 'color-picker' }
-  const own = { ...(maker.field ? maker.field.props(rest) : rest), ref: both(ref, root) }
+  const own = { ...(maker.field ? maker.field.props(rest) : rest), ref: useBoth(ref, root) }
   return (
     // (12 px of room around it, one of which is the card's border.)
     <GlassCard {...SURFACE_CARD} role="group" {...own} className={`${noWider(className)} min-w-0 p-[11px] ${width} ${corners} ${className}`}>
@@ -788,6 +790,7 @@ export function GlassGradientPicker({ size = 'md', showValue = true, chooseLabel
   const popup = useGlassPopup({ surface, tempo })
   const pane = useGoesAlong({ open, defaultOpen, onOpenChange }, createPopoverController)
   const s = SIZES[size]
+  const hold = useBoth(ref, root)
   const corners = /(^|\s)!?rounded-/.test(className) ? '' : 'rounded-full'
   const name = label ?? chooseLabel
   const { type, angle } = maker.value
@@ -795,7 +798,7 @@ export function GlassGradientPicker({ size = 'md', showValue = true, chooseLabel
   // (Said to be one, for that is how UI SDK's label finds a group whose button it is to give the focus.)
   const own = { ...maker.rest, 'aria-label': label, 'data-slot': 'color-picker' }
   return (
-    <div role="group" {...(maker.field ? maker.field.props(own) : own)} ref={both(ref, root)} className={`${onlyMost(className) ? FITS_PLACE : `inline-flex ${noWider(className)} ${givesWay(className)}`} shrink-0 ${corners} ${className}`}>
+    <div role="group" {...(maker.field ? maker.field.props(own) : own)} ref={hold} className={`${onlyMost(className) ? FITS_PLACE : `${inlineFit(className)} ${noWider(className)} ${givesWay(className)}`} shrink-0 ${corners} ${className}`}>
       <Popover {...pane}>
         <PopoverTrigger
           data-glass-host=""

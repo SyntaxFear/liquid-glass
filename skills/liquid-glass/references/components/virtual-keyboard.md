@@ -93,7 +93,7 @@ This example also uses Form:
 npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/form.json
 ```
 
-`extra` puts keys of yours beside the space bar, each with the text it writes. In a form the last key sends, as Return does; say so on it with `labels`. Five keys have room; more are not shown.
+`extra` puts keys of yours beside the space bar, each with the text it writes. In a form the last key sends, as Return does; say so on it with `labels`. With more than one field give the form a button that submits, as for a real Return: without one a browser sends only where there is a single field. Five keys have room; more are not shown.
 
 ### Other alphabets
 

@@ -28,7 +28,7 @@
 // COPY VERBATIM. MIT, see LICENSE.
 
 import { createTypeahead, isTypeaheadKey } from '@ui-sdk/core'
-import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type FocusEvent, type KeyboardEvent, type MouseEvent, type ReactNode, type RefObject } from 'react'
+import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type FocusEvent, type KeyboardEvent, type MouseEvent, type ReactNode, type RefObject } from 'react'
 
 import { BUD, SPRINGS, getGlassEngine, lerp, smooth, stepSpring, type Spring } from './engine'
 import { GlassButton, type GlassButtonProps } from './glass-button'
@@ -88,12 +88,18 @@ const PLACE: Record<Position, string> = {
   'bottom-center': 'inset-x-0 mx-auto w-fit',
   'bottom-end': 'end-[max(1rem,env(safe-area-inset-left),env(safe-area-inset-right))]',
 }
+/** On a phone GlassActionBar takes the whole foot: what stands there goes meanwhile. */
+const FOOT = 'transition-[opacity,visibility] duration-150 ease-out max-md:in-[body:has([data-glass-foot]:not([hidden]_*,.hidden_*,[style*="display:_none"],[style*="display:_none"]_*))]:invisible max-md:in-[body:has([data-glass-foot]:not([hidden]_*,.hidden_*,[style*="display:_none"],[style*="display:_none"]_*))]:opacity-0'
 /** Over the page at the foot of it, wherever your `className` does not say otherwise: GlassBackToTop's too. */
 export const floats = (className: string, position: Position) => {
   const placed = /(^|\s)!?(absolute|relative|sticky|static)(\s|$)/.test(className) ? '' : 'fixed'
   const has = (side: string) => new RegExp(`(^|\\s)!?-?${side}-`).test(className)
-  return `${has('z') ? '' : 'z-40'} ${placed} ${has('bottom') || has('top') ? '' : EDGE} ${has('start') || has('end') || has('left') || has('right') || has('inset') ? '' : PLACE[position]}`
+  return `${has('z') ? '' : 'z-40'} ${placed} ${has('bottom') || has('top') ? '' : `${EDGE} ${FOOT}`} ${has('start') || has('end') || has('left') || has('right') || has('inset') ? '' : PLACE[position]}`
 }
+const dials: Position[] = []
+const hears = new Set<() => void>()
+/** Whether a button's actions are out at this corner: they come over what stands above it, and GlassBackToTop goes meanwhile. */
+export const useDial = (position: Position) => useSyncExternalStore((hear) => (hears.add(hear), () => void hears.delete(hear)), () => dials.includes(position), () => false)
 const LIST: Record<Position, string> = { 'bottom-start': 'start-0 items-start', 'bottom-center': 'start-1/2 -translate-x-1/2 items-center rtl:translate-x-1/2', 'bottom-end': 'end-0 items-end' }
 /** In a low window they stand in several columns (`fitIn`): the first over the button, the next beside it, or with the button in the middle all of them about it. */
 const COLUMNS: Record<Position, string> = {
@@ -254,6 +260,16 @@ export function GlassFloatingActionButton({
   // They stay in the page until they are back in the button.
   const [there, setThere] = useState(open)
   if (open && !there) setThere(true)
+  // (Until they are back in it.)
+  useEffect(() => {
+    if (!there) return
+    dials.push(position)
+    for (const hear of hears) hear()
+    return () => {
+      dials.splice(dials.indexOf(position), 1)
+      for (const hear of hears) hear()
+    }
+  }, [there, position])
   const glass = { material, surface, tint, tempo }
 
   // The word opens and folds by CSS, and the glass goes with it.

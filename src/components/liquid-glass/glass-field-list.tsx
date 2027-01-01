@@ -438,7 +438,7 @@ export function GlassFieldList({
     return (
       <Item key={o.value} value={o.value} label={o.label} keywords={o.keywords} disabled={o.disabled} style={placed(i)} className={`${LIST_ROW} ${second ? 'h-13!' : ''}`}>
         {o.icon}
-        <span className="min-w-0">
+        <span className="min-w-0 text-start">
           {/* (A letter of another font may be taller than the kit's.) */}
           <span ref={o.nameRef} className={`block truncate ${o.nameStyle ? 'leading-8' : 'leading-5'}`} style={o.nameStyle}>
             {name}

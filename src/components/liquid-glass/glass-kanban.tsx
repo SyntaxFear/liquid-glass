@@ -182,7 +182,7 @@ function KanbanColumn<T extends GlassKanbanCard>({ column, index, cards, folded,
       className={`relative h-full snap-center overflow-clip rounded-[inherit] transition-[width] ${folded ? 'w-12 duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none' : `${EASE} ${WIDTH}`}`}
     >
       <div inert={folded} className={`${face} ${WIDTH} ${folded ? 'opacity-0' : ''}`}>
-        <header {...taken} className={`relative flex h-12 shrink-0 items-center gap-2 rounded-t-[inherit] ps-4 pe-2 ${taken.className}`}>
+        <header {...taken} className={`[:where(&)]:relative flex h-12 shrink-0 items-center gap-2 rounded-t-[inherit] ps-4 pe-2 ${taken.className}`}>
           {!folded && grip}
           <h3 id={id} className="min-w-0 truncate text-[15px] leading-5 font-semibold">
             {column.label}
@@ -228,7 +228,7 @@ function KanbanColumn<T extends GlassKanbanCard>({ column, index, cards, folded,
         />
       </div>
       <div inert={!folded} className={`${face} w-full ${folded ? '' : 'opacity-0'}`}>
-        <div {...taken} className={`relative flex min-h-0 flex-1 flex-col items-center gap-2 rounded-[inherit] py-2 ${taken.className}`}>
+        <div {...taken} className={`[:where(&)]:relative flex min-h-0 flex-1 flex-col items-center gap-2 rounded-[inherit] py-2 ${taken.className}`}>
           {folded && grip}
           <GlassSoftButton variant="bare" iconOnly aria-label={`${unfoldLabel} ${column.label}`} aria-expanded={false} onClick={() => onFold(column.value, false)}>
             <Glyph name="chevron-right" />

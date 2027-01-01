@@ -29,7 +29,8 @@ import { createContext, useContext, useEffect, useId, useLayoutEffect, useMemo, 
 import { BUD, SPRINGS, getGlassEngine, lerp, smooth, stepSpring, type Spring } from './engine'
 import { GlassButton, type GlassButtonProps } from './glass-button'
 import { GlassSwap } from './glass-layer'
-import { Glyph, SPRING, useValue } from './glass-parts'
+import { zoomOf } from './controls/shared'
+import { inline, Glyph, SPRING, useValue } from './glass-parts'
 import { GlassTooltip, GlassTooltipContent } from './glass-tooltip'
 
 export type GlassRadialMenuItem = {
@@ -251,7 +252,7 @@ const Shown = createContext<{ icon: ReactNode; open: boolean }>({ icon: null, op
 /** (By context, not by props: GlassButton's GlassSwap builds anew whatever is given something else.) */
 function Face() {
   const { icon, open } = useContext(Shown)
-  if (icon) return <GlassSwap>{open ? <Glyph name="close" /> : icon}</GlassSwap>
+  if (icon) return <span className="pointer-events-none contents"><GlassSwap>{open ? <Glyph name="close" /> : icon}</GlassSwap></span>
   return (
     <span className="inline-flex motion-reduce:transition-none!" style={{ rotate: open ? '45deg' : '0deg', transition: open ? `rotate .6s ${SPRING}` : 'rotate .25s cubic-bezier(0.2,0.8,0.2,1)' }}>
       <Glyph name="plus" />
@@ -319,9 +320,12 @@ export function GlassRadialMenu({
     // (What they stand in may still be on its way: a sheet.)
     const later = [300, 700, 1200].map((ms) => setTimeout(look, ms))
     addEventListener('resize', look)
+    const size = new ResizeObserver(look)
+    size.observe(el)
     return () => {
       later.forEach(clearTimeout)
       removeEventListener('resize', look)
+      size.disconnect()
     }
   }, [open])
 
@@ -350,6 +354,21 @@ export function GlassRadialMenu({
     return () => document.removeEventListener('pointerdown', press, true)
   }, [open, setOpen])
 
+  // Cards lie over the ones before them, and would lie over the actions: what it stands in comes up with it.
+  useLayoutEffect(() => {
+    const back: (() => void)[] = []
+    for (let up = there ? root.current?.parentElement : null; up && up !== document.body; up = up.parentElement) {
+      const el = up
+      const { position, zIndex, isolation, transform, scale, translate, rotate, opacity, filter, willChange } = getComputedStyle(el)
+      const own = zIndex === '0' || (zIndex === 'auto' && (isolation === 'isolate' || opacity !== '1' || willChange !== 'auto' || [transform, scale, translate, rotate, filter].some((is) => is !== 'none')))
+      if (position === 'static' || !own) continue
+      const was = el.style.zIndex
+      el.style.zIndex = '1'
+      back.push(() => (el.style.zIndex = was))
+    }
+    return () => back.forEach((put) => put())
+  }, [there])
+
   const button = () => root.current?.querySelector<HTMLElement>(':scope > button')
   const all = () => [...(list.current?.querySelectorAll<HTMLElement>('[role=menuitem]') ?? [])]
   /** Which action has the focus once they are out: opened by a key, one of them does. */
@@ -373,6 +392,8 @@ export function GlassRadialMenu({
     } else if (key === 'Escape') {
       // (What it stands in, a dialog, stays open.)
       event.stopPropagation()
+      if (hand.current) clearTimeout(hand.current.timer)
+      hand.current = null
       setOpen(false)
       button()?.focus()
     } else if (key === 'Tab') {
@@ -414,6 +435,8 @@ export function GlassRadialMenu({
     pulled.current = false
     if (event.defaultPrevented || event.button !== 0 || !event.isPrimary || disabled || !items.length) return
     event.currentTarget.setPointerCapture(event.pointerId)
+    // (A quick pull is over before they are out: where they will stand is known by then.)
+    if (!open) setPlace({ room: roomOf(root.current!), rtl: getComputedStyle(root.current!).direction === 'rtl' })
     const press = { id: event.pointerId, x: event.clientX, y: event.clientY, by: false, far: false, at: -1, timer: setTimeout(() => letOut(), HOLD) }
     const letOut = () => {
       if (hand.current !== press || open) return
@@ -437,7 +460,8 @@ export function GlassRadialMenu({
       }
     }
     const box = root.current!.getBoundingClientRect()
-    const [x, y] = [event.clientX - box.left - box.width / 2, event.clientY - box.top - box.height / 2]
+    const by = zoomOf(root.current!)
+    const [x, y] = [(event.clientX - box.left - box.width / 2) / by, (event.clientY - box.top - box.height / 2) / by]
     const far = Math.hypot(x, y)
     const angle = Math.atan2(x, -y)
     // The ring it is over, or the last one before it; and there the one whose direction is nearest.
@@ -476,7 +500,7 @@ export function GlassRadialMenu({
       data-glass-skip=""
       onKeyDown={keys}
       onBlur={(event: FocusEvent) => open && event.relatedTarget && !root.current?.contains(event.relatedTarget as Node) && setOpen(false)}
-      className={`isolate inline-flex size-fit shrink-0 ${there ? 'z-40' : ''} ${has('(absolute|fixed|sticky)') ? '' : 'relative'} ${className}`}
+      className={`isolate ${inline(className)} size-fit shrink-0 ${there ? 'z-40' : ''} ${has('(absolute|fixed|sticky)') ? '' : '[:where(&)]:relative'} ${className}`}
     >
       <Shown.Provider value={{ icon, open }}>
         <GlassButton

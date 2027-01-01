@@ -231,7 +231,7 @@ export function GlassWorkspaceSwitcher({
             {...rest}
             ref={ref}
             data-glass-pick=""
-            className={`relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full whitespace-nowrap select-none hover:bg-current/10 disabled:cursor-not-allowed disabled:opacity-40 data-[open]:bg-current/10 ${PRESS} ${FOCUS} ${shape}`}
+            className={`[:where(&)]:relative [:where(&)]:inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full whitespace-nowrap select-none hover:bg-current/10 disabled:cursor-not-allowed disabled:opacity-40 data-[open]:bg-current/10 ${PRESS} ${FOCUS} ${shape}`}
           >
             {inside}
           </button>

@@ -1016,7 +1016,15 @@ function Viewer({ items, index, setIndex, open, away, keys, maxZoom, strip, acti
     const was = thumb.style.visibility
     thumb.style.visibility = 'hidden'
     const { top, bottom, left, right } = thumb.getBoundingClientRect()
-    if (bottom < 0 || top > innerHeight || right < 0 || left > innerWidth) thumb.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' })
+    let away = bottom < 0 || top > innerHeight || right < 0 || left > innerWidth
+    // (Or in a box that scrolls: a carousel, a strip.)
+    for (let box = thumb.parentElement; box && box !== document.body && !away; box = box.parentElement) {
+      if (getComputedStyle(box).overflowX === 'visible') continue
+      const cut = box.getBoundingClientRect()
+      const [x, y] = [(left + right) / 2, (top + bottom) / 2]
+      away = x < cut.left || x > cut.right || y < cut.top || y > cut.bottom
+    }
+    if (away) thumb.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' })
     return () => void (thumb.style.visibility = was)
   }, [item.button, up])
 
@@ -1087,7 +1095,7 @@ function Viewer({ items, index, setIndex, open, away, keys, maxZoom, strip, acti
       </div>
       <div ref={controls}>
         <div className={`${BAR} inset-x-0 top-0 gap-2 p-4 pt-[max(1rem,env(safe-area-inset-top))] ${fade}`}>
-          <span dir="auto" className="me-auto text-sm font-medium tabular-nums transition-opacity duration-200 group-data-[near]/stage:opacity-0">{count > 1 && countLabel(index + 1, count)}</span>
+          <span dir="auto" className="mr-auto text-sm font-medium tabular-nums rtl:mr-0 rtl:ml-auto transition-opacity duration-200 group-data-[near]/stage:opacity-0">{count > 1 && countLabel(index + 1, count)}</span>
           {typeof actions === 'function' ? actions({ src: item.src, alt: item.alt, index }) : actions}
           <GlassButton size="lg" backdrop={ROOT} aria-label={closeLabel} onClick={(event) => away('close-press', event.nativeEvent)} className={DISC}>
             <Glyph name="close" />
@@ -1237,7 +1245,7 @@ export function GlassLightboxImage({ src, alt, thumbnail, caption, width, height
       type="button"
       aria-haspopup="dialog"
       aria-label={children ? alt || undefined : undefined}
-      className={`relative block cursor-zoom-in overflow-hidden select-none disabled:cursor-default disabled:opacity-40 ${PRESS} ${FOCUS} ${corners} ${className}`}
+      className={`[:where(&)]:relative block cursor-zoom-in overflow-hidden select-none disabled:cursor-default disabled:opacity-40 ${PRESS} ${FOCUS} ${corners} ${className}`}
       onClick={(event) => {
         onClick?.(event)
         if (!event.defaultPrevented) open(id, event.nativeEvent)

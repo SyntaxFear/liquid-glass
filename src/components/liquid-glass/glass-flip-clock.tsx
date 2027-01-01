@@ -23,7 +23,7 @@ import { useCallback, useLayoutEffect, useMemo, useRef, useState, type CSSProper
 
 import { formatter, partsOf, useClock } from './glass-clock'
 import { usePageLocale } from './glass-dates'
-import { givesWay, INK, isShown, LINE, noContent, noWider, ownWidth, PLATE, SHAPED, still } from './glass-parts'
+import { inline, givesWay, INK, isShown, LINE, noContent, noWider, mostly, onlyMost, across, ownWidth, PLATE, SHAPED, still } from './glass-parts'
 
 export type GlassFlipClockSize = 'sm' | 'md' | 'lg'
 
@@ -201,7 +201,7 @@ export function GlassFlipClock({
     <div
       ref={joined}
       role={rest['aria-label'] || rest['aria-labelledby'] ? 'group' : undefined}
-      className={`inline-block min-h-fit [container-type:inline-size] ${INK} ${ownWidth(className) ? '' : 'w-(--glass-own)'} ${noWider(className)} ${noContent(className, '')} shrink-0 ${givesWay(className)} ${className}`}
+      className={`${inline(className, 'block')} min-h-fit [container-type:inline-size] ${INK} ${ownWidth(className) ? across(className) : onlyMost(className) ? mostly(className, 'w-[min(var(--glass-own),100%)]') : 'w-(--glass-own)'} ${noWider(className)} ${noContent(className, '')} shrink-0 ${givesWay(className)} ${className}`}
       style={{ '--glass-own': `${own}px`, ...style } as CSSProperties}
       {...rest}
     >

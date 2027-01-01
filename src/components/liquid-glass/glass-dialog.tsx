@@ -44,7 +44,7 @@ import { GlassCard, type GlassCardProps } from './glass-card'
 import { useFullWindow } from './glass-gutter'
 import type { GlassOptics } from './glass-layer'
 import { AsOpen, giveWay, heedless, heedlessClick, noWider, ownHeight, useClicks, useGoesAlong, KEEPS_FOCUS, SHAPED, onlyChild } from './glass-parts'
-import { GlassScrollBar, NO_BARS, useCut } from './glass-scroll-bar'
+import { GlassScrollBar, NO_BARS, useCut, useWordsStop } from './glass-scroll-bar'
 
 export { createAlertDialogController, createConfirm }
 export { createDialogController }
@@ -159,8 +159,13 @@ const press = (event: globalThis.MouseEvent) => {
   const now = document.activeElement
   pressed = now !== button && now?.contains(button) ? button : null
 }
-const taken = () => {
+/** What had the focus before a pane whose field takes it by `autoFocus`: React does that before UI SDK looks, and says nothing of it. */
+const before = new WeakMap<Element, HTMLElement>()
+const paneOf = (from: EventTarget | null) => (from instanceof Element ? from.closest('[role=dialog],[role=alertdialog]') : null)
+const taken = ({ target, relatedTarget }: globalThis.FocusEvent) => {
   pressed = null
+  const pane = paneOf(target)
+  if (pane && !before.has(pane) && relatedTarget instanceof HTMLElement && !pane.contains(relatedTarget)) before.set(pane, relatedTarget)
 }
 
 /**
@@ -179,7 +184,12 @@ export function useOpener() {
   }, [])
   return useMemo(
     () => ({
-      finalFocus: () => from.current.button,
+      finalFocus: () => {
+        const pane = paneOf(document.activeElement)
+        const had = pane && before.get(pane)
+        if (pane) before.delete(pane)
+        return from.current.button ?? (had?.isConnected && had.checkVisibility() ? had : null)
+      },
       seen: ({ currentTarget: pane }: FocusEvent<HTMLElement>) => {
         const button = pressed && !pane.contains(pressed) ? pressed : null
         if (button || from.current.pane !== pane) from.current = { pane, button }
@@ -286,7 +296,7 @@ export function GlassDialogContent({ children, className = '', dim = DIM, tint =
             tint={tint}
             blur={blur}
             optics={glass}
-            className={`group/glass ${place} inset-0 m-auto flex ${ownHeight(className) ? '' : 'h-fit'} ${giveWay(className, `${within} ${WIDTH[parts === ALERT ? 'alert' : 'dialog']} ${PANE_LAYOUT}`)} ${noWider(className, 'max-w-[calc(100%-2rem)]')} overflow-visible! text-[15px] outline-none ${MOTION} ${className}`}
+            className={`group/glass ${place} inset-0 m-auto flex ${ownHeight(className) ? '' : 'h-fit'} ${giveWay(className, `${within} ${WIDTH[parts === ALERT ? 'alert' : 'dialog']} ${PANE_LAYOUT}`)} ${noWider(className, 'max-w-[calc(100%-2rem)]')} overflow-visible! [:where(&)]:text-start text-[15px] outline-none ${MOTION} ${className}`}
           />
         }
         {...rest}
@@ -327,9 +337,10 @@ const LINES = 60
  * A description with more words than the window has room for scrolls, and the title and the answers stay. Only then is it a
  * box that scrolls. It is then as wide as the pane, so that the bar lies beside its words.
  */
-export function useScrollingWords(given?: Ref<HTMLElement>) {
-  const { ref, cut } = useCut(given, LINES)
-  return { ref, className: cut ? `-mx-[22px] overflow-y-auto overscroll-contain px-[22px] ${NO_BARS}` : '', bar: cut && <GlassScrollBar /> }
+export function useScrollingWords(given?: Ref<HTMLElement>, still?: boolean) {
+  const { ref, cut, box } = useCut(given, LINES)
+  const tabIndex = useWordsStop(box, cut, still)
+  return { ref, tabIndex, className: cut ? `-mx-[22px] overflow-y-auto overscroll-contain px-[22px] focus-visible:-outline-offset-2 ${NO_BARS}` : '', bar: cut && <GlassScrollBar /> }
 }
 
 /** Says what the title cannot (a `p`): short, in whole sentences, and only when it adds something. With more than there is room for, it scrolls. */
@@ -338,7 +349,7 @@ export function GlassDialogDescription({ className = '', ref, ...rest }: { class
   const words = useScrollingWords(ref as Ref<HTMLElement>)
   return (
     <>
-      <DialogDescription ref={words.ref} className={`-mt-2.5 text-[15px] leading-5 text-pretty opacity-70 ${words.className} ${className}`} {...rest} />
+      <DialogDescription ref={words.ref} tabIndex={words.tabIndex} className={`-mt-2.5 text-[15px] leading-5 text-pretty opacity-70 ${words.className} ${className}`} {...rest} />
       {words.bar}
     </>
   )

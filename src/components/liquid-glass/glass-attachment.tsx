@@ -35,7 +35,7 @@ import { usePageLocale } from './glass-dates'
 import { GlassFileName, GlassFileThumb, cutFileName, fileEnding, fileKind, formatFileSize, useFileUrl, type GlassFileLike } from './glass-file'
 import { GlassLightbox, GlassLightboxImage, ShelfContext } from './glass-lightbox'
 import { GlassMarkerAction } from './glass-marker'
-import { DISC, FOCUS, givesWay, Glyph, onlyMost, PLATE, PRESS, TONE } from './glass-parts'
+import { DISC, FOCUS, givesWay, Glyph, mostly, onlyMost, PLATE, PRESS, TONE } from './glass-parts'
 import { GlassProgressCircle } from './glass-progress-circle'
 import { useRoving } from './glass-roving'
 import { useSideFade } from './glass-side-fade'
@@ -191,7 +191,7 @@ export function GlassAttachment({
   const has = (what: string) => new RegExp(`(^|\\s)!?(${what})-`).test(className)
   const round = has('rounded') ? 'rounded-[inherit]' : (tile ? t : s).round
   const [high, wide] = (tile ? t : s).size
-  const box = `${has('size|h') ? '' : high} ${has('size|w') ? '' : wide === 'w-60' && onlyMost(className) ? 'w-[min(15rem,100%)]' : wide} ${has('max-w') ? '' : 'max-w-full'}`
+  const box = `${has('size|h') ? '' : high} ${has('size|w') ? '' : wide === 'w-60' && onlyMost(className) ? mostly(className, 'w-[min(15rem,100%)]') : wide} ${has('max-w') ? '' : 'max-w-full'}`
 
   const uploading = status === 'uploading'
   // (Of a file whose length is not known a share is not a number.)
@@ -247,7 +247,7 @@ export function GlassAttachment({
       event.preventDefault()
       onRemove()
     },
-    className: `not-prose relative shrink-0 ${givesWay(className)} outline-offset-2 ${has('rounded') ? '' : round} ${FOCUS} ${box} ${className}`,
+    className: `not-prose [:where(&)]:relative shrink-0 ${givesWay(className)} outline-offset-2 ${has('rounded') ? '' : round} ${FOCUS} ${box} ${className}`,
     ...rest,
   }
   // What says the whole name when the pointer rests on it is the part that has that name, and not the box around it: a screen reader has it once.
@@ -347,7 +347,7 @@ function AttachmentRow({ children, layout = 'wrap', size = 'md', lightbox = true
   const has = (what: string) => new RegExp(`(^|\\s)${what}-`).test(className)
   const around = useContext(ShelfContext)
   const list = (
-    <div ref={row} role="list" data-glass-attachments="" className={`relative flex ${strip ? 'w-max' : 'flex-wrap items-end'} ${has('gap') ? '' : 'gap-2'} ${strip ? '' : className}`} {...rest}>
+    <div ref={row} role="list" data-glass-attachments="" className={`[:where(&)]:relative flex ${strip ? 'w-max' : 'flex-wrap items-end'} ${has('gap') ? '' : 'gap-2'} ${strip ? '' : className}`} {...rest}>
       <Group.Provider value={{ size, lightbox, tips }}>{children}</Group.Provider>
     </div>
   )

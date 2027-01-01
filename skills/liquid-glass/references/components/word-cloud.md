@@ -123,7 +123,7 @@ With other `data` a word with the same `label` is the same word: it goes to wher
 | `height` | `number` | `280` | How tall it is, in px. The words are as large as this and the width let them be. |
 | `format` | `Intl.NumberFormatOptions \| (value: number) => string` | — | How the numbers are written. |
 | `locale` | `string` | `<html lang>` | The language of the numbers. |
-| `active` | `number \| null` | — | The word that is read, by its place in `data`. `defaultActive` for the first one, `onActiveChange` to know. |
+| `active` | `number \| null` | — | The word that is read, by its place in `data`. `defaultActive` for the first one, `onActiveChange` to know. It is `null` again once the pointer leaves or a press lands elsewhere: for a button that acts on it, keep the last one yourself. |
 | `wordLabel` | `string` | `'Word'` | Over the words, in the table a screen reader has. |
 | `valueLabel` | `string` | `'Value'` | Over the numbers there. |
 | `empty` | `ReactNode` | `'Nothing here'` | What is said when there are no words. |

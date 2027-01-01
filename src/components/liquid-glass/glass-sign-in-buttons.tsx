@@ -158,14 +158,14 @@ export function GlassSignInButtons({
   const row = layout === 'row'
   return (
     <AroundContext.Provider value={{ busy, last, lastLabel, row, glass: variant === 'glass', size, disabled, press }}>
-      <div role="group" aria-label={label} aria-busy={busy !== null || undefined} className={`flex min-w-0 flex-col ${fills(className)} ${className}`} {...rest}>
+      <div role="group" aria-label={label} aria-busy={busy !== null || undefined} className={`not-prose flex min-w-0 flex-col ${fills(className)} ${className}`} {...rest}>
         <GlassStyles />
         <div className={`flex gap-2 ${row ? 'flex-wrap' : 'flex-col'}`}>{children}</div>
         {/* (There from the start, or a screen reader would not hear what comes into it.) */}
         <div className={`text-sm leading-5 text-pretty wrap-break-word ${says(words) ? 'mt-3 text-center' : 'sr-only fixed!'}`}>
           <p role="alert" className={TONE.red.text}>
             {says(words) && (
-              <span data-glass-in="" className="block">
+              <span data-glass-in="" className={variant === 'glass' ? 'mx-auto block w-fit max-w-full rounded-2xl bg-white/85 px-3 py-1 backdrop-blur-md dark:bg-[#2c2d31]/85' : 'block'}>
                 {words}
               </span>
             )}
@@ -208,10 +208,10 @@ export function GlassSignInButton({ value, icon, asChild = false, disabled = fal
     <>
       {glass && <GlassLayer surface={surface} pull />}
       {/* The icon's place is there also without one, for the spinner: nothing moves as it comes. */}
-      <span aria-hidden className={`grid shrink-0 place-items-center justify-self-start ${mark} ${row && !icon ? 'absolute start-4' : ''}`}>
+      <span aria-hidden className={`grid shrink-0 place-items-center justify-self-start ${mark} ${row && !icon ? 'absolute inset-0 m-auto' : ''}`}>
         <GlassSwap>{mine ? <GlassSpinner size="sm" label="" /> : (icon ?? null)}</GlassSwap>
       </span>
-      <span className={`min-w-0 leading-5 text-balance wrap-anywhere ${row ? 'text-start' : 'text-center'}`}>
+      <span className={`min-w-0 leading-5 text-balance wrap-anywhere ${row ? 'text-start' : 'text-center'} ${mine && row && !icon ? 'opacity-0' : ''}`}>
         {words}
         {/* (Under the name and not at the end: a narrow button has no room beside it.) */}
         {last === value && lastLabel && (

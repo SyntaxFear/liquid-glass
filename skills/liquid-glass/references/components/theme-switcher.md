@@ -185,7 +185,7 @@ const { theme, setTheme } = useTheme()
 | `label` | `string` | `'Theme'` | The three together, for a screen reader. |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | The three are 36, 40 or 48 px tall, the one button is 32, 40 or 48 px. |
 | `variant` | `'glass' \| 'plain'` | `'glass'` | `plain`: no glass of its own, for a bar or a panel that is glass already. |
-| `storageKey` | `string \| null` | `'theme'` | The name it is remembered by in this browser. `null`: not at all. |
+| `storageKey` | `string \| null` | `'theme'` | The name it is remembered by in this browser. `null`: not at all. With a `target` it has a name of its own. |
 | `target` | `string` | `'html'` | CSS selector of what is themed. |
 | `turn` | `(change: () => void, control: Element) => void` | — | Your own way from one theme to the other. `control` is what was pressed. |
 | `disabled` | `boolean` | `false` | It cannot be changed. |

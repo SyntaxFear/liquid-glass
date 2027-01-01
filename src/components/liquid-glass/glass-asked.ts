@@ -38,7 +38,7 @@ export function useAsked<T>({ given, initial, resets, keyOf, onChange, onCommit,
   /** What was asked for last; that is the value, unless it is still on its way. */
   const asked = useRef(value)
   /** `open`: asked for and not heard of again. `from`: the value a gesture began with, `ends` once that is over. */
-  const state = useRef({ open: false, from: null as string | null, ends: false })
+  const state = useRef({ open: false, from: null as string | null, ends: false, told: true })
   /** What each input held when the form last heard `input`, and when it last heard `change`. */
   const heard = useRef({ input: new Map<HTMLInputElement, string>(), change: new Map<HTMLInputElement, string>() })
   const latest = useRef({ value, keyOf, onChange, onCommit, inputs, yours: given !== undefined })
@@ -57,12 +57,12 @@ export function useAsked<T>({ given, initial, resets, keyOf, onChange, onCommit,
       })
     const { open } = s
     s.open = false
-    tell('input', open)
+    tell('input', open && s.told)
     if (s.from !== null && !s.ends) return
     const changed = s.from !== null && s.from !== keyOf(value)
     Object.assign(s, { ends: false, from: null })
     // (Changed by nobody here, a `value` of yours or a reset: no `change` either.)
-    tell('change', changed)
+    tell('change', changed && s.told)
     if (changed) onCommit?.(value)
   }, [root])
   const answers = useAnswers(
@@ -93,11 +93,11 @@ export function useAsked<T>({ given, initial, resets, keyOf, onChange, onCommit,
     if (s.from === null) s.from = latest.current.keyOf(asked.current)
     s.ends = false
   }, [])
-  const ask = (next: T) => {
+  const ask = (next: T, told = true) => {
     if (keyOf(next) === keyOf(asked.current)) return
     begin()
     asked.current = next
-    state.current.open = true
+    Object.assign(state.current, { open: true, told })
     if (given === undefined) setOwn(next)
     answers(keyOf(next))
     latest.current.onChange?.(next)

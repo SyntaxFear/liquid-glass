@@ -22,7 +22,7 @@ import { tellForm, useReset } from './controls/shared'
 import type { GlassTempo } from './engine'
 import { BUTTON_FALLBACK } from './glass-button'
 import { GlassCard } from './glass-card'
-import { FOCUS, Glyph, noWider, onlyChild, onlyMost, ownHeight, ownWidth, POP, SURFACE_INK, useOpenAlong, useValue } from './glass-parts'
+import { FOCUS, giveWay, Glyph, noWider, onlyChild, mostly, onlyMost, ownHeight, across, ownWidth, POP, SURFACE_INK, useOpenAlong, useValue } from './glass-parts'
 import { GlassPickerBoard, PANE, rankOf, wordsOf, type GlassPickerGroup } from './glass-picker-board'
 import { GlassPopupAnchor, GlassPopupSurface, SURFACE_CARD, useGlassPopup } from './glass-popup'
 import { GlassSoftButton } from './glass-soft-button'
@@ -262,12 +262,12 @@ export function GlassIconPanel({ icons, value, defaultValue, onValueChange, sugg
   const off = disabled || !!field?.disabled
   const icon = useIcon({ icons, value, defaultValue, onValueChange })
   const corners = /(^|\s)!?rounded-/.test(className) ? '' : 'rounded-[32px]'
-  const width = ownWidth(className) ? '' : onlyMost(className) ? 'w-[min(19.5rem,100%)]' : 'w-78'
+  const width = ownWidth(className) ? across(className) : onlyMost(className) ? mostly(className, 'w-[min(19.5rem,100%)]') : 'w-78'
   const tall = ownHeight(className) ? '' : 'max-h-108'
   const named = { 'aria-label': field ? undefined : (labels?.open ?? LABELS.open), ...rest }
   return (
     // (12 px of room around it, one of which is the card's border.)
-    <GlassCard role="group" {...(field ? field.props(named) : named)} {...SURFACE_CARD} inert={off || undefined} className={`flex ${noWider(className)} min-w-0 flex-col p-[11px] ${off ? 'opacity-40' : 'in-[fieldset:disabled]:pointer-events-none in-[fieldset:disabled]:opacity-40 in-[fieldset:disabled]:[&_:disabled]:opacity-100!'} ${corners} ${width} ${tall} ${className}`}>
+    <GlassCard role="group" {...(field ? field.props(named) : named)} {...SURFACE_CARD} inert={off || undefined} className={`flex ${noWider(className)} min-w-0 flex-col ${giveWay(className, 'p-[11px]')} ${off ? 'opacity-40' : 'in-[fieldset:disabled]:pointer-events-none in-[fieldset:disabled]:opacity-40 in-[fieldset:disabled]:[&_:disabled]:opacity-100!'} ${corners} ${width} ${tall} ${className}`}>
       <Board {...{ icons, suggested, groupIcons, clearable, required, labels }} value={icon.value} onChoose={icon.choose} />
       <Sent icon={icon} name={name ?? field?.name} form={form} required={required} disabled={off} onPoint={(input) => input.closest('[role=group]')?.querySelector('input')?.focus()} />
     </GlassCard>
@@ -292,7 +292,8 @@ export function GlassIconPicker({ icons, value, defaultValue, onValueChange, sug
     'aria-label': title,
     side,
     sideOffset: asChild ? 8 : 12,
-    finalFocus,
+    // (A press on the label opens it too, and leaves the focus on the dialog around it.)
+    finalFocus: finalFocus ?? (field ? () => document.getElementById(String(said.id)) : undefined),
     className: `group/glass flex max-h-[max(var(--available-height),min(9rem,50dvh-4rem))] flex-col ${PANE} ${SURFACE_INK}`,
   }
   const inside = (
@@ -325,7 +326,7 @@ export function GlassIconPicker({ icons, value, defaultValue, onValueChange, sug
     )
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <span className={`relative inline-flex shrink-0 ${/(^|\s)!?rounded-/.test(className) ? '' : 'rounded-full'} ${BUTTON[size]} ${className}`}>
+      <span className={`[:where(&)]:relative [:where(&)]:inline-flex shrink-0 ${/(^|\s)!?rounded-/.test(className) ? '' : 'rounded-full'} ${BUTTON[size]} ${className}`}>
         <PopoverTrigger {...said} data-glass-host="" disabled={off} className={`inline-grid size-full cursor-pointer place-items-center rounded-[inherit] leading-none select-none ${FOCUS} disabled:cursor-not-allowed disabled:opacity-40 ${BUTTON_FALLBACK} ${SURFACE_INK}`}>
           <GlassPopupAnchor popup={popup} />
           <span aria-hidden className="grid place-items-center [&_img]:object-contain">

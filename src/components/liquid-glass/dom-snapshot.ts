@@ -189,7 +189,15 @@ function drawFitted(ctx: CanvasRenderingContext2D, source: Drawable, sw: number,
   if (clips) ctx.restore()
 }
 
-const svgCache = new WeakMap<Element, { key: string; image: HTMLImageElement; before?: HTMLImageElement }>()
+const svgCache = new WeakMap<Element, { key: string; names: string[]; image: HTMLImageElement; before?: HTMLImageElement }>()
+/** What classes and the page give the parts of an SVG beside their colours: its image has neither, so it is written on them. */
+const PARTS = ['display', 'visibility', 'opacity', 'fill-opacity']
+const PLACES = ['translate', 'rotate', 'scale']
+const STOPS = ['stop-color', 'stop-opacity']
+/** Only where a class may have given them. */
+const SHAPES = ['stroke-dashoffset', 'x', 'y', 'width', 'height', 'cx', 'cy', 'r', 'rx', 'ry', 'd', 'clip-path', 'filter', 'vector-effect', 'paint-order', 'text-transform', 'text-decoration-line']
+const LINES = ['stroke-width', 'stroke-opacity', 'stroke-dasharray', 'stroke-linecap', 'stroke-linejoin']
+const WORDS = ['font-family', 'font-size', 'font-weight', 'font-style', 'letter-spacing', 'text-anchor', 'dominant-baseline']
 /** Set when this browser treats an SVG image as unreadable: icons are then left out. */
 let svgTaints = false
 
@@ -200,9 +208,15 @@ let svgTaints = false
  */
 function drawSvg(ctx: CanvasRenderingContext2D, svg: SVGSVGElement, color: string, box: Box, onStale: (() => void) | undefined, cacheKey: string) {
   if (svgTaints) return
-  const key = `${color}|${cacheKey}|${Math.round(box.w)}x${Math.round(box.h)}`
+  const its = getComputedStyle(svg)
+  // (A class or a variable further up may colour its parts anew, and nothing of the drawing itself has changed. Of a large one the first hundred parts are asked.)
+  const paints = [...svg.querySelectorAll('*')].slice(0, 100).map((part) => {
+    const style = getComputedStyle(part)
+    return style.animationName === 'none' ? style.fill + style.stroke + style.stopColor : ''
+  })
+  const keyWith = (names: string[]) => [color, cacheKey, Math.round(box.w), Math.round(box.h), ...paints, ...names.map((name) => its.getPropertyValue(name))].join('|')
   let entry = svgCache.get(svg)
-  if (!entry || entry.key !== key) {
+  if (!entry || entry.key !== keyWith(entry.names)) {
     const clone = svg.cloneNode(true) as SVGSVGElement
     const originals = [svg, ...svg.querySelectorAll('*')]
     const clones = [clone, ...clone.querySelectorAll('*')]
@@ -213,7 +227,31 @@ function drawSvg(ctx: CanvasRenderingContext2D, svg: SVGSVGElement, color: strin
       target.style.fill = style.fill
       target.style.stroke = style.stroke
       target.style.animation = 'none'
+      // (The opacity and the place of the whole are drawn with its box, and what moves by itself stays as it was written.)
+      const still = i > 0 && style.animationName === 'none'
+      const moved = still && PLACES.some((name) => style.getPropertyValue(name) !== 'none')
+      for (const name of [...PARTS, ...(moved ? [...PLACES, 'transform-origin', 'transform-box'] : []), ...(style.stroke === 'none' ? [] : LINES), ...(original instanceof SVGTextContentElement ? WORDS : []), ...(original instanceof SVGStopElement ? STOPS : []), ...(original instanceof SVGUseElement ? ['color'] : []), ...(still && original.classList.length ? SHAPES : [])])
+        if (!target.style.getPropertyValue(name) && (!/^opacity|dash/.test(name) || still)) target.style.setProperty(name, style.getPropertyValue(name))
     })
+    // (What it takes from elsewhere on the page, an icon of a sprite or a gradient, comes along; and the paleness of the whole is not there twice.)
+    clone.style.cssText += ';opacity:1;position:static;margin:0;padding:0;border:0'
+    const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs')
+    const bring = (from: Element) => {
+      for (const id of new Set([...from.outerHTML.matchAll(/(?:href="|url\((?:&quot;|"|')?)#([^"')&]+)/g)].map(([, id]) => id))) {
+        const of = [clone, defs].some((el) => el.querySelector(`[id="${CSS.escape(id)}"]`)) ? null : document.getElementById(id)
+        if (!(of instanceof SVGElement)) continue
+        const copy = of.cloneNode(true) as SVGElement
+        const stops = of.querySelectorAll('stop')
+        copy.querySelectorAll('stop').forEach((stop, i) => STOPS.forEach((name) => stop.style.setProperty(name, getComputedStyle(stops[i]).getPropertyValue(name))))
+        defs.append(copy)
+        bring(of)
+      }
+    }
+    bring(clone)
+    if (defs.firstChild) clone.append(defs)
+    // (A colour written as a variable of the page, in a `style` or in what was brought: the image has no page to ask.)
+    const names = [...new Set(clone.outerHTML.match(/--[\w-]+/g))]
+    for (const name of names) clone.style.setProperty(name, its.getPropertyValue(name))
     clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg')
     clone.setAttribute('width', String(box.w))
     clone.setAttribute('height', String(box.h))
@@ -221,7 +259,19 @@ function drawSvg(ctx: CanvasRenderingContext2D, svg: SVGSVGElement, color: strin
     const image = new Image()
     image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(clone))}`
     // (Until the new one has loaded the last one stands for it, or a drawing that changes would blink under glass.)
-    entry = { key, image, before: entry && (entry.image.complete ? entry.image : entry.before) }
+    entry = { key: keyWith(names), names, image, before: entry && (entry.image.complete ? entry.image : entry.before) }
+    if (!svgCache.has(svg)) {
+      let rest = 0
+      const changed = () => {
+        clearTimeout(rest)
+        rest = window.setTimeout(() => {
+          const now = svgCache.get(svg)
+          if (now) now.key = ''
+        }, 60)
+      }
+      svg.addEventListener('transitionend', changed)
+      new MutationObserver(changed).observe(svg, { attributes: true, childList: true, characterData: true, subtree: true })
+    }
     svgCache.set(svg, entry)
   }
   const image = isLoaded(entry.image, onStale) ? entry.image : entry.before
@@ -811,6 +861,15 @@ export function drawDom(ctx: CanvasRenderingContext2D, root: Element, options: D
     !region || (rect.right > region.left && rect.left < region.right && rect.bottom > region.top && rect.top < region.bottom)
   const lang = localeOf(document.documentElement.lang)
   const range = document.createRange()
+  /** Where a page ends that is shorter than the window: what is pinned in it, or laid by its sides, may lie past that end and all its parents. */
+  const foot = region && root === document.body && document.documentElement.scrollHeight <= innerHeight + 1 ? Math.min(region.bottom, innerHeight) : -Infinity
+
+  /**
+   * A box outside the region (or with no size) that shows in it all the same, by what it holds: the track of a slider
+   * that has gone on, a page of `height: 100%` that is scrolled, a plain box, a link or a `<picture>` round a picture that fills another.
+   */
+  const spills = (element: Element, rect: DOMRect, style: CSSStyleDeclaration) =>
+    element instanceof HTMLElement && !!element.firstElementChild && (style.overflow === 'visible' || element === document.body) && (isEmpty(rect) || element.scrollWidth > element.clientWidth + 1 || element.scrollHeight > element.clientHeight + 1 || element.parentElement!.getBoundingClientRect().bottom < foot)
 
   const walk = (element: Element, parentOpacity: number, isDeferred = false, style = getComputedStyle(element), measured?: DOMRect) => {
     if (skip?.(element)) return
@@ -848,7 +907,7 @@ export function drawDom(ctx: CanvasRenderingContext2D, root: Element, options: D
         const position = childStyle.position
         if (position !== 'fixed' && position !== 'sticky' && childStyle.display !== 'contents') {
           rect = node.getBoundingClientRect()
-          if (isEmpty(rect) || !intersects(rect)) continue
+          if ((isEmpty(rect) || !intersects(rect)) && !spills(node, rect, childStyle)) continue
         }
         const [layer, z] = layerOf(childStyle, inFlexOrGrid)
         children.push({ node, childStyle, layer, z, rect })
@@ -873,7 +932,7 @@ export function drawDom(ctx: CanvasRenderingContext2D, root: Element, options: D
     const rect = measured ?? element.getBoundingClientRect()
     // Screen-reader-only text (a 1 px square) and empty boxes are not painted, a hairline is;
     // nothing outside the region is visited.
-    if (isEmpty(rect) || !intersects(rect)) return
+    if ((isEmpty(rect) || !intersects(rect)) && !spills(element, rect, style)) return
     if (found) {
       if (isDeferred) found.touched = true
       else if (!found.loose) {
@@ -1010,7 +1069,9 @@ export function drawDom(ctx: CanvasRenderingContext2D, root: Element, options: D
       }
     } else paintFrame(style, box, rounded)
     if (element instanceof SVGSVGElement) {
-      drawSvg(ctx, element, style.color, box, onStale, cacheKey)
+      // (A drawing lies inside of its own border and the room round it.)
+      const [top, right, bottom, left] = (['Top', 'Right', 'Bottom', 'Left'] as const).map((side) => parseFloat(style[`padding${side}`]) + parseFloat(style[`border${side}Width`]))
+      drawSvg(ctx, element, style.color, { ...box, x: box.x + left, y: box.y + top, w: box.w - left - right, h: box.h - top - bottom }, onStale, cacheKey)
       return
     }
     if (element instanceof HTMLCanvasElement) {
@@ -1051,6 +1112,8 @@ export function drawDom(ctx: CanvasRenderingContext2D, root: Element, options: D
   ctx.globalAlpha = 1
 }
 
+/** What lies over the whole page and is a page of its own to the glass in it (a field in a story's answer line): that glass sees it, and not the page beneath. */
+export const OVER_PAGE = '[data-glass-story-viewer],[data-glass-lightbox]'
 /**
  * Paints what surrounds a box of the viewport, `reach` px past it on every side, with the box's
  * top-left on the context's origin: what a glass rim mirrors (`GlassLens.reflection`).

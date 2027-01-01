@@ -30,7 +30,8 @@ import { SPRINGS, clamp, getGlassEngine, stepSpring, type GlassTempo } from './e
 import { BUTTON_FALLBACK } from './glass-button'
 import { GlassCounter } from './glass-counter'
 import { GlassLayer } from './glass-layer'
-import { LINE, PICKED_RED, hugs, noWider, onlyChild, softButton, still } from './glass-parts'
+import { zoomOf } from './controls/shared'
+import { LINE, PICKED_RED, hugs, noWider, onlyChild, onlyMost, softButton, still } from './glass-parts'
 import { NO_BARS } from './glass-scroll-bar'
 import { useSideFade } from './glass-side-fade'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
@@ -209,7 +210,7 @@ function useMagnify(root: RefObject<HTMLDivElement | null>, host: RefObject<HTML
       go(middle === null || still() ? 0 : 1, middle ?? place)
     }
     /** Where the pointer is, along the row. */
-    const under = () => clamp(over - frame.getBoundingClientRect().left, 0, frame.offsetWidth)
+    const under = () => clamp((over - frame.getBoundingClientRect().left) / zoomOf(frame), 0, frame.offsetWidth)
     const onMove = (event: PointerEvent) => {
       if (event.pointerType === 'touch' || still()) return
       byHand = true
@@ -231,6 +232,8 @@ function useMagnify(root: RefObject<HTMLDivElement | null>, host: RefObject<HTML
     size.observe(line)
     const parted = new MutationObserver(news)
     parted.observe(line, { childList: true })
+    // (And a page that turns: each icon then stands somewhere else.)
+    parted.observe(document.documentElement, { attributeFilter: ['dir'] })
     body.addEventListener('pointermove', onMove)
     body.addEventListener('pointerleave', onLeave)
     body.addEventListener('focusin', onFocus)
@@ -304,7 +307,7 @@ export function GlassDock({ children, size = 'lg', magnify = true, surface, temp
       ref={hold}
       // (With nothing in it there is no dock.)
       hidden={!Children.toArray(children).length}
-      className={`min-w-0 ${hugs(className)} ${noWider(className)} ${className}`}
+      className={`min-w-0 ${hugs(className)} ${noWider(className)} ${onlyMost(className) ? 'grid grid-cols-[minmax(0,1fr)]' : ''} ${className}`}
       {...rest}
     >
       <Toolbar ref={host} aria-label={label} aria-labelledby={labelledBy} data-glass-host="" data-glass-tempo={tempo} className={`flex select-none ${SIZES[size].body} ${BUTTON_FALLBACK}`}>
@@ -374,7 +377,7 @@ export function GlassDockItem({ label, icon, color, children, badge, badgeLabel,
       {marked && (
         // (`contain`: what the counter says unseen stays in here, or far along a row that scrolls it would make the page wider.)
         <span aria-hidden className={`absolute grid contain-layout max-w-[calc(100%+0.5rem)] place-items-center rounded-full ${s.badge} font-semibold tabular-nums ${PICKED_RED}`}>
-          {word ? <span className="max-w-full truncate">{word}</span> : <GlassCounter value={Math.min(count, 99)} text={count > 99 ? '99+' : undefined} />}
+          {word ? <span className="max-w-full truncate">{word}</span> : <GlassCounter value={Math.min(count, 99)} text={count > 99 ? '99+' : undefined} follow />}
         </span>
       )}
     </>

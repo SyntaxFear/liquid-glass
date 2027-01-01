@@ -47,7 +47,7 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState, type C
 import { getGlassEngine, type GlassTempo } from './engine'
 import { GlassButton, type GlassButtonProps } from './glass-button'
 import { GlassLayer, lightGlass, useGlassTempo, type GlassOptics } from './glass-layer'
-import { openedOver, fills, ownWidth } from './glass-parts'
+import { openedOver, fills, across } from './glass-parts'
 
 export { createAccordionController }
 
@@ -213,7 +213,7 @@ const CONTENT_QUICK =
   'flex flex-col gap-3 p-7 text-base text-pretty transition-[opacity,translate] delay-100 duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-data-[closed]/panel:translate-y-4 group-data-[closed]/panel:opacity-0 group-data-[closed]/panel:delay-0 group-data-[closed]/panel:duration-[120ms] group-data-[starting-style]/panel:translate-y-4 group-data-[starting-style]/panel:opacity-0 motion-reduce:group-data-[closed]/panel:translate-y-0 motion-reduce:group-data-[starting-style]/panel:translate-y-0'
 /** The span around an up, down or close button: it shows the button only while a card is open. */
 const CONTROL =
-  'inline-flex shrink-0 scale-90 opacity-0 transition-[opacity,scale] duration-150 ease-out data-[shown]:scale-100 data-[shown]:opacity-100 data-[shown]:duration-[250ms,150ms] motion-reduce:scale-100'
+  '[:where(&)]:inline-flex shrink-0 scale-90 opacity-0 transition-[opacity,scale] duration-150 ease-out data-[shown]:scale-100 data-[shown]:opacity-100 data-[shown]:duration-[250ms,150ms] motion-reduce:scale-100'
 
 type Glass = { variant: GlassAccordionVariant; quick: boolean; tint: number; blur: number; optics: GlassOptics; look: CSSProperties }
 /** An item the up and down buttons can step to: its `value`, and whether it can open. */
@@ -678,7 +678,7 @@ export function GlassAccordion({ children, className = '', variant = 'pills', bo
   if (variant === 'tiles')
     return (
       <GlassContext.Provider value={glass}>
-        <Accordion ref={root} className={`flex ${ownWidth(className) ? '' : 'w-full'} flex-col ${className}`} controller={given} onKeyDown={onKeyDown} {...options}>
+        <Accordion ref={root} className={`flex ${across(className)} flex-col [:where(&)]:text-start ${className}`} controller={given} onKeyDown={onKeyDown} {...options}>
           {children}
         </Accordion>
       </GlassContext.Provider>
@@ -697,7 +697,7 @@ export function GlassAccordion({ children, className = '', variant = 'pills', bo
       <Accordion
         ref={root}
         data-glass-accordion=""
-        className={`@container relative isolate ${fills(className)} ${className}`}
+        className={`@container [:where(&)]:relative isolate ${fills(className)} [:where(&)]:text-start ${className}`}
         controller={controller}
         onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
           onKeyDown?.(event)

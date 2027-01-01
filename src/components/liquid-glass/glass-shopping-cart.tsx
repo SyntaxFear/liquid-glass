@@ -193,7 +193,8 @@ function Row({ item, write, round, words, locale, bare, onQuantityChange, onRemo
         ) : onQuantityChange ? (
           <GlassNumberInput
             variant="soft"
-            className="w-28"
+            // (Three figures and more need a wider field.)
+            className={((draft ? draft.value : seen) ?? 0) > 99 ? 'w-36' : 'w-28'}
             aria-labelledby={`${id}-many ${id}-name`}
             value={draft ? draft.value : seen}
             min={min}
@@ -292,7 +293,9 @@ export function GlassShoppingCart({
   const [paying, setPaying] = useState(false)
   const pay = (event: MouseEvent<HTMLButtonElement>) => {
     const work = onCheckout?.(event)
-    if (typeof (work as PromiseLike<unknown> | undefined)?.then !== 'function') return work
+    // (It went on to the next step, a dialog or a page: nothing is ordered yet.)
+    if (work === undefined) return Promise.reject(new DOMException('', 'AbortError'))
+    if (typeof (work as PromiseLike<unknown> | null)?.then !== 'function') return work
     setPaying(true)
     return Promise.resolve(work).finally(() => setPaying(false))
   }

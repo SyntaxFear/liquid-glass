@@ -153,7 +153,7 @@ New rows go to their places on a spring, from the shape the old ones had. What y
 | `children` | `(plot) => ReactNode` | — | SVG of your own over the candles, as in Chart: a mean, a line at a price. |
 | `xLabel` | `string` | — | What the rows are of (`Day`), for the table a screen reader has. |
 | `empty` | `ReactNode` | `'Nothing here'` | What is said when no row has a price. |
-| `active` | `number \| null` | — | The row that is read, by its place in `data`; `defaultActive` for the first one, `onActiveChange` to know. |
+| `active` | `number \| null` | — | The row that is read, by its place in `data`; `defaultActive` for the first one, `onActiveChange` to know. It is `null` again once the pointer leaves or a press lands elsewhere: for a button that acts on it, keep the last one yourself. |
 | `className` | `string` | — | On the whole: its width. |
 
 ## Accessibility

@@ -23,7 +23,7 @@
 // marked `aria-current`); its menu is GlassMenu, which needs UI SDK's packages. Without WebGL2 the
 // glass is a plain frosted pill. COPY VERBATIM. MIT, see LICENSE.
 
-import { Children, cloneElement, createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type AnchorHTMLAttributes, type HTMLAttributes, type ReactNode, type RefObject } from 'react'
+import { Children, Fragment, cloneElement, isValidElement, createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type AnchorHTMLAttributes, type HTMLAttributes, type ReactNode, type RefObject } from 'react'
 
 import { clamp } from './engine'
 import { BUTTON_FALLBACK } from './glass-button'
@@ -129,7 +129,7 @@ function useFold(nav: RefObject<HTMLElement | null>, list: RefObject<HTMLElement
 function Body({ surface, className, children }: { surface?: GlassSurface; className: string; children: ReactNode }) {
   const glass = useGlassSurface(surface, DEFAULT_SURFACE)
   return (
-    <div data-glass-host="" className={`inline-flex max-w-full rounded-full font-medium ${BUTTON_FALLBACK} ${className}`}>
+    <div data-glass-host="" className={`[:where(&)]:inline-flex max-w-full rounded-full font-medium ${BUTTON_FALLBACK} ${className}`}>
       {/* The glass layer must be the host's first child. It is a surface that holds choices: a press lights the glass around what is pressed, and not the whole trail. */}
       <GlassLayer surface={glass} swell={false} />
       {children}
@@ -152,7 +152,7 @@ export function GlassBreadcrumb({ children, variant = 'plain', size = 'md', maxI
   const list = useRef<HTMLOListElement>(null)
   const s = sizes[size]
   const glass = variant === 'glass'
-  const levels = Children.toArray(children)
+  const levels = levelsOf(children)
   const last = levels.length - 1
   const least = maxItems === undefined ? 0 : clamp(levels.length - Math.max(2, maxItems), 0, Math.max(0, last - 1))
   const fit = useFold(nav, list, s.more, least, isFit(className))
@@ -213,7 +213,7 @@ export function GlassBreadcrumb({ children, variant = 'plain', size = 'md', maxI
   const width = `${fitWidth(className) ? '' : 'w-full'} ${noWider(className)}`
   return (
     // (Until it is measured nothing past its end shows, or widens the page.)
-    <nav ref={nav} aria-label="Breadcrumb" className={`not-prose relative min-w-0 ${isFit(className) ? 'grid grid-cols-[minmax(0,1fr)] justify-items-start' : 'flex'} ${fit ? '' : 'overflow-x-clip'} ${width} ${className}`} {...rest}>
+    <nav ref={nav} aria-label="Breadcrumb" className={`not-prose [:where(&)]:relative min-w-0 ${isFit(className) ? 'grid grid-cols-[minmax(0,1fr)] justify-items-start' : 'flex'} ${fit ? '' : 'overflow-x-clip'} ${width} ${className}`} {...rest}>
       {fit && isFit(className) && <FullWidth of={fit.full} />}
       {glass ? (
         <Body surface={surface} className={GROUP_BODIES[size].pad}>
@@ -238,6 +238,9 @@ export function GlassBreadcrumb({ children, variant = 'plain', size = 'md', maxI
     </nav>
   )
 }
+
+/** The levels, also those in a fragment (`{board && <>…</>}`). */
+const levelsOf = (children: ReactNode): ReactNode[] => Children.toArray(children).flatMap((child) => (isValidElement<{ children?: ReactNode }>(child) && child.type === Fragment ? levelsOf(child.props.children) : [child]))
 
 /** One level: a link with `href` (or your own, with `asChild`), plain words without. The last one is the page itself. */
 export function GlassBreadcrumbItem({ children, icon, asChild = false, className = '', ...rest }: GlassBreadcrumbItemProps) {
@@ -264,7 +267,7 @@ export function GlassBreadcrumbItem({ children, icon, asChild = false, className
     {
       ...rest,
       'aria-current': current ? 'page' : undefined,
-      className: `inline-flex min-w-0 items-center gap-1.5 whitespace-nowrap transition-[color,opacity] duration-150 [&_svg]:shrink-0 rounded-full ${glass ? 'px-2.5' : 'px-1.5'} ${sizes[size].item} ${ink} ${FOCUS} ${own?.props.className ?? ''} ${className}`,
+      className: `[:where(&)]:inline-flex min-w-0 items-center gap-1.5 whitespace-nowrap transition-[color,opacity] duration-150 [&_svg]:shrink-0 rounded-full ${glass ? 'px-2.5' : 'px-1.5'} ${sizes[size].item} ${ink} ${FOCUS} ${own?.props.className ?? ''} ${className}`,
     } as Record<string, unknown>,
     icon,
     <span data-crumb-name="" className="truncate">

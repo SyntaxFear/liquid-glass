@@ -663,12 +663,16 @@ export function createSortable(does: () => SortableDoes): Sortable {
     holding = null
   }
 
+  /** What had the focus in the face as it was let go. */
+  let had: HTMLElement | null = null
   /** Lets it go where it is, or puts it back. */
   const drop = (back = false) => {
     const h = hand
     if (!h?.by) return
     stop()
     back ||= off(h.home, h.row) || !!h.list.how().disabled
+    // (Put in elsewhere by React its face is out of the top layer for a moment, and there the focus is lost.)
+    had = h.face.contains(document.activeElement) ? (document.activeElement as HTMLElement) : null
     if (back) go(h.home, h.from, false)
     const from = homeOf(h)
     const to = { list: h.list.name, index: h.index }
@@ -752,6 +756,7 @@ export function createSortable(does: () => SortableDoes): Sortable {
         const pane = does().pane?.()
         if (pane) raise(pane, h.size)
         raise(h.face, h.size, h.k)
+        if (!h.by && had && h.face.contains(had) && document.activeElement === document.body) had.focus({ preventScroll: true, focusVisible: false } as FocusOptions)
       }
     }
     lists.forEach(arrange)
@@ -790,6 +795,7 @@ export function createSortable(does: () => SortableDoes): Sortable {
     const touch = event.pointerType !== 'mouse'
     const from = { x: event.clientX, y: event.clientY }
     let at = from
+    let told = false
     /** The click at the end is not one on the row. It comes when the button is let go, whatever has put the row down before (Escape, new rows), and after a finger a while later. (A mouse that only pressed a handle has clicked what is there.) */
     const hush = () => {
       const over = new AbortController()
@@ -833,6 +839,11 @@ export function createSortable(does: () => SortableDoes): Sortable {
       }
       if (!hand) return
       move.stopPropagation()
+      // (What waits below for this finger to rest, a context menu, or to go, is told that it is taken: it hears no more of it.)
+      if (touch && !told && far > START.finger) {
+        told = true
+        document.dispatchEvent(new PointerEvent('pointercancel', { pointerId: event.pointerId, pointerType: event.pointerType }))
+      }
       hand.pointer = at
       if (!hand.went && far > START.mouse) {
         hand.went = true
@@ -846,7 +857,7 @@ export function createSortable(does: () => SortableDoes): Sortable {
       if (mine()) drop()
       else stop()
     })
-    on('pointercancel', (gone) => gone.pointerId === event.pointerId && (mine() ? drop(true) : stop()))
+    on('pointercancel', (gone) => gone.isTrusted && gone.pointerId === event.pointerId && (mine() ? drop(true) : stop()))
     on('scroll', () => mine() && run())
     on('contextmenu', (menu) => touch && mine() && menu.preventDefault())
     // (A finger that goes on resting may have opened something of the row's own, a context menu: that has the focus then, and the finger.)

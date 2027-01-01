@@ -87,7 +87,7 @@ const NO_TEXT = /^(button|checkbox|color|date|datetime-local|file|hidden|image|m
 const isText = (el: unknown): el is HTMLElement => (el instanceof HTMLInputElement ? !NO_TEXT.test(el.type) : el instanceof HTMLTextAreaElement || (el instanceof HTMLElement && el.isContentEditable))
 const isField = (el: HTMLElement): el is Field => el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement
 /** Whether something can be written in it now. */
-const takes = (el: HTMLElement) => el.isConnected && (isField(el) ? !el.readOnly && !el.matches(':disabled') : el.isContentEditable)
+const takes = (el: HTMLElement) => el.getClientRects().length > 0 && (isField(el) ? !el.readOnly && !el.matches(':disabled') : el.isContentEditable)
 
 /** The last whole character of a text: an emoji is several of a text's units. */
 const lastOf = (text: string) => ('Segmenter' in Intl ? ([...new Intl.Segmenter().segment(text)].at(-1)?.segment ?? '') : ([...text].at(-1) ?? ''))
@@ -134,6 +134,10 @@ function send(el: HTMLInputElement) {
   if (all.filter((one) => one instanceof HTMLInputElement && isText(one)).length === 1) form.requestSubmit()
 }
 
+/** The field that had the focus last, also before there was a keyboard: one that comes with a press on “Keyboard” writes in the field one was in. */
+let before: HTMLElement | undefined
+if (typeof document !== 'undefined') document.addEventListener('focusin', ({ target }) => isText(target) && (before = target))
+
 /** One key into the field, as a keyboard's: the field hears of it first and may keep it for itself. */
 function strike(el: HTMLElement, key: string, aside: boolean) {
   const had = document.activeElement
@@ -145,7 +149,8 @@ function strike(el: HTMLElement, key: string, aside: boolean) {
       if (aside) el.dispatchEvent(new Event('change', { bubbles: true }))
       send(el)
     } else if (aside && isField(el)) writeAside(el, key === DELETE ? null : key === ENTER ? '\n' : key)
-    else {
+    // (What is written by a command the browser does not tell of before: a field that has to know where its caret was hears it from here.)
+    else if (el.dispatchEvent(new InputEvent('beforeinput', { bubbles: true, cancelable: true, inputType: key === DELETE ? 'deleteContentBackward' : key === ENTER ? (isField(el) ? 'insertLineBreak' : 'insertParagraph') : 'insertText', data: key === DELETE || key === ENTER ? null : key }))) {
       // (The browser's own way: it can be undone, and is an edit to whoever listens.)
       const done = key === DELETE ? command('delete') : key !== ENTER ? command('insertText', key) : isField(el) ? command('insertText', '\n') : command('insertParagraph')
       // (Nothing to delete says no, too.)
@@ -217,6 +222,7 @@ export function GlassVirtualKeyboard({
     const note = (el: EventTarget | null) => {
       if (isText(el) && !root.current?.contains(el)) last.current = el
     }
+    note(before ?? null)
     note(document.activeElement)
     const onFocus = (event: FocusEvent) => note(event.target)
     document.addEventListener('focusin', onFocus)
@@ -237,7 +243,8 @@ export function GlassVirtualKeyboard({
     }
     pressed.current.at = -Infinity
     if (key.startsWith('to:')) return setPage(key.slice(3) as typeof page)
-    const el = target?.current ?? last.current
+    // (What lies under a dialog is not written in, but for a field you have named.)
+    const el = target?.current ?? (last.current?.closest('[inert]') ? null : last.current)
     if (el && takes(el)) {
       // Somebody who goes over the keys with a keyboard stays there; else the caret is seen where it writes.
       const aside = !!root.current?.contains(document.activeElement)

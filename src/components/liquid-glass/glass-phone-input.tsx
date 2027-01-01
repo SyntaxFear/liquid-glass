@@ -37,7 +37,7 @@ import { CountryFlag, countryNames, Globe } from './glass-countries'
 import { usePageLocale } from './glass-dates'
 import { GlassFieldList, GlassFieldListSearch, type GlassFieldListParts, type GlassFieldListProps, type GlassFieldOption } from './glass-field-list'
 import { GlassInputGroup, GlassInputGroupButton, GlassInputGroupInput, type GlassInputGroupInputProps, type GlassInputGroupProps } from './glass-input-group'
-import { Glyph, useAnswers, useGoesAlong, useWritten } from './glass-parts'
+import { Glyph, useAnswers, useGoesAlong, useLetter, useWritten } from './glass-parts'
 import { PHONE_COUNTRIES, digitsOf, isWholePhone, phoneCountry, phoneShape, phoneValue, readPhone, tidyPhone, writePhone, type PhoneNumber } from './glass-phone-data'
 
 export type GlassPhoneDetails = {
@@ -168,8 +168,9 @@ export function GlassPhoneInput({
   const text = writePhone(held)
   const [first] = useState(text)
   // The input keeps its own text, and is told of one that it does not have: a value of yours, a country chosen, a digit that your code refused.
+  const letter = useLetter(input)
   useLayoutEffect(() => {
-    if (input.current && input.current.value !== text) input.current.value = text
+    if (!letter.current && input.current && input.current.value !== text) input.current.value = text
   })
 
   const complete = (number: PhoneNumber) => isWholePhone(number) && (!countries || countries.includes(number.country.code))
@@ -187,6 +188,7 @@ export function GlassPhoneInput({
 
   const write = (event: FormEvent<HTMLInputElement>) => {
     if ((event.nativeEvent as InputEvent).isComposing) return
+    letter.current = false
     const el = event.currentTarget
     const caret = el.selectionStart ?? el.value.length
     let before = el.value.slice(0, caret)

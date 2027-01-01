@@ -36,7 +36,7 @@ import { SPRINGS, clamp, getGlassEngine, stepSpring, type Spring } from './engin
 import { GlassCard } from './glass-card'
 import { PANE_GLASS, PANE_SHADOW, useOpener, usePaneGlass } from './glass-dialog'
 import { useGrow } from './glass-grow'
-import { KEEPS_FOCUS, POP, heedless, isKept, keep, Going, useAsOpen, useValue, ownWidth, noWider, useOpenAlong } from './glass-parts'
+import { KEEPS_FOCUS, POP, heedless, isKept, keep, Going, useAsOpen, useValue, across, ownWidth, noWider, useOpenAlong } from './glass-parts'
 import { GlassSoftButton } from './glass-soft-button'
 import { GlassScrollBar, NO_BARS } from './glass-scroll-bar'
 
@@ -380,7 +380,7 @@ export function GlassTour({
   }, [open, storageKey])
 
   const step = steps[at]
-  const width = ownWidth(className) ? '' : 'w-88'
+  const width = ownWidth(className) ? across(className) : 'w-88'
   const corners = /(^|\s)!?rounded-/.test(className) ? '' : 'rounded-[38px]'
   return (
     <Dialog

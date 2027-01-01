@@ -44,7 +44,7 @@ import { GlassCollapsible, GlassCollapsibleContent, GlassCollapsibleTrigger } fr
 import { usePageLocale } from './glass-dates'
 import { GlassHoverCard, GlassHoverCardContent, GlassHoverCardTrigger } from './glass-hover-card'
 import { followGlass } from './glass-layer'
-import { EASE, FOCUS, Glyph, LINE, SOFT, TONE, TURNS, softButton, useValue, ownWidth } from './glass-parts'
+import { EASE, FOCUS, Glyph, LINE, SOFT, TONE, TURNS, softButton, useValue, across } from './glass-parts'
 import { GlassSoftButton } from './glass-soft-button'
 import { GlassSpinner } from './glass-spinner'
 import { GlassStatusDot } from './glass-status-dot'
@@ -330,7 +330,7 @@ export function GlassTrace({ steps, running: given, duration, open, defaultOpen,
 
   const known = time !== undefined && time > 0
   return (
-    <div className={`not-prose ${ownWidth(className) ? '' : 'w-full'} text-sm leading-5 [:where(&)]:text-start ${className}`} {...rest}>
+    <div className={`not-prose ${across(className)} text-sm leading-5 [:where(&)]:text-start ${className}`} {...rest}>
       <GlassCollapsible {...root}>
         <GlassCollapsibleTrigger asChild>
           {/* A line of text that is pressed, as the lines of its steps are */}
@@ -478,7 +478,7 @@ export type GlassCitationProps = {
 export function GlassCitation({ n, label = 'Source', className = '', ...rest }: GlassCitationProps) {
   const source = useContext(Cited)?.[n - 1]
   // (While an answer is written its number may come before its page has.)
-  const look = `not-prose relative -top-px mx-px inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 align-middle text-xs leading-none font-semibold whitespace-nowrap tabular-nums no-underline ${className}`
+  const look = `not-prose [:where(&)]:relative -top-px mx-px [:where(&)]:inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 align-middle text-xs leading-none font-semibold whitespace-nowrap tabular-nums no-underline ${className}`
   if (!source) return <span className={`${look} bg-current/10`}>{n}</span>
   return (
     <GlassHoverCardTrigger asChild payload={source}>

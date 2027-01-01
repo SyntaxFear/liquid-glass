@@ -31,7 +31,7 @@ import { GlassCard } from './glass-card'
 import { usePageLocale, useToday } from './glass-dates'
 import { GlassEmptyState } from './glass-empty-state'
 import { clockOf } from './glass-event-days'
-import { FRAMED, Glyph, noWider, ownHeight, ownWidth, softButton, useInputShake, useValue } from './glass-parts'
+import { FRAMED, Glyph, noWider, ownHeight, across, ownWidth, softButton, useInputShake, useValue } from './glass-parts'
 import { GlassScrollArea } from './glass-scroll-area'
 import { GlassSkeleton } from './glass-skeleton'
 import { useGrow } from './glass-grow'
@@ -186,12 +186,15 @@ export function GlassBookingSlots({
   const [month, setMonth] = useState<string | null>(null)
   // (A time that you choose from outside is shown; one that was pressed here, and comes late, turns nothing back.)
   const [pressed, setPressed] = useState<string | null>(null)
-  const [was, setWas] = useState(value)
-  if (value !== was) {
-    setWas(value)
-    if (value && value !== pressed) {
-      setTurned(null)
-      setMonth(null)
+  const [was, setWas] = useState(held)
+  if (held !== was) {
+    setWas(held)
+    if (timeAt(held) !== pressed) {
+      setPressed(null)
+      if (held) {
+        setTurned(null)
+        setMonth(null)
+      }
     }
   }
   const days = useMemo(() => new Set(all.map((slot) => slot.day)), [all])
@@ -200,7 +203,7 @@ export function GlassBookingSlots({
   const now = all.filter((slot) => slot.day === day)
   // (Times of somebody else may end before the month that was turned to: without `onMonthChange` nobody can be there.)
   const past = !!month && !onMonthChange && !!all.length && (month < (min ?? all[0].day).slice(0, 7) || month > (max ?? all.at(-1)!.day).slice(0, 7))
-  const shown = (past ? null : month) ?? (day ?? seen ?? today ?? clocked)?.slice(0, 7)
+  const shown = (past ? null : month) ?? (day ?? seen ?? [min, today ?? clocked].filter((one) => !!one).sort().at(-1))?.slice(0, 7)
   // (Its times are on their way: places stand there for them, and its days are not yet said to be taken.)
   if (day && day !== seen) setSeen(day)
   const waits = loading && !all.some((slot) => slot.day.slice(0, 7) === shown)
@@ -221,7 +224,11 @@ export function GlassBookingSlots({
   const optionOf = (time?: string) => list.current?.querySelector<HTMLElement>(`[data-slot-time="${time}"]`)
   // (The one with the focus was taken away: another has it.)
   useLayoutEffect(() => {
-    if (within.current && document.activeElement?.matches('body, :disabled')) optionOf(stop)?.focus()
+    if (!within.current || !document.activeElement?.matches('body, :disabled')) return
+    if (stop || !now.length) return optionOf(stop)?.focus()
+    // (None of this day is free any more: the day has it, and another is one arrow away.)
+    within.current = false
+    root.current?.querySelector<HTMLElement>('[role=gridcell][tabindex="0"]')?.focus()
   })
 
   const choose = (slot: Slot) => {
@@ -305,7 +312,7 @@ export function GlassBookingSlots({
       aria-label={names['aria-label']}
       aria-labelledby={names['aria-labelledby']}
       aria-busy={loading || undefined}
-      className={`group/glass relative ${ownWidth(className) ? '' : 'w-fit'} ${noWider(className)} ${corners} ${room} ${className}`}
+      className={`group/glass [:where(&)]:relative ${ownWidth(className) ? across(className) : 'w-fit'} ${noWider(className)} ${corners} ${room} ${className}`}
     >
       <div className="h-full overflow-clip [overflow-clip-margin:0.75rem]">
         <div ref={inside} className="flex flex-wrap justify-center gap-x-6 gap-y-3">
@@ -353,7 +360,12 @@ export function GlassBookingSlots({
                     aria-readonly={readOnly || undefined}
                     aria-disabled={off || undefined}
                     onKeyDown={keys}
-                    onFocus={() => (within.current = true)}
+                    tabIndex={-1}
+                    // (A press on the label of the Field goes to the list, and from it to a time.)
+                    onFocus={({ target }) => {
+                      within.current = true
+                      if (target === list.current) optionOf(stop)?.focus({ preventScroll: true })
+                    }}
                     onBlurCapture={({ relatedTarget }) => void (within.current = !!list.current?.contains(relatedTarget) || !document.hasFocus())}
                   >
                     {parts.map((part, i) => (

@@ -1123,7 +1123,7 @@ export function GlassCarouselSlides({ children, className = '', contentClassName
         // (A browser makes a box that scrolls a tab stop where nothing in it is one.)
         role="group"
         aria-label="Slides"
-        className={`pointer-events-auto relative outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-[#3291FF] min-w-0 cursor-grab rounded-[20px] [scrollbar-width:none] data-dragging:cursor-grabbing [&::-webkit-scrollbar]:hidden ${vertical ? 'h-full' : ''} ${className}`}
+        className={`pointer-events-auto [:where(&)]:relative outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-[#3291FF] min-w-0 cursor-grab rounded-[20px] [scrollbar-width:none] data-dragging:cursor-grabbing [&::-webkit-scrollbar]:hidden ${vertical ? 'h-full' : ''} ${className}`}
         {...rest}
       >
         <CarouselContent ref={contentRef} className={`flex gap-4 select-none ${vertical ? `w-full flex-col ${ROOM_UPRIGHT}` : `w-max ${ROOM}`} ${contentClassName}`}>
@@ -1165,7 +1165,7 @@ export function GlassCarouselItem({ children, className = '', ...rest }: GlassCa
  * one such column, on the side you write it on: before the slides at their start, after them at
  * their end.
  */
-const COLUMN = 'relative z-[1] flex max-h-full shrink-0 flex-col items-center justify-center gap-2 self-center [@container(max-height:340px)]:gap-1'
+const COLUMN = '[:where(&)]:relative z-[1] flex max-h-full shrink-0 flex-col items-center justify-center gap-2 self-center [@container(max-height:340px)]:gap-1'
 
 /**
  * Whether the row fits. The controls are 48 px wherever the row they make fits in the carousel,
@@ -1231,7 +1231,7 @@ export function GlassCarouselControls({ children, className = '', ...rest }: Gla
       </>
     )
   // (The row lies over the slides' frame as well, which reaches down past the space between them for the blur.)
-  const row = `relative z-[1] mx-auto flex w-fit max-w-full min-w-[var(--glass-carousel-slide)] items-center gap-2 @max-[340px]:min-w-[min(100cqw,calc(var(--glass-carousel-slide)+16px))] @max-[340px]:gap-1 ${className}`
+  const row = `[:where(&)]:relative z-[1] mx-auto flex w-fit max-w-full min-w-[var(--glass-carousel-slide)] items-center gap-2 @max-[340px]:min-w-[min(100cqw,calc(var(--glass-carousel-slide)+16px))] @max-[340px]:gap-1 ${className}`
   if (children != null)
     return (
       <Arrives data-glass-carousel-controls="" className={row} {...rest}>

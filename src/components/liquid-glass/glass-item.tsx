@@ -40,7 +40,7 @@ import { slideMark } from './glass-listbox'
 import { GlassMenu, GlassMenuContent, GlassMenuItem, GlassMenuSeparator, GlassMenuTrigger } from './glass-menu'
 import { getGlassEngine } from './engine'
 import { GlassPanel } from './glass-panel'
-import { EASE, FOCUS_INSIDE, FRAMED, Glyph, ItemGroup, LINE, ownsTap, ROW_CORNERS, SLIDE, still, TONE, ownWidth, type GlassTone, onlyChild } from './glass-parts'
+import { EASE, FOCUS_INSIDE, FRAMED, Glyph, ItemGroup, LINE, ownsTap, ROW_CORNERS, SLIDE, still, TONE, across, type GlassTone, onlyChild } from './glass-parts'
 import { GlassPopupAnchor, GlassPopupContext } from './glass-popup'
 import { GlassSoftButton } from './glass-soft-button'
 
@@ -345,13 +345,12 @@ function useSwipe(inside: RefObject<HTMLElement | null>, row: RefObject<HTMLElem
         drag.moves = true
         // (The ground of a chosen row may still be on its way in: `useGround`.)
         box.style.overflow = ''
-        drag.x = event.clientX
+        drag.x += Math.sign(event.clientX - drag.x) * SLOP
         spent = true
         el.setPointerCapture(event.pointerId)
         getGlassEngine()?.dim(event.pointerId)
-        return
       }
-      const to = Math.min(box.offsetWidth, Math.max(0, drag.at + dx))
+      const to = Math.min(box.offsetWidth, Math.max(0, drag.at + (event.clientX - drag.x) * way()))
       write(to)
       drag.seen = [...drag.seen.filter(({ time }) => event.timeStamp - time < 80), { time: event.timeStamp, x: to }]
       arm(to > Math.max(most() + BUTTON / 2, box.offsetWidth * FULL) && !latest.current?.[0].disabled)
@@ -379,7 +378,7 @@ function useSwipe(inside: RefObject<HTMLElement | null>, row: RefObject<HTMLElem
         if (event.pointerType === 'mouse' || !event.isPrimary || leaving) return
         const at = Math.abs(parseFloat(getComputedStyle(el).translate)) || 0
         const button = under.contains(event.target as Node)
-        drag = { id: event.pointerId, x: event.clientX, y: event.clientY, at, button, moves: false, seen: [] }
+        drag = { id: event.pointerId, x: event.clientX, y: event.clientY, at, button, moves: false, seen: [{ time: event.timeStamp, x: at }] }
         spent = at > 0 && !button
       },
       { signal, passive: true },
@@ -627,7 +626,7 @@ export function GlassItem({
       </div>
     </Run>
   )
-  const look = `relative isolate flex min-w-0 items-center ${corners} ${s.row} ${className}`
+  const look = `[:where(&)]:relative isolate flex min-w-0 items-center ${corners} ${s.row} ${className}`
   const Root = (rows ? 'li' : 'div') as 'div'
   const own = { ref: root as RefObject<HTMLDivElement>, 'data-glass-item-row': rows ? '' : undefined, 'data-selected': selected ? '' : undefined, 'data-disabled': disabled ? '' : undefined, 'data-pressable': !disabled && (goes || onClick) ? '' : undefined, ...rest }
   if (!swipes)
@@ -675,10 +674,10 @@ export function GlassItemGroup({ children, variant = 'panel', size = 'md', class
   const rows = useRef<HTMLUListElement>(null)
   useGround(rows)
   const has = (what: string) => new RegExp(`(^|\\s)!?${what}-`).test(className)
-  const width = ownWidth(className) ? '' : 'w-full'
+  const width = across(className)
   // (6 px around the rows: their corners run inside the pane's.)
   const list = (look: string) => (
-    <ul ref={rows} role="list" className={`flex min-w-0 flex-col text-start ${look}`} {...rest}>
+    <ul ref={rows} role="list" className={`not-prose flex min-w-0 flex-col text-start ${look}`} {...rest}>
       <ItemGroup.Provider value={shape}>{children}</ItemGroup.Provider>
     </ul>
   )

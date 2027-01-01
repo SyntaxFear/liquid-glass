@@ -471,7 +471,7 @@ export function GlassSankeyChart({
     })
     return best
   }
-  const reading = useReading(root, { active: at < 0 ? null : at, onActiveChange: (index) => setActive(index === null ? null : items[index].key) }, stops, false, find, (i) => {
+  const reading = useReading(root, { yours: ownActive !== undefined, active: at < 0 ? null : at, onActiveChange: (index) => setActive(index === null ? null : items[index].key) }, stops, false, find, (i) => {
     const { from, to, lines } = told(i)
     return `${to === null ? from : `${fromLabel} ${from}, ${toLabel} ${to}`}: ${lines.map(({ name, text }: { name?: string; text: string }) => (name ? `${name} ${text}` : text)).join(', ')}`
   })
@@ -498,7 +498,7 @@ export function GlassSankeyChart({
   const goal = useSame(layout?.goal ?? null)
   const born = useSame(drawn && layout ? layout.born : null)
   const again = () => pictureAgain(svg.current)
-  useMoves(goal, born, '', place, seen, paint, again)
+  useMoves(goal, born, JSON.stringify([tone, color, nodes, data.map(({ tone, color }) => [tone, color])]), place, seen, paint, again)
   useAxis(names, layout, place, false, again)
   useLayoutEffect(() => {
     const el = svg.current
@@ -526,7 +526,7 @@ export function GlassSankeyChart({
   const caption = label ?? (labelledBy ? undefined : valueLabel)
 
   return (
-    <div ref={root} className={`not-prose relative min-w-0 ${fills(className)} [:where(&)]:text-start ${className}`} {...rest}>
+    <div ref={root} className={`not-prose [:where(&)]:relative min-w-0 ${fills(className)} [:where(&)]:text-start ${className}`} {...rest}>
       <div ref={room} className="relative isolate" style={{ height: some ? height : undefined }}>
         {!some && <div className="grid min-h-40 place-items-center">{typeof empty === 'string' ? <GlassEmptyState size="sm" title={empty} /> : empty}</div>}
         {layout && (
@@ -553,7 +553,7 @@ export function GlassSankeyChart({
                 )
               })}
             </div>
-            <div {...reading.props} data-drawer-no-drag="" data-carousel-no-drag="" aria-label={caption} aria-labelledby={labelledBy} className={`absolute -inset-x-1.5 inset-y-0 touch-pan-y rounded-[14px] select-none [-webkit-touch-callout:none] ${FOCUS}`} />
+            <div {...reading.props} data-drawer-no-drag="" data-carousel-no-drag="" aria-label={caption} aria-labelledby={labelledBy} className={`absolute inset-0 touch-pan-y rounded-[8px] select-none [-webkit-touch-callout:none] ${FOCUS} focus-visible:outline-offset-8!`} />
             {spot && reads && (
               <ReadingGlass open={reading.active !== null} at={spot.x} across={spot.y} where={where} width={LENS.slim} height={heights} corners="rounded-[14px]" room={{ width: layout.width, height }} rtl={layout.rtl} level optics={RIM} keyed={reading.keyed} follow={follow}>
                 <p className="flex flex-wrap items-center gap-x-1 text-xs leading-4 wrap-anywhere opacity-70">

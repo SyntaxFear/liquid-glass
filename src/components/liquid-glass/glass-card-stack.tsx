@@ -28,7 +28,7 @@ import { Children, useCallback, useEffect, useLayoutEffect, useRef, useState, ty
 import { clamp, getGlassEngine, SPRINGS, stepSpring, type Spring } from './engine'
 import { GlassCard } from './glass-card'
 import { GlassEmptyState } from './glass-empty-state'
-import { FOCUS, giveWay, Glyph, noWider, ownsTap, QUIET, still, useAnswers } from './glass-parts'
+import { across, FOCUS, giveWay, Glyph, noWider, ownsTap, QUIET, still, useAnswers } from './glass-parts'
 import { GlassSoftButton } from './glass-soft-button'
 import { drive, layerOf } from './glass-sortable'
 
@@ -153,7 +153,8 @@ export function GlassCardStack({
       back: was >= 0 && !ahead,
       // (Taken away by you: the pile comes up all the same.)
       missed: scene.missed + (was < 0 && scene.top !== null ? 1 : 0),
-      taken: was < 0 && scene.top !== null && drawn.current.has(scene.top) ? { key: scene.top, child: drawn.current.get(scene.top) } : scene.taken,
+      // (Emptied, there is no pile to fade on: it would lie over the next cards.)
+      taken: top === null ? undefined : was < 0 && scene.top !== null && drawn.current.has(scene.top) ? { key: scene.top, child: drawn.current.get(scene.top) } : scene.taken,
     })
   } else if (scene.taken && keys.includes(scene.taken.key)) setScene({ ...scene, taken: undefined })
   else if (scene.out.some((key) => !keys.includes(key))) setScene({ ...scene, out: scene.out.filter((key) => keys.includes(key)) })
@@ -379,6 +380,7 @@ export function GlassCardStack({
     hold.current = null
     if (!held.moves) return
     const way = wayOf(held.key)
+    way.gone.x = held.at
     if (event?.type === 'pointerup') {
       ownsTap(event.currentTarget as HTMLElement)()
       const [first, last] = [held.seen[0], held.seen[held.seen.length - 1]]
@@ -401,7 +403,7 @@ export function GlassCardStack({
       if (front.contains(target.closest(FIELDS))) return
       ownsTap(event.currentTarget)
       const { gone, side } = wayOf(top)
-      hold.current = { id: event.pointerId, key: top, x: event.clientX, y: event.clientY, from: gone.x * side * far(), at: gone.x, moves: false, seen: [] }
+      hold.current = { id: event.pointerId, key: top, x: event.clientX, y: event.clientY, from: gone.x * side * far(), at: gone.x, moves: false, seen: [{ time: event.timeStamp, x: gone.x * side * far() }] }
     },
     onPointerMove: (event: PointerEvent<HTMLDivElement>) => {
       const held = hold.current
@@ -416,14 +418,14 @@ export function GlassCardStack({
         if (Math.abs(dy) >= Math.abs(dx)) return void (hold.current = null)
         held.moves = true
         makeRoom()
-        held.x = event.clientX
+        held.x += Math.sign(dx) * HAND.slop
+        held.at = Math.abs(held.from) / far()
         spent.current = true
         event.currentTarget.setPointerCapture(event.pointerId)
         getGlassEngine()?.dim(event.pointerId)
         getSelection()?.removeAllRanges()
-        return
       }
-      const asked = held.from + dx
+      const asked = held.from + event.clientX - held.x
       const x = can(1) ? asked : Math.sign(asked) * BAND * (1 - Math.exp(-Math.abs(asked) / (BAND * 2)))
       const way = wayOf(held.key)
       way.side = Math.sign(x) || way.side || start()
@@ -485,7 +487,7 @@ export function GlassCardStack({
   const byKey = new Map(cards.map((card) => [card.key, card.child]))
 
   return (
-    <div ref={holdRoot} role="group" tabIndex={count ? undefined : -1} {...rest} onKeyDown={keyed} onFocus={(event) => (onFocus?.(event), (focused.current = event.currentTarget.contains(event.target)))} onBlur={(event) => (onBlur?.(event), (focused.current = false))} className={`not-prose flex min-w-0 flex-col ${count ? '' : `rounded-[28px] ${FOCUS}`} ${/(^|\s)!?(w-|size-)/.test(className) ? '' : 'w-full'} ${noWider(className)} ${className}`}>
+    <div ref={holdRoot} role="group" tabIndex={count ? undefined : -1} {...rest} onKeyDown={keyed} onFocus={(event) => (onFocus?.(event), (focused.current = event.currentTarget.contains(event.target)))} onBlur={(event) => (onBlur?.(event), (focused.current = false))} className={`not-prose flex min-w-0 flex-col ${count ? '' : `rounded-[28px] ${FOCUS}`} ${across(className)} ${noWider(className)} ${className}`}>
       {!count ? (
         <div className="grid min-h-24 flex-1 place-items-center">{typeof empty === 'string' ? <GlassEmptyState size="sm" title={empty} /> : empty}</div>
       ) : (

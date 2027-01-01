@@ -113,7 +113,7 @@ const BESIDE = 40
 /** What stays free around the caret when it is brought into sight (px). */
 const ROOM = 24
 /** What both the letters in colour and the clear ones over them are written with: a hair of difference, and the caret stands beside its letter. */
-const SAME = '[font-variant-ligatures:none] [tab-size:var(--tab)] tracking-normal text-start'
+const SAME = '[font-variant-ligatures:none] [tab-size:var(--tab)] indent-0 tracking-normal [word-spacing:0] hyphens-manual normal-case text-start'
 
 const oneBreak = (text: string) => text.replace(/\r\n?/g, '\n')
 
@@ -155,8 +155,8 @@ const Line = memo(
           // (The two brackets that belong together, in the words they stand in.)
           const words: ReactNode = !inside.length
             ? text
-            : [...text].map((char, i) =>
-                inside.includes(from + i) ? (
+            : [...text].map((char, i, all) =>
+                inside.includes(from + all.slice(0, i).join('').length) ? (
                   <span key={i} className="rounded-[3px] bg-current/15 outline-1 outline-current/30 outline-solid">
                     {char}
                   </span>
@@ -366,8 +366,13 @@ export function GlassCodeEditor({
     if (edit.from !== edit.to || edit.insert) {
       el.setSelectionRange(edit.from, edit.to)
       // (An old command, and the only one that a text area's own undo knows of. Where it is gone the text is put in without.)
+      let told = false
+      const hears = () => void (told = true)
+      el.addEventListener('input', hears)
       const done = edit.insert ? document.execCommand('insertText', false, edit.insert) : document.execCommand('delete')
-      if (!done || el.value.slice(edit.from, edit.from + edit.insert.length) !== edit.insert) {
+      el.removeEventListener('input', hears)
+      // (What a phone's keyboard hands over is still being put in, and `input` waits for that: React would draw the old text over it first.)
+      if (!told || !done || el.value.slice(edit.from, edit.from + edit.insert.length) !== edit.insert) {
         if (!done) el.setRangeText(edit.insert, edit.from, edit.to, 'end')
         el.dispatchEvent(new InputEvent('input', { bubbles: true }))
       }
@@ -385,7 +390,7 @@ export function GlassCodeEditor({
     const from = lineAt(at)
     const far = scroller.clientHeight - rows[from].offsetHeight * 2
     let to = from
-    while (rows[to + way] && Math.abs(rows[to].offsetTop - rows[from].offsetTop) < far) to += way
+    while (rows[to + way] && (to === from || Math.abs(rows[to].offsetTop - rows[from].offsetTop) < far)) to += way
     const next = Math.min(begins[to] + at - begins[from], (begins[to + 1] ?? text.length + 1) - 1)
     const [start, end] = marks ? [Math.min(fixed, next), Math.max(fixed, next)] : [next, next]
     el.setSelectionRange(start, end, marks && next < fixed ? 'backward' : 'forward')
@@ -496,6 +501,8 @@ export function GlassCodeEditor({
     readOnly,
   }
   const props = (field ? field.props(mine) : mine) as TextareaHTMLAttributes<HTMLTextAreaElement>
+  // (In a Field that has no label of its own the name of the file is still its name.)
+  if (field && !rest.id && !props['aria-label'] && !props['aria-labelledby']) Object.assign(props, named ? { 'aria-labelledby': `${id}-title` } : { 'aria-label': labels.editor })
   return (
     <GlassPanel
       ref={root}

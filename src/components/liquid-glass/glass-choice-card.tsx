@@ -34,7 +34,7 @@ import { tellForm } from './controls/shared'
 import { GlassCard } from './glass-card'
 import { glide } from './glass-listbox'
 import { GlassPanel } from './glass-panel'
-import { ownWidth, QUIET, QUIET_ON_GLASS, useInputShake } from './glass-parts'
+import { across, QUIET, QUIET_ON_GLASS, useInputShake } from './glass-parts'
 import { SURFACE_CARD } from './glass-surface'
 
 export type GlassChoiceCardGroupProps<V extends string = string, Multiple extends boolean = false> = {
@@ -153,7 +153,11 @@ function useEdge(group: RefObject<HTMLElement | null>, edge: RefObject<HTMLEleme
     place(false)
     const changes = new MutationObserver((list) => place(!(list.some((change) => change.type === 'childList') && watch())))
     changes.observe(el, { subtree: true, childList: true, attributeFilter: ['data-checked', 'data-disabled'] })
+    // (A page that runs the other way now: the cards change places and keep their size.)
+    const turned = new MutationObserver(() => place(false))
+    turned.observe(document.documentElement, { subtree: true, attributeFilter: ['dir'] })
     return () => {
+      turned.disconnect()
       changes.disconnect()
       size.disconnect()
       el.removeAttribute('data-choice-edge')
@@ -177,7 +181,7 @@ export function GlassChoiceCardGroup<V extends string = string, Multiple extends
     ...(multiple && rest.value === null && { value: NONE }),
     // (From none UI SDK tells the form nothing: it does so through the card that was chosen before.)
     ...(!multiple && rest.value === null && { onValueChange: (next: never) => (rest.onValueChange?.(next), tellForm(group.current?.querySelector('input'), 'input', 'change')) }),
-    className: `relative grid ${ownWidth(className) ? '' : 'w-full'} ${columns} ${gap} ${className}`,
+    className: `[:where(&)]:relative grid ${across(className)} ${columns} ${gap} ${className}`,
   }
   return (
     <Group.Provider value={context}>

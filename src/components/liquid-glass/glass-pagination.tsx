@@ -113,7 +113,7 @@ function Pages({ state, size, surface, disabled, pageLabel, className }: { state
   return (
     <div
       data-glass-host=""
-      className={`relative isolate rounded-full font-semibold group-data-[disabled]/pages:opacity-40 ${sizes[size].font} ${sizes[size].body} ${frosted ? `bg-white/70 backdrop-blur-md dark:bg-neutral-800/70 ${SURFACE_INK}` : `${GROUND} ${GROUND_ON_GLASS} ${COVERED}`} ${className}`}
+      className={`[:where(&)]:relative isolate rounded-full font-semibold group-data-[disabled]/pages:opacity-40 ${sizes[size].font} ${sizes[size].body} ${frosted ? `bg-white/70 backdrop-blur-md dark:bg-neutral-800/70 ${SURFACE_INK}` : `${GROUND} ${GROUND_ON_GLASS} ${COVERED}`} ${className}`}
     >
       {/* The glass layer must be the host's first child. */}
       {frosted && <GlassLayer surface={surface} swell={false} optics={TRACK} />}

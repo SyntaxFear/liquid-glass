@@ -35,7 +35,7 @@ import { GlassEmptyState } from './glass-empty-state'
 import { followGlass } from './glass-layer'
 import { matched } from './glass-matched'
 import { GlassPanel } from './glass-panel'
-import { boardHeight, FOCUS_INSIDE, Glyph, heightOf, INK, ownHeight, placed, QUIET, ROW_CORNERS, SLIDE, slideHeight, still, TURNS } from './glass-parts'
+import { boardHeight, FOCUS_INSIDE, Glyph, heightOf, INK, noContent, ownHeight, placed, QUIET, ROW_CORNERS, SLIDE, slideHeight, still, TURNS } from './glass-parts'
 import { createVirtualListController, GlassVirtualList } from './glass-virtual-list'
 
 export type GlassJsonViewerProps = {
@@ -282,6 +282,8 @@ export function GlassJsonViewer({
     return rowsOf(data, own, null)
   }, [data, yours, depth, turned, found, shut, wanted])
 
+  /** The last answer asked of you, which may be on its way. */
+  const asked = useRef<{ at: number; all?: ReadonlySet<string> }>({ at: -Infinity })
   const before = useRef<{ tops: Map<string, number>; tall?: number; path: string } | null>(null)
   const turn = (turns: Row[], to: boolean) => {
     const them = turns.filter((row) => opens(row) && row.open !== to).map((row) => row.path)
@@ -298,8 +300,9 @@ export function GlassJsonViewer({
       for (const path of them) next.delete(path) || next.add(path)
       setTurned(next)
     }
-    const now = new Set(yours ?? rows.filter((row) => row.open).map((row) => row.path))
+    const now = new Set((yours && performance.now() - asked.current.at < 300 && asked.current.all) || yours || rows.filter((row) => row.open).map((row) => row.path))
     for (const path of them) now[to ? 'add' : 'delete'](path)
+    asked.current = { at: performance.now(), all: now }
     onExpandedChange?.([...now])
   }
 
@@ -405,7 +408,7 @@ export function GlassJsonViewer({
         <span aria-hidden className={`grid w-4 shrink-0 place-items-center ${s.mark}`}>
           {opens(row) && <Glyph name="chevron-right" className={`opacity-60 rtl:scale-x-100! ${TURNS} ${open ? 'rotate-90' : ''}`} />}
         </span>
-        <span id={`${id}-${i}`} className="min-w-0 flex-1 wrap-anywhere whitespace-pre-wrap">
+        <span id={`${id}-${i}`} className="min-w-0 flex-1 wrap-anywhere whitespace-pre-wrap normal-case">
           {name !== null && (
             <>
               <span className={row.place ? QUIET : `${KIND.name} ${valued && !named ? 'opacity-60' : ''}`}>{matched(name === '' ? '""' : name, row.place ? '' : wanted)}</span>
@@ -434,7 +437,7 @@ export function GlassJsonViewer({
   const all = copy && <GlassCopyButton variant="soft" size="sm" iconOnly value={() => textOf(data)} label={copyLabel} className="shrink-0" />
   const named = title !== undefined && title !== null
   return (
-    <Ground {...rest} ref={root} className={`flex min-w-0 flex-col overflow-clip [:where(&)]:text-start ${INK} ${placed(className)} ${height} ${className}`}>
+    <Ground {...rest} ref={root} className={`not-prose flex min-w-0 flex-col overflow-clip [:where(&)]:text-start ${INK} ${placed(className)} ${noContent(className, '[--glass-own:24rem]')} ${height} ${className}`}>
       {named && (
         <div className="flex min-h-11 shrink-0 items-center gap-3 border-b border-current/15 ps-4 pe-2">
           <span id={`${id}-title`} className={`min-w-0 flex-1 truncate font-medium ${s.head} ${QUIET}`}>

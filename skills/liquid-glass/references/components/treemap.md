@@ -154,7 +154,7 @@ Without groups all tiles are one colour, `tone`, but for those with a colour of 
 | `format` | `NumberFormatOptions \| (value) => string` | — | How the numbers are written. |
 | `locale` | `string` | `<html lang>` | The language of numbers and shares. |
 | `empty` | `ReactNode` | `'Nothing here'` | What is said when no part is more than nothing. |
-| `active` | `number \| null` | — | The tile that is read, counted through all groups in the order of `data`; `defaultActive` for the first one, `onActiveChange` to know. |
+| `active` | `number \| null` | — | The tile that is read, counted through all groups in the order of `data`; `defaultActive` for the first one, `onActiveChange` to know. It is `null` again once the pointer leaves or a press lands elsewhere: for a button that acts on it, keep the last one yourself. To open one at a press, give the element round it an `onClick`: it opens the one that is active. |
 | `className` | `string` | — | On the whole: its width. |
 
 ## Accessibility

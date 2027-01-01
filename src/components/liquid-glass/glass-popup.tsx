@@ -63,7 +63,7 @@
 
 import { Children, createContext, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 
-import { drawAround, drawDom } from './dom-snapshot'
+import { drawAround, drawDom, OVER_PAGE } from './dom-snapshot'
 import { GLOW, GLOW_SMALL, GOOEY, HANDED_ON, MENU, MORPH, MORPH_GLOW, MORPH_GLOW_SMALL, QUICK, SPRINGS, TEMPO_CSS, clamp, getGlassEngine, glassHostOf, lerp, mixRgb, rgbCss, smooth, stepSpring, surfaceColorOf, tempoOf, type GlassEngine, type GlassTempo, type GlassLens, type GlassView, type Rgb, type Spring } from './engine'
 import { GlassCanvas, GlassStyles, OFF_HOST, joined, whenSettled, type GlassDroplet, type GlassOptics } from './glass-layer'
 import { heedlessClick, useClicks } from './glass-parts'
@@ -175,6 +175,7 @@ ${[...RIDE, '--glass-list-lit'].map((name) => `@property ${name}{syntax:'*';inhe
 [data-glass-anchor]>:not(canvas,glass-canvas){translate:0 var(--glass-sway-y,0px);scale:var(--glass-sway-sx,1) var(--glass-sway-sy,1);filter:var(--glass-lit,none)}
 [data-glass-popup]:not([data-glass-off]) :is([role=listbox],[role=menu],[data-glass-list]){translate:var(--glass-ride-x,0px) var(--glass-ride-y,0px);scale:var(--glass-zoom,1);clip-path:var(--glass-clip,none);filter:var(--glass-list-lit,) var(--glass-soft,)}
 [data-glass-anchor][data-glass-morphing]>:not(canvas,glass-canvas){filter:var(--glass-lit,) blur(var(--glass-label-blur,0px)) opacity(var(--glass-label,1))}
+[data-glass-anchor][data-glass-morphing]:not([data-glass-ready]){background:transparent!important;border-color:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 [data-glass-hold]{position:absolute;width:0;height:0;opacity:1;pointer-events:none}
 [data-glass-card-shadow]{position:absolute;inset:0;z-index:-2;border-radius:inherit;pointer-events:none;opacity:0;box-shadow:0 20px 48px oklch(0 0 0 / .105),0 3px 10px oklch(0 0 0 / .045)}
 [data-glass-popup][data-glass-tone=dark]>[data-glass-card-shadow]{box-shadow:0 22px 55px oklch(0 0 0 / .34)}
@@ -329,6 +330,8 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
   let isBare = false
   /** The surface's glass is not on its own box yet: it comes there from another surface's (`setTrip`). */
   let trip: GlassTrip | null = null
+  /** This drawing is for something that changed, not for a spring. */
+  let asked = false
   /** A field's own corners, where they are tighter than round ends (a field of several lines); null = round. */
   let corner: number | null = null
   /** Its text runs right to left: its end is on the left. */
@@ -932,7 +935,7 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
     }
     // While the glass is still round, the list's corners would stick out of it and be cut: the
     // list shrinks a little more, as much as its box needs to lie inside the rounded glass.
-    const fit = fitIn(m, (l.L + l.W / 2 - (s.c.left + s.c.width / 2)) * m.zoomX, (l.T + l.H / 2 - (s.c.top + s.c.height / 2)) * m.zoomY, (l.W / 2) * m.zoomX, (l.H / 2) * m.zoomY)
+    const fit = lerp(fitIn(m, (l.L + l.W / 2 - (s.c.left + s.c.width / 2)) * m.zoomX, (l.T + l.H / 2 - (s.c.top + s.c.height / 2)) * m.zoomY, (l.W / 2) * m.zoomX, (l.H / 2) * m.zoomY), 1, clamp(calm.x))
     const kx = m.zoomX * fit
     const ky = m.zoomY * fit
     const lx = l.L + l.W / 2
@@ -1047,12 +1050,14 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
           // (A new colour of the page itself, a theme that a row has changed, is another picture at once, on its way too:
           // it would close, or stay, over the old one. That is one for the change, and no more.)
           const aged = now - page.at > 120
-          const carried = rides && page.scrolled
+          const byScroll = page.scrolled
+          const carried = rides && byScroll
           page.scrolled = false
           const again = !!page.ctx && (page.stale || recoloured || (key !== page.key && !rides) || (!moving && !trip && aged && !carried))
           clearTimeout(page.timer)
           page.timer = 0
-          if (carried && aged && !again && !moving) {
+          // (Or asked again too soon after its last picture: that one may show the page as it was before.)
+          if (!again && !moving && !trip && (aged ? carried : asked && !byScroll)) {
             whenSettled(
               (timer) => (page.timer = timer),
               () => {
@@ -1066,7 +1071,7 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
             )
           }
           if (page.ctx && again) {
-            page.stale = false
+            asked = page.stale = false
             page.key = key
             page.at = now
             page.size = `${target.width}:${target.height}`
@@ -1083,7 +1088,7 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
             page.ctx.setTransform(back.getTransform())
             const at = s.a
             const found = { pinned: [] as Element[], touched: false, loose: false, text: false, within: { left: at.left, top: at.top, right: at.left + at.width, bottom: at.top + at.height } }
-            drawDom(page.ctx, document.body, {
+            drawDom(page.ctx, host?.closest(OVER_PAGE) ?? document.body, {
               origin: { left: box.L, top: box.T },
               region,
               skip: (el) => el === host || el === content || el.hasAttribute('data-glass-skip'),
@@ -1123,7 +1128,7 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
   const mirrorOf = (box: Box, height: number): NonNullable<GlassLens['reflection']> => ({
     height,
     paint: (around, reach) => {
-      drawAround(around, document.body, { left: box.L, top: box.T, width: box.W, height: box.H }, reach, {
+      drawAround(around, host?.closest(OVER_PAGE) ?? document.body, { left: box.L, top: box.T, width: box.W, height: box.H }, reach, {
         skip: (el) => el === host || el === content || el.hasAttribute('data-glass-skip'),
         onStale: dirty,
       })
@@ -1440,6 +1445,7 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
         return stepSwell(dt, snap) || morphing || budding
       },
       lens: (refresh) => {
+        asked ||= refresh
         if (refresh) readColours()
         const s = shape()
         if (!s) return null
@@ -1600,6 +1606,7 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
     // (When it is the page that scrolls, the glass and what is behind it go by together.)
     const onScroll = (ev: Event) => {
       if (!(ev.target instanceof Element)) for (const p of [...pages, panelPage]) if (p) p.scrolled = true
+      if (ev.target instanceof Element) asked = true
       if (triggerView) triggerView.repaint = true
       if (panelView) panelView.repaint = true
       e.wake()
@@ -1705,6 +1712,7 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
       choices: grows,
       step: () => moving,
       lens: (refresh) => {
+        asked ||= refresh
         if (refresh) readColours()
         const s = shape()
         if (!s?.c || (s.t < 0.004 && !isOpen())) {

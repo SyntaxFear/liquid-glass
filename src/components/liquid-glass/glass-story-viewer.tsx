@@ -260,6 +260,10 @@ function Scene({ story, front, runs, loud, first, words, onReady, onMoves, onEnd
     const timer = setTimeout(() => setLate(true), LATE)
     return () => clearTimeout(timer)
   }, [there])
+  // (Back at one that lies there still: its picture does not load anew.)
+  useEffect(() => {
+    if (front && there && (!video || dead)) onReady(null)
+  }, [front])
   const plays = front && runs && !dead
   const silenced = useRef(onSilenced)
   silenced.current = onSilenced
@@ -312,7 +316,8 @@ function Scene({ story, front, runs, loud, first, words, onReady, onMoves, onEnd
             setDead(true)
             onReady(null)
           }}
-          className="absolute inset-0 size-full object-contain"
+          // (The press is the picture's under it, which stays: a finger's on a film that is gone as it is lifted counts as one outside, and shuts it all.)
+          className="pointer-events-none absolute inset-0 size-full object-contain"
         />
       )}
       {front && !there && late && <GlassSpinner delay={first ? LATE : 0} size="lg" label={words.loading} className="absolute! inset-0 m-auto w-fit text-white drop-shadow-md" />}
@@ -499,7 +504,7 @@ function Viewer({ people: given, index: place, setPerson, seen, onShown, open, a
     }
     const later = () => queueMicrotask(look)
     const watch = new MutationObserver(look)
-    watch.observe(el, { subtree: true, attributeFilter: ['aria-expanded'] })
+    watch.observe(el, { subtree: true, childList: true, attributeFilter: ['aria-expanded'] })
     document.addEventListener('focusin', look)
     document.addEventListener('focusout', later)
     return () => {
@@ -560,7 +565,7 @@ function Viewer({ people: given, index: place, setPerson, seen, onShown, open, a
   // (The focus was in what is gone with the person: the keys go on from here.)
   useLayoutEffect(() => {
     if (document.activeElement === document.body) focusPane()
-  }, [person.id])
+  }, [person.id, idOf(story)])
 
   // It comes out of the picture in the row, and goes back to the one it was browsed to.
   useLayoutEffect(() => {
@@ -683,7 +688,7 @@ function Viewer({ people: given, index: place, setPerson, seen, onShown, open, a
       {/* (One element for the dark and the blur: under a parent that fades there would be no page to blur.) */}
       <div
         data-glass-skip=""
-        onClick={(event) => away('outside-press', event.nativeEvent)}
+        onClick={(event) => event.detail < 2 && away('outside-press', event.nativeEvent)}
         className="absolute inset-0 bg-black/75 backdrop-blur-xl transition-opacity duration-200 ease-out group-data-[ending-style]/story:opacity-0 group-data-[ending-style]/story:duration-150 group-data-[starting-style]/story:opacity-0"
       />
       <div ref={frame} className={`relative size-full ${CARD}`}>
@@ -812,7 +817,7 @@ export function GlassStoryViewer({
   return (
     <>
       {row && people.length > 0 && (
-        <nav aria-label={words.stories} className={`not-prose relative min-w-0 max-w-full ${className}`} {...rest}>
+        <nav aria-label={words.stories} className={`not-prose [:where(&)]:relative min-w-0 max-w-full ${className}`} {...rest}>
           <ul ref={list} className={`relative flex gap-3 overflow-x-auto overscroll-x-contain p-2 ${NO_BARS}`}>
             {people.map((person) => {
               const each = person.stories.map((story) => isSeen(person, story))

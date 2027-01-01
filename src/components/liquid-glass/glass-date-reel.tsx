@@ -35,6 +35,7 @@ import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, useS
 
 import { tellForm } from './controls/shared'
 import { inFullYear, readDayHours } from './glass-dates'
+import { inlineFit } from './glass-parts'
 import { DATE_REEL, NODES, Reels, makeReel, mod, reelFade, reelIndex, reelValue, wheelPx, type ReelSpec } from './glass-reels'
 
 export { DATE_REEL }
@@ -289,7 +290,7 @@ export function GlassDateReel({
   }
 
   return (
-    <div ref={root} data-reel-intro={introState === 'wait' ? '' : undefined} className={`relative inline-flex select-none ${className}`}>
+    <div ref={root} data-reel-intro={introState === 'wait' ? '' : undefined} className={`[:where(&)]:relative ${inlineFit(className)} select-none ${className}`}>
       {mode === 'time' ? (
         <TimeInput {...(shared as ComponentProps<typeof TimeInput>)}>{render as never}</TimeInput>
       ) : (
@@ -361,8 +362,8 @@ function ReelRow({
       {/* The band: one flat fill across every reel, behind the entry each one holds. */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 z-[1] rounded-xl bg-black/[0.05] dark:bg-white/[0.1]"
-        style={{ top: height / 2 - DATE_REEL.row / 2, height: DATE_REEL.row }}
+        className="pointer-events-none relative z-[1] -me-[100%] w-full shrink-0 rounded-xl bg-black/[0.05] dark:bg-white/[0.1]"
+        style={{ height: DATE_REEL.row, marginBlock: (height - DATE_REEL.row) / 2 }}
       />
       {editable.map((s, i) => (
         <ReelColumn key={s.type} segment={s} disabled={disabled} readOnly={readOnly} order={i} reels={reels} locale={locale} step={step} years={years} mode={mode} ctl={ctl} height={height} playing={playing} twelve={editable.some((part) => part.type === 'dayPeriod')} />

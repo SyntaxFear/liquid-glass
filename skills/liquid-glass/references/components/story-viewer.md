@@ -190,7 +190,7 @@ This example also uses Input:
 npx shadcn@4.24.1 add https://liquidglasskit.vercel.app/r/input.json
 ```
 
-`actions` stand at the foot of the picture, and while somebody writes there the story waits; a press on the picture then only ends the writing. For the next person they are new: what was written to one is not sent to another. With `row={false}` nothing is on the page: open it with `open`, and say whose stories with `person`.
+`actions` stand at the foot of the picture, and while somebody writes there the story waits; a press on the picture then only ends the writing. For the next person they are new: what was written to one is not sent to another. From one picture to the next of the same person they stay: give a heart of yours `key={story.id}`, or the next one is red too. With `row={false}` nothing is on the page: open it with `open`, and say whose stories with `person`.
 
 ## API reference
 

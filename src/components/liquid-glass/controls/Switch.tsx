@@ -11,7 +11,7 @@ import { PRESS, pressedLens, saturate, sliderOptics, stepSpring, type Spring } f
 import { glassTokens } from './glass/tokens'
 import { ControlCanvas, useGlassCanvas } from './glass/useGlassCanvas'
 import { FILLED, INK, keepsTap, QUIET, TRACED, useInputShake } from '../glass-parts'
-import { focusRing, tellForm, useSyncedState, type Theme } from './shared'
+import { focusRing, tellForm, useSyncedState, zoomOf, type Theme } from './shared'
 
 export type SwitchProps = {
   checked?: boolean
@@ -129,7 +129,7 @@ export function Switch({
 
   useEffect(() => keepsTap(canvasRef.current?.closest('button') ?? null), [canvasRef])
 
-  const localX = (e: PointerEvent<HTMLButtonElement>) => e.clientX - e.currentTarget.getBoundingClientRect().left
+  const localX = (e: PointerEvent<HTMLButtonElement>) => (e.clientX - e.currentTarget.getBoundingClientRect().left) / zoomOf(e.currentTarget)
   const onPointerDown = (e: PointerEvent<HTMLButtonElement>) => {
     // (Also off by the field or the fieldset around it: a pointer reaches a button that is.)
     if (e.currentTarget.matches(':disabled') || e.button !== 0 || drag.current) return

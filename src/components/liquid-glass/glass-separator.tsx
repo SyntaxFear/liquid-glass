@@ -41,7 +41,7 @@ export type GlassSeparatorProps = {
 /** All bevel, and lit along both edges: thin as it is, that is what it is seen by. */
 const CLEAR: GlassOptics = { bendMode: 'bezel', bendDepth: 1, rimShine: 1 }
 /** The rod before the glass draws, and for good without WebGL2. */
-const ROD = 'relative rounded-full border border-black/10 bg-white/50 backdrop-blur-md dark:border-white/15 dark:bg-white/20'
+const ROD = '[:where(&)]:relative rounded-full border border-black/10 bg-white/50 backdrop-blur-md dark:border-white/15 dark:bg-white/20'
 
 export function GlassSeparator({ children, orientation = 'horizontal', variant = 'plain', inset = false, decorative = false, className = '', ...rest }: GlassSeparatorProps) {
   const upright = orientation === 'vertical'

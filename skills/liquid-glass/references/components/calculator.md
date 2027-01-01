@@ -61,7 +61,7 @@ export default function Demo() {
       <div className="flex items-center gap-2">
         <GlassNumberInput value={price} onValueChange={setPrice} min={0} className="min-w-0 flex-1" />
         <GlassPopover>
-          <GlassPopoverTrigger>Work out</GlassPopoverTrigger>
+          <GlassPopoverTrigger className="h-10 px-4">Work out</GlassPopoverTrigger>
           <GlassPopoverContent aria-label="Work out the price">
             <GlassCalculator size="sm" className="w-full" defaultValue={price ?? 0} onResult={(result) => setPrice(Math.max(0, result))} />
           </GlassPopoverContent>

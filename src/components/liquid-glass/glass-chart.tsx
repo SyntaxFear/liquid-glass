@@ -40,7 +40,8 @@ import { GlassCounter } from './glass-counter'
 import { usePageLocale } from './glass-dates'
 import { GlassEmptyState } from './glass-empty-state'
 import { GlassLayer, type GlassOptics } from './glass-layer'
-import { FOCUS, LINE, PANES, POP, QUIET, ROW_CORNERS, SLIDE, still, useValue, fills, ownHeight, ownWidth, type GlassTone } from './glass-parts'
+import { zoomOf } from './controls/shared'
+import { FOCUS, LINE, PANES, POP, QUIET, ROW_CORNERS, SLIDE, still, useValue, fills, ownHeight, across, ownWidth, type GlassTone } from './glass-parts'
 import { SURFACE_CARD } from './glass-surface'
 
 // ── What it is told ─────────────────────────────────────────────────────────
@@ -269,9 +270,9 @@ export function usePlace(ref: RefObject<HTMLElement | null>) {
     const el = ref.current
     if (!el) return
     const measure = () => {
-      const width = el.clientWidth
-      if (!width) return
-      const { direction, fontFamily: font } = getComputedStyle(el)
+      const { direction, fontFamily: font, paddingLeft, paddingRight } = getComputedStyle(el)
+      const width = el.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight)
+      if (width <= 0) return
       const next = { width, rtl: direction === 'rtl', font, come: document.fonts.status === 'loaded' }
       setPlace((was) => (same(was, next) ? was : next))
     }
@@ -279,7 +280,13 @@ export function usePlace(ref: RefObject<HTMLElement | null>) {
     document.fonts.ready.then(measure)
     const size = new ResizeObserver(measure)
     size.observe(el)
-    return () => size.disconnect()
+    // (The page can go over to a language that runs the other way: as wide as before.)
+    const turned = new MutationObserver(measure)
+    turned.observe(document.documentElement, { subtree: true, attributeFilter: ['dir'] })
+    return () => {
+      size.disconnect()
+      turned.disconnect()
+    }
   }, [ref])
   return place
 }
@@ -291,6 +298,12 @@ export function widthOf(text: string, font: string, even = true) {
   if (!pen) return text.length * 7
   pen.font = `12px ${font}`
   return Math.ceil(pen.measureText(even ? text.replace(/\d/g, '0').replace(/[٠-٩۰-۹]/g, '٣') : text).width)
+}
+
+/** How the page writes a label in `el`: large letters take more room than small ones. */
+export function writtenIn(el: HTMLElement | null, locale?: string) {
+  const how = el ? getComputedStyle(el).textTransform : 'none'
+  return (text: string) => (how === 'uppercase' ? text.toLocaleUpperCase(locale) : how === 'capitalize' ? text.replace(/(^|\s)\S/g, (letter) => letter.toLocaleUpperCase(locale)) : text)
 }
 
 /** Whether a quarter of it has been on screen, or as much of the screen has been filled by it. */
@@ -327,7 +340,12 @@ export function useMoves(goal: Tracks | null, born: Tracks | null, look: string,
   latest.current = { goal, paint, landed }
   useLayoutEffect(() => {
     const me = own.current
-    if (!goal) return
+    if (!goal) {
+      // (Emptied on the way: the drive ends by itself, and the next plan begins one of its own.)
+      me.release?.()
+      me.release = null
+      return
+    }
     const engine = getGlassEngine()
     const first = seen && !me.seen
     const jump = !seen || !engine || still() || (!first && me.place !== place)
@@ -437,7 +455,7 @@ type Reading = {
  * until the next touch elsewhere, and a finger that scrolls the page reads nothing), or the keys of a
  * slider. `stops` are the rows that hold a value, `find` the row at a point of the drawing.
  */
-export function useReading(root: RefObject<HTMLElement | null>, { active: given, defaultActive = null, onActiveChange }: Active, stops: number[], down: boolean, find: (x: number, y: number) => number | null, says: (index: number) => string): Reading {
+export function useReading(root: RefObject<HTMLElement | null>, { active: given, defaultActive = null, onActiveChange, yours = given !== undefined }: Active & { /** What is read is the page's to say: it stays where that puts it. */ yours?: boolean }, stops: number[], down: boolean, find: (x: number, y: number) => number | null, says: (index: number) => string): Reading {
   const [value, setValue] = useValue(given, defaultActive, onActiveChange)
   const active = value !== null && stops.includes(value) ? value : null
   const area = useRef<HTMLDivElement>(null)
@@ -451,17 +469,21 @@ export function useReading(root: RefObject<HTMLElement | null>, { active: given,
   // (What the page has put there since, with a slider of its own, is not read here.)
   here.current = own.current !== null && own.current === value
   const set = (index: number | null) => {
+    // (What was told last may not be drawn yet: gone again before that, it is told all the same.)
+    const told = own.current
     own.current = index
     here.current = index !== null
-    if (index !== value) setValue(index)
+    if (index !== value || index !== told) setValue(index)
   }
 
   const read = (x: number, y: number) => {
     // (The drawing's own box: what is pressed may reach a little past it, with room for the ring of the focus.)
-    const box = area.current?.parentElement?.getBoundingClientRect()
-    if (!box) return false
+    const el = area.current?.parentElement
+    const box = el?.getBoundingClientRect()
+    if (!el || !box) return false
     keyed.current = false
-    const index = find(x - box.left, y - box.top)
+    // (In a box that is drawn smaller, as a preview, the pointer's px are not the drawing's.)
+    const index = find((x - box.left) / zoomOf(el), (y - box.top) / zoomOf(el))
     set(index)
     return index !== null
   }
@@ -487,7 +509,7 @@ export function useReading(root: RefObject<HTMLElement | null>, { active: given,
   useEffect(() => {
     if (!reading) return
     const onDown = (event: Event) => {
-      if (!root.current?.contains(event.target as Node) && (here.current || !(event.target as Element).closest?.(SLIDER))) close.current(null)
+      if (!root.current?.contains(event.target as Node) && (here.current || (!yours && !(event.target as Element).closest?.(SLIDER)))) close.current(null)
     }
     document.addEventListener('pointerdown', onDown, { passive: true })
     return () => document.removeEventListener('pointerdown', onDown)
@@ -635,19 +657,25 @@ export function ReadingGlass({
   const wrap = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
     const el = wrap.current
-    const box = el?.parentElement?.getBoundingClientRect()
-    if (!el || !box) return
-    // (Nor past a box that scrolls or cuts: a sheet's body, a table.)
-    let [left, right] = [0, document.documentElement.clientWidth]
-    for (let at = el.parentElement; at && at !== document.body; at = at.parentElement) {
-      if (getComputedStyle(at).overflowX === 'visible') continue
-      const from = at.getBoundingClientRect().left + at.clientLeft
-      ;[left, right] = [Math.max(left, from), Math.min(right, from + at.clientWidth)]
+    const look = () => {
+      const box = el?.parentElement?.getBoundingClientRect()
+      if (!el || !box) return
+      // (Nor past a box that scrolls or cuts: a sheet's body, a table.)
+      let [left, right] = [0, document.documentElement.clientWidth]
+      for (let at = el.parentElement; at && at !== document.body; at = at.parentElement) {
+        if (getComputedStyle(at).overflowX === 'visible') continue
+        const from = at.getBoundingClientRect().left + at.clientLeft
+        ;[left, right] = [Math.max(left, from), Math.min(right, from + at.clientWidth)]
+      }
+      const reach = clamp(Math.min(box.left - left, right - box.right), 0, 64)
+      el.style.setProperty('--glass-chart-reach', `${reach}px`)
+      own.current.spare = Math.min(BESIDE, reach)
     }
-    const reach = clamp(Math.min(box.left - left, right - box.right), 0, 64)
-    el.style.setProperty('--glass-chart-reach', `${reach}px`)
-    own.current.spare = Math.min(BESIDE, reach)
-  }, [room.width])
+    look()
+    // (What it stands in may still be on its way: a page that slides in.)
+    const later = [400, 1000].map((ms) => setTimeout(look, ms))
+    return () => later.forEach(clearTimeout)
+  }, [room.width, at])
 
   useLayoutEffect(() => {
     const me = own.current
@@ -675,7 +703,7 @@ export function ReadingGlass({
         const fits = under + h <= room.height
         // (On one that fills nearly all there is they stand on it, at its foot: past the drawing a Dialog or a Popover would cut them off.)
         if (large && !fits && over < 0 && w + 2 * BESIDE <= width && h + 4 * BESIDE <= height) return { x: rtl ? x - width / 2 + BESIDE : x + width / 2 - BESIDE - w, y: y + height / 2 - BESIDE - h }
-        if (large || fits || over >= 0) return { x: clamp(x - w / 2, 0, Math.max(0, room.width - w)), y: fits || over < 0 ? under : over }
+        if (large || fits || over >= 0) return { x: clamp(x - w / 2, 0, Math.max(0, room.width - w)), y: fits ? under : over >= 0 ? over : Math.max(0, room.height - h) }
       }
       return { x: me.side > 0 ? right : left, y: !latest.current.level && latest.current.height > latest.current.width ? 0 : clamp(y - h / 2, 0, Math.max(0, room.height - h)) }
     }
@@ -1197,7 +1225,7 @@ export function GlassChart<Row extends object>({
   }
   const goal = useSame(layout?.goal ?? null)
   const born = useSame(mark === 'bar' && layout ? layout.born : null)
-  useMoves(goal, born, `${mark} ${curve} ${stacked}`, place, seen, paint, () => pictureAgain(svg.current))
+  useMoves(goal, born, `${mark} ${curve} ${stacked} ${JSON.stringify(inks)}`, place, seen, paint, () => pictureAgain(svg.current))
 
   const axis = useRef<HTMLDivElement>(null)
   useAxis(axis, layout, place, horizontal, () => pictureAgain(svg.current))
@@ -1258,7 +1286,7 @@ export function GlassChart<Row extends object>({
   const caption = label ?? (labelledBy ? undefined : series.map((_, s) => name(s)).join(', '))
 
   return (
-    <div ref={root} className={`not-prose relative min-w-0 ${fills(className)} [:where(&)]:text-start ${className}`} {...rest}>
+    <div ref={root} className={`not-prose [:where(&)]:relative min-w-0 ${fills(className)} [:where(&)]:text-start ${className}`} {...rest}>
       {legend && some && (
         <ul aria-hidden className="mb-3 flex flex-wrap gap-x-5 gap-y-1 text-[13px] leading-5">
           {series.map(({ key }, s) => (
@@ -1287,7 +1315,7 @@ export function GlassChart<Row extends object>({
                 ))}
               {children?.({ left: layout.left, right: layout.right, top: layout.top, bottom: layout.bottom, x: (index) => layout.xs[index], y: layout.y })}
             </svg>
-            <div {...reading.props} data-drawer-no-drag="" data-carousel-no-drag="" aria-label={caption} aria-labelledby={labelledBy} className={`absolute -inset-x-1.5 inset-y-0 touch-pan-y rounded-[14px] select-none [-webkit-touch-callout:none] ${FOCUS}`} />
+            <div {...reading.props} data-drawer-no-drag="" data-carousel-no-drag="" aria-label={caption} aria-labelledby={labelledBy} className={`absolute inset-0 touch-pan-y rounded-[8px] select-none [-webkit-touch-callout:none] ${FOCUS} focus-visible:outline-offset-8!`} />
             {read !== null && (
               <ReadingGlass
                 open={reading.active !== null}
@@ -1387,7 +1415,7 @@ export function GlassDonutChart({
   }
   const paint = ({ ends }: Tracks) =>
     svg.current?.querySelectorAll('[data-mark]').forEach((path, i) => path.setAttribute('d', slicePath(c, outer, inner, clamp(i > 0 ? ends[i - 1] : 0), clamp(ends[i]), stops.length > 1 ? 2.5 : 0, 5)))
-  useMoves(goal, born, '', height, seen, paint, () => pictureAgain(svg.current))
+  useMoves(goal, born, JSON.stringify(data.map(inkOf)), height, seen, paint, () => pictureAgain(svg.current))
 
   const find = (x: number, y: number) => {
     const from = Math.hypot(x - c, y - c)
@@ -1407,7 +1435,7 @@ export function GlassDonutChart({
   const wide = outer - inner + 36
 
   return (
-    <div ref={root} className={`not-prose relative flex min-w-0 flex-wrap items-center justify-center gap-x-8 gap-y-5 ${ownWidth(className) ? '' : 'w-full'} [:where(&)]:text-start ${className}`} {...rest}>
+    <div ref={root} className={`not-prose [:where(&)]:relative flex min-w-0 flex-wrap items-center justify-center gap-x-8 gap-y-5 ${across(className)} [:where(&)]:text-start ${className}`} {...rest}>
       {data.length === 0 && <div className="grid place-items-center" style={{ minHeight: height }}>{typeof empty === 'string' ? <GlassEmptyState size="sm" title={empty} /> : empty}</div>}
       {data.length > 0 && (
         <div className="relative isolate shrink-0" style={{ width: height, height }}>
@@ -1493,7 +1521,7 @@ export function GlassSparkline({ data, tone, color, area = false, dot = true, mi
   const last = ys.reduce((found, v, i) => (v === v ? i : found), -1)
   const ink = inkOf({ tone: tone ?? 'blue', color }, 0)
   const pen = { fill: 'none', stroke: INK, strokeLinecap: 'round', strokeLinejoin: 'round', vectorEffect: 'non-scaling-stroke' } as const
-  const size = `${ownHeight(className) ? '' : 'h-8'} ${ownWidth(className) ? '' : 'w-24'}`
+  const size = `${ownHeight(className) ? '' : 'h-8'} ${ownWidth(className) ? across(className) : 'w-24'}`
   return (
     <svg
       role={label ? 'img' : undefined}

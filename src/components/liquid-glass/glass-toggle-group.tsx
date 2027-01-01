@@ -32,7 +32,7 @@ import { createContext, useContext, useRef, type ComponentProps, type HTMLAttrib
 import { BUTTON_FALLBACK } from './glass-button'
 import { GROUP_BODIES, GROUP_ITEMS, GROUP_STACKED, type GlassButtonGroupProps, type GlassButtonGroupSize } from './glass-button-group'
 import { GlassLayer, GlassSwap, OFF_AS_ONE } from './glass-layer'
-import { EASE, hugs, type GlassTone } from './glass-parts'
+import { inlineFit, EASE, hugs, type GlassTone } from './glass-parts'
 import { DEFAULT_SURFACE, useGlassSurface } from './glass-surface'
 import { FLOODS, TOGGLE_TONE, useFlood } from './glass-toggle'
 
@@ -136,7 +136,7 @@ export function GlassToggleGroup<V extends string = string, Multiple extends boo
       disabled={off}
       data-glass-host={bare ? undefined : ''}
       data-glass-tempo={tempo}
-      className={`inline-flex shrink-0 ${OFF_AS_ONE} ${vertical ? 'flex-col items-stretch' : `items-center ${hugs(className)}`} font-semibold whitespace-nowrap select-none ${bare ? '' : `${corners} ${GROUP_BODIES[size].pad} ${BUTTON_FALLBACK}`} ${className}`}
+      className={`${inlineFit(className)} shrink-0 ${OFF_AS_ONE} ${vertical ? 'flex-col items-stretch' : `items-center ${hugs(className)}`} font-semibold whitespace-nowrap select-none ${bare ? '' : `${corners} ${GROUP_BODIES[size].pad} ${BUTTON_FALLBACK}`} ${className}`}
       {...rest}
     >
       {/* The glass layer must be the host's first child. */}
@@ -152,7 +152,7 @@ export function GlassToggleGroupItem({ children, icon, pressedIcon, className = 
   const alone = children === undefined || children === null
   return (
     <Toggle
-      className={`relative isolate inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full transition-[color] duration-150 ${GROUP_ITEMS[size]} ${alone ? 'px-0!' : ''} ${TOGGLE_TONE[tone].ink} ${RING} aria-disabled:cursor-not-allowed aria-disabled:opacity-40 [&_svg]:shrink-0 ${className}`}
+      className={`[:where(&)]:relative isolate [:where(&)]:inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full transition-[color] duration-150 ${GROUP_ITEMS[size]} ${alone ? 'px-0!' : ''} ${TOGGLE_TONE[tone].ink} ${RING} aria-disabled:cursor-not-allowed aria-disabled:opacity-40 [&_svg]:shrink-0 ${className}`}
       {...rest}
     >
       {({ pressed }) => (
