@@ -203,7 +203,7 @@ export function GlassBookingSlots({
   const now = all.filter((slot) => slot.day === day)
   // (Times of somebody else may end before the month that was turned to: without `onMonthChange` nobody can be there.)
   const past = !!month && !onMonthChange && !!all.length && (month < (min ?? all[0].day).slice(0, 7) || month > (max ?? all.at(-1)!.day).slice(0, 7))
-  const shown = (past ? null : month) ?? (day ?? seen ?? today ?? clocked)?.slice(0, 7)
+  const shown = (past ? null : month) ?? (day ?? seen ?? [min, today ?? clocked].filter((one) => !!one).sort().at(-1))?.slice(0, 7)
   // (Its times are on their way: places stand there for them, and its days are not yet said to be taken.)
   if (day && day !== seen) setSeen(day)
   const waits = loading && !all.some((slot) => slot.day.slice(0, 7) === shown)

@@ -747,6 +747,9 @@ export function GlassPdfViewer<S = string>({
       }
     }
     const top = sheet.offsetTop - ROOM.top + down * sheet.offsetHeight
+    const soft = smooth && !moves && !still() && Math.abs(top - el.scrollTop) < el.clientHeight * 2.5
+    // (A jump in the middle of a smooth way: the browser may add what it went on meanwhile.)
+    if (going.current && !soft) landing.current = true
     going.current = !!el.clientHeight
     sent.current = Math.min(top, el.scrollHeight - el.clientHeight)
     if (at.current !== to) {
@@ -756,7 +759,7 @@ export function GlassPdfViewer<S = string>({
     // (In a tab that is not shown there is no way to go: it is gone to once it is.)
     missed.current = !el.clientHeight
     if (missed.current) return
-    el.scrollTo({ top, left: middle(sheet, el), behavior: smooth && !moves && !still() && Math.abs(top - el.scrollTop) < el.clientHeight * 2.5 ? 'smooth' : 'instant' })
+    el.scrollTo({ top, left: middle(sheet, el), behavior: soft ? 'smooth' : 'instant' })
     scrolled()
   }
   // A new `page` of yours, and the one it begins with.

@@ -269,7 +269,7 @@ function Inside({ categories, children, policy, choice, answer, leave, asked, ag
   const rows = useRef<HTMLDivElement>(null)
   useGrow(card, inside)
   // (Whoever asks for it again wants to change something.)
-  const [chooses, setChooses] = useState(again)
+  const [chooses, setChooses] = useState(!!asked)
   const [draft, setDraft] = useState<GlassCookieChoice>(choice ?? {})
   const first = useRef(true)
   const since = useRef(-Infinity)
