@@ -501,6 +501,8 @@ export function GlassCodeEditor({
     readOnly,
   }
   const props = (field ? field.props(mine) : mine) as TextareaHTMLAttributes<HTMLTextAreaElement>
+  // (In a Field that has no label of its own the name of the file is still its name.)
+  if (field && !rest.id && !props['aria-label'] && !props['aria-labelledby']) Object.assign(props, named ? { 'aria-labelledby': `${id}-title` } : { 'aria-label': labels.editor })
   return (
     <GlassPanel
       ref={root}
