@@ -372,14 +372,19 @@ function Row({ item, leaves, starts }: { item: GlassNotification; leaves: boolea
   )
 }
 
-function Group({ group, leaves, starts }: { group: News; leaves: boolean; starts: boolean }) {
+function Group({ group, used, leaves, starts }: { group: News; used: boolean; leaves: boolean; starts: boolean }) {
   const { labels, maxVisible, clear, gone } = useCenter()
   const { name, items } = group
   const [open, setOpen] = useState(false)
   const id = useId()
   const settled = useSettled()
   // (Without a name there is nothing to unfold it by.)
-  const most = name ? Math.max(1, Math.floor(maxVisible) || 1) : Infinity
+  // (While somebody is at them, what shows is not folded away under the hand by what comes in over it.)
+  const [shown, setShown] = useState<readonly string[]>([])
+  const last = used ? items.reduce((at, item, i) => (shown.includes(item.id) ? i : at), -1) : -1
+  const most = name ? Math.max(1, Math.floor(maxVisible) || 1, last + 1) : Infinity
+  const now = items.slice(0, most).map(idOf)
+  if (now.join('\n') !== shown.join('\n')) setShown(now)
   const rest = items.length - most
   const skip = useCallback((key: string) => gone.current.has(key), [gone])
   // (On its way out as a whole it keeps its rows, but for one that has gone by itself.)
@@ -540,7 +545,7 @@ export function GlassNotificationCenter({
       <GlassScrollArea aria-label={rest['aria-label']} aria-labelledby={rest['aria-label'] ? undefined : (rest['aria-labelledby'] ?? `${id}-title`)} className="min-h-0 flex-1 rounded-b-[inherit]">
         <Moves order={orderOf(groups)} box={root}>
           {kept.map(({ one, leaves }) => (
-            <Group key={one.name} group={one} leaves={leaves} starts={!settled} />
+            <Group used={near || within} key={one.name} group={one} leaves={leaves} starts={!settled} />
           ))}
         </Moves>
         <Nothing open={none}>
