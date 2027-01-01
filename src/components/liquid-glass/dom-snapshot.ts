@@ -231,7 +231,7 @@ function drawSvg(ctx: CanvasRenderingContext2D, svg: SVGSVGElement, color: strin
       const still = i > 0 && style.animationName === 'none'
       const moved = still && PLACES.some((name) => style.getPropertyValue(name) !== 'none')
       for (const name of [...PARTS, ...(moved ? [...PLACES, 'transform-origin', 'transform-box'] : []), ...(style.stroke === 'none' ? [] : LINES), ...(original instanceof SVGTextContentElement ? WORDS : []), ...(original instanceof SVGStopElement ? STOPS : []), ...(original instanceof SVGUseElement ? ['color'] : []), ...(still && original.classList.length ? SHAPES : [])])
-        if (!target.style.getPropertyValue(name) && (!/^opacity|dash/.test(name) || still)) target.style.setProperty(name, style.getPropertyValue(name))
+        if (!target.style.getPropertyValue(name) && (!/^opacity|dash/.test(name) || still || (name === 'stroke-dasharray' && !original.getAnimations().some(({ effect }) => effect instanceof KeyframeEffect && effect.getKeyframes().some((key) => name in key || 'strokeDasharray' in key))))) target.style.setProperty(name, style.getPropertyValue(name))
     })
     // (What it takes from elsewhere on the page, an icon of a sprite or a gradient, comes along; and the paleness of the whole is not there twice.)
     clone.style.cssText += ';opacity:1;position:static;margin:0;padding:0;border:0'

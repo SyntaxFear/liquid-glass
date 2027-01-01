@@ -4,7 +4,7 @@
 
 # Liquid Glass
 
-**Buttons, menus, calendars, chats and more for your website, made of real liquid glass.**
+**Buttons, menus, calendars, charts, maps and more for your website, made of real liquid glass.**
 
 [**See it live**](https://liquidglasskit.vercel.app) · [All components](https://liquidglasskit.vercel.app/docs/components) · [Docs](https://liquidglasskit.vercel.app/docs)
 
@@ -12,7 +12,7 @@
 
 ## What is this?
 
-A free set of ready-made parts for building websites and apps. Each part looks and moves like a piece of clear glass: it bends what is behind it, swells when you press it and melts into the piece next to it.
+A free set of 220 ready-made parts for building websites and apps. Each part looks and moves like a piece of clear glass: it bends what is behind it, swells when you press it and melts into the piece next to it.
 
 - **It is real glass, not a blur.** Light bends through every piece, live, on your screen.
 - **It just works.** Mouse, touch, keyboard and screen readers. Light and dark. Phones and big screens.
@@ -25,7 +25,7 @@ A free set of ready-made parts for building websites and apps. Each part looks a
 
 The [home page](https://liquidglasskit.vercel.app/#components) has all of them, live. Say what you need, or pick one from the list. Pull the drop, turn its colour, and watch the glass pour one piece over the next.
 
-<a href="https://liquidglasskit.vercel.app/#components"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/images/switch-dark.webp"><img src=".github/images/switch-light.webp" alt="Choosing a chart, then a music player, then a date wheel: a ring of coloured liquid glass carries each new piece in" width="100%"></picture></a>
+<a href="https://liquidglasskit.vercel.app/#components"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/images/switch-dark.webp"><img src=".github/images/switch-light.webp" alt="Choosing a map, then the weather, then a date wheel: a ring of coloured liquid glass carries each new piece in" width="100%"></picture></a>
 
 ## Start with your AI assistant
 

@@ -22523,6 +22523,17 @@ export type Release = {
 
 const EVERY_RELEASE: Release[] = [
   {
+    version: '4.34.3',
+    date: '2027-01-01',
+    title: 'The last small ones.',
+    changes: [
+      { kind: 'fixed', page: 'notification-center', text: 'Notification Center: a message that comes in under one that is pinned no longer folds the row under the hand away.' },
+      { kind: 'fixed', page: 'card', text: 'Every glass: a dashed line of a moving drawing (an inline `svg`) is dashed under it too, also when a class dashes it.' },
+      { kind: 'fixed', page: 'flip-card', text: 'Flip Card: an empty field on its other side is asked for in its turn, after the ones before it in the form.' },
+      { kind: 'fixed', page: 'hotspot', text: 'Hotspot: pressed in a list beside its picture, a point that is out of sight comes into sight with its card.' },
+    ],
+  },
+  {
     version: '4.34.2',
     date: '2027-01-01',
     title: 'The new components in odd places.',

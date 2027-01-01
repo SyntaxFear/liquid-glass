@@ -211,11 +211,12 @@ function changelogToMarkdown(): string {
   return lines.join('\n')
 }
 
-/** README.md lists the components in one table, a row for each kind: the same kinds, the same components in them and the same order as everywhere else, each a link to its page. And it says which packages the copied folder needs. */
+/** README.md lists the components in one table, a row for each kind: the same kinds, the same components in them and the same order as everywhere else, each a link to its page. It says how many there are, and which packages the copied folder needs. */
 function checkReadme() {
   const install = `npm install --save-exact ${UI_SDK}`
   const text = read('README.md')
   if (!text.includes(install)) throw new Error(`[ai-files] README.md does not say what the folder needs: ${install}`)
+  if (!text.includes(`A free set of ${CATALOG.length} ready-made parts`)) throw new Error(`[ai-files] README.md does not say that there are ${CATALOG.length} parts`)
   for (const k of KINDS) {
     const row = `| **${k.title}** | ${k.pages.map((slug) => `[${pageBySlug(slug)!.title}](${SITE_ORIGIN}/docs/${slug})`).join(' · ')} |`
     if (!text.includes(row)) throw new Error(`[ai-files] README.md's table does not follow src/docs/kinds.ts. This row has to be in it:\n${row}`)

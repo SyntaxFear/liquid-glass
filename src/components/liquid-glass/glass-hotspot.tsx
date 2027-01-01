@@ -22,7 +22,7 @@
 // stands still. Without WebGL2 both are plain and frosted. COPY VERBATIM. MIT, see LICENSE.
 
 import { Popover, PopoverContent, PopoverTrigger, type PopoverProps } from '@ui-sdk/react/popover'
-import { useRef, useState, type ComponentProps, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react'
 
 import { GlassButton, type GlassButtonProps } from './glass-button'
 import { GlassCard } from './glass-card'
@@ -82,6 +82,13 @@ export function GlassHotspot({ x, y, label, children, mark, side = 'bottom', ali
     return () => size.disconnect()
   }
   const place = useRef<HTMLDivElement>(null)
+  // (Opened by a press somewhere else on the page, its picture may be out of sight. A page that opens its points by itself, one after the other, pulls nobody back to them.)
+  const was = useRef(open)
+  useEffect(() => {
+    const at = open && !was.current && place.current?.getBoundingClientRect()
+    was.current = open
+    if (at && /^(click|key|pointer)/.test(window.event?.type ?? '') && (at.bottom < 0 || at.top > innerHeight)) place.current?.scrollIntoView({ block: 'center' })
+  }, [open])
   // (Without WebGL2 a button is 10% white on a dark page. Here it lies on a picture, as bright as that is: it is as dark as a field.)
   const ground = (rest.material ?? 'clear') === 'clear' && !/(^|[\s:])!?bg-/.test(className) ? 'dark:not-data-glass-ready:bg-neutral-900/70' : ''
   const point = (

@@ -22,7 +22,7 @@ export const LANDING = {
   },
   what: {
     first: 'Liquid Glass is a box of building blocks for websites and apps.',
-    rest: 'Buttons, menus, calendars, charts. Take the ones you need. They are yours to change, and they cost nothing.',
+    rest: 'Buttons, menus, calendars, charts, maps. Take the ones you need. They are yours to change, and they cost nothing.',
   },
   pieces: {
     title: (n: number) => `${n} pieces. All live.`,
@@ -35,8 +35,10 @@ export const LANDING = {
       ['Calendar', 'event-calendar'],
       ['Board', 'kanban'],
       ['Chart', 'chart'],
-      ['Chat', 'message-scroller'],
+      ['Map', 'map'],
+      ['Weather', 'weather-card'],
       ['Music', 'audio-player'],
+      ['Dock', 'dock'],
       ['Wheel', 'date-reel'],
     ] as [string, string][],
     found: (n: number) => (n === 1 ? '1 piece found' : `${n} pieces found`),
@@ -57,6 +59,7 @@ export const LANDING = {
       { slug: 'slide-to-confirm', short: 'Confirm a payment', ask: 'Nobody should pay by accident. Can you fix that?', answer: 'Done. Paying now takes a slide to the end.' },
       { slug: 'calendar', short: 'Pick a day', ask: 'Let people choose a day for their visit.', answer: 'Done. They can choose a day now.' },
       { slug: 'chart', short: 'Show my sales', ask: 'Show how sales went this year.', answer: 'Done. Move along the line to read each month.' },
+      { slug: 'map', short: 'Show the way', ask: 'Help people find us.', answer: 'Done. There is a map now, and they can move it.' },
     ],
     steps: ['Found the right piece', 'Read how to use it', 'Added it to the project', 'Checked the code'],
     working: 'Working',
