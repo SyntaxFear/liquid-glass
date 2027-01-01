@@ -42,7 +42,7 @@ import { usePageLocale } from './glass-dates'
 import { GlassInputGroup, GlassInputGroupButton, GlassInputGroupTextarea } from './glass-input-group'
 import { GlassLoadMore } from './glass-load-more'
 import { GlassMenu, GlassMenuContent, GlassMenuItem, GlassMenuSeparator, GlassMenuTrigger } from './glass-menu'
-import { fills, FOCUS, Glyph, TONE, TURNS } from './glass-parts'
+import { fills, FOCUS, Glyph, still, TONE, TURNS } from './glass-parts'
 import { GlassSoftButton } from './glass-soft-button'
 import { AT_WORK, SpinnerOver } from './glass-spinner'
 import { GlassTooltipShared, createTooltipController } from './glass-tooltip'
@@ -230,6 +230,10 @@ function Composer({ label, placeholder, text: first = '', send, onSend, onText, 
     el?.focus()
     el?.setSelectionRange(el.value.length, el.value.length)
   }, [asked])
+  // (At the foot of a sheet or a page the caret alone would be brought in sight, and not the buttons, nor the words that it was not sent.)
+  useEffect(() => {
+    if ((asked || state === 'failed') && box.current?.contains(document.activeElement)) box.current.scrollIntoView({ block: 'nearest', behavior: still() ? 'auto' : 'smooth' })
+  }, [asked, state])
 
   const write = (next: string) => {
     setText(next)

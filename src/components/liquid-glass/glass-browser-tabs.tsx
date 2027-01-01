@@ -318,7 +318,7 @@ export function GlassBrowserTabs<T extends GlassBrowserTab = GlassBrowserTab>({
   // (Right to left a row scrolls below nought, which UI SDK does not know: it goes to its beginning.)
   useLayoutEffect(() => {
     const [row, tab] = [list.current, list.current?.querySelector('[role=tab][aria-selected=true]')]
-    if (!row || !tab || getComputedStyle(row).direction !== 'rtl') return
+    if (!row || !tab) return
     const [all, one] = [row.getBoundingClientRect(), tab.getBoundingClientRect()]
     row.scrollLeft += Math.min(0, one.left - all.left) || Math.max(0, one.right - all.right)
   }, [value])
