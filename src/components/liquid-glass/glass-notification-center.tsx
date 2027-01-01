@@ -381,11 +381,14 @@ function Group({ group, used, leaves, starts }: { group: News; used: boolean; le
   // (Without a name there is nothing to unfold it by.)
   // (While somebody is at them, what shows is not folded away under the hand by what comes in over it.)
   const [shown, setShown] = useState<readonly string[]>([])
+  const [known, setKnown] = useState<readonly string[]>([])
+  const all = items.map(idOf)
   const begin = used ? items.findIndex((item) => shown.includes(item.id)) : -1
-  const last = begin < 0 ? 0 : begin + items.filter((item) => shown.includes(item.id)).length
+  const last = begin < 0 ? 0 : all.reduce((n, id, i) => (i < n && (i < begin || !known.includes(id)) ? n + 1 : n), all.filter((id) => shown.includes(id)).length)
   const most = name ? Math.max(1, Math.floor(maxVisible) || 1, last) : Infinity
   const now = items.slice(0, most).map(idOf)
   if (now.join('\n') !== shown.join('\n')) setShown(now)
+  if (all.join('\n') !== known.join('\n')) setKnown(all)
   const rest = items.length - most
   const skip = useCallback((key: string) => gone.current.has(key), [gone])
   // (On its way out as a whole it keeps its rows, but for one that has gone by itself.)
