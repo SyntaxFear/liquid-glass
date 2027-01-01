@@ -142,6 +142,9 @@ export function GlassProductCard({
   ...rest
 }: GlassProductCardProps) {
   const id = useId()
+  // (Another product: by its link or its name. Where the title is a router's link, by where that goes and what it says.)
+  const link = title && typeof title === 'object' && 'props' in title ? (title.props as Record<'href' | 'to' | 'children', unknown>) : undefined
+  const goes = typeof title === 'string' ? title : [link?.href ?? link?.to, typeof link?.children === 'string' && link.children].join()
   const write = useMoney(currency, locale, format)
   const says = soldOut ? soldOutLabel : badge
   const pill = `pointer-events-none max-w-full truncate px-3 text-[13px] leading-[26px] font-medium ${FROST_PILL} ${INK}`
@@ -195,7 +198,7 @@ export function GlassProductCard({
               errorLabel={errorLabel}
               onAsk={onAdd}
               about={`${id}-title`}
-              of={[href, typeof title === 'string' ? title : '', price].join()}
+              of={[href, goes, price].join()}
               off={soldOut}
               // (kit-ok: white words of 14 px need the darker blue, 4.5:1.)
               className="w-full bg-[#1e6ef4]! px-3"
