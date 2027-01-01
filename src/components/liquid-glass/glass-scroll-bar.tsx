@@ -69,18 +69,38 @@ export function useWordsStop(box: RefObject<HTMLElement | null>, cut: boolean, s
   const [stop, setStop] = useState(false)
   useEffect(() => {
     // (Not before the pane has given the focus away: that stays as it was. Nor is a box that has the focus turned off.)
-    const later = setTimeout(() => {
-      const el = box.current
-      if (el) setStop((was) => (cut && !el.querySelector(STOPS)) || (was && el === document.activeElement))
-    }, 50)
-    return () => clearTimeout(later)
+    const el = box.current
+    if (!el) return
+    let later = 0
+    const look = () => {
+      clearTimeout(later)
+      later = window.setTimeout(() => setStop((was) => ((cut || el.scrollHeight > el.clientHeight + 1) && !el.querySelector(STOPS)) || (was && el === document.activeElement)), 50)
+    }
+    look()
+    // (What is in it may come, or be turned off, by itself: a part of yours that fetches its own words.)
+    const changed = new MutationObserver(look)
+    changed.observe(el, { childList: true, subtree: true, characterData: true, attributeFilter: ['disabled'] })
+    return () => {
+      clearTimeout(later)
+      changed.disconnect()
+    }
   })
   useEffect(() => {
     const el = box.current
     if (!still || !el) return
     const hold = (event: Event) => void (event.target === el && event.stopPropagation())
+    // (A mouse pulls a Drawer by all that is no control, and to it a stop is one: for the press it is none.)
+    const pulled = () => {
+      if (el.tabIndex !== 0) return
+      el.tabIndex = -1
+      setTimeout(() => el.hasAttribute('tabindex') && (el.tabIndex = 0))
+    }
     el.addEventListener('focusin', hold)
-    return () => el.removeEventListener('focusin', hold)
+    el.addEventListener('pointerdown', pulled)
+    return () => {
+      el.removeEventListener('focusin', hold)
+      el.removeEventListener('pointerdown', pulled)
+    }
   }, [box, still])
   return stop ? 0 : undefined
 }
