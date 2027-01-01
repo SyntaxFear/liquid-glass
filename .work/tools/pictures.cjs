@@ -40,7 +40,7 @@ const webp = (code, ...args) => execFileSync('python3', ['-c', code, ...args])
   const shots = []; let last = null
   const shoot = async (ms) => { const b = await p.screenshot(); if (last && b.equals(last)) shots.at(-1)[1] += ms; else { const f = `${OUT}/f-${theme}-${String(shots.length).padStart(3, '0')}.png`; fs.writeFileSync(f, b); shots.push([f, ms]); last = b } }
   await shoot(33)
-  for (const name of ['Chart', 'Music', 'Wheel']) {
+  for (const name of ['Map', 'Weather', 'Wheel']) {
     await idea(name).evaluate((e) => e.click()); await p.waitForTimeout(500)
     for (let i = 0; i < (name === 'Wheel' ? 62 : 36); i++) { await step(33); await shoot(33) }
     shots.at(-1)[1] += 1000
