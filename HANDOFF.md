@@ -1,6 +1,6 @@
 # HANDOFF
 
-**1 January 2027: 4.34.2 is live.** 37 rounds of hunting over the 100 new components (folders r22 to r58, briefs `.work/HUNT22.md` to `HUNT58.md`); round 58 found no A, which was the owner's mark to stop and publish. The four small things left then are repaired in 4.34.3 (1 January 2027, asked for by the owner), together with the home page: the map, the weather and the dock among its first ideas.
+**1 January 2027: 4.34.3 is live** (`main` 854ca631), and 4.34.2 before it on the same day. 37 rounds of hunting over the 100 new components (folders r22 to r58, briefs `.work/HUNT22.md` to `HUNT58.md`); round 58 found no A, which was the owner's mark to stop and publish. The four small things left then are repaired in 4.34.3 (1 January 2027, asked for by the owner), together with the home page: the map, the weather and the dock among its first ideas.
 
 **29 December 2026: 100 more components are live (4.31.0 to 4.34.0).** How they were built and judged: `.work/NEW.md`, `.work/NEW-STATUS.md`. The dates of the history were spread once more that day; branches from before it (`new100/*` and older) hold the old history and are never merged in again.
 
