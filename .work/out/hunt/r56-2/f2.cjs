@@ -1,0 +1,2 @@
+module.exports = async ({ open, settle }) => { const D = __dirname.replace(/run-\w+$/, ''); const p = await open('foot/Scene', { width: 390, height: 844, touch: true, wait: 2500 })
+  await p.getByRole('button', { name: 'Where are you?' }).tap(); await settle(p, 5000);  await p.screenshot({ path: D + 'x1.png' }); await p.getByRole('button', { name: /Place/ }).tap(); await settle(p, 4000); await p.screenshot({ path: D + 'x2.png' }); await p.getByRole('option', { name: 'Europe' }).tap();await settle(p, 5000); await p.screenshot({ path: D + 'x3.png' }); await p.done() }

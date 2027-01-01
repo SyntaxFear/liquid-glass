@@ -1,0 +1,3 @@
+// Receipt: a currency without cents, a refund, the same paper whose lines change, a dialog opened twice, a narrow phone
+module.exports = async ({ open, ok, settle }) => { const D = __dirname.replace(/run-\w+$/, '')
+  const p = await open('rec/Scene', { nogl: true, width: 390, height: 1500, touch: true }); await p.screenshot({ path: D + 'x1.png' }); await p.getByText('Give back the lamp').tap(); await settle(p, 900); await p.screenshot({ path: D + 'x2.png' }); await p.getByText('Show it').tap(); await settle(p, 900); await p.screenshot({ path: D + 'x3.png' }); console.log(await p.getByRole('article').last().ariaSnapshot()); await p.done() }

@@ -1,0 +1,14 @@
+workspace-switcher A=0 B=0
+quick-look A=0 B=0
+control-center A=0 B=0
+app-switcher A=0 B=0
+call-controls A=0 B=0
+storage-meter A=0 B=0
+playlist A=0 B=0
+drawing-canvas A=0 B=0
+magnifier A=0 B=0
+tilt-card A=0 B=0
+scroll-progress A=0 B=0
+back-to-top A=0 B=0
+pricing-table A=0 B=0
+weather-card A=0 B=0

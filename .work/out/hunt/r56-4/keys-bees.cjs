@@ -1,0 +1,36 @@
+module.exports = async ({ p, st, K, T, to, PART }) => {
+  await p.waitForTimeout(1200)
+  if (PART === 'a') {
+    await st('hotspot', async () => { await to(/^BUTTON Amber/); await K('Enter') })
+    await st('chart arrows', async () => { await K('ArrowRight') })
+    await st('escape one', () => K('Escape'))
+    await st('escape two', () => K('Escape'))
+    await st('inspect', async () => { await to(/^BUTTON Brick/); await K('Space'); await p.waitForTimeout(700); await to(/Inspect/); await K('Enter') }, 1300)
+    await st('frames, stop', async () => { await to(/Next frame/); await K('Enter'); await p.waitForTimeout(500); await K('Enter'); await to(/^BUTTON Stop/); await K('Space') })
+    await st('reset', async () => { await to(/Reset/, true); await K('Enter') })
+    await st('esc', () => K('Escape'), 1000)
+    await st('read more', async () => { await to(/Read more/); await K('Enter') })
+    await st('queens', async () => { await to(/^BUTTON Yard/); await K('ArrowRight') }, 1000)
+    await st('tree', async () => { await to(/^(?!BODY).*Old Medea/); await K('ArrowDown', 'ArrowDown', 'ArrowRight', 'ArrowRight', 'Enter') }, 900)
+    await st('year', async () => { await to(/^BUTTON Queens/); await K('ArrowRight') }, 900)
+    await st('accordion', async () => { await to(/heath, day/, true); await K('Enter'); await p.waitForTimeout(600); await to(/^DIV Heath/); await K('ArrowDown', 'Space', 'ArrowRight', 'Escape') }, 900)
+  }
+  if (PART === 'b') {
+    await st('honey', async () => { await to(/^BUTTON Yard/); await K('End') }, 1000)
+    await st('land', async () => { await to(/Send it/, true); await K('Control+a'); await T('jap'); await K('Enter') }, 1300)
+    await st('quantity', async () => { await to(/INPUT Quantity Acacia/); await K('Control+a'); await T('9'); await K('Tab') })
+    await st('bin fails', async () => { await to(/Remove Honey in/); await K('Enter') }, 1200)
+    await st('bin', async () => { await K('Enter') }, 1400)
+    await st('undo F6', async () => { await K('F6'); await to(/Undo/); await K('Enter') }, 1000)
+    await st('share', async () => { await to(/Tell a friend/); await K('Enter') }, 1000)
+    await st('sign', async () => { await to(/^BUTTON A/); await K('End', 'Enter') }, 1000)
+    await st('esc', () => K('Escape'), 900)
+    await st('print', async () => { await to(/Print/); await K('Enter') }, 600)
+    await st('done', null, 1400)
+    await st('pay', async () => { await to(/Check out/, true); await K('Enter') }, 1200)
+    await st('again', () => K('Enter'), 1600)
+    await st('language', async () => { await to(/^BUTTON Language/, true); await K('ArrowDown'); await p.waitForTimeout(500); await T('q'); await K('Enter') }, 1000)
+    await st('account: move', async () => { await to(/^BUTTON Account/); await K('ArrowUp'); await p.waitForTimeout(500); await K('ArrowUp', 'Enter') }, 1000)
+    await st('esc', () => K('Escape'), 900)
+  }
+}

@@ -1,0 +1,1 @@
+module.exports=async({open,ok})=>{const n=process.env.APP;for(const theme of ['light','dark']){const p=await open(n+'/App',{width:1000,height:700,theme,wait:4500});if(n==='lost'){await p.getByRole('checkbox').nth(1).click();await p.waitForTimeout(1500)}await p.screenshot({path:`${__dirname}/pic/g-${n}-${theme}.png`});await p.done()}}

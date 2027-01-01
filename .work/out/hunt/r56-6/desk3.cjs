@@ -1,0 +1,15 @@
+const D = '/home/user/liquid-glass/.work/out/hunt/r56-6'
+module.exports = async (x) => {
+  const { open, ok, settle } = x
+  const p = await open('desk/App', { nogl: true, width: 900, height: 860, wait: 1200 })
+  const { pic, step, b, foc } = require(D + '/lib.cjs')(x, p, 'dk'), k = async (...s) => { for (const q of s) { await p.keyboard.press(q); await settle(p, 70) } }, d = p.getByRole('dialog')
+  const to = async (re, max = 30, key = 'Tab') => { for (let i = 0; i < max; i++) { if (re.test(await foc())) return; await k(key) } throw new Error('not reached ' + re + ' at ' + await foc()) }
+  await step('open', async () => { await to(/fisherman/); await k('Enter') }, 800); await step('sign', () => k('Enter'), 700); await step('bin', async () => { await k('Tab', 'Enter') }, 400); await step('esc1', () => k('Escape'), 600); await pic(1)
+  await step('font', async () => { await k('Tab'); await p.keyboard.type('sans') }, 500); await pic(2); await step('take', () => k('ArrowDown', 'Enter'), 600); await step('clear', async () => { await k('Tab'); if (/Clear/.test(await foc())) await k('Enter') }); await step('type rubbish, leave', async () => { await p.keyboard.type('zz'); await settle(p, 300); await k('Tab') }, 500); await pic(3)
+  await step('time', async () => { await to(/hours/); await p.keyboard.type('12'); await k('ArrowRight', 'End') }, 600); await step('esc', () => k('Escape'), 800); await pic(4)
+  await step('news', async () => { await to(/News/, 30, 'Shift+Tab'); await k('Enter') }, 800); await step('row menu', async () => { await to(/options|More|…/i); await k('Enter') }, 600); await pic(5); await step('remove', () => k('End', 'Enter'), 800); await step('esc', () => k('Escape'), 800)
+  await step('words', async () => { await to(/tab Jobs/); await k('ArrowRight') }, 700); await step('turn', async () => { await to(/Turn over/, 30, 'Shift+Tab'); await k('Enter') }, 800); await step('know', async () => { await to(/I know it/); await k('Enter') }, 900); await pic(6); await step('next', () => k('ArrowRight'), 700); await step('turn', async () => { await to(/Turn over/); await k('Space') }, 700); await step('all', async () => { for (let i = 0; i < 3; i++) { if (i) { await to(/Turn over/); await k('Enter'); await settle(p, 700) } await to(/I know it/); await k('Enter'); await settle(p, 900) } }); await pic(7); await step('again', async () => { await to(/All again/); await k('Enter') }, 900); await pic(8)
+  await step('shelf', async () => { await to(/tab Words/); await k('ArrowRight') }, 700); await step('start', async () => { await to(/[Ss]tart/, 30, 'Shift+Tab'); await k('Enter') }, 1500); await step('stop', () => k('Enter'), 700); await pic(9)
+  await step('me', async () => { await to(/tab Shelf/); await k('ArrowRight') }, 700); await step('theme', async () => { await to(/radio/, 30, 'Shift+Tab'); await k('ArrowRight') }, 600); await step('panel', async () => { await to(/Search/); await p.keyboard.type('fl'); await k('ArrowDown', 'Enter') }, 400); await pic(10)
+  await p.done()
+}

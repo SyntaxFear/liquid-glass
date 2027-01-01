@@ -1,0 +1,12 @@
+module.exports = async (x) => { const { open, ok, settle } = x, L = require('./lib.cjs')(x, 'car2'), { step } = L
+  const p = await open('car/Car', { nogl: true, width: 1280, height: 900, wait: 1800 }), k = async (...a) => { for (const c of a) { await p.keyboard.press(c); await settle(p, 120) } }
+  const foc = () => p.evaluate(() => { const a = document.activeElement; return (a.getAttribute('aria-label') || a.textContent || a.tagName).slice(0, 30) })
+  const tabTo = async (re, max = 40, back) => { for (let i = 0; i < max; i++) { await p.keyboard.press(back ? 'Shift+Tab' : 'Tab'); if (re.test(await foc())) return i + 1 } ok('reached ' + re, false, await foc()) }
+  const order = []; for (let i = 0; i < 20; i++) { await p.keyboard.press('Tab'); order.push(await foc()) } console.log(order.join(' > '))
+  await tabTo(/^Turn$/); await step(p, 'viewer'); await k('ArrowRight', 'ArrowRight', 'PageDown'); await step(p, 'turned', 900); console.log(await p.locator('[role=slider]').first().evaluate(e => e.getAttribute('aria-valuetext')))
+  await tabTo(/^Car|Volvo/, 40, true); await k('Enter', 'ArrowDown', 'Enter'); await step(p, 'fiat by key', 1400)
+  await tabTo(/^State/); await k('ArrowRight', 'Space'); await step(p, 'papers', 1400); await tabTo(/^From a look/); await k('ArrowDown', 'ArrowDown', 'ArrowDown'); await step(p, 'flow keys'); await k('Escape'); await step(p, 'flow esc')
+  await k('ArrowDown'); await k('Shift+Tab'); await step(p, 'left the flow, step kept?'); await k('ArrowLeft', 'Space'); await settle(p, 400); await k('ArrowRight', 'Space'); await step(p, 'tab away and back', 1300)
+  await tabTo(/^Book a look/); await k('Enter'); await settle(p, 500); await step(p, 'who'); await k('Tab', 'Enter'); await k('Escape'); await step(p, 'escape while it asks', 1100); await k('Enter'); await settle(p, 600); await step(p, 'again open: error still?'); await k('Tab', 'Enter'); await step(p, 'in', 1500); await k('Enter'); await step(p, 'booked', 900)
+  await tabTo(/^Put down/); await k('Enter'); await settle(p, 600); await p.keyboard.type('Ana'); await k('Tab'); await p.keyboard.type('5555555555554444'); await p.keyboard.type('13'); await step(p, '13 as month'); await p.keyboard.type('0'); await p.keyboard.type('999'); await step(p, 'rest'); await k('Backspace', 'Backspace', 'Backspace', 'Backspace'); await step(p, 'back over'); await k('Enter'); await step(p, 'enter', 600); await k('Escape'); await settle(p, 700); await k('Enter'); await step(p, 'reopened', 800)
+  L.sheet(4, 640); await p.done() }

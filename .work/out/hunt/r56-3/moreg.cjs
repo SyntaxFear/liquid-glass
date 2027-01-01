@@ -1,0 +1,1 @@
+module.exports = async (x) => { const { open, settle } = x; let i = 0; for (const t of ['light', 'dark']) { const p = await open('more/Cave', { theme: t, width: 760, height: 620, wait: 2500 }); await p.getByRole('button', { name: 'Ask Levan' }).hover(); await settle(p, 1500); await p.screenshot({ path: __dirname + `/../moreg-${i++}.png` }); await p.done() } }

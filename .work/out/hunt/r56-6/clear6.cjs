@@ -1,0 +1,3 @@
+module.exports = async ({ open, settle }) => { const p = await open('clear/A1', { nogl: true }), f = p.getByRole('combobox'), t = () => f.evaluate((el) => ({ dom: el.value, react: el._valueTracker?.getValue() }))
+  console.log(JSON.stringify(await t())); await f.click(); await settle(p, 400); await p.getByRole('option').nth(1).click(); await settle(p, 400); console.log('picked', JSON.stringify(await t())); await f.evaluate((el) => el.addEventListener('input', () => console.log('native input', el.value)))
+  await p.keyboard.press('Control+A'); await p.keyboard.press('Backspace'); await settle(p, 300); console.log('emptied', JSON.stringify(await t())); await p.done() }

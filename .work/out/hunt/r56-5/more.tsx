@@ -1,0 +1,22 @@
+import { useEffect, useState } from 'react'
+import { GlassConfetti } from '@/components/liquid-glass/glass-confetti'
+import { GlassDynamicIsland } from '@/components/liquid-glass/glass-dynamic-island'
+import { GlassInput } from '@/components/liquid-glass/glass-input'
+import { GlassLikeButton } from '@/components/liquid-glass/glass-like-button'
+import { GlassMasonryGrid } from '@/components/liquid-glass/glass-masonry-grid'
+import { GlassPageHeader, GlassPageHeaderBack } from '@/components/liquid-glass/glass-page-header'
+import { GlassPanel } from '@/components/liquid-glass/glass-panel'
+import { GlassProductCard } from '@/components/liquid-glass/glass-product-card'
+import { GlassResultPage, GlassResultPageAction } from '@/components/liquid-glass/glass-result-page'
+import { GlassSoftButton } from '@/components/liquid-glass/glass-soft-button'
+import { GlassTextarea } from '@/components/liquid-glass/glass-textarea'
+import { GlassVirtualList } from '@/components/liquid-glass/glass-virtual-list'
+const log = (...a: any[]) => void ((window as any).heard ??= []).push(a)
+/** A chat in the island: one writes an answer while its time goes on and something more important comes, and then it ends. */
+export function Chat() { const [n, tick] = useState(0); const [hot, setHot] = useState(false); const [on, setOn] = useState(true); const [t, setT] = useState(''); useEffect(() => { const i = setInterval(() => tick((x) => x + 1), 200); return () => clearInterval(i) }, []); return <div className="p-6 pt-40"><GlassDynamicIsland className="fixed inset-x-0 top-3 z-40" onExpandedChange={(o) => log('open', o)} activities={[...(hot ? [{ id: 'hot', label: 'Oven is hot', trailing: '220°', content: <p>Hot</p> }] : []), ...(on ? [{ id: 'chat', label: 'Mina writes', trailing: `${n}`, content: <GlassInput aria-label="Answer" value={t} onValueChange={setT} /> }] : [])]} /><GlassSoftButton onClick={() => setHot(!hot)}>Hot</GlassSoftButton><GlassSoftButton onClick={() => setOn(!on)}>Chat</GlassSoftButton><p data-s="">{t}</p></div> }
+/** Notes one edits in place, and a card whose sizes cost the same. */
+export function Wall() { const [v, set] = useState(['one', 'two', 'three', 'four', 'five', 'six']); const [s, setS] = useState('S'); return <GlassMasonryGrid columns={3} className="p-6">{v.map((x, i) => <GlassPanel key={i} className="p-4"><GlassTextarea aria-label={`Note ${i}`} value={x} onValueChange={(t: string) => set((a) => a.map((y, j) => (j === i ? t : y)))} className="w-full" /><GlassSoftButton size="sm" aria-label={`Up ${i}`} onClick={() => set((a) => [a[i], ...a.slice(0, i), ...a.slice(i + 1)])}>Up</GlassSoftButton></GlassPanel>)}<GlassProductCard title="Jumper" description={s} price={40} onAdd={async () => { await new Promise((r) => setTimeout(r, 600)); log('add', s) }}><GlassSoftButton onClick={() => setS('M')}>M</GlassSoftButton></GlassProductCard></GlassMasonryGrid> }
+/** A page with a long list, its header over it, and its end. */
+export function Long() { const [n, setN] = useState(0); const [done, setDone] = useState(false); return <div className="p-4"><GlassPageHeader title={`Letters ${n}`} back={<GlassPageHeaderBack href="#x">Home</GlassPageHeaderBack>} actions={<GlassSoftButton size="lg" onClick={() => setN(n + 1)}>Count</GlassSoftButton>} />{done ? <GlassResultPage autoFocus title="Sent" actions={<GlassResultPageAction onClick={() => setDone(false)}>Again</GlassResultPageAction>}>All of them.</GlassResultPage> : <><div className="h-[1800px]" /><GlassSoftButton onClick={() => setDone(true)}>Send</GlassSoftButton></>}<div className="h-[900px]" /><GlassConfetti active={done} onEnd={() => log('end')} /></div> }
+/** Rows that unfold, one is taken away, more come as one scrolls by the keys. */
+export function Rows() { const [all, set] = useState(() => Array.from({ length: 30 }, (_, i) => i)); const [open, setOpen] = useState<number[]>([]); return <GlassVirtualList aria-label="Rows" items={all} itemKey={(i) => i} className="m-6 h-96" onReachEnd={all.length < 120 ? async () => { log('more', all.length); await new Promise((r) => setTimeout(r, 400)); set((a) => [...a, ...Array.from({ length: 30 }, (_, i) => a.length + i)]) } : undefined}>{(i) => <div className="p-2"><GlassSoftButton size="sm" aria-expanded={open.includes(i)} onClick={() => setOpen((o) => (o.includes(i) ? o.filter((x) => x !== i) : [...o, i]))}>Row {i}</GlassSoftButton><GlassLikeButton variant="soft" size="sm" label={`Like ${i}`} />{open.includes(i) && <p className="h-40">More of {i}</p>}</div>}</GlassVirtualList> }

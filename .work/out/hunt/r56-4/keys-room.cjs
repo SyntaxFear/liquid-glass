@@ -1,0 +1,45 @@
+module.exports = async ({ p, st, K, T, to, PART }) => {
+  if (PART === 'a') {
+    await st('lang', async () => { await to(/Language/); await K('Enter') })
+    await st('type D', async () => { await T('d'); await K('Enter') }, 1300)
+    await st('invite', async () => { await to(/Einladen/); await K('Enter') }, 1100)
+    await st('along row', async () => { await to(/Ana Ber/); await K('ArrowRight', 'ArrowRight', 'End') })
+    await st('send fails', async () => { await K('Enter') }, 1300)
+    await st('send', async () => { await K('Enter') }, 1800)
+    await st('toast F6', () => K('F6'))
+    await st('back F6', () => K('F6'))
+    await st('point 1', async () => { await to(/^BUTTON Cabinet/); await K('Enter') })
+    await st('tab in card, esc', async () => { await K('Escape') })
+    await st('chest: add', async () => { await to(/^BUTTON Chest/); await K('Enter'); await p.waitForTimeout(600); await to(/Warenkorb/); await K('Enter') })
+    await st('next room', async () => { await to(/Next room/); await K('Enter') }, 1300)
+    await st('next again by space', async () => { await K('Space') }, 1300)
+    await st('radar', async () => { await to(/^DIV Marks/); await K('ArrowRight', 'ArrowRight') })
+    await st('radar end esc', async () => { await K('End'); await K('Escape') })
+  }
+  if (PART === 'b') {
+    await st('add', async () => { await to(/Put in the cart/); await K('Enter', 'Enter') })
+    await st('cart', async () => { await to(/Cart 2/, true); await K('Enter') }, 1100)
+    await st('quantity', async () => { await K('ArrowUp', 'ArrowUp', 'ArrowUp') }, 1400)
+    await st('code, enter', async () => { await to(/INPUT Code/); await T('NINE'); await K('Enter') })
+    await st('remove', async () => { await to(/Remove/, true); await K('Enter') }, 1500)
+    await st('esc', () => K('Escape'))
+    await st('add, pay', async () => { await to(/Put in the cart/); await K('Enter'); await to(/Cart 1/, true); await K('Enter'); await p.waitForTimeout(1000); await to(/Check out/); await K('Enter') }, 1500)
+    await st('again', () => K('Enter'), 1200)
+    await st('play', null, 2200)
+    await st('start', async () => { await to(/Start/); await K('Space') }, 1100)
+    await st('lap', async () => { await to(/Solved/, true); await K('Enter') })
+    await st('open lock', async () => { await to(/Slide/); await K('End') }, 1000)
+    await st('esc out of the code', () => K('Escape'))
+    await st('held enter', async () => { await p.keyboard.down('Enter'); await p.waitForTimeout(1500); await p.keyboard.up('Enter') }, 1000)
+    await st('code', () => T('1911'), 1500)
+    await st('code 2', () => T('1911'), 1600)
+    await st('put away', async () => { await to(/Put away/); await K('Enter') }, 1000)
+  }
+  if (PART === 'c') {
+    await st('voices', async () => { await to(/^A Voices/); await K('Enter') })
+    await st('more', async () => { await to(/Read more/); await K('Enter') })
+    await st('less', () => K('Space'))
+    await st('tabs', async () => { await to(/★/, true); await K('ArrowRight', 'ArrowRight') })
+    await st('to room', async () => { await to(/Below deck/); await K('Enter') }, 1200)
+  }
+}

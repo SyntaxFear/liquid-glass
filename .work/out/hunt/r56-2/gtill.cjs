@@ -1,0 +1,1 @@
+module.exports = async ({ open, settle }) => { const D = __dirname.replace(/run-\w+$/, ''); const p = await open('till/App', { width: 1000, height: 900, wait: 4500 }); await p.screenshot({ path: D + 'xtill.png' }); await p.done() }

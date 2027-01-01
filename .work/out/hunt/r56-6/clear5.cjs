@@ -1,0 +1,7 @@
+module.exports = async ({ open, settle }) => { const B = 'Backspace'
+  for (const s of ['A1', 'B1', 'B2', 'A6']) for (const [how, keys] of [['press', ['Control+A', B]], ['keys', ['Control+A', B]], ['press', Array(14).fill(B)], ['keys', ['Control+A', 'Control+X']], ['keys', ['Control+A', B, 'v']], ['keys, rested', ['Control+A', B]], ['press then tab away and back', ['Control+A', B]], ['type and enter', ['Control+A', B]]]) {
+  const p = await open('clear/' + s, { nogl: true }), f = p.getByRole('combobox'), pk = async (...a) => { for (const q of a) { await p.keyboard.press(q); await settle(p, 60) } }
+  if (/press/.test(how)) { await f.click(); await settle(p, 400); await p.getByRole('option').nth(1).click() } else if (/type/.test(how)) { await f.focus(); await p.keyboard.type('Ge'); await settle(p, 300); await pk('Enter') } else { await f.focus(); await pk('ArrowDown', 'ArrowDown', 'Enter') }
+  await settle(p, /rested/.test(how) ? 2500 : 500); if (/away/.test(how)) { await pk('Tab'); await settle(p, 300); await pk('Shift+Tab'); await settle(p, 300) }
+  const was = await f.inputValue(); await pk(...keys); await settle(p, 400); const e = `"${await f.inputValue()}" told ${await p.locator('#v').textContent()} open ${await f.getAttribute('aria-expanded')}`; await p.mouse.click(700, 700); await settle(p, 400)
+  console.log(s, how, keys.length > 9 ? '14 Backspaces' : keys.join(' '), '|', was, '->', e, '| left:', `"${await f.inputValue()}" ${await p.locator('#v').textContent()}`); await p.done() } }

@@ -1,0 +1,3 @@
+const L = require('./lib.cjs')
+module.exports = async ({ open }) => { const p = await open('hut/App', { width: 1280, height: 860, wait: 2500 }); await p.getByRole('button', { name: /Ana Beridze/ }).last().click(); for (const i of [1, 2]) { await p.waitForTimeout(2500); await p.screenshot({ path: L.F + 'um' + i + '.png', clip: { x: 0, y: 460, width: 300, height: 400 } }) }
+ console.log(await p.evaluate(() => { const m = document.querySelector('[role=menu]'); const o = []; for (let e = m; e && o.length < 6; e = e.parentElement) { const r = e.getBoundingClientRect(); o.push([e.tagName, r.y, r.height, e.scrollHeight, getComputedStyle(e).overflowY, getComputedStyle(e).transform]) } return JSON.stringify(o) })); await p.done() }

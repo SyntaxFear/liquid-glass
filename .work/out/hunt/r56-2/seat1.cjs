@@ -1,0 +1,6 @@
+const S = require('./lib.cjs')
+module.exports = async (x) => { const { open } = x, T = !!process.env.T, L = S(x, 'seat' + (T ? 't' : '')), { step } = L
+  const p = await open('seat/Boat', { nogl: true, width: T ? 390 : 800, height: 700, touch: T, wait: 500 }), act = (l) => T ? l.tap() : l.click(), s = (n) => p.getByRole('checkbox', { name: new RegExp(n) }).or(p.getByRole('option', { name: new RegExp(n) })).or(p.getByRole('gridcell', { name: new RegExp(n) })).or(p.getByRole('button', { name: new RegExp(n) })).first()
+  console.log(await p.locator('form').ariaSnapshot().then(t => t.slice(0, 700)))
+  await step(p, 'first', 100); for (const n of ['\\bA1|A.*\\b1\\b', '\\bA.*\\b2\\b', '\\bB.*\\b4\\b']) await act(s(n)); await step(p, 'three', 500); await act(s('\\bC.*\\b1\\b')); await step(p, 'a fourth', 500); await p.evaluate(() => window.sell('A2')); await step(p, 'mine was sold', 700); await act(s('\\bC.*\\b1\\b')); await step(p, 'another', 500); await act(p.getByRole('button', { name: 'Book' })); await step(p, 'booked', 400)
+  await s('\\bC.*\\b1\\b').focus(); for (const k of ['ArrowDown', 'ArrowRight', 'ArrowRight', 'ArrowRight', 'Space', 'Home', 'End', 'Enter']) await p.keyboard.press(k); await step(p, 'keys', 500); await act(p.getByRole('button', { name: 'Clear' })); await step(p, 'clear', 500); L.sheet(5, 380); await p.done() }

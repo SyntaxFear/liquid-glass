@@ -1,0 +1,6 @@
+module.exports = async (x) => { const { open, ok, settle } = x, L = require('./lib.cjs')(x, 'escg'), { step } = L
+  const p = await open('esc/Escape', { width: 390, height: 844, touch: true, wait: 2500 }), b = (n, o = {}) => p.getByRole('button', { name: n, ...o }), cdp = await p.context().newCDPSession(p), ev = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] })
+  await b('Help').tap(); await step(p, 'radial', 2500); await b('Help').tap(); await settle(p, 1200)
+  const r = await b('Help').boundingBox(), X = r.x + 24, Y = r.y + 24; await ev('touchStart', X, Y); for (let i = 1; i <= 8; i++) { await ev('touchMove', X - 8 * i, Y); await settle(p, 40) } await step(p, 'pulled', 600); await ev('touchEnd'); await step(p, 'let go', 1500)
+  await b('Try the lock').tap(); await step(p, 'lock', 2500); await p.keyboard.type('4071'); await settle(p, 1800); await b('Sit down at the organ').tap(); await settle(p, 1500); await p.keyboard.press('PageUp'); await p.keyboard.press('ArrowRight'); await p.keyboard.press('ArrowRight'); await step(p, 'organ', 2500)
+  await p.keyboard.press('Home'); await settle(p, 1500); await p.getByRole('radio', { name: /mill/ }).tap(); await step(p, 'poll', 2500); L.sheet(6, 390); await p.done() }

@@ -1,0 +1,14 @@
+module.exports = async (x) => { const { open, ok, settle } = x, t = !process.env.M, L = require('./lib.cjs')(x, 'esc1'), { step } = L
+  const p = await open('esc/Escape', { nogl: true, width: t ? 390 : 1280, height: t ? 844 : 900, touch: t, wait: 700 }), b = (n, o = {}) => p.getByRole('button', { name: n, ...o }), hit = (l) => t ? l.tap() : l.click(), cdp = await p.context().newCDPSession(p), tab = (n) => hit(p.getByRole('tab', { name: n }))
+  const ev = (type, x, y) => t ? cdp.send('Input.dispatchTouchEvent', { type: type === 'up' ? 'touchEnd' : type === 'down' ? 'touchStart' : 'touchMove', touchPoints: type === 'up' ? [] : [{ x, y }] }) : type === 'move' ? p.mouse.move(x, y) : p.mouse[type]()
+  const drag = async (X, Y, dx, dy) => { if (!t) await p.mouse.move(X, Y); await ev('down', X, Y); for (let i = 1; i <= 10; i++) { await ev('move', X + dx * i / 10, Y + dy * i / 10); await settle(p, 20) } await ev('up') }
+  await step(p, 'first'); const r = await p.locator('[role=slider]').first().boundingBox(); await drag(r.x + 20, r.y + r.height / 2, r.width - 40, 0); await step(p, 'jug', 1500)
+  await hit(b('Help')); await step(p, 'radial', 900); await hit(p.getByRole('menuitem', { name: 'A hint' })); await step(p, 'hint', 800)
+  await tab('Map'); await step(p, 'map', 1500); await tab('Log'); await step(p, 'log'); await p.evaluate(() => { tell('Kit', 'found a key', { group: 'k' }); tell('Mara', 'found a key', { group: 'k' }) }); await step(p, 'log new'); await hit(b(/new/)); await step(p, 'brought'); await tab('Play'); await settle(p, 500)
+  await hit(b('Try the lock')); await step(p, 'lock'); for (const d of '1234') await hit(b(d, { exact: true })); await step(p, 'wrong', 250); await step(p, 'wrong told', 900)
+  for (const d of '407') await hit(b(d, { exact: true })); await hit(b('Delete')); await hit(b('Leave')); await step(p, 'left', 800); await hit(b('Try the lock')); await step(p, 'again', 800); for (const d of '4071') await hit(b(d, { exact: true })); await step(p, 'open', 1500)
+  await tab('Map'); await step(p, 'map 2', 1200); await tab('Play'); await settle(p, 400); await hit(b('Sit down at the organ')); await step(p, 'organ', 800); const s = await p.locator('[role=group][aria-label=Pipes]').last().boundingBox(); const col = (i) => s.x + s.width * (i + .5) / 4
+  await drag(col(0), s.y + s.height / 2, 0, -60); await step(p, 'first up'); await drag(col(2), s.y + s.height / 2, 0, 60); await step(p, 'out', 1400)
+  await hit(p.getByRole('radio', { name: /mill/ })); await step(p, 'voted', 1100); await hit(p.getByRole('radio', { name: /moon/ })); await step(p, 'changed', 1100); await hit(b('End it')); await step(p, 'ended'); await hit(b('Open it')); await step(p, 'open again')
+  await tab('Teams'); await step(p, 'teams', 1000); await tab('Log'); await step(p, 'log at the end'); await tab('Map'); await step(p, 'map end', 1000)
+  L.sheet(t ? 9 : 5, t ? 290 : 520); await p.done() }

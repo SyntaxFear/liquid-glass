@@ -1,0 +1,1 @@
+module.exports = async ({ open }) => { const p = await open(process.env.S, { nogl: true }); if (process.env.C) for (const c of process.env.C.split('|')) { await p.getByText(c, { exact: true }).first().click(); await p.waitForTimeout(700) } console.log(await p.locator(process.env.Q || 'body').ariaSnapshot()); await p.done() }

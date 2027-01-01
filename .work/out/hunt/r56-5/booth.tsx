@@ -1,0 +1,68 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useShortcut } from '@ui-sdk/react/shortcuts'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Calendar03Icon, Film01Icon, PlayIcon, PauseIcon, Settings01Icon, BulbIcon } from '@hugeicons/core-free-icons'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
+import { GlassConfetti } from '@/components/liquid-glass/glass-confetti'
+import { GlassDialog, GlassDialogClose, GlassDialogContent, GlassDialogDescription, GlassDialogFooter, GlassDialogTitle } from '@/components/liquid-glass/glass-dialog'
+import { GlassDynamicIsland } from '@/components/liquid-glass/glass-dynamic-island'
+import { GlassField, GlassFieldError, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
+import { GlassForm, GlassFormSubmit } from '@/components/liquid-glass/glass-form'
+import { GlassInput } from '@/components/liquid-glass/glass-input'
+import { GlassItem } from '@/components/liquid-glass/glass-item'
+import { GlassJoystick } from '@/components/liquid-glass/glass-joystick'
+import { GlassMaskedInput } from '@/components/liquid-glass/glass-masked-input'
+import { GlassMonthPicker } from '@/components/liquid-glass/glass-month-picker'
+import { GlassPageHeader } from '@/components/liquid-glass/glass-page-header'
+import { GlassPanel } from '@/components/liquid-glass/glass-panel'
+import { GlassResultPage, GlassResultPageAction } from '@/components/liquid-glass/glass-result-page'
+import { GlassShortcutRecorder } from '@/components/liquid-glass/glass-shortcut-recorder'
+import { GlassSidebar, GlassSidebarContent, GlassSidebarGroup, GlassSidebarGroupContent, GlassSidebarGroupLabel, GlassSidebarInset, GlassSidebarMenu, GlassSidebarMenuButton, GlassSidebarMenuItem, GlassSidebarProvider, GlassSidebarRail, GlassSidebarTrigger } from '@/components/liquid-glass/glass-sidebar'
+import { GlassSoftButton } from '@/components/liquid-glass/glass-soft-button'
+import { GlassToaster, toast } from '@/components/liquid-glass/glass-toast'
+import { createVirtualListController, GlassVirtualList } from '@/components/liquid-glass/glass-virtual-list'
+import { GlassXYPad } from '@/components/liquid-glass/glass-xy-pad'
+
+const log = (...a: any[]) => void ((window as any).heard ??= []).push(a)
+const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))
+const two = (n: number) => String(n).padStart(2, '0')
+const stamp = (s: number) => `${two(Math.floor(s / 3600))}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}`
+type Cue = { id: number; at: number; what: string }
+const WHAT = ['Lights down to a third', 'Curtain', 'Change over to the second machine, and have an eye on the sound: the reel was spliced in 1988', 'Lights out', 'Sound up by two', 'Focus']
+const CUES: Cue[] = Array.from({ length: 240 }, (_, i) => ({ id: i, at: 20 + i * 24, what: WHAT[i % 6] }))
+const FILMS: Record<string, string[]> = { '2026-09': ['The Salt Road', 'Nine Ferries'], '2026-10': ['Snow Line', 'The Goat Path', 'Harbour Lights'], '2026-11': ['A Winter in Mestia'] }
+const KEYS0: Record<string, string> = { 'Run and stop': 'alt+r', 'Next cue': 'alt+n', 'Lights up': '' }
+/** A cinema's projection room: the picture put right, the cues of the film, its keys, the month's films. */
+export function App() {
+  const [at, setAt] = useState('picture'); const [runs, setRuns] = useState(false); const [sec, setSec] = useState(0); const [cues, setCues] = useState<Cue[] | null>(null); const [seen, setSeen] = useState(0)
+  const [lens, setLens] = useState({ x: 0, y: 0 }); const [edge, setEdge] = useState({ x: 0, y: 0 }); const [saved, setSaved] = useState(edge); const [keys, setKeys] = useState(KEYS0); const [month, setMonth] = useState<string | null>('2026-10'); const [films, setFilms] = useState<string[] | null>(null)
+  const [adds, setAdds] = useState(false); const [tests, setTests] = useState<'no' | 'runs' | 'bad' | 'good'>('no'); const [open, setOpen] = useState<string | null>(null); const [hot, setHot] = useState(false); const tried = useRef(0); const [list] = useState(createVirtualListController)
+  useEffect(() => { const t = setTimeout(() => setCues(CUES), 1200); return () => clearTimeout(t) }, [])
+  useEffect(() => { if (!runs) return; const t = setInterval(() => setSec((s) => s + 1), 1000); return () => clearInterval(t) }, [runs])
+  useEffect(() => { let off = false; setFilms(null); void wait(500).then(() => off || setFilms(FILMS[month ?? ''] ?? [])); return () => void (off = true) }, [month])
+  const here = useMemo(() => { let i = -1; for (const c of cues ?? []) { if (c.at <= sec) i++; else break } return i }, [cues, sec])
+  useEffect(() => { if (runs && here >= 0) list.scrollTo(here, { align: 'center' }) }, [here, runs, list])
+  const jump = () => { const n = (cues ?? [])[here + 1]; if (n) { setSec(n.at); log('jump', n.id) } }
+  useShortcut(keys['Run and stop'], () => { log('run by keys'); setRuns((r) => !r) }); useShortcut(keys['Next cue'], jump)
+  const test = async () => { setTests('runs'); await wait(1500); setTests(tried.current++ === 0 ? 'bad' : 'good') }
+  return <GlassSidebarProvider><GlassToaster />
+    <GlassDynamicIsland className="fixed inset-x-0 top-3 z-40" expanded={open} onExpandedChange={(o) => { log('island', o); setOpen(o) }} activities={[
+      ...(hot ? [{ id: 'hot', label: 'The lamp is too hot', leading: <HugeiconsIcon icon={BulbIcon} />, trailing: '92 °C', content: <div className="flex items-center justify-between gap-3"><p>The lamp is too hot.</p><GlassSoftButton variant="solid" onClick={() => { setHot(false); setOpen(null) }}>Fan on</GlassSoftButton></div> }] : []),
+      ...(runs || sec ? [{ id: 'film', label: runs ? 'Snow Line is running' : 'Snow Line has stopped', leading: <HugeiconsIcon icon={Film01Icon} />, trailing: stamp(sec), content: <div className="flex flex-col gap-3"><p className="font-semibold">Snow Line</p><p className="text-sm tabular-nums opacity-70">{stamp(sec)} · next: {cues?.[here + 1]?.what ?? 'none'}</p><div className="flex gap-2"><GlassSoftButton onClick={() => setRuns(!runs)}>{runs ? 'Stop' : 'Run'}</GlassSoftButton><GlassSoftButton onClick={jump}>Next cue</GlassSoftButton><GlassSoftButton variant="destructive" onClick={() => { setRuns(false); setSec(0) }}>End</GlassSoftButton></div></div> }] : [])]} />
+    <GlassSidebar><GlassSidebarContent><GlassSidebarGroup><GlassSidebarGroupLabel>Room 1</GlassSidebarGroupLabel><GlassSidebarGroupContent><GlassSidebarMenu>{[['picture', 'Picture', BulbIcon], ['cues', 'Cues', PlayIcon], ['films', 'Films', Calendar03Icon], ['keys', 'Keys', Settings01Icon]].map(([id, name, icon]: any) => <GlassSidebarMenuItem key={id}><GlassSidebarMenuButton current={at === id} onClick={() => setAt(id)}><HugeiconsIcon icon={icon} /> {name}</GlassSidebarMenuButton></GlassSidebarMenuItem>)}</GlassSidebarMenu></GlassSidebarGroupContent></GlassSidebarGroup></GlassSidebarContent><GlassSidebarRail /></GlassSidebar>
+    <GlassSidebarInset><div className="px-4 pt-16 pb-24 md:px-8"><GlassPageHeader title={{ picture: 'Picture', cues: 'Cues', films: 'Films', keys: 'Keys' }[at]!} back={<GlassSidebarTrigger />} description={at === 'cues' ? `${cues?.length ?? 0} of them, and the next is ${cues?.[here + 1]?.what ?? 'not known'}.` : undefined} actions={at === 'cues' ? <><GlassSoftButton size="lg" iconOnly aria-label={runs ? 'Stop' : 'Run'} onClick={() => setRuns(!runs)}><HugeiconsIcon icon={runs ? PauseIcon : PlayIcon} /></GlassSoftButton><GlassSoftButton size="lg" onClick={() => setAdds(true)}>Add a cue</GlassSoftButton></> : at === 'picture' ? <GlassSoftButton size="lg" onClick={() => void test()}>Test</GlassSoftButton> : undefined} />
+      {at === 'picture' && <div className="flex flex-wrap items-start gap-8"><div className="relative h-56 w-full max-w-md overflow-hidden rounded-[20px] bg-[#101114]"><div data-screen="" className="absolute inset-8 bg-[#f6d6a8]" style={{ transform: `translate(${lens.x}px, ${-lens.y}px) perspective(600px) rotateY(${edge.x}deg) rotateX(${edge.y}deg)` }} /></div>
+        <GlassJoystick label="Lens" size="lg" onHold={(v, s) => setLens((l) => ({ x: Math.max(-60, Math.min(60, l.x + v.x * 60 * s)), y: Math.max(-40, Math.min(40, l.y + v.y * 60 * s)) }))} onValueChange={(v) => { if (!v.x && !v.y) log('lens rests') }} />
+        <div className="flex flex-col items-start gap-3"><GlassXYPad aria-label="Edges" value={edge} defaultValue={{ x: 0, y: 0 }} onValueChange={setEdge} onValueCommit={(v) => { log('edge', v.x, v.y); setSaved(v); toast(`Kept ${v.x}, ${v.y}`, { action: { label: 'Undo', onAction: () => { setEdge(saved); setSaved(saved) } } }) }} x={{ label: 'Side', min: -20, max: 20 }} y={{ label: 'Up', min: -20, max: 20 }} /><GlassSoftButton onClick={() => { setLens({ x: 0, y: 0 }); setEdge({ x: 0, y: 0 }) }}>Straight again</GlassSoftButton></div><GlassSoftButton onClick={() => { setHot(true); setOpen('hot') }}>Lamp</GlassSoftButton></div>}
+      {at === 'cues' && <GlassVirtualList aria-label="Cues" items={cues ?? []} itemKey={(c) => c.id} empty={cues ? 'No cues' : 'The cues are on their way'} controller={list} className="h-96 w-full max-w-xl">{(c, i) => <GlassItem title={stamp(c.at)} description={c.what} selected={i === here} onClick={() => { log('cue', c.id); setSec(c.at); setSeen(c.id) }} actions={<GlassSoftButton size="sm" aria-label={`Remove ${stamp(c.at)}`} onClick={() => { const was = cues!; setCues(was.filter((o) => o !== c)); toast('Removed', { action: { label: 'Undo', onAction: () => setCues(was) } }) }}>Remove</GlassSoftButton>} />}</GlassVirtualList>}
+      {at === 'films' && <div className="flex max-w-md flex-col gap-4"><GlassMonthPicker aria-label="Month" today="2026-10-16" min="2026-08" max="2027-02" value={month} onValueChange={(m) => { log('month', m); setMonth(m) }} /><GlassPanel className="p-2">{films === null ? <p className="p-3 opacity-70">Looking</p> : films.length ? films.map((f) => <GlassItem key={f} title={f} />) : <GlassResultPage size="md" kind="warning" title={month ? 'Nothing is planned' : 'Which month?'} actions={<GlassResultPageAction variant="quiet" onClick={() => setMonth('2026-10')}>To October</GlassResultPageAction>} />}</GlassPanel></div>}
+      {at === 'keys' && <GlassPanel className="w-full max-w-md p-5"><ul className="grid gap-3">{Object.keys(keys).map((k) => <li key={k} className="flex items-center justify-between gap-4"><span className="text-[15px] font-medium">{k}</span><GlassShortcutRecorder aria-label={k} className="w-44 shrink-0" placeholder="None" value={keys[k]} onValueChange={(v) => { log('key', k, v); setKeys((w) => ({ ...w, [k]: v })) }} refuse={(v) => { const o = Object.keys(keys).find((i) => i !== k && keys[i] === v); return o && `Used by ${o}` }} /></li>)}</ul></GlassPanel>}
+      <p data-s="" className="mt-8 text-xs break-all">{JSON.stringify({ at, runs, sec, here, cues: cues?.length, seen, lens: [Math.round(lens.x), Math.round(lens.y)], edge, saved, keys: Object.values(keys).join(), month, films: films?.length, tests, open, hot })}</p></div></GlassSidebarInset>
+    <GlassDialog open={adds} onOpenChange={setAdds}><GlassDialogContent><GlassDialogTitle>A new cue</GlassDialogTitle><GlassDialogDescription>When, and what is to be done.</GlassDialogDescription><GlassForm className="mt-4 w-full" onSubmit={async (v: any) => { log('cue form', JSON.stringify(v)); await wait(400); const [h, m, s] = (v.when as string).split(':').map(Number); const t = h * 3600 + m * 60 + s; if (m > 59 || s > 59) return { when: 'An hour has sixty minutes.' }; if (cues?.some((c) => c.at === t)) return { when: 'There is a cue already.' }; setCues((all) => [...(all ?? []), { id: 1000 + t, at: t, what: v.what }].sort((a, b) => a.at - b.at)); setAdds(false); setTimeout(() => list.scrollTo([...(cues ?? []), { at: t }].sort((a, b) => a.at - b.at).findIndex((c) => c.at === t), { align: 'center' }), 100) }}>
+      <GlassField name="when"><GlassFieldLabel>When</GlassFieldLabel><GlassMaskedInput required literals mask="##:##:##" placeholder="hh:mm:ss" inputMode="numeric" className="w-full" /><GlassFieldError match="valueMissing">When is it?</GlassFieldError><GlassFieldError match="customError">Hours, minutes and seconds.</GlassFieldError></GlassField>
+      <GlassField name="what"><GlassFieldLabel>What</GlassFieldLabel><GlassInput required className="w-full" /></GlassField>
+      <GlassDialogFooter><GlassDialogClose type="button">Leave it</GlassDialogClose><GlassFormSubmit pendingLabel="Adding" successLabel="Added">Add it</GlassFormSubmit></GlassDialogFooter></GlassForm></GlassDialogContent></GlassDialog>
+    <GlassDialog open={tests !== 'no'} onOpenChange={(o) => { if (!o) setTests('no') }}><GlassDialogContent><GlassConfetti active={tests === 'good'} onEnd={() => log('confetti end')} className="w-full"><GlassResultPage size="md" autoFocus kind={tests === 'runs' ? 'pending' : tests === 'bad' ? 'error' : 'done'} title={<GlassDialogTitle render={<span />}>{tests === 'runs' ? 'Looking at the picture' : tests === 'bad' ? 'Not sharp on the left' : 'Sharp everywhere'}</GlassDialogTitle>} actions={tests === 'runs' ? undefined : <><GlassResultPageAction onClick={() => (tests === 'bad' ? void test() : setTests('no'))}>{tests === 'bad' ? 'Test again' : 'Good'}</GlassResultPageAction>{tests === 'bad' && <GlassResultPageAction variant="quiet" onClick={() => setTests('no')}>Later</GlassResultPageAction>}</>}>{tests === 'runs' ? 'A white field, and then the lines.' : tests === 'bad' ? 'Turn the lens, and try once more.' : 'You may open the doors.'}</GlassResultPage></GlassConfetti></GlassDialogContent></GlassDialog>
+  </GlassSidebarProvider>
+}
+void GlassButton

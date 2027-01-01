@@ -1,0 +1,23 @@
+import { useState } from 'react'
+import { GlassFontPicker } from '@/components/liquid-glass/glass-font-picker'
+import { GlassCombobox } from '@/components/liquid-glass/glass-combobox'
+import { GlassForm, GlassFormSubmit } from '@/components/liquid-glass/glass-form'
+import { GlassField, GlassFieldLabel } from '@/components/liquid-glass/glass-field'
+const A = ['Georgia', 'Courier New', 'Arial', 'Verdana']
+export const Forms = () => { const [s, set] = useState(''); return <main className="max-w-sm space-y-4 p-6"><GlassForm className="space-y-4" onSubmit={async (v: any) => set(JSON.stringify(v))}><GlassField name="font"><GlassFieldLabel>Font</GlassFieldLabel><GlassFontPicker fonts={A} defaultValue="Arial" className="w-full" /></GlassField><GlassField name="city"><GlassFieldLabel>City</GlassFieldLabel><GlassCombobox options={A.map((value) => ({ value, label: value }))} defaultValue="Arial" className="w-full" /></GlassField><GlassFormSubmit>Send</GlassFormSubmit></GlassForm><p id="v">{s}</p></main> }
+export const Plain = () => { const [v, set] = useState<string | null>('Arial'); return <main className="max-w-sm space-y-4 p-6"><GlassFontPicker aria-label="Font" fonts={A} value={v} onValueChange={set} className="w-full" /><button>Next</button><p id="v">{String(v)}</p></main> }
+let n = 0
+export const Refuse = () => { const [s, set] = useState(''); return <main className="max-w-sm space-y-4 p-6"><GlassForm className="space-y-4" onSubmit={async (v: any) => { set(JSON.stringify(v)); await new Promise((r) => setTimeout(r, 300)); if (!n++) return { city: 'Not this one.' } }}><GlassField name="city"><GlassFieldLabel>City</GlassFieldLabel><GlassCombobox options={A.map((value) => ({ value, label: value }))} required className="w-full" /></GlassField><GlassFormSubmit>Send</GlassFormSubmit></GlassForm><p id="v">{s}</p></main> }
+let m = 0
+export const RefuseFont = () => { const [s, set] = useState(''); return <main className="max-w-sm space-y-4 p-6"><GlassForm className="space-y-4" onSubmit={async (v: any) => { set(JSON.stringify(v)); await new Promise((r) => setTimeout(r, 300)); if (!m++) return { city: 'Not this one.' } }}><GlassField name="city"><GlassFieldLabel>City</GlassFieldLabel><GlassFontPicker fonts={A} required className="w-full" /></GlassField><GlassFormSubmit>Send</GlassFormSubmit></GlassForm><p id="v">{s}</p></main> }
+export const Shut = () => { const [v, set] = useState<string | null>('Arial'); return <main className="max-w-sm space-y-4 p-6"><button>Before</button><GlassCombobox aria-label="City" options={A.map((value) => ({ value, label: value }))} value={v} onValueChange={set} className="w-full" /><button>Next</button><p id="v">{String(v)}</p></main> }
+const O = A.map((value) => ({ value, label: value }))
+const One = ({ form, field, ...rest }: any) => { const [s, set] = useState(''), c = <GlassCombobox aria-label="City" options={O} {...rest} onValueChange={(v: any) => set(String(v))} className="w-full" />, f = field ? <GlassField name="city"><GlassFieldLabel>City</GlassFieldLabel>{c}</GlassField> : c; return <main className="max-w-sm space-y-4 p-6">{form ? <GlassForm onSubmit={() => {}}>{f}</GlassForm> : f}<p id="v">{s}</p></main> }
+export const A1 = () => <One />, A2 = () => <One required />, A3 = () => <One field />, A4 = () => <One form field />, A5 = () => <One form field required />, A6 = () => <One defaultValue="Arial" />, A7 = () => <One defaultValue="Arial" required />, A8 = () => <One defaultValue="Arial" form field required />
+export const B1 = () => { const [v, set] = useState<string | null>(null); return <main className="max-w-sm space-y-4 p-6"><GlassCombobox aria-label="City" options={O} value={v} onValueChange={set} className="w-full" /><p id="v">{String(v)}</p></main> }
+export const B2 = () => { const [v, set] = useState(''); return <main className="max-w-sm space-y-4 p-6"><GlassFontPicker aria-label="City" onValueChange={(x) => set(String(x))} className="w-full" /><p id="v">{v}</p></main> }
+import { GlassNumberInput } from '@/components/liquid-glass/glass-number-input'
+import { GlassCountryPicker } from '@/components/liquid-glass/glass-country-picker'
+import { GlassTimeZonePicker } from '@/components/liquid-glass/glass-time-zone-picker'
+const Say = ({ C, ...rest }: any) => { const [s, set] = useState('-'); return <main className="max-w-sm space-y-4 p-6"><C aria-label="City" {...rest} onValueChange={(v: any) => set(String(v))} className="w-full" /><p id="v">{s}</p></main> }
+export const N1 = () => <Say C={GlassNumberInput} />, C1 = () => <Say C={GlassCountryPicker} />, T1 = () => <Say C={GlassTimeZonePicker} />, L1 = () => <Say C={GlassCombobox} loadOptions={async (q: string) => O.filter((o) => o.label.toLowerCase().includes(q.toLowerCase()))} />

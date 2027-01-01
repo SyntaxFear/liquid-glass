@@ -1,0 +1,18 @@
+module.exports = async (x) => {
+  const { settle } = x, { p, step, b, hit, pic } = await require('/home/user/liquid-glass/.work/out/hunt/r56-7/lib.cjs').start(x, 'desk/App', 'd1')
+  await settle(p, 1500); await pic('home')
+  const dock = (n) => p.getByRole('toolbar', { name: 'Tools' }).getByRole('button', { name: n })
+  await step('chapter 3', () => hit(p.getByRole('option', { name: /harbour/i })), 1200, 'ch3')
+  await step('wheel the pdf', async () => { const r = await p.getByLabel('Five days in Harbour Town').first().boundingBox(); if (process.env.PHONE) return; await p.mouse.move(r.x + 200, r.y + 300); for (let i = 0; i < 6; i++) { await p.mouse.wheel(0, 120); await settle(p, 80) } }, 900, 'wheel')
+  await step('say', async () => { await p.getByLabel('In English').fill('The harbour at dawn'); await hit(b('Keep')) })
+  await step('talk tab', () => hit(p.getByRole('radio', { name: /Talk/ }).or(p.getByRole('tab', { name: /Talk/ })).first()), 700, 'talk')
+  await step('reply to Ines', () => hit(b(/^Reply/).first()))
+  await step('send fails', async () => { await p.keyboard.type('I will keep them.'); await hit(p.locator('button:enabled').filter({ hasText: /^Send/ }).or(p.locator('button[aria-label^=Send]:enabled')).first()) }, 900, 'fail')
+  await step('again', () => hit(p.locator('button:enabled').filter({ hasText: /^Send/ }).or(p.locator('button[aria-label^=Send]:enabled')).first()), 900, 'sent')
+  await step('dock dictionary', () => hit(dock(/Dictionary/)), 2200, 'dict')
+  await step('escape', () => p.keyboard.press('Escape'), 800)
+  await step('back to work', () => hit(dock(/Work/)), 900, 'work')
+  await step('job gone', () => (process.env.PHONE ? hit(b(/sidebar|menu/i).first()).then(() => settle(p, 700)).then(() => hit(b(/A contract/))) : hit(b(/A contract/))), 1800, 'gone')
+  await step('job back', () => (process.env.PHONE ? hit(b(/sidebar|menu/i).first()).then(() => settle(p, 700)).then(() => hit(b(/Five days/))) : hit(b(/Five days/))), 1800, 'back')
+  await p.done()
+}

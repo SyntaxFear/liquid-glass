@@ -1,0 +1,3 @@
+module.exports = async (x) => { const { open, ok, settle } = x
+  for (const theme of ['light', 'dark']) { const p = await open('cinema/App', { theme, width: 1100, height: 640, wait: 1800 }), b = (n, o = {}) => p.getByRole('button', { name: n, ...o })
+  await p.screenshot({ path: __dirname + `/../cing-${theme}1.png` }); await b('Hall', { exact: true }).click(); await b('Lamp').click(); await settle(p, 900); await b('Apps').click(); await settle(p, 1500); await p.screenshot({ path: __dirname + `/../cing-${theme}2.png` }); await p.getByText('Box office').last().click(); await settle(p, 1500); await p.screenshot({ path: __dirname + `/../cing-${theme}3.png` }); await p.done() } }

@@ -1,0 +1,6 @@
+module.exports = async ({ open, ok, settle }) => {
+  let p = await open('small/Cookie', { nogl: true }); await p.getByRole('button', { name: 'Choose for the film' }).click(); await settle(p, 700)
+  ok('asked for while it is there, the card opens its categories', await p.getByRole('switch', { name: 'Films' }).count() === 1, 'the card stands there as before'); ok('no cross before the first answer', await p.getByRole('button', { name: 'Close' }).count() === 0)
+  ok('the focus is on the card', await p.evaluate(() => document.activeElement.getAttribute('role') === 'dialog')); if (await p.getByRole('switch').count()) { await p.getByRole('switch', { name: 'Films' }).click(); await p.getByRole('button', { name: 'Save choice' }).click(); await settle(p, 500); ok('kept', (await p.locator('[data-s]').innerText()) === '{"n":true,"films":true}') } await p.done()
+  for (const s of ['Later', 'Full']) { p = await open('small/' + s, { nogl: true }); const m = await p.locator('[role=status]').allInnerTexts(); const t = await p.getByRole('group', { name: 'Visit' }).innerText(); ok(`${s}: stands in the first month one can turn to`, /November 2026/.test(t), t.slice(0, 40)); if (s === 'Later') { await settle(p, 2600); ok('and stays there as the times come', /November 2026/.test(await p.getByRole('group', { name: 'Visit' }).innerText())) } await p.done() }
+}

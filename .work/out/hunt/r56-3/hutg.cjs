@@ -1,0 +1,2 @@
+module.exports = async (x) => { const { open, settle } = x; let i = 0
+  for (const t of ['light', 'dark']) { const p = await open('hut/App', { theme: t, width: 760, height: 560, wait: 2200 }), b = (n) => p.getByRole('button', { name: n }), shot = async (ms) => { await settle(p, ms); await p.screenshot({ path: __dirname + `/../hutg-${i++}.png` }) }; await shot(300); await b('Show the code').click(); await shot(1500); await p.keyboard.press('Escape'); await settle(p, 800); await p.getByRole('tab', { name: 'Stay' }).click(); await shot(1900); await p.done() } }

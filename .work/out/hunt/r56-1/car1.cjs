@@ -1,0 +1,12 @@
+module.exports = async (x) => { const { open, ok, settle } = x, t = !!process.env.T, L = require('./lib.cjs')(x, 'car1'), { step } = L
+  const p = await open('car/Car', { nogl: true, width: t ? 390 : 1280, height: t ? 844 : 900, touch: t, wait: 500 }), b = (n, o = {}) => p.getByRole('button', { name: n, ...o }), hit = (l) => t ? l.tap() : l.click()
+  await step(p, 'first', 300); await step(p, 'data', 1200); await hit(b('Right', { exact: true })); await step(p, 'right', 900)
+  await hit(b('Stop turning').or(b('Turn by itself'))); await step(p, 'play', 500); await hit(b('Back', { exact: true })); await step(p, 'back', 1400)
+  await hit(p.getByRole(t?'combobox':'combobox').first()); await hit(p.getByRole('option', { name: /Fiat/ })); await step(p, 'fiat', 300); await step(p, 'fiat data', 1500)
+  await hit(p.getByRole('tab', { name: 'Papers' }).or(p.getByRole('radio', { name: 'Papers' }))); await step(p, 'papers', 1600); const fd = async (n) => { const r = await p.evaluate((n) => { const e = [...document.querySelectorAll('svg text, [aria-hidden] *, [role=slider] *')].find((e) => !e.children.length && e.textContent === n); const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2] }, n); t ? await p.touchscreen.tap(...r) : await p.mouse.click(...r) }; await fd('Deposit'); await step(p, 'deposit read')
+  await hit(b('Book a look')); await step(p, 'who'); await hit(b(/passkey/)); await step(p, 'busy', 250); await step(p, 'failed', 1000); await hit(b(/passkey/)); await step(p, 'in', 1500)
+  await hit(b('Book a look')); await step(p, 'booked', 900); await hit(b('Call it off')); await step(p, 'off', 900); await hit(b('Take it back')); await step(p, 'again', 900)
+  await hit(b(/^Put down/)); await step(p, 'pay'); await hit(b('Pay €200')); await step(p, 'empty', 600)
+  await hit(p.getByLabel('Name on the card')); await p.keyboard.type('Ana Beridze'); await hit(p.locator('[autocomplete=cc-number]')); await p.keyboard.type('424242424242424212301', { delay: 15 }); await step(p, 'typed'); await hit(b('Pay €200')); await step(p, 'short code'); await p.keyboard.type('23'); await step(p, 'code'); await hit(b('Pay €200')); await step(p, 'refused', 1500); await hit(b('Pay €200')); await step(p, 'paid', 1900)
+  await step(p, 'after', 800); await hit(p.getByRole('tab', { name: 'Its past' }).or(p.getByRole('radio', { name: 'Its past' }))); await step(p, 'past')
+  L.sheet(t ? 9 : 4, t ? 290 : 640); await p.done() }

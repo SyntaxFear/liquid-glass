@@ -1,0 +1,5 @@
+const S = require('./lib.cjs')
+module.exports = async (x) => { const { open, ok, settle } = x, T = !!process.env.T, tag = 'o1' + (T ? 't' : ''), L = S(x, tag), { step } = L
+  const p = await open('hold/Scene', { nogl: true, ...(T ? { width: 390, height: 844, touch: true } : { width: 900, height: 800 }), wait: 600 }), b = (n) => p.getByRole('button', { name: n })
+  await S.hold(p, b(/send Bo/), 1500, T); await step(p, 'Bo', 600); await S.hold(p, b(/send Ada/), 600, T); await step(p, 'short', 500); await S.hold(p, b(/to shut/), 1600, T); await step(p, 'shut', 300); await step(p, 'again', 1300); if (T) { const r = await b(/send Cy/).boundingBox(); await S.swipe(p, [r.x + 40, r.y + 12], [r.x + 40, r.y - 200], 20, 80); await step(p, 'scrolled over it', 600) } else { await b(/send Cy/).focus(); await p.keyboard.down('Enter'); await settle(p, 1500); await p.keyboard.up('Enter'); await step(p, 'Cy by key', 600); await b(/send Di/).evaluate((e) => e.click()); await step(p, 'click only', 400); await b(/again|send Di/i).first().evaluate((e) => e.click()); await step(p, 'twice', 600) }
+  L.sheet(7, T ? 280 : 380); await p.done() }

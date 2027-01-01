@@ -1,0 +1,2 @@
+// the docs' footers and the apps', with and without the repair: same places
+module.exports = async ({ open, settle }) => { const p = await open('bees/App', { nogl: true, width: 1280 }); for (const w of [1280, 900, 768, 740, 700, 660, 390]) { await p.setViewportSize({ width: w, height: 700 }); await settle(p, 200); console.log(w, await p.evaluate(() => [...document.querySelectorAll('footer nav, footer li')].map((e) => { const r = e.getBoundingClientRect(); return Math.round(r.x) + ':' + Math.round(r.width) }).join(' '))) } await p.done() }

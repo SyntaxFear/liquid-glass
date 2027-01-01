@@ -1,0 +1,1 @@
+module.exports=async({open,ok})=>{const p=await open('svg/Svg',{nogl:true,quiet:true,width:960,height:1700,wait:900});await p.evaluate(()=>snap());await p.waitForTimeout(1500);console.log('67 drawings again, ms',await p.evaluate(()=>{const t=performance.now();for(let i=0;i<40;i++)snap();return((performance.now()-t)/40).toFixed(2)}));await p.done()}
